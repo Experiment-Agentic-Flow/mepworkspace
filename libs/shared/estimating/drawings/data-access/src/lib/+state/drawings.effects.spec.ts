@@ -9,6 +9,7 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
+  RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -25,7 +26,7 @@ import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
+import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import {
   beginConversion,
   beginConversionError,
@@ -60,9 +61,6 @@ import {
   editDrawingScale,
   editDrawingScaleError,
   editDrawingScaleSuccess,
-  setScaleDetectionVerified,
-  setScaleDetectionVerifiedSuccess,
-  setScaleDetectionVerifiedError,
   editDrawingStatus,
   editDrawingStatusError,
   editDrawingVersionText,
@@ -104,6 +102,9 @@ import {
   saveLegendSuccess,
   selectDrawing,
   setCurrentDrawingsSelection,
+  setScaleDetectionVerified,
+  setScaleDetectionVerifiedError,
+  setScaleDetectionVerifiedSuccess,
   updateCustomerForDrawingsOfEstimate,
   updateCustomerForDrawingsOfEstimateError,
   updateCustomerForDrawingsOfEstimateSuccess,
@@ -112,20 +113,22 @@ import {
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
+import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
 
   let drawingsService: DrawingsService;
   let trimbleConversionService: TrimbleConversionService;
-  let trimbleNotificationsService: TrimbleNotificationsService;
+  let trimbleConversionPageReviewer: TrimbleConversionPageReviewer;
+  let notificationsDotnetCoreService: NotificationsDotnetCoreService;
   let stateService: StateService;
-  let isometricScaleServiceStub: IsometricScalesService;
+  let isometricScaleService: IsometricScalesService;
   let spyResult: any;
-  let drawingsFacadeStub: DrawingsFacade;
+  let drawingsFacade: DrawingsFacade;
 
   beforeEach(() => {
-    drawingsFacadeStub = MockService(DrawingsFacade, {
+    drawingsFacade = MockService(DrawingsFacade, {
       currentActiveDrawings$: of([
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
@@ -145,18 +148,23 @@ describe('DrawingsEffects', () => {
     stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
-    const toastServiceStub = MockService(ToastService);
+    const toastService = MockService(ToastService);
 
     trimbleConversionService = MockService(TrimbleConversionService);
+    spyOnAllFunctions(trimbleConversionService);
 
-    trimbleNotificationsService = MockService(TrimbleNotificationsService, {
+    trimbleConversionPageReviewer = MockService(TrimbleConversionPageReviewer);
+    spyOnAllFunctions(trimbleConversionPageReviewer);
+
+    notificationsDotnetCoreService = MockService(NotificationsDotnetCoreService, {
       drawingCreated$: NEVER,
       conversionError$: NEVER,
       drawingDetectedScaleSet$: NEVER,
+      conversionNewPageToReview$: NEVER,
     });
-    spyOnAllFunctions(trimbleNotificationsService);
+    spyOnAllFunctions(notificationsDotnetCoreService);
 
-    isometricScaleServiceStub = <any>{
+    isometricScaleService = <any>{
       getIsoScale() {},
       getIsoMetricScale() {},
     };
@@ -173,8 +181,8 @@ describe('DrawingsEffects', () => {
       },
     };
 
-    spyOn(isometricScaleServiceStub, 'getIsoScale').and.callFake(() => spyResult.IsometricScaleService.getIsoScale);
-    spyOn(isometricScaleServiceStub, 'getIsoMetricScale').and.callFake(
+    spyOn(isometricScaleService, 'getIsoScale').and.callFake(() => spyResult.IsometricScaleService.getIsoScale);
+    spyOn(isometricScaleService, 'getIsoMetricScale').and.callFake(
       () => spyResult.IsometricScaleService.getIsoMetricScale
     );
 
@@ -193,15 +201,16 @@ describe('DrawingsEffects', () => {
       ],
       providers: [
         DrawingsEffects,
-        { provide: DrawingsService, useFactory: () => drawingsService },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
-        { provide: TrimbleNotificationsService, useFactory: () => trimbleNotificationsService },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: DrawingsService, useValue: drawingsService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: ToastService, useValue: toastService },
+        { provide: TrimbleConversionService, useValue: trimbleConversionService },
+        { provide: TrimbleConversionPageReviewer, useValue: trimbleConversionPageReviewer },
+        { provide: NotificationsDotnetCoreService, useValue: notificationsDotnetCoreService },
+        { provide: StateService, useValue: stateService },
         provideMockStore(),
         provideMockActions(() => actions$),
-        { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
+        { provide: IsometricScalesService, useValue: isometricScaleService },
       ],
     });
   });
@@ -210,86 +219,105 @@ describe('DrawingsEffects', () => {
     it('should start notifications connection', () => {
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       drawingsEffects.ngrxOnInitEffects();
-      expect(trimbleNotificationsService.startConnection).toHaveBeenCalled();
+      expect(notificationsDotnetCoreService.startConnection).toHaveBeenCalled();
     });
 
-    it('should dispatch drawingCreated on drawingCreated$ notifications', () => {
-      const drawingCreatedSubject = new Subject<{
-        drawingId: string;
-        estimateId: string;
-        isFileConverted: boolean;
-      }>();
-      trimbleNotificationsService.drawingCreated$ = drawingCreatedSubject.asObservable();
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+    describe('drawingCreated$', () => {
+      it('should dispatch drawingCreated', () => {
+        const drawingCreatedSubject = new Subject<{
+          drawingId: string;
+          estimateId: string;
+          isFileConverted: boolean;
+        }>();
+        notificationsDotnetCoreService.drawingCreated$ = drawingCreatedSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      const drawingsEffects = TestBed.inject(DrawingsEffects);
-      drawingsEffects.ngrxOnInitEffects();
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
 
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-      drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        drawingCreated({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
-      );
+        drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          drawingCreated({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
+        );
 
-      drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        drawingCreated({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
-      );
+        drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          drawingCreated({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
+        );
+      });
     });
 
-    it('should dispatch convertDrawingError on conversionError$ notifications', () => {
-      const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
-      trimbleNotificationsService.conversionError$ = conversionErrorSubject.asObservable();
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+    describe('conversionError$', () => {
+      it('should dispatch convertDrawingError', () => {
+        const conversionErrorSubject = new Subject<{ drawingId: string; estimateId: string }>();
+        notificationsDotnetCoreService.conversionError$ = conversionErrorSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      const drawingsEffects = TestBed.inject(DrawingsEffects);
-      drawingsEffects.ngrxOnInitEffects();
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-      conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        convertDrawingError({ error: '', convertId: 'did1', filename: '' })
-      );
+        conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          convertDrawingError({ error: '', convertId: 'did1', filename: '' })
+        );
 
-      conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        convertDrawingError({ error: '', convertId: 'did2', filename: '' })
-      );
+        conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(
+          convertDrawingError({ error: '', convertId: 'did2', filename: '' })
+        );
+      });
     });
 
-    it('should dispatch lowPriorityRefreshDrawings on drawingDetectedScaleSet$ notifications if selectedEstimateId is in args of event', () => {
-      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
-      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+    describe('drawingDetectedScaleSet$', () => {
+      it('should dispatch lowPriorityRefreshDrawings if selectedEstimateId is in args of event', () => {
+        const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+        notificationsDotnetCoreService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
 
-      stateService.selectedEstimateId$ = of('eid1');
+        stateService.selectedEstimateId$ = of('eid1');
 
-      const drawingsEffects = TestBed.inject(DrawingsEffects);
-      drawingsEffects.ngrxOnInitEffects();
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(lowPriorityRefreshDrawings({ estimateId: 'eid1' }));
+        drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
+        expect(mockStore.dispatch).toHaveBeenCalledWith(lowPriorityRefreshDrawings({ estimateId: 'eid1' }));
+      });
+
+      it('should do nothing if selectedEstimateId is not in args of event', () => {
+        const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
+        notificationsDotnetCoreService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
+        const mockStore = TestBed.inject(Store);
+        mockStore.dispatch = jasmine.createSpy('dispatch');
+
+        stateService.selectedEstimateId$ = of('currentEstimateId');
+
+        const drawingsEffects = TestBed.inject(DrawingsEffects);
+        drawingsEffects.ngrxOnInitEffects();
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+
+        drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
+        expect(mockStore.dispatch).not.toHaveBeenCalled();
+      });
     });
 
-    it('should do nothing if selectedEstimateId is not in args of event', () => {
-      const drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
-      trimbleNotificationsService.drawingDetectedScaleSet$ = drawingDetectedScaleSetSubject.asObservable();
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+    describe('conversionNewPageToReview$', () => {
+      it('should handle pages to review on initialization and on dispatch', () => {
+        const conversionNewPageToReview$ = new Subject<void>();
+        notificationsDotnetCoreService.conversionNewPageToReview$ = conversionNewPageToReview$;
 
-      stateService.selectedEstimateId$ = of('currentEstimateId');
+        TestBed.inject(DrawingsEffects).ngrxOnInitEffects();
+        expect(trimbleConversionPageReviewer.handlePagesToReview).toHaveBeenCalledTimes(1);
 
-      const drawingsEffects = TestBed.inject(DrawingsEffects);
-      drawingsEffects.ngrxOnInitEffects();
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
-
-      drawingDetectedScaleSetSubject.next({ drawingId: 'did1', estimateId: 'another-estimateId' });
-      expect(mockStore.dispatch).not.toHaveBeenCalled();
+        conversionNewPageToReview$.next();
+        expect(trimbleConversionPageReviewer.handlePagesToReview).toHaveBeenCalledTimes(2);
+      });
     });
   });
 
@@ -569,7 +597,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: false,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       actions$ = hot('-a-|', {
@@ -596,7 +624,7 @@ describe('DrawingsEffects', () => {
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
-        runScaleDetection: false,
+        runScaleDetectionOption: RunScaleDetectionOption.No,
       };
 
       actions$ = hot('-a-|', {
@@ -620,9 +648,7 @@ describe('DrawingsEffects', () => {
 
   describe('beginConversion$', () => {
     it('should dispatch beginConversionSuccess on success', () => {
-      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
-        return of({});
-      });
+      (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a-|', {
         a: beginConversion({ originalFileName: 'file-name', estimateId: 'estimate-id', drawingId: 'drawing-id' }),
       });
@@ -637,7 +663,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should dispatch beginConversionError on error', () => {
-      spyOn(trimbleConversionService, 'begin').and.returnValue(cold('#', {}, 'sad thing'));
+      (trimbleConversionService.begin as jasmine.Spy).and.returnValue(cold('#', {}, 'sad thing'));
       actions$ = hot('-a-|', {
         a: beginConversion({ originalFileName: 'file-name', estimateId: 'estimate-id', drawingId: 'drawing-id' }),
       });
@@ -654,9 +680,7 @@ describe('DrawingsEffects', () => {
 
   describe('drawingCreated$', () => {
     it('should dispatch nothing if estimate is different and file is not converted', () => {
-      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
-        return of({});
-      });
+      (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a-|', {
         a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: false }),
       });
@@ -667,9 +691,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should only dispatch lowPriorityRefreshDrawings if estimate is the same and file is not converted', () => {
-      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
-        return of({});
-      });
+      (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a-|', {
         a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: false }),
       });
@@ -684,9 +706,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should only dispatch convertDrawingSuccess if estimate is different and file is converted', () => {
-      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
-        return of({});
-      });
+      (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a-|', {
         a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: true }),
       });
@@ -700,10 +720,21 @@ describe('DrawingsEffects', () => {
       );
     });
 
+    it('should show a toast error if action is type convertDrawingError', () => {
+      actions$ = hot('a', { a: convertDrawingError(<any>{ filename: 'test' }) });
+
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.convertDrawingError$.subscribe();
+      getTestScheduler().flush();
+
+      expect(toastService.error).toHaveBeenCalled();
+    });
+
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
-      spyOn(trimbleConversionService, 'begin').and.callFake(() => {
-        return of({});
-      });
+      (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a---|', {
         a: drawingCreated({ drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: true }),
       });

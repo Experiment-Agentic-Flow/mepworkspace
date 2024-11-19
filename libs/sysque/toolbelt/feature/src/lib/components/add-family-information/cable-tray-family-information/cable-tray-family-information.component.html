@@ -66,13 +66,13 @@
                   (valueChanged)="onConnectorValueChanged($event)">
                 </sysque-dropdown-connectors>
               </div>
-              <div *ngIf="isWallTypeVisible">
+              <!-- <div *ngIf="isWallTypeVisible">
                 <sysque-switch-button 
                   [buttonInfo]="wallTypeButtonInfo"
                   (switchClicked)="onWallTypeClicked($event)">
                 </sysque-switch-button>
-              </div>
-              <div *ngIf="isHangerVisible">
+              </div> -->
+              <div *ngIf="isHangerVisible" class="hanger-container">
                 <sysque-switch-button 
                   [buttonInfo]="hangerButtonInfo"
                   (switchClicked)="onHangerSwitchClicked($event)">
@@ -126,10 +126,10 @@
       </div>
     </div>
   </div>
-  <div class="sysque-alert">
-    <alert *ngIf="isWarningVisible" [alert]="warningAlert" (alertClosed)="hideAlert()"></alert>
-  </div>
   <div class="action-container">
+    <div class="sysque-alert">
+      <alert *ngIf="isWarningVisible" [alert]="warningAlert" (alertClosed)="hideAlert()"></alert>
+    </div>
     <dx-button 
       id="apply-button" 
       class="done" 

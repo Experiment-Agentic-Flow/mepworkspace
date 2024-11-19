@@ -23,13 +23,13 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { LineGraphicsModule } from '../line-graphics';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { CreateServiceTypeModule } from '../create-service-type';
 import { DeleteServiceTypeModule } from '../delete-service-type';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('CableTrayFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -134,7 +134,6 @@ describe('CableTrayFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       getPatterns: jest.fn(),
       applyChangesForLineGraphics: jest.fn(),
       applyCreateServiceTypeChanges: jest.fn(),
@@ -160,7 +159,7 @@ describe('CableTrayFamilyInformation', () => {
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueTextBoxDescriptionModule),
         MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),
@@ -329,7 +328,8 @@ describe('CableTrayFamilyInformation', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isWarningVisible).toBe(false);
   });
 
   it('onHangerSwitchChange should set isHanger to true', () => {
@@ -442,7 +442,8 @@ describe('CableTrayFamilyInformation', () => {
       isShared: 'isShared1',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
+      isPushedChecked: false
     };
     const mockSpy = jest
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
@@ -480,6 +481,26 @@ describe('CableTrayFamilyInformation', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
+    component.item.name = 'test';
+    component.isLengthVisible = true;
+    component.item.length = '10';
+    component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    component.item.sizeRange = '';
+    component['selectedSizeRangeData'] = [];
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertStatus.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
     component.validateInput = jest.fn().mockReturnValue(true);
     const param: Param = {
       name: 'param1',
@@ -492,10 +513,11 @@ describe('CableTrayFamilyInformation', () => {
       isShared: 'isShared1',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
+      isPushedChecked: false
     };
     item.pushParameters = 'param1,param2,param3';
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
     const mockSpy = jest
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [param] });
@@ -524,6 +546,21 @@ describe('CableTrayFamilyInformation', () => {
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
     expect(addFamilyInformationFacade.updateLocalStorage).toHaveBeenCalled();
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.validateInput = jest.fn().mockReturnValue(true);
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
@@ -688,7 +725,7 @@ describe('CableTrayFamilyInformation', () => {
       close: jest.fn()
     };
     item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openCreateServiceTypeDialog();
@@ -736,7 +773,7 @@ describe('CableTrayFamilyInformation', () => {
       apply: jest.fn(),
       close: jest.fn()
     };
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openDeleteServiceTypeDialog();
@@ -849,7 +886,7 @@ describe('CableTrayFamilyInformation', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
@@ -858,7 +895,8 @@ describe('CableTrayFamilyInformation', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     // Act

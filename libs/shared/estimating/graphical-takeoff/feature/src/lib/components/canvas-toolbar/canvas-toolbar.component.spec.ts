@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -11,7 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
@@ -19,7 +19,6 @@ import { CanvasToolbarComponent } from './canvas-toolbar.component';
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-  let activeCanvasService: ActiveCanvasService;
   let hotkeysService: HotkeysService;
   let stateService: StateService;
   let toolHotkeyService: ToolHotkeyService;
@@ -27,13 +26,6 @@ describe('CanvasToolbarComponent', () => {
   let panTool;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.activeTool$ = new BehaviorSubject(undefined);
-    activeCanvasService.polarMode$ = of(false);
-    activeCanvasService.pointText$ = of(false);
-    activeCanvasService.isCrossHairEnabled$ = of(false);
-    activeCanvasService.toggleAnnotations$ = EMPTY;
-
     hotkeysService = MockService(HotkeysService, {
       hotkeys: [{ description: 'Show / hide this help menu' } as Hotkey],
     });
@@ -59,7 +51,6 @@ describe('CanvasToolbarComponent', () => {
         HotkeyModule,
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: HotkeysService, useValue: hotkeysService },
         { provide: StateService, useValue: stateService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },
@@ -78,7 +69,6 @@ describe('CanvasToolbarComponent', () => {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         name: 'Select',
-        tool: { name: 'select' },
         svgIcon: null,
         enabled: true,
         default: true,
@@ -95,7 +85,6 @@ describe('CanvasToolbarComponent', () => {
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
         name: 'Pan',
-        tool: { name: 'pan' },
         svgIcon: null,
         enabled: true,
         default: false,
@@ -113,7 +102,7 @@ describe('CanvasToolbarComponent', () => {
         commandArgs: 'args',
         name: 'drawLine',
         tool: {
-          name: 'drawLine',
+          name: AnnotationGroupType.lengthTakeoff,
         },
         state: false,
         enabled: true,

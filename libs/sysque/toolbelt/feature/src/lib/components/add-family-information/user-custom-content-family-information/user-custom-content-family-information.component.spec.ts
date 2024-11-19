@@ -127,7 +127,6 @@ describe('UserCustomContentFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
     };
 
     acrylicSurfaceService = {
@@ -325,7 +324,8 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
@@ -369,7 +369,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
     const param: Param = {
       name: 'param1',
       value: 'oldValue',
@@ -382,6 +382,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
+      isPushedChecked: false
     };
     item.pushParameters = 'param1,param2,param3';
     const mockSpy = jest

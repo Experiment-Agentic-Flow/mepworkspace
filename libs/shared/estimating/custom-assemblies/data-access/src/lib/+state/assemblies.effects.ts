@@ -17,17 +17,17 @@ import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 
 @Injectable()
 export class AssembliesEffects {
@@ -102,16 +102,18 @@ export class AssembliesEffects {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
 
-        const topazItems = action.assemblyItems.filter((item) => item.source === ItemSourceType.Topaz);
+        const currentTopazItems = action.assemblyItems.filter((item) => item.source === ItemSourceType.Topaz);
+        const topazItemIds =
+          currentTopazItems != null && currentTopazItems.length > 0
+            ? currentTopazItems.map((item) => item.sourceId)
+            : [];
 
-        const topazItemIds = topazItems != null && topazItems.length > 0 ? topazItems.map((item) => item.sourceId) : [];
-
-        const contentListManagerItems = action.assemblyItems.filter(
+        const currentContentListAssemblyItems = action.assemblyItems.filter(
           (item) => item.source === ItemSourceType.ContentListManager
         );
         const contentListManagerItemsIds =
-          contentListManagerItems != null && contentListManagerItems.length > 0
-            ? contentListManagerItems.map((item) => item.sourceId)
+          currentContentListAssemblyItems != null && currentContentListAssemblyItems.length > 0
+            ? currentContentListAssemblyItems.map((item) => item.sourceId)
             : [];
 
         const topazComponentsRequests: Observable<DiscoveryItem[]>[] = [];
@@ -128,9 +130,11 @@ export class AssembliesEffects {
               ),
               switchMap((items) => {
                 return featureTopazUserPricing
-                  ? this.trimbleContentExplorerApi.updateDiscoveryItemsWithCustomProperties(items, LaborUnits.TrimbleLabor).then(result => {
-                      return result;
-                  })
+                  ? this.trimbleContentExplorerApi
+                      .updateDiscoveryItemsWithCustomProperties(items, LaborUnits.TrimbleLabor)
+                      .then((result) => {
+                        return result;
+                      })
                   : of(items);
               })
             );
@@ -142,17 +146,14 @@ export class AssembliesEffects {
         const contentItemResponse = this.customAssembliesService
           .getContentListItemsDetails(contentListManagerItemsIds)
           .pipe(
-            map((contentItems) => {
-              if (contentItems.length === 0) {
+            map((updatedContentListItems) => {
+              if (updatedContentListItems.length === 0) {
                 return [];
               }
-              const modifiedItems = contentListManagerItems.map((item) => {
-                const matchingContentItem = contentItems.find((contentItem) => contentItem.id === item.sourceId);
-                let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
-
-                return assemblyItem;
-              });
-              return modifiedItems;
+              return AssembliesHelper.updateContentListAssemblyItems(
+                updatedContentListItems,
+                currentContentListAssemblyItems
+              );
             })
           );
 
@@ -160,15 +161,8 @@ export class AssembliesEffects {
           topazComponentsRequests == null || topazComponentsRequests.length === 0
             ? of([])
             : forkJoin(topazComponentsRequests).pipe(
-                map((items) => {
-                  const topazResponses = this.flattenArray(items).map((item) => AssembliesHelper.convertToTopazData(item));
-                  const modifiedItems = topazItems.map((item) => {
-                    const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-                    let assemblyItem = AssembliesHelper.convertTopazItemToAssemblyItemUi(matchingTopazItem, item);
-
-                    return assemblyItem;
-                  });
-                  return modifiedItems;
+                map((updatedTopazItems) => {
+                  return AssembliesHelper.updateTopazAssemblyItems(updatedTopazItems, currentTopazItems);
                 })
               );
 
@@ -177,7 +171,9 @@ export class AssembliesEffects {
             return AssembliesActions.addAssemblyItems({ assemblyItems: [...result[0], ...result[1]] });
           }),
           catchError((error) => {
-            this.toastService.error(error.message);
+            if (error?.message) {
+              this.toastService.error(error.message);
+            }
             return of(AssembliesActions.searchForItemsFailure({ error }));
           })
         );
@@ -448,14 +444,4 @@ export class AssembliesEffects {
       })
     )
   );
-
-  private flattenArray<T>(array: T[][]): T[] {
-    const flattened: T[] = [];
-    for (const subArray of array) {
-      for (const item of subArray) {
-        flattened.push(item);
-      }
-    }
-    return flattened;
-  }
 }

@@ -5,12 +5,14 @@ import {
   Paginated,
   PresetList,
   ProcurementProject,
-  PurchaseList,
   Property,
-  SortOrder
+  PurchaseList,
+  RequisitionDetails,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
-import { MOCK_FACETS } from "../../../../feature/src/lib/assets/constants/mock-facets.constants";
+import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
+import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -73,7 +75,7 @@ describe('Projects Selectors', () => {
     totalItems: 1,
     pageNumber: 1,
     pageSize: 10,
-    facets: MOCK_FACETS
+    facets: MOCK_FACETS,
   };
 
   beforeEach(() => {
@@ -89,10 +91,13 @@ describe('Projects Selectors', () => {
         selectedList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
         quickLists: {},
-        listProducts: mockProductsResponse,
+        products: mockProductsResponse,
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
-        searchQuery: '',
+        searchText: '',
+        activeMainRoute: null,
+        activeQuickList: null,
+        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       },
     };
   });
@@ -110,10 +115,13 @@ describe('Projects Selectors', () => {
         selectedList: undefined,
         selectedProduct: mockProductItem,
         quickLists: {},
-        listProducts: undefined,
+        products: undefined,
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
-        searchQuery: '',
+        searchText: '',
+        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
+        activeMainRoute: null,
+        activeQuickList: null,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -168,37 +176,37 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(mockPurchaseLists);
   });
 
-  it('getListProducts should return the current list of products', () => {
-    const result = projectsQuery.getListProducts(storeState);
+  it('getProducts should return the current list of products', () => {
+    const result = projectsQuery.getProducts(storeState);
     expect(result).toEqual(mockProductsResponse);
   });
 
-  it('getListProductsItems should return the current list of products items', () => {
-    const result = projectsQuery.getListProductsItems(storeState);
+  it('getProductsItems should return the current list of products items', () => {
+    const result = projectsQuery.getProductsItems(storeState);
     expect(result).toEqual(mockProductsResponse.items);
   });
 
-  it('getListProductsItemsLength should return the current list of products items length', () => {
-    const result = projectsQuery.getListProductsItemsLength(storeState);
+  it('getProductsItemsLength should return the current list of products items length', () => {
+    const result = projectsQuery.getProductsItemsLength(storeState);
     expect(result).toEqual(mockProductsResponse.items.length);
   });
 
-  it('getListProductsFacets should return the current list of products facets', () => {
-    const result = projectsQuery.getListProductsFacets(storeState);
+  it('getProductsFacets should return the current list of products facets', () => {
+    const result = projectsQuery.getProductsFacets(storeState);
     expect(result).toEqual(mockProductsResponse.facets);
   });
 
-  it('getListProductsCommodity should return the current list of products commodity', () => {
+  it('getProductsCommodity should return the current list of products commodity', () => {
     const result = projectsQuery.getFacetsCommodity(storeState);
     expect(result).toEqual(mockProductsResponse.facets.commodity);
   });
 
-  it('getListProductsMaterial should return the current list of products material', () => {
+  it('getProductsMaterial should return the current list of products material', () => {
     const result = projectsQuery.getFacetsMaterial(storeState);
     expect(result).toEqual(mockProductsResponse.facets.material);
   });
 
-  it('getListProductsSize should return the current list of products size', () => {
+  it('getProductsSize should return the current list of products size', () => {
     const result = projectsQuery.getFacetsSize(storeState);
     expect(result).toEqual(mockProductsResponse.facets.size);
   });
@@ -219,8 +227,8 @@ describe('Projects Selectors', () => {
     ]);
   });
 
-  it('getListProductsTotalItems should return the current list of products TotalItems', () => {
-    const result = projectsQuery.getListProductsTotalItems(storeState);
+  it('getProductsTotalItems should return the current list of products TotalItems', () => {
+    const result = projectsQuery.getProductsTotalItems(storeState);
     expect(result).toEqual(mockProductsResponse.totalItems);
   });
 
@@ -293,7 +301,6 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(0);
   });
 
-
   describe('getActiveCommodity', () => {
     it('should return only active commodities', () => {
       const state = {
@@ -302,10 +309,10 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map((item, i) => ({ ...item, active: i === 0 }))
-          }
-        }
-      }
+            commodity: mockProductsResponse.facets.commodity.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
       const result = projectsQuery.getActiveCommodity(state);
       expect(result).toEqual([mockProductsResponse.facets.commodity[0].value]);
     });
@@ -317,9 +324,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map(c => ({ ...c, active: false }))
-          }
-        }
+            commodity: mockProductsResponse.facets.commodity.map((c) => ({ ...c, active: false })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -331,9 +338,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map(item => ({ ...item, active: true }))
-          }
-        }
+            commodity: mockProductsResponse.facets.commodity.map((item) => ({ ...item, active: true })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -347,10 +354,10 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            material: mockProductsResponse.facets.material.map((item, i) => ({ ...item, active: i === 0 }))
-          }
-        }
-      }
+            material: mockProductsResponse.facets.material.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
       const result = projectsQuery.getActiveMaterial(state);
       expect(result).toEqual([mockProductsResponse.facets.material[0].value]);
     });
@@ -362,9 +369,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            material: mockProductsResponse.facets.material.map(item => ({ ...item, active: false }))
-          }
-        }
+            material: mockProductsResponse.facets.material.map((item) => ({ ...item, active: false })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -378,10 +385,10 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            size: mockProductsResponse.facets.size.map((item, i) => ({ ...item, active: i === 0 }))
-          }
-        }
-      }
+            size: mockProductsResponse.facets.size.map((item, i) => ({ ...item, active: i === 0 })),
+          },
+        },
+      };
       const result = projectsQuery.getActiveSize(state);
       expect(result).toEqual([mockProductsResponse.facets.size[0].value]);
     });
@@ -393,9 +400,9 @@ describe('Projects Selectors', () => {
           ...storeState.projects,
           facets: {
             ...storeState.projects.facets,
-            size: mockProductsResponse.facets.size.map(item => ({ ...item, active: false }))
-          }
-        }
+            size: mockProductsResponse.facets.size.map((item) => ({ ...item, active: false })),
+          },
+        },
       });
       expect(result).toEqual([]);
     });
@@ -414,19 +421,18 @@ describe('Projects Selectors', () => {
     });
   });
 
-  describe('getSearchQuery', () => {
+  describe('getSearchText', () => {
     it('should return the search query', () => {
       const sampleQuery = 'sample query';
-      storeState.projects.searchQuery = sampleQuery;
-      const result = projectsQuery.getSearchQuery(storeState);
+      storeState.projects.searchText = sampleQuery;
+      const result = projectsQuery.getSearchText(storeState);
       expect(result).toEqual(sampleQuery);
     });
 
     it('should return an empty string when no search query is provided', () => {
-      storeState.projects.searchQuery = '';
-      const result = projectsQuery.getSearchQuery(storeState);
+      storeState.projects.searchText = '';
+      const result = projectsQuery.getSearchText(storeState);
       expect(result).toEqual('');
     });
   });
-
 });

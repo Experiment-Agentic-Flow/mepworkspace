@@ -14,7 +14,6 @@ export abstract class FeatureFlagsApi {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureDuplicateRowAuditTrail$: Observable<boolean>;
-  featureProFixedWBS$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
   featureLMP$: Observable<boolean>;
 
@@ -23,13 +22,13 @@ export abstract class FeatureFlagsApi {
   featureImproveFavorites$: Observable<boolean>;
   featureHvacIndustry$: Observable<boolean>;
   featureHvacDynamicForms$: Observable<boolean>;
-  featureSplitPrimaryDrawing$: Observable<boolean>;
   featureDevRecommendedTakeoff$: Observable<boolean>;
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
   featureMigrateLegacyItems$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
   featureBatchDrawingVersioning$: Observable<boolean>;
   featureTopazUserPricing$: Observable<boolean>;
+  featureMultipleDuplicateAuditTrail$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
 

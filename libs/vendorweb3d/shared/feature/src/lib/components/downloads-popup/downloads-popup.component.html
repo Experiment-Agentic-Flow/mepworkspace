@@ -1,0 +1,100 @@
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="closePopup()">
+  <div popup-title>
+    <mep-downloads-popup-title (closePopup)="closePopup()"></mep-downloads-popup-title>
+  </div>
+
+  <div class="popup-content" popup-body>
+    <dx-tabs
+      [(selectedIndex)]="selectedTabIndex"
+      [rtlEnabled]="false"
+      [scrollByContent]="false"
+      [showNavButtons]="false"
+      [dataSource]="tabs"
+      [orientation]="'horizontal'"
+      [stylingMode]="'secondary'"
+      [iconPosition]="'left'"
+      class="tabs"
+      itemTemplate="content"
+      (onItemClick)="onTabSelect($event)"
+    >
+      <div *dxTemplate="let c of 'content'">
+        <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
+        {{ c.text }}
+        <span *ngIf="c.id === 1 && updatedHistoryFilesCount" class="badge">{{ updatedHistoryFilesCount }}</span>
+      </div></dx-tabs
+    >
+    <div class="popup-content-container">
+      <ng-container *ngIf="selectedTabIndex === 0">
+        <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
+          <mep-downloads-files
+            [files]="downloadListFiles"
+            (delete)="deleteFile($event)"
+            (load)="initiateFileDownload($event)"
+          ></mep-downloads-files>
+        </div>
+        <ng-template #emptyDownloadList>
+          <div class="empty-download-container">
+            <img [src]="'/assets/images/icons/list-alt-add-48.svg'" alt="Empty Download List Icon" />
+            <div class="empty-download-text">No items here. Add items to see them in your Download List.</div>
+          </div>
+        </ng-template>
+      </ng-container>
+
+      <ng-container *ngIf="selectedTabIndex === 1">
+        <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
+        <div class="tab-content" *ngIf="!(historyLoading$ | async) && historyFiles.length; else emptyDownloadHistory">
+          <div class="download-csv-container" (click)="downloadCSV()">
+            Get product information 
+            <div class="download-csv"> Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" /></div>
+          </div>
+          <mep-history-files
+            [files]="historyFiles"
+            (select)="setSelectedFiles($event)"
+            (add)="addFilesToDownloadList($event)"
+          ></mep-history-files>
+        </div>
+
+        <ng-template #emptyDownloadHistory>
+          <div class="empty-download-container">
+            <img [src]="'/assets/images/icons/delete-history.svg'" alt="Empty Download History Icon" />
+            <div class="empty-download-text">
+              Once downloaded files are saved here so that you can check most recent updates on files.
+            </div>
+          </div>
+        </ng-template>
+      </ng-container>
+
+      <div>
+        <div
+          *ngIf="showActions"
+          class="actions-container"
+          [ngClass]="currentContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
+        >
+          <span *ngIf="selectedFiles.length" class="selected-files">
+            Selected {{ selectedFiles.length }}
+            <ng-container [ngPlural]="selectedFiles.length">
+              <ng-template ngPluralCase="=1">file</ng-template>
+              <ng-template ngPluralCase="other">files</ng-template>
+            </ng-container>
+          </span>
+          <mep-downloads-popup-actions
+            class="actions"
+            [downloadsPopupContentType]="currentContentType"
+            [downloading]="downloading$ | async"
+            (add)="addSelectedFilesToDownloadList()"
+            (clear)="clearDownloads()"
+            (download)="initiateFileDownload()"
+            (cancel)="cancelDownload()"
+          ></mep-downloads-popup-actions>
+        </div>
+        <mep-toast
+          *ngIf="showToastNotification"
+          [toastConfig]="toastConfig"
+          (reviewList)="openDownloadList()"
+          (reviewHistory)="openDownloadHistory()"
+        >
+        </mep-toast>
+      </div>
+    </div>
+  </div>
+</mep-base-popup>

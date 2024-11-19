@@ -7,7 +7,7 @@ import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-
 import { MockComponent } from 'ng-mocks';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
 
-describe('MapQuantitiesComponent', () => {
+describe(MapQuantitiesComponent.name, () => {
   let component: MapQuantitiesComponent;
   let fixture: ComponentFixture<MapQuantitiesComponent>;
 
@@ -39,6 +39,7 @@ describe('MapQuantitiesComponent', () => {
       { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
       { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }
     ];
+    component.ngOnChanges();
     fixture.detectChanges();
 
     spyOn(component.close, 'emit');
@@ -119,4 +120,23 @@ describe('MapQuantitiesComponent', () => {
       }
     );
   })
+
+  describe('Reset Method', () => {
+    it('should clear the selected quantity fields and their mappings', () => {
+      createComponent();
+      component.selectedQuantityFields = [
+        { id: 'does not matter', name: 'me neither' }
+      ];
+      component.mappedQuantities = {
+        dontMatter: [ '1', '2', '3' ]
+      };
+      component.showMessage = false;
+
+      component.reset();
+
+      expect(component.selectedQuantityFields).toEqual([]);
+      expect(component.mappedQuantities).toEqual({});
+      expect(component.showMessage).toBeTrue();
+    });
+  });
 });

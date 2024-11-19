@@ -1,9 +1,10 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -15,13 +16,19 @@ import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-t
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
+  let drawingCompareApi: DrawingCompareApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let toolsService: ToolsService;
-  let scalesService: ScalesService;
 
   beforeEach(async () => {
-    scalesService = MockService(ScalesService, {
-      selectedScale$: EMPTY,
+    drawingCompareApi = MockService(DrawingCompareApi);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool$() {
+        return EMPTY;
+      },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
@@ -41,7 +48,8 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       ],
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
-        { provide: ScalesService, useValue: scalesService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],
     }).compileComponents();

@@ -1,6 +1,8 @@
+using hcui_e2e.Helpers.AssemblyBuilder;
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
+using hcui_e2e.Pages.AssemblyBuilder;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.FavoritesLists;
@@ -8,15 +10,11 @@ using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.SearchAndReplace;
 using hcui_e2e.TestData;
-using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
-using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
-using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -33,7 +31,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssemblyBuilderPage _assemblyBuilderPage;
-    private MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
+    private Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
     private AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CommonHelper _commonHelper;
@@ -48,16 +46,17 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private SearchAndReplacePage _searchAndReplacePage;
     private Spinners _spinner;
 
-    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
-    private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
+    private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
+      (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
+
     private List<EstimateLineItemData> proLicenseSummaryGridData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseSummaryGridData.json"));
+
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>
       (File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
-
-    private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
 
     private string absolute = "Absolute";
     private string assemblyFavoriteListName = "AssemblyFavoriteListName";
@@ -65,11 +64,11 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string assemblyLibraryFolderName = "AssemblyLibraryFolderName";
     private string customLibrary = "Custom Library";
     private string customLibraryListName = "CustomLibraryListName";
-    private string favoritesLists = "Favorites Lists";    
+    private string favoritesLists = "Favorites Lists";
     private string itemLibrary = "Item Library";
 
     public AssemblyManualTakeoffStep(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper,
-      AssemblyBuilderPage assemblyBuilderPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, AssertHelper assertHelper,
+      AssemblyBuilderPage assemblyBuilderPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, AssertHelper assertHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CommonHelper commonHelper, ContentSearchPage contentSearchPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       DrawingsHelper drawingsHelper, FavoritesListsPage favoritesListsPage, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ItemsPage itemsPage,
       NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, SearchAndReplacePage searchAndReplacePage, Spinners spinner)
@@ -111,8 +110,8 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     {
       StepsToCreateAssemblyAndStartManualTakeoffOfAssembly();
       _contentSearchPage.ClickPlusSign();
-      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyBuilderData.itemName, 1);
-      _assemblyBuilderHelper.ChangeBase(0, absolute);
+      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyData[1].itemName, 1);
+      _assemblyBuilderHelper.ChangeBase(0, absolute, 1);
       StepsToFinishManualTakeoff(proLicenseAuditTrailData[1].ItemDescription, proLicenseAuditTrailData[0].Quantity);
     }
 
@@ -147,7 +146,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     {
       StepsToCreateAssemblyAndStartManualTakeoffOfAssembly();
       _contentSearchPage.ClickPlusSign();
-      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyBuilderData.itemName, 1);
+      _assemblyBuilderHelper.AddItemToTakeoff(_assemblyData[1].itemName, 1);
       StepsToFinishManualTakeoff(proLicenseAuditTrailData[1].ItemDescription, proLicenseAuditTrailData[0].Quantity);
     }
 
@@ -159,7 +158,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _createAndTakeoffItemSliderPage.ClickDeleteButton();
       _createAndTakeoffItemSliderPage.ClickYesDeleteButton();
       StepsToFinishManualTakeoff(proLicenseAuditTrailData[3].ItemDescription, proLicenseAuditTrailData[0].Quantity);
-    }    
+    }
 
     [When(@"the estimator searches and takeoff an assembly library")]
     public void WhenTheEstimatorSearchesAndTakeoffAnAssemblyLibrary()
@@ -228,9 +227,9 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
       _assemblyBuilderPage.ClickDropdownArrow();
       _assemblyBuilderPage.SelectContentSource(customLibrary);
-      _assemblyBuilderPage.SearchItem(_assemblyBuilderData.catalogNumber);
+      _assemblyBuilderPage.SearchItem(_assemblyData[1].catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblyBuilderPage.SelectItemByCustomLibraryCatalogNumber(_assemblyBuilderData.catalogNumber);
+      _assemblyBuilderPage.SelectItemByCustomLibraryCatalogNumber(_assemblyData[1].catalogNumber);
       _assemblyBuilderPage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assemblyBuilderHelper.SaveAssembly();
@@ -267,7 +266,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _itemsPage.ClickFirstDataRow();
       _itemsPage.ClickCreateItemButton();
-      _itemsPage.EnterCatalogNumber(_assemblyBuilderData.catalogNumber);
+      _itemsPage.EnterCatalogNumber(_assemblyData[1].catalogNumber);
       _itemsPage.EnterItemDescription(proLicenseAuditTrailData[0].SearchString);
       _itemsPage.EnterSize(proLicenseSummaryGridData[3].Size);
       _itemsPage.EnterMaterial(proLicenseSummaryGridData[3].Material);

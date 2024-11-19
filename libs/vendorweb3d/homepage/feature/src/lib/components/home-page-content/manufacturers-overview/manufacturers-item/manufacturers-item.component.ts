@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { DEFAULT_IMAGE, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-manufacturers-item',
@@ -7,5 +8,11 @@ import { Component, Input } from '@angular/core';
 })
 export class ManufacturersItemComponent {
   @Input() image: string;
+  @Input() name: string;
+  @Input() redirectLink: string;
+
+  protected readonly SearchViewModes = SearchViewModes;
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
+
   constructor() {}
 }

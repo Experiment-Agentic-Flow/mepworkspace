@@ -9,6 +9,7 @@ import {
   IndustryType,
   ProcurementProject,
   Property,
+  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { HttpResponse } from '@angular/common/http';
@@ -126,7 +127,7 @@ describe('ProjectsService', () => {
 
     it('should make a POST request to search products with filters', () => {
       const mockListId = '123';
-      const mockSearchQuery = 'test';
+      const mockSearchText = 'test';
       const mockPageNumber = 1;
       const mockPageSize = 10;
       const mockIndustryType = IndustryType.M;
@@ -137,7 +138,7 @@ describe('ProjectsService', () => {
 
       service
         .getProducts(
-          mockSearchQuery,
+          mockSearchText,
           mockListId,
           mockPageNumber,
           mockPageSize,
@@ -156,8 +157,8 @@ describe('ProjectsService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         industryType: mockIndustryType,
+        searchText: mockSearchText,
         filters: [
-          { property: Property.D, values: [mockSearchQuery] },
           { property: Property.C, values: mockCommodityFilters },
           { property: Property.M, values: mockMaterialFilters },
           { property: Property.S, values: mockSizeFilters },
@@ -171,7 +172,7 @@ describe('ProjectsService', () => {
 
     it('should send correct request without optional filters if they are empty', () => {
       const mockListId = '123';
-      const mockSearchQuery = '';
+      const mockSearchText = '';
       const mockPageNumber = 1;
       const mockPageSize = 10;
       const mockIndustryType = IndustryType.P;
@@ -179,7 +180,7 @@ describe('ProjectsService', () => {
 
       service
         .getProducts(
-          mockSearchQuery,
+          mockSearchText,
           mockListId,
           mockPageNumber,
           mockPageSize,
@@ -198,6 +199,7 @@ describe('ProjectsService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         industryType: mockIndustryType,
+        searchText: mockSearchText,
         filters: [],
         sortOrder: mockSortOrder,
         returnFacets: true,
@@ -239,5 +241,19 @@ describe('ProjectsService', () => {
 
       req.flush({});
     });
+  });
+
+  it('should get requisitions', () => {
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
+
+    subject.getRequisitions(1, 1, RequisitionStatuses.Submitted).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted`
+    );
+    expect(request.request.method).toEqual('GET');
   });
 });

@@ -1,0 +1,30 @@
+<div
+  class="custom-toast"
+  [ngClass]="{
+    'error-toast': toastConfig.mode === 'error',
+    'success-toast': toastConfig.mode === 'success',
+  }"
+  [ngStyle]="{ width: toastConfig.width }"
+>
+  <div>
+    <img src="{{ toastConfig.icon }}" alt="success icon" />
+    <span>
+      <strong *ngIf="toastConfig.filesCount">{{ toastConfig.filesCount }}</strong>
+      {{ toastConfig.message }}
+    </span>
+  </div>
+  <div>
+    <span
+      *ngIf="toastConfig.linkMessage === toastLinkMessage.ReviewDownloadList"
+      class="review-link"
+      (click)="reviewDownloadList()"
+      >{{ toastConfig.linkMessage }}</span
+    >
+    <span
+      *ngIf="toastConfig.linkMessage === toastLinkMessage.ReviewDownloadHistory"
+      class="review-link"
+      (click)="reviewDownloadHistory()"
+      >{{ toastConfig.linkMessage }}</span
+    >
+  </div>
+</div>

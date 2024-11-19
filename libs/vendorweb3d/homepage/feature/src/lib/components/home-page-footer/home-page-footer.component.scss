@@ -2,58 +2,88 @@
 @import 'ferguson-colors';
 
 .home-page-footer {
-  height: 120px;
+  height: 180px;
   background: $primary-prog-grey1;
   color: $buildable-content-primary;
-  padding: 35px 64px 32px 64px;
+  padding: 32px 64px 32px 64px;
   border-top: 1px solid $primary-prog-grey3;
 }
 
-.contact-info-title {
-  font-size: $font-size-12;
-  font-weight: $font-weight-bold;
+@media (min-width: 1728px) and (-webkit-device-pixel-ratio: 1) {
+  .home-page-footer {
+    padding: 32px 128px 32px 128px;
+  }
 }
 
-.contact-info-details {
-  margin-top: 15px;
+.home-page-footer-container {
+  display: flex;
+  align-items: flex-start;
+  height: 100%;
+}
+
+.footer-branding {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-right: 120px;
+}
+
+.copyright {
+  margin-top: auto;
+  margin-bottom: 0;
   font-size: $font-size-14;
+  font-weight: $font-weight-regular;
+  color: $col_black;
+}
+
+.footer-support {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex: 1;
+}
+
+.help-link {
+  font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
-  align-items: center;
+  color: $col_black;
+  text-decoration: none;
 }
 
-.address-icon, .phone-icon, .email-icon {
-  margin-right: 8px;
-}
-
-.contact-info-phone {
-  margin-left: 33px;
-}
-
-.phone-link {
-  color: $buildable-content-primary;
-}
-
-.contact-info-email {
-  margin-left: 33px;
+.contact-us {
+  margin-top: auto;
+  margin-bottom: 0;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  color: $col_black;
 }
 
 .email-link {
-  color: $buildable-content-primary;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  color: $col_black;
   text-decoration: underline;
 }
 
-.links {
-  margin-top: 15px;
+.footer-links {
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  font-weight: $font-weight-bold;
-  font-size: $font-size-14;
+  height: 100%;
+
+  ul {
+    margin-bottom: 0;
+    margin-right: 30px;
+    list-style: none;
+
+    li:not(:last-child) {
+      margin-bottom: 13px;
+    }
+  }
 
   a {
     color: $col_neutral_gray_10;
     font-size: $font-size-14;
     font-weight: $font-weight-bold;
     text-decoration: none;
-    margin-left: 16px;
   }
 }

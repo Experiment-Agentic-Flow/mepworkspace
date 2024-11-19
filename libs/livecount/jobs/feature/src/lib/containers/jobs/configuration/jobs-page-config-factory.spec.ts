@@ -5,22 +5,38 @@ import { AllJobsPageConfig } from './all-jobs-page-config';
 import { ProjectJobsPageConfig } from './project-jobs-page-config';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MockService } from 'ng-mocks';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TestBed } from '@angular/core/testing';
 
 describe('JobsPageConfigFactory', () => {
   let route: ActivatedRoute;
-  let injector: jasmine.SpyObj<Injector>;
+  let injector: Injector; 
   let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
-
+  let allJobsPageConfig: AllJobsPageConfig;
+  let projectJobsPageConfig: ProjectJobsPageConfig;
   beforeEach(() => {
-    route = jasmine.createSpyObj('ActivatedRoute', ['snapshot']);
-    injector = jasmine.createSpyObj<Injector>('Injector', ['get']);
     estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
+
+    allJobsPageConfig = MockService(AllJobsPageConfig);
+    projectJobsPageConfig = MockService(ProjectJobsPageConfig);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: EstimateGridColumnDefinition, useValue: MockService(EstimateGridColumnDefinition) },
+        { provide: AllJobsPageConfig, useValue: allJobsPageConfig }, 
+        { provide: ProjectJobsPageConfig, useValue: projectJobsPageConfig }, 
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { showAllJobs: true } } } },
+      ],
+    });
+
+    injector = TestBed.inject(Injector);
+    route = TestBed.inject(ActivatedRoute);
+      
   });
 
   it('should return AllJobsPageConfig when showAllJobs is true', () => {
     route.snapshot.data = { showAllJobs: true };
-    injector.get.and.returnValue(new AllJobsPageConfig(estimateGridColumnDefinitions));
-
+    
     const result = JobsPageConfigFactory(route, injector);
 
     expect(result instanceof AllJobsPageConfig).toBe(true);
@@ -28,8 +44,7 @@ describe('JobsPageConfigFactory', () => {
 
   it('should return ProjectJobsPageConfig when showAllJobs is false', () => {
     route.snapshot.data = { showAllJobs: false };
-    injector.get.and.returnValue(new ProjectJobsPageConfig(estimateGridColumnDefinitions));
-
+    
     const result = JobsPageConfigFactory(route, injector);
 
     expect(result instanceof ProjectJobsPageConfig).toBe(true);

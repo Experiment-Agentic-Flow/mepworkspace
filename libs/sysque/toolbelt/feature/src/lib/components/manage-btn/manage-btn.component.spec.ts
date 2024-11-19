@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {  ManageBtnComponent } from './manage-btn.component';
@@ -7,6 +11,7 @@ import { ToolBeltState } from '../../+state/tool-belt.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
 import { setManageModeAction } from '../../+state/toolbelt.actions';
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
 const initialState = {
   toolItemGroups: toolGroupsData,
 };
@@ -18,6 +23,7 @@ describe('manageBtnComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ManageBtnComponent],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

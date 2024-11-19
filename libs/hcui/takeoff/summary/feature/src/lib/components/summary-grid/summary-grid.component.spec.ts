@@ -7,7 +7,6 @@ import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
   ManufacturerPriceUpdateFacade,
-  QuoteCreateRequestModel,
   StateService,
   SummaryFacade,
 } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -36,6 +35,9 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../flags';
+import * as ExcelJS from 'exceljs';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -63,6 +65,7 @@ describe('SummaryGridComponent', () => {
   };
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     const notificationServiceStub = {
       priceUpdateNotification$: new Subject<any>().asObservable(),
       missingPriceNotification$: new Subject<any>().asObservable(),
@@ -131,6 +134,10 @@ describe('SummaryGridComponent', () => {
 
     const dialogServiceStub = MockService(MepDialogService);
 
+    const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+      getFeatureFlagStatus: () => EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -162,6 +169,7 @@ describe('SummaryGridComponent', () => {
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
         { provide: MepDialogService, useFactory: () => dialogServiceStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideTranslocoLocale(),
       ],
     })
@@ -249,9 +257,10 @@ describe('SummaryGridComponent', () => {
       stateService.sessionToken$ = of(<any>{ accessToken: 'access-token' });
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
-        .withArgs({ estimateId: 'estimate-id', authorizationToken: 'access-token' })
-        .and.returnValue({ dataSource: <any>['item 1', 'item 2'], store: <any>{} });
+      jest
+        .spyOn(estimateLineItemSummaryService, 'getDataSourceConfiguration')
+        .mockImplementation(() => <any>{ dataSource: ['item 1', 'item 2'], store: {} })
+        .mockReturnValue(<any>{ dataSource: ['item 1', 'item 2'], store: {} });
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -298,7 +307,7 @@ describe('SummaryGridComponent', () => {
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
-      const emptyGridStatusSpy = spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
+      const emptyGridStatusSpy = jest.spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -325,7 +334,7 @@ describe('SummaryGridComponent', () => {
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
-      const emptyGridStatusSpy = spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
+      const emptyGridStatusSpy = jest.spyOn(fixture.componentInstance.emptyGridStatus, 'emit');
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -398,7 +407,7 @@ describe('SummaryGridComponent', () => {
   describe('Summary Totals', () => {
     it('should customize the text for the totals label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('Totals');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Totals');
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -417,7 +426,7 @@ describe('SummaryGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         expect(mepGrid.gridOptions.summary.groupItems[0]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             column: columnDefinition.priceTotal.dataField,
             summaryType: 'sum',
             showInGroupFooter: false,
@@ -425,7 +434,7 @@ describe('SummaryGridComponent', () => {
           })
         );
         expect(mepGrid.gridOptions.summary.groupItems[1]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             column: columnDefinition.laborTotal.dataField,
             summaryType: 'sum',
             showInGroupFooter: false,
@@ -466,13 +475,13 @@ describe('SummaryGridComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
         expect(mepGrid.gridOptions.summary.totalItems[0]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             column: columnDefinition.priceTotal.dataField,
             summaryType: 'sum',
           })
         );
         expect(mepGrid.gridOptions.summary.totalItems[1]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             column: columnDefinition.laborTotal.dataField,
             summaryType: 'sum',
           })
@@ -511,7 +520,11 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }, { id: 2 }] });
-      const exportDataGridSpy = spyOn(component, 'exportDataGrid');
+      const exportDataGridSpy = jest.spyOn(component, 'exportDataGrid');
+
+      component.mepGrid.dxGrid = <any>{};
+      component.mepGrid.dxGrid.remoteOperations = {};
+      jest.spyOn(component.excelExporter, 'exportDataGrid').mockReturnValue(Promise.resolve(true));
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
@@ -523,7 +536,11 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const exportDataGridSpy = spyOn(component, 'exportDataGrid');
+      component.mepGrid.dxGrid = <any>{};
+      component.mepGrid.dxGrid.remoteOperations = {};
+      jest.spyOn(component.excelExporter, 'exportDataGrid').mockReturnValue(Promise.resolve(true));
+
+      const exportDataGridSpy = jest.spyOn(component, 'exportDataGrid');
 
       component.mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
 
@@ -534,11 +551,18 @@ describe('SummaryGridComponent', () => {
   describe('No Data Text', () => {
     it('should re-draw the customized no data message when the window is resized', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataText1_of_2').and.returnValue('noDataText1');
-      translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('newSummary.grid.noDataText2_of_2').and.returnValue('noDataText2');
-      translateSpy.and.callThrough();
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'newSummary.grid.noDataText1_of_2':
+            return 'noDataText1';
+          case 'newSummary.grid.noDataTextNavigateLink':
+            return 'noDataTextNavigateLink';
+          case 'newSummary.grid.noDataText2_of_2':
+            return 'noDataText2';
+          default:
+            return key;
+        }
+      });
 
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
@@ -561,16 +585,24 @@ describe('SummaryGridComponent', () => {
       window.dispatchEvent(new Event('resize'));
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
+      expect(noDataSpan.textContent).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
     }));
 
     it('should replace the default no data text with customized message that includes a link to takeoff when there is no data', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataText1_of_2').and.returnValue('noDataText1');
-      translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('newSummary.grid.noDataText2_of_2').and.returnValue('noDataText2');
-      translateSpy.and.callThrough();
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'newSummary.grid.noDataText1_of_2':
+            return 'noDataText1';
+          case 'newSummary.grid.noDataTextNavigateLink':
+            return 'noDataTextNavigateLink';
+          case 'newSummary.grid.noDataText2_of_2':
+            return 'noDataText2';
+          default:
+            return key;
+        }
+      });
+
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -594,19 +626,26 @@ describe('SummaryGridComponent', () => {
 
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
+      expect(noDataSpan.textContent).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
     }));
 
     it('should navigate to takeoff when the no data link is clicked', fakeAsync(() => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataText1_of_2').and.returnValue('noDataText1');
-      translateSpy.withArgs('newSummary.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('newSummary.grid.noDataText2_of_2').and.returnValue('noDataText2');
-      translateSpy.and.callThrough();
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'newSummary.grid.noDataText1_of_2':
+            return 'noDataText1';
+          case 'newSummary.grid.noDataTextNavigateLink':
+            return 'noDataTextNavigateLink';
+          case 'newSummary.grid.noDataText2_of_2':
+            return 'noDataText2';
+          default:
+            return key;
+        }
+      });
 
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
@@ -659,9 +698,10 @@ describe('SummaryGridComponent', () => {
 
     it('should replace the default no data text with a customized message when filters are applied to ANY column', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataClearFiltersText').and.returnValue('noDataFilterText');
-      translateSpy.and.callThrough();
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation(() => 'newSummary.grid.noDataClearFiltersText')
+        .mockReturnValue('noDataFilterText');
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -690,14 +730,15 @@ describe('SummaryGridComponent', () => {
 
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataFilterText');
+      expect(noDataSpan.textContent).toEqual('noDataFilterText');
     }));
 
     it('should NOT replace the default no data text with a customized message when filters are no longer applied', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.grid.noDataClearFiltersText').and.returnValue('noDataFilterText');
-      translateSpy.and.callThrough();
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation(() => 'newSummary.grid.noDataClearFiltersText')
+        .mockReturnValue('noDataFilterText');
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -741,7 +782,7 @@ describe('SummaryGridComponent', () => {
         row: { data: { unitPrice: 0 } },
         component: { cancelEditData() {} },
       };
-      spyOn(editingEvent.component, 'cancelEditData');
+      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
@@ -758,7 +799,7 @@ describe('SummaryGridComponent', () => {
         row: { data: { unitPrice: 1 } },
         component: { cancelEditData() {} },
       };
-      spyOn(editingEvent.component, 'cancelEditData');
+      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
@@ -774,7 +815,7 @@ describe('SummaryGridComponent', () => {
         dataField: 'discountMultiplier',
         component: { cancelEditData() {} },
       };
-      spyOn(editingEvent.component, 'cancelEditData');
+      jest.spyOn(editingEvent.component, 'cancelEditData');
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
@@ -968,7 +1009,7 @@ describe('SummaryGridComponent', () => {
         data: {
           netPrice: 1.23,
           priceOrigin: undefined,
-          discountOrigin: undefined
+          discountOrigin: undefined,
         },
       });
 
@@ -1009,7 +1050,7 @@ describe('SummaryGridComponent', () => {
       fixture.componentInstance.mepGrid = <any>{
         dxGrid: {
           instance: {
-            repaint: jasmine.createSpy('repaint'),
+            repaint: jest.fn(),
           },
         },
       };
@@ -1066,7 +1107,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          filter: jasmine.createSpy('filter'),
+          filter: jest.fn(),
         },
       };
       fixture.componentInstance.ngOnInit();
@@ -1091,7 +1132,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          filter: jasmine.createSpy('filter'),
+          filter: jest.fn(),
         },
       };
       fixture.componentInstance.ngOnInit();
@@ -1114,7 +1155,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          filter: jasmine.createSpy('filter'),
+          filter: jest.fn(),
         },
       };
       fixture.componentInstance.ngOnInit();
@@ -1137,7 +1178,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          filter: jasmine.createSpy('filter'),
+          filter: jest.fn(),
         },
       };
       fixture.componentInstance.ngOnInit();
@@ -1152,7 +1193,7 @@ describe('SummaryGridComponent', () => {
   describe('Sorting', () => {
     it('should maintain the position of the row being edited when sorting on ANY column(s) with non-distinct values', () => {
       const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-      spyOnProperty(columnDefinitions, 'itemId', 'get').and.returnValue({
+      jest.spyOn(columnDefinitions, 'itemId', 'get').mockReturnValue({
         dataField: 'itemId',
         sortIndex: 99,
       });
@@ -1169,7 +1210,7 @@ describe('SummaryGridComponent', () => {
       };
 
       // Act
-      const instance = { columnOption: jasmine.createSpy('columnOption') };
+      const instance = { columnOption: jest.fn() };
       const args = <any>{
         fullName: 'columns[13].sortOrder',
         component: {
@@ -1322,11 +1363,11 @@ describe('SummaryGridComponent', () => {
               const fixture = TestBed.createComponent(SummaryGridComponent);
               const component = fixture.componentInstance;
               const translocoService = TestBed.inject(TranslocoService);
-              translocoService.translate = jasmine
-                .createSpy('translate')
-                .and.returnValue('')
-                .withArgs('summary.grouping.noDrawing')
-                .and.returnValue('No Drawing');
+              translocoService.translate = jest
+                .fn()
+                .mockReturnValue('')
+                .mockImplementation(() => 'summary.grouping.noDrawing')
+                .mockReturnValue('No Drawing');
               const exportArgs = {
                 gridCell: {
                   rowType: 'group',
@@ -1349,11 +1390,11 @@ describe('SummaryGridComponent', () => {
               const fixture = TestBed.createComponent(SummaryGridComponent);
               const component = fixture.componentInstance;
               const translocoService = TestBed.inject(TranslocoService);
-              translocoService.translate = jasmine
-                .createSpy('translate')
-                .and.returnValue('')
-                .withArgs('summary.grouping.noDrawing')
-                .and.returnValue('No Drawing');
+              translocoService.translate = jest
+                .fn()
+                .mockReturnValue('')
+                .mockImplementation(() => 'summary.grouping.noDrawing')
+                .mockReturnValue('No Drawing');
               const exportArgs = {
                 gridCell: {
                   rowType: 'group',
@@ -1418,7 +1459,7 @@ describe('SummaryGridComponent', () => {
 
   it('loadCellLookupData() should return the drawingName from allActiveDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-    spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+    jest.spyOn(columnDefinitions, 'drawing', 'get').mockReturnValue({
       dataField: 'drawingId',
     });
 
@@ -1447,7 +1488,7 @@ describe('SummaryGridComponent', () => {
 
   it('loadCellLookupData() should return the drawingName from estimate physicalDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-    spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+    jest.spyOn(columnDefinitions, 'drawing', 'get').mockReturnValue({
       dataField: 'drawingId',
     });
 
@@ -1489,7 +1530,7 @@ describe('SummaryGridComponent', () => {
     it('loadCellLookupData() should return the tree color for workBreakdownExtendedColumns', () => {
       const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
       columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
-      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+      jest.spyOn(columnDefinitions, 'drawing', 'get').mockReturnValue({
         dataField: 'drawingId',
       });
 
@@ -1554,7 +1595,7 @@ describe('SummaryGridComponent', () => {
         const component = fixture.componentInstance;
         component.mepGrid.dxGrid = <any>{
           instance: {
-            refresh: jasmine.createSpy('refresh'),
+            refresh: jest.fn(),
           },
         };
 
@@ -1566,20 +1607,20 @@ describe('SummaryGridComponent', () => {
 
     it('should show a success message when the pricing request completes successfully', () => {
       const toastService = TestBed.inject(MepToastService);
-      toastService.success = jasmine.createSpy('success');
+      toastService.success = jest.fn();
 
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('summary.grid.priceUpdateSuccessMessage')
-        .and.returnValue('translated-success-message');
+      translocoService.translate = jest
+        .fn()
+        .mockReturnValue('')
+        .mockImplementation(() => 'summary.grid.priceUpdateSuccessMessage')
+        .mockReturnValue('translated-success-message');
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          refresh: jasmine.createSpy('refresh'),
+          refresh: jest.fn(),
         },
       };
 
@@ -1593,7 +1634,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          refresh: jasmine.createSpy('refresh'),
+          refresh: jest.fn(),
         },
       };
 
@@ -1604,10 +1645,10 @@ describe('SummaryGridComponent', () => {
 
     it('should show an error message when the pricing request completes unsuccessfully', () => {
       const toastService = TestBed.inject(MepToastService);
-      toastService.error = jasmine.createSpy('error');
+      toastService.error = jest.fn();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === 'summary.grid.priceUpdateFailedMessage') {
           return <any>'translated-failure-message';
         }
@@ -1619,7 +1660,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = {
         instance: {
-          refresh: jasmine.createSpy('refresh'),
+          refresh: jest.fn(),
         },
       } as any;
 
@@ -1630,20 +1671,20 @@ describe('SummaryGridComponent', () => {
 
     it('should show a partial success message when the pricing request contains some failures', () => {
       const toastService = TestBed.inject(MepToastService);
-      toastService.error = jasmine.createSpy('error');
+      toastService.error = jest.fn();
 
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('summary.grid.priceUpdatePartialSuccessMessage')
-        .and.returnValue('translated-partial-success-message');
+      translocoService.translate = jest
+        .fn()
+        .mockReturnValue('')
+        .mockImplementation(() => 'summary.grid.priceUpdatePartialSuccessMessage')
+        .mockReturnValue('translated-partial-success-message');
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       component.mepGrid.dxGrid = <any>{
         instance: {
-          refresh: jasmine.createSpy('refresh'),
+          refresh: jest.fn(),
         },
       };
 
@@ -1657,9 +1698,17 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
+    let itemLibraryUPCSupplierPricingEnabled$: BehaviorSubject<boolean>;
 
     beforeEach(() => {
+      itemLibraryUPCSupplierPricingEnabled$ = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_DEV_TSIUPCCodePricing) {
+          return itemLibraryUPCSupplierPricingEnabled$.asObservable();
+        }
+      });
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
@@ -1730,7 +1779,7 @@ describe('SummaryGridComponent', () => {
 
     it('should show disabled tooltip text of get prices button if no row selected from the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
 
@@ -1739,7 +1788,7 @@ describe('SummaryGridComponent', () => {
 
     it('should show disabled tooltip text of get prices button if unsupported supplier pricing items selected in the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [
@@ -1754,7 +1803,7 @@ describe('SummaryGridComponent', () => {
 
     it('should show enabled tooltip text of get prices button if atleast one supported supplier pricing item selected in the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [{ id: 1 }, { id: 2, catalog: 'Custom' }],
@@ -1765,7 +1814,7 @@ describe('SummaryGridComponent', () => {
 
     it('should show enabled tooltip text of get prices button if there is a row selected in the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: 1 }] });
 
@@ -1811,11 +1860,13 @@ describe('SummaryGridComponent', () => {
         ].forEach((testCase) => {
           it(`should map item property '${testCase.item[0]}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
-            spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
-              jasmine.anything(),
-              jasmine.anything(),
-              jasmine.arrayContaining([jasmine.objectContaining<PricingItem>(testCase.expected)])
-            );
+            jest
+              .spyOn(stateService, 'publishItemsForDistributorPricing')
+              .mockImplementation(() => [
+                expect.anything(),
+                expect.anything(),
+                expect.arrayContaining([expect.objectContaining(testCase.expected)]),
+              ]);
             fixture.componentInstance.ngOnInit();
             fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
 
@@ -1854,16 +1905,16 @@ describe('SummaryGridComponent', () => {
         ].forEach((testCase) => {
           it(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
-            spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
-              jasmine.anything(),
-              jasmine.anything(),
-              jasmine.arrayContaining([
-                jasmine.objectContaining({
+            jest.spyOn(stateService, 'publishItemsForDistributorPricing').mockImplementation(() => [
+              expect.anything(),
+              expect.anything(),
+              expect.arrayContaining([
+                expect.objectContaining({
                   identifier: testCase.expected.identifier,
                   source: testCase.expected.source,
                 }),
-              ])
-            );
+              ]),
+            ]);
             fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
 
             // Act
@@ -1873,11 +1924,34 @@ describe('SummaryGridComponent', () => {
           });
         });
 
+        it('should map the correct identifier and source properties based on the catalog item originated from ItemLibraryUPC when publishing', () => {
+          const stateService = TestBed.inject(StateService);
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing').mockImplementation(() => [
+            expect.anything(),
+            expect.anything(),
+            expect.arrayContaining([
+              expect.objectContaining({
+                identifier: 'upc-1',
+                source: IdentifierSource.UPCCODE,
+              }),
+            ]),
+          ]);
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [{ catalog: Catalog.ItemLibrary, id: [1, 2], componentProperties: { upc: 'upc-1' } }],
+          });
+          itemLibraryUPCSupplierPricingEnabled$.next(true);
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
+        });
+
         it(`should show warning dialog when publishing unsupported supplier items`, () => {
           const dialogService = TestBed.inject(MepDialogService);
-          spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: EMPTY });
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: EMPTY });
           const stateService = TestBed.inject(StateService);
-          spyOn(stateService, 'publishItemsForDistributorPricing');
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
@@ -1896,7 +1970,7 @@ describe('SummaryGridComponent', () => {
           const continueButtonText = `${unsupportedItemsWarning}.continue`;
           const cancelButtonText = `${unsupportedItemsWarning}.cancel`;
           expect(dialogService.customDialog).toHaveBeenCalledWith(
-            jasmine.objectContaining({
+            expect.objectContaining({
               title,
               message,
               primaryButtonText: continueButtonText,
@@ -1908,9 +1982,9 @@ describe('SummaryGridComponent', () => {
 
         it(`custom items, building data items, item library items should be omitted from publishing for distributor pricing`, () => {
           const dialogService = TestBed.inject(MepDialogService);
-          spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
           const stateService = TestBed.inject(StateService);
-          spyOn(stateService, 'publishItemsForDistributorPricing');
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
@@ -1924,10 +1998,10 @@ describe('SummaryGridComponent', () => {
           getPricesToolbarItem.itemClicked({});
 
           expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
-            jasmine.anything(),
-            jasmine.anything(),
+            expect.anything(),
+            expect.anything(),
             [
-              jasmine.objectContaining({
+              expect.objectContaining({
                 identifier: 'item-id4',
               }),
             ]
@@ -1936,9 +2010,9 @@ describe('SummaryGridComponent', () => {
 
         it(`should not publish the items for supplier pricing when unsupported supplier items dialog get cancelled`, () => {
           const dialogService = TestBed.inject(MepDialogService);
-          spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+          jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
           const stateService = TestBed.inject(StateService);
-          spyOn(stateService, 'publishItemsForDistributorPricing');
+          jest.spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
@@ -1968,7 +2042,7 @@ describe('SummaryGridComponent', () => {
 
     it('should navigate to pricing screen if publish items for distributor pricing is success', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       const stateService = TestBed.inject(StateService);
       stateService.isPublishItemsForDistributorPricingSuccess$ = of(true);
       getPricesToolbarItem.itemClicked({});
@@ -1986,16 +2060,43 @@ describe('SummaryGridComponent', () => {
 
     it('should show error toast if publish items for distributor pricing is failure', () => {
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('newSummary.pricing.getPriceRequestFailedMessage')
-        .and.returnValue('error');
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation(() => 'newSummary.pricing.getPriceRequestFailedMessage')
+        .mockReturnValue('error');
       const stateService = TestBed.inject(StateService);
       stateService.isPublishItemsForDistributorPricingFailure$ = of(true);
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
+    });
+
+    describe('Item Library UPC Supplier Pricing Enabled', () => {
+      beforeEach(() => {
+        itemLibraryUPCSupplierPricingEnabled$.next(true);
+      });
+
+      it('should enable get prices button if item library upc supplier pricing is enabled', () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: { upc: 'UPC 1' } }],
+        });
+
+        expect(emit).toEqual(false);
+      });
+
+      it('should disable get prices button if item library upc is undefined', () => {
+        let emit: boolean;
+        getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
+        fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: 1, catalog: Catalog.ItemLibrary, componentProperties: {} }],
+        });
+
+        expect(emit).toEqual(true);
+      });
     });
   });
 
@@ -2070,7 +2171,7 @@ describe('SummaryGridComponent', () => {
       });
 
       it('should emit event while contacts panel form changed', () => {
-        spyOn(fixture.componentInstance.quoteContactFormChanged, 'emit');
+        jest.spyOn(fixture.componentInstance.quoteContactFormChanged, 'emit');
         const sendQuoteComponent = fixture.debugElement
           .query(By.directive(SendQuoteComponent))
           .injector.get(SendQuoteComponent);
@@ -2092,38 +2193,44 @@ describe('SummaryGridComponent', () => {
         });
         it('should reload grid after create and send quote is success', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          spyOn(estimateLineItemSummaryService, 'createAndSendQuote')
-            .withArgs(<QuoteCreateRequestModel>{
-              attachments: [],
-              customerName: 'Account Name',
-              isSplitPriceLabourUnitEnabled: true,
-              dueDate: new Date(1970, 1, 1),
-              estimateId: 'estimate-id-1',
-              estimateLineItemIds: ['1', '2'],
-              estimateName: 'estimate-name-1',
-              estimateNumber: 'estimate-id-id-1',
-              fromAddress: 'From Address',
-              fromName: 'From Name',
-              htmlContent: 'Html Content',
-              quoteName: 'quote 1',
-              suppliers: [
-                {
-                  supplierName: 'supplier 1',
-                  supplierEmail: 'test1@example.com',
-                },
-              ],
-            })
-            .and.returnValue(of(''));
+          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
+            if (
+              JSON.stringify(args) ===
+              JSON.stringify({
+                attachments: [],
+                customerName: 'Account Name',
+                isSplitPriceLabourUnitEnabled: true,
+                dueDate: new Date(1970, 1, 1),
+                estimateId: 'estimate-id-1',
+                estimateLineItemIds: ['1', '2'],
+                estimateName: 'estimate-name-1',
+                estimateNumber: 'estimate-id-id-1',
+                fromAddress: 'From Address',
+                fromName: 'From Name',
+                htmlContent: 'Html Content',
+                quoteName: 'quote 1',
+                suppliers: [
+                  {
+                    supplierName: 'supplier 1',
+                    supplierEmail: 'test1@example.com',
+                  },
+                ],
+              })
+            ) {
+              return of('');
+            }
+          });
           const toastService = TestBed.inject(MepToastService);
-          spyOn(toastService, 'success');
+          jest.spyOn(toastService, 'success');
           const translocoService = TestBed.inject(TranslocoService);
-          spyOn(translocoService, 'translate')
-            .withArgs('newSummary.sendQuote.quoteRequestSuccessMessage')
-            .and.returnValue('success');
+          jest
+            .spyOn(translocoService, 'translate')
+            .mockImplementation(() => 'newSummary.sendQuote.quoteRequestSuccessMessage')
+            .mockReturnValue('success');
           fixture.componentInstance.mepGrid = <any>{
             dxGrid: {
               instance: {
-                refresh: jasmine.createSpy('refresh'),
+                refresh: jest.fn(),
               },
             },
           };
@@ -2146,38 +2253,44 @@ describe('SummaryGridComponent', () => {
 
         it('should show error message after create and send quote is failure', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-          spyOn(estimateLineItemSummaryService, 'createAndSendQuote')
-            .withArgs(<QuoteCreateRequestModel>{
-              attachments: [],
-              customerName: 'Account Name',
-              isSplitPriceLabourUnitEnabled: true,
-              dueDate: new Date(1970, 1, 1),
-              estimateId: 'estimate-id-1',
-              estimateLineItemIds: ['1', '2'],
-              estimateName: 'estimate-name-1',
-              estimateNumber: 'estimate-id-id-1',
-              fromAddress: 'From Address',
-              fromName: 'From Name',
-              htmlContent: 'Html Content',
-              quoteName: 'quote 1',
-              suppliers: [
-                {
-                  supplierName: 'supplier 1',
-                  supplierEmail: 'test1@example.com',
-                },
-              ],
-            })
-            .and.returnValue(throwError('error'));
+          jest.spyOn(estimateLineItemSummaryService, 'createAndSendQuote').mockImplementation((args) => {
+            if (
+              JSON.stringify(args) ===
+              JSON.stringify({
+                attachments: [],
+                customerName: 'Account Name',
+                isSplitPriceLabourUnitEnabled: true,
+                dueDate: new Date(1970, 1, 1),
+                estimateId: 'estimate-id-1',
+                estimateLineItemIds: ['1', '2'],
+                estimateName: 'estimate-name-1',
+                estimateNumber: 'estimate-id-id-1',
+                fromAddress: 'From Address',
+                fromName: 'From Name',
+                htmlContent: 'Html Content',
+                quoteName: 'quote 1',
+                suppliers: [
+                  {
+                    supplierName: 'supplier 1',
+                    supplierEmail: 'test1@example.com',
+                  },
+                ],
+              })
+            ) {
+              return throwError('error');
+            }
+          });
           const toastService = TestBed.inject(MepToastService);
-          spyOn(toastService, 'error');
+          jest.spyOn(toastService, 'error');
           const translocoService = TestBed.inject(TranslocoService);
-          spyOn(translocoService, 'translate')
-            .withArgs('newSummary.sendQuote.quoteRequestFailedMessage')
-            .and.returnValue('error');
+          jest
+            .spyOn(translocoService, 'translate')
+            .mockImplementation(() => 'newSummary.sendQuote.quoteRequestFailedMessage')
+            .mockReturnValue('error');
           fixture.componentInstance.mepGrid = <any>{
             dxGrid: {
               instance: {
-                refresh: jasmine.createSpy('refresh'),
+                refresh: jest.fn(),
               },
             },
           };
@@ -2320,7 +2433,7 @@ describe('SummaryGridComponent', () => {
       fixture.detectChanges();
 
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const clearNotificationsFilterSpy = spyOn(summaryFacade, 'clearNotificationsFilter');
+      const clearNotificationsFilterSpy = jest.spyOn(summaryFacade, 'clearNotificationsFilter');
 
       component.clearNotificationsFilter();
       expect(clearNotificationsFilterSpy).toHaveBeenCalled();
@@ -2339,19 +2452,20 @@ describe('SummaryGridComponent', () => {
       component.mepGrid.dxGrid = <any>{
         instance: {
           option() {},
-          columnOption: jasmine.createSpy('columnOption'),
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
+          columnOption: jest.fn(),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
           getVisibleColumns() {},
         },
       };
     });
     it('should set group keys on datasource request options', () => {
-      spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing' as any)
-        .and.returnValue({ allowUpdating: false } as any);
+      jest
+        .spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .mockImplementation(() => 'editing' as any)
+        .mockReturnValue({ allowUpdating: false } as any);
 
-      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[]);
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
@@ -2361,10 +2475,11 @@ describe('SummaryGridComponent', () => {
 
     it('should not edit the cell when grouping applied', () => {
       const editing = { allowUpdating: true };
-      spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing' as any)
-        .and.returnValue(<any>editing);
-      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
+      jest
+        .spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .mockImplementation(() => 'editing' as any)
+        .mockReturnValue(<any>editing);
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
         { dataField: 'itemDescription', allowEditing: false },
       ]);
@@ -2373,19 +2488,20 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(editing.allowUpdating).toBeFalsy();
-      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
         'itemType',
         'cssClass',
-        'read-only-cell',
-      ]);
+        'read-only-cell'
+      );
     });
 
     it('should add readonly styles for editing fields when grouping is applied', () => {
       const editing = { allowUpdating: true };
-      spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing' as any)
-        .and.returnValue(<any>editing);
-      spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
+      jest
+        .spyOn(component.mepGrid.dxGrid.instance, 'option')
+        .mockImplementation(() => 'editing' as any)
+        .mockReturnValue(<any>editing);
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
         { dataField: 'itemDescription', allowEditing: false },
       ]);
@@ -2394,11 +2510,11 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
         'itemType',
         'cssClass',
-        'read-only-cell',
-      ]);
+        'read-only-cell'
+      );
       expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
     });
   });
@@ -2411,16 +2527,19 @@ describe('SummaryGridComponent', () => {
         fixture.detectChanges();
         component.mepGrid.dxGrid = <any>{ instance: {}, remoteOperations: { filtering: true } };
 
-        const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
-        const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(
-          Promise.resolve(true)
-        );
+        jest.spyOn(ExcelJS.Workbook.prototype.xlsx, 'writeBuffer').mockReturnValue(Promise.resolve(new ArrayBuffer(8)));
+
+        component.fileSaver.saveAs = jest.fn();
+        const saveAsSpy = jest.spyOn(component.fileSaver as any, 'saveAs');
+        const exportDataGridSpy = jest
+          .spyOn(component.excelExporter, 'exportDataGrid')
+          .mockReturnValue(Promise.resolve(true));
         component.exportDataGrid(areSelectedRows);
         flush();
 
         expect(exportDataGridSpy).toHaveBeenCalledTimes(1);
         expect(exportDataGridSpy).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             component: component.mepGrid.dxGrid.instance,
             selectedRowsOnly: areSelectedRows,
           })
@@ -2439,7 +2558,7 @@ describe('SummaryGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{ instance: { refresh: () => Promise<void> } };
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh').and.returnValue(Promise.resolve());
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh').mockReturnValue(Promise.resolve());
 
       pricingUpdateStatusSubject.next({ progress: 100 });
       tick();

@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySpoolTagComponent } from './cable-tray-spool-tag.component';
 import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
-import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -126,7 +125,7 @@ describe('CableTraySpoolTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true }
+      { label: '', value: 0, isMetric: true, minValue: 0 }
     ]);
   });
 
@@ -208,7 +207,7 @@ describe('CableTraySpoolTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true, minValue: 0 },
     ]);
   });
 

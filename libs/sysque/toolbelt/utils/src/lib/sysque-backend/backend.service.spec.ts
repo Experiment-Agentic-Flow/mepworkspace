@@ -293,7 +293,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
-      nominalSize: false,
+      isNominalSize: false,
       menuInfo: [],
     };
     const mockResult = result;
@@ -329,14 +329,13 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
-      nominalSize: false,
+      isNominalSize: false,
       menuInfo: [],
     };
     const result: ElectricalSettingsStatusChanges = {
       settingName: '',
       returnCodes: ElectricalSettingsReturnCodes.Success,
-      applicationName: '',
-      settingNameDuplicate: '',
+      applicationName: ''
     };
     const mockResult = result;
     jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
@@ -356,7 +355,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
-      nominalSize: false,
+      isNominalSize: false,
       menuInfo: [],
     };
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
@@ -481,5 +480,28 @@ describe('BackendService', () => {
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateGenericFittings);
     expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should send request for onSystemManagerItemClick with the correct parameters', () => {
+    const route = 'testRoute';
+    const width = 123;
+    const height = 456;
+    const spy = jest.spyOn(service.messageHandler, 'sendRequestAsync');
+
+    service.onSystemManagerItemClick(route, width, height);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.OnSystemManagerItemClick, [route, width, height]);
+  });
+
+  it('should return an Observable<void> when onSystemManagerItemClick is called', (done) => {
+    const route = 'testRoute';
+    const width = 123;
+    const height = 456;
+    jest.spyOn(service.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve());
+
+    service.onSystemManagerItemClick(route, width, height).subscribe((result) => {
+      expect(result).toBeUndefined();
+      done();
+    });
   });
 });

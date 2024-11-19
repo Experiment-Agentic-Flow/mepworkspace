@@ -1,3 +1,5 @@
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Presentation;
 using liveCount_e2e.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -26,7 +28,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
     private TakeoffManagerTableHelper _takeoffManagerTableHelper;
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
-    private string TakeoffItemDescription = "VicoNext " + id;
+    private AddTakeoffItemSidePanelPage _addTakeoffItemSidePanelPage;
+    private string TakeoffItemDescription = "VicoNext ";
 
     public EditTakeoffItemStepDefinitions(
       WebDriverManager webDriverManager,
@@ -34,7 +37,8 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       TakeoffManagerTableHelper takeoffManagerTableHelper,
       TakeoffItemDto takeoffItemDataProvided,
       Spinners spinners,
-      WaitHelper waitHelper)
+      WaitHelper waitHelper,
+      AddTakeoffItemSidePanelPage addTakeoffItemSidePanelPage)
     {
       _webDriverManager = webDriverManager;
       _takeoffManagerTablePage = takeoffManagerTablePage;
@@ -42,6 +46,7 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       _takeoffItemDataProvided = takeoffItemDataProvided;
       _spinners = spinners;
       _waitHelper = waitHelper;
+      _addTakeoffItemSidePanelPage = addTakeoffItemSidePanelPage;
     }
 
     [Then(@"the Count quantity cell cannot be manually edited")]
@@ -60,17 +65,21 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       Assert.Equal("1", actualQuantityGridCellValue);
     }
 
-    [Then(@"the estimator shouldn't be able to change the Item Type in the Takeoff Manager Table")]
-    public void ThenTheEstimatorShouldntBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
+    [Then(@"Then the estimator should be able to change the Item Type in the Takeoff Manager Table")]
+    public void ThenTheEstimatorShouldBeAbleToChangeTheItemTypeInTheTakeoffManagerTable()
     {
       _takeoffManagerTablePage.ClickItemTypeDropDownCellByIndex(0);
-      Assert.False(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
+      Assert.True(_takeoffManagerTablePage.IsActiveItemTypeCellEnabled());
     }
 
-    [Then(@"the updated description should be displayed in the takeoff manager")]
+    [Then(@"the updated description should be displayed in the takeoff manger")]
     public void ThenTheUpdatedDescriptionShouldBeDisplayedInTheTakeoffManager()
     {
-      Assert.Equal(_takeoffItemDataProvided.Description, _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode());
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
+      _takeoffManagerTablePage.ClickViewMenuDropDown();
+      Assert.Equal(_takeoffItemDataProvided.Description.Trim(), _takeoffManagerTablePage.ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode().Trim());
     }
 
     [When(@"presses the tab key")]
@@ -95,6 +104,18 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys("1");
     }
 
+    [When(@"the estimator modifies the description for the first takeoff item")]
+    public void WhenTheEstimatorModifiesTheDescriptionForTheFirstTakeoffItem()
+    {
+      _waitHelper.PowerNap("xlarge");
+      _takeoffItemDataProvided.Description = TakeoffItemDescription;
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
+      _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
+    }
+
+    [When(@"the estimator modifies the description for the first takeoff element of a takeoff item")]
     [When(@"the estimator modifies the description of the recently added takeoff item")]
     public void WhenTheEstimatorModifiesTheDescriptionOfTheRecentlyAddedTakeoffItem()
     {
@@ -104,6 +125,19 @@ namespace liveCount_e2e.Steps.TakeoffManager.EditTakeoffItem
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("xlarge");
       _takeoffManagerTablePage.EditTakeoffItemDescription(_takeoffItemDataProvided.Description, 0);
+    }
+
+    [When(@"the estimator clicking the Add New Takeoff Element to Selected Takeoff Item button")]
+    public void WhenTheEstimatorClickingTheAddNewTakeoffElementToSelectedTakeoffItemButton()
+    {
+      _takeoffManagerTablePage.ClickSelectRow(0);
+      _takeoffManagerTablePage.ClickAddNewTakeoffElementToSelectedTakeoffItemButton();
+    }
+
+    [Then(@"the side panel should show Updated Description as the default description")]
+    public void ThenTheSidePanelShouldShowUpdatedDescriptionAsTheDefaultDescription()
+    {
+      Assert.Contains(_takeoffItemDataProvided.Description.Trim(), _addTakeoffItemSidePanelPage.ReturnAddTakeoffElementDescription().Trim());
     }
   }
 }

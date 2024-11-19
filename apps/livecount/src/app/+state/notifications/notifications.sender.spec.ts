@@ -2,18 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
 describe('NotificationsSender', () => {
-  let activeCanvasService: ActiveCanvasService;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
@@ -22,10 +21,6 @@ describe('NotificationsSender', () => {
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.cancelRun$ = new Subject();
-    spyOnAllFunctions(activeCanvasService);
-
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
 
@@ -42,24 +37,23 @@ describe('NotificationsSender', () => {
 
     detachedWindowService = MockService(DetachedWindowService);
     spyOnAllFunctions(detachedWindowService);
-    (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
+    (detachedWindowService.isThisWindowDetached as jest.Mock).mockReturnValue(false);
 
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      get nextTakeoff() {
+      get takeoffInProgress() {
         return undefined;
       },
       get takeoffQtyOrLinkChanged$() {
         return EMPTY;
       },
-      clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
+      get cancelRunSuccess$() {
+        return EMPTY;
+      },
+      clearTakeoffInProgress: jest.fn().mockName('clearTakeoffInProgress'),
     });
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: ActiveCanvasService,
-          useValue: activeCanvasService,
-        },
         {
           provide: AnnotationQuantityProcessor,
           useValue: annotationQuantityProcessor,
@@ -82,9 +76,9 @@ describe('NotificationsSender', () => {
   });
 
   describe('initialize', () => {
-    let sendMessage: jasmine.Spy;
+    let sendMessage: jest.Mock;
     beforeEach(() => {
-      sendMessage = jasmine.createSpy('sendMessage');
+      sendMessage = jest.fn().mockName('sendMessage');
     });
 
     it('should send "setDrawingActive" if selected drawing id changes', () => {
@@ -100,7 +94,7 @@ describe('NotificationsSender', () => {
         actionParams: { drawingId: 'drawing-id1' },
       });
 
-      sendMessage.calls.reset();
+      sendMessage.mockClear();
       selectedIdSubject.next('drawing-id2');
       expect(sendMessage).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.setDrawingActive,
@@ -108,7 +102,7 @@ describe('NotificationsSender', () => {
       });
 
       notificationsSender.ngOnDestroy();
-      sendMessage.calls.reset();
+      sendMessage.mockClear();
       selectedIdSubject.next('drawing-id3');
       expect(sendMessage).not.toHaveBeenCalled();
     });
@@ -123,26 +117,26 @@ describe('NotificationsSender', () => {
       selectedIdSubject.next(null);
       expect(sendMessage).not.toHaveBeenCalled();
 
-      sendMessage.calls.reset();
+      sendMessage.mock.calls.length = 0;
       selectedIdSubject.next('drawing-id2');
       expect(sendMessage).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.setDrawingActive,
         actionParams: { drawingId: 'drawing-id2' },
       });
 
-      sendMessage.calls.reset();
+      sendMessage.mock.calls.length = 0;
       selectedIdSubject.next(null);
       expect(sendMessage).not.toHaveBeenCalled();
     });
 
     it('should send "cancelTakeoff" signalR message on cancel run', () => {
-      const cancelRunSubject = new Subject<boolean>();
-      activeCanvasService.cancelRun$ = cancelRunSubject;
+      const cancelRunSubject = new Subject<{ isExternal: boolean }>();
+      jest.spyOn(graphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSubject);
 
       notificationsSender.initialize(sendMessage);
       expect(sendMessage).not.toHaveBeenCalled();
 
-      cancelRunSubject.next(false);
+      cancelRunSubject.next({ isExternal: false });
 
       expect(sendMessage).toHaveBeenCalledWith({
         action: NOTIFICATION_COMMANDS.cancelTakeoff,
@@ -152,15 +146,18 @@ describe('NotificationsSender', () => {
 
     describe('updateTakeoffData', () => {
       it('should be sent when a linked group is saved', () => {
-        const takeoffQtyOrLinkChanged = new Subject<{
+        const takeoffQtyOrLinkChangedSubject = new Subject<{
           takeoffIds: string[];
         }>();
-        spyOnProperty(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$').and.returnValue(takeoffQtyOrLinkChanged);
+
+        jest
+          .spyOn(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$', 'get')
+          .mockReturnValue(takeoffQtyOrLinkChangedSubject);
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
 
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantityProcessor.getGroupQuantities as jest.Mock).mockReturnValue({
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
@@ -179,7 +176,7 @@ describe('NotificationsSender', () => {
           },
         } as Scale);
 
-        takeoffQtyOrLinkChanged.next({
+        takeoffQtyOrLinkChangedSubject.next({
           takeoffIds: ['test-takeoff-id'],
         });
 
@@ -204,19 +201,21 @@ describe('NotificationsSender', () => {
       });
 
       it('should not be sent when an unlinked group is saved', () => {
-        const takeoffQtyOrLinkChanged = new Subject<{
+        const takeoffQtyOrLinkChangedSubject = new Subject<{
           takeoffIds: string[];
         }>();
-        spyOnProperty(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$').and.returnValue(takeoffQtyOrLinkChanged);
+        jest
+          .spyOn(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$', 'get')
+          .mockReturnValue(takeoffQtyOrLinkChangedSubject);
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
 
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+        jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
-        });
+        } as Quantities);
         annotationsFacade.annotationGroups$ = of([
           {
             id: 'test-group-id',
@@ -230,7 +229,7 @@ describe('NotificationsSender', () => {
           },
         } as Scale);
 
-        takeoffQtyOrLinkChanged.next({
+        takeoffQtyOrLinkChangedSubject.next({
           takeoffIds: [],
         });
 
@@ -283,7 +282,7 @@ describe('NotificationsSender', () => {
       });
 
       it('should do nothing if window is detached', () => {
-        (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
+        (detachedWindowService.isThisWindowDetached as jest.Mock).mockReturnValue(true);
 
         const takeoffId = 'takeoffId';
         const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;

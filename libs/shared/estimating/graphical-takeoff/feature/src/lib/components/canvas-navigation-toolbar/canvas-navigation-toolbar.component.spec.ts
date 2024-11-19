@@ -2,16 +2,12 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { BehaviorSubject, EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
@@ -19,23 +15,12 @@ import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.co
 describe('CanvasNavigationToolbarComponent', () => {
   let component: CanvasNavigationToolbarComponent;
   let fixture: ComponentFixture<CanvasNavigationToolbarComponent>;
-  let activeCanvasService: ActiveCanvasService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let toolsService: ToolsService;
 
   let getNavigationToolsSpy;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService, {
-      activeTool$: new BehaviorSubject(undefined),
-      polarMode$: EMPTY,
-      isCrossHairEnabled$: EMPTY,
-      toggleAnnotations$: EMPTY,
-      pointText$: EMPTY,
-      takeoffEditingDisabled$: EMPTY,
-    });
-    spyOnAllFunctions(activeCanvasService);
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
@@ -64,7 +49,6 @@ describe('CanvasNavigationToolbarComponent', () => {
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],
@@ -126,9 +110,9 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should set tool state value depending on canvas mode (select)', () => {
-      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
-      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
-      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const selectTool = { commandArgs: MODES.select, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { commandArgs: MODES.pan, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
       getNavigationToolsSpy.and.returnValue(navigationTools);
@@ -141,9 +125,9 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation mode (pan)', () => {
-      const selectTool = { tool: { name: MODES.select }, command: COMMAND.toggleMode } as CanvasCommand;
-      const panTool = { tool: { name: MODES.pan }, command: COMMAND.toggleMode } as CanvasCommand;
-      const annotationTool = { tool: { name: 'annotations' }, command: COMMAND.toggleMode } as CanvasCommand;
+      const selectTool = { commandArgs: MODES.select, command: COMMAND.toggleMode } as CanvasCommand;
+      const panTool = { commandArgs: MODES.pan, command: COMMAND.toggleMode } as CanvasCommand;
+      const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
       getNavigationToolsSpy.and.returnValue(navigationTools);

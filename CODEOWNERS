@@ -12,18 +12,17 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
-@@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers		  cosmin_rotariu@trimble.com gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
+@@@BlackPanthers		  cosmin_rotariu@trimble.com gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com mukeshkumar_jangir@trimble.com
 @@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com cristina_suliman@trimble.com mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com gabriel_buleandra@trimble.com
-@@@SoftServe              taras_lukhymenko@trimble.com andrii_ovchar@trimble.com
+@@@SoftServe1              taras_lukhymenko@trimble.com andrii_ovchar@trimble.com marius_golea@trimble.com
+@@@SoftServe2              anastasiia_derkach@trimble.com taras_kukuliak@trimble.com oleksandr_yaremchuk@trimble.com marius_golea@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
-apps/content-command-portal/                        @@Clams
 apps/analytics-portal/                              @@Analytics
 apps/csui/		                                    @@Atom
 apps/ctui/                                          @@Atom
@@ -38,8 +37,8 @@ apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
 apps/livecount/                                     @@PinkPanther
 apps/spdui/                                         @@Atom
 apps/sxui/                                          @@Blaze
-apps/sxmobile/                                      @@SoftServe
-apps/vendorweb3d/                                   @@SoftServe
+apps/sxmobile/                                      @@SoftServe1
+apps/vendorweb3d/                                   @@SoftServe2
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 
@@ -56,8 +55,8 @@ libs/hangers/        		                        @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Twine
 libs/sxui/                                          @@Blaze
-libs/sxmobile/                                      @@SoftServe
-libs/vendorweb3d/                                   @@SoftServe
+libs/sxmobile/                                      @@SoftServe1
+libs/vendorweb3d/                                   @@SoftServe2
 libs/sysque/                                        @@SysQue
 
 libs/electricaldomain/                              @@Rocket
@@ -71,7 +70,6 @@ libs/hcui/content-providers/	                    @@Willow
 libs/hcui/drawings/	                                @@EstimationMepGroup
 libs/hcui/estimate-export/	                        @@Quantum
 libs/hcui/estimates/	                            @@Beethoven @@Quantum
-libs/hcui/item-manager/	                            @@Phoenix
 libs/hcui/legacy/	                                @@EstimationMepGroup
 libs/hcui/mcaa/	                                    @@EstimationMepGroup
 libs/hcui/projects/	                                @@Beethoven @@Phoenix
@@ -111,7 +109,9 @@ libs/shared/content-providers/                      @@Willow
 libs/shared/content/unified-search/	                @@Willow
 
 libs/shared/estimating/annotation-layers/           @@PinkPanther
+libs/shared/estimating/annotation-styles/           @@PinkPanther
 libs/shared/estimating/annotations/	                @@PinkPanther @@Phoenix
+libs/shared/estimating/attachments/                 @@PinkPanther
 libs/shared/estimating/autocount/                   @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/           @@Atom
@@ -143,5 +143,9 @@ libs/shared/user-interface/icons/                   @@PinkPanther
 libs/shared/user-interface/mep-tree/                @@Atom
 libs/shared/utilities/                              @@EstimationMepGroup
 libs/shared/utilities/broadcast-channel/            @@Beethoven
+libs/shared/utilities/image/                        @@PinkPanther
+libs/shared/utilities/pdf/                          @@PinkPanther
+libs/shared/utilities/retry-strategy/               @@PinkPanther
+libs/shared/utilities/web-storage/                  @@PinkPanther
 
 libs/spdui/                                         @@Atom

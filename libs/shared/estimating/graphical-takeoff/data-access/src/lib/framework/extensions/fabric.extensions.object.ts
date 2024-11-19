@@ -40,7 +40,6 @@ export class FabricExtensionsObject {
           'multiPageId',
           'order',
           'ordinal',
-          'picklistId',
           'pointText',
           'pointTextBackground',
           'pointTextColor',
@@ -121,19 +120,6 @@ export class FabricExtensionsObject {
 
     function distanceBetween(point1: fabric.Point, point2: fabric.Point) {
       return Math.hypot(point1.x - point2.x, point1.y - point2.y);
-    }
-  }
-}
-
-declare global {
-  namespace fabric {
-    interface Object {
-      /**
-       * Resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and
-       * recalculating bounding box where necessary
-       */
-      resizeToScale(): void;
-      _requestRerender(): void;
     }
   }
 }

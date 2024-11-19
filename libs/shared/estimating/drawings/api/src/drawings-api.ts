@@ -49,6 +49,11 @@ export abstract class DrawingsApi {
   isDrawingsLoaded$: Observable<boolean>;
 
   /**
+   * Emits true if currently handling page reviews. Use this to know when the PDF renderer is busy.
+   */
+  readonly isReviewingPages$: Observable<boolean>;
+
+  /**
    * Set the rename drawing context to show/hide manual/auto rename options.
    */
   abstract setRenameDrawingContext(context: RenameDrawingContext): void;
@@ -111,4 +116,6 @@ export abstract class DrawingsApi {
   abstract selectNextSelectedDrawing(): void;
 
   abstract selectPreviouslySelectedDrawing(): void;
+
+  abstract refreshDrawings(estimateId: string);
 }

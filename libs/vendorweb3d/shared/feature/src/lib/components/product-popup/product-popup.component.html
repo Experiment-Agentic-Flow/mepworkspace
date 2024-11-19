@@ -1,17 +1,41 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async">
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="closePopup()">
   <div popup-title>
-    <mep-popup-title
-      (closePopup)="handlePopupHiding()"
-      [product]="product$ | async"
-      [titleType]="popupType"
-    ></mep-popup-title>
+    <mep-product-popup-title (closePopup)="closePopup()" [product]="productDetails"></mep-product-popup-title>
   </div>
 
-  <div popup-body>
-    <mep-popup-files [files]="files" [popupType]="popupType" (selectEvent)="setSelectedFiles($event)"></mep-popup-files>
-    <div class="actions-container">
-      <span *ngIf="selectedFiles.length" class="selected-files">Selected {{ selectedFiles.length }} files</span>
-      <mep-popup-actions class="actions" [buttonConfig]="buttonConfig" [popupType]="popupType" (add)="addToDownloadList()"></mep-popup-actions>
+  <div class="popup-content-container" popup-body>
+    <mep-product-popup-files
+      *ngIf="productFilesList.length; else noData"
+      [files]="productFilesList"
+      [hasExtendedAccess]="hasExtendedAccess"
+      (add)="addFilesToDownloadList($event)"
+      (download)="initiateFileDownload($event)"
+    ></mep-product-popup-files>
+    <div>
+      <div class="actions-container">
+        <mep-product-popup-actions
+          *ngIf="productFilesList.length"
+          class="actions"
+          [hasExtendedAccess]="hasExtendedAccess"
+          [downloading]="downloading$ | async"
+          (add)="addFilesToDownloadList()"
+          (download)="initiateFileDownload()"
+        ></mep-product-popup-actions>
+      </div>
+      <mep-toast
+        *ngIf="showToastNotification"
+        [toastConfig]="toastConfig"
+        (reviewList)="openDownloadList()"
+        (reviewHistory)="openDownloadHistory()"
+      >
+      </mep-toast>
     </div>
   </div>
 </mep-base-popup>
+
+<ng-template #noData>
+  <div class="no-data">
+    <img src="assets/images/icons/search-file-icon.svg" />
+    <p class="no-data-message">No files available on this product</p>
+  </div>
+</ng-template>

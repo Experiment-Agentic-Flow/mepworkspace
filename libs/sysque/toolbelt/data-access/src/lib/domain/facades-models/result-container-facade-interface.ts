@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { InjectionToken } from '@angular/core';
 import { ResultInformation, SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { CurateSearchVm } from 'libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm';
@@ -8,7 +12,6 @@ export interface IResultContainerFacade {
   result$: Observable<ResultInformation[]>;
   notifySelectorChange$: BehaviorSubject<string>;
   selectTreeVewResult(): Observable<ResultInformation[]>;
-  getNext(lastCurateSearchVm: CurateSearchVm, count: number): any;
   selectLastCurateSearchQuery(): Observable<CurateSearchVm>;
   selectCurateSearchResult(): Observable<ResultInformation[]>;
   getLocalStorageUpdate(): Observable<string>;

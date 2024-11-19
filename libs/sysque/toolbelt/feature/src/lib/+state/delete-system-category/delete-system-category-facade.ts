@@ -41,11 +41,11 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
   }
 
   public closeWindow(): Observable<void> {
-    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('OnCloseWindow'));
+    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
   }
 
   public windowResize(height: number): Observable<void> {
-    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ChangeHeight', [height]));
+    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]));
   }
 
   public updateSystemInfo(systems: SystemInfo[], categories: TabDescription[]): void {

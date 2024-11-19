@@ -1,37 +1,31 @@
-import { TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import {
-  AssemblyType,
-  CalculationBaseType,
-  ContentItem,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
-import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import {
+  AssemblyDetail,
+  AssemblyItemSourceType,
+  LaborValues,
+  LengthCountAssemblyDetail,
+} from '@hcworkspace/shared/content/provider/model';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import {
-  TrimbleContentListItem,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
   let laborHelperService: LaborHelperService;
-  let trimbleContentExplorerApi: TrimbleContentExplorerApi;
 
   estimatesApi = MockService(EstimatesApi);
   laborHelperService = MockService(LaborHelperService);
@@ -71,12 +65,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
       laborUnits$: laborUnits$.asObservable(),
     });
 
-    trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
-      updateContentItemsWithCustomProperties(contentItems: ContentItem[], laborUnit: LaborUnits) {
-        return Promise.resolve(null);
-      },
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -96,7 +84,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
         { provide: LaborHelperService, useValue: laborHelperService },
-        { provide: TrimbleContentExplorerApi, useFactory: () => trimbleContentExplorerApi },
       ],
     });
   });
@@ -630,7 +617,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
       it('should assign right labor hours for custom item ', (done) => {
         subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        subject.featureFlagMultipleLaborColumns = true;
 
         const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
 
@@ -660,82 +646,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
                 laborHours: 1,
               }),
             ])
-          );
-          done();
-        });
-      });
-    });
-    describe('Assembly components custom proprieties', () => {
-      it('should not call updateContentItemsWithCustomProperties from trimbleContentExplorerApi if the user does not have featureTopazUserPricing', (done) => {
-        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
-          .withArgs('42336')
-          .and.returnValue(
-            of({
-              assemblyId: '42336',
-              name: '100A 480V SERVICE',
-              components: [
-                {
-                  productName: 'Test1',
-                  componentId: '99',
-                },
-              ],
-            })
-          );
-
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
-        featureFlagApi.featureTopazUserPricing$ = of(false);
-
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-          expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).not.toHaveBeenCalled();
-          done();
-        });
-      });
-
-      it('should call updateContentItemsWithCustomProperties with the right values if the user have featureTopazUserPricing', (done) => {
-        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const searchService = TestBed.inject(AssemblyLibrarySearchService);
-        const details = {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          components: [
-            {
-              productName: 'Test1',
-              componentId: '99',
-            },
-          ],
-        };
-
-        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(details));
-        const contentItem: ContentItem = {
-          itemId: '99',
-          itemDescription: 'Test1',
-          itemType: undefined,
-          manufacturerName: undefined,
-          size: 'No Size',
-          catalogNumber: undefined,
-          quantity: undefined,
-          materialName: undefined,
-          measureType: undefined,
-          priceQuantity: undefined,
-          laborQuantity: undefined,
-          unitPrice: 0,
-          laborHours: 0,
-          laborValues: undefined,
-          catalog: undefined,
-          assemblyItemFrequency: undefined,
-          assemblyItemCalculationBase: undefined,
-        };
-
-        spyOn(trimbleContentExplorerApi, 'updateContentItemsWithCustomProperties').and.returnValue(Promise.resolve([]));
-        featureFlagApi.featureTopazUserPricing$ = of(true);
-        laborUnits$.next(LaborUnits.TrimbleLabor);
-
-        subject.getContentDetails('42336').subscribe(() => {
-          expect(trimbleContentExplorerApi.updateContentItemsWithCustomProperties).toHaveBeenCalledWith(
-            [contentItem],
-            LaborUnits.TrimbleLabor
           );
           done();
         });

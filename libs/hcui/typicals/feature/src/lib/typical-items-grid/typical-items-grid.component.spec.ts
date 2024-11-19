@@ -105,6 +105,7 @@ describe('TypicalItemsGridComponent', () => {
     fixture = TestBed.createComponent(TypicalItemsGridComponent);
     component = fixture.componentInstance;
     component.items = [];
+    component.configureGrid();
     fixture.detectChanges();
   }
 
@@ -335,7 +336,7 @@ describe('TypicalItemsGridComponent', () => {
       const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
 
       expect(result).toEqual({ isHidden: true });
-    })
+    });
   });
 
   it('should set specific configuration to the grid', () => {
@@ -469,27 +470,27 @@ describe('TypicalItemsGridComponent', () => {
       getSelectedRowKeys: jest.fn().mockReturnValue([55]),
       getDataSource: jest.fn().mockReturnValue({
         store: jest.fn().mockReturnValue({
-          remove: jest.fn().mockImplementation((key) => Promise.resolve())
+          remove: jest.fn().mockImplementation((key) => Promise.resolve()),
         }),
-        reload: jest.fn()
-      })
+        reload: jest.fn(),
+      }),
     };
 
     component.mepGrid = {
       dxGrid: {
-        instance: gridInstanceMock
-      }
+        instance: gridInstanceMock,
+      },
     } as any;
 
     const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
 
     component.deleteSelectedRows();
     tick();
-    
+
     expect(gridInstanceMock.getSelectedRowKeys).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith(55);
+    expect(emitSpy).toHaveBeenCalledWith([55]);
   }));
 });

@@ -85,7 +85,8 @@
       "createdBy": "Aangemaakt door",
       "mechanical": "Werktuigbouwkunde",
       "electrical": "Elektrotechniek",
-      "search": "Zoeken"
+      "search": "Zoeken",
+      "projectName": "Project"
     },
     "saveEstimateError": "Job kon niet worden opgeslagen",
     "deleteEstimateError": "Job kon niet worden verwijderd",
@@ -95,17 +96,27 @@
   },
   "status": {
     "none": "Geen",
-    "inProgress": "In uitvoering",
-    "readyForEstimating": "Klaar voor kostencalculatie",
+    "inprogress": "In uitvoering",
+    "readyforestimating": "Klaar voor kostencalculatie",
     "completed": "Gereed"
   },
   "industry": {
     "mechanical": "Werktuigbouwkunde",
     "electrical": "Elektrotechniek",
-    "hvac": "Luchtbehandeling"
+    "hvac": "Luchtbehandeling",
+    "ict": "ICT",
+    "sheetmetal": "Plaatwerk",
+    "specialtyconstruction": "Specialistische bouw (niet-MEP)",
+    "generalconstruction": "Algemene bouw"
   },
   "projectPlaceholder": "Selecteer project",
   "selectProject": "Selecteer project",
   "createNewProject": "Nieuw project aanmaken",
-  "changeAssociatedProject": "Gekoppeld project wijzigen"
+  "changeAssociatedProject": "Gekoppeld project wijzigen",
+  "notInvitedToProject": "Niet uitgenodigd voor project",
+  "projectUnavailable": {
+    "title": "Project niet beschikbaar",
+    "message": "Het project van deze job is niet langer beschikbaar omdat het is verwijderd in Trimble Connect.<br><br> U kunt <b>deze job naar een ander project verplaatsen</b> door de job te bewerken.",
+    "okButtonMessage": "OK, ik begrijp het"
+  }
 }

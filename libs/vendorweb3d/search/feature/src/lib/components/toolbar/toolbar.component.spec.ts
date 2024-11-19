@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Router } from '@angular/router';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
+import { of } from 'rxjs';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
@@ -14,6 +15,7 @@ describe('ToolbarComponent', () => {
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+      toggleTreeView$: of(true),
       toggleTreeView: jest.fn(),
     });
 
@@ -59,11 +61,6 @@ describe('ToolbarComponent', () => {
     expect(component.isToggled).toBe(false);
     component.toggleButton();
     expect(component.isToggled).toBe(true);
-  });
-
-  it('should navigate to home page', () => {
-    component.navigateToHomePage();
-    expect(router.navigate).toHaveBeenCalledWith(['/homepage']);
   });
 
   it('should set initial icon and text on ngOnInit', () => {

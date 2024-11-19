@@ -13,34 +13,29 @@ import {
   DxTreeViewModule,
   DxPopupModule,
   DxButtonModule,
+  DxTextBoxModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
-import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dSharedDataAccessModule } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { NoResultsComponent } from './components/no-results/no-results.component';
 import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
-import { ManufacturerTileComponent } from './components/manufacturer-tile/manufacturer-tile.component';
-import { ManufacturerGridComponent } from './components/manufacturer-grid/manufacturer-grid.component';
-import { ManufacturersComponent } from './components/manufacturer/manufacturers.component';
+import { FiltersResolverService } from './services/filters-resolver.service';
+import { ToolbarComponent } from './components/toolbar/toolbar.component';
 
 export const searchRoutes: Route[] = [
   {
     path: '',
     component: SearchComponent,
+    resolve: { data: FiltersResolverService },
   },
-  {
-    path: 'manufacturers',
-    pathMatch: 'full',
-    component: ManufacturersComponent,
-  }
 ];
 @NgModule({
   imports: [
@@ -63,19 +58,17 @@ export const searchRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     Vendorweb3dHomePageFeatureModule,
     Vendorweb3dSharedFeatureModule,
+    Vendorweb3dSharedDataAccessModule,
+    DxTextBoxModule,
   ],
   declarations: [
     SearchComponent,
     TreeViewComponent,
     FiltersComponent,
-    ToolbarComponent,
-    GeneralPageHeaderComponent,
     ProductsGridComponent,
     NoResultsComponent,
     FilterItemComponent,
-    ManufacturerTileComponent,
-    ManufacturerGridComponent,
-    ManufacturersComponent
+    ToolbarComponent,
   ],
   exports: [],
   providers: [

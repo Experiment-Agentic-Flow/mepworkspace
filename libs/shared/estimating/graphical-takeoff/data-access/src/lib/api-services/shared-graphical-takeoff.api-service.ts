@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -16,30 +17,51 @@ import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffApi {
-  nextTakeoff$ = this.sharedGraphicalTakeoffFacade.nextTakeoff$;
-  get nextTakeoff() {
-    return this.sharedGraphicalTakeoffFacade.nextTakeoff;
-  }
+  takeoffInProgress$ = this.sharedGraphicalTakeoffFacade.takeoffInProgress$;
+  takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
 
   takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
 
-  activeTool$ = this.activeCanvasService.activeTool$;
+  readonly canvasTool$ = this.sharedGraphicalTakeoffFacade.canvasTool$;
+  readonly canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool;
 
-  loadedDrawingId$ = this.activeCanvasService.loadedDrawingId$;
+  loadedDrawingId$ = this.sharedGraphicalTakeoffFacade.loadedDrawingId$;
+
+  annotationsLoaded$ = this.sharedGraphicalTakeoffFacade.annotationsLoaded$.pipe(map(() => undefined));
+
+  mergeMode = this.sharedGraphicalTakeoffFacade.mergeMode;
+
+  splitMode = this.sharedGraphicalTakeoffFacade.splitMode;
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 
-  constructor(
-    private activeCanvasService: ActiveCanvasService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {}
+  takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
-  setNextTakeoff(nextTakeoff: NextTakeoff): void {
-    this.activeCanvasService.setNextTakeoff(nextTakeoff);
+  isInitializedCanvasManager$ = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$;
+  isInitializedCanvasManager = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager;
+
+  areAnnotationsHidden = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden;
+
+  cancelRunSuccess$ = this.sharedGraphicalTakeoffFacade.cancelRunSuccess$;
+
+  multiPageRunInfo$ = this.sharedGraphicalTakeoffFacade.multiPageRunInfo$;
+  multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo;
+
+  isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
+  isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
+
+  constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+
+  setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(tool, isExternal);
   }
 
-  clearNextTakeoff(): void {
-    this.sharedGraphicalTakeoffFacade.clearNextTakeoff();
+  startTakeoff(takeoff: TakeoffInProgress): void {
+    this.sharedGraphicalTakeoffFacade.startTakeoff(takeoff);
+  }
+
+  clearTakeoffInProgress(): void {
+    this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
   }
 
   selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {
@@ -50,6 +72,14 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds(groupIds, isExternal);
   }
 
+  setMergeMode(mergeMode: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setMergeMode(mergeMode);
+  }
+
+  setSplitMode(splitMode: boolean): void {
+    this.sharedGraphicalTakeoffFacade.setSplitMode(splitMode);
+  }
+
   drawSearchResults(resultsToDraw: ResultsToDraw): void {
     this.sharedGraphicalTakeoffFacade.drawSearchResults(resultsToDraw);
   }
@@ -58,23 +88,15 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     return this.sharedGraphicalTakeoffFacade.getExistingCounts(countableAnnotations);
   }
 
-  activateAutoRenameDrawingTool(): void {
-    this.sharedGraphicalTakeoffFacade.activateAutoRenameDrawingTool();
-  }
-
-  activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
-    this.sharedGraphicalTakeoffFacade.activateAutoCountTool(secondarySearchArea);
-  }
-
-  activateAutoCountMissedSymbolsTool(): void {
-    this.sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool();
-  }
-
   cancelRun(isExternal: boolean): void {
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
-  resetActiveTool(): void {
-    this.sharedGraphicalTakeoffFacade.resetActiveTool();
+  enableTakeoffEditing(): void {
+    this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
+  }
+
+  disableTakeoffEditing(): void {
+    this.sharedGraphicalTakeoffFacade.disableTakeoffEditing();
   }
 }

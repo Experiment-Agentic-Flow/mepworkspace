@@ -30,6 +30,7 @@ describe('TakeoffElementGridComponent', () => {
   let stateService: StateService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+    columnOptions$: EMPTY,
     rowSelected: () => {
       return of(undefined);
     },
@@ -52,7 +53,6 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
-    columnOptions$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -298,7 +298,7 @@ describe('TakeoffElementGridComponent', () => {
       const event = {
         selectedRowsData: [],
         currentDeselectedRowKeys: [row.id],
-      }
+      };
       component.gridOptions.onSelectionChanged(event as any);
       expect(rowSelectedSpy).toHaveBeenCalledWith(undefined);
       expect(component.isRowSelected).toBeFalsy();
@@ -324,7 +324,7 @@ describe('TakeoffElementGridComponent', () => {
       const event = {
         selectedRowsData: [],
         currentDeselectedRowKeys: [row.id],
-      }
+      };
       component.gridOptions.onSelectionChanged(event as any);
       expect(rowSelectedSpy).not.toHaveBeenCalled();
     });
@@ -455,6 +455,31 @@ describe('TakeoffElementGridComponent', () => {
     component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
     expect(component.gridState).toEqual(component.gridState);
     expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
+  });
+
+  it('should set the grid state if visibleWidth is auto', () => {
+    createComponent();
+    component.gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+          width: '30px',
+          visibleWidth: 'auto',
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
+    expect(component.gridState).toEqual(component.gridState);
+    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);    
   });
 
   describe('scrollLeft', () => {

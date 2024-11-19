@@ -213,7 +213,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     let notification: MEPCellNotificationOptions;
 
     if (this.syncToERPButtonEnabled) {
-      notification = redCellNotificationOptions;
+      notification = redCellNotificationOptions();
       notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`);
       notification.visible = !cell.data[cell.column.dataField];
     }
@@ -222,7 +222,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private showQuantityCellNotification = (cell) => {
-    const notification = redCellNotificationOptions;
+    const notification = redCellNotificationOptions();
     notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.quantityTooltip`);
     notification.visible = !(cell.data.requestPricing[cell.column.name] > 0);
     return notification;
@@ -236,7 +236,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
     switch (true) {
       case !isSupplierQuantityExisting:
-        notification = redCellNotificationOptions;
+        notification = redCellNotificationOptions();
         notification.tooltip = this.translocoService.translate(
           `${this.translationBaseSelector}.noSupplierQuantityTooltip`
         );
@@ -244,7 +244,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         break;
 
       case isSupplierQuantitySmaller:
-        notification = amberCellNotificationOption;
+        notification = amberCellNotificationOption();
         notification.notificationCssClass = 'notification';
         notification.tooltip = this.translocoService.translate(
           `${this.translationBaseSelector}.smallerSupplierQuantityTooltip`
@@ -257,7 +257,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private showSupplierPriceCellNotification = (cell) => {
-    const notification = amberCellNotificationOption;
+    const notification = amberCellNotificationOption();
     notification.notificationCssClass = 'notification';
     notification.tooltip = this.translocoService.translate(
       `${this.translationBaseSelector}.supplierPriceDifferentTooltip`

@@ -12,6 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 
 /**
  * `DrawingsApiService`
@@ -33,11 +34,13 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
+  readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
+    private drawingsService: DrawingsService,
     private estimatesApi: EstimatesApi,
-    private drawingsService: DrawingsService
+    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -108,6 +111,10 @@ export class DrawingsApiService implements DrawingsApi {
 
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
+  }
+
+  refreshDrawings(estimateId: string) {
+    this.drawingsFacade.refreshDrawings(estimateId);
   }
 
   selectNextDrawing(): void {

@@ -250,7 +250,9 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolyCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
+      _waitHelper.PowerNap("large");
       _assertHelper.PolygonAssertHelper(_resizedPolygonMetric);
     }
 
@@ -287,6 +289,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
+      _waitHelper.PowerNap("medium");
       _assertHelper.PolygonAssertHelper(_areaPerimeterMetric);
     }
 
@@ -302,6 +305,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPolyCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
+      _waitHelper.PowerNap("large");
       Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
     }
 

@@ -19,7 +19,6 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
@@ -269,7 +268,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
-    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsFacade: AnnotationsFacade,
     private readonly autocountFacade: AutocountFacade,
     private readonly canvasManager: CanvasManager,
@@ -281,7 +279,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   ) {}
 
   ngrxOnInitEffects(): Action {
-    this.clearNextTakeoffOnTakeoffQtyChanged();
+    this.clearTakeoffInProgressOnTakeoffQtyChanged();
     this.drawResultsToReviewOnDrawing();
     this.updateDrawingHasAnnotationsOnAnnotationsSaved();
     this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
@@ -289,15 +287,15 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
   }
 
-  private clearNextTakeoffOnTakeoffQtyChanged() {
+  private clearTakeoffInProgressOnTakeoffQtyChanged() {
     this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(({ takeoffIds }) => {
-        const nextTakeoffId = this.sharedGraphicalTakeoffFacade.nextTakeoff?.takeoffId;
-        // only clear next takeoff if it is the one being saved because
+        const takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.takeoffId;
+        // only clear takeoff in progress if it is the one being saved because
         // other takeoffs may be modified during linking with estimating
-        if (takeoffIds.includes(nextTakeoffId)) {
-          this.sharedGraphicalTakeoffFacade.clearNextTakeoff();
+        if (takeoffIds.includes(takeoffId)) {
+          this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
         }
       });
   }
@@ -306,15 +304,14 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((resultsToReviewOnDrawing) => {
-        if (!this.activeCanvasService.isInitializedCanvasManager) {
+        if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
           return;
         }
 
+        this.canvasManager.removeReviewAnnotations();
+
         if (resultsToReviewOnDrawing) {
-          this.canvasManager.removeReviewAnnotations();
           this.canvasManager.drawReviewResults(resultsToReviewOnDrawing);
-        } else {
-          this.canvasManager.removeReviewAnnotations();
         }
       });
   }

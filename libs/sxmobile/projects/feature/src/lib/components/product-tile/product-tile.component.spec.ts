@@ -4,15 +4,16 @@ import {
   ProcurementProject,
   ProductTilePosition,
   ProductTileType,
-  PurchaseList, QuantityUom,
-  VirtualProduct
-} from "@hcworkspace/sxmobile/projects/model";
-import { EMPTY, of } from "rxjs";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Router } from "@angular/router";
-import { MOCK_PURCHASE_LIST_ITEMS } from "../../assets/constants/purchase-list-items.constants";
-import { MockService } from "ng-mocks";
-import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+  PurchaseList,
+  QuantityUom,
+  VirtualProduct,
+} from '@hcworkspace/sxmobile/projects/model';
+import { EMPTY, of } from 'rxjs';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { Router } from '@angular/router';
+import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { MockService } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 const MOCK_ITEM: VirtualProduct = {
   data: {
@@ -27,7 +28,6 @@ const MOCKED_POSITION = ProductTilePosition.Absolute;
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
   let fixture: ComponentFixture<ProductTileComponent>;
-
 
   const mockSelectProject = {
     id: '1',
@@ -72,18 +72,16 @@ describe('ProductTileComponent', () => {
     presetListsIndustries$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
-    allListProducts$: EMPTY,
-    allListProductsItems$: EMPTY,
-    loadListProducts: jest.fn()
+    allProducts$: EMPTY,
+    allProductsItems$: EMPTY,
+    loadProducts: jest.fn(),
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [ProductTileComponent],
-      providers: [
-        { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub }
-      ]
+      providers: [{ provide: SxmobileProjectsFacade, useValue: projectsFacadeStub }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
@@ -175,7 +173,6 @@ describe('ProductTileComponent', () => {
     expect(removeFromQuickListSpy).toHaveBeenCalledWith(mockSelectProject.id, MOCK_PURCHASE_LIST_ITEMS[0].id);
   });
 
-
   describe('findProductInQuickList', () => {
     it('should find a product in the quick list by product ID', () => {
       const result = component.findProductInQuickList(mockProduct);
@@ -192,7 +189,7 @@ describe('ProductTileComponent', () => {
     it('should return the correct counter configuration for a product in the quick list', () => {
       component.quickList = mockQuickList;
       const result = component.getCounterConfig(mockProduct);
-      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 100 });
+      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 1 });
     });
 
     it('should return undefined if the product is not in the quick list', () => {

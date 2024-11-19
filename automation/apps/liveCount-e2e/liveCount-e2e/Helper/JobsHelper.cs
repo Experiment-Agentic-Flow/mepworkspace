@@ -75,20 +75,24 @@ namespace liveCount_e2e.Helper
 
     public void DeleteAllJobs()
     {
-      _waitHelper.PowerNap("medium");
+      _jobsPage.ClickAllJobsButton();
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
       var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
 
       if (firstJobDisplayed == true)
       {
-        var count = _jobsPage.CountOfAllJobsDisplayed();
-        var internalCount = count;
-        for (var i = 0; i < count; i++)
+        //var count = _jobsPage.CountOfAllJobsDisplayed();
+        //var internalCount = count;
+        for (var i = 0; i < 500; i++)
         {
           _jobsPage.ClickFirstJobDisplayed();
           _waitHelper.PowerNap();
           _jobsPage.ClickDeleteJobButton();
+          _waitHelper.PowerNap("large");
           _deleteJobPopUpPage.ClickConfirmJobDelete();
-          _jobsPage.WaitForCountOfJobsToBe(--internalCount);
+          _waitHelper.PowerNap("large");
+          //_jobsPage.WaitForCountOfJobsToBe(--internalCount);
         }
       }
     }

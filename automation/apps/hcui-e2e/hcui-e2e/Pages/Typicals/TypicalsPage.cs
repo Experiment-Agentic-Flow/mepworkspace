@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System.Collections.Generic;
 
 namespace hcui_e2e.Pages.Typicals
 {
@@ -36,6 +37,13 @@ namespace hcui_e2e.Pages.Typicals
     private By _byTotalPrice = By.CssSelector("#typicalItemsGrid [data-test-field=\"priceTotal\"]");
     private By _byOrigin = By.CssSelector("#typicalItemsGrid [data-test-field='origin']");
     private By _bySource = By.CssSelector("#typicalItemsGrid [data-test-field='catalog']");
+    private By _byWorkBreakdownCategoryDropdown = By.Id("workBreakdown");
+    private By _byWorkBreakdownCategoryOptions = By.CssSelector(".ng-dropdown-panel.work-breakdown.ng-select-bottom .ng-option");
+    private By _byWbsTagName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byWbsTagQuantity = By.CssSelector("[data-test-field=\"quantity\"]");
+    private By _byWbsGrid = By.Id("typicalWbsGrid");
+    public By _byQuantityInputBox = By.CssSelector(".dx-bordered-bottom-view .dx-texteditor-input");
+    public By _byExistingTypicals = By.CssSelector(".dx-list-items .typicalItem");
     #endregion By locators
 
     #region methods
@@ -45,8 +53,7 @@ namespace hcui_e2e.Pages.Typicals
     public void EnterTypicalName(string typicalName)
     {
       ActionsHelper.Click(_byTypicalNameTextbox);
-      ActionsHelper.SendKeys(_byTypicalNameTextbox, typicalName);
-      WaitHelper.PowerNap("xlarge");
+      ActionsHelper.SendKeys(_byTypicalNameTextbox, Keys.Control + typicalName);
     }
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
@@ -70,6 +77,26 @@ namespace hcui_e2e.Pages.Typicals
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
     public string ReturnTextForOrigin(int index) => ActionsHelper.ReturnText(_byOrigin, index: index);
     public string ReturnTextForSource(int index) => ActionsHelper.ReturnText(_bySource, index: index);
+    public void SelectWBSCategory(string categoryName)
+    {
+      ClickSelectWorkBreakdownDropdown();
+      ActionsHelper.ClickOnEqualText(_byWorkBreakdownCategoryOptions, categoryName);
+    }
+    public void ClickSelectWorkBreakdownDropdown() => ActionsHelper.Click(_byWorkBreakdownCategoryDropdown);
+    public bool IsWBSTagDisplayed(string wbsTag) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + wbsTag + "']"));
+    public void EnterQuantityForWbsTag(string wbsTag,string quantity)
+    {
+      List<string> _wbsTagNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byWbsTagName);
+      int index = _wbsTagNames.FindIndex(listElement => listElement.Contains(wbsTag));
+      ActionsHelper.Click(_byWbsTagQuantity,index);
+      ActionsHelper.SendKeys(_byQuantityInputBox, quantity);
+    }
+    public void WaitForWbsGridToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byWbsGrid, maxWaitMs);
+    public void ClickOnExistingTypicalFromList(string typicalName)
+    {
+      ActionsHelper.MoveToElement(_byExistingTypicals);
+      ActionsHelper.ClickOnListOfElements(_byExistingTypicals, typicalName);
+    }
     #endregion methods
   }
 }

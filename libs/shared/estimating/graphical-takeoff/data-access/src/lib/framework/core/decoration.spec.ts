@@ -1,17 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DecorationSpecialTypes,
   FabricDecoration,
   FabricObjectWith,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
+import { TextOptions } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import Config from '../config/config';
 import Calculate from './calculate';
 import Decoration from './decoration';
-import { ObjectUtils } from './utilities.object';
 import { LocalizationUtilities } from './localization-utilities';
+import { ObjectUtils } from './utilities.object';
 
 describe('Decoration', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -25,14 +29,14 @@ describe('Decoration', () => {
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
 
-    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+    annotationObjectInfo.getAbsoluteCoordsOffset = jest.fn().mockReturnValue({
       left: 0,
       top: 0,
     });
 
-    spyOn(Calculate, 'getCircleOffsetPoint').and.callFake((x, y) => ({ x, y }));
+    jest.spyOn(Calculate, 'getCircleOffsetPoint').mockImplementation((x, y) => ({ x, y }));
 
-    spyOn(ObjectUtils, 'remove');
+    jest.spyOn(ObjectUtils, 'remove');
 
     decoration = TestBed.configureTestingModule({
       providers: [
@@ -55,18 +59,18 @@ describe('Decoration', () => {
       decorations = [
         {
           id: 'decoration-0-id',
-          sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
+          sendToBack: jest.fn().mockName('decoration 0 sendToBack'),
           set: () => {},
         },
         {
           id: 'decoration-1-id',
-          sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
+          sendToBack: jest.fn().mockName('decoration 1 sendToBack'),
           set: () => {},
         },
       ];
 
       objWithDecorations = {
-        canvas: { add: jasmine.createSpy('obj canvas add') },
+        canvas: { add: jest.fn().mockName('obj canvas add') },
       };
       decoration.attach(objWithDecorations, decorations[0]);
       decoration.attach(objWithDecorations, decorations[1]);
@@ -83,7 +87,7 @@ describe('Decoration', () => {
       });
 
       it('should call object.updateDecorations(true)', function () {
-        spyOn(objWithDecorations, 'updateDecorations').and.callThrough();
+        jest.spyOn(objWithDecorations, 'updateDecorations');
         objWithDecorations.showDecorations(true);
 
         expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
@@ -92,6 +96,7 @@ describe('Decoration', () => {
       describe('if object is visible (object.visible truthy)', function () {
         beforeEach(function () {
           objWithDecorations.visible = true;
+          jest.spyOn(ObjectUtils, 'remove').mockClear();
         });
 
         it('if object is already visible (decoration.isVisible truthy), should do nothing', function () {
@@ -281,6 +286,8 @@ describe('Decoration', () => {
           objWithDecorations.visible = true;
 
           objWithDecorations.decorations.length = 1;
+
+          jest.spyOn(ObjectUtils, 'remove').mockClear();
         });
 
         it('if decoration is cross point, should do nothing', function () {
@@ -383,7 +390,7 @@ describe('Decoration', () => {
     });
 
     it('should add group coords offset', function () {
-      (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+      annotationObjectInfo.getAbsoluteCoordsOffset = jest.fn().mockReturnValue({
         left: 4,
         top: 32,
       });
@@ -401,6 +408,10 @@ describe('Decoration', () => {
   });
 
   describe('drawCrossPoint', () => {
+    beforeEach(() => {
+      jest.spyOn(fabric, 'Line').mockClear().mockImplementation();
+    });
+
     it('should return two fabric Lines', () => {
       const results = Decoration.drawCrossPoint(1, 1, 1, null);
 
@@ -423,13 +434,13 @@ describe('Decoration', () => {
         position: 'center',
       } as any;
 
-      const lineSpy = spyOn(fabric, 'Line').and.callThrough();
+      const lineSpy = jest.spyOn(fabric, 'Line');
 
       Decoration.drawCrossPoint(1, 1, 1, null);
 
       expect(lineSpy).toHaveBeenCalledTimes(2);
-      expect(lineSpy.calls.first().args[1]).toEqual(lineOptions);
-      expect(lineSpy.calls.mostRecent().args[1]).toEqual(lineOptions);
+      expect(lineSpy.mock.calls[0][1]).toEqual(lineOptions);
+      expect(lineSpy.mock.lastCall[1]).toEqual(lineOptions);
     });
 
     it('should set expected x,y coordinates for the two lines', () => {
@@ -450,36 +461,51 @@ describe('Decoration', () => {
         y - radius * multiplier,
       ];
 
-      const lineSpy = spyOn(fabric, 'Line').and.callThrough();
+      const lineSpy = jest.spyOn(fabric, 'Line');
 
       Decoration.drawCrossPoint(x, y, radius, null);
 
       expect(lineSpy).toHaveBeenCalledTimes(2);
-      expect(lineSpy.calls.first().args[0]).toEqual(line1Coords);
-      expect(lineSpy.calls.mostRecent().args[0]).toEqual(line2Coords);
+      expect(lineSpy.mock.calls[0][0]).toEqual(line1Coords);
+      expect(lineSpy.mock.lastCall[0]).toEqual(line2Coords);
     });
+  });
 
-    it('should return two fabric Lines', () => {
-      const results = <any>Decoration.drawLink({ position: 'left', multiDrawingLink: <any>{} });
-      const expected = <any>{
-        fill: '#FFBE00',
-        specialType: 'linkDecoration',
-      };
-      expect(results.specialType).toEqual(expected.specialType);
-      expect(results.fill).toEqual(expected.fill);
+  describe('drawLink', () => {
+    it('should have special type', () => {
+      const results = Decoration.drawLink({ position: 'left', multiDrawingLink: <any>{} });
+      expect(results.specialType).toEqual(DecorationSpecialTypes.linkDecoration);
+      expect(results.fill).toEqual('#FFBE00');
+    });
+  });
+
+  describe('drawLengthText', () => {
+    it('should have text', () => {
+      fabric.LengthDecoration = jest.fn(function (text) {
+        this.text = text;
+      }) as any;
+
+      {
+        const results = decoration.drawLengthText('text-decoration');
+        expect(results.text).toEqual('text-decoration');
+      }
+
+      {
+        const results = decoration.drawLengthText('text-decoration', { type: 'type' } as TextOptions);
+        expect(results.text).toEqual('text-decoration');
+      }
     });
   });
 
   describe('updateDecorationText', () => {
     it('should return length text for length decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { length: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.lengthDecoration,
         text: '13.37ft',
       } as FabricDecoration;
 
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('3.14ft');
+      localizationUtilities.localizeNumber = jest.fn().mockReturnValue('3.14ft');
 
       const result = decoration.updateDecorationText(obj, decorationObj);
 
@@ -487,11 +513,10 @@ describe('Decoration', () => {
     });
 
     it('should return area text for area decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { area: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = { specialType: DecorationSpecialTypes.areaDecoration, text: '13.37ft' } as FabricDecoration;
 
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('3.14ft');
+      localizationUtilities.localizeNumber = jest.fn().mockReturnValue('3.14ft');
 
       const result = decoration.updateDecorationText(obj, decorationObj);
 
@@ -499,14 +524,13 @@ describe('Decoration', () => {
     });
 
     it('should return adder text for adder decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { adder: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.adderDecoration,
         text: '13.37ft',
       } as FabricDecoration;
 
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValue('3.14ft');
+      localizationUtilities.localizeNumber = jest.fn().mockReturnValue('3.14ft');
 
       const result = decoration.updateDecorationText(obj, decorationObj);
 
@@ -514,7 +538,6 @@ describe('Decoration', () => {
     });
 
     it('should return existing text for elevation decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = { elevation: 3.14 } as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.elevationDecoration,
@@ -527,7 +550,6 @@ describe('Decoration', () => {
     });
 
     it('should return existing text for text decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = {} as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.textDecoration,
@@ -540,7 +562,6 @@ describe('Decoration', () => {
     });
 
     it('should return existing text for link decoration', () => {
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       const obj = {} as FabricObjectWith<'decorations'>;
       const decorationObj = {
         specialType: DecorationSpecialTypes.linkDecoration,
@@ -550,6 +571,392 @@ describe('Decoration', () => {
       const result = decoration.updateDecorationText(obj, decorationObj);
 
       expect(result).toBe('existing text');
+    });
+  });
+
+  describe('bindObjectDecorations', () => {
+    beforeEach(() => {
+      jest
+        .spyOn(Decoration, 'drawText')
+        .mockImplementation(
+          (text: string, options) =>
+            Object.assign(
+              { specialType: 'textDecoration', text: text, set: jest.fn().mockName('decoration.set') },
+              options
+            ) as FabricDecoration<fabric.Text>
+        );
+
+      jest
+        .spyOn(Decoration, 'drawAdderText')
+        .mockImplementation((text: string, options) =>
+          Object.assign(
+            { specialType: 'textDecoration', text: text, set: jest.fn().mockName('decoration.set') },
+            options
+          )
+        );
+
+      jest
+        .spyOn(Decoration, 'drawLink')
+        .mockImplementation((options) =>
+          Object.assign({ specialType: 'textDecoration', set: jest.fn().mockName('decoration.set') }, options)
+        );
+
+      jest.spyOn(Decoration, 'drawElevationText').mockImplementation((value: number, uom: string, options) =>
+        Object.assign(
+          {
+            specialType: 'textDecoration',
+            text: value > 0 ? '+' : '' + value + uom,
+            set: jest.fn().mockName('decoration.set'),
+          },
+          options
+        )
+      );
+
+      jest
+        .spyOn(Decoration, 'drawCrossPoint')
+        .mockImplementation((x: number, y: number, radius: number, style: any) => {
+          const options = {
+            fill: 'rgba(15, 15, 15, 0.77)',
+            stroke: 'rgba(15, 15, 15, 0.77)',
+            strokeDashArray: style,
+            strokeWidth: 2,
+            originX: 'center',
+            originY: 'center',
+            selectable: false,
+            locked: true,
+            isBehind: false,
+            specialType: 'crossPoint',
+            position: 'center',
+          } as any;
+
+          const line1 = new fabric.Line([1, 3, 5, 7], options) as FabricDecoration<fabric.Line>;
+          const line2 = new fabric.Line([2, 4, 6, 8], options) as FabricDecoration<fabric.Line>;
+          return { line1, line2 };
+        });
+
+      jest.spyOn(decoration, 'attach');
+      jest.spyOn(decoration, 'drawLengthText');
+    });
+
+    it('should not call drawText as pointText is null', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: null,
+        showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+        updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).not.toHaveBeenCalled();
+      expect(Decoration.drawText).not.toHaveBeenCalled();
+    });
+
+    it('should draw pointText with default fill and background on top-right when no adder exists', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: 'sample text',
+        showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+        updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
+    });
+
+    it('should draw pointText with provided fill and background colors', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: 'sample text',
+        pointTextBackground: '#fff000',
+        pointTextColor: '#000fff',
+        showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+        updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'top-right',
+        backgroundColor: '#fff000',
+        fill: '#000fff',
+      });
+    });
+
+    it('should draw pointText on bottom-right when adder exists', () => {
+      const annotationObject = {
+        type: 'circle',
+        id: 6,
+        pointText: 'sample text',
+        adder: 5,
+        showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+        updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+      };
+
+      decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{
+        position: 'bottom-right',
+        backgroundColor: '#ffffff',
+        fill: '#000000',
+      });
+    });
+
+    describe('bindDecoration', () => {
+      beforeEach(() => {
+        jest.clearAllMocks();
+      });
+
+      it('should call drawAdderText decoration when adder exists', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          adder: 5,
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawAdderText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawAdderText decoration when no there is no adder exists', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          adder: 0,
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawAdderText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should call drawText decoration when point text exists and to "bottom-right" when adder value is changed', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          adder: 5,
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <Partial<FabricDecoration<fabric.Text>>>{
+          position: 'bottom-right',
+          backgroundColor: '#ffffff',
+          fill: '#000000',
+        });
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawText decoration when point text not exists', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          pointText: null,
+          adder: 0,
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should call drawLink decoration when linkRevisionId is not "PENDING"', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          multiDrawingLink: {
+            linkRevisionId: 'id',
+          },
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawLink).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawLink decoration when linkRevisionId is "PENDING"', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          multiDrawingLink: {
+            linkRevisionId: 'PENDING',
+          },
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawLink).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+
+      it('should call drawLengthText decoration when type is "line" and belongs to dimensionLine groupType', () => {
+        const annotationObject = {
+          type: 'line',
+          id: 6,
+          groupType: AnnotationGroupType.dimension,
+          sendToBack: () => {},
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+        jest.spyOn(decoration, 'drawLengthText').mockImplementation();
+        jest.spyOn(decoration, 'attach').mockImplementation();
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(decoration.drawLengthText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
+        expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call drawLengthText decoration when type is not "line" and not belongs to dimensionLine groupType', () => {
+        const annotationObject = {
+          type: 'circle',
+          id: 6,
+          sendToBack: () => {},
+          showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+          updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+        };
+
+        decoration.bindObjectDecorations([annotationObject], { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(decoration.drawLengthText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObject.showDecorations).not.toHaveBeenCalled();
+        expect(annotationObject.updateDecorations).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('bindElevationIndicator', () => {
+      beforeEach(() => {
+        jest.clearAllMocks();
+        //jest.spyOn(Decoration, 'drawCrossPoint').mockImplementation();
+        jest.spyOn(Decoration, 'drawElevationText').mockImplementation();
+      });
+      it('should decorate and bind elevation indicator when elevation exists', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+            updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 3,
+            decorations: true,
+          },
+        ];
+        jest.spyOn(decoration, 'attach').mockImplementation();
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawCrossPoint).toHaveBeenCalled();
+        expect(Decoration.drawElevationText).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
+        expect(annotationObjects[0].showDecorations).toHaveBeenCalledWith(true, false);
+        expect(annotationObjects[0].updateDecorations).toHaveBeenCalledWith(false);
+      });
+
+      it('should not decorate and bind elevation indicator when elevation not exists', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+            updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+            elevation: 0,
+            ordinal: 3,
+            decorations: true,
+          },
+        ];
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
+        expect(Decoration.drawElevationText).not.toHaveBeenCalled();
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(annotationObjects[0].showDecorations).not.toHaveBeenCalledWith(true, false);
+        expect(annotationObjects[0].updateDecorations).not.toHaveBeenCalledWith(false);
+      });
+
+      it('should not drawCrossPoint when ordinal is 1', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+            updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 1,
+            decorations: true,
+          },
+        ];
+        jest.spyOn(decoration, 'attach').mockImplementation();
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(Decoration.drawCrossPoint).not.toHaveBeenCalled();
+      });
+
+      it('should not show or update decorations when decoration is false', () => {
+        const annotationObjects = [
+          {
+            type: 'circle',
+            id: 6,
+            showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+            updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+            elevation: 50,
+            ordinal: 3,
+            decorations: false,
+          },
+        ];
+        jest.spyOn(decoration, 'attach').mockImplementation();
+
+        decoration.bindObjectDecorations(annotationObjects, { drawingUoM: { abbreviation: 'ft' } } as Scale);
+
+        expect(annotationObjects[0].showDecorations).not.toHaveBeenCalledWith(true, false);
+        expect(annotationObjects[0].updateDecorations).not.toHaveBeenCalledWith(false);
+      });
     });
   });
 });

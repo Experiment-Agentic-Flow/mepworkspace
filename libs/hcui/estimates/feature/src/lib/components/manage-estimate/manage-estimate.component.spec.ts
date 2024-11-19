@@ -6,24 +6,23 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { Guid } from 'guid-typescript';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
-import { Guid } from 'guid-typescript';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
@@ -65,7 +64,7 @@ describe('ManageEstimateComponent', () => {
 
     const stateServiceStub = {
       isUkLicense$: EMPTY,
-      companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical', tenant: '12345678' }),
+      companySettings$: of(<CompanySettings>{ region: 'US', tenant: '12345678' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
       }),
@@ -102,7 +101,7 @@ describe('ManageEstimateComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(NgSelectModule),
+        NgSelectModule,
       ],
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
@@ -113,8 +112,8 @@ describe('ManageEstimateComponent', () => {
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
-    spyOn(_localStorage, 'getItem');
-    spyOn(_localStorage, 'setItem');
+    jest.spyOn(_localStorage, 'getItem');
+    jest.spyOn(_localStorage, 'setItem');
   });
 
   function initComponent() {
@@ -129,82 +128,19 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    [
-      { arrayValue: null, stringValue: 'null', selectIndustryEnabled: true },
-      { arrayValue: [], stringValue: 'empty', selectIndustryEnabled: true },
-      { arrayValue: null, stringValue: 'null', selectIndustryEnabled: false },
-      { arrayValue: [], stringValue: 'empty', selectIndustryEnabled: false },
-    ].forEach((value) => {
-      it(`should set availableIndustries to the industry property when selectedIndustries is ${value.stringValue} and selectIndustryEnabled is set to ${value.selectIndustryEnabled}`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          selectedIndustries: value.arrayValue,
-        });
-        stateServiceStub.isUkLicense$ = of(false);
-        initComponent();
-
-        expect(component.availableIndustries).toEqual([
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ]);
-      });
-    });
-
-    [
-      {
-        selectedIndustries: [DiscriminatorIndustry.Mechanical],
-        industry: DiscriminatorIndustry.Electrical,
-        result: [{ type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' }],
-      },
-      {
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-        industry: DiscriminatorIndustry.Mechanical,
-        result: [{ type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' }],
-      },
-      {
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-        industry: DiscriminatorIndustry.Electrical,
-        result: [
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ],
-      },
-      {
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-        industry: DiscriminatorIndustry.Electrical,
-        result: [
-          { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        ],
-      },
-    ].forEach((value) => {
-      it(`should set availableIndustries to the industries the customer has selected as used in their organisation, these will appear in the order of the DiscriminatorIndustry enum`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          selectedIndustries: value.selectedIndustries,
-        });
-        stateServiceStub.isUkLicense$ = of(false);
-        initComponent();
-
-        expect(component.availableIndustries).toEqual(value.result);
-      });
+    it(`should set availableIndustries`, () => {
+      initComponent();
+      expect(component.availableIndustries).toEqual([
+        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
+        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+      ]);
     });
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true AND not found in local storage`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
-      });
-      stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
-      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+      jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
           { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
           { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -221,13 +157,11 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
 
-      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+      jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
           { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
           { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -235,9 +169,9 @@ describe('ManageEstimateComponent', () => {
       });
 
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' })
-      );
+      jest
+        .spyOn(_localStorage, 'getItem')
+        .mockReturnValue(JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' }));
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
@@ -250,14 +184,12 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
-      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+      jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
           { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
           { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -265,9 +197,9 @@ describe('ManageEstimateComponent', () => {
       });
 
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ type: 'Another', name: 'mepEstimates.industry.another' })
-      );
+      jest
+        .spyOn(_localStorage, 'getItem')
+        .mockReturnValue(JSON.stringify({ type: 'Another', name: 'mepEstimates.industry.another' }));
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
@@ -276,63 +208,16 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it(`should not allow HVAC if feature flag is false`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.Mechanical,
-          DiscriminatorIndustry.HVAC,
-        ],
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-      stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: false }) as any;
-
-      initComponent();
-      expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-      ]);
-    });
-
-    it(`should allow HVAC if feature flag is true`, () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.Mechanical,
-          DiscriminatorIndustry.HVAC,
-        ],
-      });
-      stateServiceStub.isUkLicense$ = of(false);
-
-      stateServiceStub.featureFlagData$ = of({ TruEst_HVAC: true }) as any;
-
-      initComponent();
-
-      expect(component.availableIndustries).toEqual([
-        { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-        { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
-        { type: DiscriminatorIndustry.HVAC, name: 'mepEstimates.industry.hvac' },
-      ]);
-    });
-
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
       });
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
-      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+      jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
         component.availableIndustries = [
           { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
           { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -351,9 +236,7 @@ describe('ManageEstimateComponent', () => {
       const expectedCustomerId = '12345789';
       stateServiceStub.companySettings$ = of(<any>{
         region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
         tenant: expectedCustomerId,
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
       });
 
       const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -399,46 +282,15 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    [
-      {
-        isMultipleLabor: true,
-        isUkLicence: true,
-      },
-      {
-        isMultipleLabor: false,
-        isUkLicence: false,
-      },
-    ].forEach((testCase) =>
-      it(`should show Labor Units control when UK license is ${testCase.isUkLicence} and featureFlagMultipleLaborColumns is ${testCase.isMultipleLabor}`, () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
-        featureFlagsApi.getFeatureFlagStatus = () => of(testCase.isMultipleLabor);
-
-        initComponent();
-        component.isPopUpVisible = true;
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        spyOn(component, 'setDefaultValues');
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-
-        fixture.detectChanges();
-
-        const compiled = fixture.debugElement.nativeElement;
-        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-        const content: any = popupInstance.instance.content();
-        const element = content.querySelector('#laborUnits');
-        expect(element).not.toBeNull();
-      })
-    );
-
-    it('should not show Labor Units control for UK license and featureFlagMultipleLaborColumns is false', () => {
+    it(`should show Labor Units control when UK license is true`, () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
 
       initComponent();
       component.isPopUpVisible = true;
       component.estimateViewModel = {} as HcuiEstimateViewModel;
-      spyOn(component, 'setDefaultValues');
-      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+      jest.spyOn(component, 'setDefaultValues');
+      jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
       fixture.detectChanges();
 
@@ -446,7 +298,7 @@ describe('ManageEstimateComponent', () => {
       const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
       const content: any = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
-      expect(element).toBeNull();
+      expect(element).not.toBeNull();
     });
 
     it('should isNECALabor', () => {
@@ -467,7 +319,7 @@ describe('ManageEstimateComponent', () => {
       initComponent();
       component.isPopUpVisible = true;
       component.estimateViewModel = {} as HcuiEstimateViewModel;
-      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+      jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
       fixture.detectChanges();
 
@@ -487,8 +339,8 @@ describe('ManageEstimateComponent', () => {
         laborUnits: LaborUnits.TrimbleLabor,
       } as HcuiEstimateViewModel;
       component.isPopUpVisible = true;
-      spyOn(component, 'setDefaultValues');
-      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+      jest.spyOn(component, 'setDefaultValues');
+      jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
       fixture.detectChanges();
 
@@ -532,7 +384,7 @@ describe('ManageEstimateComponent', () => {
     describe('closePopUp', () => {
       it('should call closeEstimatePopUp', () => {
         initComponent();
-        spyOn(component.close, 'emit');
+        jest.spyOn(component.close, 'emit');
 
         component.closePopUp();
 
@@ -586,7 +438,7 @@ describe('ManageEstimateComponent', () => {
 
         stateServiceStub.isUkLicense$ = of(true);
         initComponent();
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -605,7 +457,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         initComponent();
 
         const expectedResult = 'UsScale';
@@ -619,9 +471,9 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA'});
         initComponent();
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -637,7 +489,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should set currentStatus to default values', () => {
         initComponent();
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -666,7 +518,7 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' };
         fixture.detectChanges();
 
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -682,10 +534,10 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'UK', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'UK' });
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
           ];
@@ -699,10 +551,10 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         initComponent();
         const expectedResult = LaborUnits.MCAALabor;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
@@ -720,14 +572,14 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Electrical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-           ];
+          ];
         });
 
         fixture.detectChanges();
@@ -741,9 +593,9 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
         initComponent();
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -760,7 +612,7 @@ describe('ManageEstimateComponent', () => {
       it('should set projectSelector to createNewProject when projectSelection is enabled', () => {
         initComponent();
         component.isProjectSelectionEnabled = true;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -775,7 +627,7 @@ describe('ManageEstimateComponent', () => {
       it('should set projectSelector to undefined when projectSelection is disabled', () => {
         initComponent();
         component.isProjectSelectionEnabled = false;
-        spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
@@ -791,9 +643,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
         stateServiceStub.featureFlagData$ = of(<any>{
           TruEst_DEV_DuplicateEstimate: true,
@@ -805,11 +655,16 @@ describe('ManageEstimateComponent', () => {
         initComponent();
 
         const _localStorage = Object.getPrototypeOf(localStorage);
-        (_localStorage.getItem as jasmine.Spy)
-          .withArgs('lastCreatedEstimateId-userId1')
-          .and.returnValue('selectedEstimateId')
-          .withArgs('lastIndustrySelected')
-          .and.returnValue(JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' }));
+        jest.spyOn(_localStorage, 'getItem').mockImplementation((key: string) => {
+          switch (key) {
+            case 'lastCreatedEstimateId-userId1':
+              return 'selectedEstimateId';
+            case 'lastIndustrySelected':
+              return JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' });
+            default:
+              return null;
+          }
+        });
 
         component.setDefaultValues();
 
@@ -820,8 +675,8 @@ describe('ManageEstimateComponent', () => {
     describe('onShowing', () => {
       it('should set selectedProjectId based on projectId when the project is found in the projects of the user', () => {
         initComponent();
-        spyOn(component, 'setDefaultValues');
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        jest.spyOn(component, 'setDefaultValues').mockImplementation();
+        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
@@ -834,6 +689,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.selectedProjectId).toEqual('testId');
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -842,13 +699,13 @@ describe('ManageEstimateComponent', () => {
 
       it('should call setDefaultValues for isNewEstimate = true', () => {
         initComponent();
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
         component.estimateViewModel = {} as HcuiEstimateViewModel;
 
-        const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
+        const setDefaulValuesSpy = jest.spyOn(component, 'setDefaultValues').mockImplementation();
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
@@ -856,6 +713,8 @@ describe('ManageEstimateComponent', () => {
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -864,7 +723,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should fill in the create estimate dialog if isNewEstimate = true and estimateviewmodel contains values', () => {
         initComponent();
-        spyOn(component, 'setDefaultValues');
+        jest.spyOn(component, 'setDefaultValues').mockImplementation();
         component.isNewEstimate = true;
         component.estimateViewModel = {
           name: 'testEstimate',
@@ -878,6 +737,8 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -889,14 +750,16 @@ describe('ManageEstimateComponent', () => {
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
         component.estimateViewModel = {} as HcuiEstimateViewModel;
-        spyOn(component, 'setDefaultValues').and.returnValue();
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        jest.spyOn(component, 'setDefaultValues').mockReturnValue();
+        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
         expect(component.allowedLaborUnits).toEqual([
           LaborUnits.TrimbleLabor,
+          LaborUnits.Labor2,
+          LaborUnits.Labor3,
           LaborUnits.NECANormal,
           LaborUnits.NECADifficult,
           LaborUnits.NECAVeryDifficult,
@@ -908,23 +771,23 @@ describe('ManageEstimateComponent', () => {
         component.isPopUpVisible = true;
         component.isNewEstimate = false;
 
-        const mapViewModelToFormFieldsSpy = spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        const mapViewModelToFormFieldsSpy = jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3]);
         expect(mapViewModelToFormFieldsSpy).toHaveBeenCalledTimes(1);
       });
 
       [
         {
           industry: { type: DiscriminatorIndustry.Mechanical, name: 'Mechanical' },
-          laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor],
+          laborsList: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
         {
           industry: { type: DiscriminatorIndustry.Electrical, name: 'Electrical' },
-          laborsList: [LaborUnits.TrimbleLabor],
+          laborsList: [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3],
         },
       ].forEach((testData) => {
         it(`should call set allowedLaborUnits for isNewEstimate = false, industry ${testData.industry.name}`, () => {
@@ -939,7 +802,7 @@ describe('ManageEstimateComponent', () => {
           } as HcuiEstimateViewModel;
           component.isPopUpVisible = true;
           component.isNewEstimate = false;
-          spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+          jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
           component.currentIndustry = testData.industry;
 
           component.onShowing();
@@ -948,7 +811,7 @@ describe('ManageEstimateComponent', () => {
         });
       });
 
-      it('should not set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns false ', () => {
+      it('should set allowedLaborUnits for uk licence', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
@@ -960,29 +823,8 @@ describe('ManageEstimateComponent', () => {
         } as HcuiEstimateViewModel;
         component.isPopUpVisible = true;
         component.isNewEstimate = false;
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
-        component.onShowing();
-
-        expect(component.allowedLaborUnits).toEqual([]);
-      });
-
-      it('should set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns true ', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-        featureFlagsApi.getFeatureFlagStatus = () => of(true);
-
-        initComponent();
-        component.estimateViewModel = {
-          name: 'testEstimate',
-          estimateid: 'testId',
-          laborUnits: LaborUnits.TrimbleLabor,
-        } as HcuiEstimateViewModel;
-        component.isPopUpVisible = true;
-        component.isNewEstimate = false;
-
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
@@ -995,15 +837,20 @@ describe('ManageEstimateComponent', () => {
     describe('mapViewModelToFormFields', () => {
       it('should set form fields based on estimateViewModel fields', () => {
         const translateService = TestBed.inject(TranslocoService);
-        spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.status' as any)
-          .and.returnValue({ won: 'Won' } as any)
-          .withArgs('mepEstimates.selectProject' as any)
-          .and.returnValue('Select project' as any)
-          .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue('Create project' as any)
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+        jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+          switch (key as string) {
+            case 'mepEstimates.status':
+              return { won: 'Won' } as any;
+            case 'mepEstimates.selectProject':
+              return 'Select project' as any;
+            case 'mepEstimates.createNewProject':
+              return 'Create project' as any;
+            case 'mepEstimates.estimates.doNotCopy':
+              return { doNotCopy: 'Do not copy from Estimate' } as any;
+            default:
+              return {} as any;
+          }
+        });
 
         initComponent();
         const date = new Date();
@@ -1057,15 +904,20 @@ describe('ManageEstimateComponent', () => {
 
       it('should set form fields based on estimateViewModel fields - no projectId set', () => {
         const translateService = TestBed.inject(TranslocoService);
-        spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.status' as any)
-          .and.returnValue({ won: 'Won' } as any)
-          .withArgs('mepEstimates.selectProject' as any)
-          .and.returnValue('Select project' as any)
-          .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue('Create project' as any)
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+        jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+          switch (key as string) {
+            case 'mepEstimates.status':
+              return { won: 'Won' } as any;
+            case 'mepEstimates.selectProject':
+              return 'Select project' as any;
+            case 'mepEstimates.createNewProject':
+              return 'Create project' as any;
+            case 'mepEstimates.estimates.doNotCopy':
+              return { doNotCopy: 'Do not copy from Estimate' } as any;
+            default:
+              return {} as any;
+          }
+        });
         initComponent();
         const date = new Date();
         component.estimateViewModel = {
@@ -1178,26 +1030,35 @@ describe('ManageEstimateComponent', () => {
 
       it('should set selectedProject in the Select Project dropdown of the form with Project without access if the edited estimation belongs to a project that is not found in the projects of the user', () => {
         const translateService = TestBed.inject(TranslocoService);
-        spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue({} as any)
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({} as any)
-          .withArgs('mepEstimates.status' as any)
-          .and.returnValue({} as any);
-        const translateSpy = spyOn(translateService, 'translate')
-          .withArgs('mepEstimates.estimates.editEstimate', undefined, 'en')
-          .and.returnValue('')
-          .withArgs('mepEstimates.industry.mechanical')
-          .and.returnValue('')
-          .withArgs('mepEstimates.industry.electrical')
-          .and.returnValue('')
-          .withArgs('mepEstimates.cancel', undefined, 'en')
-          .and.returnValue('')
-          .withArgs('mepEstimates.estimates.save', undefined, 'en')
-          .and.returnValue('')
-          .withArgs('mepEstimates.notInvitedToProject')
-          .and.returnValue('Project without access');
+        jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+          switch (key as string) {
+            case 'mepEstimates.status':
+              return { won: 'Won' } as any;
+            case 'mepEstimates.selectProject':
+              return 'Select project' as any;
+            case 'mepEstimates.createNewProject':
+              return 'Create project' as any;
+            case 'mepEstimates.estimates.doNotCopy':
+              return { doNotCopy: 'Do not copy from Estimate' } as any;
+            default:
+              return {} as any;
+          }
+        });
+
+        const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: unknown) => {
+          switch (key as string) {
+            case 'mepEstimates.estimates.editEstimate':
+            case 'mepEstimates.industry.mechanical':
+            case 'mepEstimates.industry.electrical':
+            case 'mepEstimates.cancel':
+            case 'mepEstimates.estimates.save':
+              return '';
+            case 'mepEstimates.notInvitedToProject':
+              return 'Project without access';
+            default:
+              return '';
+          }
+        });
 
         initComponent();
         const date = new Date();
@@ -1243,8 +1104,8 @@ describe('ManageEstimateComponent', () => {
           laborUnits: LaborUnits.TrimbleLabor,
         } as HcuiEstimateViewModel;
         component.isPopUpVisible = true;
-        spyOn(component, 'setDefaultValues').and.returnValue();
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        jest.spyOn(component, 'setDefaultValues').mockReturnValue();
+        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
         fixture.detectChanges();
 
         const compiled = fixture.debugElement.nativeElement;
@@ -1252,7 +1113,7 @@ describe('ManageEstimateComponent', () => {
         const content: any = popupInstance.instance.content();
 
         const element = content.querySelector('#estimateName');
-        element.focus = jasmine.createSpy('focus');
+        jest.spyOn(element, 'focus');
 
         component.onShown();
         expect(element.focus).toHaveBeenCalled();
@@ -1267,8 +1128,8 @@ describe('ManageEstimateComponent', () => {
           laborUnits: LaborUnits.TrimbleLabor,
         } as HcuiEstimateViewModel;
         component.isPopUpVisible = true;
-        spyOn(component, 'setDefaultValues').and.returnValue();
-        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        jest.spyOn(component, 'setDefaultValues').mockReturnValue();
+        jest.spyOn(component, 'mapViewModelToFormFields').mockReturnValue();
 
         fixture.detectChanges();
         const compiled = fixture.debugElement.nativeElement;
@@ -1282,9 +1143,9 @@ describe('ManageEstimateComponent', () => {
     describe('onSubmit', () => {
       it('should not close the dialog if the form is invalid', () => {
         initComponent();
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(true);
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
-        spyOn(component.close, 'emit');
+        jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(true);
+        jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(true);
+        jest.spyOn(component.close, 'emit');
 
         component.onSubmit();
 
@@ -1295,17 +1156,15 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
         stateServiceStub.featureFlagData$ = of(<any>{
           TruEst_DEV_DuplicateEstimate: false,
         });
 
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
-        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+        const createEstimateSpy = jest.spyOn(estimatesFacade, 'createEstimate');
+        const editEstimateSpy = jest.spyOn(estimatesFacade, 'editEstimate');
 
         initComponent();
         component.statuses = [
@@ -1320,7 +1179,7 @@ describe('ManageEstimateComponent', () => {
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = false;
         component.projectId = 'bbb';
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+        jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
 
         component.onSubmit();
 
@@ -1332,9 +1191,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
         stateServiceStub.featureFlagData$ = of(<any>{
           TruEst_DEV_DuplicateEstimate: false,
@@ -1346,9 +1203,9 @@ describe('ManageEstimateComponent', () => {
           { type: 'submited', name: 'Submited' },
         ];
 
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        spyOn(component, 'mapFormFieldsToViewModel');
-        spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
+        jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
+        jest.spyOn(component, 'mapFormFieldsToViewModel').mockImplementation();
+        jest.spyOn(component, 'setAppSettingsRequiredDataForNewEstimate').mockImplementation();
 
         component.isNewEstimate = true;
 
@@ -1359,8 +1216,8 @@ describe('ManageEstimateComponent', () => {
 
       it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {
         initComponent();
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-        spyOn(component, 'mapFormFieldsToViewModel');
+        jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
+        jest.spyOn(component, 'mapFormFieldsToViewModel').mockImplementation();
         component.isNewEstimate = true;
         component.isOnSubmit = false;
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
@@ -1418,7 +1275,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1456,7 +1313,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1497,7 +1354,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1540,7 +1397,7 @@ describe('ManageEstimateComponent', () => {
       ].forEach((testData) => {
         it(`should set currency based on ${testData.region}`, () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: testData.region, industry: 'Mechanical' });
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: testData.region });
           initComponent();
 
           component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -1556,7 +1413,7 @@ describe('ManageEstimateComponent', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
 
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
           initComponent();
 
           component.statuses = [
@@ -1565,7 +1422,7 @@ describe('ManageEstimateComponent', () => {
           ];
           component.setDefaultValues();
 
-          spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
+          jest.spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
           component.isNewEstimate = true;
           component.estimateViewModel = {} as HcuiEstimateViewModel;
 
@@ -1578,7 +1435,7 @@ describe('ManageEstimateComponent', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
 
-          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
           initComponent();
 
           component.statuses = [
@@ -1587,7 +1444,7 @@ describe('ManageEstimateComponent', () => {
           ];
           component.setDefaultValues();
 
-          spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
+          jest.spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
           component.isNewEstimate = false;
           component.estimateViewModel = {} as HcuiEstimateViewModel;
 
@@ -1611,7 +1468,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US' });
         stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
@@ -1633,39 +1490,37 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('get() showErrorForWhitespaceInvalidEstimateName', () => {
-      using
-        .cases([''], [' '], [null], [undefined])
-        .it(
-          'estimateName should show error when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
-          (estimateName) => {
+      [{ estimateName: '' }, { estimateName: ' ' }, { estimateName: null }, { estimateName: undefined }].forEach(
+        (testData) => {
+          it('estimateName should show error when estimate name is empty, empty with space, null or undefined and create button/enter is pressed', () => {
             initComponent();
             component.isNewEstimate = true;
             fixture.detectChanges();
 
-            component.estimateForm.controls.estimateName.setValue(estimateName);
+            component.estimateForm.controls.estimateName.setValue(testData.estimateName);
             component.isOnSubmit = true;
 
             expect(component.estimateForm.controls.estimateName.errors).toBeDefined();
             expect(component.estimateForm.controls.estimateName.errors.whitespace).toBeDefined();
             expect(component.showErrorForWhitespaceInvalidEstimateName).toBe(true);
-          }
-        );
+          });
+        }
+      );
 
-      using
-        .cases([''], [' '], [null], [undefined])
-        .it(
-          'estimateName should not show error when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
-          (estimateName) => {
+      [{ estimateName: '' }, { estimateName: ' ' }, { estimateName: null }, { estimateName: undefined }].forEach(
+        (testData) => {
+          it('estimateName should not show error when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed', () => {
             initComponent();
 
             const estimateNameControl = component.estimateForm.get('estimateName');
-            estimateNameControl.setValue(estimateName);
+            estimateNameControl.setValue(testData.estimateName);
 
             expect(estimateNameControl.errors).toBeDefined();
             expect(component.estimateForm.controls.estimateName.errors.whitespace).toBeDefined();
             expect(component.showErrorForWhitespaceInvalidEstimateName).toBeFalsy();
-          }
-        );
+          });
+        }
+      );
 
       it(`estimateName should not show error when estimate name error type is different than 'whitespace'`, () => {
         initComponent();
@@ -1707,27 +1562,24 @@ describe('ManageEstimateComponent', () => {
     });
 
     describe('get() showErrorForInvalidMeasurementUnits', () => {
-      using
-        .cases([''], [null], [undefined])
-        .it(
-          'measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation',
-          (measurementUnits) => {
-            const stateServiceStub: StateService = TestBed.inject(StateService);
+      [{ measurementUnits: '' }, { measurementUnits: null }, { measurementUnits: undefined }].forEach((testData) => {
+        it('measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation', () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
 
             stateServiceStub.isUkLicense$ = of(false);
-            stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA', industry: 'Mechanical' });
+            stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
             initComponent();
             component.isNewEstimate = true;
             fixture.detectChanges();
 
-            const measurementUnitsControl = component.estimateForm.get('measurementUnits');
-            measurementUnitsControl.setValue(measurementUnits);
-            component.isOnSubmit = true;
+          const measurementUnitsControl = component.estimateForm.get('measurementUnits');
+          measurementUnitsControl.setValue(testData.measurementUnits);
+          component.isOnSubmit = true;
 
-            expect(measurementUnitsControl.errors).toBeDefined();
-            expect(component.showErrorForInvalidMeasurementUnits).toBe(true);
-          }
-        );
+          expect(measurementUnitsControl.errors).toBeDefined();
+          expect(component.showErrorForInvalidMeasurementUnits).toBe(true);
+        });
+      });
     });
 
     describe('onDestroy', () => {
@@ -1745,7 +1597,6 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
       });
       initComponent();
       component.estimateForm.setValue({
@@ -1828,7 +1679,7 @@ describe('ManageEstimateComponent', () => {
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.MCAALabor;
       fixture.detectChanges();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -1849,7 +1700,7 @@ describe('ManageEstimateComponent', () => {
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
       fixture.detectChanges();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(true);
 
       const result = component.isEstimateDataFormInvalid();
 
@@ -1867,7 +1718,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
 
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.isNewEstimate = true;
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
 
@@ -1910,7 +1761,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
 
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.estimateViewModel = {
         name: 'testEstimate',
         laborUnits: LaborUnits.TrimbleLabor,
@@ -1934,7 +1785,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
 
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(true);
       component.estimateViewModel = {
         name: 'testEstimate',
         laborUnits: LaborUnits.MCAALabor,
@@ -1958,7 +1809,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
 
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.estimateViewModel = {
         name: 'testEstimate',
         laborUnits: LaborUnits.MCAALabor,
@@ -1982,7 +1833,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
 
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.projectId = null;
       component.isProjectRequired = true;
       component.selectedProject = { isCreateNewProjectOption: false };
@@ -2002,7 +1853,7 @@ describe('ManageEstimateComponent', () => {
       });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.projectId = '1';
       component.isProjectRequired = false;
       component.isNewEstimate = true;
@@ -2024,7 +1875,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
 
       initComponent();
-      spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
       component.selectedProjectId = '1';
       component.isProjectRequired = true;
       component.isNewEstimate = true;
@@ -2174,14 +2025,25 @@ describe('ManageEstimateComponent', () => {
       const expectedTranslation = 'MCAA Labour';
       const testLaborUnit = LaborUnits.MCAALabor;
       const translateService = TestBed.inject(TranslocoService);
-      spyOn(translateService, 'translateObject')
-        .withArgs('mepEstimates.createNewProject' as any)
-        .and.returnValue({ createProject: 'CreateProject' } as any)
-        .withArgs('mepEstimates.estimates.doNotCopy' as any)
-        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-      const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('mepEstimates.estimates.laborUnitNames.mcaaLabor')
-        .and.returnValue(expectedTranslation);
+      jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+        switch (key as string) {
+          case 'mepEstimates.createNewProject':
+            return { createProject: 'CreateProject' } as any;
+          case 'mepEstimates.estimates.doNotCopy':
+            return { doNotCopy: 'Do not copy from Estimate' } as any;
+          default:
+            return {} as any;
+        }
+      });
+
+      const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
+        switch (key) {
+          case 'mepEstimates.estimates.laborUnitNames.mcaaLabor':
+            return expectedTranslation;
+          default:
+            return '';
+        }
+      });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -2195,14 +2057,25 @@ describe('ManageEstimateComponent', () => {
       const expectedTranslation = 'Trimble Labour';
       const testLaborUnit = LaborUnits.TrimbleLabor;
       const translateService = TestBed.inject(TranslocoService);
-      spyOn(translateService, 'translateObject')
-        .withArgs('mepEstimates.createNewProject' as any)
-        .and.returnValue({ createProject: 'CreateProject' } as any)
-        .withArgs('mepEstimates.estimates.doNotCopy' as any)
-        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-      const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('mepEstimates.estimates.laborUnitNames.trimbleLabor')
-        .and.returnValue(expectedTranslation);
+      jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+        switch (key as string) {
+          case 'mepEstimates.createNewProject':
+            return { createProject: 'CreateProject' } as any;
+          case 'mepEstimates.estimates.doNotCopy':
+            return { doNotCopy: 'Do not copy from Estimate' } as any;
+          default:
+            return {} as any;
+        }
+      });
+
+      const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
+        switch (key) {
+          case 'mepEstimates.estimates.laborUnitNames.trimbleLabor':
+            return expectedTranslation;
+          default:
+            return '';
+        }
+      });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
 
@@ -2220,14 +2093,23 @@ describe('ManageEstimateComponent', () => {
         const expectedTranslation = luNECANames[index];
         const testLaborUnit = lu;
         const translateService = TestBed.inject(TranslocoService);
-        spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue({ createProject: 'CreateProject' } as any)
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-        const translateSpy = spyOn(translateService, 'translate')
-          .withArgs('mepEstimates.estimates.laborUnitNames.' + luNECANameKeys[index])
-          .and.returnValue(expectedTranslation);
+        jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+          switch (key as string) {
+            case 'mepEstimates.createNewProject':
+              return { createProject: 'CreateProject' } as any;
+            case 'mepEstimates.estimates.doNotCopy':
+              return { doNotCopy: 'Do not copy from Estimate' } as any;
+            default:
+              return {} as any;
+          }
+        });
+
+        const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
+          if (key === 'mepEstimates.estimates.laborUnitNames.' + luNECANameKeys[index]) {
+            return expectedTranslation;
+          }
+          return '';
+        });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -2241,7 +2123,7 @@ describe('ManageEstimateComponent', () => {
     [
       {
         expectedTranslation: 'Trimble Labour/Labour 1',
-        translateKey: 'trimbleLaborLabor1',
+        translateKey: 'trimbleLabor',
         laborUnit: LaborUnits.TrimbleLabor,
       },
       { expectedTranslation: 'Labour 2', translateKey: 'labor2', laborUnit: LaborUnits.Labor2 },
@@ -2251,14 +2133,23 @@ describe('ManageEstimateComponent', () => {
         featureFlagsApi.getFeatureFlagStatus = () => of(true);
         const testLaborUnit = testData.laborUnit;
         const translateService = TestBed.inject(TranslocoService);
-        spyOn(translateService, 'translateObject')
-          .withArgs('mepEstimates.createNewProject' as any)
-          .and.returnValue({ createProject: 'CreateProject' } as any)
-          .withArgs('mepEstimates.estimates.doNotCopy' as any)
-          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-        const translateSpy = spyOn(translateService, 'translate')
-          .withArgs(`mepEstimates.estimates.laborUnitNames.${testData.translateKey}`)
-          .and.returnValue(testData.expectedTranslation);
+        jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+          switch (key as string) {
+            case 'mepEstimates.createNewProject':
+              return { createProject: 'CreateProject' } as any;
+            case 'mepEstimates.estimates.doNotCopy':
+              return { doNotCopy: 'Do not copy from Estimate' } as any;
+            default:
+              return {} as any;
+          }
+        });
+
+        const translateSpy = jest.spyOn(translateService, 'translate').mockImplementation((key: string) => {
+          if (key === `mepEstimates.estimates.laborUnitNames.${testData.translateKey}`) {
+            return testData.expectedTranslation;
+          }
+          return '';
+        });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -2360,7 +2251,7 @@ describe('ManageEstimateComponent', () => {
 
       component.estimateForm.get('estimateName').setValue('estimate name');
       component.estimateForm.controls.estimateName.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onSelectionChanged(testData);
 
@@ -2380,7 +2271,7 @@ describe('ManageEstimateComponent', () => {
       component.isProjectRequired = true;
       component.estimateForm.get('estimateName').setValue('invalid estimate <name');
       component.estimateForm.controls.estimateName.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onSelectionChanged(testData);
 
@@ -2406,7 +2297,7 @@ describe('ManageEstimateComponent', () => {
 
       component.estimateForm.get('estimateName').setValue('estimate name');
       component.estimateForm.controls.estimateName.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onCreateNewProjectOptionClicked();
 
@@ -2421,7 +2312,7 @@ describe('ManageEstimateComponent', () => {
 
       component.estimateForm.get('estimateName').setValue('invalid estimate <name');
       component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
-      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onCreateNewProjectOptionClicked();
 
@@ -2461,7 +2352,7 @@ describe('ManageEstimateComponent', () => {
             component.selectedProject = testData.selectedProject;
             component.estimateForm.get('estimateName').setValue(testData.estimateName);
             component.estimateForm.controls.estimateName.setErrors(previousError);
-            const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+            const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
             component.onEstimateNameChanged();
 
@@ -2493,7 +2384,7 @@ describe('ManageEstimateComponent', () => {
           component.selectedProject = testData.selectedProject;
           component.estimateForm.get('estimateName').setValue(testData.estimateName);
           component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
-          const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+          const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
           component.onEstimateNameChanged();
 
@@ -2508,7 +2399,7 @@ describe('ManageEstimateComponent', () => {
         component.selectedProject = { isCreateNewProjectOption: true };
         component.estimateForm.get('estimateName').setValue('estimate n<ame');
         component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
-        const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+        const estimateNameControlErrorsSpy = jest.spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
         component.onEstimateNameChanged();
 
@@ -2529,6 +2420,8 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toEqual([
         LaborUnits.MCAALabor,
         LaborUnits.TrimbleLabor,
+        LaborUnits.Labor2,
+        LaborUnits.Labor3,
         LaborUnits.NECANormal,
         LaborUnits.NECADifficult,
         LaborUnits.NECAVeryDifficult,
@@ -2552,15 +2445,20 @@ describe('ManageEstimateComponent', () => {
 
   it('should set doNotCopyFromEstimateOption', () => {
     const translateService = TestBed.inject(TranslocoService);
-    spyOn(translateService, 'translateObject')
-      .withArgs('mepEstimates.status' as any)
-      .and.returnValue({ won: 'Won' } as any)
-      .withArgs('mepEstimates.selectProject' as any)
-      .and.returnValue('Select project' as any)
-      .withArgs('mepEstimates.createNewProject' as any)
-      .and.returnValue('Create project' as any)
-      .withArgs('mepEstimates.estimates.doNotCopy' as any)
-      .and.returnValue('Do not copy from Estimate' as any);
+    jest.spyOn(translateService, 'translateObject').mockImplementation((key: unknown) => {
+      switch (key as string) {
+        case 'mepEstimates.status':
+          return { won: 'Won' } as any;
+        case 'mepEstimates.selectProject':
+          return 'Select project' as any;
+        case 'mepEstimates.createNewProject':
+          return 'Create project' as any;
+        case 'mepEstimates.estimates.doNotCopy':
+          return 'Do not copy from Estimate' as any;
+        default:
+          return {} as any;
+      }
+    });
 
     initComponent();
 
@@ -2589,168 +2487,162 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Create a new estimate with/without a template', () => {
-      [
-        { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
-        { isNewEstimate: true, selectedEstimateForCopy: null },
-        { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
-      ].forEach((testData) => {
-        it('should call startCreateEstimate function when the estimate is in the same project ', () => {
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
-          const stateServiceStub: StateService = TestBed.inject(StateService);
+    [
+      { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
+      { isNewEstimate: true, selectedEstimateForCopy: null },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
+    ].forEach((testData) => {
+      it('should call startCreateEstimate function when the estimate is in the same project ', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<CompanySettings>{
             region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
             tenant: customerId,
-            selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
 
-          const transactionId = 'transactionId1';
-          Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const transactionId = 'transactionId1';
+        Guid.create = jest.fn().mockReturnValue(transactionId);
 
-          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+        const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+        const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
-          initComponent();
-          spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+        initComponent();
+        jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
 
-          fixture.detectChanges();
+        fixture.detectChanges();
 
-          component.estimateViewModel = {} as HcuiEstimateViewModel;
-          component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.isNewEstimate = testData.isNewEstimate;
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = testData.isNewEstimate;
 
-          component.onSubmit();
+        component.onSubmit();
 
-          expect(startCreateEstimateSpy).toHaveBeenCalledWith({
-            transactionId: transactionId,
-            estimateViewModel: component.estimateViewModel,
-            generateNewProject: false,
-            projectInfo: {
-              projectId: undefined,
-            },
-            templateEstimateId: testData.selectedEstimateForCopy?.id,
-            customerForest: expectedCustomerForest,
-          });
+        expect(startCreateEstimateSpy).toHaveBeenCalledWith({
+          transactionId: transactionId,
+          estimateViewModel: component.estimateViewModel,
+          generateNewProject: false,
+          projectInfo: {
+            projectId: undefined,
+          },
+          templateEstimateId: testData.selectedEstimateForCopy?.id,
+          customerForest: expectedCustomerForest,
         });
       });
+    });
 
-      [
-        { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
-        { isNewEstimate: true, selectedEstimateForCopy: null },
-        { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
-      ].forEach((testData) => {
-        it('should call startCreateEstimate function when the estimate is in an existing project', () => {
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
-          const stateServiceStub: StateService = TestBed.inject(StateService);
+    [
+      { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
+      { isNewEstimate: true, selectedEstimateForCopy: null },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
+    ].forEach((testData) => {
+      it('should call startCreateEstimate function when the estimate is in an existing project', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
             region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
             tenant: customerId,
-            selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
 
-          const transactionId = 'transactionId1';
-          Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const transactionId = 'transactionId1';
+        Guid.create = jest.fn().mockReturnValue(transactionId);
 
-          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+        const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+        const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
-          initComponent();
-          spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-          component.isProjectSelectionEnabled = true;
-          component.isNewEstimate = testData.isNewEstimate;
+        initComponent();
+        jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
+        component.isProjectSelectionEnabled = true;
+        component.isNewEstimate = testData.isNewEstimate;
 
-          fixture.detectChanges();
+        fixture.detectChanges();
 
-          component.estimateViewModel = {} as HcuiEstimateViewModel;
-          component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          var selectedProject = {
-            id: '112',
-            name: 'project1',
-          };
-          component.selectedProject = selectedProject;
-          component.selectedProjectId = selectedProject.id;
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        var selectedProject = {
+          id: '112',
+          name: 'project1',
+        };
+        component.selectedProject = selectedProject;
+        component.selectedProjectId = selectedProject.id;
 
-          component.onSubmit();
+        component.onSubmit();
 
-          expect(startCreateEstimateSpy).toHaveBeenCalledWith({
-            transactionId: transactionId,
-            estimateViewModel: component.estimateViewModel,
-            generateNewProject: false,
-            projectInfo: {
-              projectId: selectedProject.id,
-            },
-            templateEstimateId: testData.selectedEstimateForCopy?.id,
-            customerForest: expectedCustomerForest,
-          });
+        expect(startCreateEstimateSpy).toHaveBeenCalledWith({
+          transactionId: transactionId,
+          estimateViewModel: component.estimateViewModel,
+          generateNewProject: false,
+          projectInfo: {
+            projectId: selectedProject.id,
+          },
+          templateEstimateId: testData.selectedEstimateForCopy?.id,
+          customerForest: expectedCustomerForest,
         });
       });
+    });
 
-      [
-        { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
-        { isNewEstimate: true, selectedEstimateForCopy: null },
-        { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
-      ].forEach((testData) => {
-        it('should call startCreateEstimate function when the estimate is in a new project', () => {
-          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-          const startCreateEstimateSpy = spyOn(estimatesFacade, 'startCreateEstimate');
-          const stateServiceStub: StateService = TestBed.inject(StateService);
+    [
+      { isNewEstimate: true, selectedEstimateForCopy: { id: 'id1', name: 'Estimate 1' } as HcuiEstimateViewModel },
+      { isNewEstimate: true, selectedEstimateForCopy: null },
+      { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
+    ].forEach((testData) => {
+      it('should call startCreateEstimate function when the estimate is in a new project', () => {
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
+        const stateServiceStub: StateService = TestBed.inject(StateService);
 
           const customerId = '12345678';
           stateServiceStub.companySettings$ = of(<any>{
             region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
             tenant: customerId,
-            selectedIndustries: [DiscriminatorIndustry.Electrical],
           });
           const trimbleConnectLicenseId = 'connectlicenseid1';
           stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
 
-          const transactionId = 'transactionId1';
-          Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const transactionId = 'transactionId1';
+        Guid.create = jest.fn().mockReturnValue(transactionId);
 
-          const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-          const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+        const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+        const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
 
-          initComponent();
-          spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-          component.isProjectSelectionEnabled = true;
+        initComponent();
+        jest.spyOn(component, 'isEstimateDataFormInvalid').mockReturnValue(false);
+        component.isProjectSelectionEnabled = true;
 
-          fixture.detectChanges();
+        fixture.detectChanges();
 
-          component.estimateViewModel = {} as HcuiEstimateViewModel;
-          const estName = 'est1';
-          component.estimateForm.get('estimateName').setValue(estName);
-          component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
-          component.currentStatus = { type: 'draft', name: 'Draft' };
-          component.selectedProject = {
-            isCreateNewProjectOption: true,
-          };
-          component.selectedProjectId = undefined;
-          component.isNewEstimate = testData.isNewEstimate;
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        const estName = 'est1';
+        component.estimateForm.get('estimateName').setValue(estName);
+        component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.selectedProject = {
+          isCreateNewProjectOption: true,
+        };
+        component.selectedProjectId = undefined;
+        component.isNewEstimate = testData.isNewEstimate;
 
-          component.onSubmit();
+        component.onSubmit();
 
-          expect(startCreateEstimateSpy).toHaveBeenCalledWith({
-            transactionId: transactionId,
-            estimateViewModel: component.estimateViewModel,
-            generateNewProject: true,
-            projectInfo: {
-              projectId: undefined,
-              projectName: estName,
-              trimbleConnectLicenseId: trimbleConnectLicenseId,
-            },
-            templateEstimateId: testData.selectedEstimateForCopy?.id,
-            customerForest: expectedCustomerForest,
-          });
+        expect(startCreateEstimateSpy).toHaveBeenCalledWith({
+          transactionId: transactionId,
+          estimateViewModel: component.estimateViewModel,
+          generateNewProject: true,
+          projectInfo: {
+            projectId: undefined,
+            projectName: estName,
+            trimbleConnectLicenseId: trimbleConnectLicenseId,
+          },
+          templateEstimateId: testData.selectedEstimateForCopy?.id,
+          customerForest: expectedCustomerForest,
+        });
       });
     });
   });

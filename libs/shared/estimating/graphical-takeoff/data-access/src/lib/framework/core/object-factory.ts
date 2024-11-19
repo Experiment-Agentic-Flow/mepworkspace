@@ -1,10 +1,13 @@
 import { Injectable } from '@angular/core';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
   AnnotationGroupType,
   DEFAULT_POINT_TEXT_BACKGROUND,
   DEFAULT_POINT_TEXT_COLOR,
   LATEST_ANNOTATION_VERSION,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -12,12 +15,13 @@ import {
   FabricRectangularWorkspaceAnnotation,
   FabricReviewCircle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import $ from 'jquery';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
@@ -25,77 +29,83 @@ import { ObjectUtils } from './utilities.object';
  * Builds objects for rendering on canvas.
  *
  * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
- * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
+ * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibility issues.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class ObjectFactory {
-  constructor(private utilities: Utilities) {}
+  constructor(
+    private annotationLayersApi: AnnotationLayersApi,
+    private annotationStylesApi: AnnotationStylesApi,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private translocoService: TranslocoService,
+    private utilities: Utilities
+  ) {}
 
-  private static getDefaults() {
+  private getDefaults() {
+    const style = this.annotationStylesApi.activeStyle();
+    const linePattern = LinePatternProvider.getLinePatternFromLinePatternType(style.linePattern);
+
     const defaults = {
       id: '',
       groupId: '',
       groupType: '',
-      takeoffId: ActiveTool.tool.takeoffId,
       systemId: '',
-      picklistId: '',
       ordinal: 0,
       left: 0,
       top: 0,
-      fill: ActiveTool.properties.baseFill,
-      baseFill: ActiveTool.properties.baseFill,
-      stroke: ActiveTool.properties.baseStroke,
-      highlighterStroke: ActiveTool.properties.highlighterStroke,
-      baseStroke: ActiveTool.properties.baseStroke,
-      vertexStroke: ActiveTool.properties.baseVertexStroke,
-      baseVertexStroke: ActiveTool.properties.baseVertexStroke,
-      strokeWidth: ActiveTool.properties.strokeWidth,
-      highlighterWidth: ActiveTool.properties.highlighterWidth,
-      radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity: ActiveTool.properties.opacity,
+      fill: style.fillColor,
+      baseFill: style.fillColor,
+      stroke: style.lineColor,
+      highlighterStroke: style.highlighterColor,
+      baseStroke: style.lineColor,
+      vertexStroke: style.pointColor,
+      baseVertexStroke: style.pointColor,
+      strokeWidth: style.strokeWidth,
+      highlighterWidth: style.highlighterWidth,
+      radius: style.pointSize || 2,
+      opacity: style.opacity,
       selectable: false,
       locked: false,
       counted: true,
-      elevation: ActiveTool.properties.elevation,
+      elevation: this.sharedGraphicalTakeoffFacade.elevationValue(),
       length: 0,
       rawLength: 0,
       totalIsoLength: 0,
-      detailScale: ActiveTool.properties.detailScale,
-      linePattern: ActiveTool.properties.linePattern,
-      strokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
-      baseStrokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
+      linePattern,
+      strokeDashArray: linePattern.strokeDashArray,
+      baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
-      description: ActiveTool.properties.itemDescription,
+      description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
       industry: ActiveCanvas.industry,
-      layerId: ActiveTool.properties.layerId,
-      styleId: ActiveTool.properties.styleId,
+      layerId: this.annotationLayersApi.activeLayerId(),
+      styleId: style.id,
       version: LATEST_ANNOTATION_VERSION,
       supportHover: false,
-      circleStyle: ActiveTool.properties.circleStyle,
-      symbolPointId: ActiveTool.properties.symbolPointId,
+      circleStyle: style.pointStyle,
+      symbolPointId: style.symbolPointId,
       pointText: null,
       pointTextBackground: DEFAULT_POINT_TEXT_BACKGROUND,
       pointTextColor: DEFAULT_POINT_TEXT_COLOR,
       multiPageId: null,
     };
-    return Object.assign(ObjectFactory.getActiveProperties(), defaults);
+    return Object.assign(this.getActiveProperties(), defaults);
   }
 
-  static getActiveProperties() {
+  getActiveProperties() {
     return {
       userId: ActiveUser.user.id,
       userName: ActiveUser.user.name,
-      drawingId: ActiveCanvas.drawingId,
-      isIsometric: Boolean(ActiveCanvas.isIsoMode),
+      drawingId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+      isIsometric: this.sharedGraphicalTakeoffFacade.isIsometric(),
       subJobId: ActiveCanvas.subJobId,
     };
   }
 
   //standard circle with optional connections
   buildCircle(options: any, left: number, top: number) {
-    const properties = ObjectFactory.buildProperties(options);
+    const properties = this.buildProperties(options);
 
     properties.left = left;
     properties.top = top;
@@ -107,7 +117,7 @@ export class ObjectFactory {
   }
 
   buildCircleForReview(options: Partial<FabricReviewCircle>, left: number, top: number, diameter: number) {
-    const properties = ObjectFactory.buildProperties(options);
+    const properties = this.buildProperties(options);
 
     if (properties.strokeWidth > 4) {
       properties.strokeWidth = 4;
@@ -129,7 +139,7 @@ export class ObjectFactory {
 
   // vertex that changes shape based on lineEnding property see object.amorphouseVertex.js
   buildAmorphousVertex(options: any, left: number, top: number) {
-    const properties = ObjectFactory.buildProperties(options);
+    const properties = this.buildProperties(options);
 
     if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
@@ -146,7 +156,7 @@ export class ObjectFactory {
   }
 
   // vertex for polygon creation mostly deprecated
-  static buildPolyVertex(options: any, left: number, top: number, radius: number) {
+  buildPolyVertex(options: any, left: number, top: number, radius: number) {
     const properties = this.buildProperties(options);
 
     properties.left = left;
@@ -158,7 +168,7 @@ export class ObjectFactory {
   }
 
   // standard rectangle
-  static buildRectangle(options: any, top: number, left: number, width: number, height: number) {
+  buildRectangle(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
@@ -171,20 +181,23 @@ export class ObjectFactory {
     return rectangle;
   }
 
-  static buildRectangleWorkspace(options: any, top: number, left: number) {
+  buildRectangleWorkspace(options: any, top: number, left: number) {
     const properties = this.buildProperties(options);
 
     properties.top = top;
     properties.left = left;
     properties.stroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.rectangularWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(
+      this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
+      AnnotationGroupType.rectangularWorkspace
+    );
 
     const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle as FabricRectangularWorkspaceAnnotation;
   }
 
   // standard line
-  static buildLine(options: any, points: number[]) {
+  buildLine(options: any, points: number[]) {
     const properties = this.buildProperties(options);
 
     if (properties.strokeWidth > 20) properties.strokeWidth = 20;
@@ -194,7 +207,7 @@ export class ObjectFactory {
   }
 
   // triangle used as a vertex in arrow Line
-  static buildTriangle(options: any, angle: number, width: number, height: number) {
+  buildTriangle(options: any, angle: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.angle = angle;
@@ -207,22 +220,25 @@ export class ObjectFactory {
   }
 
   // standard polygon
-  static buildPolygon(options, points) {
+  buildPolygon(options, points) {
     const properties = this.buildPolygonProperties(options);
 
     var polygon = new fabric.Polygon(points, properties);
     return polygon;
   }
 
-  static buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
+  buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationGroupType.polygonWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(
+      this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+      AnnotationGroupType.polygonWorkspace
+    );
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace as FabricPolygonWorkspaceAnnotation;
   }
 
-  static buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {
+  buildNoteAnnotation(options: any, top: number, left: number, width: number, height: number) {
     const properties = this.buildProperties(options);
 
     properties.fill = '#ffff00';
@@ -244,7 +260,7 @@ export class ObjectFactory {
     return note as FabricNoteAnnotation;
   }
 
-  static buildLinkedView(options) {
+  buildLinkedView(options) {
     const properties = this.buildProperties(options);
 
     const result = new fabric.LinkedView(properties);
@@ -252,7 +268,7 @@ export class ObjectFactory {
   }
 
   // path group for SVGs
-  static buildPathGroup(options: any, objects: FabricObject[], points: any) {
+  buildPathGroup(options: any, objects: FabricObject[], points: any) {
     const properties = this.buildProperties(options);
 
     properties.left = points.x;
@@ -265,7 +281,7 @@ export class ObjectFactory {
   /**
    * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-  static buildHighlighterPath(pathObj: fabric.Path, options: any) {
+  buildHighlighterPath(pathObj: fabric.Path, options: any) {
     const bundleOptions = this.buildProperties(options);
 
     bundleOptions.left = pathObj.left;
@@ -284,7 +300,7 @@ export class ObjectFactory {
   /**
    * Applies style and options to the given path object.
    */
-  static buildPath(pathObj: any, options: any) {
+  buildPath(pathObj: any, options: any) {
     const bundleOptions = this.buildProperties(options);
 
     pathObj.id = bundleOptions.id;
@@ -306,11 +322,7 @@ export class ObjectFactory {
   /**
    * Creates a unique label for a workspace.
    */
-  static getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
-    if (ActiveTool.properties.label) {
-      label = ActiveTool.properties.label;
-    }
-
+  getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
     const canvasObjects = ActiveCanvas.canvas.getObjects() as any[];
     const existingLabels = canvasObjects
       .filter((obj) => obj.groupType === groupType && obj.id !== excludeId)
@@ -328,7 +340,7 @@ export class ObjectFactory {
     return finalLabel;
   }
 
-  private static buildProperties(options: any) {
+  private buildProperties(options: any) {
     // use jquery.extend to merge options object with defaults object and create our object properties
     // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
     // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
@@ -339,7 +351,7 @@ export class ObjectFactory {
     return properties;
   }
 
-  private static buildPolygonProperties(options) {
+  private buildPolygonProperties(options) {
     const properties = this.buildProperties(options);
 
     properties.originX = 'left';

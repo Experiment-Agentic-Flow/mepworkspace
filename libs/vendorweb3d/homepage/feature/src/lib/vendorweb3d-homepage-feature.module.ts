@@ -21,6 +21,8 @@ import { HeaderWrapperComponent } from './components/home-page-content/common/he
 import { HomePageContentComponent } from './components/home-page-content/home-page-content.component';
 import { HomePageBannerComponent } from './components/home-page-banner/home-page-banner.component';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SplitCamelCasePipe } from '@hcworkspace/vendorweb3d/shared/feature';
 
 export const homePageRoutes: Route[] = [
   {
@@ -44,7 +46,9 @@ export const homePageRoutes: Route[] = [
     TranslocoLocaleModule,
     TranslocoDirective,
     Vendorweb3dSharedFeatureModule,
+    SharedUserInterfaceMepSpinnerModule,
     DxButtonModule,
+    SplitCamelCasePipe,
   ],
   declarations: [
     HomePageHeaderComponent,

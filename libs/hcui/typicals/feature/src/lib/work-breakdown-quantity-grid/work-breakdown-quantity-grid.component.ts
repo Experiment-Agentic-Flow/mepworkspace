@@ -1,4 +1,14 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -14,6 +24,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { featureScopeFactory } from '../transloco.scope';
 import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'mep-work-breakdown-quantity-grid',
@@ -27,6 +38,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
     HcuiSharedLegacyUiModule,
     TranslocoModule,
     NgSelectModule,
+    FormsModule,
   ],
   providers: [
     TypicalWbsGridConfig,
@@ -39,9 +51,14 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownQuantityGridComponent {
-  @Output() onCategoryChanged: EventEmitter<{ id: string; name: string; }> = new EventEmitter<{ id: string; name: string; }>();
+export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, OnDestroy {
+  @Output() onCategoryChanged: EventEmitter<{ id: string; name: string }> = new EventEmitter<{
+    id: string;
+    name: string;
+  }>();
   @Output() onWbsTagListUpdated: EventEmitter<WbsTagForTypical> = new EventEmitter<WbsTagForTypical>();
+  @Input() wbsTagsList?: WbsTagForTypical[];
+  @Input() selectedCategory?: { id: string; name: string };
 
   gridOptions: MEPGridOptions;
   tagsList: any[] = [];
@@ -49,14 +66,18 @@ export class WorkBreakdownQuantityGridComponent {
   wbsCategories: { id: string; name: string }[];
   selectedCategoryId: string;
   estimateWbsTreeList: WorkBreakdownTree[];
-  
+  selectedValue: { id: string; name: string } = <any>{};
+  alive = true;
+
   constructor(
     private typicalWbsGridConfig: TypicalWbsGridConfig,
     private hcuiWbsApi: HcuiWbsApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService
-  ) {
-    this.hcuiEstimatesApi.estimateWbsTreeList$.subscribe((estimateWbsTreeList) => {
+  ) {}
+
+  ngOnInit() {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateWbsTreeList) => {
       this.estimateWbsTreeList = estimateWbsTreeList;
       this.wbsCategories = estimateWbsTreeList.map((category) => ({
         id: category.id,
@@ -64,15 +85,22 @@ export class WorkBreakdownQuantityGridComponent {
       }));
       this.wbsCategories.sort((a, b) => a.name.localeCompare(b.name));
     });
-
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
-  changeCategory(value: { id: string; name: string; }) {
+  ngOnChanges(changes: SimpleChanges) {
+    this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
+    if (changes.selectedCategory.currentValue && changes.wbsTagsList.currentValue) {
+      this.selectedCategoryId = this.selectedCategory.id;
+      this.updateDataSource();
+    }
+  }
+
+  changeCategory(value: { id: string; name: string }) {
     this.selectedCategoryId = value.id;
     this.updateDataSource();
 
-    const category = { id: value.id, name: this.estimateWbsTreeList.find(item => item.id === value.id).name };
+    const category = { id: value.id, name: this.estimateWbsTreeList.find((item) => item.id === value.id).name };
     this.onCategoryChanged.emit(category);
   }
 
@@ -98,10 +126,10 @@ export class WorkBreakdownQuantityGridComponent {
       this.gridOptions.onSaved = (event) => this.onSaved(event);
     }
   }
-  
+
   private getTagsList(categoryId) {
     lastValueFrom(
-      this.hcuiWbsApi.wbsNodesList$.pipe(
+      this.hcuiWbsApi.allWbsNodesList$.pipe(
         take(1),
         map((nodes) => nodes.filter((node) => node.treeId === categoryId)),
         map((customerWbsNodes) => {
@@ -109,13 +137,35 @@ export class WorkBreakdownQuantityGridComponent {
             id: tag.id,
             name: tag.nodeName,
             quantity: 0,
+            deleted: tag.deleted,
           }));
 
-          tags = tags.sort((a, b) => a.name.localeCompare(b.name));
+          let filteredTags: WbsTagForTypical[];
+
+          if (this.wbsTagsList) {
+            const mergedTags: WbsTagForTypical[] = tags.map((tag) => {
+              const inputTag = this.wbsTagsList.find((t) => t.id === tag.id);
+              return inputTag ? { ...tag, quantity: inputTag.quantity } : tag;
+            });
+
+            // displayed only the wbs tags which were deleted, but have quantity assigned or
+            // the wbs tags which were not deleted and have quantity assigned or not
+            filteredTags = mergedTags.filter(
+              (tag) => (tag.quantity > 0 && tag.deleted === true) || (tag.quantity >= 0 && !tag.deleted)
+            );
+          } else {
+            // when we are in the create mode, we display all the wbs tags which were not deleted
+            filteredTags = tags.filter((tag) => !tag.deleted);
+          }
+
+          tags = filteredTags.sort((a, b) => a.name.localeCompare(b.name));
           this.tagsList = tags;
-          return tags;
         })
       )
     );
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }

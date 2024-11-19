@@ -29,6 +29,7 @@ namespace MEP.automation.settings.Pages
     private By _byDuplicatedCustomStyle = By.CssSelector("[title='_DuplicatedCompanyStyle']");
     private By _ByDuplicateStyleButton = By.CssSelector("[class=\"ticons ticons-file_copy action-icon btn image-button\"]");
     private By _byEditStyleButton = By.Id("editButton");
+    private By _byEditLCNStyle = By.CssSelector("[title='_EditNameStyle']");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
     private By _byImportStylesButton = By.CssSelector("[class=\"btn btn-secondary action-button\"]");
     private By _byIndustryComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
@@ -37,11 +38,15 @@ namespace MEP.automation.settings.Pages
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
+    private By _byPickFillColorOrange = By.XPath("//div[@class='color-picker open']//div[13]");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickHighlighterColorGreen = By.CssSelector(".custom-style-content > .row > div:nth-of-type(2) div:nth-of-type(15)");
+    private By _byPickHighlighterColorRed = By.CssSelector(".custom-style-content > .row > div:nth-of-type(2) div:nth-of-type(12)");
     private By _byPickHighlighterColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(2) > .colorPicker");
+    private By _byPickLineColorGreen = By.CssSelector(".custom-style-content > .row > div:nth-of-type(1) div:nth-of-type(15)");
     private By _byPickLineColorRed = By.CssSelector(".cp-preset-colors-class > div:nth-of-type(12)");
     private By _byPickLineColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(1) > .colorPicker");
+    private By _byPickPointColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(18)");
     private By _byPickPointColorOrange = By.XPath("//div[@class='color-picker open']//div[13]");
     private By _byPickPointColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(3) > .colorPicker");
     private By _byPointSizeField = By.CssSelector("[formcontrolname='pointSize']");
@@ -68,7 +73,11 @@ namespace MEP.automation.settings.Pages
     // IWebElement elements
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
-    #region Methods
+    #region Methods   
+
+    public void ClearEditStyleNameField() => ActionsHelper.Clear(_byStyleNameField);
+
+    public void ClearEditPointTextField() => ActionsHelper.Clear(_byPointTextField);
 
     public void ClearStylesListSearchField() => ActionsHelper.Clear(_byStylesListSearchField);
 
@@ -91,8 +100,9 @@ namespace MEP.automation.settings.Pages
     public void ClickDuplicatedCustomStyle() => ActionsHelper.Click(_byDuplicatedCustomStyle);
 
     public void ClickDuplicateStyleButton() => ActionsHelper.Click(_ByDuplicateStyleButton);
+    public void ClickEditLcnStyle() => ActionsHelper.Click(_byEditLCNStyle);
 
-    public void ClickEditStyleButton() => ActionsHelper.Click(_byEditStyleButton);
+    public void ClickEditStyleButton() => ActionsHelper.SafeClick(_byEditStyleButton);
 
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(_byStylesListRow, index: 0);
 
@@ -106,15 +116,23 @@ namespace MEP.automation.settings.Pages
 
     public void ClickPickFillColorBlue() => ActionsHelper.Click(_byPickFillColorBlue);
 
+    public void ClickPickFillColorOrange() => ActionsHelper.Click(_byPickFillColorOrange);
+
     public void ClickPickFillColorSelector() => ActionsHelper.Click(_byPickFillColorSelector);
 
     public void ClickPickHighlighterColorGreen() => ActionsHelper.Click(_byPickHighlighterColorGreen);
 
+    public void ClickPickHighlighterColorRed() => ActionsHelper.Click(_byPickHighlighterColorRed);
+
     public void ClickPickHighlighterColorSelector() => ActionsHelper.Click(_byPickHighlighterColorSelector);
+
+    public void ClickPickLineColorGreen() => ActionsHelper.Click(_byPickLineColorGreen);
 
     public void ClickPickLineColorRed() => ActionsHelper.Click(_byPickLineColorRed);
 
     public void ClickPickLineColorSelector() => ActionsHelper.Click(_byPickLineColorSelector);
+
+    public void ClickPickPointColorBlue() => ActionsHelper.Click(_byPickPointColorBlue);
 
     public void ClickPickPointColorOrange() => ActionsHelper.Click(_byPickPointColorOrange);
 
@@ -126,15 +144,21 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
 
-    public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryComboBox, industry);
+    public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.SafeClickOnEqualText(_byIndustryComboBox, industry);
 
-    public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
+    public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.SafeClickOnEqualText(_byLinePatternComboBox, linePattern);
 
-    public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
+    //public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
+
+    public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle)
+    {
+      ActionsHelper.SafeClickOnEqualText(_byPointStyleComboBox, pointStyle);
+    }
 
     public bool IsDuplicatedCustomStyleVisible() => ActionsHelper.IsElementVisible(_byDuplicatedCustomStyle, 2000);
 
     public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 4000);
+    public bool IsLcnEditStyleVisible() => ActionsHelper.IsElementVisible(_byEditLCNStyle, 4000);
 
     public void IsSettingsOverlayDisabledInvisible() => ActionsHelper.IsElementInvisible(_bySettingsOverlayDisabled);
 

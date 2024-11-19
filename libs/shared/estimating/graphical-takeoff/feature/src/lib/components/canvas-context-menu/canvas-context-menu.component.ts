@@ -5,9 +5,9 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  ActiveCanvasService,
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
+  AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
   ContextInfo,
@@ -40,12 +40,12 @@ export class CanvasContextMenuComponent {
   isIsometric = false;
 
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
+    private annotationMergeProcessor: AnnotationMergeProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
@@ -198,7 +198,7 @@ export class CanvasContextMenuComponent {
         id: 'mergeMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.merge'),
         callback: () => {
-          this.canvasManager.activateMergeMode(contextInfo);
+          this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
         },
       });
     }
@@ -252,7 +252,7 @@ export class CanvasContextMenuComponent {
           this.canvasManager.clearSelection();
           this.stateService.linkAnnotationGroup(
             contextInfo.selectedObject.groupId,
-            this.activeCanvasService.nextTakeoff.takeoffId
+            this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId
           );
         },
       });

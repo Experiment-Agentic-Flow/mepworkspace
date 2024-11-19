@@ -19,7 +19,6 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
 import { LineGraphicsModule } from '../line-graphics';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
@@ -30,6 +29,7 @@ import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
@@ -142,7 +142,6 @@ describe('FieldFabFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       setItemToAdd: jest.fn()
     };
 
@@ -164,7 +163,7 @@ describe('FieldFabFamilyInformation', () => {
         MockModule(SysquePdfLocationModule),
         MockModule(DxButtonModule),
         MockModule(DxTabPanelModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),
         MockModule(DeleteServiceTypeModule),
@@ -253,6 +252,7 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -469,7 +469,7 @@ describe('FieldFabFamilyInformation', () => {
     } as SysqueSwitchButtonVM);
 
     // Assert
-    expect(component.item.isUpgradeFieldFabBend).toEqual('true');
+    expect(component.item.isUpgradeFieldFabBend).toEqual(true);
   });
 
   it('should cal onWallTypeClicked when onWallTypeClicked is called', () => {
@@ -491,7 +491,8 @@ describe('FieldFabFamilyInformation', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should update length on onLengthValueChanged', () => {
@@ -594,6 +595,7 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -604,6 +606,26 @@ describe('FieldFabFamilyInformation', () => {
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.item.name = 'test';
+    component.isLengthVisible = true;
+    component.item.length = '10';
+    component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    component.item.sizeRange = '';
+    component['selectedSizeRangeData'] = [];
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(component.item);
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -923,7 +945,7 @@ describe('FieldFabFamilyInformation', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
@@ -932,7 +954,8 @@ describe('FieldFabFamilyInformation', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));
@@ -986,11 +1009,7 @@ describe('FieldFabFamilyInformation', () => {
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-    component.validateInput = jest.fn().mockReturnValue(true);
-
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
+    component.validateInput = jest.fn().mockReturnValue(true);    
 
     const paramList: Parameters = {
       parameters: [
@@ -1006,11 +1025,17 @@ describe('FieldFabFamilyInformation', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
+    
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
 
-    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
 
@@ -1023,7 +1048,7 @@ describe('FieldFabFamilyInformation', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
 
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {

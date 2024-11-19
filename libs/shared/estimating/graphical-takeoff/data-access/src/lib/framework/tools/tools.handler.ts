@@ -1,25 +1,24 @@
 import { Injectable } from '@angular/core';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Canvas } from 'fabric/fabric-impl';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
-import { CancelRunCallBackData } from '../core/callback.data';
-import { AnnotationTool } from './tool.annotation';
+import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AnnotationToolsHandler {
-  constructor(private readonly activeCanvasService: ActiveCanvasService) {}
+export class CanvasToolsHandler {
+  constructor(private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
-  bindTools(canvas: Canvas, tools: AnnotationTool[]) {
+  bindTools(canvas: Canvas, tools: CanvasToolHandler[]) {
     tools.forEach((tool) => this.bindSimpleHandlers(canvas, tool));
     this.bindCancelRunHandlers(canvas, tools);
   }
 
-  private bindCancelRunHandlers(canvas: Canvas, tools: AnnotationTool[]) {
+  private bindCancelRunHandlers(canvas: Canvas, tools: CanvasToolHandler[]) {
     canvas.on(Constants.EVENTS.cancelRun, (args: any) => {
-      const allData: CancelRunCallBackData[] = [];
+      const allData: CancelRunData[] = [];
       tools.forEach((tool) => {
         if (tool.cancelRun && tool.isActive('cancelRun')) {
           const data = tool.cancelRun(args);
@@ -28,10 +27,10 @@ export class AnnotationToolsHandler {
       });
 
       if (allData.length < 1) {
-        const nextTakeoff = this.activeCanvasService.nextTakeoff;
-        const multiPageRunInfo = this.activeCanvasService.currentMultiPageRunInfo;
-        if (nextTakeoff || multiPageRunInfo) {
-          const data: CancelRunCallBackData = {
+        const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
+        const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
+        if (takeoffInProgress || multiPageRunInfo) {
+          const data: CancelRunData = {
             isExternal: args.isExternal,
             groupId: multiPageRunInfo?.groupId,
           };
@@ -40,13 +39,12 @@ export class AnnotationToolsHandler {
       }
 
       allData.forEach((data) => {
-        this.activeCanvasService.cancelRun(data.isExternal);
-        CallbackInvoker.invokeCancelRunCallback(data);
+        this.sharedGraphicalTakeoffFacade.cancelRunSuccess(data);
       });
     });
   }
 
-  private bindSimpleHandlers(canvas: Canvas, tool: AnnotationTool) {
+  private bindSimpleHandlers(canvas: Canvas, tool: CanvasToolHandler) {
     tool.initialize(canvas);
 
     if (tool.onMouseDown) {
@@ -90,7 +88,7 @@ export class AnnotationToolsHandler {
   /**
    * Creates event handler (function) for this tool.
    */
-  private createSimpleHandler(tool: AnnotationTool, methodName: keyof AnnotationTool): (arg) => void {
+  private createSimpleHandler(tool: CanvasToolHandler, methodName: keyof CanvasToolHandler): (arg) => void {
     const simpleHandler = (eventArg) => {
       if (tool.isActive(methodName)) {
         (tool[methodName] as (...args: any) => any)(eventArg);

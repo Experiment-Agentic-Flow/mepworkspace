@@ -70,13 +70,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "1,252.90",
+    "Price": "681.97",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,252.90",
+    "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "12.53",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112"
   },
   // 4
@@ -150,13 +150,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "1,252.90",
+    "Price": "681.97",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,252.90",
+    "NetPrice": "681.97",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "12.53",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112"
   },
   // 8
@@ -189,13 +189,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "30.00",
-    "Price": "33.02",
+    "Price": "33.67",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.02",
+    "NetPrice": "33.67",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200"
   },
   // 10
@@ -266,13 +266,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "20.00",
-    "Price": "58.96",
+    "Price": "53.74",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "58.96",
+    "NetPrice": "53.74",
     "Labor": "3.000",
     "PriceUnit": "1",
     "LaborUnit": "1,000",
-    "TotalPrice": "1,179.20",
+    "TotalPrice": "1,074.80",
     "TotalLabor": "0.060"
   },
   // 14
@@ -286,13 +286,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "66.00",
-    "Price": "1,341.28",
+    "Price": "1,525.96",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,341.28",
+    "NetPrice": "1,525.96",
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "88.52",
+    "TotalPrice": "100.71",
     "TotalLabor": "0.340"
   },
   // 15
@@ -305,13 +305,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "11.00",
-    "Price": "907.70",
+    "Price": "1,032.60",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "907.70",
+    "NetPrice": "1,032.60",
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "9.98",
+    "TotalPrice": "11.36",
     "TotalLabor": "0.047"
   },
   // 16
@@ -485,9 +485,9 @@
   // Summary Group by Drawing - Count only assembly item under No drawing grouping
   {
     "DrawingName": "No drawing",
-    "TotalPrice": "7,768.64",
+    "TotalPrice": "7,788.14",
     "TotalLabor": "15.400",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 25
@@ -537,13 +537,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "48.00",
-    "Price": "33.02",
+    "Price": "33.67",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.02",
+    "NetPrice": "33.67",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "1,584.96",
+    "TotalPrice": "1,616.16",
     "TotalLabor": "1.920"
   },
   // 29
@@ -595,13 +595,13 @@
     "Supplier": "",
     "QuoteRequest": "QuoteName",
     "Quantity": "30.00",
-    "Price": "33.02",
+    "Price": "33.67",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "33.02",
+    "NetPrice": "33.67",
     "Labor": "0.040",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200"
   },
   // 32
@@ -663,9 +663,9 @@
   // Summary Group by Supplier - Value as Supplier
   {
     "Supplier": "Supplier0",
-    "TotalPrice": "12.53",
+    "TotalPrice": "6.82",
     "TotalLabor": "0.112",
-    "TotalPriceInFooter": "$267.23",
+    "TotalPriceInFooter": "$261.52",
     "TotalLaborInFooter": "5.112"
   },
   // 38
@@ -674,16 +674,16 @@
     "Supplier": "Supplier1",
     "TotalPrice": "254.70",
     "TotalLabor": "5.000",
-    "TotalPriceInFooter": "$267.23",
+    "TotalPriceInFooter": "$261.52",
     "TotalLaborInFooter": "5.112"
   },
   // 39
   // Summary Group by Supplier Graphical - Value as Supplier0
   {
     "Supplier": "Supplier0",
-    "TotalPrice": "18.89",
+    "TotalPrice": "10.28",
     "TotalLabor": "0.169",
-    "TotalPriceInFooter": "$69.83",
+    "TotalPriceInFooter": "$61.22",
     "TotalLaborInFooter": "1.169"
   },
   // 40
@@ -692,7 +692,7 @@
     "Supplier": "Supplier1",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$69.83",
+    "TotalPriceInFooter": "$61.22",
     "TotalLaborInFooter": "1.169"
   },
   // 41
@@ -701,7 +701,7 @@
     "Supplier": "No supplier",
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 42
@@ -710,25 +710,25 @@
     "Supplier": "Supplier0",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 43
   // Summary Group by Supplier Assembly - Value as Supplier1
   {
     "Supplier": "Supplier1",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 44
   // Summary Group by Manufacturer - Count only assembly Graphical Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "1,584.96",
+    "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // 45
@@ -736,7 +736,7 @@
     "Manufacturer": "GE",
     "TotalPrice": "10,820.32",
     "TotalLabor": "17.600",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // 46
@@ -744,16 +744,16 @@
     "Manufacturer": "Powers Fasteners",
     "TotalPrice": "24.55",
     "TotalLabor": "5.120",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // 47
   // Summary Group by Manufacturer - Count only assembly Fullscreen Takeoff
   {
     "Manufacturer": "Bussmann",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 48
@@ -761,7 +761,7 @@
     "Manufacturer": "GE",
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 49
@@ -769,7 +769,7 @@
     "Manufacturer": "Powers Fasteners",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 50
@@ -778,15 +778,15 @@
     "ItemType": "  Anchors",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 51
   {
     "ItemType": "  Fuses",
-    "TotalPrice": "990.60",
+    "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 52
@@ -794,7 +794,7 @@
     "ItemType": "  Safety Switches",
     "TotalPrice": "6,762.70",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,768.64",
+    "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
   },
   // 53
@@ -803,15 +803,15 @@
     "ItemType": "  Anchors",
     "TotalPrice": "24.55",
     "TotalLabor": "5.120",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // 54
   {
     "ItemType": "  Fuses",
-    "TotalPrice": "1,584.96",
+    "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // 55
@@ -819,7 +819,7 @@
     "ItemType": "  Safety Switches",
     "TotalPrice": "10,820.32",
     "TotalLabor": "17.600",
-    "TotalPriceInFooter": "$12,429.83",
+    "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
   },
   // 56
@@ -830,7 +830,7 @@
     "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
     "Size": "3/8\"",
     "Manufacturer": "Arlington Industries",
-    "Supplier": "Trimble Dev Testing - Distributor 2",
+    "Supplier": "Trimble Dev Testing - Distributor 1",
     "QuoteRequest": "",
     "Quantity": "10.00",
     "Price": "84.41",
@@ -865,48 +865,6 @@
     "Notification": "Net Price set by Supplier Pricing"
   },
   // 58
-  // *********************** Count based Trade Service Item after Supplier Priced in the STG Environment ***********************
-  {
-    "ItemType": "Flex / AC-90 / MC Connector",
-    "CatalogNumber": "SG38",
-    "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
-    "Size": "3/8\"",
-    "Manufacturer": "Arlington Industries",
-    "Supplier": "Trimble Dev Testing - Distributor 2",
-    "QuoteRequest": "",
-    "Quantity": "10.00",
-    "Price": "84.41",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "84.41",
-    "Labor": "6.000",
-    "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "8.44",
-    "TotalLabor": "0.600",
-    "Notification": "Net Price set by Supplier Pricing"
-  },
-  // 59
-  // *********************** Alternative Count based Trade Service Item after Supplier Priced in the STG Environment ***********************
-  {
-    "ItemType": "Conduit Clip",
-    "CatalogNumber": "BB38D",
-    "ItemDescription": "CHANNEL CONDUIT SUPPORT",
-    "Size": "11-23MM CONDUIT SPPORT",
-    "Manufacturer": "EATON B-LINE",
-    "Supplier": "ELLIOTT ELECTRIC SUPPLY",
-    "QuoteRequest": "",
-    "Quantity": "10.00",
-    "Price": "48.92",
-    "DiscountMultiplier": "1.000",
-    "NetPrice": "48.92",
-    "Labor": "7.200",
-    "PriceUnit": "100",
-    "LaborUnit": "100",
-    "TotalPrice": "4.89",
-    "TotalLabor": "0.720",
-    "Notification": "Net Price set by Supplier Pricing"
-  },
-  // 60
   //  Summary Group by Material - Value as Aluminum
   {
     "Material": "Aluminum",
@@ -915,7 +873,7 @@
     "TotalPriceInFooter": "$282.32",
     "TotalLaborInFooter": "5.204"
   },
-  // 61
+  // 59
   // Summary Group by Material - Value as Copper
   {
     "Material": "Copper",
@@ -924,7 +882,7 @@
     "TotalPriceInFooter": "$282.32",
     "TotalLaborInFooter": "5.204"
   },
-  // 62
+  // 60
   //  Summary Group by Material Graphical - Value as Aluminum
   {
     "Material": "Aluminum",
@@ -933,7 +891,7 @@
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },
-  // 63
+  // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
@@ -941,5 +899,26 @@
     "TotalLabor": "0.250",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
+  },
+  // 62
+  // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
+  {
+    "ItemType": "Consumer Unit Components",
+    "CatalogNumber": "ikl1",
+    "ItemDescription": "Lock, c/w 2 Keys",
+    "Size": "Lock, c/w 2 Keys",
+    "Manufacturer": "Hager Ltd - Energy Distribution",
+    "Supplier": "UK Test Distributor 1",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "18.93",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "18.93",
+    "Labor": "0.000",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalPrice": "189.33",
+    "TotalLabor": "0.000",
+    "Notification": "Net Price set by Supplier Pricing"
   }
 ]

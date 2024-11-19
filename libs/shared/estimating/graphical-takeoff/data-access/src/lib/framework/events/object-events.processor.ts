@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricAreaTakeoffAnnotation,
   FabricObject,
   FabricObjectWith,
@@ -15,13 +14,11 @@ import {
   MODES,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
@@ -29,6 +26,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { LegendProcessor } from '../legend/legend.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -43,6 +41,7 @@ export class ObjectEventsProcessor {
     private annotationOutlineManager: AnnotationOutlineManager,
     private calculate: Calculate,
     private dataSerializer: DataSerializer,
+    private legendProcessor: LegendProcessor,
     private pendingSelectionManager: PendingSelectionManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
@@ -243,7 +242,8 @@ export class ObjectEventsProcessor {
       }
     }
 
-    if (ActiveTool.tool.name === '') {
+    const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (!activeTool) {
       if (toggleCount) {
         const obj = firstSelectedObject as FabricTakeoffAnnotation;
         obj.counted = !obj.counted;
@@ -279,10 +279,7 @@ export class ObjectEventsProcessor {
     });
     this.annotationOutlineManager.create(groups);
 
-    CallbackInvoker.invokeObjectsSelectedCallback({
-      selectedAnnotationIds,
-      isExternal,
-    });
+    this.sharedGraphicalTakeoffFacade.setSelectedAnnotations(selectedAnnotationIds, isExternal);
   }
 
   onSelectionCleared() {
@@ -302,14 +299,14 @@ export class ObjectEventsProcessor {
 
     this.annotationOutlineManager.clear();
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.selectionClearedCallBack);
+    this.sharedGraphicalTakeoffFacade.clearSelectedAnnotations();
   }
 
   onObjectsMoving(e: any) {
     if (
       !ActiveCanvas.processEvent.moving ||
       this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan ||
-      ActiveTool.tool.name !== ''
+      this.sharedGraphicalTakeoffFacade.canvasTool()
     ) {
       return;
     }
@@ -397,7 +394,8 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    if (ActiveTool.tool.name === '') {
+    const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    if (!activeTool) {
       if (this.objectsToRemove.length === 0) {
         if (
           [AnnotationGroupType.areaTakeoff, AnnotationGroupType.polygon, AnnotationGroupType.polygonWorkspace].includes(
@@ -416,16 +414,10 @@ export class ObjectEventsProcessor {
   }
 
   private checkForLegendSort(e) {
-    let isLegendClicked = e.target && e.target.selectable && e.target.groupType === MiscFabricGroupType.legend;
-
-    if (!isLegendClicked) {
-      return;
-    }
-
-    if (e.subTargets && e.subTargets.length > 0) {
-      const target = e.subTargets[0];
-
-      CallbackInvoker.invokeLegend(CANVAS_CALLBACK_NAME.sortLegendCallBack, { columnHeaderId: target.id });
+    const legendHeaderId =
+      e.target?.selectable && e.target.groupType === MiscFabricGroupType.legend && e.subTargets?.[0]?.id;
+    if (legendHeaderId) {
+      this.legendProcessor.sortLegend(legendHeaderId, this.sharedGraphicalTakeoffFacade.loadedDrawing());
     }
   }
 
@@ -504,7 +496,7 @@ export class ObjectEventsProcessor {
 
     if (object.type === 'rect' || object.type === 'rectangleWorkspace') {
       object.resizeToScale();
-      const newDimensions = Calculate.getRectanglePerimeterAndArea(
+      const newDimensions = this.calculate.getRectanglePerimeterAndArea(
         object.width,
         object.height,
         object.detailScaleMultiplier
@@ -518,7 +510,7 @@ export class ObjectEventsProcessor {
 
     if (object.type === AnnotationType.circle) {
       object.resizeToScale();
-      Calculate.setCircleDimensions(object, object.radius);
+      this.calculate.setCircleDimensions(object, object.radius);
     }
 
     if (object.type === AnnotationType.polygon) {

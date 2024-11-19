@@ -29,11 +29,11 @@ namespace hcui_e2e.Helpers.Typicals
 
     public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData)
     {
-      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
-      _typicalsPage.ClickTypicalIcon();
-      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
-      _typicalsPage.ClickCreateTypicalButton();
+      SelectItemsAndClickTypicalIcon(noofLineItems);
       _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory("Area");
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _typicalsPage.EnterQuantityForWbsTag(typicalsData.WbsTag, typicalsData.Quantity);
       _typicalsPage.ClickCreateButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _toastPage.WaitForToastSuccessToBeVisible();
@@ -59,6 +59,24 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _toastPage.WaitForToastSuccessToBeVisible();
       _toastPage.WaitForToastSuccessToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+    public void SelectItemsAndClickTypicalIcon(int noofLineItems)
+    {
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickCreateTypicalButton();
+    }
+
+    public void AddItemToExistingTypical(int lineItemIndex, EstimateLineItemData typicalsData)
+    {
+      _auditTrailPage.ClickOnLineItem(lineItemIndex);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickOnExistingTypicalFromList(typicalsData.TypicalName);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();

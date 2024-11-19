@@ -17,3 +17,8 @@ export const getIsTakeoffPanelBusy = createSelector(
   getTakeoffPanelState,
   (state: TakeoffPanelState) => state.isTakeoffPanelBusy
 );
+
+export const getContentLoadFailed = createSelector(
+  getTakeoffPanelState,
+  (state: TakeoffPanelState) => state.contentLoadFailed
+);

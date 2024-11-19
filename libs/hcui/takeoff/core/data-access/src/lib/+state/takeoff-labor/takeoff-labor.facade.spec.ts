@@ -50,7 +50,7 @@ describe('TakeoffLaborFacade', () => {
   });
 
   it('laborHoursUpdated() should dispatch laborHoursUpdated action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
     subject.laborHoursUpdated(3);
@@ -59,7 +59,7 @@ describe('TakeoffLaborFacade', () => {
   });
 
   it('laborUnitUpdated() should dispatch laborUnitUpdated action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
     subject.laborQuantityUpdated(3);
@@ -68,7 +68,7 @@ describe('TakeoffLaborFacade', () => {
   });
 
   it('laborHoursCleared() should dispatch laborHoursCleared action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
     subject.laborHoursCleared();
@@ -77,7 +77,7 @@ describe('TakeoffLaborFacade', () => {
   });
 
   it('laborQuantityCleared() should dispatch laborUnitCleared action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const subject = TestBed.inject(TakeoffLaborFacade);
 
     subject.laborQuantityCleared();

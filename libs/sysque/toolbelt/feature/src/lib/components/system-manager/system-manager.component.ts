@@ -97,6 +97,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     // Set dockable key to false
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.DockableKey, false);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SystemManageKey, true);
 
     // Set system manager info
     this.data.addButton = GlobalConstants.AddSystemButton;
@@ -194,10 +195,12 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     }
 
     // For the system that was checked, the selected flag will be updated to true
-    if (this.allSystemsSelected) {
-      const system = this.visibleInvisibleSystems.find((system) => system.label === label);
-      system.selected = this.systemsChecked.includes(label);
-    } else {
+    // System will be updated in the visibleInvisibleSystems array
+    const system = this.visibleInvisibleSystems.find((system) => system.label === label);
+    system.selected = this.systemsChecked.includes(label);
+
+    // If the allSystemsSelected flag is false, the system will be updated in the specificMenuSystems array too
+    if (!this.allSystemsSelected) {
       const system = this.specificMenuSystems.find((system) => system.label === label);
       system.selected = this.systemsChecked.includes(label);
     }
@@ -208,28 +211,30 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param label - The label of the system
    */
   public onSwitchChange(label: string): void {
-    // Update switch value for the system in the systemsSwitched array
-    // When switch on, switch value for the system will be updated to 'true' in the systemsSwitched array
-    // When switch on, switch value for the system will be updated to 'false' in the systemsSwitched array
-    if (this.allSystemsSelected) {
-      const index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
+    // Update switch value for the system in the systemsSwitched array and the visibleInvisibleSystems/specificMenuSystems array
+    // Update the selected flag for the system in the visibleInvisibleSystems array
 
-      // The switch value will be updated in the systemsSwitched array
-      this.changeSwitchValue(label);
+    // Find the index of the system in the visibleInvisibleSystems array
+    let index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
 
-      // The switch value will be updated and the selected flag will be updated to true in the visibleInvisibleSystems array
-      this.visibleInvisibleSystems[index].selected = true;
-      this.visibleInvisibleSystems[index].switchValue = !this.visibleInvisibleSystems[index].switchValue;
-    } else {
-      const index = this.specificMenuSystems.findIndex((system) => system.label === label);
+    // The switch value will be updated and the selected flag will be updated to flase in the visibleInvisibleSystems array
+    // The selected flag will be updated to false because toggleSelected method will be called and will be set to true there
+    this.visibleInvisibleSystems[index].selected = false;
+    this.visibleInvisibleSystems[index].switchValue = !this.visibleInvisibleSystems[index].switchValue;
 
-      // The switch value will be updated in the systemsSwitched array
-      this.changeSwitchValue(label);
+    // If the allSystemsSelected flag is false, the system will be updated in the specificMenuSystems array too
+    if (!this.allSystemsSelected) {
+      // Find the index of the system in the specificMenuSystems array
+      index = this.specificMenuSystems.findIndex((system) => system.label === label);
 
-      // The switch value will be updated and the selected flag will be updated to true in the specificMenuSystems array
-      this.specificMenuSystems[index].selected = true;
+      // The switch value will be updated and the selected flag will be updated to false in the specificMenuSystems array
+    // The selected flag will be updated to false because toggleSelected method will be called and will be set to true there
+      this.specificMenuSystems[index].selected = false;
       this.specificMenuSystems[index].switchValue = !this.specificMenuSystems[index].switchValue;
     }
+
+    // The switch value will be updated in the systemsSwitched array
+    this.changeSwitchValue(label);
   }
 
   /**
@@ -646,39 +651,17 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.menuItems.push(new SystemManagerSystemsType(GlobalConstants.AllSystemKey));
     itemMap.set(GlobalConstants.AllSystemKey, this.menuItems[0]);
 
-    let containmentItem: SystemManagerSystemsType | null = null;
-
     // Take each system from the 'visibleInvisibleSystems' object to check the system shape and push it to menuItems
     this.visibleInvisibleSystems.forEach((system) => {
       // First we check that the system shape is not already in the menuItems
       if (!itemMap.has(system.shape)) {
-        // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
-        if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
-          if (!itemMap.has(GlobalConstants.ContainmentKey)) {
-            const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
-            this.menuItems.push(newItem);
-            itemMap.set(GlobalConstants.ContainmentKey, newItem);
-          } else {
-            const item = itemMap.get(GlobalConstants.ContainmentKey);
-            if (item && !item.subItems.includes(system.shape)) {
-              item.subItems.push(system.shape);
-            }
-          }
-        } else {
-          // Else the system shape will be added as an item in the menu item
-          const newItem = new SystemManagerSystemsType(system.shape);
-          this.menuItems.push(newItem);
-          itemMap.set(system.shape, newItem);
-        }
+        // If the system shape is not in the menuItems, we add it
+        this.addSystemShape(itemMap, system);
       }
     });
 
     // Move the ContainmentKey item to the end of the menuItems list
-    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
-    if (containmentIndex !== -1) {
-      const [containmentItem] = this.menuItems.splice(containmentIndex, 1);
-      this.menuItems.push(containmentItem);
-    }
+    this.moveContainmentKeyToEnd();
   }
 
   /**
@@ -834,8 +817,8 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param rowVm - The row for which the class is needed
    * @returns - The class for the row
    */
-  public getRowClass(rowVm: { index: string; selected: boolean }): string {
-    const position = this.getPosition(rowVm.index);
+  public getRowClass(rowVm: { order: string; selected: boolean }): string {
+    const position = this.getPosition(rowVm.order);
     if (position % 2 !== 0 && rowVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !rowVm.selected) {
@@ -1060,15 +1043,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
   /**
    * Get the position of the system in the list
-   * @param index - The index of the system
+   * @param order - The index of the system
    * @returns - The position of the system in the list
    */
-  private getPosition(index: string): number {
+  private getPosition(order: string): number {
     // If the allSystemsSelected flag is true, the position will be taken from the visibleInvisibleSystems
     // If the allSystemsSelected flag is false, the position will be taken from the specificMenuSystems
     return this.allSystemsSelected
-      ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
-      : this.specificMenuSystems.findIndex((system) => system.index === index);
+      ? this.visibleInvisibleSystems.findIndex((system) => system.order === order)
+      : this.specificMenuSystems.findIndex((system) => system.order === order);
   }
 
   /**
@@ -1125,6 +1108,57 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         this.specificMenuSystems.push({ ...system });
       }
     });
+  }
+
+  /**
+   * Add the system shape to the menu items
+   * @param itemMap - The map with the menu items
+   * @param system - The system for which the shape will be added as a sub item
+   */
+  private addSystemShape(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm){
+    // If one of the Containment types is found, then the shape is added as a sub item in the Containment menu item
+    if (Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes)) {
+      this.addContainmentType(itemMap, system);
+    } else {
+      // Else the system shape will be added as an item in the menu item
+      const newItem = new SystemManagerSystemsType(system.shape);
+      this.menuItems.push(newItem);
+      itemMap.set(system.shape, newItem);
+    }
+  }
+
+  /**
+   * Add the system shape as a sub item in the Containment menu item
+   * @param itemMap - The map with the menu items
+   * @param system - The system for which the shape will be added as a sub item
+   */
+  private addContainmentType(itemMap: Map<string, SystemManagerSystemsType>, system: SystemManagerRowVm): void {
+    // If the ContainmentKey item is not in the menuItems, it will be added
+    // If the ContainmentKey item is in the menuItems, the system shape will be added in the subItems array if it's not already there
+    if (!itemMap.has(GlobalConstants.ContainmentKey)) {
+      const newItem = new SystemManagerSystemsType(GlobalConstants.ContainmentKey, system.shape, true);
+      this.menuItems.push(newItem);
+      itemMap.set(GlobalConstants.ContainmentKey, newItem);
+    } else {
+      const item = itemMap.get(GlobalConstants.ContainmentKey);
+      if (item && !item.subItems.includes(system.shape)) {
+        item.subItems.push(system.shape);
+      }
+    }
+  }
+
+  /**
+   * Move the ContainmentKey item to the end of the menuItems 
+   */
+  private moveContainmentKeyToEnd(): void {
+    // Find the index of the ContainmentKey item
+    const containmentIndex = this.menuItems.findIndex(item => item.name === GlobalConstants.ContainmentKey);
+
+    // If the ContainmentKey item is found, remove it from the menuItems array and add it at the end
+    if (containmentIndex !== -1) {
+      const [containmentItem] = this.menuItems.splice(containmentIndex, 1);
+      this.menuItems.push(containmentItem);
+    }
   }
 
   //#endregion
