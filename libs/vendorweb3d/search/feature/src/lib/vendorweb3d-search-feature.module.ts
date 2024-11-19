@@ -28,6 +28,7 @@ import { Vendorweb3dSharedDataAccessModule } from '@hcworkspace/vendorweb3d/shar
 import { NoResultsComponent } from './components/no-results/no-results.component';
 import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
 import { FiltersResolverService } from './services/filters-resolver.service';
+import { ToolbarComponent } from './components/toolbar/toolbar.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -67,6 +68,7 @@ export const searchRoutes: Route[] = [
     ProductsGridComponent,
     NoResultsComponent,
     FilterItemComponent,
+    ToolbarComponent,
   ],
   exports: [],
   providers: [

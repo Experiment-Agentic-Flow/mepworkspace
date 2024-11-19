@@ -2,10 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DownloadsFilesComponent } from './downloads-files.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { of } from 'rxjs';
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { id: '1', fileName: 'File1.pdf', fileType: 'PDF', image: '' },
@@ -16,17 +14,11 @@ const MOCK_FILES: ProductDetailsFile[] = [
 describe('DownloadsFilesComponent', () => {
   let component: DownloadsFilesComponent;
   let fixture: ComponentFixture<DownloadsFilesComponent>;
-  let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
 
   beforeEach(async () => {
-    searchFacadeMock = {
-      downloadsList$: of([]),
-    };
-
     await TestBed.configureTestingModule({
       declarations: [DownloadsFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
-      providers: [{ provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DownloadsFilesComponent);
