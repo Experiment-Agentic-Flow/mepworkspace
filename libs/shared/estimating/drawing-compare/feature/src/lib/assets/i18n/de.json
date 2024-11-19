@@ -1,9 +1,9 @@
 {
   "saveOverlayModal": {
-    "title": "Überlagerung speichern",    
+    "title": "Überlagerung speichern",
     "name": "Name",
     "cancelButton": "Abbrechen",
-    "saveButton": "Speichern",    
+    "saveButton": "Speichern",
     "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein"
   },
   "savedOverlays": {
@@ -50,6 +50,10 @@
     "nextButton": "Weiter",
     "finishButton": "Beenden",
     "versusAbbreviation": "[vs]"
+  },
+  "drawingNewVersion": {
+    "toastContent": "[This drawing was recently versioned. Would you like to compare it to the previous version and adjust your takeoff?]",
+    "compareButton": "[Compare]"
   }
 }
 
