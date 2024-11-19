@@ -13,6 +13,7 @@ namespace liveCount_e2e.Pages.Jobs
 
     #region By Locators
 
+    private By _byAllJobsButton = By.Id("menuAllJobs");
     private By _byAllJobsCreatedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byAllJobsDisplayed = By.CssSelector("[data-test-field=\"name\"]");
     private By _byCreateJobButton = By.Id("createEstimate");
@@ -24,6 +25,8 @@ namespace liveCount_e2e.Pages.Jobs
     #endregion By Locators
 
     #region Methods
+
+    public void ClickAllJobsButton() => ActionsHelper.Click(_byAllJobsButton);
 
     public void ClickCreateJobButton() => ActionsHelper.Click(_byCreateJobButton);
 
