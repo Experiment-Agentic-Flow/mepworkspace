@@ -7,3 +7,8 @@ export * from './lib/+state/product/product.selectors';
 export * from './lib/+state/product/product.actions';
 export * from './lib/+state/guest-terms/guest-terms.facade';
 export * from './lib/+state/guest-terms/guest-terms.reducer';
+export * from './lib/+state/download-files/download-files.reducer';
+export * from './lib/+state/download-files/download-files.facade';
+export * from './lib/+state/download-files/download-files.effects';
+export * from './lib/+state/download-files/download-files.actions';
+export * from './lib/+state/download-files/download-files.selectors';
