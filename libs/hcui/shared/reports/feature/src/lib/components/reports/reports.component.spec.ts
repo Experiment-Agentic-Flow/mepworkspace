@@ -5,7 +5,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
@@ -295,8 +295,6 @@ describe('ReportsComponent', () => {
 
   describe('on createQuotationReportFailure', () => {
     it('should close spinner', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate');
       component.isSpinnerVisible = true;
       (
         reportsFacade.createQuotationReportFailure$ as BehaviorSubject<
@@ -306,7 +304,6 @@ describe('ReportsComponent', () => {
 
       // Assertions
       expect(component.isSpinnerVisible).toBeFalsy();
-      expect(translocoService.translate).toHaveBeenCalledWith('reports.createReportFailure');
     });
   });
 

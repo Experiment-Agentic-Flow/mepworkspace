@@ -1,5 +1,5 @@
 import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/transloco';
 
-export const featureScopeName = 'reports';
-export const featureTranslationImporter = (lang: any, root: any) => import(`./${root}/${lang}.json`);
+export const featureScopeName = 'quotation';
+export const featureTranslationImporter = (lang, root) => import(`./${root}/${lang}.json`);
 export const featureScopeFactory = translocoScopeFactoryProvider(featureScopeName, featureTranslationImporter);
