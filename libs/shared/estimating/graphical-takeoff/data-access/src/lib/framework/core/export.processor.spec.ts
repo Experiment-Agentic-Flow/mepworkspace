@@ -84,6 +84,9 @@ describe('ExportProcessor', () => {
   });
 
   describe('createCanvasForExport', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
     it('should return a canvas with given annotations and svg background drawing', async () => {
       // ARRANGE
       const backgroundImage = {
@@ -521,6 +524,11 @@ describe('ExportProcessor', () => {
         Object.assign(canvas, options);
         return canvas;
       });
+      Object.assign(fabric, {
+        Image: {
+          fromURL: jest.fn(),
+        },
+      });
     });
 
     it('should create a canvas with a background and overlay image', async () => {
@@ -580,9 +588,9 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-        if (imageUrl === 'revised-drawing-path') {
-          image = overlayImage;
-        }
+          if (imageUrl === 'revised-drawing-path') {
+            image = overlayImage;
+          }
 
         callback(image);
         return image;
@@ -616,13 +624,13 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-        if (imageUrl === 'revised-drawing-path') {
-          image = overlayImage;
-        }
+          if (imageUrl === 'revised-drawing-path') {
+            image = overlayImage;
+          }
 
-        callback(image);
-        return;
-      });
+          callback(image);
+          return image as fabric.Image;
+        });
 
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
@@ -653,13 +661,13 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-        if (imageUrl === 'revised-drawing-path') {
-          image = overlayImage;
-        }
+          if (imageUrl === 'revised-drawing-path') {
+            image = overlayImage;
+          }
 
-        callback(image);
-        return;
-      });
+          callback(image);
+          return image as fabric.Image;
+        });
 
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
@@ -697,9 +705,9 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-        if (imageUrl === 'revised-drawing-path') {
-          image = overlayImage;
-        }
+          if (imageUrl === 'revised-drawing-path') {
+            image = overlayImage;
+          }
 
         callback(image);
         return image;
