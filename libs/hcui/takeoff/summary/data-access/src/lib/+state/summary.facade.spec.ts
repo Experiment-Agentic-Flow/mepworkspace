@@ -18,6 +18,7 @@ describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
 
   beforeEach(() => {
+    jest.resetAllMocks();
     storeStub = <any>{
       select(selector: any) {
         return EMPTY;
@@ -27,18 +28,18 @@ describe('SummaryFacade', () => {
   });
 
   it('loadContacts should dispatch a summary LoadContacts action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.loadContacts();
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(new LoadContacts());
   });
 
   it('loadSummary should dispatch a loadSummaryNotifications & LoadSummaryNotification actions', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
     const subject = new SummaryFacade(<any>storeStub);
 
@@ -49,7 +50,7 @@ describe('SummaryFacade', () => {
 
   describe('checkingPriceUpdateForEstimateLineItems', () => {
     it('should dispatch an action on checking price update for estimate line items', () => {
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const subject = new SummaryFacade(<any>storeStub);
 
@@ -61,7 +62,7 @@ describe('SummaryFacade', () => {
 
   describe('PriceUpdateEstimateLineItemsLoaded', () => {
     it('should dispatch an action on updated price estimate line items', () => {
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const subject = new SummaryFacade(<any>storeStub);
 
@@ -90,47 +91,47 @@ describe('SummaryFacade', () => {
   });
 
   it('applyEstimateLineItemsPricingUpdate should dispatch a summary ApplyPricingUpdateforEstimateLineItems action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.applyEstimateLineItemsPricingUpdate();
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(new ApplyPricingUpdateforEstimateLineItems());
   });
 
   it('filterSummaryPricingUpdateItems should dispatch a summary FilterSummaryPricingUpdateItems action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.filterSummaryPricingUpdateItems(true);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(new FilterSummaryPricingUpdateItems(true));
   });
 
   it('filterSummaryMissingPriceItems should dispatch a summary FilterSummaryMissingPriceItems action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.filterSummaryMissingPriceItems(true);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(new FilterSummaryMissingPriceItems(true));
   });
 
   it('filterSummaryMissingLaborItems should dispatch a summary FilterSummaryMissingLaborItems action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.filterSummaryMissingLaborItems(true);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(new FilterSummaryMissingLaborItems(true));
   });
 
   it('summaryGridLoaded$ should provide the loaded state of the summary grid from state', () => {
-    spyOn(storeStub, 'select').and.callFake((selector) => of(true));
+    jest.spyOn(storeStub, 'select').mockImplementation((selector) => of(true));
     const subject = new SummaryFacade(<any>storeStub);
     let gridLoaded;
     subject.summaryGridLoaded$.subscribe((result) => (gridLoaded = result));
@@ -139,11 +140,11 @@ describe('SummaryFacade', () => {
   });
 
   it('clearNotificationsFilter should dispatch a summary ClearNotificationsFilter action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.clearNotificationsFilter();
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(new ClearNotificationsFilter());
   });

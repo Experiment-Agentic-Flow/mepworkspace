@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
@@ -7,7 +7,7 @@ import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
-import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { NgOption, NgOptionComponent, NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -19,11 +19,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { featureScopeName } from '../../transloco.scope';
 import { StateService } from '../../application-services/state.service';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { CommonModule } from '@angular/common';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
   @Input() formGroup;
 }
+
 
 describe('AddDistributorComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
@@ -56,18 +58,20 @@ describe('AddDistributorComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        CommonModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        MockModule(NgSelectModule)
       ],
       declarations: [
         FormGroupStubDirective,
         AddDistributorComponent,
+        MockComponent(NgOptionComponent),
+        MockComponent(NgSelectComponent),
         MockComponent(MEPGridComponent),
         MockDirective(SpinnerDirective),
       ],
@@ -81,6 +85,10 @@ describe('AddDistributorComponent', () => {
       ],
     }).compileComponents();
   }));
+
+  afterEach(() => {
+    jest.resetAllMocks();
+  })
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AddDistributorComponent);
@@ -116,17 +124,14 @@ describe('AddDistributorComponent', () => {
 
     it('should set a localized no data text', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translateObject = jasmine
-        .createSpy('')
-        .and.returnValue('')
-        .withArgs('distributorManagement.addDistributors.noResultsText')
-        .and.returnValue('no-data-available');
+      const translocoSpy = jest.spyOn(transloco, 'translateObject' as any).mockReturnValue('no-data-available' as any);
 
       const fixture = TestBed.createComponent(AddDistributorComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
+      expect(translocoSpy).toHaveBeenCalledWith('distributorManagement.addDistributors.noResultsText');
     });
   });
 
@@ -136,7 +141,7 @@ describe('AddDistributorComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       component.gridOptions.toolbarOptions.items.find((i) => i.id === 'recommendSupplier').itemClicked(null);
 
       expect(router.navigate).toHaveBeenCalledWith(['/mydistributors/recommendSupplier']);
@@ -149,9 +154,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject' as any)
-        .withArgs('distributorManagement.addDistributors.addConnectionDisabledTooltip')
-        .and.returnValue('To add a connection, select a row first' as any);
+      const translocoSpy = jest.spyOn(translocoService, 'translateObject' as any).mockReturnValue('To add a connection, select a row first' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -160,6 +163,7 @@ describe('AddDistributorComponent', () => {
         .tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('To add a connection, select a row first');
+      expect(translocoSpy).toHaveBeenCalledWith('distributorManagement.addDistributors.addConnectionDisabledTooltip');
     });
 
     it('should disable Add Connection button when no row selected', () => {
@@ -194,9 +198,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject' as any)
-        .withArgs('distributorManagement.addDistributors.addConnection')
-        .and.returnValue('Add Connection' as any);
+      const translocoSpy = jest.spyOn(translocoService, 'translateObject' as any).mockReturnValue('Add Connection' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -206,6 +208,7 @@ describe('AddDistributorComponent', () => {
         .tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
 
       expect(emit).toEqual('Add Connection');
+      expect(translocoSpy).toHaveBeenCalledWith('distributorManagement.addDistributors.addConnection');
     });
 
     it('should show the Request Distributor Connection dialog when the Add Connection button is clicked', () => {
@@ -213,7 +216,7 @@ describe('AddDistributorComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
       component.gridOptions.toolbarOptions.items.find((i) => i.id === 'addConnection').itemClicked(null);
       expect(dialogSpy).toHaveBeenCalledWith(RequestConnectionDialogComponent, {
         width: 353,
@@ -234,8 +237,8 @@ describe('AddDistributorComponent', () => {
           },
         },
       };
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      spyOn(dialogServiceStub, 'open').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      jest.spyOn(dialogServiceStub, 'open').mockReturnValue({ afterClosed$: of(true) });
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items.find((i) => i.id === 'addConnection').itemClicked(null);
@@ -255,8 +258,8 @@ describe('AddDistributorComponent', () => {
           },
         },
       };
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-      spyOn(dialogServiceStub, 'open').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      jest.spyOn(dialogServiceStub, 'open').mockReturnValue({ afterClosed$: of(false) });
       fixture.detectChanges();
 
       component.gridOptions.toolbarOptions.items.find((i) => i.id === 'addConnection').itemClicked(null);
@@ -364,9 +367,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const distributorService = TestBed.inject(DistributorService);
-      const searchDistributorsSpy = spyOn(distributorService, 'searchDistributors').and.returnValue(
-        of({} as any)
-      );
+      const searchDistributorsSpy = jest.spyOn(distributorService, 'searchDistributors').mockReturnValue(of({} as any));
 
       component.loadDistributors({
         skip: 0,
@@ -388,7 +389,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const distributorService = TestBed.inject(DistributorService);
-      spyOn(distributorService, 'searchDistributors').and.returnValue(
+      jest.spyOn(distributorService, 'searchDistributors').mockReturnValue(
         of({
           items: [
             {
@@ -442,9 +443,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const distributorService = TestBed.inject(DistributorService);
-      const searchDistributorsSpy = spyOn(distributorService, 'searchDistributors').and.returnValue(
-        of({} as any)
-      );
+      const searchDistributorsSpy = jest.spyOn(distributorService, 'searchDistributors').mockReturnValue(of({} as any));
 
       component.loadDistributors({
         skip: 50,
@@ -466,7 +465,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const distributorService = TestBed.inject(DistributorService);
-      spyOn(distributorService, 'searchDistributors').and.returnValue(
+      jest.spyOn(distributorService, 'searchDistributors').mockReturnValue(
         throwError(new HttpErrorResponse({ status: 401 }))
       );
 
@@ -487,7 +486,7 @@ describe('AddDistributorComponent', () => {
   describe('loadDistances', () => {
     it('should translate distance filter dropdown', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         let translatedValue;
         switch (key) {
           case `${featureScopeName}.addDistributors.within1Mile`:

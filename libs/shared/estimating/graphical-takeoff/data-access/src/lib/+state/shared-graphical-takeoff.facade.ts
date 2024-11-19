@@ -9,19 +9,19 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   MODES,
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
-import { filter, firstValueFrom, map, race, take, withLatestFrom } from 'rxjs';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -32,7 +32,6 @@ export class SharedGraphicalTakeoffFacade {
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
-    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsApi: AnnotationsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
@@ -40,25 +39,49 @@ export class SharedGraphicalTakeoffFacade {
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
 
+  takeoffEditingDisabled$ = this.store
+    .select(SharedGraphicalTakeoffSelectors.getTakeoffEditingEnabled)
+    .pipe(map((enabled) => !enabled));
+  takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
+
+  polarMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode));
+
+  isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
+  isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
+
+  isCanvasViewportSet$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCanvasViewportSet);
+
+  isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
+  isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
+
+  pointText = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPointText));
+
+  loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
+
+  areAnnotationsHidden = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden));
+
+  mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
+
+  splitMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSplitMode)));
+
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
-  takeoffInProgress$ = this.activeCanvasService.takeoffInProgress$;
-  get takeoffInProgress() {
-    return this.activeCanvasService.takeoffInProgress;
-  }
+  takeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffInProgress);
+  takeoffInProgress = toSignal(this.takeoffInProgress$);
 
   elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
 
-  multiPageRunInfo$ = this.activeCanvasService.currentMultiPageRunInfo$;
+  multiPageRunInfo$ = this.store.select(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo);
   multiPageRunInfo = toSignal(this.multiPageRunInfo$);
+
+  isMultiPageRunInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsMultiPageRunInProgress);
+  isMultiPageRunInProgress = toSignal(this.isMultiPageRunInProgress$);
 
   takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
     withLatestFrom(this.annotationsApi.annotationGroups$),
     map(([annotationQtyOrLinkChanged, annotationGroups]) => {
-      const newMultiPageId = this.activeCanvasService.currentMultiPageRunInfo?.isNew
-        ? this.activeCanvasService.currentMultiPageRunInfo?.multiPageId
-        : null;
+      const newMultiPageId = this.multiPageRunInfo()?.isNew ? this.multiPageRunInfo()?.multiPageId : null;
 
       const takeoffIds = annotationGroups
         .filter(
@@ -81,13 +104,17 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
 
-  loadedDrawingId$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingId);
+  loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
+  loadedDrawing = toSignal(this.loadedDrawing$);
+  loadedDrawingId$ = this.loadedDrawing$.pipe(map((drawing) => drawing?.id));
   loadedDrawingId = toSignal(this.loadedDrawingId$);
   loadedDrawingName = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingName));
   loadedDrawingScale = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScale));
   loadedDrawingScaleMultiplier = toSignal(
     this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier)
   );
+
+  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
 
   dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
   isIsometric = computed(() => {
@@ -99,6 +126,10 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
+
+  cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
+
+  isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -120,7 +151,7 @@ export class SharedGraphicalTakeoffFacade {
     // this is a workaround to get a result from CanvasManager, which is where we currently have the logic to
     // transform canvas coords to pattern coords
     const resultPromise = firstValueFrom(
-      this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.getExistingCountsResults))
+      this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts))
     );
     this.store.dispatch(SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }));
     return resultPromise.then((result) => result.counts);
@@ -141,6 +172,27 @@ export class SharedGraphicalTakeoffFacade {
   cancelRun(isExternal: boolean) {
     this.changeCanvasMode(MODES.select); // set select mode to ensure tool handlers' cancelRun is executed
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({ isExternal }));
+  }
+
+  cancelRunSuccess(data: CancelRunData) {
+    this.clearTakeoffInProgress();
+    const runInfo = this.multiPageRunInfo();
+
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
+
+    if (runInfo?.isNew) {
+      this.annotationsApi.deleteAnnotationGroupById(runInfo.groupId);
+    }
+    this.clearMultiPageRunInfo();
+    this.annotationsApi.resetCurrentAnnotationGroup();
+  }
+
+  clearSelectedAnnotations() {
+    this.annotationsApi.clearSelectedAnnotations();
+  }
+
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean = false) {
+    this.annotationsApi.setSelectedAnnotations(annotationIds, isExternal);
   }
 
   /**
@@ -165,7 +217,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   resetActiveTool() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
+    this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
@@ -182,18 +234,18 @@ export class SharedGraphicalTakeoffFacade {
         );
       }
 
-      this.activeCanvasService.setTakeoffInProgress(takeoff);
+      this.store.dispatch(SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff }));
     });
   }
 
   clearTakeoffInProgress(): void {
-    this.activeCanvasService.clearTakeoffInProgress();
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
   }
 
   async activateAddToRunTool() {
     const selectedAnnotationGroups = await firstValueFrom(this.annotationsApi.selectedAnnotationGroups$);
     const currentAnnotation = await firstValueFrom(this.annotationsApi.currentAnnotation$);
-    const isLinkToEstimatingStep = Boolean(this.takeoffInProgress?.isLinkToEstimatingStep);
+    const isLinkToEstimatingStep = Boolean(this.takeoffInProgress()?.isLinkToEstimatingStep);
 
     if (selectedAnnotationGroups.length !== 1 || currentAnnotation || isLinkToEstimatingStep) {
       return;
@@ -246,8 +298,52 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setElevationValue({ elevationValue }));
   }
 
+  setMultiPageRunInfo(multiPageRunInfo: MultiPageRunInfo) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setMultiPageRunInfo({ multiPageRunInfo }));
+  }
+
+  clearMultiPageRunInfo() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
+  }
+
   setPendingCalibration(calibration: PendingCalibration) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
+  }
+
+  enableTakeoffEditing() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.enableTakeoffEditing());
+  }
+
+  disableTakeoffEditing() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.disableTakeoffEditing());
+  }
+
+  setPolarMode(isActive: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPolarMode({ isActive }));
+  }
+
+  toggleIsInitializedCanvasManager(initialize: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize }));
+  }
+
+  toggleIsCanvasViewportSet(isSet: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet }));
+  }
+
+  toggleIsCrossHairEnabled(isEnabled: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled }));
+  }
+
+  setPointText(isActive: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
+  }
+
+  showAnnotations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.showAnnotations());
+  }
+
+  hideAnnotations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.hideAnnotations());
   }
 
   openLayerSelector() {
@@ -256,6 +352,14 @@ export class SharedGraphicalTakeoffFacade {
 
   openStyleSelector() {
     this.store.dispatch(SharedGraphicalTakeoffActions.openStyleSelector());
+  }
+
+  setMergeMode(isMerged: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setMergeMode({ isMerged }));
+  }
+
+  setSplitMode(isSplit: boolean) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setSplitMode({ isSplit }));
   }
 
   uncountAnnotation() {
@@ -278,11 +382,22 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing }));
   }
 
+  annotationsLoaded(annotations: UngroupedAnnotation[]) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.annotationsLoaded({ annotations }));
+  }
+
   setDpi(dpi: number) {
     this.store.dispatch(SharedGraphicalTakeoffActions.setDpi({ dpi }));
   }
 
+  toggleLegend() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleLegend());
+  }
+
+  private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
+
   async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
+    this.waitDrawingLoadedForAnnotationsRequested.next();
     if (annotations.length < 1) {
       // no particular drawing needed, the loaded one is ok
       return true;
@@ -290,12 +405,12 @@ export class SharedGraphicalTakeoffFacade {
 
     const drawingId = annotations[0].drawingId;
 
-    const loadedDrawingId = await race(
-      this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
-      this.activeCanvasService.loadAnnotationsRequested$
-    )
-      .pipe(take(1))
-      .toPromise();
+    const loadedDrawingId = await firstValueFrom(
+      race(
+        this.loadedDrawingId$.pipe(filter((loadedId) => loadedId === drawingId)),
+        this.waitDrawingLoadedForAnnotationsRequested
+      )
+    );
 
     if (!loadedDrawingId) {
       // another annotations load was requested, forget this
@@ -303,5 +418,33 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     return true;
+  }
+
+  /**
+   * Runs the given callback when CanvasManager is initialized (immediately if already initialized).
+   */
+  whenCanvasManagerIsInitialized(callback: () => void) {
+    this.isInitializedCanvasManager$
+      .pipe(
+        filter((initialized) => initialized),
+        take(1)
+      )
+      .subscribe(() => {
+        callback();
+      });
+  }
+
+  /**
+   * Runs the given callback when viewport is set.
+   */
+  whenViewportIsSet(callback: () => void) {
+    this.isCanvasViewportSet$
+      .pipe(
+        filter((set) => set),
+        take(1)
+      )
+      .subscribe(() => {
+        callback();
+      });
   }
 }

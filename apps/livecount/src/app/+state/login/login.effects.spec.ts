@@ -91,7 +91,7 @@ describe('LoginEffects', () => {
 
   describe('LC_AllJobsPage', () => {
     [
-      { allJobsPageFlag: true, isStandaloneBrowserApp: true, expectedNavigationPath: '' },
+      { allJobsPageFlag: true, isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.ALL_JOBS },
       { allJobsPageFlag: false, isStandaloneBrowserApp: true, expectedNavigationPath: ROUTE_PATHS.JOBS },
       { allJobsPageFlag: true, isStandaloneBrowserApp: false, expectedNavigationPath: ROUTE_PATHS.JOBS },
     ].forEach((testCase) => {

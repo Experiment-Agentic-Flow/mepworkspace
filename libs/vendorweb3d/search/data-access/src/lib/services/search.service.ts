@@ -1,11 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { HttpClient } from '@angular/common/http';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { FilterParam, Filters } from '@hcworkspace/vendorweb3d/search/model';
-import { DownloadHistory, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -29,9 +28,5 @@ export class SearchService {
 
   getFilters(): Observable<Filters> {
     return this.httpClient.get<Filters>(`${this.baseUri}/filters`);
-  }
-
-  getDownloadHistory(): Observable<Paginated<DownloadHistory>> {
-    return this.httpClient.get<Paginated<DownloadHistory>>(`${this.baseUri}/filedownloads/userdownloadhistory`);
   }
 }

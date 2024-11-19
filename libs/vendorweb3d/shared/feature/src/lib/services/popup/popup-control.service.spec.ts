@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PopupControlService } from './popup-control.service';
-import { PopupType, PRODUCT_MOCK, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupResponse, PopupType, PRODUCT_MOCK, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('PopupControlService', () => {
   let service: PopupControlService;
@@ -54,6 +54,16 @@ describe('PopupControlService', () => {
     service.showDisclaimerPopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.Guest);
+    service.showGuestPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+
+    service.switchPopup(true, PopupType.Replace);
+    service.showFileReplacePopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {
@@ -67,6 +77,39 @@ describe('PopupControlService', () => {
     service.setData(product);
     service.data.subscribe((value) => {
       expect(value).toEqual(product);
+    });
+  });
+
+  it('should set response value', () => {
+    const response = PopupResponse.Replace;
+    service.setPopupResponse(response);
+    service.popupResponse.subscribe((value) => {
+      expect(value).toEqual(response);
+    });
+  });
+
+  it('should set popupDescription value', () => {
+    const popupDescription = { fileName: test, fileCount: 2 };
+    service.setPopupDescription('test', 2);
+    service.popupDescription.subscribe((value) => {
+      expect(value).toEqual(popupDescription);
+    });
+  });
+
+  it('should reset response value', () => {
+    service.resetPopupResponse();
+    service.popupDescription.subscribe((value) => {
+      expect(value).toEqual(null);
+    });
+  });
+
+  it('should set data value when setHideRoutePopup is called', () => {
+    const value = true;
+
+    service.setHideRoutePopup(value);
+
+    service.data.subscribe((value) => {
+      expect(value).toEqual(value);
     });
   });
 });

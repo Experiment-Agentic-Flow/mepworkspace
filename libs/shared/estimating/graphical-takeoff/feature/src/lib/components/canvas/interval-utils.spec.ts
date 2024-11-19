@@ -5,7 +5,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 describe('IntervalUtils', () => {
   describe('intervalUntilDestroyed', () => {
     it('should call the callback function every intervalMs milliseconds until the component is destroyed', fakeAsync(() => {
-      const callback = jasmine.createSpy();
+      const callback = jest.fn();
 
       @Component({})
       class TestComponent {

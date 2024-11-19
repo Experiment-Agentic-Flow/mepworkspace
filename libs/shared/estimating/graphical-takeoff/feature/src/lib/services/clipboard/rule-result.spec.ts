@@ -18,7 +18,7 @@ describe('RuleResultFactory', () => {
   });
 
   beforeEach(() => {
-    spyOn(toastServiceStub, 'warning');
+    jest.spyOn(toastServiceStub, 'warning').mockImplementation(() => {});
   });
 
   it('should create an instance', () => {
@@ -68,6 +68,9 @@ describe('RuleResultFactory', () => {
     });
 
     describe('warn()', () => {
+      beforeEach(() => {
+        jest.spyOn(toastServiceStub, 'warning').mockClear();
+      });
       describe('passed: true', () => {
         it('should not dislay the reason into toaster', () => {
           ruleResult.reason = 'reason';

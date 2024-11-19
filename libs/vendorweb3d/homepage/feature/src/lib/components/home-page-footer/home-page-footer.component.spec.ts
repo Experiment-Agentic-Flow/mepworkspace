@@ -22,12 +22,4 @@ describe('HomePageFooterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should emit disclaimerClicked event when onDisclaimerClick() is called', () => {
-    const disclaimerClickedSpy = jest.spyOn(component.disclaimerClicked, 'emit');
-
-    component.onDisclaimerClick();
-
-    expect(disclaimerClickedSpy).toHaveBeenCalled();
-  });
 });

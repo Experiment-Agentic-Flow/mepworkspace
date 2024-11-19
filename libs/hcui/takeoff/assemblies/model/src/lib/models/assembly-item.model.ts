@@ -1,5 +1,5 @@
 import { ItemMeasureType, CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
-import { DiscountOrigin, LaborOrigin, PriceOrigin } from "@hcworkspace/takeoff/estimate/model";
+import { ComponentProperties, DiscountOrigin, LaborOrigin, PriceOrigin } from "@hcworkspace/takeoff/estimate/model";
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 export interface AssemblyItem {
@@ -8,6 +8,7 @@ export interface AssemblyItem {
     catalog: string;
     catalogNumber?: string;
     calculationBase?: CalculationBaseType;
+    componentProperties?: ComponentProperties;
     frequency: number;
     frequencyManuallyChanged?: boolean;
     itemDescription: string;

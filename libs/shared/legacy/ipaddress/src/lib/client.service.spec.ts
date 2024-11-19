@@ -31,19 +31,16 @@ describe('ClientService', () => {
   it('getUserIp should return the ip from json() result', async () => {
     const service: ClientService = TestBed.inject(ClientService);
     const window: Window = TestBed.inject(Window);
-    const ipAddress = '10.20.30.213';
+
+  const ipAddress = '10.20.30.213';
     const fetchResponse = {
       ok: true,
-      json() {
-        return { ip: ipAddress };
-      },
-    };
-    const fetchSpy = spyOn(window, 'fetch').and.returnValue(<any>Promise.resolve(fetchResponse));
+      json: jest.fn().mockResolvedValue({ ip: ipAddress }),
+    } ;
+    const fetchSpy = jest.spyOn(window, 'fetch').mockResolvedValue(fetchResponse as any);
 
-    await service.getUserIp().then(function (result: any) {
-      expect(result.ip).toEqual(ipAddress);
-    });
-
+    const result = await service.getUserIp();
+    expect(result.ip).toEqual(ipAddress);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -53,12 +50,10 @@ describe('ClientService', () => {
     const fetchResponse = {
       ok: false,
     };
-    const fetchSpy = spyOn(window, 'fetch').and.returnValue(<any>Promise.resolve(fetchResponse));
+    const fetchSpy = jest.spyOn(window, 'fetch').mockResolvedValue(fetchResponse as Response);
 
-    await service.getUserIp().then(function (result: any) {
-      expect(result.ip).toEqual('0.0.0.0');
-    });
-
+    const result = await service.getUserIp();
+    expect(result.ip).toEqual('0.0.0.0');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -68,12 +63,11 @@ describe('ClientService', () => {
     const fetchResponse = {
       ok: true,
     };
-    const fetchSpy = spyOn(window, 'fetch').and.returnValue(<any>Promise.resolve(fetchResponse));
+    const fetchSpy = jest.spyOn(window, 'fetch').mockResolvedValue(fetchResponse as Response);
 
-    await service.getUserIp().then(function (result: any) {
-      expect(result.ip).toEqual('0.0.0.0');
-    });
-
+    const result = await service.getUserIp();
+    expect(result.ip).toEqual('0.0.0.0');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+
   });
 });

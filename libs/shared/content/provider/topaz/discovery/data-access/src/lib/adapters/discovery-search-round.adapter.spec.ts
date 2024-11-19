@@ -19,6 +19,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 describe('DiscoverySearchRoundAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
   beforeEach(() => {
+    jest.resetAllMocks();
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       search(pageNumber: number, pageSize: number, searchOptions: DiscoverySearchFilter) {
         return EMPTY;
@@ -121,25 +122,33 @@ describe('DiscoverySearchRoundAdapter', () => {
           ],
         };
         const discoverySearchService = TestBed.inject(DiscoverySearchService);
-        spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(of(searchResponse));
-        spyOn(discoveryItemMapper, 'mapToDiscoveryItem').withArgs(searchResponse.items[0], LaborUnits.TrimbleLabor).and.returnValue({
-          catalogNumber: 'catalog-number-1',
-          id: 'component-id-1',
-          itemDescription: 'description-1',
-          itemType: 'class-1',
-          installationType: 'installation-type-1',
-          laborHours: 1000,
-          laborQuantity: 0,
-          manufacturerName: 'manufacturer-name-1',
-          measureType: 'measure-type-1',
-          size: 'component-name-1',
-          priceQuantity: 0,
-          unitPrice: 1000,
-          modelSources: [],
-          laborValues: {},
-          material: 'material-1',
-          finish: 'finish-1',
-          color: 'color-1',
+        jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+          if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+            return of(searchResponse);
+          }
+        });
+        jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockImplementation((item, laborUnit) => {
+          if (item === searchResponse.items[0] && laborUnit === LaborUnits.TrimbleLabor) {
+            return {
+              catalogNumber: 'catalog-number-1',
+              id: 'component-id-1',
+              itemDescription: 'description-1',
+              itemType: 'class-1',
+              installationType: 'installation-type-1',
+              laborHours: 1000,
+              laborQuantity: 0,
+              manufacturerName: 'manufacturer-name-1',
+              measureType: 'measure-type-1',
+              size: 'component-name-1',
+              priceQuantity: 0,
+              unitPrice: 1000,
+              modelSources: [],
+              laborValues: {},
+              material: 'material-1',
+              finish: 'finish-1',
+              color: 'color-1',
+            };
+          }
         });
 
         const subject = TestBed.inject(DiscoverySearchRoundAdapter);
@@ -179,10 +188,14 @@ describe('DiscoverySearchRoundAdapter', () => {
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);
-          const errorToastSpyOn = spyOn(toastService, 'error');
+          const errorToastSpyOn = jest.spyOn(toastService, 'error');
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
           const error = { status: 400, error: { errors: { '': ['error'] } } };
-          spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(throwError(error));
+          jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+            if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+              return throwError(error);
+            }
+          });
 
           const subject = TestBed.inject(DiscoverySearchRoundAdapter);
           const emits = [];
@@ -197,16 +210,20 @@ describe('DiscoverySearchRoundAdapter', () => {
               (error) => emits.push(error)
             );
 
-          expect(errorToastSpyOn.calls.all()[0].args[0]).toEqual('error');
+          expect(errorToastSpyOn.mock.calls[0][0]).toEqual('error');
           expect(emits[0]).toEqual(error);
         });
 
         it('should not show error toast when error status code is not 400', () => {
           const toastService = TestBed.inject(MepToastService);
-          const errorToastSpyOn = spyOn(toastService, 'error');
+          const errorToastSpyOn = jest.spyOn(toastService, 'error');
           const discoverySearchService = TestBed.inject(DiscoverySearchService);
           const error = { status: 500 };
-          spyOn(discoverySearchService, 'search').withArgs(1, 100, searchOptions).and.returnValue(throwError(error));
+          jest.spyOn(discoverySearchService, 'search').mockImplementation((pageNumber, pageSize, searchOptions) => {
+            if (pageNumber === 1 && pageSize === 100 && searchOptions === searchOptions) {
+              return throwError(error);
+            }
+          });
 
           const subject = TestBed.inject(DiscoverySearchRoundAdapter);
           const emits = [];
@@ -221,7 +238,7 @@ describe('DiscoverySearchRoundAdapter', () => {
               (error) => emits.push(error)
             );
 
-          expect(errorToastSpyOn.calls.count()).toEqual(0);
+          expect(errorToastSpyOn.mock.calls.length).toEqual(0);
           expect(emits[0]).toEqual(error);
         });
       });

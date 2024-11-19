@@ -76,16 +76,6 @@ mep-found-scale-ai-notification {
   }
 }
 
-::ng-deep .drawing-compare-dialog {
-  & .dx-popup-content {
-    max-width: none;
-  }
-
-  & .dx-popup-normal {
-    padding: 1rem 0;
-  }
-}
-
 ::ng-deep .canvas-calibrate {
   cursor: crosshair !important;
 }

@@ -1,3 +1,5 @@
+@import 'trimbleThemes/theme.scss';
+
 .list-description {
   width: 100%;
   font-size: 14px;
@@ -5,8 +7,16 @@
   font-weight: 400;
   line-height: 21px;
   margin-top: 4px;
+  word-break: break-word;
 }
 
 .item-name {
   word-break: break-word;
+}
+
+.custom-card-body {
+  .item-name {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+  }
 }

@@ -526,39 +526,4 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  it('should set the selected items on setSelectedItems action', () => {
-    const estimateItems: EstimateLineItem[] = <any>[
-      {
-        id: '123456',
-        name: 'test',
-      },
-    ];
-
-    const action = EstimateTakeoffActions.setSelectedItems({ items: estimateItems });
-    const currentState: EstimateTakeoffState = {
-      ...initialState,
-      selectedItems: [],
-    };
-
-    const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-    expect(updatedState.selectedItems).toEqual(estimateItems);
-  });
-
-  it('should set the selected typical on setSelectedTypical action', () => {
-    const selectedTypical = {
-      id: '123456',
-      name: 'test',
-    };
-
-    const action = EstimateTakeoffActions.setSelectedTypical({ selectedTypical: selectedTypical });
-    const currentState: EstimateTakeoffState = {
-      ...initialState,
-      selectedTypical: undefined,
-    };
-
-    const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-    expect(updatedState.selectedTypical).toEqual(selectedTypical);
-  });
 });

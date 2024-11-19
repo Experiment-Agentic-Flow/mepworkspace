@@ -1,26 +1,29 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, ViewChild } from '@angular/core';
-import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
-import * as pbi from 'powerbi-client';
-import { PowerBIEmbedModule, PowerBIReportEmbedComponent } from 'powerbi-client-angular';
-import { filter, take, withLatestFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoService } from '@ngneat/transloco';
+import * as pbi from 'powerbi-client';
+import { PowerBIEmbedModule } from 'powerbi-client-angular';
+import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
+import { filter, take, withLatestFrom } from 'rxjs';
 
 @Component({
   selector: 'mep-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [ReportsFacade, PowerBIEmbedModule],
-  imports: [CommonModule, PowerBIEmbedModule],
+  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ReportsComponent {
+export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
+  private language;
+  private currencySymbol;
 
-  reportConfig: IPaginatedReportLoadConfiguration = {
+  reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
     embedUrl: '',
     tokenType: pbi.models.TokenType.Embed,
@@ -28,40 +31,82 @@ export class ReportsComponent {
     id: '',
   };
   parametersValue: IPaginatedReportParameter[] = [];
+  private powerBi = new pbi.service.Service(
+    pbi.factories.hpmFactory,
+    pbi.factories.wpmpFactory,
+    pbi.factories.routerFactory
+  );
 
-  @ViewChild(PowerBIReportEmbedComponent)
-  reportObj!: PowerBIReportEmbedComponent;
+  isSpinnerVisible = true;
   constructor(
-    public reportFacade: ReportsFacade,
-    public estimatesApi: EstimatesApi
+    private reportFacade: ReportsFacade,
+    private estimatesApi: EstimatesApi,
+    private translocoService: TranslocoService
   ) {
+    this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        withLatestFrom(this.reportFacade.closeoutFinalPrice$),
+        filter(([selectedEstimate, _]) => !!selectedEstimate),
         take(1)
       )
-      .subscribe((selectedEstimate) => {
+      .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
+        this.currencySymbol = Intl.NumberFormat(this.language, {
+          style: 'currency',
+          currency: selectedEstimate.currency.toString(),
+          currencyDisplay: 'narrowSymbol',
+        })
+          .formatToParts()
+          .find((part) => part.type === 'currency').value;
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
-          selectedEstimate.name
+          selectedEstimate.name,
+          closeoutFinalPrice,
+          this.currencySymbol
         );
       });
 
-    this.reportFacade.configResponse$
+    this.reportFacade.reportConfiguration$
       .pipe(
-        takeUntilDestroyed(),
         withLatestFrom(this.reportFacade.quotationId$),
-        filter(([response, quotationId]) => !!response && !!quotationId)
+        filter(([response, quotationId]) => !!response && !!quotationId),
+        take(1)
       )
       .subscribe(([response, quotationId]) => {
-        this.reportConfig = {
-          ...this.reportConfig,
-          accessToken: response.embedToken,
+        this.isSpinnerVisible = false;
+        this.reportConfiguration = {
+          ...this.reportConfiguration,
+          accessToken: response.embedToken.token,
           id: response.id,
           embedUrl: response.embedUrl,
-          parameterValues: [{ name: 'QuotationId', value: quotationId }],
+          parameterValues: [
+            { name: 'QuotationId', value: quotationId },
+            { name: 'Language', value: this.language },
+          ],
         };
       });
+
+    this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      this.reportConfiguration = {
+        ...this.reportConfiguration,
+        accessToken: response.embedToken.token,
+      };
+
+      const reportContainer = document.getElementById('embedPaginatedReport');
+      if (reportContainer) {
+        this.powerBi.reset(reportContainer);
+        this.powerBi.embed(reportContainer, this.reportConfiguration);
+      }
+    });
+
+    this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      console.error('Error creating report:', response.error);
+      this.isSpinnerVisible = false;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.reportFacade.resetReportConfiguration();
   }
 }

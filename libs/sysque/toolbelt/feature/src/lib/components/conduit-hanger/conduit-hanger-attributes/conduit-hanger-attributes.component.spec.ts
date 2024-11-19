@@ -2,13 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitHangerAttributesComponent } from './conduit-hanger-attributes.component';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { DxButtonModule, DxSelectBoxModule, DxNumberBoxModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ConduitHangerAttributesComponent', () => {
-  let component: ConduitHangerAttributesComponent;
+  let component: ConduitHangerAttributesComponent
+  let fixture: ComponentFixture<ConduitHangerAttributesComponent>;;
 
-  beforeEach(() => {
-    component = new ConduitHangerAttributesComponent();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ConduitHangerAttributesComponent],
+      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), MockModule(DxSelectBoxModule), MockModule(DxNumberBoxModule)],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ConduitHangerAttributesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should toggle projectDataEnabled to true when switchClick is called and projectDataEnabled is initially false', () => {

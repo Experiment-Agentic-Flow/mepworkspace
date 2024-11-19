@@ -3,10 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import {
-  ImportItemsFacade,
-  ImportItemsStatus,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -40,15 +37,19 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
-      getColumns(isMultipleLaborEnabled): any {
-        if (isMultipleLaborEnabled) {
-          return [
-            { caption: 'labor1', dataField: 'labor1' },
-            { caption: 'labor2', dataField: 'labor2' },
-            { caption: 'labor3', dataField: 'labor3' },
-          ];
-        }
-        return [{ caption: 'caption', dataField: 'dataField' }];
+      getNAColumns(): any {
+        return [
+          { caption: 'labor1', dataField: 'labor1' },
+          { caption: 'labor2', dataField: 'labor2' },
+          { caption: 'labor3', dataField: 'labor3' },
+        ];
+      },
+      getUKColumns(): any {
+        return [
+          { caption: 'laboruk1', dataField: 'laboruk1' },
+          { caption: 'laboruk2', dataField: 'laboruk2' },
+          { caption: 'laboruk3', dataField: 'laboruk3' },
+        ];
       },
     });
 
@@ -168,7 +169,9 @@ describe('ItemLibraryContainerComponent', () => {
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
-        { caption: 'caption', dataField: 'dataField' },
+        { caption: 'labor1', dataField: 'labor1' },
+        { caption: 'labor2', dataField: 'labor2' },
+        { caption: 'labor3', dataField: 'labor3' },
       ]);
     });
 
@@ -179,9 +182,9 @@ describe('ItemLibraryContainerComponent', () => {
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
-        { caption: 'labor1', dataField: 'labor1' },
-        { caption: 'labor2', dataField: 'labor2' },
-        { caption: 'labor3', dataField: 'labor3' },
+        { caption: 'laboruk1', dataField: 'laboruk1' },
+        { caption: 'laboruk2', dataField: 'laboruk2' },
+        { caption: 'laboruk3', dataField: 'laboruk3' },
       ]);
     });
 

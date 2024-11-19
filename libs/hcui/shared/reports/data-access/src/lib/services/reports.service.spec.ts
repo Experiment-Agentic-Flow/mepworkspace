@@ -42,10 +42,12 @@ describe('ReportsService', () => {
       estimateId: 'estimateId',
       userEstimateId: 'userEstimateId',
       estimateName: 'estimateName',
+      totalPrice: 100,
+      currency: '$'
     };
 
     service
-      .createReport(requestData.estimateId, requestData.userEstimateId, requestData.estimateName)
+      .createReport(requestData.estimateId, requestData.userEstimateId, requestData.estimateName, requestData.totalPrice, requestData.currency)
       .subscribe((e) => emissions.push(e));
 
     const req = httpMock.expectOne({
@@ -61,5 +63,17 @@ describe('ReportsService', () => {
     expect(req.request.headers.get('X-Application')).toEqual('mep');
     expect(req.request.responseType).toEqual('json');
 
+  });
+
+  it('should return the embed token when refreshToken is called', () => {
+    const reportId = 'testReportId';
+    service.refreshToken(reportId).subscribe((token) => {
+      const response = token;
+    });
+
+    const req = httpMock.expectOne({
+      url: `http://service/reportsmanagerserice/token/refresh/${reportId}`,
+      method: 'GET',
+    });
   });
 });

@@ -33,6 +33,7 @@ import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature'
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
 import { EstimateWbsGuard } from './services/estimate-wbs.guard';
+import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 
 export const companyWbsRoutes: Route[] = [
   {
@@ -47,7 +48,7 @@ export const companyWbsRoutes: Route[] = [
         label: (breadcrumb, activatedRouteSnapshot) => {
           return activatedRouteSnapshot.data.breadcrumbData;
         },
-        showBreadcrumb: true
+        showBreadcrumb: true,
       },
     },
     resolve: {
@@ -131,6 +132,7 @@ export const estimateWbsRoutes: Route[] = [
     TranslocoLocaleModule,
     DxDropDownBoxModule,
     HcuiWbsUiModule,
+    HcuiWbsDataAccessModule,
     DxTooltipModule,
     FormsModule,
     ReactiveFormsModule,
@@ -158,9 +160,10 @@ export const estimateWbsRoutes: Route[] = [
   providers: [
     EstimateWbsGuard,
     {
-    provide: TRANSLOCO_SCOPE,
-    useFactory: featureScopeFactory,
-    multi: true,
-  }]
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
-export class HcuiWbsFeatureModule { }
+export class HcuiWbsFeatureModule {}

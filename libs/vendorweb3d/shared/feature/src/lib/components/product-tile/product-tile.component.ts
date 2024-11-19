@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_IMAGE, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-product-tile',
@@ -15,6 +15,7 @@ export class ProductTileComponent {
   @Output() productClicked = new EventEmitter<VirtualProduct>();
 
   protected readonly ProductTileType = ProductTileType;
+  protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   handleProductClick(product: VirtualProduct) {
     this.productClicked.emit(product);

@@ -52,16 +52,24 @@
   </div>
   <div class="filter-buttons d-flex">
     <div class="filter-button" *ngIf="materialDropdown">
-      <mep-checkbox-dropdown [config]="materialDropdown" (selectionChange)="handledDropdownBtnClick($event, materialDropdown.id)"></mep-checkbox-dropdown>
+      <mep-checkbox-dropdown [config]="materialDropdown"
+                             (selectionChange)="handledDropdownBtnClick($event, materialDropdown.id)"
+                             (toggleSelection)="handledDropdownToggle($event, materialDropdown.id)"></mep-checkbox-dropdown>
     </div>
     <div class="filter-button" *ngIf="sizeDropdown">
-      <mep-checkbox-dropdown [config]="sizeDropdown" (selectionChange)="handledDropdownBtnClick($event, sizeDropdown.id)"></mep-checkbox-dropdown>
+      <mep-checkbox-dropdown [config]="sizeDropdown"
+                             (selectionChange)="handledDropdownBtnClick($event, sizeDropdown.id)"
+                             (toggleSelection)="handledDropdownToggle($event, sizeDropdown.id)"></mep-checkbox-dropdown>
     </div>
   </div>
 </div>
 <div class="purchase-list-details-body-container" [mepSpinner]="showSpinner" mepSpinnerSize="large">
   <div class="results-text" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria</div>
-  <mep-products-grid #productsGrid></mep-products-grid>
+  <mep-products-grid #productsGrid
+                     (onscrollend)="onScrollEnd()"
+                     [currentPage]="pageNumber"
+                     (loadProducts)="onLoadNextProducts()"
+  ></mep-products-grid>
 </div>
 <div class="no-data-text d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">

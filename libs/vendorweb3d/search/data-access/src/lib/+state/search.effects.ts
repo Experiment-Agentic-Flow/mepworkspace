@@ -62,16 +62,4 @@ export class Vendorweb3dSearchEffects {
       )
     )
   );
-
-  loadDownloadHistory$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SearchActions.loadDownloadHistory),
-      switchMap(() =>
-        this.searchService.getDownloadHistory().pipe(
-          map((downloadHistory) => SearchActions.loadDownloadHistorySuccess({ downloadHistory })),
-          catchError((error) => of(SearchActions.loadDownloadHistoryFailure({ errorMessage: error })))
-        )
-      )
-    )
-  );
 }
