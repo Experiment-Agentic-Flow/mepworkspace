@@ -60,9 +60,10 @@ export class ProtectivedeviceFacade {
     this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
-  getBulkCombinationOptions(projectId: string, ownerId: string): void {
+  getBulkCombinationOptions(projectId: string, ownerId: string, navigationAction: NavigationServiceAction = NavigationServiceAction.Cancel): void {
     this.store.dispatch(ProtectivedeviceActions.getBulkCombinationOptions({ projectId, ownerId }));
-    this.navigationService.action = NavigationServiceAction.Cancel;
+    this.navigationService.action = navigationAction;
+    this.navigationService.getBulkCombinationOptionsHasBeenCalled = true;
   }
 
   handleNavigationAction(projectId: string, ownerId: string, locationId: string): void {

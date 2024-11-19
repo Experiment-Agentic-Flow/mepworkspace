@@ -158,10 +158,15 @@ describe('ProtectivedeviceFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
 
       facade.getBulkCombinationOptions(projectId, ownerId);
-
       expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getBulkCombinationOptions(
         { projectId, ownerId }));
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
+
+      const navigationAction = NavigationServiceAction.NoAction;
+      facade.getBulkCombinationOptions(projectId, ownerId, navigationAction);
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getBulkCombinationOptions(
+        { projectId, ownerId }));
+      expect(navigationService.action).toBe(navigationAction);
     });
 
     it('should handleNavigationAction: case NavigationServiceAction.Cancel', () => {
