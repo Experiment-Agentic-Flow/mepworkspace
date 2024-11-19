@@ -23,12 +23,13 @@ import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-ta
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import FabricCanvasMock from 'libs/shared/estimating/graphical-takeoff/data-access/test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../../data-access/test/mocks/fabric-canvas-mock';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from './clipboard.rules.service';
 import { RuleResultFactory } from './rule-result';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard;
@@ -91,7 +92,11 @@ describe('AnnotationClipboard', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    spyOn(navigator.clipboard, 'writeText');
+    Object.assign(navigator, {
+      clipboard: {
+        writeText: jest.fn(),
+      },
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -139,13 +144,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
       },
       clipboardRulesServiceStub: {
         isValidObject: ruleResultFactory.success(),
@@ -173,7 +178,7 @@ describe('AnnotationClipboard', () => {
     };
 
     fabricCanvasMock = FabricCanvasMock.getCanvas();
-    (fabricCanvasMock.getActiveObject as jasmine.Spy).and.callFake(() => spyResult.activeObject);
+    (fabricCanvasMock.getActiveObject as jest.Mock).mockImplementation(() => spyResult.activeObject);
 
     const fakeGroupConstructor = function (objects) {
       this.type = 'group';
@@ -190,11 +195,11 @@ describe('AnnotationClipboard', () => {
       this.ungroupOnCanvas = () => {};
       return this as fabric.Group;
     };
-    spyOn(fabric, 'ActiveSelection').and.callFake(fakeGroupConstructor as any);
-    spyOn(fabric, 'Group').and.callFake(fakeGroupConstructor);
+    jest.spyOn(fabric, 'ActiveSelection').mockImplementation(fakeGroupConstructor as any);
+    jest.spyOn(fabric, 'Group').mockImplementation(fakeGroupConstructor);
 
-    (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 34, top: 56 });
-    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.callFake((annotation) => {
+    (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ left: 34, top: 56 });
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jest.Mock).mockImplementation((annotation) => {
       if (annotation.group) {
         return { left: 78, top: 91 };
       }
@@ -202,30 +207,38 @@ describe('AnnotationClipboard', () => {
       return { left: 0, top: 0 };
     });
 
-    spyOn(clipboardRulesService, 'isValidObject').and.callFake(() => spyResult.clipboardRulesServiceStub.isValidObject);
-    spyOn(clipboardRulesService, 'groupTypeAllowsCopy').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy
-    );
-    spyOn(clipboardRulesService, 'objectsAllowCopy').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.objectsAllowCopy
-    );
-    spyOn(clipboardRulesService, 'isValidScale').and.callFake(() => spyResult.clipboardRulesServiceStub.isValidScale);
-    spyOn(clipboardRulesService, 'scaleAllowsObjectsPasted').and.callFake(
-      () => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted
+    jest
+      .spyOn(clipboardRulesService, 'isValidObject')
+      .mockImplementation(() => spyResult.clipboardRulesServiceStub.isValidObject);
+    jest
+      .spyOn(clipboardRulesService, 'groupTypeAllowsCopy')
+      .mockImplementation(() => spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy);
+    jest
+      .spyOn(clipboardRulesService, 'objectsAllowCopy')
+      .mockImplementation(() => spyResult.clipboardRulesServiceStub.objectsAllowCopy);
+    jest
+      .spyOn(clipboardRulesService, 'isValidScale')
+      .mockImplementation(() => spyResult.clipboardRulesServiceStub.isValidScale);
+    jest
+      .spyOn(clipboardRulesService, 'scaleAllowsObjectsPasted')
+      .mockImplementation(() => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted);
+
+    (canvasManager.getActiveCanvas as jest.Mock).mockImplementation(() => fabricCanvasMock);
+    (canvasManager.getObjectsByGroupId as jest.Mock).mockImplementation(
+      () => spyResult.CanvasManager.getObjectsByGroupId
     );
 
-    (canvasManager.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
-    (canvasManager.getObjectsByGroupId as jasmine.Spy).and.callFake(() => spyResult.CanvasManager.getObjectsByGroupId);
+    jest
+      .spyOn(cursorEventsProcessor, 'getLastCanvasPointer')
+      .mockImplementation(() => spyResult.CanvasManager.getLastCanvasPointer);
 
-    spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
-      () => spyResult.CanvasManager.getLastCanvasPointer
+    jest.spyOn(ObjectUtils, 'getObjectsOfObject').mockImplementation(() => spyResult.ObjectUtils.getObjectsOfObject);
+    (objectFactory.getActiveProperties as jest.Mock).mockImplementation(
+      () => spyResult.objectFactory.getActiveProperties
     );
+    (objectFactory.getWorkspaceIndexedLabel as jest.Mock).mockImplementation((label) => label + ' ' + 1);
 
-    spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
-    (objectFactory.getActiveProperties as jasmine.Spy).and.callFake(() => spyResult.objectFactory.getActiveProperties);
-    (objectFactory.getWorkspaceIndexedLabel as jasmine.Spy).and.callFake((label) => label + ' ' + 1);
-
-    (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([]);
+    (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([]);
   });
 
   it('should create an instance', () => {
@@ -340,13 +353,13 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            setCoords: jest.fn(),
+            calcACoords: jest.fn(() => ({
               tl: { x: 1, y: 1 },
               tr: { x: 2, y: 1 },
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
-            }),
+            })),
           },
           {
             type: 'line',
@@ -359,13 +372,13 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            setCoords: jest.fn(),
+            calcACoords: jest.fn(() => ({
               tl: { x: 1, y: 1 },
               tr: { x: 2, y: 1 },
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
-            }),
+            })),
           },
           {
             type: 'amorphousVertex',
@@ -378,13 +391,13 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            setCoords: jest.fn(),
+            calcACoords: jest.fn(() => ({
               tl: { x: 1, y: 1 },
               tr: { x: 2, y: 1 },
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
-            }),
+            })),
           },
         ];
         spyResult.activeObject = dimensionLine[0]; // amorphousVertex
@@ -416,7 +429,7 @@ describe('AnnotationClipboard', () => {
       it('should select entire group for arrow', () => {
         const groupId = 'groupId';
 
-        (fabricCanvasMock.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({
+        (fabricCanvasMock.getPointer as jest.Mock).mockImplementation((e: MouseEvent) => ({
           x: e.clientX,
           y: e.clientY,
         }));
@@ -433,7 +446,7 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            setCoords: jest.fn(),
           },
           {
             type: 'line',
@@ -446,7 +459,7 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            setCoords: jest.fn(),
           },
           {
             type: 'triangle',
@@ -459,7 +472,7 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            setCoords: jest.fn(),
           },
         ];
         spyResult.activeObject = arrow[0];
@@ -508,13 +521,13 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            setCoords: jest.fn(),
+            calcACoords: jest.fn(() => ({
               tl: { x: 1, y: 1 },
               tr: { x: 2, y: 1 },
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
-            }),
+            })),
           };
         } else {
           //create line
@@ -529,13 +542,13 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            setCoords: jest.fn(),
+            calcACoords: jest.fn(() => ({
               tl: { x: 1, y: 1 },
               tr: { x: 2, y: 1 },
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
-            }),
+            })),
           };
         }
         highlighterLine.push(annotation);
@@ -598,6 +611,7 @@ describe('AnnotationClipboard', () => {
 
   describe('paste()', () => {
     beforeEach(() => {
+      jest.clearAllMocks();
       spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
     });
 
@@ -616,12 +630,14 @@ describe('AnnotationClipboard', () => {
     it('should ungroup on canvas if copied annotations are group', () => {
       spyResult.activeObject.type = 'group';
 
-      spyResult.activeObject.ungroupOnCanvas = jasmine.createSpy('clipboard.ungroupOnCanvas');
+      spyResult.activeObject.ungroupOnCanvas = jest.fn();
 
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -636,27 +652,31 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
 
-      const fireCalls = (fabricCanvasMock.fire as jasmine.Spy).calls.all();
+      const fireCalls = (fabricCanvasMock.fire as jest.Mock).mock.calls;
 
       expect(fireCalls.length).toEqual(2);
-      expect(fireCalls[0].args[0]).toEqual('object:moving');
-      expect(fireCalls[1].args[0]).toEqual('object:modified');
+      expect(fireCalls[0][0]).toEqual('object:moving');
+      expect(fireCalls[1][0]).toEqual('object:modified');
     });
 
     it('should setCoords if copied annotations are activeSelection', () => {
       spyResult.activeObject.type = 'activeSelection';
-      spyResult.activeObject.setCoords = jasmine.createSpy('clipboard.setCoords');
+      spyResult.activeObject.setCoords = jest.fn();
 
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -677,12 +697,16 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
 
-      const pastedObj = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent().args[0];
+      const pastedObj = (ObjectUtils.getObjectsOfObject as jest.Mock).mock.calls[
+        (ObjectUtils.getObjectsOfObject as jest.Mock).mock.calls.length - 1
+      ][0];
 
       expect(pastedObj.left).toEqual(100 - 60 / 2);
       expect(pastedObj.top).toEqual(200 - 50 / 2);
@@ -699,9 +723,13 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const getObjectsOfObjectCalls = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent();
-      const cloneObj = getObjectsOfObjectCalls.returnValue[0];
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const getObjectsOfObjectCalls = (ObjectUtils.getObjectsOfObject as jest.Mock).mock.calls[
+        (ObjectUtils.getObjectsOfObject as jest.Mock).mock.calls.length - 1
+      ];
+      const cloneObj = getObjectsOfObjectCalls[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -736,7 +764,9 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -762,7 +792,9 @@ describe('AnnotationClipboard', () => {
 
         annotationClipboard.paste();
 
-        const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+        const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+          (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+        ][0];
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -776,7 +808,9 @@ describe('AnnotationClipboard', () => {
 
         annotationClipboard.paste();
 
-        const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+        const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+          (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+        ][0];
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -803,13 +837,13 @@ describe('AnnotationClipboard', () => {
           set: function (propertySet) {
             Object.assign(this, propertySet);
           },
-          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-          calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          setCoords: jest.fn(),
+          calcACoords: jest.fn(() => ({
             tl: { x: 1, y: 1 },
             tr: { x: 2, y: 1 },
             bl: { x: 1, y: 2 },
             br: { x: 2, y: 2 },
-          }),
+          })),
         };
         let line = {
           id: 'old-line-id',
@@ -823,13 +857,13 @@ describe('AnnotationClipboard', () => {
           set: function (propertySet) {
             Object.assign(this, propertySet);
           },
-          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-          calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          setCoords: jest.fn(),
+          calcACoords: jest.fn(() => ({
             tl: { x: 1, y: 1 },
             tr: { x: 2, y: 1 },
             bl: { x: 1, y: 2 },
             br: { x: 2, y: 2 },
-          }),
+          })),
         };
         let endAmorphousVertex = {
           id: 'old-endAmorphousVertex-id',
@@ -844,13 +878,13 @@ describe('AnnotationClipboard', () => {
           set: function (propertySet) {
             Object.assign(this, propertySet);
           },
-          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-          calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          setCoords: jest.fn(),
+          calcACoords: jest.fn(() => ({
             tl: { x: 1, y: 1 },
             tr: { x: 2, y: 1 },
             bl: { x: 1, y: 2 },
             br: { x: 2, y: 2 },
-          }),
+          })),
         };
 
         const connectionStart: ObjectConnectionIds = {
@@ -877,7 +911,9 @@ describe('AnnotationClipboard', () => {
 
         annotationClipboard.paste();
 
-        const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+        const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+          (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+        ][0];
         callback();
 
         expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -889,7 +925,9 @@ describe('AnnotationClipboard', () => {
         expect(clipboardObjects.length).toEqual(3);
 
         expect(canvasManager.saveObjects).toHaveBeenCalled();
-        const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+        const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
+          (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+        ][0];
         expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
         expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
 
@@ -907,7 +945,7 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            setCoords: jest.fn(),
             clone: function (cloneCallback) {
               cloneCallback(Object.assign({}, this));
             },
@@ -919,7 +957,9 @@ describe('AnnotationClipboard', () => {
           annotationClipboard.copy();
           annotationClipboard.paste();
 
-          const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+          const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+            (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+          ][0];
           callback();
 
           expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -941,7 +981,7 @@ describe('AnnotationClipboard', () => {
             set: function (propertySet) {
               Object.assign(this, propertySet);
             },
-            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            setCoords: jest.fn(),
             detailScale: {},
             clone: function (cloneCallback) {
               cloneCallback(Object.assign({}, this));
@@ -956,13 +996,15 @@ describe('AnnotationClipboard', () => {
             groupType: AnnotationGroupType.lengthTakeoff,
           };
 
-          (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
-          (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
+          (workspaceUtil.getCollidingObjects as jest.Mock).mockReturnValue([line]);
+          (workspaceUtil.updateAnnotationsScale as jest.Mock).mockReturnValue([line]);
 
           annotationClipboard.copy();
           annotationClipboard.paste();
 
-          const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+          const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+            (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+          ][0];
           callback();
 
           expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -989,13 +1031,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
       };
 
       const circle1 = {
@@ -1010,13 +1052,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
         connectionIds: [
           {
             attach: 'start',
@@ -1037,13 +1079,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
         connectionIds: [
           {
             attach: 'end',
@@ -1061,7 +1103,9 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -1073,7 +1117,9 @@ describe('AnnotationClipboard', () => {
       expect(clipboardObjects.length).toEqual(3);
 
       expect(canvasManager.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
+        (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+      ][0];
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
@@ -1099,13 +1145,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
       };
 
       const circle1 = {
@@ -1121,13 +1167,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
         connectionIds: [
           {
             attach: 'start',
@@ -1149,13 +1195,13 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+        setCoords: jest.fn(),
+        calcACoords: jest.fn(() => ({
           tl: { x: 1, y: 1 },
           tr: { x: 2, y: 1 },
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
-        }),
+        })),
         connectionIds: [
           {
             attach: 'end',
@@ -1173,7 +1219,9 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -1185,7 +1233,9 @@ describe('AnnotationClipboard', () => {
       expect(clipboardObjects.length).toEqual(3);
 
       expect(canvasManager.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
+        (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+      ][0];
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
@@ -1212,7 +1262,7 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        setCoords: jest.fn(),
       };
 
       const triangle = {
@@ -1226,7 +1276,7 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        setCoords: jest.fn(),
         connectionIds: [
           {
             attach: 'start',
@@ -1246,7 +1296,7 @@ describe('AnnotationClipboard', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        setCoords: jest.fn(),
         connectionIds: [
           {
             attach: 'end',
@@ -1264,7 +1314,9 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.copy();
       annotationClipboard.paste();
 
-      const callback = (pasteManager.queuePasteExecution as jasmine.Spy).calls.mostRecent().args[0];
+      const callback = (pasteManager.queuePasteExecution as jest.Mock).mock.calls[
+        (pasteManager.queuePasteExecution as jest.Mock).mock.calls.length - 1
+      ][0];
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
@@ -1276,7 +1328,9 @@ describe('AnnotationClipboard', () => {
       expect(clipboardObjects.length).toEqual(3);
 
       expect(canvasManager.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManager.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
+        (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+      ][0];
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);

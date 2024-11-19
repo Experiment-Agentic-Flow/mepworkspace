@@ -49,8 +49,4 @@ export class ToolbarComponent implements OnInit {
       queryParamsHandling: 'merge',
     });
   }
-
-  navigateToHomePage() {
-    this.router.navigate(['/homepage']);
-  }
 }

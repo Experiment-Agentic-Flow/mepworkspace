@@ -87,12 +87,12 @@ export class ExportService {
   }
 
   async exportMultipleOverlays(overlays: DrawingOverlay[]): Promise<void> {
-    const zipFile = new JSZip();
+    const zipFile = new libs.JSZip();
     for (let overlay of overlays) {
       await this.processOverlay(overlay, zipFile);
     }
     zipFile.generateAsync({ type: 'blob' }).then((content) => {
-      saveAs(content, 'DrawingOverlays.zip');
+      libs.saveAs(content, 'DrawingOverlays.zip');
     });
   }
 

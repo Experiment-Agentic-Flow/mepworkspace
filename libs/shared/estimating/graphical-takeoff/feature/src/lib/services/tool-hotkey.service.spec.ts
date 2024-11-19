@@ -3,6 +3,7 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-tak
 import { Hotkey, HotkeysService } from 'angular2-hotkeys';
 import { MockService } from 'ng-mocks';
 import { ToolHotkeyService } from './tool-hotkey.service';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ToolHotkeyService', () => {
   let toolHotkeyService: ToolHotkeyService;

@@ -1,0 +1,62 @@
+<ng-container *ngIf="showNewVersionToast$ | async">
+  <mep-feature-snackbar
+    id="newVersionSnackbar"
+    *transloco="let t; read: 'sharedDrawingCompareFeature.drawingNewVersion'"
+    [config]="newVersionConfig"
+    (snackbarCancel)="closeContext()"
+    (snackbarOk)="onNewVersionOverlayCompare()"
+  >
+    {{ t('toastContent') }}
+  </mep-feature-snackbar>
+</ng-container>
+
+<mep-scale-change-notification-pop-up
+  [visible]="showScaleChangeNotificationPopUp"
+  (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
+  (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
+></mep-scale-change-notification-pop-up>
+
+<div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
+  <dx-popup
+    #drawingCompareDialog
+    height="80%"
+    width="80%"
+    minWidth="1000px"
+    [showTitle]="true"
+    title="{{ d('title') }}"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [(visible)]="isDrawingCompareListDialogVisible"
+    (onHidden)="cancelDrawingCompareDialog()"
+    [wrapperAttr]="{ id: 'drawingCompareItemDialog', class: 'drawing-compare-dialog graphical-takeoff-dialog' }"
+  >
+    <dxo-position offset="0 50"></dxo-position>
+    <div *dxTemplate="let data of 'content'">
+      <mep-compare-drawings-list
+        (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
+      ></mep-compare-drawings-list>
+      <div id="cancelCompareDialogButton" class="dialog-buttons">
+        <button id="buttonCancel" class="th-button theme-button-secondary" (click)="cancelDrawingCompareDialog()">
+          {{ 'cancelButton' | transloco }}
+        </button>
+        <button
+          id="compareDrawingButton"
+          [disabled]="!revisedDrawingForCompare"
+          class="th-button theme-button-primary"
+          (click)="compareDrawings()"
+        >
+          {{ d('compareButton') }}
+        </button>
+      </div>
+    </div>
+  </dx-popup>
+</div>
+
+<mep-drawing-compare-side-panel
+  [isOpen]="showDrawingCompareSidePanel()"
+  (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+  (compareDrawingClicked)="onCompareDrawingClicked()"
+  (realignClicked)="realignDrawings($event)"
+></mep-drawing-compare-side-panel>

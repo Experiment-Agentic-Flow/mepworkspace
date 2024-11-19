@@ -1,18 +1,11 @@
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import {
-  PRODUCTS_EMPTY_STATE,
-  ProductDetailsFile,
-  PRODUCTS_PAGINATED_OBJECT,
-  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-  DOWNLOAD_HISTORY_EMPTY_STATE,
-  MOCK_DOWNLOAD_FILES,
-} from '@hcworkspace/vendorweb3d/shared/model';
+import { PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
-  MOCK_TREE_DATA_RESPONSE
+  MOCK_TREE_DATA_RESPONSE,
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
@@ -21,11 +14,6 @@ describe('Search Selectors', () => {
   };
 
   const mockSelectedSchedule = { path: 'ABB\\Steel', schedulePath: 'ABB\\Steel' };
-
-  const MOCK_DOWNLOAD_LIST: ProductDetailsFile[] = [
-    { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-    { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-  ];
 
   beforeEach(() => {
     storeState = {
@@ -37,10 +25,6 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: MOCK_DOWNLOAD_LIST,
-        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-        downloadFiles: MOCK_DOWNLOAD_FILES,
-        downloadCSV: ''
       },
     };
   });
@@ -55,10 +39,6 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: MOCK_DOWNLOAD_LIST,
-        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-        downloadFiles: MOCK_DOWNLOAD_FILES,
-         downloadCSV: ''
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -182,24 +162,6 @@ describe('Search Selectors', () => {
     });
   });
 
-  describe('getDownloadsList', () => {
-    it('should return downloads list', () => {
-      const result = searchQuery.getDownloadsList(storeState);
-      expect(result).toEqual(MOCK_DOWNLOAD_LIST);
-    });
-
-    it('should handle undefined download data', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          downloadsList: undefined,
-        },
-      };
-      const result = searchQuery.getDownloadsList(storeState);
-      expect(result).toEqual(undefined);
-    });
-  });
-
   describe('getFiltersData', () => {
     it('should return filters data', () => {
       const result = searchQuery.getFiltersData(storeState);
@@ -233,57 +195,6 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getFiltersState(storeState);
       expect(result).toBeNull();
-    });
-  });
-
-  describe('getDownloadHistoryList', () => {
-    it('should return the current download history', () => {
-      const result = searchQuery.getDownloadHistoryList(storeState);
-      expect(result).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT);
-    });
-
-    it('should handle empty download history list', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
-        },
-      };
-      const result = searchQuery.getDownloadHistoryList(storeState);
-      expect(result).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
-    });
-
-    it('should handle undefined download history list', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          downloadHistory: undefined,
-        },
-      };
-      const result = searchQuery.getDownloadHistoryList(storeState);
-      expect(result).toEqual(undefined);
-    });
-  });
-
-  describe('getDownloadFiles', () => {
-    it('should return the download files', () => {
-      const result = searchQuery.getDownloadFiles(storeState);
-      expect(result).toEqual(MOCK_DOWNLOAD_FILES);
-    });
-  });
-
-  
-  describe('getDownloadCSV', () => {
-    it('should return the csv', () => {
-      const result = searchQuery.getDownloadCSV(storeState);
-      expect(result).toEqual('');
-    });
-  });
-
-  describe('getDownloadHistoryLoading', () => {
-    it('should return the loading state', () => {
-      const result = searchQuery.getDownloadHistoryLoading(storeState);
-      expect(result).toEqual(false);
     });
   });
 });
