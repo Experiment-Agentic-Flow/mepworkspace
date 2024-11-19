@@ -6,6 +6,8 @@ import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-take
 import { createAction, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
+export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
+
 export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff Page] Init');
 
 export const migrateCompanyStyles = createAction(
