@@ -4,7 +4,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ListPSetsResponse } from 'trimble-connect-sdk';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
@@ -187,6 +187,22 @@ describe('ModelsService', () => {
         `${modelsServiceURI}/models/connectFileId/psetdefs?top=30000&offset=0`
       );
       expect(request.request.method).toEqual('GET');
+    });
+  });
+
+  describe('updateModel', () => {
+    it('should update Model', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      let update3DModelRequest: Update3DModelRequest = {
+        id: '1',
+        fieldName: 'name',
+        updatedValue: ' updated Name',
+      };
+      subject.updateModel(update3DModelRequest).subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel/3DModel`);
+      expect(request.request.method).toEqual('PATCH');
     });
   });
 });
