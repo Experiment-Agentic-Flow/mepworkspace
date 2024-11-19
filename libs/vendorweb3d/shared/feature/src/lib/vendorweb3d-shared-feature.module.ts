@@ -32,7 +32,6 @@ import { RouteFolderPopupComponent } from './components/route-folder-popup/route
 import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
 import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
 import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
 import { DisclaimerPopupComponent } from './components/disclaimer-popup/disclaimer-popup.component';
@@ -47,6 +46,7 @@ import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
 import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
 import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
+import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
 
 @NgModule({
   imports: [
@@ -90,7 +90,6 @@ import { FileReplacementPopupActionsComponent } from './components/file-replacem
     RouteFolderPopupTitleComponent,
     RouteFolderPopupFooterComponent,
     GeneralPageHeaderComponent,
-    ToolbarComponent,
     DisclaimerPopupComponent,
     DisclaimerPopupTitleComponent,
     DisclaimerPopupContentComponent,
@@ -100,7 +99,8 @@ import { FileReplacementPopupActionsComponent } from './components/file-replacem
     ImageFallbackDirective,
     FileReplacementPopupComponent,
     FileReplacementPopupTitleComponent,
-    FileReplacementPopupActionsComponent
+    FileReplacementPopupActionsComponent,
+    HomeBreadcrumbComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -113,11 +113,11 @@ import { FileReplacementPopupActionsComponent } from './components/file-replacem
     SignInPopupComponent,
     RouteFolderPopupComponent,
     GeneralPageHeaderComponent,
-    ToolbarComponent,
     DisclaimerPopupComponent,
     GuestPopupComponent,
     ImageFallbackDirective,
-    FileReplacementPopupComponent
+    FileReplacementPopupComponent,
+    HomeBreadcrumbComponent,
   ],
 })
 export class Vendorweb3dSharedFeatureModule {}

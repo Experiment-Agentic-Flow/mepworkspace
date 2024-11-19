@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, computed, effect, input } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output, ViewChild, computed, effect, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -11,9 +11,7 @@ import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/draw
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
@@ -57,7 +55,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   ];
   constructor(
     drawingCompareApi: DrawingCompareApi,
-    private legendProcessor: LegendProcessor,
     private drawingsApi: DrawingsApi,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
@@ -94,7 +91,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
       const drawing = this.activeDrawing();
       const legendTool = this.modeTools.find((tool) => tool.command === COMMAND.toggleLegend);
       if (legendTool) {
-        legendTool.state = this.legendProcessor.isLegendActive(drawing);
+        legendTool.state = Boolean(drawing?.legend?.active);
       }
     });
 

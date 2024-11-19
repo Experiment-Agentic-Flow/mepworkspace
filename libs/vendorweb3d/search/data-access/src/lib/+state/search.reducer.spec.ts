@@ -1,15 +1,11 @@
 import { Action } from '@ngrx/store';
-import { initialState, searchReducer, Vendorweb3dSearchState } from '@hcworkspace/vendorweb3d/search/data-access';
+import { initialState, searchReducer, Vendorweb3dSearchState } from './search.reducer';
 import * as SearchActions from './search.actions';
 import {
   MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
-  ProductDetailsFile,
   PRODUCTS_PAGINATED_OBJECT,
   PRODUCT_MOCK,
-  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-  DOWNLOAD_HISTORY_EMPTY_STATE,
-  MOCK_DOWNLOAD_FILES,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   MOCK_TREE_DATA_RESPONSE,
@@ -32,10 +28,6 @@ describe('Search Reducer', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: [],
-        downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
-        downloadFiles: [],
-        downloadCSV: null,
       },
       action
     );
@@ -268,113 +260,6 @@ describe('Search Reducer', () => {
     });
   });
 
-  describe('Add Downloads', () => {
-    it('should add product files to downloadsList', () => {
-      const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-      ];
-
-      const action = SearchActions.addDownloads({ productFiles });
-      const newState = searchReducer(initialState, action);
-
-      expect(newState.downloadsList).toEqual(productFiles);
-    });
-  });
-
-  describe('Remove Download', () => {
-    it('should remove a product file from downloadsList', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-      ];
-      const stateWithDownloads = {
-        ...initialState,
-        downloadsList: initialDownloadsList,
-      };
-
-      const productFileId = '1';
-      const action = SearchActions.removeDownload({ productFileId });
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual([
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-      ]);
-    });
-
-    it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      ];
-      const stateWithDownloads = {
-        ...initialState,
-        downloadsList: initialDownloadsList,
-      };
-
-      const productFileId = '3';
-      const action = SearchActions.removeDownload({ productFileId });
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual(initialDownloadsList);
-    });
-  });
-
-  describe('Clear Downloads List', () => {
-    it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      ];
-      const stateWithDownloads = {
-        ...initialState,
-        downloadsList: initialDownloadsList,
-      };
-
-      const action = SearchActions.clearDownloadsList();
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual([]);
-    });
-  });
-
-  describe('Clear Download Files', () => {
-    it('should clear the downloadFiles', () => {
-      const stateWithDownloads = {
-        ...initialState,
-        downloadFiles: MOCK_DOWNLOAD_FILES,
-      };
-
-      const action = SearchActions.clearDownloadFiles();
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual([]);
-    });
-  });
-
-  describe('Clear Download History', () => {
-    it('should clear the downloadHistory', () => {
-      const stateWithDownloads = {
-        ...initialState,
-        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-      };
-
-      const action = SearchActions.clearDownloadsHistory();
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadHistory).toEqual(DOWNLOAD_HISTORY_EMPTY_STATE);
-    });
-  });
-
-  describe('Load Download Files Success', () => {
-    it('should set download files', () => {
-      const action = SearchActions.downloadFilesSuccess({
-        downloadFiles: MOCK_DOWNLOAD_FILES,
-      });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.downloadFiles).toEqual(MOCK_DOWNLOAD_FILES);
-    });
-  });
-
   describe('Set Filters State', () => {
     it('should set filters state', () => {
       const action = SearchActions.setFiltersState({
@@ -404,95 +289,6 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadFiltersDataSuccess({ filters: null });
       const newState = searchReducer(initialState, action);
       expect(newState.filtersData).toBeNull();
-    });
-  });
-
-  describe('Load Download History', () => {
-    it('should update the state with the load history', () => {
-      const action = SearchActions.loadDownloadHistory({
-        pageSize: 10,
-        pageNumber: 1,
-      });
-
-      const newState = searchReducer(initialState, action);
-
-      expect(newState.downloadHistory.loading).toBeTruthy();
-    });
-
-    it('should handle empty array value', () => {
-      const action = SearchActions.loadDownloadHistorySuccess({
-        downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
-      });
-
-      const newState = searchReducer(initialState, action);
-
-      expect(newState.downloadHistory.items).toEqual([]);
-    });
-  });
-
-  describe('Load Download History Success', () => {
-    it('should set download history data with items when provided', () => {
-      const action = SearchActions.loadDownloadHistorySuccess({
-        downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-      });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.downloadHistory).toEqual({
-        ...DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-        loading: false,
-      });
-      expect(newState.downloadHistory.items).toEqual(DOWNLOAD_HISTORY_PAGINATED_OBJECT.items);
-    });
-
-    it('should set download history to an empty array if no items are provided', () => {
-      const action = SearchActions.loadDownloadHistorySuccess({
-        downloadHistory: { ...DOWNLOAD_HISTORY_PAGINATED_OBJECT, items: [] },
-      });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.downloadHistory).toEqual({
-        ...DOWNLOAD_HISTORY_PAGINATED_OBJECT,
-        loading: false,
-        items: [],
-      });
-    });
-
-    it('should handle undefined items gracefully', () => {
-      const action = SearchActions.loadDownloadHistorySuccess({
-        downloadHistory: { ...DOWNLOAD_HISTORY_PAGINATED_OBJECT, items: undefined },
-      });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.downloadHistory.items).toEqual([]);
-      expect(newState.downloadHistory.loading).toBe(false);
-    });
-  });
-
-  describe('Load Download History Failure', () => {
-    it('should set download history loading to false', () => {
-      const errorMessage = 'Error loading history';
-      const action = SearchActions.loadDownloadHistoryFailure({ errorMessage });
-      const result = searchReducer(initialState, action);
-
-      expect(result.downloadHistory.loading).toBeFalsy();
-    });
-  });
-
-  describe('Download CSV', () => {
-    it('should set csv data', () => {
-      const text = '';
-      const action = SearchActions.downloadCSVSuccess({ text });
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.downloadCSV).toEqual('');
-    });
-
-    it('should clear csv data', () => {
-      const text = '';
-      const action = SearchActions.clearDownloadCSV();
-
-      const newState = searchReducer(initialState, action);
-      expect(newState.downloadCSV).toEqual(null);
     });
   });
 });

@@ -10,8 +10,8 @@ import {
 } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
-import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
   MepAuthenticateGuard,
@@ -552,7 +552,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'reports',
+    path: 'quotation',
     component: ReportsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ReportsGuard],
     data: {
@@ -563,8 +563,13 @@ const appRoutes: Routes = [
       },
       reportsGuard: { redirectTo: 'estimate-closeout/final-pricing' },
       menuType: 'Estimates',
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (_, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
     },
+    resolve: { breadcrumbData: QuotationBreadcrumbResolver },
   },
 ];
 
