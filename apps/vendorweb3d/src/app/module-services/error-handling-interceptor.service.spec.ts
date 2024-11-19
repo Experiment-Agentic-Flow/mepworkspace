@@ -63,4 +63,36 @@ describe('ErrorHandlingInterceptorService', () => {
 
     expect(toastService.error).not.toHaveBeenCalled();
   });
+
+  it('should intercept an HTTP error and skip displaying a toast message when request url has "/licenses/v3/account", request method is "GET" and error status is 404', () => {
+    httpClient.get('/licenses/v3/account/').subscribe({
+      error: () => {},
+    });
+
+    const req = httpMock.expectOne('/licenses/v3/account/');
+    const mockError = new HttpErrorResponse({
+      status: 404,
+      statusText: 'Not Found',
+    });
+
+    req.flush(null, mockError);
+
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
+
+  it('should intercept an HTTP error and skip displaying a toast message when request url has "api64.ipify.org", request method is "GET" and error status is 0', () => {
+    httpClient.get('/api64.ipify.org/').subscribe({
+      error: () => {},
+    });
+
+    const req = httpMock.expectOne('/api64.ipify.org/');
+    const mockError = new HttpErrorResponse({
+      status: 0,
+      statusText: 'Unknown Error',
+    });
+
+    req.flush(null, mockError);
+
+    expect(toastService.error).not.toHaveBeenCalled();
+  });
 });
