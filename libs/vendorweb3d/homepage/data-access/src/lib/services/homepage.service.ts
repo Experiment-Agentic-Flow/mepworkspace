@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { CategoriesData } from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Injectable({
@@ -17,8 +17,8 @@ export class HomePageService {
     const url = `${this.baseUri}/categories`;
 
     const params = {};
-    if (pageNum !== null) params['Pagination.PageNumber'] = pageNum;
-    if (pageSize !== null) params['Pagination.PageSize'] = pageSize;
+    if (pageNum !== null) params['pageNumber'] = pageNum;
+    if (pageSize !== null) params['pageSize'] = pageSize;
     if (apiVer !== null) params['api-version'] = apiVer;
 
     return this.httpClient.get<CategoriesData>(url, { params });

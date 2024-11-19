@@ -1,11 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import {
-  selectManufacturersError,
-  selectManufacturersItems,
-  selectManufacturersLoading,
-  Vendorweb3dManufacturersFacade,
-} from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Router } from '@angular/router';
 import {
   DEFAULT_RECORD_COUNT,
@@ -13,7 +8,6 @@ import {
   SearchViewModes,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { Observable } from 'rxjs';
-import { Store } from '@ngrx/store';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -41,16 +35,15 @@ export class ManufacturersComponent implements OnInit {
     private router: Router,
     private searchFacade: Vendorweb3dSearchFacade,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
-    private store: Store,
     private popupControlService: PopupControlService
   ) {}
 
   ngOnInit() {
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
 
-    this.manufacturersItems$ = this.store.select(selectManufacturersItems);
-    this.areManufacturersLoading$ = this.store.select(selectManufacturersLoading);
-    this.manufacturersLoadingError$ = this.store.select(selectManufacturersError);
+    this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
+    this.areManufacturersLoading$ = this.manufacturersFacade.areManufacturersLoading$;
+    this.manufacturersLoadingError$ = this.manufacturersFacade.manufacturersLoadingError$;
 
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;

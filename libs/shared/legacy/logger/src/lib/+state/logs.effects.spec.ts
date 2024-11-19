@@ -1,18 +1,18 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Log } from '@hcworkspace/shared/legacy/logger';
 
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
 
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 
-import { LogsEffects } from './logs.effects';
-import { AddLog, AddLogError, LoadLogs, LogAdded, LogsLoaded, LogsLoadError } from './logs.actions';
-import { LoggerService } from '../services/logger.service';
 import { LoggerConfigService } from '../services/logger-config.service';
+import { LoggerService } from '../services/logger.service';
+import { AddLog, AddLogError, LoadLogs, LogAdded, LogsLoaded, LogsLoadError } from './logs.actions';
+import { LogsEffects } from './logs.effects';
 
 describe('LogsEffects', () => {
   let actions: Observable<any>;
@@ -55,7 +55,7 @@ describe('LogsEffects', () => {
 
       actions = hot('-a', { a: action });
       const response = cold('-#|', {}, error);
-      spyOn(mockLoggerService, 'getLogs').and.returnValue(response);
+      jest.spyOn(mockLoggerService, 'getLogs').mockReturnValue(response);
 
       const expected = cold('--b', { b: outcome });
       expect(effects.loadLogs$).toBeObservable(expected);
@@ -73,7 +73,7 @@ describe('LogsEffects', () => {
         occured: new Date(),
       };
       const mockLoggerService = TestBed.inject(LoggerService);
-      spyOn(mockLoggerService, 'saveLog').and.returnValue(of(expectedData));
+      jest.spyOn(mockLoggerService, 'saveLog').mockReturnValue(of(expectedData));
 
       expect(effects.saveLog$).toBeObservable(hot('-a-|', { a: new LogAdded(expectedData) }));
     });
@@ -85,7 +85,7 @@ describe('LogsEffects', () => {
 
       actions = hot('-a', { a: action });
       const response = cold('-#|', {}, error);
-      spyOn(mockLoggerService, 'saveLog').and.returnValue(response);
+      jest.spyOn(mockLoggerService, 'saveLog').mockReturnValue(response);
 
       const expected = cold('--b', { b: outcome });
       expect(effects.saveLog$).toBeObservable(expected);

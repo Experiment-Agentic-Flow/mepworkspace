@@ -43,7 +43,7 @@ namespace hcui_e2e.Pages.Typicals
     private By _byWbsTagQuantity = By.CssSelector("[data-test-field=\"quantity\"]");
     private By _byWbsGrid = By.Id("typicalWbsGrid");
     public By _byQuantityInputBox = By.CssSelector(".dx-bordered-bottom-view .dx-texteditor-input");
-
+    public By _byExistingTypicals = By.CssSelector(".dx-list-items .typicalItem");
     #endregion By locators
 
     #region methods
@@ -92,7 +92,11 @@ namespace hcui_e2e.Pages.Typicals
       ActionsHelper.SendKeys(_byQuantityInputBox, quantity);
     }
     public void WaitForWbsGridToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byWbsGrid, maxWaitMs);
-
+    public void ClickOnExistingTypicalFromList(string typicalName)
+    {
+      ActionsHelper.MoveToElement(_byExistingTypicals);
+      ActionsHelper.ClickOnListOfElements(_byExistingTypicals, typicalName);
+    }
     #endregion methods
   }
 }
