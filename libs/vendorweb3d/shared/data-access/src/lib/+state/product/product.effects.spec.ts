@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { Vendorweb3dProductEffects } from './product.effects';
-import { ProductDetailsService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { ProductDetailsService } from '../../services/product/product-details.service';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import * as ProductActions from './product.actions';
 
 describe('Product Effects', () => {

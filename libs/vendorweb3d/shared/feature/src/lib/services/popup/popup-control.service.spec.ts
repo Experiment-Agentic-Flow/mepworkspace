@@ -102,4 +102,14 @@ describe('PopupControlService', () => {
       expect(value).toEqual(null);
     });
   });
+
+  it('should set data value when setHideRoutePopup is called', () => {
+    const value = true;
+
+    service.setHideRoutePopup(value);
+
+    service.data.subscribe((value) => {
+      expect(value).toEqual(value);
+    });
+  });
 });

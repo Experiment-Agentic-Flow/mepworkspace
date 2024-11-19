@@ -1,0 +1,91 @@
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import { Vendorweb3dDownloadFilesFacade } from './download-files.facade';
+import * as DownloadFilesActions from './download-files.actions';
+import { DownloadFilesPartialState } from './download-files.reducer';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MOCK_RECORD_COUNT, MOCK_START_INDEX, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+
+describe('DownloadFilesFacade', () => {
+  let actions$: ReplaySubject<any>;
+  let store: MockStore<DownloadFilesPartialState>;
+  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+
+    TestBed.configureTestingModule({
+      providers: [Vendorweb3dDownloadFilesFacade, provideMockStore(), provideMockActions(() => actions$)],
+    });
+
+    store = TestBed.inject(Store) as MockStore<DownloadFilesPartialState>;
+    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
+    jest.spyOn(store, 'dispatch');
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('General', () => {
+    it('should be created', () => {
+      expect(downloadFilesFacade).toBeTruthy();
+    });
+  });
+
+  describe('Download', () => {
+    it('should dispatch addDownloads action', () => {
+      const productFiles: ProductDetailsFile[] = [
+        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      ];
+      downloadFilesFacade.addDownloads(productFiles);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.addDownloads({ productFiles }));
+    });
+
+    it('should dispatch removeDownload action', () => {
+      const productFileId = '1';
+      downloadFilesFacade.removeDownload(productFileId);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.removeDownload({ productFileId }));
+    });
+
+    it('should dispatch clearDownloadsList action', () => {
+      downloadFilesFacade.clearDownloadsList();
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadsList());
+    });
+
+    it('should dispatch loadDownloadHistory action', () => {
+      downloadFilesFacade.loadDownloadHistory(MOCK_RECORD_COUNT, MOCK_START_INDEX);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DownloadFilesActions.loadDownloadHistory({ pageSize: MOCK_RECORD_COUNT, pageNumber: MOCK_START_INDEX })
+      );
+    });
+
+    it('should dispatch clearDownloadFiles action', () => {
+      downloadFilesFacade.clearDownloadFiles();
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadFiles());
+    });
+
+    it('should dispatch clearDownloadsHistory action', () => {
+      downloadFilesFacade.clearDownloadsHistory();
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadsHistory());
+    });
+
+    it('should dispatch downloadFiles action', () => {
+      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      downloadFilesFacade.downloadFiles(params);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadFiles({ params }));
+    });
+
+    it('should dispatch downloadCSV action', () => {
+      downloadFilesFacade.downloadCSV();
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadCSV());
+    });
+
+    it('should dispatch clearDownloadCSV action', () => {
+      downloadFilesFacade.clearDownloadCSV();
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadCSV());
+    });
+  });
+});
