@@ -26,7 +26,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { CompareDrawingsComponent } from './compare-drawings.component';
+import { DrawingCompareAlignContainerComponent  } from './drawing-compare-align-container.component';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -36,9 +36,9 @@ function spyOnAllFunctions(obj: any) {
   }
 }
 
-describe('CompareDrawingsComponent', () => {
-  let component: CompareDrawingsComponent;
-  let fixture: ComponentFixture<CompareDrawingsComponent>;
+describe('DrawingCompareAlignContainerComponent ', () => {
+  let component: DrawingCompareAlignContainerComponent ;
+  let fixture: ComponentFixture<DrawingCompareAlignContainerComponent >;
   let resetMatrixSpy;
   let drawingCompareSnackbarService: DrawingCompareSnackbarService;
 
@@ -127,7 +127,7 @@ describe('CompareDrawingsComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [
-        CompareDrawingsComponent,
+        DrawingCompareAlignContainerComponent ,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
@@ -160,7 +160,7 @@ describe('CompareDrawingsComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(CompareDrawingsComponent);
+    fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent );
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
     fixture.detectChanges();
