@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, catchError } from 'rxjs/operators';
+import { switchMap, catchError, filter } from 'rxjs/operators';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 @Injectable()
 export class MepGridViewsEffects {
@@ -30,6 +30,19 @@ export class MepGridViewsEffects {
             return of(MepGridViewsActions.getAllMepGridViewsFailure({ error }));
           })
         );
+      })
+    )
+  );
+
+  setSelectedView$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepGridViewsActions.getAllMepGridViewsSuccess),
+      filter(({ views }) => views.length > 0),
+      switchMap((action) => {
+        const viewNameFromSession = this.sessionStorage.get(USER_SELECTED_VIEW);
+        const viewFromSession = action.views.find((view) => view.name === viewNameFromSession);
+        const defaultView = action.views.find((view) => view.isDefaultView);
+        return of(MepGridViewsActions.setSelectedView({ view: viewFromSession ?? defaultView ?? action.views[0] }));
       })
     )
   );
@@ -114,23 +127,6 @@ export class MepGridViewsEffects {
             return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsFailure({ error }));
           })
         );
-      })
-    )
-  );
-
-  setSelectedView$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepGridViewsActions.getAllMepGridViewsSuccess),
-      switchMap((action) => {
-        const usedView = this.sessionStorage.get('usedView');
-        const retrievedView = action.views.find((view) => view.name === usedView);
-        if (retrievedView) {
-          return of(MepGridViewsActions.setSelectedView({ view: retrievedView }));
-        }
-        else{
-          const defaultView = action.views.find((view) => view.isDefaultView);
-          return of(MepGridViewsActions.setSelectedView({ view: defaultView }));
-        }
       })
     )
   );

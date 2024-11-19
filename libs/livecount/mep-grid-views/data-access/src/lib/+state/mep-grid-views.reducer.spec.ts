@@ -27,7 +27,6 @@ describe('mepGridViewsReducer', () => {
     const state = mepGridViewsReducer(initialMepGridViewsState, action);
 
     expect(state.views).toEqual(views);
-    // expect(state.selectedView).toEqual(defaultView);
   });
 
   it('should save MEP grid view success', () => {

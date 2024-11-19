@@ -30,7 +30,7 @@ import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
@@ -226,7 +226,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
-        this.sessionStorage.set('usedView', selectedView.name);
+        this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
         this.updateGridState();
       });
 
