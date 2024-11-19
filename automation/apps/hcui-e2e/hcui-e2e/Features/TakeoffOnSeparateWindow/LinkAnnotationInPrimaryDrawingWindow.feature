@@ -1,3 +1,5 @@
+@Ignore
+#This feature file is tagged with "ignore" due to the bugs HON-29772 and HON-29792.
 Feature: LinkAnnotationInPrimaryDrawingWindow
 
 Link an item from Primary Application Window

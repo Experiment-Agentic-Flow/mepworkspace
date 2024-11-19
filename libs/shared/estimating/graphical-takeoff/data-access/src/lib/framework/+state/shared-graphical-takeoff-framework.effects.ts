@@ -3,7 +3,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   ActiveCanvas,
   SharedGraphicalTakeoffFacade,
@@ -108,7 +108,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       map(({ countableAnnotations }) => {
         const counts = this.canvasManager.getExistingCounts(countableAnnotations);
 
-        return SharedGraphicalTakeoffActions.getExistingCountsResults({ counts });
+        return SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts });
       })
     )
   );

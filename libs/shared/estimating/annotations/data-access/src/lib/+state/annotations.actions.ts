@@ -15,6 +15,8 @@ import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
 
+export const ANNOTATIONS_ACTIONS_SOURCE = 'Annotations';
+
 export const initAnnotations = createAction('[Annotations] Init');
 
 export const setCurrentAnnotationGroup = createAction(

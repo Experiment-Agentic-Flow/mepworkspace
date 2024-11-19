@@ -48,7 +48,6 @@ import { CreateWorkspacePopupComponent } from './components/create-workspace-pop
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
 import { DeleteTakeOffPopupComponent } from './components/delete-takeoff-popup/delete-takeoff-popup.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
-import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -102,7 +101,6 @@ import { featureScopeFactory } from './transloco.scope';
     QuantityPopupComponent,
     AnnotationAdderElevationComponent,
     DebugToolsPanelComponent,
-    ScaleChangeNotificationPopUpComponent,
     AnnotationColorComponent,
     AnnotationStyleInputsComponent,
     AnnotationFlyoutComponent,
@@ -120,7 +118,6 @@ import { featureScopeFactory } from './transloco.scope';
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
-    ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationDetailsStyleCreator,

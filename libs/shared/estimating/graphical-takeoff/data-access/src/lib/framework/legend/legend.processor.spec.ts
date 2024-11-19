@@ -73,6 +73,9 @@ describe('LegendProcessor', () => {
           abbreviation: 'cm',
         },
       },
+      legend: {
+        active: true,
+      },
     } as Drawing;
 
     jest.spyOn(drawingsFacade, 'saveLegend').mockImplementation((drawingId, legend) => {
@@ -990,6 +993,24 @@ describe('LegendProcessor', () => {
   });
 
   describe('refreshLegend', () => {
+    it('should do nothing if there is no active drawing', () => {
+      activeDrawing = undefined;
+      jest.spyOn(legendProcessor, 'toggleLegend');
+
+      legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+
+      expect(legendProcessor.toggleLegend).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if active drawing has no legend', () => {
+      activeDrawing.legend = undefined;
+      jest.spyOn(legendProcessor, 'toggleLegend');
+
+      legendProcessor.refreshLegend(activeDrawing, annotations, mepCanvas);
+
+      expect(legendProcessor.toggleLegend).not.toHaveBeenCalled();
+    });
+
     it('should toggle legend on if it is active', () => {
       jest.spyOn(legendProcessor, 'isLegendActive').mockReturnValue(true);
       jest.spyOn(legendProcessor, 'toggleLegend').mockImplementation();

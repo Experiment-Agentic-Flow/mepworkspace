@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 
 describe('SearchFacade', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const scopedStoreStub = MockService(ScopedStore, { select: () => EMPTY });
     TestBed.configureTestingModule({
       providers: [SearchFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }, provideMockStore()],
@@ -23,7 +24,7 @@ describe('SearchFacade', () => {
   describe('pageNumber$', () => {
     it('should return the page number of search results paging', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
         if (selector.name === SearchQuery.getPageNumber.name) {
           return of(2);
         }
@@ -44,7 +45,7 @@ describe('SearchFacade', () => {
     [true, false].forEach((testCase) => {
       it('should return the current status of search', (done) => {
         const mockStore = TestBed.inject(ScopedStore);
-        mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+        mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
           if (selector.name === SearchQuery.getSearchFailed.name) {
             return of(testCase);
           }
@@ -65,7 +66,7 @@ describe('SearchFacade', () => {
   describe('pageSize$', () => {
     it('should return the current page size', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
         if (selector === SearchQuery.getPageSize) {
           return of(60);
         }
@@ -84,7 +85,7 @@ describe('SearchFacade', () => {
   describe('searchResults$', () => {
     it('should return the list of search results', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
         if (selector === SearchQuery.getSearchResults) {
           return of(['search-result-1', 'search-result-2']);
         }
@@ -104,7 +105,7 @@ describe('SearchFacade', () => {
   describe('searchTerm$', () => {
     it('should return the current search term', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
         if (selector === SearchQuery.getSearchTerm) {
           return of('search-term');
         }
@@ -123,7 +124,7 @@ describe('SearchFacade', () => {
   describe('totalResultsCount$', () => {
     it('should return the total count of search results', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
+      mockStore.select = jest.fn().mockName('select').mockImplementation((selector) => {
         if (selector === SearchQuery.getTotalResultsCount) {
           return of(9);
         }
@@ -143,7 +144,7 @@ describe('SearchFacade', () => {
   describe('clearState', () => {
     it('should dispatch an action to clear the search state', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
       subject.clearState();
@@ -155,7 +156,7 @@ describe('SearchFacade', () => {
   describe('searchResultsPageChanged', () => {
     it('should dispatch an action to go to a selected page', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
       subject.updatePageNumber(2, 4);
@@ -169,7 +170,7 @@ describe('SearchFacade', () => {
   describe('updatePageSize', () => {
     it('should dispatch an action to update the page size', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
       subject.updatePageSize(70);
@@ -181,7 +182,7 @@ describe('SearchFacade', () => {
   describe('updateSearchTerm', () => {
     it('should dispatch an action to update the search term', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
       subject.updateSearchTerm('search-term');
@@ -193,7 +194,7 @@ describe('SearchFacade', () => {
   describe('updateSelectedSearchResults', () => {
     it('should dispatch an action to store the list of currently selected item ids', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
       subject.updateSelectedSearchResults([{ id: 'key-1' }, { id: 'key-2' }]);
@@ -207,7 +208,7 @@ describe('SearchFacade', () => {
   describe('clearSelectedSearchResults', () => {
     it('should dispatch an action to clear the list of currently selected search result keys', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
       subject.clearSelectedSearchResults();
