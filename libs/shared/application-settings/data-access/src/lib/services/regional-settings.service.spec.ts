@@ -34,7 +34,7 @@ describe('RegionalSettingsService', () => {
         usSettings.push(value);
       });
       expect(usSettings).not.toBeNull();
-      expect(usSettings[0]).toEqual(jasmine.any(USSettings));
+      expect(usSettings[0]).toEqual(expect.any(USSettings));
     });
   });
 
@@ -48,7 +48,7 @@ describe('RegionalSettingsService', () => {
       });
 
       expect(caSettings).not.toBeNull();
-      expect(caSettings[0]).toEqual(jasmine.any(CASettings));
+      expect(caSettings[0]).toEqual(expect.any(CASettings));
     });
   });
 
@@ -61,6 +61,6 @@ describe('RegionalSettingsService', () => {
     });
 
     expect(settings).not.toBeNull();
-    expect(settings[0]).toEqual(jasmine.any(USSettings));
+    expect(settings[0]).toEqual(expect.any(USSettings));
   });
 });

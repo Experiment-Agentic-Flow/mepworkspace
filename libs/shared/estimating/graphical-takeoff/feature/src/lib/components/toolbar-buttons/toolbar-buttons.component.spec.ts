@@ -34,7 +34,7 @@ describe('ToolbarButtonsComponent', () => {
   });
 
   it('should set dataSources for keyboard shortcuts ', () => {
-    const callback = jasmine.createSpy();
+    const callback = jest.fn();
     const combo$ = of('ctrl+c');
     const dataSource: ToolbarButtonData[] = [
       {
@@ -62,7 +62,7 @@ describe('ToolbarButtonsComponent', () => {
   });
 
   it('should filter and map keyboard shortcuts correctly', () => {
-    const callback = jasmine.createSpy();
+    const callback = jest.fn();
     const combo$ = of('ctrl+c');
     const dataSource: ToolbarButtonData[] = [
       {
@@ -115,8 +115,8 @@ describe('ToolbarButtonsComponent', () => {
   });
 
   it('should call the correct callback for keyboard shortcuts', () => {
-    const callback1 = jasmine.createSpy('callback1');
-    const callback2 = jasmine.createSpy('callback2');
+    const callback1 = jest.fn();
+    const callback2 = jest.fn();
     const dataSource: ToolbarButtonData[] = [
       {
         onClick: callback1,

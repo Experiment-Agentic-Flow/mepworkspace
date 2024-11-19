@@ -113,14 +113,6 @@ namespace liveCount_e2e.Helper
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
@@ -142,14 +134,6 @@ namespace liveCount_e2e.Helper
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
@@ -171,14 +155,6 @@ namespace liveCount_e2e.Helper
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.multiPageDrawing1, FileExtension.Png),
@@ -191,13 +167,6 @@ namespace liveCount_e2e.Helper
 
     public void CreateJobWithTrimbleConnect()
     {
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob("Imperial (feet, inches)");
       _leftHandNavigationPanelPage.ClickDocumentManagerLink();

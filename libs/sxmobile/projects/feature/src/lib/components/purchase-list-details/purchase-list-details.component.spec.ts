@@ -411,4 +411,32 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component['productsGrid'].cardImageWrapperHeight).toEqual(0);
     expect(component['productsGrid'].mobileView).toBe(false);
   });
+
+  it('should reset scrollEnd$ and resize$ and call recalculateGrid when both emit true', () => {
+    const recalculateGridSpy = jest.spyOn(component, 'recalculateGrid');
+
+    component['scrollEnd$'].next(true);
+    component['resize$'].next(true);
+
+    component.subscribeOnScrollAndResize();
+
+    component['scrollEnd$'].next(true);
+    component['resize$'].next(true);
+
+    expect(recalculateGridSpy).toHaveBeenCalled();
+  });
+
+  it('should not call recalculateGrid if one subject emits false', () => {
+    const recalculateGridSpy = jest.spyOn(component, 'recalculateGrid');
+
+    component['scrollEnd$'].next(false);
+    component['resize$'].next(true);
+
+    component.subscribeOnScrollAndResize();
+
+    component['scrollEnd$'].next(false);
+    component['resize$'].next(true);
+
+    expect(recalculateGridSpy).not.toHaveBeenCalled();
+  });
 });
