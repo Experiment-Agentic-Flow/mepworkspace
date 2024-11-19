@@ -309,7 +309,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       columns,
       this.PRICE_QUANTITY_COLUMN,
       trimbleContentExplorerGridColumns.find(
-        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.laborUnit.dataField
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.laborQuantity.dataField
       )
     );
 

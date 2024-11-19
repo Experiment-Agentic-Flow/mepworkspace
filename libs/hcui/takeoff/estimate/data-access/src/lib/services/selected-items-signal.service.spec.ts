@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { SelectedItemsSignalService } from './selected-items-signal.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { SelectedItemsSignalService } from './selected-items-signal.service';
 
 describe('SelectedItemsService', () => {
     let service: SelectedItemsSignalService;

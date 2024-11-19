@@ -3,7 +3,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 
 export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 
@@ -74,7 +74,7 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.setCanvasTool, (state, action) => {
     return { ...state, canvasTool: action.canvasTool, mergeMode: false, splitMode: false };
   }),
-  on(SharedGraphicalTakeoffActions.resetActiveTool, (state) => {
+  on(SharedGraphicalTakeoffActions.resetCanvasTool, (state) => {
     return { ...state, canvasTool: undefined };
   }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStyles, (state) => {

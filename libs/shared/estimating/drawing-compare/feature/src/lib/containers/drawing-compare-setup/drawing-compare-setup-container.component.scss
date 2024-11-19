@@ -1,0 +1,11 @@
+@import 'trimbleThemes/theme.scss';
+
+::ng-deep .drawing-compare-dialog {
+  & .dx-popup-content {
+    max-width: none;
+  }
+
+  & .dx-popup-normal {
+    padding: 1rem 0;
+  }
+}

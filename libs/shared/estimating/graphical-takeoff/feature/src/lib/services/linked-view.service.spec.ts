@@ -29,10 +29,13 @@ describe('LinkedViewService', () => {
   });
 
   describe('linkAdded', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
     it('should add the annotation group and the viewPort matrix to the list of temporary links and set the current step', () => {
       const service = TestBed.inject(LinkedViewService);
 
-      spyOn(service, 'setCurrentStep');
+      jest.spyOn(service, 'setCurrentStep').mockImplementation(() => {});
 
       const expectedResult = <any>[
         {
@@ -50,9 +53,9 @@ describe('LinkedViewService', () => {
     it('should pause the linkView tool if the current step after adding is firstLinkAdded', () => {
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, 'pauseActiveTool');
+      jest.spyOn(canvasManager, 'pauseActiveTool').mockImplementation(() => {});
 
-      spyOn(canvasManager, 'endRun');
+      jest.spyOn(canvasManager, 'endRun').mockImplementation(() => {});
 
       const expectedResult = <any>[
         {
@@ -60,7 +63,7 @@ describe('LinkedViewService', () => {
           viewport: { a: 0, b: 1, c: 2, d: 3, tx: 123, ty: 3445 },
         },
       ];
-      service.currentStep = LinkedViewStep.started
+      service.currentStep = LinkedViewStep.started;
       service.linkAdded(<any>{ id: '1234' }, { a: 0, b: 1, c: 2, d: 3, tx: 123, ty: 3445 });
 
       expect(canvasManager.pauseActiveTool).toHaveBeenCalled();
@@ -71,9 +74,9 @@ describe('LinkedViewService', () => {
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
       service.currentStep = LinkedViewStep.firstLinkAdded;
-      spyOn(canvasManager, 'pauseActiveTool');
-      spyOn(canvasManager, 'endRun');
-      spyOn(service, 'saveLinkedView').and.returnValue();
+      jest.spyOn(canvasManager, 'pauseActiveTool').mockImplementation(() => {});
+      jest.spyOn(canvasManager, 'endRun').mockImplementation(() => {});
+      jest.spyOn(service, 'saveLinkedView').mockReturnValue();
 
       const expectedResult = <any>[
         {
@@ -94,7 +97,7 @@ describe('LinkedViewService', () => {
   describe('getTemporaryLinksForDrawing', () => {
     it('should return the links associated with a particular drawing', () => {
       const service = TestBed.inject(LinkedViewService);
-      spyOn(service, 'setCurrentStep');
+      jest.spyOn(service, 'setCurrentStep').mockImplementation(() => {});
       service.temporaryLinks = <any>[
         { linkedViewAnnotationGroup: { id: '1234', drawingId: 'draw_1' }, viewPort: { a: 123 } },
         { linkedViewAnnotationGroup: { id: '78910', drawingId: 'draw_2' }, viewPort: { a: 567 } },
@@ -114,7 +117,7 @@ describe('LinkedViewService', () => {
         { id: '78910', drawingId: 'draw_2' },
       ];
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, 'resumeActiveTool');
+      jest.spyOn(canvasManager, 'resumeActiveTool').mockImplementation(() => {});
       service.currentStep = LinkedViewStep.firstLinkAdded;
 
       service.resetTemporaryLinkedViews();
@@ -133,7 +136,7 @@ describe('LinkedViewService', () => {
         { id: '78910', drawingId: 'draw_2' },
       ];
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(canvasManager, 'resumeActiveTool');
+      jest.spyOn(canvasManager, 'resumeActiveTool').mockImplementation(() => {});
       service.currentStep = LinkedViewStep.notStarted;
 
       service.beginLinkingViews();
@@ -241,7 +244,7 @@ describe('LinkedViewService', () => {
   describe('saveLinkedView', () => {
     it('should save the 2 temporary links', () => {
       const service = TestBed.inject(LinkedViewService);
-      spyOn(annotationsFacade, 'saveLinkedViewAnnotations');
+      jest.spyOn(annotationsFacade, 'saveLinkedViewAnnotations').mockImplementation(() => {});
 
       service.temporaryLinks = service.temporaryLinks = <any>[
         {
@@ -307,8 +310,8 @@ describe('LinkedViewService', () => {
       service.saveLinkedView();
 
       expect(annotationsFacade.saveLinkedViewAnnotations).toHaveBeenCalledWith([
-        jasmine.objectContaining(openingLinkedViewSaveObject),
-        jasmine.objectContaining(closingLinkedViewSaveObject),
+        expect.objectContaining(openingLinkedViewSaveObject),
+        expect.objectContaining(closingLinkedViewSaveObject),
       ]);
 
       expect(service.temporaryLinks.length).toBe(0);
@@ -318,7 +321,7 @@ describe('LinkedViewService', () => {
   describe('ngOnDestroy', () => {
     it('should unsubscribe from any observables', () => {
       const service = TestBed.inject(LinkedViewService);
-      spyOn(service.unsubscribe, 'next');
+      jest.spyOn(service.unsubscribe, 'next').mockImplementation(() => {});
 
       service.ngOnDestroy();
 

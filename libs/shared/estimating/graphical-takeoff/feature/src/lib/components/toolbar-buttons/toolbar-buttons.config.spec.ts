@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
@@ -37,7 +38,7 @@ describe('ToolbarButtonsConfig', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     translocoService = MockService(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key: string) => key as any);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
 
     TestBed.configureTestingModule({
       providers: [
@@ -95,7 +96,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disable when autocountContext is ReviewingOnDrawing', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      spyOnProperty(autocountApi, 'activeContext$', 'get').and.returnValue(
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ReviewingOnDrawing,
         })
@@ -112,7 +113,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disable when autocountContext is AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      spyOnProperty(autocountApi, 'activeContext$', 'get').and.returnValue(
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.AddingMissedSymbols,
         } as AutocountContext)
@@ -214,7 +215,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disable when autocountContext is ReviewingOnDrawing', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      spyOnProperty(autocountApi, 'activeContext$', 'get').and.returnValue(
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ReviewingOnDrawing,
         })
@@ -231,7 +232,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disable when autocountContext is AddingMissedSymbols', (done) => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      spyOnProperty(autocountApi, 'activeContext$', 'get').and.returnValue(
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.AddingMissedSymbols,
         } as AutocountContext)

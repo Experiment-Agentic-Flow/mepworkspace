@@ -20,6 +20,7 @@ import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/man
 import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -82,6 +83,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   };
   private activeCommodity: boolean;
   private items: ProductItem[];
+  private scrollEnd$ = new Subject<boolean>();
+  private resize$ = new Subject<boolean>();
 
   get industryFirstBtn() {
     return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
@@ -177,6 +180,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.activeCommodity = !!commodityFilters?.length;
     });
     this.subscribeToProducts();
+    this.subscribeOnScrollAndResize();
   }
 
   subscribeToProducts(): void {
@@ -323,8 +327,25 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   onResize() {
     if (this.innerWidth !== window.innerWidth) {
       this.toggleVisible = this.isToggleVisible();
-      this.recalculateGrid();
+      this.resize$.next(true);
     }
+  }
+
+  subscribeOnScrollAndResize() {
+    combineLatest([this.scrollEnd$, this.resize$]).pipe(
+      filter(([scrollEnd, resize]) => scrollEnd && resize),
+      takeUntil(this.unsubscribe$)
+    ).subscribe(([scrollEnd, resize]) => {
+      if (scrollEnd && resize) {
+        this.scrollEnd$.next(false);
+        this.resize$.next(false);
+        this.recalculateGrid();
+      }
+    });
+  }
+
+  onScrollEnd() {
+    this.scrollEnd$.next(true);
   }
 
   recalculateGrid(): void {

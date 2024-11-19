@@ -10,6 +10,7 @@ import * as DrawingCompareSelectors from './drawing-compare.selectors';
 })
 export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
+  showNewVersionToast$ = this.store.select(DrawingCompareSelectors.getShowNewVersionToast);
 
   drawingCompareMode = toSignal(this.store.select(DrawingCompareSelectors.getDrawingCompareMode));
 
@@ -17,6 +18,10 @@ export class DrawingCompareFacade {
 
   toggleNewVersionOverlay(value: boolean): void {
     this.store.dispatch(DrawingCompareActions.toggleNewVersionOverlay({ value }));
+  }
+
+  toggleNewVersionToast(value: boolean): void {
+    this.store.dispatch(DrawingCompareActions.toggleNewVersionToast({ value }));
   }
 
   setDrawingCompareMode(isActive: boolean) {

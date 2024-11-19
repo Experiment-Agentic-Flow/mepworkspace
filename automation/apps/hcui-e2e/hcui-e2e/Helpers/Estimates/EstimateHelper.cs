@@ -100,7 +100,13 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-
+    public void CreateLaborEstimate(CreateEstimateDataModel createEstimateData, bool mechanical = false)
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, createEstimateData, mechanical);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
     public void CreateNECANormalEstimate()
     {
       _estimatesPage.ClickCreateEstimateButton();
@@ -124,7 +130,6 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
-
     public void CreateEstimateFromProjectPageNewProject()
     {
       _projectHelper.NavigateToProjects();
@@ -205,7 +210,7 @@ namespace hcui_e2e.Helpers.Estimates
     #region Private Methods
 
     private void CommonStepsToCreateAnEstimate
-    (string regionIndustry, CreateEstimateDataModel createEstimateData)
+    (string regionIndustry, CreateEstimateDataModel createEstimateData, bool mechanical = false)
     {
       _waitHelper.PowerNap();
       _estimatePopUpPage.EnterEstimateName(createEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
@@ -232,6 +237,11 @@ namespace hcui_e2e.Helpers.Estimates
         {
           _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
         }
+      }
+      if (mechanical == true)
+      {
+        _estimatePopUpPage.SelectIndustry("Mechanical");
+        _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
       }
     }
 

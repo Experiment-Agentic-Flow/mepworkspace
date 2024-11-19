@@ -11,6 +11,8 @@ import JSZip from 'jszip';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ExportService, libs } from './export.service';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+
 
 describe('ExportService', () => {
   let canvas: fabric.Canvas;
@@ -45,8 +47,8 @@ describe('ExportService', () => {
     ] as AnnotationGroup[];
 
     jsPdfDoc = {
-      save: jasmine.createSpy('jsPDF.save'),
-      output: jasmine.createSpy('jsPDF.output').and.returnValue('document-output'),
+      save: jest.fn().mockName('jsPdfDoc.save'),
+      output: jest.fn(() => 'document-output').mockName('jsPdfDoc.output'),
     } as any as jsPDF;
 
     annotationsService = MockService(AnnotationsService, {
@@ -56,7 +58,7 @@ describe('ExportService', () => {
     });
 
     canvas = {
-      dispose: jasmine.createSpy('overlayImage.dispose') as any,
+      dispose: jest.fn() as any,
     } as fabric.Canvas;
 
     drawingsFacade = MockService(DrawingsFacade, { allActiveAndInactiveDrawings$: of(mockAllDrawings) });
@@ -64,9 +66,9 @@ describe('ExportService', () => {
 
     exportProcessor = MockService(ExportProcessor);
     spyOnAllFunctions(exportProcessor);
-    (exportProcessor.createCanvasForExport as jasmine.Spy).and.returnValue(Promise.resolve(canvas));
-    (exportProcessor.createCanvasForOverlayExport as jasmine.Spy).and.returnValue(canvas);
-    (exportProcessor.exportCanvasToPdf as jasmine.Spy).and.returnValue(jsPdfDoc);
+    (exportProcessor.createCanvasForExport as jest.Mock).mockReturnValue(Promise.resolve(canvas));
+    (exportProcessor.createCanvasForOverlayExport as jest.Mock).mockReturnValue(canvas);
+    (exportProcessor.exportCanvasToPdf as jest.Mock).mockReturnValue(jsPdfDoc);
 
     pdfLoader = MockService(PdfLoader, {
       isSupported: true,
@@ -78,13 +80,15 @@ describe('ExportService', () => {
 
     downloadUtils = MockService(DownloadUtils);
     spyOnAllFunctions(downloadUtils);
-
     spyOnAllFunctions(libs);
     mockZipObj = {
-      generateAsync: jasmine.createSpy('JSZip.generateAsync').and.returnValue(Promise.resolve(<any>{})),
-      file: jasmine.createSpy('JSZip.file'),
-    } as any as JSZip;
-    (libs.JSZip as any as jasmine.Spy).and.callFake(function () {
+      generateAsync: jest.fn(() => Promise.resolve(<any>{})),
+      file: jest.fn().mockName('JSZip.file'),
+    } as JSZip;
+    Object.assign(libs, {
+      JSZip: jest.fn(),
+  });
+    (libs.JSZip as jest.Mock).mockImplementation(function () {
       return mockZipObj;
     });
 
@@ -109,6 +113,9 @@ describe('ExportService', () => {
 
   describe('exportDrawings', () => {
     describe('multiple drawings', () => {
+      beforeEach(() => {
+        jest.spyOn(libs, 'saveAs').mockImplementation();
+      });
       it('should export canvas to jpeg and save the zip when the drawings are not of type pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
@@ -117,10 +124,11 @@ describe('ExportService', () => {
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
 
-        const callsX = (exportProcessor.exportCanvasToPdf as jasmine.Spy).calls.all();
-        const callsY = (canvas.dispose as jasmine.Spy).calls.all();
-        for (let i = 0; i < callsX.length; i++) {
-          expect((callsX[i] as any).invocationOrder).toBeLessThan((callsY[i] as any).invocationOrder);
+        const mocksX = (exportProcessor.createCanvasForExport as jest.Mock).mock;
+        const mocksY = (canvas.dispose as jest.Mock).mock;
+
+        for (let i = 0; i < mocksX.calls.length; i++) {
+          expect(mocksX.invocationCallOrder[i]).toBeLessThan(mocksY.invocationCallOrder[i]);
         }
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
@@ -134,11 +142,11 @@ describe('ExportService', () => {
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pdfPath: 'drawing-2.pdf' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
-        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
+        jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
-        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(Promise.resolve(annotationsImage));
+        (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(Promise.resolve(annotationsImage));
         const blob = { size: 1, type: 'application/pdf' } as Blob;
-        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
+        jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
@@ -157,15 +165,16 @@ describe('ExportService', () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
-        (jsPdfDoc.output as jasmine.Spy).and.returnValue(undefined);
+        (jsPdfDoc.output as jest.Mock).mockReturnValue(undefined);
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
 
-        const callsX = (exportProcessor.exportCanvasToPdf as jasmine.Spy).calls.all();
-        const callsY = (canvas.dispose as jasmine.Spy).calls.all();
-        for (let i = 0; i < callsX.length; i++) {
-          expect((callsX[i] as any).invocationOrder).toBeLessThan((callsY[i] as any).invocationOrder);
+        const mocksX = (exportProcessor.createCanvasForExport as jest.Mock).mock;
+        const mocksY = (canvas.dispose as jest.Mock).mock;
+        
+        for (let i = 0; i < mocksX.calls.length; i++) {
+          expect(mocksX.invocationCallOrder[i]).toBeLessThan(mocksY.invocationCallOrder[i]);
         }
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
@@ -180,11 +189,11 @@ describe('ExportService', () => {
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
-        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
+        jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
-        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(Promise.resolve(annotationsImage));
+        (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(Promise.resolve(annotationsImage));
         const blob = { size: 1, type: 'application/pdf' } as Blob;
-        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
+        jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
@@ -210,12 +219,12 @@ describe('ExportService', () => {
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
-        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
+        jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
-        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(Promise.resolve(annotationsImage));
+        (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(Promise.resolve(annotationsImage));
         const blob = { size: 1, type: 'application/pdf' } as Blob;
-        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
-        (libs.JSZip().file as any as jasmine.Spy).and.callFake(() => {
+        jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
+        (mockZipObj.file as any as jest.Mock).mockImplementation(() => {
           throw Error('💣');
         });
         const service = TestBed.inject(ExportService);
@@ -246,11 +255,11 @@ describe('ExportService', () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
-        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
+        jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
-        (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(Promise.resolve(annotationsImage));
+        (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(Promise.resolve(annotationsImage));
         const blob = { size: 1, type: 'application/pdf' } as Blob;
-        spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
+        jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
@@ -269,21 +278,21 @@ describe('ExportService', () => {
 
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
       });
 
       it('should export canvas to png and save the pdf when pdf export fails', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
-        spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.reject(Error('💣')));
+        jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.reject(Error('💣')));
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
 
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
       });
 
@@ -296,7 +305,7 @@ describe('ExportService', () => {
 
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing1, mockAnnotationGroups);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
       });
 
@@ -312,7 +321,7 @@ describe('ExportService', () => {
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
 
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
       });
 
@@ -325,7 +334,7 @@ describe('ExportService', () => {
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
 
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
         expect(jsPdfDoc.save).toHaveBeenCalled();
       });
     });
@@ -337,7 +346,7 @@ describe('ExportService', () => {
 
       await service.exportDrawingWithAnnotations('drawing-1', [{ id: 'annotation-group-id' } as AnnotationGroup]);
 
-      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
       expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(
         { id: 'drawing-1', name: 'drawing-1' } as Drawing,
         [{ id: 'annotation-group-id' } as AnnotationGroup]
@@ -348,13 +357,16 @@ describe('ExportService', () => {
       drawingsFacade.allActiveAndInactiveDrawings$ = of([
         { id: 'drawing-1', name: 'drawing-name', pdfPath: 'drawing-1.pdf' } as Drawing,
       ] as Drawing[]);
-      spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
-      (exportProcessor.getAnnotationsImage as jasmine.Spy).and.returnValue(
+      jest.spyOn(pdfUtils, 'getDimensions').mockReturnValue(Promise.resolve({ width: 100, height: 100 }));
+      (exportProcessor.getAnnotationsImage as jest.Mock).mockReturnValue(
         Promise.resolve({ width: 6300, height: 4500 } as HTMLImageElement)
       );
       const blob = { size: 1, type: 'application/pdf' } as Blob;
-      spyOn(pdfAnnotator, 'annotatePdf').and.returnValue(Promise.resolve(blob));
-      spyOn(URL, 'createObjectURL').and.returnValue('url-to-blob');
+      jest.spyOn(pdfAnnotator, 'annotatePdf').mockReturnValue(Promise.resolve(blob));
+      Object.assign(URL, {
+          createObjectURL: jest.fn(),
+      });
+      jest.spyOn(URL, 'createObjectURL').mockReturnValue('url-to-blob');
       const service = TestBed.inject(ExportService);
 
       await service.exportDrawingWithAnnotations('drawing-1', [{ id: 'annotation-group-id' } as AnnotationGroup]);
@@ -366,7 +378,7 @@ describe('ExportService', () => {
   describe('exportOverlays', () => {
     it('should call exportOverlay if the number of overlays to export is 1', async () => {
       const service = TestBed.inject(ExportService);
-      spyOn(service, 'exportOverlay');
+      jest.spyOn(service, 'exportOverlay').mockImplementation();
       const overlayMock = <any>[
         {
           name: 'test',
@@ -380,7 +392,7 @@ describe('ExportService', () => {
 
     it('should call exportMultipleOverlays if the number of overlays to export is over 1', async () => {
       const service = TestBed.inject(ExportService);
-      spyOn(service, 'exportMultipleOverlays');
+      jest.spyOn(service, 'exportMultipleOverlays').mockImplementation();
       const overlayMock = <any>[
         {
           name: 'test',
@@ -405,7 +417,7 @@ describe('ExportService', () => {
 
       await service.exportOverlay(overlayMock);
 
-      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose as jest.Mock);
       expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlayMock);
     });
   });
