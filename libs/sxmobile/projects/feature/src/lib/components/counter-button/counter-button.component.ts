@@ -14,7 +14,7 @@ export class CounterButtonComponent {
     step: 1,
   };
   @Output() counterChange: EventEmitter<number> = new EventEmitter<number>();
-  @ViewChild('counterInput') counterInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('counterInput', { static: false }) counterInput!: ElementRef<HTMLInputElement>;
   isEditing: boolean = false;
 
   increment(): void {
@@ -30,10 +30,13 @@ export class CounterButtonComponent {
 
   toggleEdit(): void {
     this.isEditing = true;
-    setTimeout(() => {
-      this.counterInput?.nativeElement.focus();
-      this.counterInput?.nativeElement.select();
-    });
+    if (this.counterInput) {
+      setTimeout(() => {
+        const inputElement = this.counterInput.nativeElement;
+        inputElement.focus();
+        inputElement.select();
+      });
+    }
   }
 
   onCounterInputChange(event: Event): void {
