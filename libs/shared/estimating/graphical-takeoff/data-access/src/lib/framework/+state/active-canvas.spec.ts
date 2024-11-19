@@ -722,7 +722,7 @@ describe('Active Canvas', () => {
     });
 
     it('should multiply the matrix against the image and return an options object to add to the image with correct scaling.', () => {
-      const transformMatrix = [12, 13, 14, 15, 16, 17]; 
+      const transformMatrix = [12, 13, 14, 15, 16, 17];
       const defaultMatrix = [1, 0, 0, 1, 150, 75];
       const mockImage = <any>{
         opacity: 1,
@@ -828,7 +828,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         cacheKey: 'previousImage-cache-key',
-        getSrc(){},
+        getSrc() {},
         removeTexture: jest.fn(() => 'previousImage.removeTexture') as any,
       } as fabric.Image;
       const imageToLoad = {
@@ -838,7 +838,7 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
-        getSrc(){},
+        getSrc() {},
       } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
@@ -883,7 +883,7 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
-        getSrc(){},
+        getSrc() {},
       } as fabric.Image;
 
       ActiveCanvas.backgroundCanvas = {
@@ -896,6 +896,30 @@ describe('Active Canvas', () => {
       const result = await ActiveCanvas.setBackgroundImageAsync('test-url');
 
       expect(result).toBe(testImage);
+    });
+  });
+
+  describe('getBackgroundCanvasTopLeft()', () => {
+    it('should return (0, 0) left and top if background canvas has not background image', () => {
+      ActiveCanvas.backgroundCanvas = {} as MepCanvas;
+      const leftTop = ActiveCanvas.getBackgroundCanvasTopLeft();
+      expect(leftTop).toEqual({ left: 0, top: 0 });
+    });
+
+    it('should return calculated left and top of background image', () => {
+      const fabricImage: fabric.Image = {
+        left: 10,
+        top: 5,
+        height: 50,
+        width: 30,
+        scaleX: 1.25,
+        scaleY: 1.25,
+      } as fabric.Image;
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = fabricImage;
+
+      const leftTop = ActiveCanvas.getBackgroundCanvasTopLeft();
+      expect(leftTop).toEqual({ left: 8.75, top: 26.25 });
     });
   });
 

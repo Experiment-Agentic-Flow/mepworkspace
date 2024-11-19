@@ -1,0 +1,48 @@
+import { Injectable } from '@angular/core';
+import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ErrorHandlingInterceptorService implements HttpInterceptor {
+  constructor(private toastService: MepToastService) {}
+
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    return next.handle(request).pipe(
+      catchError((error: HttpErrorResponse) => {
+        let errorMessage = 'Something went wrong! Please, try again';
+
+        if (!this.isSkipped(request, error)) {
+          this.toastService.error(errorMessage, 'api-error-toast-message', 5000);
+        }
+
+        return throwError(() => error);
+      })
+    );
+  }
+
+  /**
+   * Checks if need to skip error message for a provided error and request
+   * @param request - user request
+   * @param error - response error
+   */
+  isSkipped(request: HttpRequest<unknown>, error: HttpErrorResponse): boolean {
+    let result = false;
+
+    // Test example, how to use
+    // if (
+    //   /\/api\/test\/example\//.test(request.url) &&
+    //   ['POST', 'PATCH'].includes(request.method.toUpperCase()) &&
+    //   error.status === 400 &&
+    //   error.error &&
+    //   error.error.name
+    // ) {
+    //   result = true;
+    // }
+
+    return result;
+  }
+}

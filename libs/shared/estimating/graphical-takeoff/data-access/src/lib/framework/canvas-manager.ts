@@ -55,9 +55,7 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
@@ -118,10 +116,8 @@ export class CanvasManager {
   constructor(
     fabricExtensionsService: FabricExtensionsService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationSplitProcessor: AnnotationSplitProcessor,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -373,9 +369,7 @@ export class CanvasManager {
     this.canvasBackgroundManager.reset();
     this.activeOverlayColorSubject$.next(null);
 
-    ActiveCanvas.backgroundCanvas?.dispose();
-    ActiveCanvas.canvas?.dispose();
-    ActiveCanvas.foregroundCanvas?.dispose();
+    ActiveCanvas.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
   }
@@ -679,7 +673,7 @@ export class CanvasManager {
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.annotationsLoaded();
+    this.sharedGraphicalTakeoffFacade.annotationsLoaded(annotations);
   }
 
   private getActiveObjectIds(): string[] {
@@ -1806,18 +1800,6 @@ export class CanvasManager {
 
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
-  }
-
-  getBackgroundCanvasTopLeft(): { left: number; top: number } {
-    const result = { left: 0, top: 0 };
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    if (image) {
-      result.left = (image.width / 2) * image.scaleX - image.left;
-      result.top = (image.height / 2) * image.scaleY - image.top;
-    }
-
-    return result;
   }
 
   hideImage(isOverlayImage: boolean) {

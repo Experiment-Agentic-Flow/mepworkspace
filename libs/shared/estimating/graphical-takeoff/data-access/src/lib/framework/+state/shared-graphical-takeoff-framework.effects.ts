@@ -1,10 +1,13 @@
-import { Injectable } from '@angular/core';
+import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  ActiveCanvas,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { firstValueFrom, tap } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
@@ -13,6 +16,7 @@ import { AnnotationSelectionManager } from '../core/annotation-selection.manager
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
+import { LegendProcessor } from '../legend/legend.processor';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
@@ -22,8 +26,15 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly annotationSelectionManager: AnnotationSelectionManager,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
+    private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {}
+  ) {
+    effect(() => {
+      const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+      const annotations = this.sharedGraphicalTakeoffFacade.loadedAnnotations();
+      this.legendProcessor.refreshLegend(drawing, annotations, ActiveCanvas.canvas);
+    });
+  }
 
   selectAnnotationsByTakeoffIds$ = createEffect(
     () =>
@@ -97,7 +108,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       map(({ countableAnnotations }) => {
         const counts = this.canvasManager.getExistingCounts(countableAnnotations);
 
-        return SharedGraphicalTakeoffActions.getExistingCountsResults({ counts });
+        return SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts });
       })
     )
   );
@@ -163,6 +174,25 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         ofType(SharedGraphicalTakeoffActions.disconnect),
         tap((_) => {
           DisconnectUtils.isDisconnectIsActive = true;
+        })
+      ),
+    { dispatch: false }
+  );
+
+  toggleLegend$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.toggleLegend),
+        tap(() => {
+          const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
+          const isLegendActive = this.legendProcessor.isLegendActive(drawing);
+          this.legendProcessor.toggleLegend(
+            !isLegendActive,
+            drawing,
+            this.sharedGraphicalTakeoffFacade.loadedAnnotations(),
+            ActiveCanvas.canvas,
+            ActiveCanvas.getBackgroundCanvasTopLeft
+          );
         })
       ),
     { dispatch: false }

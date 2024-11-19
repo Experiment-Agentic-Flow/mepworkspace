@@ -58,8 +58,9 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { TokenExpirationInterceptorService } from './module-services/token-expiration-interceptor.service';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
+import { DxToastModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [AppComponent],
@@ -99,7 +100,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     Vendorweb3dManufacturersFeatureModule,
     Vendorweb3dRequestLicenseFeatureModule,
     Vendorweb3dRequestLicenseDataAccessModule,
-    SharedUserInterfaceMepSpinnerModule
+    SharedUserInterfaceMepSpinnerModule,
+    DxToastModule,
   ],
   providers: [
     {
@@ -121,7 +123,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     },
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: TokenExpirationInterceptorService,
+      useClass: ErrorHandlingInterceptorService,
       multi: true,
     },
     {

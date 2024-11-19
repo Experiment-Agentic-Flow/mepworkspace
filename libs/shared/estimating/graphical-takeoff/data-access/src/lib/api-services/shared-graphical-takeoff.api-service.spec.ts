@@ -1,6 +1,10 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Action } from '@ngrx/store';
@@ -126,7 +130,8 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('annotationsLoaded$ should be sharedGraphicalTakeoffFacade.annotationsLoaded$', (done) => {
     sharedGraphicalTakeoffFacade.annotationsLoaded$ = of({
       type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-    } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'>);
+      annotations: [],
+    } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] });
 
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 

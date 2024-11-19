@@ -16,7 +16,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
-import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
@@ -29,7 +28,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
-  let legendProcessor: LegendProcessor;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
@@ -65,9 +63,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       activeDrawingScale$: new BehaviorSubject(null),
     });
-
-    legendProcessor = MockService(LegendProcessor);
-    spyOnAllFunctions(legendProcessor);
 
     scalesService = MockService(ScalesService, {
       selectedScale$: of(scale),
@@ -130,7 +125,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       providers: [
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
@@ -339,28 +333,22 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
-
       // initial value should not affect a different tool
       expect(differentTool.state).toBe(false);
 
       // a value should not affect a different tool
       fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id0' } as Drawing);
       fixture.detectChanges();
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id0' } as Drawing);
       expect(differentTool.state).toBe(false);
 
       component.modeTools.push(legendTool);
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1' } as Drawing);
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1', legend: { active: false } } as Drawing);
       fixture.detectChanges();
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
       expect(legendTool.state).toBe(false);
       expect(differentTool.state).toBe(false);
 
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2' } as Drawing);
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2', legend: { active: true } } as Drawing);
       fixture.detectChanges();
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
       expect(legendTool.state).toBe(true);
       expect(differentTool.state).toBe(false);
     });

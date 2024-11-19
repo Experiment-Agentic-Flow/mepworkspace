@@ -32,12 +32,18 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { LegendProcessor } from '../legend/legend.processor';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { signal } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DataSerializer', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSerializer: AnnotationSerializer;
+  let legendProcessor: LegendProcessor;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -55,6 +61,16 @@ describe('DataSerializer', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get loadedDrawing() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -69,30 +85,14 @@ describe('DataSerializer', () => {
 
     dataSerializer = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationObjectInfo,
-          useValue: annotationObjectInfo,
-        },
-        {
-          provide: AnnotationObjectStyler,
-          useValue: annotationObjectStyler,
-        },
-        {
-          provide: AnnotationQuantityProcessor,
-          useValue: annotationQuantityProcessor,
-        },
-        {
-          provide: AnnotationSerializer,
-          useValue: annotationSerializer,
-        },
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
-        {
-          provide: WorkspaceUtil,
-          useValue: workspaceUtil,
-        },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(DataSerializer);
   });
@@ -155,6 +155,8 @@ describe('DataSerializer', () => {
 
     it('should involve save legend position callback if object group type is legend', () => {
       annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue({ top: -180, left: -50 });
+      const loadedDrawing = signal({ id: 'drawingId' } as Drawing);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
 
       dataSerializer.saveObjects(
         [
@@ -172,10 +174,10 @@ describe('DataSerializer', () => {
         }
       );
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const callbackArgs = jest.spyOn(CallbackInvoker, 'invoke').mock.lastCall[0];
-      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
-      expect(callbackArgs.data).toEqual({ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 });
+      expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+        { top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 },
+        loadedDrawing()
+      );
     });
   });
 
@@ -506,6 +508,8 @@ describe('DataSerializer', () => {
       options: { test: 'test123' },
     });
     (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ top: 10, left: 20 });
+    const loadedDrawing = signal({ id: 'drawingId' } as Drawing);
+    jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
 
     const annotationGroupSaveObjects = [
       {
@@ -527,10 +531,10 @@ describe('DataSerializer', () => {
 
     dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, {});
 
-    expect(CallbackInvoker.invoke).toHaveBeenCalled();
-    const callbackData = jest.spyOn(CallbackInvoker, 'invoke').mock.calls[0][0];
-    expect(callbackData.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
-    expect(callbackData.data).toEqual({ top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 });
+    expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+      { top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 },
+      loadedDrawing()
+    );
   });
 
   describe('updateAndSaveCollidingObjects', () => {

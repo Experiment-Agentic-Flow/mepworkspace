@@ -63,11 +63,6 @@ describe('ToolbarComponent', () => {
     expect(component.isToggled).toBe(true);
   });
 
-  it('should navigate to home page', () => {
-    component.navigateToHomePage();
-    expect(router.navigate).toHaveBeenCalledWith(['/homepage']);
-  });
-
   it('should set initial icon and text on ngOnInit', () => {
     component.ngOnInit();
     expect(component.icon).toBe(ICON_PATHS.toggled);

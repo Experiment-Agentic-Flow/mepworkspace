@@ -273,3 +273,11 @@ button#userSettings {
     }
   }
 }
+
+@media screen and (max-width: 1024px) {
+  #mainContent mep-terms-renderer .col-8 {
+        max-width: 100%;
+        flex: none;
+    }
+ }
+
