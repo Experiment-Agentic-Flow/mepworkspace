@@ -10,8 +10,8 @@ describe('CanvasLayoutComponent', () => {
   beforeEach(() => {
     const localStoreMock: Record<string, any> = {};
     localStorageService = MockService(LocalStorageService, {
-      get: jasmine.createSpy().and.callFake((key: string) => localStoreMock[key]),
-      set: jasmine.createSpy().and.callFake((key: string, value: any) => (localStoreMock[key] = value)),
+      get: jest.fn((key: string) => localStoreMock[key]),
+      set: jest.fn((key: string, value: any) => (localStoreMock[key] = value)),
     });
 
     TestBed.configureTestingModule({
@@ -59,7 +59,7 @@ describe('CanvasLayoutComponent', () => {
   describe('onLeftPanelCloseClick', () => {
     it('should emit leftPanelClose', () => {
       createComponent();
-      spyOn(component.leftPanelClose, 'emit');
+      jest.spyOn(component.leftPanelClose, 'emit').mockImplementation(() => {});
 
       component.onLeftPanelCloseClick();
 

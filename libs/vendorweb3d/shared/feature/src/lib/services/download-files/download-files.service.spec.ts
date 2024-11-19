@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, of } from 'rxjs';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { DownloadFilesService } from './download-files.service';
 import { DownloadFile, PopupResponse, PopupType, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('DownloadFilesService', () => {
   let service: DownloadFilesService;
-  let mockSearchFacade: jest.Mocked<Vendorweb3dSearchFacade>;
+  let mockDownloadFilesFacade: jest.Mocked<Vendorweb3dDownloadFilesFacade>;
   let downloadFiles$: BehaviorSubject<DownloadFile[]>;
   let popupControlService: PopupControlService;
 
@@ -20,16 +20,17 @@ describe('DownloadFilesService', () => {
       setPopupDescription: jest.fn(),
     };
     downloadFiles$ = new BehaviorSubject<DownloadFile[]>([]);
-    mockSearchFacade = {
+    mockDownloadFilesFacade = {
       clearDownloadFiles: jest.fn(),
       downloadFiles: jest.fn(),
       downloadFiles$: downloadFiles$,
     } as any;
+    URL.createObjectURL = jest.fn();
 
     TestBed.configureTestingModule({
       providers: [
         DownloadFilesService,
-        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: PopupControlService, useValue: popupControlServiceMock },
       ],
     });
@@ -60,8 +61,8 @@ describe('DownloadFilesService', () => {
       await service.initDownloadFiles(mockFiles);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-      expect(mockSearchFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
-      expect(mockSearchFacade.downloadFiles).toHaveBeenCalledWith([
+      expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
+      expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith([
         { productId: 1, fileTypes: ['itm'] },
         { productId: 2, fileTypes: ['rfa'] },
       ]);
@@ -86,8 +87,8 @@ describe('DownloadFilesService', () => {
       await service.initDownloadFiles(mockFiles);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-      expect(mockSearchFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockSearchFacade.downloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
 
@@ -106,6 +107,8 @@ describe('DownloadFilesService', () => {
         { productId: 1, fileType: 'itm', image: '', fileName: 'test' },
         { productId: 2, fileType: 'rfa', image: '', fileName: 'test' },
       ];
+      const mockDirectoryHandle = {};
+      jest.spyOn(service as any, 'openDirectoryPicker').mockResolvedValue(mockDirectoryHandle as any);
 
       const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
 
@@ -113,8 +116,8 @@ describe('DownloadFilesService', () => {
 
       await service.initDownloadFiles(mockFiles);
 
-      expect(mockSearchFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockSearchFacade.downloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
+      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
   });
@@ -162,6 +165,19 @@ describe('DownloadFilesService', () => {
       expect(spyCreateDownloadObservables).toHaveBeenCalledWith(mockFiles);
       expect(spySaveFile).toHaveBeenCalledTimes(2);
       expect(service.successedDownloadedFilesIds).toContain('1itm');
+    });
+
+    it('should handle errors in the outer try-catch block', async () => {
+      const files = [{ productId: '1', fileName: 'file1', fileType: 'pdf', path: 'path1', blob: new Blob([]) }];
+      const directoryHandle: FileSystemDirectoryHandle = {} as FileSystemDirectoryHandle;
+
+      jest
+        .spyOn(service as any, 'createDownloadObservables')
+        .mockReturnValue(throwError(() => new Error('Failed to create download observables')));
+
+      await expect(service['handleFileDownloads'](files as any, directoryHandle)).rejects.toThrow(
+        'Failed to create download observables'
+      );
     });
   });
 
@@ -302,6 +318,26 @@ describe('DownloadFilesService', () => {
         error: done.fail,
       });
     });
+
+    it('should handle errors properly', (done) => {
+      const fullPath = 'path/to/directory';
+      const fileName = 'testfile';
+      const fileType = 'txt';
+      const blob = new Blob(['test content']);
+      const directoryHandle: FileSystemDirectoryHandle = {} as FileSystemDirectoryHandle;
+
+      jest.spyOn(service as any, 'createFolders').mockRejectedValueOnce(new Error('Failed to create folders'));
+
+      service['saveFile'](fullPath, fileName, fileType, blob, directoryHandle).subscribe({
+        next: () => {
+          done(new Error('Expected error, but got success'));
+        },
+        error: (error) => {
+          expect(error.message).toBe('Failed to create folders');
+          done();
+        },
+      });
+    });
   });
 
   describe('createFolders', () => {
@@ -321,6 +357,17 @@ describe('DownloadFilesService', () => {
       expect(mockDirHandle.getDirectoryHandle).toHaveBeenCalledTimes(1);
       expect(mockDirHandle.getDirectoryHandle).toHaveBeenNthCalledWith(1, 'folder1', { create: true });
     });
+
+    it('should throw an error when createFolders fails', async () => {
+      const mockDirHandle = {
+        getDirectoryHandle: jest.fn(),
+      };
+      const path = 'folder1\\folder2';
+
+      mockDirHandle.getDirectoryHandle.mockRejectedValue(new Error('Directory creation failed'));
+
+      await expect(service['createFolders'](path, mockDirHandle as any)).rejects.toThrow('Directory creation failed');
+    });
   });
 
   describe('stopDownloading', () => {
@@ -328,6 +375,21 @@ describe('DownloadFilesService', () => {
       service.stopDownloading();
 
       expect(service.stopDownload).toBe(true);
+    });
+  });
+
+  describe('saveCSV', () => {
+    it('should save CSV file', () => {
+      const csvString = 'Name, Age\nAlice, 30\nBob, 25';
+
+      const createElementSpy = jest.spyOn(document, 'createElement');
+      const createObjectURLSpy = jest.spyOn(URL, 'createObjectURL').mockReturnValue('mock-url');
+
+      service.saveCSV(csvString);
+
+      expect(createElementSpy).toHaveBeenCalledWith('a');
+
+      expect(createObjectURLSpy).toHaveBeenCalled();
     });
   });
 });

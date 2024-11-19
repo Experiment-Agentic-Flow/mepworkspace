@@ -6,18 +6,19 @@ import {
   AnnotationGroupSaveObject,
   DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffInProgress, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { CompareDrawingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -56,7 +57,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       declarations: [
         LiveCountGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
-        MockComponent(CompareDrawingsComponent),
+        MockComponent(DrawingCompareAlignContainerComponent),
         MockComponent(LinkTakeoffComponent),
         MockDirective(SpinnerDirective),
       ],
@@ -83,7 +84,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('onCanvasCallback', () => {
     it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
-      spyOn(component, 'saveAnnotationGroup');
+      jest.spyOn(component, 'saveAnnotationGroup');
       const updateGroup = <any>{
         annotations: [{ takeoffId: 'test-takeoff-id' }],
       };
@@ -141,7 +142,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         realignMode: false,
       } as DrawingCompareConfig;
 
-      spyOn(component, 'onToggleSpinner');
+      jest.spyOn(component, 'onToggleSpinner');
       component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
@@ -158,7 +159,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         realignMode: true,
       } as DrawingCompareConfig;
 
-      spyOn(component, 'onToggleSpinner');
+      jest.spyOn(component, 'onToggleSpinner');
       component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
@@ -171,7 +172,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('onDeactivateDrawingCompareMode()', () => {
     it('should always set drawing compare mode to false, reset the drawings to use, show the nav sidebar, and hide the loading spinner', () => {
-      spyOn(component, 'onToggleSpinner');
+      jest.spyOn(component, 'onToggleSpinner');
 
       component.onDeactivateDrawingCompareMode(null);
 
@@ -220,7 +221,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('takeoff in progress', () => {
     it('should display linkExistingTakeoff snackbar', () => {
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$').and.returnValue(
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(
         of({
           takeoffId: 'takeoffId',
           isLinkToEstimatingStep: false,
@@ -235,7 +236,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     });
 
     it('should display linkToEstimating snackbar', () => {
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$').and.returnValue(
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(
         of({
           takeoffId: 'takeoffId',
           isLinkToEstimatingStep: true,
@@ -250,7 +251,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     });
 
     it('should hide linkTakeoff snackbars when takeoff is not in progress', () => {
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$').and.returnValue(of(null));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(of(null));
 
       fixture = TestBed.createComponent(LiveCountGraphicalTakeoffComponent);
       component = fixture.componentInstance;
