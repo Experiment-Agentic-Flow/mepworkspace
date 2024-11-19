@@ -16,6 +16,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
 import { RegionSelectionComponent } from './region-selection.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
@@ -73,8 +74,8 @@ describe('RegionSelectionComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           }
-        }), 
-        FormsModule, 
+        }),
+        FormsModule,
         CommonModule,
         NgSelectModule
       ],
@@ -168,9 +169,9 @@ describe('RegionSelectionComponent', () => {
       } as ApplicationSettings);
 
       const router = TestBed.inject(Router);
-      spyOnProperty(router, 'url', 'get').and.returnValue('/region');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/region');
 
-      const facadeSpy = spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
+      const facadeSpy = jest.spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -212,7 +213,7 @@ describe('RegionSelectionComponent', () => {
     ].forEach((testData) => {
       it('onRegionSelectionFormSubmit should make sure applicationSettingsModel.industry is one of selectedIndustries', () => {
         const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        const facadeSpy = spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
+        const facadeSpy = jest.spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
 
         const fixture = TestBed.createComponent(RegionSelectionComponent);
         const component = fixture.componentInstance;
@@ -284,7 +285,7 @@ describe('RegionSelectionComponent', () => {
       {
         region: null,
         isSubmitDisabled: true,
-      }      
+      }
     ].forEach((testData) => {
       it(`should set isSubmitDisabled to ${testData.isSubmitDisabled} when region=${
         testData.region
@@ -310,7 +311,7 @@ describe('RegionSelectionComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isRegionSaved).toBeTrue();
+      expect(component.isRegionSaved).toBe(true);
     });
 
     it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
@@ -320,7 +321,7 @@ describe('RegionSelectionComponent', () => {
 
       const dispatchEventFunction = (event) => {};
       const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
-      const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
+      const eventSpy = jest.spyOn(event.target.firstElementChild, 'dispatchEvent');
 
       component.onSelectClicked(event);
 
@@ -334,7 +335,7 @@ describe('RegionSelectionComponent', () => {
 
       const dispatchEventFunction = (event) => {};
       const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
-      const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
+      const eventSpy = jest.spyOn(event.target.firstElementChild, 'dispatchEvent');
 
       component.onSelectClicked(event);
 
@@ -426,13 +427,13 @@ describe('RegionSelectionComponent', () => {
       translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
       const transloco = TestBed.inject(TranslocoService);
-      const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+      const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
-      fixture = TestBed.createComponent(RegionSelectionComponent);
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+      expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
     });
   });
 
