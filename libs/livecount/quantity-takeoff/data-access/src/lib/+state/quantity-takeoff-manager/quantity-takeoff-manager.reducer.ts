@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ColumnOptions, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
@@ -11,6 +11,8 @@ export interface QuantityTakeoffManagerState {
   annotationTakeoffIds: string[];
   objects3DToBeHighlighted: number[];
   isQuantityRestored: boolean;
+  columnOptions: ColumnOptions;
+  isDrawingSelected: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -22,6 +24,8 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   annotationTakeoffIds: undefined,
   objects3DToBeHighlighted: undefined,
   isQuantityRestored: undefined,
+  columnOptions: undefined,
+  isDrawingSelected: false,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -83,5 +87,21 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.restoreQuantitySuccess, (state, action) => ({
     ...state,
     isQuantityRestored: action.restoreStatus,
+  })),
+  on(quantityTakeoffManagerAction.loadColumnOptions, (state) => ({
+    ...state,
+    columnOptions: undefined,
+  })),
+  on(quantityTakeoffManagerAction.columnOptionsLoaded, (state, action) => ({
+    ...state,
+    columnOptions: action.columnOptions,
+  })),
+  on(quantityTakeoffManagerAction.setDrawingSelected, (state, action) => ({
+    ...state,
+    isDrawingSelected: action.drawingSelected,
+  })),
+  on(quantityTakeoffManagerAction.clearDrawingSelected, (state) => ({
+    ...state,
+    isDrawingSelected: false,
   }))
 );

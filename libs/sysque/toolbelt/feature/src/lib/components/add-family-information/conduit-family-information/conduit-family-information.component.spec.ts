@@ -26,10 +26,10 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -89,7 +89,7 @@ describe('ConduitFamilyInformationComponent', () => {
     isClearence: false,
     partType: '',
     isWall: false,
-    connectorCount: 0,
+    connectorCount: 2,
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -108,7 +108,7 @@ describe('ConduitFamilyInformationComponent', () => {
       Angle: '',
       IsWall: false,
       BendType: '',
-      ConnectorCount: 0,
+      ConnectorCount: 2,
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
@@ -127,7 +127,16 @@ describe('ConduitFamilyInformationComponent', () => {
       convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
-      getConduitConnectors: jest.fn(),
+      getConduitConnectors: jest.fn().mockReturnValue([  {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100,
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101,
+      } ]),
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
@@ -137,7 +146,6 @@ describe('ConduitFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       applyCreateServiceTypeChanges: jest.fn(),
       saveServiceType: jest.fn(),
       applyDeleteServiceTypeChanges: jest.fn(),
@@ -160,7 +168,7 @@ describe('ConduitFamilyInformationComponent', () => {
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueTextBoxDescriptionModule),
         MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),
@@ -325,7 +333,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.onAngleValueChanged({ value: 'value', label: 'value' });
 
     // Assert
-    expect(component.item.angle).toEqual('value');
+    expect(component.item.totalBendRun).toEqual('value');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
@@ -356,7 +364,8 @@ describe('ConduitFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('onHangerSwitchChange should set isHanger to true', () => {
@@ -384,7 +393,7 @@ describe('ConduitFamilyInformationComponent', () => {
     });
 
     // Assert
-    expect(component.areConnectorsVisible).toBe(false);
+    expect(component.areConnectorsVisible).toBe(true);
   });
 
   it('should update length on onLengthValueChanged', () => {
@@ -474,6 +483,25 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertStatus).toBe(AlertStatus.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO);
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.item.name = 'test';
+    component.isLengthVisible = true;
+    component.item.length = '10';
+    component.item.itemType = GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    component.item.sizeRange = '';
+    component['selectedSizeRangeData'] = [];
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -581,12 +609,8 @@ describe('ConduitFamilyInformationComponent', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
     component.validateInput = jest.fn().mockReturnValue(true);
-
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
-
-    const paramList: Parameters = {
+    
+     const paramList: Parameters = {
       parameters: [
         {
           name: 'name',
@@ -600,11 +624,17 @@ describe('ConduitFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
 
-    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
+
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
@@ -618,7 +648,7 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
 
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
@@ -759,7 +789,7 @@ describe('ConduitFamilyInformationComponent', () => {
       close: jest.fn()
     };
     item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openCreateServiceTypeDialog();
@@ -807,7 +837,7 @@ describe('ConduitFamilyInformationComponent', () => {
       apply: jest.fn(),
       close: jest.fn()
     };
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue({ item });
 
     // Act
     component.openDeleteServiceTypeDialog();
@@ -920,7 +950,7 @@ describe('ConduitFamilyInformationComponent', () => {
       isEquipment: false,
       jBoxType: '',
       pdfLocation: '',
-      isUpgradeFieldFabBend: '',
+      isUpgradeFieldFabBend: false,
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
@@ -929,7 +959,8 @@ describe('ConduitFamilyInformationComponent', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     // Act

@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.FavoritesLists;
@@ -17,12 +18,13 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     private ItemLibraryPage _itemLibraryPage;
     private ItemsPage _itemsPage;
     private ProjectsPage _projectsPage;
+    private SummaryHelper _summaryHelper;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
 
     public ItemLibraryHelper(
-        ContentSearchPage contentSearchPage, Spinners spinner,
+        ContentSearchPage contentSearchPage, Spinners spinner, SummaryHelper summaryHelper,
         FavoritesListsPage favoritesListsPage, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, ItemsPage itemsPage,
        WaitHelper waitHelper, WBSHelper wbsHelper
        )
@@ -32,6 +34,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _itemLibraryPage = itemLibraryPage;
       _itemsPage = itemsPage;
       _projectsPage = projectsPage;
+      _summaryHelper = summaryHelper;
       _spinner = spinner;
       _waitHelper = waitHelper;
       _wbsHelper = wbsHelper;
@@ -280,6 +283,41 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       if (!string.IsNullOrEmpty(item.Area))
       {
         _wbsHelper.SetWBSTag(item.Area);
+      }
+    }
+
+    public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary)
+    {
+      if (fieldToFill != "RevertNetPriceAndLabor")
+      {
+        _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
+        _itemLibraryPage.ClickSearchButton();
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+        _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
+      }
+
+      switch (fieldToFill)
+      {
+        case "netPrice":
+          // Fill the net price field
+          _summaryHelper.UpdateNetPrice(searchItem.NetPrice, index, scroll, updateInItemLibrary);
+          break;
+
+        case "discountMultiplier":
+          // Fill the discount multiplier field
+          _summaryHelper.UpdateDiscountMultiplier(searchItem.DiscountMultiplier, index, scroll, updateInItemLibrary);
+          break;
+
+        case "labor":
+          // Fill the labor field
+          _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
+          break;
+
+        case "RevertNetPriceAndLabor":
+          // Revert back the NetPrice and Labor if it Fails or pass
+          _summaryHelper.UpdateNetPrice(searchItem.NetPrice, index, scroll, updateInItemLibrary);
+          _summaryHelper.UpdateLabor(searchItem.Labor, index, scroll, updateInItemLibrary);
+          break;
       }
     }
   }

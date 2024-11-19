@@ -46,8 +46,6 @@ export class JunctionBoxFamilyInformation implements OnInit {
   public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
   public item: IFamilyInformationItem;
-  private alertHeight = 885;
-  private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled = false;
   public isAlertVisible = false;
 
@@ -126,6 +124,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }
@@ -214,7 +213,12 @@ export class JunctionBoxFamilyInformation implements OnInit {
   }
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[$event.index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -254,14 +258,12 @@ export class JunctionBoxFamilyInformation implements OnInit {
 
   //#region alert
   private showAlert(message: string, alertStatus: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
     this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isAlertVisible = false;
   }

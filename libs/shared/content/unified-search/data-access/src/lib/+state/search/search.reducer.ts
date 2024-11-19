@@ -12,6 +12,7 @@ export interface SearchState {
   selectedSearchResultsKeys: { id: string }[];
   totalResultsCount: number;
   pageNumber: number;
+  searchFailed: boolean;
 }
 
 export const initialSearchState: SearchState = {
@@ -22,6 +23,7 @@ export const initialSearchState: SearchState = {
   selectedSearchResultsKeys: [],
   totalResultsCount: 0,
   pageNumber: 1,
+  searchFailed: false
 };
 
 const reducer = createReducer<SearchState>(
@@ -70,6 +72,7 @@ const reducer = createReducer<SearchState>(
       pageNumber: action.pageNumber,
       searchResults: [...action.results],
       totalResultsCount: action.totalCount,
+      searchFailed: false
     };
   }),
   on(SearchActions.loadPagedSearchResultsFailed, (state, action) => {
@@ -77,6 +80,7 @@ const reducer = createReducer<SearchState>(
       ...state,
       searchResults: [],
       isSearching: false,
+      searchFailed: true
     };
   }),
   on(SearchActions.searchResultsSelected, (state, action) => {

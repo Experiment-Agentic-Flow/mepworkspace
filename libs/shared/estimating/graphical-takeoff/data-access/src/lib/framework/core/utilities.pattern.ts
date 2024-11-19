@@ -9,9 +9,9 @@ import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/mode
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Calculate from './calculate';
-import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 
@@ -20,8 +20,11 @@ import Utilities from './utilities';
 })
 export class PatternUtils {
   constructor(
+    private calculate: Calculate,
+    private objectFactory: ObjectFactory,
     private utilities: Utilities,
-    private imageService: ImageService
+    private imageService: ImageService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
   createSecondarySearchAreaRectangle(secondarySearchArea: SecondarySearchArea): fabric.Rect {
@@ -33,15 +36,24 @@ export class PatternUtils {
       angle: 360 - secondarySearchArea.orientation,
     };
 
-    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
+    const coords = this.calculate.getCanvasCoordsFromPatternCoords(
+      secondarySearchArea.centerX,
+      secondarySearchArea.centerY
+    );
 
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
     const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
     const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-    const dpiRatio = PATTERN_IMAGE_DPI / CanvasBackgroundManager.getDpi();
+    const dpiRatio = PATTERN_IMAGE_DPI / this.sharedGraphicalTakeoffFacade.dpi();
 
-    const rectangle = ObjectFactory.buildRectangle(options, coords.y, coords.x, width / dpiRatio, height / dpiRatio);
+    const rectangle = this.objectFactory.buildRectangle(
+      options,
+      coords.y,
+      coords.x,
+      width / dpiRatio,
+      height / dpiRatio
+    );
 
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;

@@ -4,8 +4,7 @@ import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
-import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { FiltersType } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -14,8 +13,8 @@ export class Vendorweb3dSearchFacade {
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
-  downloadsList$ = this.store.select(searchQuery.getDownloadsList);
-  filters$ = this.store.select(searchQuery.getFilters);
+  filtersState$ = this.store.select(searchQuery.getFiltersState);
+  filtersData$ = this.store.select(searchQuery.getFiltersData);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -26,10 +25,6 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.loadTreeData());
   }
 
-  loadMaterialSchedule(id: string): void {
-    this.store.dispatch(SearchActions.loadMaterialSchedule({ id }));
-  }
-
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
   }
@@ -38,12 +33,12 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.resetToggleTreeView());
   }
 
-  selectSchedule(path: string, id: string): void {
-    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, id } }));
+  selectSchedule(path: string, schedulePath: string): void {
+    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
   }
 
-  loadProducts(searchWords: string, startIndex: number, recordCount: number) {
-    this.store.dispatch(SearchActions.loadProducts({ searchWords, startIndex, recordCount }));
+  loadProducts(mode: string, searchWords: string, pageSize: number, pageNumber: number, filters?: FilterParam[]) {
+    this.store.dispatch(SearchActions.loadProducts({ mode, searchWords, pageSize, pageNumber, filters }));
   }
 
   clearSearchResults() {
@@ -54,19 +49,11 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setGridColumnCount({ count }));
   }
 
-  addDownloads(productFiles: ProductFile[]): void {
-    this.store.dispatch(SearchActions.addDownloads({ productFiles }));
+  setFiltersState(filtersState: FiltersState): void {
+    this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
-  removeDownload(productFileId: number): void {
-    this.store.dispatch(SearchActions.removeDownload({ productFileId }));
-  }
-
-  clearDownloadsList(): void {
-    this.store.dispatch(SearchActions.clearDownloadsList());
-  }
-
-  setFilters(filters: FiltersType): void {
-    this.store.dispatch(SearchActions.setFilters({ filters }));
+  loadFilters(): void {
+    this.store.dispatch(SearchActions.loadFiltersData());
   }
 }

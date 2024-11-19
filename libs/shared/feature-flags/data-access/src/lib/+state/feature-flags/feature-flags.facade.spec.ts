@@ -132,23 +132,6 @@ describe('FeatureFlagsFacade', () => {
     })
   });
 
-  [{ featureFlagData: { TruEst_ProFixedWBS: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureProFixedWBS$ should return whether the current user has the TruEst_ProFixedWBS feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
   [{ featureFlagData: { TruEst_AutomaticFittings: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
       const mockStore = TestBed.inject(Store);
@@ -272,22 +255,6 @@ describe('FeatureFlagsFacade', () => {
     });
   });
 
-  [{ featureFlagData: { TruEst_DEV_2DTakeoffCanvasSeparateWindow: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureSplitPrimaryDrawing$ should return TruEst_DEV_2DTakeoffCanvasSeparateWindow FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureSplitPrimaryDrawing$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
   [{ featureFlagData: { TruEst_DEV_TopazPriceUpdate_Mock: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureTruEstDevTopazPriceUpdateMock$ should return TruEst_DEV_TopazPriceUpdate_Mock FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -389,6 +356,21 @@ describe('FeatureFlagsFacade', () => {
       const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
       const emits = [];
       facade.featureDevTypicals$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([testCase.expectedResult]);
+    });
+  });
+
+  [{ featureFlagData: { TruEst_MultipleDuplicateAuditTrail: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
+    it('featureMultipleDuplicateAuditTrail$ should return TruEst_MultipleDuplicateAuditTrail FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+      const emits = [];
+      facade.featureMultipleDuplicateAuditTrail$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });

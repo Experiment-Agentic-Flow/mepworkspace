@@ -20,6 +20,11 @@ export abstract class AnnotationsApi {
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
+   * Emits the annotations groups filterable
+   */
+  readonly filterableAnnotationGroups$: Observable<AnnotationGroup[]>;
+
+  /**
    * Emits a value when the user confirms the deletion of a linked group from the delete linked annotation popup
    */
   readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
@@ -27,6 +32,7 @@ export abstract class AnnotationsApi {
   /** Emits the annotations groups filtered:
    * - by Users, Layers and Annotation Type from the UI;
    * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
+   * - and by subJobId if is set or non-takeoffs annotations.
    */
   readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
 
@@ -42,7 +48,7 @@ export abstract class AnnotationsApi {
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 
   /**
-   * Updates the takeoffIds to filter the annotations groups (see `filteredAnnotationGroups$`).
+   * Updates the takeoffIds to filter the annotations groups.
    * Send an empty array to clear the filter.
    */
   abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
@@ -52,6 +58,11 @@ export abstract class AnnotationsApi {
    */
   abstract updateAnnotationBaseFilters(baseFilters: AnnotationFilterState): void;
 
+  /**
+   * Deletes an annotation group by its id.
+   */
+  abstract deleteAnnotationGroupById(groupId: string): void;
+
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
 
   /**
@@ -60,4 +71,15 @@ export abstract class AnnotationsApi {
    * deleteLinkedGroupConfirmed$ emits on confirmation.
    */
   abstract promptDeleteLinkedGroup(annotationGroupId: string): void;
+
+  /**
+   * Resets the current annotation group.
+   */
+  abstract resetCurrentAnnotationGroup(): void;
+
+  abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
+
+  abstract clearSelectedAnnotations(): void;
+
+  abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
 }

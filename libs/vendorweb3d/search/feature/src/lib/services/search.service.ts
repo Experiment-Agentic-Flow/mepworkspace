@@ -1,41 +1,27 @@
 import { Injectable } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { TreeNode, TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { TreeNode, TreeViewNode } from '@hcworkspace/vendorweb3d/search/model';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SearchService {
+  resetTreeView = new BehaviorSubject<boolean>(false);
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
   loadTreeData(): void {
     this.searchFacade.loadTreeData();
   }
 
-  loadSchedule(id: string): void {
-    this.searchFacade.loadMaterialSchedule(id);
-  }
-
   transformNodes(nodes: TreeNode[], parentId: string | null): TreeViewNode[] {
     return nodes.map((node, index) => ({
-      schedules: node.schedules,
       parentId: parentId,
       id: parentId ? `${parentId}/${index}` : index.toString(),
       text: node.name,
-      scheduleId: null,
-      hasItems: !!(node.folders?.length || node.schedules?.length),
-    }));
-  }
-
-  private transformSchedules(schedules: Schedule[], parentId: string): TreeViewNode[] {
-    return schedules.map((schedule, scheduleIndex) => ({
-      id: `${parentId}/${scheduleIndex}`,
-      text: schedule.name,
-      parentId: parentId,
-      hasItems: false,
-      schedules: [],
-      scheduleId: schedule.id,
+      hasItems: !!node.folders?.length,
+      isLeaf: !node.folders,
+      schedulePath: !node.folders ? node.path : null,
     }));
   }
 
@@ -49,9 +35,6 @@ export class SearchService {
     const targetNode = this.findTargetNode(nodeMap, ids);
 
     if (targetNode) {
-      if (targetNode.schedules?.length) {
-        return this.transformSchedules(targetNode.schedules, id);
-      }
       return this.transformNodes(targetNode.folders, id);
     }
   }
@@ -68,5 +51,10 @@ export class SearchService {
         currentNode = currentNode[index].folders;
       }
     }
+    return null;
+  }
+
+  setResetTreeView(): void {
+    this.resetTreeView.next(true);
   }
 }

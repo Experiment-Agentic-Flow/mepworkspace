@@ -11,22 +11,24 @@ import { MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN } from '../../../../../data-access
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
-import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
+import { DxContextMenuComponent, DxContextMenuModule } from 'devextreme-angular/ui/context-menu';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList, ChangeDetectorRef } from '@angular/core';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
-import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { SelectSystemModule } from '../select-system';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { SelectCategoryModule } from '../select-category';
+import { CategoryScopeModule } from '../category-scope';
+import { RootPathSelectorModule } from '../root-path-selector';
 
 describe('ManageModeSrcPanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
-  let electricalStateService = <SysQueStateService>(<unknown>{
-    updateProperty: jest.fn(),
-    setManageSrcState: jest.fn(),
-  });
   let fixture: ComponentFixture<ManageModeSrcPanelFrameComponent>;
   let cdr = {
     detectChanges: jest.fn(),
@@ -45,11 +47,20 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       updateSystemList: jest.fn().mockReturnValue(of([])),
       selectSystems: jest.fn().mockReturnValue(of([])),
       getFittings: jest.fn().mockReturnValue(of([])),
-      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
+      getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([])
     };
 
     TestBed.configureTestingModule({
       declarations: [ManageModeSrcPanelFrameComponent],
+      imports: [
+        CommonModule,
+        MockModule(DxContextMenuModule),
+        MockModule(SelectSystemModule),
+        MockModule(SysqueContextMenuModule),
+        MockModule(SelectCategoryModule),
+        MockModule(CategoryScopeModule),
+        MockModule(RootPathSelectorModule)
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
@@ -300,6 +311,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   });
 
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
       newValue: 'true',
@@ -325,12 +337,16 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       },
     ];
     component.state.systemList = systems;
+
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.state.selectedSystem).toBe('test2');
   });
 
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
       newValue: 'true',
@@ -356,12 +372,62 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.tempSystemList = [system1, system2];
     component.state.systemList = [system2];
     component.systemInfo$ = of([system1, system2]);
+
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.state.selectedSystem).toBe('test2');
   });
 
+  it('should delete the last system and select the new last system from the updated list and key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      newValue: 'true',
+    });
+    const system1: SystemInfo = {
+      name: 'test1',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    const system2: SystemInfo = {
+      name: 'test2',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    
+    const system3: SystemInfo = {
+      name: 'test3',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    
+    component.tempSystemList = [system1, system2, system3];
+    component.state.systemList = [system2];
+    component.systemInfo$ = of([system1, system2]);
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(component.system).toBe('test2');
+  });
+
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
       newValue: 'true',
@@ -397,8 +463,10 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.state.systemList = [system1, system3];
     component.systemInfo$ = of([system1, system2, system3]);
 
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.state.selectedSystem).toBe('test1');
   });
 
@@ -452,8 +520,10 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.state.systemList = renamedSystems;
     component.systemInfo$ = of(systems);
 
+    // Act
     component.storageEventListener(event);
 
+    // Assert
     expect(component.state.selectedSystem).toBe('test3');
   });
 

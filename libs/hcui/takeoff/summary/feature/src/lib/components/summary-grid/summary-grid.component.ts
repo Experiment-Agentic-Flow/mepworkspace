@@ -33,7 +33,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
-import $ from 'jquery';
+import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -62,6 +62,9 @@ import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../flags';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -146,6 +149,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
+  private isTSIUPCCodePricingEnabled = false;
 
   constructor(
     private stateService: StateService,
@@ -161,11 +165,18 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimate) => (this.estimate = estimate));
+    this.featureFlagsApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing)
+      .pipe(takeUntilDestroyed())
+      .subscribe((isTSIUPCCodePricingEnabled) => {
+        this.isTSIUPCCodePricingEnabled = isTSIUPCCodePricingEnabled;
+      });
   }
 
   ngOnInit() {
@@ -437,13 +448,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private showPricingUpdateCellNotification(cell) {
-    const notification = greenCellNotificationOption;
+    const notification = greenCellNotificationOption();
     notification.visible = this.priceUpdateItems[cell.data.itemId];
     return notification;
   }
 
   private showMissingValueCellNotification(cell) {
-    const notification = amberCellNotificationOption;
+    const notification = amberCellNotificationOption();
     notification.visible = !(cell.data[cell.column.dataField] > 0);
     return notification;
   }
@@ -632,7 +643,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private onGetPricesClicked() {
-    if (!this.selectedRows$.value.some((row) => this.unsupportedSupplierPricingCatalogs.includes(row.catalog))) {
+    if (!this.selectedRows$.value.some((row) => this.checkSupportedSupplierPricingItem(row))) {
       this.publishItemsForDistributorPricing();
       return;
     }
@@ -692,11 +703,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       size: item.sizeString,
       uom: item.priceQuantity,
       budget: item.priceTotal,
-      identifier: item.itemId,
+      identifier: item.catalog == Catalog.ItemLibrary ? item.componentProperties.upc : item.itemId,
       source: undefined,
       componentInstanceIds: [...item.id],
     };
     switch (item.catalog) {
+      case Catalog.ItemLibrary:
       case Catalog.UpcCode:
         pricingItem.source = IdentifierSource.UPCCODE;
         break;
@@ -893,6 +905,20 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private filterSupplierPricingItems(items: EstimateLineItem[]): EstimateLineItem[] {
-    return items.filter((item) => !this.unsupportedSupplierPricingCatalogs.includes(item.catalog));
+    return items.filter((item) => !this.checkSupportedSupplierPricingItem(item));
+  }
+
+  private checkSupportedSupplierPricingItem(item: EstimateLineItem): boolean {
+    if (this.isTSIUPCCodePricingEnabled) {
+      const unsupportedSupplierPricingCatalogs: any = this.unsupportedSupplierPricingCatalogs.filter(
+        (catalog) => catalog !== Catalog.ItemLibrary
+      );
+      return (
+        unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+        (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
+      );
+    }
+
+    return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
   }
 }

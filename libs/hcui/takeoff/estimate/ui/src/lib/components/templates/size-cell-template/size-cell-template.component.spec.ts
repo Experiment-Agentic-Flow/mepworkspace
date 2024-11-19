@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { SizeCellTemplateComponent } from './size-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
+validateDevExtremeLicense();
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="sizes" caption="Size" cellTemplate="sizeCellTemplate"></dxi-column>
@@ -19,11 +21,14 @@ class WrapperComponent {
 }
 
 describe('SizeViewTemplateComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [SizeCellTemplateComponent, WrapperComponent],
     }).compileComponents();
+  });
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -32,21 +37,25 @@ describe('SizeViewTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display sizeString value', fakeAsync(() => {
+  it('should display sizeString value', () => {
+    jest.useFakeTimers();
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
-    tick(100);
+    jest.advanceTimersByTime(100);
     const sizeCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    expect(sizeCell.innerText).toEqual('1x2x3');
-  }));
+    expect(sizeCell.innerHTML).toEqual(' 1x2x3 ');
+    jest.useRealTimers();
+  });
 
-  it('should show tooltip for size cell', fakeAsync(() => {
+  it('should show tooltip for size cell', () => {
+    jest.useFakeTimers();
     const fixture = TestBed.createComponent(WrapperComponent);
     fixture.detectChanges();
-    tick(100);
+    jest.advanceTimersByTime(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
     expect(cellTemplate.title).toEqual('1x2x3');
-  }));
+    jest.useRealTimers();
+  });
 });

@@ -55,6 +55,7 @@
       <mep-version-drawings-link
         [selectedDrawings]="selectedDrawingsForLinking"
         (close)="closeVersionDrawingsLinkModal()"
+        (copyingAnnotations)="onCopyAnnotationsToNewVersions($event)"
       ></mep-version-drawings-link>
     </dx-popup>
   </div>
@@ -187,10 +188,56 @@
     </div>
   </dx-popup>
 </div>
+
+<mep-version-drawings-progress-dialog 
+  [isVisible]="isProgressDialogVisible"
+  [disableCancelButton]="cancellingInProgress"
+  (cancelClicked)="onCancelDrawingVersioning()"
+  [progressText]="progressText"
+>
+</mep-version-drawings-progress-dialog>
+
+<mep-version-drawings-failures-dialog 
+  [isVisible]="failuresDialogVisible"
+  (closeClicked)="onCloseFailuresDialog()"
+  [drawingVersioningResults]="drawingVersioningResults"
+>
+</mep-version-drawings-failures-dialog>
+
+<!--
+  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
+  (popups, dx side panels, snackbars, etc.).
+-->
+<ng-container>
+  <mep-snackbar
+    *ngIf="drawingVersioningSuccessSnackbarConfig"
+    [config]="drawingVersioningSuccessSnackbarConfig"
+    (snackbarClose)="drawingVersioningSuccessCloseClicked()"
+  ></mep-snackbar>
+
+</ng-container>
+
 <ng-template #connectFoldersDropdown>
   <div *ngIf="estimateHasProjectId">
     <mep-connect-drawings-folders-dropdown
       id="connect-drawings-folders-dropdown"
     ></mep-connect-drawings-folders-dropdown>
+  </div>
+</ng-template>
+
+<ng-template #drawingsConvertedProgress >
+  <div *ngIf="totalDrawingsBeingConverted > 0">
+    <mep-drawings-converted-progress
+      [drawingsToUpload]="totalDrawingsBeingConverted"
+      [drawingsUploaded]="drawingsConvertedCount"
+    ></mep-drawings-converted-progress>
+  </div>
+</ng-template>
+
+<ng-template #totalDrawings >
+  <div *transloco="let t; read: 'drawingsFeature'">
+    <div *ngIf="drawingsCount > 0">
+      {{drawingsCount}} {{t('drawings.drawingsText')}}
+    </div>
   </div>
 </ng-template>

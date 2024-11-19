@@ -17,3 +17,9 @@ export * from './lib/models/paginated-products.model';
 export * from './lib/models/sort-order.enum';
 export * from './lib/models/checkbox-dropdown-config';
 export * from './lib/models/requisitions.model';
+export * from './lib/models/requisition-details.model';
+export * from './lib/models/update-facets.model';
+
+//enums
+export * from './lib/enums/requisition-statuses.enum';
+export * from './lib/enums/search-load-types.enum';

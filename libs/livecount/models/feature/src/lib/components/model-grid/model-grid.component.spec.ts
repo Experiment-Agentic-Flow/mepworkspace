@@ -16,6 +16,8 @@ import { AddModelsComponent } from '../add-models/add-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Subject } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -23,7 +25,8 @@ describe('ModelGridComponent', () => {
   let modelsFacade: ModelsFacade;
   let mepDialogService: MepDialogService;
   let toastService: MepToastService;
-
+  let estimatesApi: EstimatesApi;
+  let quantityTakeoffApi: QuantityTakeoffApi;
   const router: Router = <any>{
     navigate() {},
   };
@@ -90,6 +93,16 @@ describe('ModelGridComponent', () => {
 
     mepDialogService = MockService(MepDialogService);
 
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: of('estimateId'),
+    });
+    spyOnAllFunctions(estimatesApi);
+
+    quantityTakeoffApi = MockService(QuantityTakeoffApi, {
+      loadColumnOptions(estimateId: string) {},
+    });
+    spyOnAllFunctions(quantityTakeoffApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -113,6 +126,8 @@ describe('ModelGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: MepToastService, useValue: toastService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: QuantityTakeoffApi, useValue: quantityTakeoffApi },
       ],
     }).compileComponents();
 
@@ -374,7 +389,7 @@ describe('ModelGridComponent', () => {
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('thumbnailPath');
-      expect(spy.calls.first().args[0]).toMatch('/quantity-takeoff/' + event.key);
+      expect(spy.calls.first().args[0]).toMatch('/quantity-takeoff');
     });
 
     it('should call onCellClick event when dataField is other than thumbnailPath', () => {
@@ -510,6 +525,7 @@ describe('ModelGridComponent', () => {
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
     expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsCompleted');
+    expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
   it('should show error toast when 3D takeoff fails', () => {
@@ -517,6 +533,7 @@ describe('ModelGridComponent', () => {
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
     expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsFailed');
+    expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
   it('should show spinner when 3D takeoff is in progress', () => {
@@ -538,5 +555,29 @@ describe('ModelGridComponent', () => {
     component.isAddModelsModalVisible = true;
     component.toggleAddModelModal();
     component.isAddModelsModalVisible = false;
+  });
+
+  it('should call loadColumnOptions on models$ change', () => {
+    createComponent();
+    modelsFacade.models$ = of([
+      {
+        id: 'modelID',
+        estimateId: 'estimateId',
+        connectFileId: 'fileId',
+        name: '3D Model File Name',
+        thumbnailPath: '',
+        createdDate: '',
+        status: '',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
+      },
+    ]);
+    fixture.detectChanges();
+    component.ngOnInit();
+    expect(quantityTakeoffApi.loadColumnOptions).toHaveBeenCalledWith('estimateId');
   });
 });

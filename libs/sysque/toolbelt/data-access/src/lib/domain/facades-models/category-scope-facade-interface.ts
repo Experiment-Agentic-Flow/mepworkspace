@@ -14,13 +14,15 @@ import { AddFamilyInformationTypeDialog } from 'libs/sysque/toolbelt/feature/src
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 import { DockableDrawingObject } from 'libs/sysque/toolbelt/feature/src/lib/models/dockable-drawing-object';
 import { IFamilyInformationItem } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+import { ItemReorderInfo } from '../item-reorder-info';
 
 export interface ICategoryScopeFacade {
   windowKey: BehaviorSubject<string>;
+  isTooltipOn(): Observable<boolean>;
   registerControllers(): void;
   getLocalStorageUpdate(): BehaviorSubject<string>;
   getLocalStorage(key: string): SysqueElectricalState | any;
-  menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any;
+  menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string): any;
   downloadFitting(itemId: string): Observable<boolean>;
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
@@ -34,10 +36,11 @@ export interface ICategoryScopeFacade {
   getSysqueConnectState(): boolean;
   getManageSrcState(): SysqueElectricalState;
   updateManageSrcStateFittingListProperty(srcState : SysqueElectricalState): void;
-  getDockedState(isManageMode: boolean): SysqueElectricalState;
+  getDockedState(): SysqueElectricalState;
   updateManageDestStateFittingListPropertyForCopiedItem(state: SysqueElectricalState, item: Item): void;
   updateManageDestStateFittingListProperty(state: SysqueElectricalState): void;
   updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
+  saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');

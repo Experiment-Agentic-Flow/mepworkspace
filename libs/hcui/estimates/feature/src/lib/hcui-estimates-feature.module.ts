@@ -6,7 +6,6 @@ import { RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -39,7 +38,6 @@ import { featureScopeFactory } from './transloco.scope';
 import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
 import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
 import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
-import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid/templates/project-name-cell-template.component';
 
 @NgModule({
   imports: [
@@ -48,7 +46,6 @@ import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid
     CommonModule,
     RouterModule,
     HttpClientModule,
-    SharedLegacyUiCommonModule,
     SharedUserInterfaceMepSpinnerModule,
     DxButtonModule,
     DxPopupModule,
@@ -81,7 +78,6 @@ import { ProjectNameCellTemplateComponent } from './components/all-estimate-grid
     SelectEstimateComponent,
     AllEstimatesComponent,
     HcuiAllEstimateGridComponent,
-    ProjectNameCellTemplateComponent
   ],
   exports: [EstimatesComponent, ManageEstimateComponent, AllEstimatesComponent, HcuiAllEstimateGridComponent],
   providers: [

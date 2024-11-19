@@ -3,34 +3,29 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import {
-  AutocountContext,
-  AutocountContextType,
-  SecondarySearchArea,
-} from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  CanvasTool,
   ConnectableLine,
   ConnectedObject,
   FabricDecoration,
   FabricObjectWith,
-  MiscFabricGroupType,
   MODES,
+  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
-import { CURSORS, TOOLS } from '../config/constants';
+import { CURSORS } from '../config/constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
@@ -47,9 +42,7 @@ describe('Utilities', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
   let connection: Connection;
-  let utilities: Utilities;
   let stateService: StateService;
-  let activeCanvasService: ActiveCanvasService;
   let localizationUtilities: LocalizationUtilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
@@ -62,8 +55,8 @@ describe('Utilities', () => {
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
-    (annotationObjectInfo.supportsLock as jasmine.Spy).and.callThrough();
-    (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callThrough();
+    annotationObjectInfo.supportsLock as jest.Mock;
+    annotationObjectInfo.canBeLinkedWithEstimating as jest.Mock;
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
@@ -83,11 +76,26 @@ describe('Utilities', () => {
       get canvasMode() {
         return signal(MODES.select);
       },
+      get takeoffEditingDisabled() {
+        return signal(false);
+      },
+      get canvasTool() {
+        return signal(undefined);
+      },
+      get loadedDrawingScale() {
+        return signal({
+          scaleType: ScaleType.Imperial,
+          drawingUoM: { abbreviation: 'ft' },
+        } as Scale);
+      },
+      get loadedDrawingScaleMultiplier() {
+        return signal(1);
+      },
+      get takeoffInProgress() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
@@ -95,25 +103,22 @@ describe('Utilities', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
-    spyOn(ActiveCanvas.circleAreaText, 'set');
-    spyOn(ActiveCanvas.circleLengthText, 'set');
-    spyOn(ActiveCanvas.rectangleAreaText, 'set');
-    spyOn(ActiveCanvas.rectangleLengthText, 'set');
-    spyOn(ActiveCanvas.polygonAreaText, 'set');
-    spyOn(ActiveCanvas.polygonLengthText, 'set');
+    jest.spyOn(ActiveCanvas.circleAreaText, 'set');
+    jest.spyOn(ActiveCanvas.circleLengthText, 'set');
+    jest.spyOn(ActiveCanvas.rectangleAreaText, 'set');
+    jest.spyOn(ActiveCanvas.rectangleLengthText, 'set');
+    jest.spyOn(ActiveCanvas.polygonAreaText, 'set');
+    jest.spyOn(ActiveCanvas.polygonLengthText, 'set');
 
-    spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
-
-    (decoration.attach as any as jasmine.Spy).and.callFake((obj, decoration) => {
+    (decoration.attach as any as jest.Mock).mockImplementation((obj, decoration) => {
       obj.decorations = [decoration];
-      obj.updateDecorations = jasmine.createSpy('object.updateDecorations');
-      obj.showDecorations = jasmine.createSpy('object.showDecorations');
-      obj.removeDecorations = jasmine.createSpy('object.removeDecorations');
+      obj.updateDecorations = jest.fn().mockName('object.updateDecorations');
+      obj.showDecorations = jest.fn().mockName('object.showDecorations');
+      obj.removeDecorations = jest.fn().mockName('object.removeDecorations');
     });
 
-    utilities = TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AutocountApi, useValue: autocountApi },
         { provide: Connection, useValue: connection },
@@ -122,7 +127,51 @@ describe('Utilities', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
       ],
-    }).inject(Utilities);
+    });
+  });
+
+  describe('constructor', () => {
+    it('should reset cursor when mode and tool change', async () => {
+      const canvasMode = signal<MODES>(MODES.pan);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+      const canvasTool = signal<CanvasTool>(undefined);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+
+      // verify that it works even if canvases are not set at the time Utilities is instantiated
+      ActiveCanvas.canvas = undefined;
+      ActiveCanvas.foregroundCanvas = undefined;
+
+      TestBed.inject(Utilities);
+
+      await Promise.resolve(); // effect is executed after microtask
+
+      ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+      ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+
+      canvasMode.set(MODES.select);
+      await Promise.resolve();
+
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.default);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.hover);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.default);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.hover);
+
+      canvasTool.set({ name: AnnotationGroupType.arrow });
+      await Promise.resolve();
+
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.activeTool);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.activeTool);
+
+      canvasMode.set(MODES.pan);
+      await Promise.resolve();
+
+      expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.foregroundCanvas.defaultCursor).toBe(CURSORS.pan);
+      expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.pan);
+    });
   });
 
   describe('clearCanvasTextObjects()', () => {
@@ -136,7 +185,7 @@ describe('Utilities', () => {
       'rectangleAreaText',
     ].forEach((textObjectName) => {
       it(`should remove ActiveCanvas.${textObjectName} from canvas`, () => {
-        ActiveCanvas.canvas = { remove: jasmine.createSpy() } as any;
+        ActiveCanvas.canvas = { remove: jest.fn() } as any;
         Utilities.clearCanvasTextObjects();
         expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(ActiveCanvas[textObjectName]);
       });
@@ -156,10 +205,11 @@ describe('Utilities', () => {
 
       annotations.forEach((annotation) => {
         it(`should not display decoration(s) for annotation with type="${annotation.type}", groupType="${annotation.groupType}"`, function () {
-          spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
+          jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => annotations);
 
           decoration.attach(annotation, {} as FabricDecoration);
 
+          const utilities = TestBed.inject(Utilities);
           const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
           expect(annotation.updateDecorations).not.toHaveBeenCalled();
@@ -171,8 +221,9 @@ describe('Utilities', () => {
 
       it(`should display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
-        spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
 
+        const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).toHaveBeenCalled();
@@ -189,10 +240,11 @@ describe('Utilities', () => {
 
       it(`should NOT display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
-        spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
 
         decoration.attach(connectedLine, {} as FabricDecoration);
 
+        const utilities = TestBed.inject(Utilities);
         const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
@@ -205,7 +257,8 @@ describe('Utilities', () => {
 
   describe('displayAreaAndPerimeter()', () => {
     beforeEach(() => {
-      spyOn(Utilities, 'clearCanvasTextObjects');
+      jest.spyOn(Utilities, 'clearCanvasTextObjects').mockClear();
+      jest.clearAllMocks();
     });
 
     it('should set area and perimeter for circle', () => {
@@ -215,12 +268,15 @@ describe('Utilities', () => {
         })[0],
         { area: 15.483, length: 26.894 }
       );
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.Metric,
+        drawingUoM: { abbreviation: 'm' },
+      } as Scale);
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
+      jest.spyOn(localizationUtilities, 'localizeNumber').mockReturnValueOnce('15.48m').mockReturnValueOnce('26.89m');
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
 
       expect(ActiveCanvas.circleAreaText.set).toHaveBeenCalledWith({
@@ -234,7 +290,7 @@ describe('Utilities', () => {
         text: 'Perimeter: 26.89m',
       });
 
-      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jest.Mock);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.circleAreaText);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.circleLengthText);
 
@@ -250,12 +306,15 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
-      Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.Metric,
+        drawingUoM: { abbreviation: 'm' },
+      } as Scale);
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
-      (localizationUtilities.localizeNumber as jasmine.Spy).and.returnValues('15.48m', '26.89m');
+      jest.spyOn(localizationUtilities, 'localizeNumber').mockReturnValueOnce('15.48m').mockReturnValueOnce('26.89m');
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
 
       expect(ActiveCanvas.rectangleAreaText.set).toHaveBeenCalledWith({
@@ -269,7 +328,7 @@ describe('Utilities', () => {
         text: 'Perimeter: 26.89m',
       });
 
-      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jasmine.Spy);
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalledBefore(ActiveCanvas.canvas.add as jest.Mock);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.rectangleAreaText);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(ActiveCanvas.rectangleLengthText);
 
@@ -285,16 +344,22 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockImplementation(
+        signal({
+          scaleType: ScaleType.NoScale,
+        } as Scale)
+      );
+      jest.spyOn(ActiveCanvas.circleLengthText, 'set').mockClear();
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
 
-      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
+      expect(Utilities.clearCanvasTextObjects as jest.Mock).toHaveBeenCalled();
 
-      expect(ActiveCanvas.circleAreaText.set).not.toHaveBeenCalled();
-      expect(ActiveCanvas.circleLengthText.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.circleAreaText.set as jest.Mock).not.toHaveBeenCalled();
+      expect(ActiveCanvas.circleLengthText.set as jest.Mock).not.toHaveBeenCalled();
 
-      expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.add as jest.Mock).not.toHaveBeenCalled();
     });
 
     it(`should not display area and perimeter for rectangle if drawing scale = ${ScaleType.NoScale}`, () => {
@@ -305,8 +370,11 @@ describe('Utilities', () => {
         { area: 15.483, length: 26.894 }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.NoScale;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.NoScale,
+      } as Scale);
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -325,9 +393,13 @@ describe('Utilities', () => {
         { area: null, length: null }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.Metric,
+      } as Scale);
       Config.area = 'Area';
       Config.perimeter = 'Perimeter';
+
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(circle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -346,8 +418,12 @@ describe('Utilities', () => {
         { area: null, length: null }
       );
 
-      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue({
+        scaleType: ScaleType.Metric,
+        drawingUoM: { abbreviation: 'm' },
+      } as Scale);
 
+      const utilities = TestBed.inject(Utilities);
       utilities.displayAreaAndPerimeter(rectangle);
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
@@ -359,47 +435,16 @@ describe('Utilities', () => {
     });
   });
 
-  describe('resetActiveTool()', () => {
-    it('should disable foreground canvas when tool is reset', () => {
-      utilities.resetActiveTool();
-
-      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
-    });
-
-    it('should remove rectangle  from canvas for secondary search area match', () => {
-      ActiveTool.tool.secondarySearchArea = {} as SecondarySearchArea;
-      const rectangle = {
-        id: 'id',
-        groupId: 'groupId',
-        groupType: MiscFabricGroupType.secondarySearchAreaRectangle,
-      } as any;
-
-      spyOn(Selector, 'getObjectGroup').and.returnValue([rectangle]);
-
-      utilities.resetActiveTool();
-
-      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
-    });
-
-    it('should show annotations on canvas if the active tool is PatternSearch', () => {
-      ActiveTool.tool.name = TOOLS.patternSearch;
-      const spyOnShowAnnotations = spyOn(Utilities, 'showAnnotations');
-
-      utilities.resetActiveTool();
-
-      expect(spyOnShowAnnotations).toHaveBeenCalled();
-    });
-  });
-
   describe('setObjectSelectionBehavior()', () => {
     it(`should set behavior for unlocked circle`, () => {
       const object = {
         groupType: AnnotationGroupType.circle,
         type: 'circle',
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -417,10 +462,11 @@ describe('Utilities', () => {
       const object = {
         groupType: AnnotationGroupType.circle,
         type: 'circle',
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -444,10 +490,11 @@ describe('Utilities', () => {
         const object = {
           type: 'circle',
           groupType: groupType,
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: false,
         } as any;
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -467,10 +514,11 @@ describe('Utilities', () => {
         const object = {
           type: 'circle',
           groupType: groupType,
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: false,
         } as any;
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -491,10 +539,11 @@ describe('Utilities', () => {
           const object = {
             type: 'circle',
             groupType: groupType,
-            set: jasmine.createSpy('object.set'),
+            set: jest.fn().mockName('object.set'),
             locked: true,
           } as any;
 
+          const utilities = TestBed.inject(Utilities);
           utilities.setObjectSelectionBehavior(object);
 
           expect(object.selectable).toBe(true);
@@ -515,10 +564,11 @@ describe('Utilities', () => {
         const object = {
           type: 'circle',
           groupType: groupType,
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: true,
         } as any;
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -537,10 +587,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.linkedView,
         groupType: AnnotationGroupType.linkedView,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -558,10 +609,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.linkedView,
         groupType: AnnotationGroupType.linkedView,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -579,10 +631,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.linkedView,
         groupType: AnnotationGroupType.linkedView,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -600,10 +653,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.rectangle,
         groupType: AnnotationGroupType.rectangle,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -619,10 +673,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.connectImage,
         groupType: AnnotationGroupType.image,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -638,10 +693,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.rectangle,
         groupType: AnnotationGroupType.rectangle,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -657,10 +713,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.triangle,
         groupType: AnnotationGroupType.arrow,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -678,10 +735,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.triangle,
         groupType: AnnotationGroupType.arrow,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -699,10 +757,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.line,
         groupType: AnnotationGroupType.arrow,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -720,10 +779,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.line,
         groupType: AnnotationGroupType.arrow,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -741,10 +801,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.path,
         groupType: AnnotationGroupType.freehandHighlighter,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -758,10 +819,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.path,
         groupType: AnnotationGroupType.freehandHighlighter,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -775,10 +837,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.note,
         groupType: AnnotationGroupType.note,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -794,10 +857,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.note,
         groupType: AnnotationGroupType.note,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -813,10 +877,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.rectangularWorkspace,
         groupType: AnnotationGroupType.rectangularWorkspace,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -833,10 +898,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.rectangularWorkspace,
         groupType: AnnotationGroupType.rectangularWorkspace,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -853,10 +919,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.polygonWorkspace,
         groupType: AnnotationGroupType.polygonWorkspace,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -873,10 +940,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.polygonWorkspace,
         groupType: AnnotationGroupType.polygonWorkspace,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -893,10 +961,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.polygon,
         groupType: AnnotationGroupType.polygon,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -913,10 +982,11 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.polygon,
         groupType: AnnotationGroupType.polygon,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: true,
       } as any;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -933,22 +1003,15 @@ describe('Utilities', () => {
       const object = {
         borderColor: 'green',
         borderScaleFactor: 2,
-        set: jasmine.createSpy('object.set').and.callFake(function (props) {
-          return Object.assign(this, props);
-        }),
+        set: jest
+          .fn()
+          .mockName('object.set')
+          .mockImplementation(function (props) {
+            return Object.assign(this, props);
+          }),
       } as any;
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
-      utilities = new Utilities(
-        autocountApi,
-        annotationObjectInfo,
-        annotationObjectStyler,
-        connection,
-        decoration,
-        activeCanvasService,
-        sharedGraphicalTakeoffFacade,
-        stateService,
-        localizationUtilities
-      );
+      const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -960,22 +1023,15 @@ describe('Utilities', () => {
       const object = {
         borderColor: 'green',
         borderScaleFactor: 2,
-        set: jasmine.createSpy('object.set').and.callFake(function (props) {
-          return Object.assign(this, props);
-        }),
+        set: jest
+          .fn()
+          .mockName('object.set')
+          .mockImplementation(function (props) {
+            return Object.assign(this, props);
+          }),
       } as any;
       stateService.canvasSettings$ = of(null);
-      utilities = new Utilities(
-        autocountApi,
-        annotationObjectInfo,
-        annotationObjectStyler,
-        connection,
-        decoration,
-        activeCanvasService,
-        sharedGraphicalTakeoffFacade,
-        stateService,
-        localizationUtilities
-      );
+      const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -987,9 +1043,12 @@ describe('Utilities', () => {
       const object = {
         type: AnnotationType.circle,
         groupType: AnnotationGroupType.lineHighlighter,
-        set: jasmine.createSpy('object.set').and.callFake(function (props) {
-          return Object.assign(this, props);
-        }),
+        set: jest
+          .fn()
+          .mockName('object.set')
+          .mockImplementation(function (props) {
+            return Object.assign(this, props);
+          }),
       } as any;
       stateService.canvasSettings$ = of({
         showOutline: true,
@@ -997,34 +1056,50 @@ describe('Utilities', () => {
         strokeWidth: 4,
       } as CanvasSettings);
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
-      utilities = new Utilities(
-        autocountApi,
-        annotationObjectInfo,
-        annotationObjectStyler,
-        connection,
-        decoration,
-        activeCanvasService,
-        sharedGraphicalTakeoffFacade,
-        stateService,
-        localizationUtilities
-      );
+      const utilities = TestBed.inject(Utilities);
 
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe(yellowCode);
       expect(object.borderScaleFactor).toBe(3);
     });
+
+    it('should deselect the active object if it is not selectable', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(true);
+      const object = {
+        takeoffId: 'takeoffId',
+        set: jest
+          .fn()
+          .mockName('object.set')
+          .mockImplementation(function (props) {
+            return Object.assign(this, props);
+          }),
+        canvas: {
+          getActiveObjects: jest
+            .fn()
+            .mockName('object.canvas.getActiveObjects')
+            .mockImplementation(() => [object]),
+          discardActiveObject: jest.fn().mockName('object.canvas.discardActiveObject'),
+        },
+      } as any;
+
+      const utilities = TestBed.inject(Utilities);
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.canvas.discardActiveObject).toHaveBeenCalled();
+    });
   });
 
   describe('resetCursorForActiveMode()', () => {
     beforeEach(() => {
-      spyOn(Utilities, 'setCursors');
+      jest.spyOn(Utilities, 'setCursors');
     });
 
     [true, false].forEach((inProgress) => {
       it('should set pan cursors for pan mode', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(MODES.pan));
-        ActiveRun.inProgress = inProgress;
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({ name: AnnotationGroupType.note });
+        const utilities = TestBed.inject(Utilities);
         utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.pan, CURSORS.pan);
@@ -1033,8 +1108,9 @@ describe('Utilities', () => {
 
     [MODES.select].forEach((mode) => {
       it('should set activeTool cursors when active run is in progress', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(mode));
-        ActiveRun.inProgress = true;
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(mode);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({ name: AnnotationGroupType.note });
+        const utilities = TestBed.inject(Utilities);
         utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
@@ -1043,8 +1119,9 @@ describe('Utilities', () => {
 
     [MODES.select].forEach((mode) => {
       it('should set default cursors when no active run in progress ', () => {
-        spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal(mode));
-        ActiveRun.inProgress = false;
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(mode);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue(undefined);
+        const utilities = TestBed.inject(Utilities);
         utilities.resetCursorForActiveMode();
 
         expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
@@ -1053,6 +1130,10 @@ describe('Utilities', () => {
   });
 
   describe('recalculateLineFromPoint', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
     it('should set the rawLength and length to 0 if the line is uncounted', () => {
       const connectedLine = {
         x1: -235.5214188913812,
@@ -1066,7 +1147,7 @@ describe('Utilities', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        setCoords: jest.fn().mockName('fabric.Object.setCoords').mockClear(),
       };
       const testPoint = {
         connections: [
@@ -1082,20 +1163,22 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      const utilities = TestBed.inject(Utilities);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           x2: -287.43058414414793,
           y2: 54.596636965471426,
           rawLength: 0,
           length: 0,
         })
       );
+      jest.clearAllMocks();
     });
 
     it('should set the lineLength to the lineLength * the detailScaleMultiplier if detailScaleMultiplier is set', () => {
-      spyOn(Calculate, 'getLineLength').and.returnValue(25.11111111111111);
+      jest.spyOn(Calculate, 'getLineLength').mockReturnValue(25.11111111111111);
       const connectedLine = {
         x1: 15,
         x2: 30,
@@ -1108,7 +1191,7 @@ describe('Utilities', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        setCoords: jest.fn().mockName('fabric.Object.setCoords').mockClear(),
       };
       const testPoint = {
         connections: [
@@ -1124,10 +1207,11 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      const utilities = TestBed.inject(Utilities);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           rawLength: 25.11111111111111,
           length: 1255.56,
         })
@@ -1148,7 +1232,7 @@ describe('Utilities', () => {
         set: function (propertySet) {
           Object.assign(this, propertySet);
         },
-        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        setCoords: jest.fn().mockName('fabric.Object.setCoords').mockClear(),
       };
       const testPoint = {
         connections: [
@@ -1165,10 +1249,11 @@ describe('Utilities', () => {
         },
       };
 
-      Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+      const utilities = TestBed.inject(Utilities);
+      utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
       expect(connectedLine).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           rawLength: 52.12456,
           length: 78.125648,
         })
@@ -1189,12 +1274,10 @@ describe('Utilities', () => {
           set: function (propertySet) {
             Object.assign(this, propertySet);
           },
-          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
-          updateDecorations(update) {},
-          showDecorations(show) {},
+          setCoords: jest.fn().mockName('fabric.Object.setCoords').mockClear(),
+          updateDecorations: jest.fn().mockClear(),
+          showDecorations: jest.fn().mockClear(),
         };
-        spyOn(connectedLine, 'updateDecorations');
-        spyOn(connectedLine, 'showDecorations');
         const testPoint = {
           connections: [
             {
@@ -1209,10 +1292,11 @@ describe('Utilities', () => {
           },
         };
 
-        Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+        const utilities = TestBed.inject(Utilities);
+        utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
         expect(connectedLine).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             x2: -287.43058414414793,
             y2: 54.596636965471426,
             rawLength: 73.1542,
@@ -1240,12 +1324,12 @@ describe('Utilities', () => {
           set: function (propertySet) {
             Object.assign(this, propertySet);
           },
-          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          setCoords: jest.fn().mockName('fabric.Object.setCoords').mockClear(),
           updateDecorations(update) {},
           showDecorations(show) {},
         };
-        spyOn(connectedLine, 'updateDecorations');
-        spyOn(connectedLine, 'showDecorations');
+        jest.spyOn(connectedLine, 'updateDecorations').mockClear();
+        jest.spyOn(connectedLine, 'showDecorations').mockClear();
         const testPoint = {
           connections: [
             {
@@ -1260,10 +1344,11 @@ describe('Utilities', () => {
           },
         };
 
-        Utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
+        const utilities = TestBed.inject(Utilities);
+        utilities.recalculateLineFromPoint(testPoint, <any>annotationObject);
 
         expect(connectedLine).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             x1: -287.43058414414793,
             y1: 54.596636965471426,
             rawLength: 73.1542,
@@ -1279,8 +1364,9 @@ describe('Utilities', () => {
 
   describe('cloneDistinct', () => {
     it('should call clone on the object', () => {
-      const obj = { clone: jasmine.createSpy('obj.clone') as any } as FabricObjectWith<'id'>;
+      const obj = { clone: jest.fn().mockName('obj.clone') as any } as FabricObjectWith<'id'>;
 
+      const utilities = TestBed.inject(Utilities);
       utilities.cloneDistinct(obj);
 
       expect(obj.clone).toHaveBeenCalled();
@@ -1288,8 +1374,9 @@ describe('Utilities', () => {
 
     it("should set the id of the result to 'test'", () => {
       const obj = new fabric.Circle({ id: 'not-test' } as any) as FabricObjectWith<'id'>;
-      const utilSpy = spyOn(ObjectUtils, 'generateGuid').and.returnValue('test');
+      const utilSpy = jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('test');
 
+      const utilities = TestBed.inject(Utilities);
       const result = utilities.cloneDistinct(obj);
 
       expect(utilSpy).toHaveBeenCalled();
@@ -1302,6 +1389,7 @@ describe('Utilities', () => {
       const line = { id: 'LINE_123' } as ConnectableLine;
       const newCircle = { id: 'NEW_CIRCLE' };
 
+      const utilities = TestBed.inject(Utilities);
       utilities.connectLineToCircle(line, newCircle, 'end');
 
       expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [{ attach: 'end', line }]);
@@ -1315,18 +1403,18 @@ describe('Utilities', () => {
           {
             decorations: [],
             hidden: true,
-            set: jasmine.createSpy('annotation.set'),
-            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+            set: jest.fn().mockName('annotation.set'),
+            showDecorations: jest.fn().mockName('annotation.showDecorations'),
           },
           {
             decorations: [],
             hidden: value,
-            set: jasmine.createSpy('annotation.set'),
-            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+            set: jest.fn().mockName('annotation.set'),
+            showDecorations: jest.fn().mockName('annotation.showDecorations'),
           },
         ];
 
-        (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+        (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
 
         Utilities.showAnnotations();
 
@@ -1352,17 +1440,17 @@ describe('Utilities', () => {
         const annotations = [
           {
             hidden: true,
-            set: jasmine.createSpy('annotation.set'),
-            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+            set: jest.fn().mockName('annotation.set'),
+            showDecorations: jest.fn().mockName('annotation.showDecorations'),
           },
           {
             hidden: value,
-            set: jasmine.createSpy('annotation.set'),
-            showDecorations: jasmine.createSpy('annotation.showDecorations'),
+            set: jest.fn().mockName('annotation.set'),
+            showDecorations: jest.fn().mockName('annotation.showDecorations'),
           },
         ];
 
-        (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+        (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
 
         Utilities.showAnnotations();
 
@@ -1391,19 +1479,20 @@ describe('Utilities', () => {
         {
           groupType: 'not_except',
           decorations: [],
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          set: jest.fn().mockName('annotation.set'),
+          showDecorations: jest.fn().mockName('annotation.showDecorations'),
         },
         {
           groupType: exceptGroupType,
           decorations: [],
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          set: jest.fn().mockName('annotation.set'),
+          showDecorations: jest.fn().mockName('annotation.showDecorations'),
         },
       ];
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
 
+      const utilities = TestBed.inject(Utilities);
       utilities.hideAnnotations([exceptGroupType]);
 
       annotations.forEach((annotation) => {
@@ -1423,18 +1512,19 @@ describe('Utilities', () => {
       const annotations = [
         {
           groupType: 'groupType',
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          set: jest.fn().mockName('annotation.set'),
+          showDecorations: jest.fn().mockName('annotation.showDecorations'),
         },
         {
           groupType: 'groupType',
-          set: jasmine.createSpy('annotation.set'),
-          showDecorations: jasmine.createSpy('annotation.showDecorations'),
+          set: jest.fn().mockName('annotation.set'),
+          showDecorations: jest.fn().mockName('annotation.showDecorations'),
         },
       ];
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
 
+      const utilities = TestBed.inject(Utilities);
       utilities.hideAnnotations([]);
 
       annotations.forEach((annotation) => {
@@ -1454,18 +1544,18 @@ describe('Utilities', () => {
           selectable: true,
           hasControls: true,
           hasBorders: true,
-          set: jasmine.createSpy('annotation.set'),
+          set: jest.fn().mockName('annotation.set'),
         },
         {
           groupType: 'groupType2',
           selectable: true,
           hasControls: true,
           hasBorders: true,
-          set: jasmine.createSpy('annotation.set'),
+          set: jest.fn().mockName('annotation.set'),
         },
       ];
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
 
       Utilities.disableAll();
 
@@ -1485,20 +1575,17 @@ describe('Utilities', () => {
       it(`should set selectable property with ${testCase.isSelectable} when isLinkToEstimatingStep is ${testCase.isLinkToEstimatingStep} and the object cannot be linked with estimating`, () => {
         const object = {
           groupType: AnnotationGroupType.polygon,
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
-          command: {
-            tool: {
-              name: AnnotationGroupType.lengthTakeoff,
-            },
-          },
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
           canDraw: true,
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(testCase.isSelectable);
@@ -1508,14 +1595,13 @@ describe('Utilities', () => {
     it('objects should not be selectable if autocount context is reviewing on drawing', () => {
       const object = {
         groupType: AnnotationGroupType.polygonWorkspace,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
-      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
-        signal({ type: AutocountContextType.ReviewingOnDrawing })
-      );
+      jest.spyOn(autocountApi, 'activeContext').mockReturnValue({ type: AutocountContextType.ReviewingOnDrawing });
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(false);
@@ -1524,14 +1610,13 @@ describe('Utilities', () => {
     it('objects could be selectable if autocount context is listing results', () => {
       const object = {
         groupType: AnnotationGroupType.polygonWorkspace,
-        set: jasmine.createSpy('object.set'),
+        set: jest.fn().mockName('object.set'),
         locked: false,
       } as any;
 
-      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
-        signal({ type: AutocountContextType.ListingResults })
-      );
+      jest.spyOn(autocountApi, 'activeContext').mockReturnValue({ type: AutocountContextType.ListingResults });
 
+      const utilities = TestBed.inject(Utilities);
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
@@ -1541,20 +1626,17 @@ describe('Utilities', () => {
       it(`should set selectable property with true when isLinkToEstimatingStep is ${testCase.isLinkToEstimatingStep} and the object can be linked with estimating `, () => {
         const object = {
           groupType: AnnotationGroupType.lengthTakeoff,
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'nextTakeoff').and.returnValue({
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue({
           isLinkToEstimatingStep: testCase.isLinkToEstimatingStep,
-          command: {
-            tool: {
-              name: AnnotationGroupType.lengthTakeoff,
-            },
-          },
+          annotationGroupType: AnnotationGroupType.lengthTakeoff,
           canDraw: true,
-        } as NextTakeoff);
+        } as TakeoffInProgress);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);
@@ -1562,38 +1644,44 @@ describe('Utilities', () => {
     });
 
     [
-      { takeoffEditing: true, isSelectable: true },
-      { takeoffEditing: false, isSelectable: false },
+      { takeoffEditingDisabled: false, isSelectable: true },
+      { takeoffEditingDisabled: true, isSelectable: false },
     ].forEach((testCase) => {
-      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is linked`, () => {
+      it(`should set selectable property with ${testCase.isSelectable} for object if the takeoffEditingEnabled is ${testCase.takeoffEditingDisabled} and the object is linked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
           takeoffId: 'takeoffId',
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
+          .mockReturnValue(testCase.takeoffEditingDisabled);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(testCase.isSelectable);
       });
     });
 
-    [{ takeoffEditing: true }, { takeoffEditing: false }].forEach((testCase) => {
-      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditing} and the object is unlinked`, () => {
+    [{ takeoffEditingDisabled: false }, { takeoffEditingDisabled: true }].forEach((testCase) => {
+      it(`should set selectable property with true for object if the takeoffEditingEnabled is ${testCase.takeoffEditingDisabled} and the object is unlinked`, () => {
         const object = {
           isLinkToEstimatingStep: false,
           groupType: AnnotationGroupType.autoCountTakeoff,
           takeoffId: undefined,
-          set: jasmine.createSpy('object.set'),
+          set: jest.fn().mockName('object.set'),
           locked: false,
         } as any;
 
-        spyOnProperty(activeCanvasService, 'takeoffEditingEnabled').and.returnValue(testCase.takeoffEditing);
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
+          .mockReturnValue(testCase.takeoffEditingDisabled);
 
+        const utilities = TestBed.inject(Utilities);
         utilities.setObjectSelectionBehavior(object);
 
         expect(object.selectable).toBe(true);

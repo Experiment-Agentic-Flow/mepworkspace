@@ -31,5 +31,11 @@
     "Count": "100.00",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  {
+    "Area": "Floor 1"
+  },
+  {
+    "Area": "Floor 2"
   }
 ]

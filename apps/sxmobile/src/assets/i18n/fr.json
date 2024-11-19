@@ -15,5 +15,10 @@
       "profile": "Profil"
     },
     "companySettings": "Paramètres de l'enterprise"
+  },
+  "invalidLicense": {
+    "title": "Invalid License",
+    "message": "No  license associated with this email was found. Contact your system administrator today to renew your license.",
+    "logOut": "Log out"
   }
 }

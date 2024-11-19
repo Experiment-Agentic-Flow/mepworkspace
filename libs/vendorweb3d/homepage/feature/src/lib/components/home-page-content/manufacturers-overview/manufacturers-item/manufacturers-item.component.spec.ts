@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManufacturersItemComponent } from './manufacturers-item.component';
 import { By } from '@angular/platform-browser';
+import { RouterModule } from '@angular/router';
+import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 
 const testImage = 'test-image-url';
 describe('ManufacturersItemComponent', () => {
@@ -9,7 +11,8 @@ describe('ManufacturersItemComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ManufacturersItemComponent]
+      imports: [RouterModule.forRoot([])],
+      declarations: [ManufacturersItemComponent, ImageFallbackDirective],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturersItemComponent);
@@ -30,5 +33,4 @@ describe('ManufacturersItemComponent', () => {
     const imgElement = fixture.debugElement.query(By.css('img')).nativeElement;
     expect(imgElement.src).toContain(testImage);
   });
-
 });

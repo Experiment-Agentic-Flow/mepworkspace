@@ -331,12 +331,13 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.Luckins,
-              data: {
-                labor: '0.150',
-              },
               pricing: {
                 uomQuantity: 100,
                 list: 20,
+              },
+              labor: {
+                uomQuantity: 1,
+                rates: [{ type: 'Luckins', value: 0.15 }],
               },
             },
           ],
@@ -347,7 +348,7 @@ describe('Discovery Item Mapper', () => {
           jasmine.objectContaining({
             laborHours: 0.15,
             laborValues: { [LaborUnits.TrimbleLabor]: 0.15 },
-            laborQuantity: 100,
+            laborQuantity: 1,
             unitPrice: 20,
             priceQuantity: 100,
           })
@@ -360,11 +361,11 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.Luckins,
-              data: {},
               pricing: {
                 uomQuantity: 100,
                 list: 20,
               },
+              labor: {},
             },
           ],
           product: {},

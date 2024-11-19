@@ -69,17 +69,19 @@ const determinePriceLaborDetail = (
 
   if (response.contributors) {
     // Luckins
-    const luckinsData = response.contributors?.find((contributor) => contributor.provider === Contributor.Luckins)
-      ?.data as LuckinsData;
+    const luckinsLabor = response.contributors?.find(
+      (contributor) => contributor.provider === Contributor.Luckins
+    )?.labor;
 
     const luckinsPricing = response.contributors?.find(
       (contributor) => contributor.provider === Contributor.Luckins
     )?.pricing;
 
-    if (luckinsData && luckinsPricing) {
-      laborHours = isNaN(+luckinsData.labor) ? undefined : +luckinsData.labor;
+    if (luckinsLabor && luckinsPricing) {
+      const laborValue = luckinsLabor.rates?.find((r) => r.type === 'Luckins').value;
+      laborHours = isNaN(+laborValue) ? undefined : +laborValue;
       laborValues[LaborUnits.TrimbleLabor] = laborHours;
-      laborQuantity = luckinsPricing.uomQuantity;
+      laborQuantity = luckinsLabor.uomQuantity;
       priceQuantity = luckinsPricing.uomQuantity;
       unitPrice = luckinsPricing.list;
     }

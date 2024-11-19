@@ -1,27 +1,40 @@
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
 
 describe('GraphicalTakeoffToolbar', () => {
-  let activeCanvasService: ActiveCanvasService;
-  let graphicalTakeoffToolbar: GraphicalTakeoffToolbar;
+  let drawingCompareApi: DrawingCompareApi;
   let toolsService: ToolsService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let modeTools: CanvasCommand[];
   let takeoffTools: CanvasCommand[];
   let nonTakeoffTools: CanvasCommand[];
   let drawingTools: CanvasCommand[];
 
-  beforeEach(() => {
-    class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+  @Component({})
+  class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {
+    constructor(
+      _drawingCompareApi: DrawingCompareApi,
+      _sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+      _toolsService: ToolsService
+    ) {
+      super(_drawingCompareApi, true, _sharedGraphicalTakeoffFacade, _toolsService);
+    }
+  }
+  let fixture: ComponentFixture<TestGraphicalTakeoffToolbar>;
 
+  beforeEach(async () => {
     takeoffTools = [];
 
     nonTakeoffTools = [
@@ -32,7 +45,7 @@ describe('GraphicalTakeoffToolbar', () => {
         commandArgs: 'args',
         name: 'drawLine',
         tool: {
-          name: 'drawLine',
+          name: AnnotationGroupType.lineHighlighter,
         },
         state: false,
         enabled: true,
@@ -95,14 +108,30 @@ describe('GraphicalTakeoffToolbar', () => {
       },
     ];
 
-    activeCanvasService = MockService(ActiveCanvasService, {
-      activeTool$: new BehaviorSubject(undefined),
-      polarMode$: EMPTY,
-      isCrossHairEnabled$: EMPTY,
-      toggleAnnotations$: EMPTY,
-      pointText$: EMPTY,
-      drawingCompareMode$: EMPTY,
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      get drawingCompareMode() {
+        return signal(false);
+      },
     });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get canvasTool() {
+        return signal(undefined);
+      },
+      get polarMode() {
+        return signal(false);
+      },
+      get isCrossHairEnabled() {
+        return signal(false);
+      },
+      get pointText() {
+        return signal(false);
+      },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService, {
       getTakeoffTools: jasmine.createSpy('getTakeoffTools').and.returnValue(takeoffTools),
@@ -111,12 +140,25 @@ describe('GraphicalTakeoffToolbar', () => {
       getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
     });
 
-    graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
+    await TestBed.configureTestingModule({
+      declarations: [TestGraphicalTakeoffToolbar],
+      providers: [
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: 'isDetached', useValue: false },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: ToolsService, useValue: toolsService },
+      ],
+    }).compileComponents();
   });
 
-  it('should create an instance', () => {
-    expect(graphicalTakeoffToolbar).toBeTruthy();
+  beforeEach(() => {
+    fixture = undefined;
   });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(TestGraphicalTakeoffToolbar);
+    fixture.detectChanges();
+  }
 
   describe('active tool state', () => {
     it('should reset state when the tool is undefined', () => {
@@ -125,7 +167,9 @@ describe('GraphicalTakeoffToolbar', () => {
         .find((tool) => tool.command === COMMAND.drawAnnotation);
       annotationTool.state = true;
 
-      activeCanvasService.activeTool$.next(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(signal(undefined));
+
+      createComponent();
 
       expect(annotationTool.state).toBeFalse();
     });
@@ -135,83 +179,98 @@ describe('GraphicalTakeoffToolbar', () => {
         .concat(nonTakeoffTools)
         .find((tool) => tool.command === COMMAND.drawAnnotation);
 
+      const canvasTool = signal(undefined);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool').and.returnValue(canvasTool);
+
+      createComponent();
       expect(annotationTool.state).toBeFalsy();
 
-      activeCanvasService.activeTool$.next({ name: 'drawLine' });
+      canvasTool.set({ name: AnnotationGroupType.lineHighlighter });
+      fixture.detectChanges();
       expect(annotationTool.state).toBeTruthy();
 
-      activeCanvasService.activeTool$.next({ name: 'otherTool' });
+      canvasTool.set({ name: AnnotationGroupType.arrow });
+      fixture.detectChanges();
       expect(annotationTool.state).toBeFalsy();
     });
 
     it('should change the state for polarTool', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
       const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
 
-      const polarSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.polarMode$ = polarSubject.asObservable();
+      const polarMode = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'polarMode', 'get').and.returnValue(polarMode);
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
+      createComponent();
+
       expect(polarTool.state).toEqual(false);
 
-      polarSubject.next(true);
+      polarMode.set(true);
+      fixture.detectChanges();
+
       expect(polarTool.state).toEqual(true);
     });
 
-    it('should change the state for drawingCompare tool', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
-
-      const drawingCompareSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.drawingCompareMode$ = drawingCompareSubject.asObservable();
-
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
-      expect(drawingCompareTool.state).toEqual(false);
-
-      drawingCompareSubject.next(true);
-      expect(drawingCompareTool.state).toEqual(true);
-    });
-
-    it('should change the state for crosshairTool', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
+    it('should change the state for isCrossHairEnabled', () => {
       const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
 
-      const crosshairSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.isCrossHairEnabled$ = crosshairSubject.asObservable();
+      const isCrossHairEnabled = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled', 'get').and.returnValue(isCrossHairEnabled);
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
+      createComponent();
+
       expect(crosshairTool.state).toEqual(false);
 
-      crosshairSubject.next(true);
+      isCrossHairEnabled.set(true);
+      fixture.detectChanges();
+
       expect(crosshairTool.state).toEqual(true);
     });
 
+    it('should change the state for pointTextTool', () => {
+      const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
+
+      const isPointTextActive = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'pointText', 'get').and.returnValue(isPointTextActive);
+
+      createComponent();
+
+      expect(pointTextTool.state).toEqual(false);
+
+      isPointTextActive.set(true);
+      fixture.detectChanges();
+
+      expect(pointTextTool.state).toEqual(true);
+    });
+
     it('should change the state for toggleAnnotationsTool', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
       const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
 
-      const toggleAnnotationsSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.toggleAnnotations$ = toggleAnnotationsSubject.asObservable();
+      const areAnnotationsHidden = signal(false);
+      spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden', 'get').and.returnValue(areAnnotationsHidden);
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
+      createComponent();
+
       expect(toggleAnnotationsTool.state).toEqual(false);
 
-      toggleAnnotationsSubject.next(true);
+      areAnnotationsHidden.set(true);
+      fixture.detectChanges();
+
       expect(toggleAnnotationsTool.state).toEqual(true);
     });
 
-    it('should change the state for pointTextTool', () => {
-      class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {}
-      const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
+    it('should change the state for drawingCompare tool', () => {
+      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
 
-      const pointTextSubject = new BehaviorSubject<boolean>(false);
-      activeCanvasService.pointText$ = pointTextSubject.asObservable();
+      const isDrawingCompareModeActive = signal(false);
+      spyOnProperty(drawingCompareApi, 'drawingCompareMode', 'get').and.returnValue(isDrawingCompareModeActive);
 
-      graphicalTakeoffToolbar = new TestGraphicalTakeoffToolbar(activeCanvasService, false, toolsService);
-      expect(pointTextTool.state).toEqual(false);
+      createComponent();
+      expect(drawingCompareTool.state).toEqual(false);
 
-      pointTextSubject.next(true);
-      expect(pointTextTool.state).toEqual(true);
+      isDrawingCompareModeActive.set(true);
+      fixture.detectChanges();
+
+      expect(drawingCompareTool.state).toEqual(true);
     });
   });
 });

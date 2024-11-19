@@ -8,15 +8,15 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsFacade, SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
-import { CreateTypicalRequest, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { cloneDeep, isEqual } from 'lodash';
 
 @Component({
   selector: 'manage-typicals',
@@ -60,12 +60,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   estimateId: string;
   trimOption: string;
   typicalExists: boolean;
-  selectedTypical: { id: string; name: string };
   estimateLineItemIds: string[];
-  selectedEstimateLineItems$: Observable<EstimateLineItem[]> ;
+  selectedEstimateLineItems: EstimateLineItem[];
   selectedWbsCategory: { id: string; name: string };
   wbsTags: WbsTagForTypical[] = [];
   customerForestId: string;
+  typicalDefinition: TypicalDefinition;
+  wbsTagsList: WbsTagForTypical[];
+  editTypicalRequest: TypicalDefinition;
+  showTypicalPopUp = false;
 
   get typicalName() {
     return this.manageTypicalsForm.get('typicalsName') || null;
@@ -84,24 +87,18 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private typicalsFacade: TypicalsFacade,
     private estimatesApi: EstimatesApi,
-    private estimateTakeoffApi: EstimateTakeoffApi,
-    private wbsApi: HcuiWbsApi
+    private wbsApi: HcuiWbsApi,
+    private selectedItemsSignalService: SelectedItemsSignalService
   ) {
-    this.selectedEstimateLineItems$ = this.estimateTakeoffApi.selectedItems$;
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
 
-    this.estimateTakeoffApi.selectedTypical$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedTypical) => {
-      this.selectedTypical = selectedTypical;
-    });
-
-    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => this.customerForestId = forestId);
+    this.wbsApi.customerForestId$.pipe(take(1)).subscribe((forestId) => (this.customerForestId = forestId));
   }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
-
     this.typicalsFacade.isExistingTypical$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -110,20 +107,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       .subscribe((typicalExists) => {
         this.typicalExists = typicalExists;
 
-        if (!typicalExists) {
-          this.isSpinnerVisible$ = of(true);
-          const createTypicalRequest: CreateTypicalRequest = {
-            estimateId: this.estimateId,
-            name: this.typicalName?.value,
-            categoryId: this.selectedWbsCategory?.id,
-            categoryName: this.selectedWbsCategory?.name,
-            forestId: this.customerForestId,
-            wbsTagList: this.wbsTags,
-            typicalDefinitionIds: this.estimateLineItemIds
-          };
-          this.typicalsFacade.createTypical(createTypicalRequest);
-        } else {
+        if (typicalExists) {
           this.typicalName?.setErrors({ notUniqueName: true });
+        } else {
+          if (this.isEditTypicals) {
+            this.editTypicalRequest.typicalHeaderName = this.typicalName?.value;
+            this.submitEditTypical();
+          } else {
+            this.submitCreateTypical();
+          }
         }
       });
 
@@ -138,12 +130,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     this.isEditTypicals = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
 
     if (this.isEditTypicals) {
-      this.selectedEstimateLineItems$ = of([]) // will be loaded from api based on selected typical id
-      this.manageTypicalsForm.get('typicalsName').setValue(this.selectedTypical.name);
+      this.typicalsFacade.typicalDefinition$
+        .pipe(
+          takeUntil(this.unsubscribe$),
+          filter((typicalDefinition) => typicalDefinition != null)
+        )
+        .subscribe((typicalDefinition) => {
+          this.typicalDefinition = cloneDeep(typicalDefinition);
+          this.selectedEstimateLineItems = this.typicalDefinition.items;
+          this.selectedItemsSignalService.setSelectedItems(this.typicalDefinition.items);
+          this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
+          this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
+          this.wbsTags = cloneDeep(this.typicalDefinition.tags);
+          this.selectedWbsCategory = { id: this.typicalDefinition.categoryId, name: this.typicalDefinition.categoryName };
+
+          this.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId:  this.typicalDefinition.typicalHeaderId };
+          this.showTypicalPopUp = true;
+
+        });
     } else {
-      this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-        this.estimateLineItemIds = items.map(item => item.id);
-      });
+      this.selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
+      this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
+      this.showTypicalPopUp = true;
     }
 
     this.manageTypicalsForm.controls.typicalsName.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -162,7 +170,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           this.closePopUp();
         } else if (isErrorOnTypical) {
           this.isSpinnerVisible$ = of(false);
-          this.typicalsFacade.resetTypicalCreated();
+          this.typicalsFacade.resetTypical();
+
+          if(this.isEditTypicals) {
+            this.showTypicalPopUp = true;
+          }
         }
       });
   }
@@ -174,7 +186,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypicalCreated();
+    this.typicalsFacade.resetTypical();
 
     //remove outlet route
     const outlets = {};
@@ -189,25 +201,59 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     this.isOnSubmit = true;
+
     if (this.manageTypicalsForm.valid) {
-      if(!this.isEditTypicals) {
-        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+      if (this.isEditTypicals) {
+        if (this.typicalName.value.localeCompare(this.typicalDefinition.typicalHeaderName, undefined, { sensitivity: 'base' }) !== 0) {
+          this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
+        } else {
+          this.submitEditTypical();
+        }
       } else {
-        this.isSpinnerVisible$ = of(true);
-
-        const editTypicalRequest = {
-          estimateId: this.estimateId,
-          name: this.typicalName?.value,
-        };
-
-        this.typicalsFacade.editTypical(editTypicalRequest);
+        this.typicalsFacade.isExistingTypical({ estimateId: this.estimateId, name: this.typicalName?.value });
       }
     }
+  }
+
+  submitCreateTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    const createTypicalRequest: CreateTypicalRequest = {
+      estimateId: this.estimateId,
+      name: this.typicalName?.value,
+      categoryId: this.selectedWbsCategory?.id,
+      categoryName: this.selectedWbsCategory?.name,
+      forestId: this.customerForestId,
+      wbsTagList: this.wbsTags,
+      typicalDefinitionIds: this.estimateLineItemIds,
+    };
+
+    this.typicalsFacade.createTypical(createTypicalRequest);
+  }
+
+  submitEditTypical() {
+    this.isSpinnerVisible$ = of(true);
+
+    if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
+      this.editTypicalRequest.tags = this.wbsTags;
+    }
+
+    if(this.estimateLineItemIds.length !== this.typicalDefinition.items.length) {
+      this.editTypicalRequest.items =
+        this.typicalDefinition.items.filter(item => this.estimateLineItemIds.includes(item.id));
+    }
+
+    this.typicalsFacade.editTypical(this.editTypicalRequest);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
     this.selectedWbsCategory = category;
     this.wbsTags = [];
+
+    if(this.isEditTypicals) {
+      this.editTypicalRequest.categoryId = category.id;
+      this.editTypicalRequest.categoryName = category.name;
+    }
   }
 
   onWbsTagListUpdated(wbsTag: WbsTagForTypical) {
@@ -221,15 +267,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     }
   }
 
-  onItemRemoved(estimateLineItemId: string) {
-    const index = this.estimateLineItemIds.findIndex((id) => id === estimateLineItemId);
-    if(index != -1) {
-      this.estimateLineItemIds.splice(index, 1);
-    }
+  onItemRemoved(estimateLineItemIds: string[]): void {
+    this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
+    this.selectedItemsSignalService.deleteSelectedItems(estimateLineItemIds);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 }
-

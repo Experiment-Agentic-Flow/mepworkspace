@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of, skip } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, skip } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -81,6 +81,7 @@ describe('PurchaseListItemDetailsComponent', () => {
       setSelectedProduct: jest.fn,
       allUserProjectsItems$: EMPTY,
       selectedProduct$: of(MOCK_PURCHASE_LIST_ITEMS[0]),
+      navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
     });
 
     await TestBed.configureTestingModule({
@@ -206,7 +207,7 @@ describe('PurchaseListItemDetailsComponent', () => {
     it('should return the correct counter configuration for a product in the quick list', () => {
       component.quickList = mockQuickList;
       const result = component.getCounterConfig(mockProduct);
-      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 100 });
+      expect(result).toEqual({ counter: 3, uom: QuantityUom.FT, step: 1 });
     });
 
     it('should return default values if the product is not in the quick list', () => {
@@ -217,7 +218,7 @@ describe('PurchaseListItemDetailsComponent', () => {
       expect(result).toEqual({
         counter: component.selectedProduct.quantity,
         uom: component.selectedProduct.quantityUom,
-        step: 100
+        step: 1,
       });
     });
   });
@@ -234,5 +235,4 @@ describe('PurchaseListItemDetailsComponent', () => {
       expect(changeProductQuantitySpy).toHaveBeenCalledWith('123', '1', 4);
     });
   });
-
 });

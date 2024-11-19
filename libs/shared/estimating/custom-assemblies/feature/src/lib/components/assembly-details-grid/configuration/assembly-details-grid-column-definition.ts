@@ -70,17 +70,6 @@ export class AssemblyDetailsGridColumnDefinition {
     width: 90,
   });
 
-  baseOld = createColumnOptions({
-    dataField: 'calculationBase',
-    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
-    cssClass: Constants.READ_ONLY_CELL,
-    allowSorting: false,
-    allowResizing: false,
-    allowSearch: false,
-    allowFiltering: false,
-    width: 100,
-  });
-
   base = createColumnOptions({
     dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
@@ -138,24 +127,6 @@ export class AssemblyDetailsGridColumnDefinition {
     });
   }
 
-  get quantityOld(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: Constants.QUANTITY,
-      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
-      allowResizing: false,
-      allowSorting: false,
-      allowFiltering: false,
-      allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0 },
-      width: 90,
-      customCellTemplate: {
-        templateName: 'quantityCellTemplate',
-        component: QuantityCellTemplateComponent,
-      },
-      validationRules: this.getQuantityValidations(),
-    });
-  }
-
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
       dataField: Constants.QUANTITY,
@@ -164,7 +135,7 @@ export class AssemblyDetailsGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0 },
+      editorOptions: { format: '#0.00', step: 0.01 },
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -188,14 +159,6 @@ export class AssemblyDetailsGridColumnDefinition {
       })
     );
     validationRules.push(
-      createCustomRule({
-        reevaluate: false,
-        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyWholeNumberQuantityMessage'),
-        validationCallback: this.validateQuantityForCountItems,
-      })
-    );
-
-    validationRules.push(
       createRangeRule({
         min: this.minQuantityFrequency,
         max: this.maxQuantityFrequency,
@@ -211,14 +174,6 @@ export class AssemblyDetailsGridColumnDefinition {
 
   validateQuantity(eventArg): boolean {
     return eventArg.value > 0;
-  }
-
-  validateQuantityForCountItems(eventArg): boolean {
-    const data: AssemblyItemUi = eventArg.data;
-    if (data.calculationBase === CalculationBaseType.Count && !Number.isInteger(eventArg.value)) {
-      return false;
-    }
-    return true;
   }
 
   baseCalculateDisplayValue(item) {

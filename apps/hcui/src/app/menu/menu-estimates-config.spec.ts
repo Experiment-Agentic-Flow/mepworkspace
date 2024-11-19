@@ -118,13 +118,9 @@ describe('MenuEstimatesConfig', () => {
   ];
   const companySettings: CompanySettings = <any>{
     region: region,
-    selectedIndustries: [],
   };
 
   const wbsStateServiceStub: WbsStateService = <any>{
-    get featureProFixedWBS$() {
-      return of([false]);
-    },
     get companySettings$() {
       return of(companySettings);
     },
@@ -505,16 +501,10 @@ describe('MenuEstimatesConfig', () => {
       ];
       const companySettings: CompanySettings = <any>{
         region: region,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.HVAC,
-          DiscriminatorIndustry.Mechanical,
-        ],
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
       spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
@@ -588,16 +578,10 @@ describe('MenuEstimatesConfig', () => {
       ];
       const companySettings: CompanySettings = <any>{
         region: region,
-        selectedIndustries: [
-          DiscriminatorIndustry.Electrical,
-          DiscriminatorIndustry.HVAC,
-          DiscriminatorIndustry.Mechanical,
-        ],
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
       spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);

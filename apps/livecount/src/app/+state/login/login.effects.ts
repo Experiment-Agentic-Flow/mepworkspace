@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   applicationSettingsFailure,
@@ -8,8 +10,9 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -18,20 +21,22 @@ import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/oper
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from './../../app.constants';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class LoginEffects {
   private environmentFeatures = environment.features;
+  private allJobsPageFlag = toSignal(
+    this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_AllJobsPage))
+  );
+  private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$);
 
   constructor(
     private actions$: Actions,
     private router: Router,
-    private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
     private estimatesFacade: EstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private authenticateApi: AuthenticateApi
   ) {}
 
   customerSelection$ = createEffect(() =>
@@ -108,11 +113,13 @@ export class LoginEffects {
     )
   );
 
-  navigateToJobs$ = createEffect(
+  navigateToHome$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
-        tap(() => this.navigateToJobs())
+        tap(() =>
+          this.allJobsPageFlag() && this.isStandaloneBrowserApp() ? this.navigateToAllJobs() : this.navigateToJobs()
+        )
       ),
     { dispatch: false }
   );
@@ -156,6 +163,10 @@ export class LoginEffects {
 
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
+  }
+
+  private navigateToAllJobs() {
+    this.router.navigate([ROUTE_PATHS.ALL_JOBS]);
   }
 
   private navigateToRegion() {

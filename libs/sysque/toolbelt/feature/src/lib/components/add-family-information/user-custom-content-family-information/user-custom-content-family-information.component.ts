@@ -64,10 +64,6 @@ export class UserCustomContentFamilyInformation implements OnInit {
     };
   }
 
-  private alertHeight = 885;
-  private withoutAlertHeight = 815;
-  private selectedPath: string = '';
-
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
   ) {}
@@ -130,17 +126,17 @@ export class UserCustomContentFamilyInformation implements OnInit {
       {
         label: GlobalConstants.DISCIPLINE_LABEL,
         value: this.item.supportDiscipline,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.PART_TYPE_LABEL,
         value: this.item.fittingType,
-        isEditable: true,
+        isEditable: false,
       },
       {
         label: GlobalConstants.CATEGORY_LABEL,
-        value: this.item.category,
-        isEditable: true,
+        value: this.item.familyCategoryName,
+        isEditable: false,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
@@ -168,6 +164,7 @@ export class UserCustomContentFamilyInformation implements OnInit {
         isMetric: this.isMetric,
         height: '30',
         width: '122',
+        minValue: 0
       },
     ];
   }
@@ -279,7 +276,9 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   public onAttachFileClicked(): void {
     this.selectedPathSubscription = this.addFamilyInformationFacade.getPdfLocationPath().subscribe((data) => {
-      this.selectedPath = data;
+      if (!data) {
+        return;
+      }
       this.fileName = data.split('\\').pop()?.split('/').pop() || '';
       this.item.pdfLocation = data;
     });
@@ -296,7 +295,12 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public onConnectorValueChanged($event: { value: string; label: string; index: number }): void {
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[$event.index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -335,23 +339,23 @@ export class UserCustomContentFamilyInformation implements OnInit {
   }
 
   public validateInput(): boolean {
-    if (this.item.addedWireLength === '') {
+    if (this.item.addedWireLength === null || this.item.addedWireLength === '') {
       this.showAlert(GlobalConstants.ENTER_ADDED_WIRE_LENGTH, AlertStatus.Warning);
       return false;
     }
-    if (this.item.manufacturer === '') {
+    if (this.item.manufacturer === null || this.item.manufacturer === '') {
       this.showAlert(GlobalConstants.ENTER_MANUFACTURER_NAME, AlertStatus.Warning);
       return false;
     }
-    if (this.item.model === '') {
+    if (this.item.model === null || this.item.model === '') {
       this.showAlert(GlobalConstants.ENTER_PART_ID, AlertStatus.Warning);
       return false;
     }
-    if (this.item.nominalSize === '') {
+    if (this.item.nominalSize === null || this.item.nominalSize === '') {
       this.showAlert(GlobalConstants.ENTER_NOMINAL_SIZE, AlertStatus.Warning);
       return false;
     }
-    if (this.item.pdfLocation === '') {
+    if (this.item.pdfLocation === null || this.item.pdfLocation === '') {
       this.showAlert(GlobalConstants.SELECT_PDF_PATH, AlertStatus.Warning);
       return false;
     }
@@ -360,14 +364,12 @@ export class UserCustomContentFamilyInformation implements OnInit {
 
   //#region alert
   private showAlert(message: string, alertStatus: AlertStatus): void {
-    this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertStatus = alertStatus;
     this.isAlertVisible = true;
   }
 
   public hideAlert(): void {
-    this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
     this.warningMessage = '';
     this.isAlertVisible = false;
   }

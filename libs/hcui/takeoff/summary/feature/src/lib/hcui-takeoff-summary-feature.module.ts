@@ -26,8 +26,6 @@ import { SendQuoteComponent } from './components/send-quote/send-quote.component
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
-
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
@@ -55,6 +53,7 @@ import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
+import {SharedUserInterfaceMepNotificationCardModule} from '@hcworkspace/shared/user-interface/mep-notification-card';
 
 export const summaryRoutes: Route[] = [
   {
@@ -110,7 +109,6 @@ export const summaryRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
-    SharedLegacyUiCommonModule,
     CommonModule,
     RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
@@ -139,6 +137,7 @@ export const summaryRoutes: Route[] = [
     SharedUserInterfaceMepItemInfoModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepProgressDialogModule,
+    SharedUserInterfaceMepNotificationCardModule,
     DxFileUploaderModule,
   ],
   declarations: [

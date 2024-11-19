@@ -7,6 +7,8 @@ import { RotateElementComponent } from './rotate-element.component';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('RotateSegmentComponent', () => {
   let component: RotateElementComponent;
@@ -15,12 +17,14 @@ describe('RotateSegmentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RotateElementComponent],
-      imports: [MockModule(DxNumberBoxModule), MockModule(DxButtonModule)],
+      imports: [CommonModule, MockModule(DxNumberBoxModule), MockModule(DxButtonModule)],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(RotateElementComponent);
     component = fixture.componentInstance;
-    component.emitRotationValue = jest.fn();
+    component.emitRotationAction = jest.fn();
+    component.emitRotationValueChanged = jest.fn();
     fixture.detectChanges();
   });
 
@@ -29,13 +33,22 @@ describe('RotateSegmentComponent', () => {
   });
 
   it('should updateRotationValue', () => {
+    // Act
     component.updateRotationValue({ value: 5 });
+
+    // Assert
     expect(component.rotationValue).toBe(5);
+    expect(component.emitRotationValueChanged).toHaveBeenCalledWith(5);
   });
 
   it('should call emitRotationValue with the rotationValue and direction when emitRotationCommand is called', () => {
+    // Arrange
     const direction = RotateElementDirection.Left;
+
+    // Act
     component.emitRotationCommand(direction);
-    expect(component.emitRotationValue).toHaveBeenCalledWith(90, direction);
+
+    // Assert
+    expect(component.emitRotationAction).toHaveBeenCalledWith(90, direction);
   });
 });

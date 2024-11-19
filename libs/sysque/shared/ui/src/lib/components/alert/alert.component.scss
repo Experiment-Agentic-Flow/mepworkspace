@@ -1,6 +1,7 @@
 .main-div {
   border-radius: 3px;
   border: 1px solid #e7e7e7 !important;
+  height: 100%;
 }
 
 .alert-error {
@@ -21,11 +22,12 @@
 
 .icon-size {
   font-size: 18px;
+  transform: translateY(-2px);
 }
 
 .alert-title {
   font-size: 14px;
-  transform: translateY(-2px);
+  color: black;
 }
 
 .alert-message {
@@ -33,12 +35,32 @@
   white-space: normal;
   word-break: break-word;
   overflow-y: auto;
+  color: black;
+}
+
+.d-flex {
+  display: flex;
+  width: 100%;
+}
+
+.flex-grow-1 {
+  flex-grow: 1;
+}
+
+.ml-auto {
+  margin-left: auto;
+}
+
+.close-button-wrapper {
+  display: flex;
+  align-items: center;
 }
 
 .close-button {
   cursor: pointer;
   transform: translate(2px, -2px);
   font-size: 20px;
+  color: black;
 }
 
 .icon-red {

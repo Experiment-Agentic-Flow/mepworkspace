@@ -4,8 +4,8 @@ import { MockDirective } from 'ng-mocks';
 import { DxTemplateDirective } from 'devextreme-angular';
 
 describe('SizeEditTemplateComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [SizeEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
@@ -23,7 +23,7 @@ describe('SizeEditTemplateComponent', () => {
 
     const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2', '3'] }, setValue: () => {} };
 
-    const setSpy = spyOn(cellInfo, 'setValue');
+    const setSpy = jest.spyOn(cellInfo, 'setValue');
 
     component.changeSizeValue(cellInfo);
 
@@ -90,14 +90,12 @@ describe('SizeEditTemplateComponent', () => {
 
     const sizeInput = document.createElement('input');
     sizeInput.value = '123';
-    spyOn(sizeInput, 'select');
+    jest.spyOn(sizeInput, 'select');
 
     const e: any = { target: sizeInput };
 
     component.onFocus(e);
-
-    expect(sizeInput.selectionStart).toEqual(3);
-    expect(sizeInput.selectionEnd).toEqual(3);
+    expect(sizeInput.select).toHaveBeenCalled();
   });
 
   it('changeSizeValue() should set sizeString value', () => {
@@ -107,7 +105,7 @@ describe('SizeEditTemplateComponent', () => {
 
     const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2'] }, setValue: () => {} };
 
-    const setSpy = spyOn(cellInfo, 'setValue');
+    const setSpy = jest.spyOn(cellInfo, 'setValue');
 
     component.changeSizeValue(cellInfo);
 

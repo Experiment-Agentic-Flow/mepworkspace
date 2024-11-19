@@ -1,6 +1,7 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { fromEvent, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -23,12 +24,18 @@ export class DebugToolsPanelComponent implements OnDestroy {
   takeoffMode = this.takeoffModes[0];
   accessToken = '';
   description = '';
+  subJobId = '';
+  subJobName = '';
 
   readingMouseOffset = false;
   canvasMouseX = -1;
   canvasMouseY = -1;
 
-  constructor(private annotationsFacade: AnnotationsFacade, private stateService: StateService) {
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private estimatesApi: EstimatesApi,
+    private stateService: StateService
+  ) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing?.id;
     });
@@ -53,6 +60,11 @@ export class DebugToolsPanelComponent implements OnDestroy {
       this.groupId = group.id;
       this.multiPageId = group.multiPageId;
       this.description = group.description;
+      this.subJobId = group.subJobId;
+    });
+
+    this.estimatesApi.selectedSubJob$.pipe(take(1)).subscribe((subJob) => {
+      this.subJobName = subJob?.name;
     });
   }
 

@@ -152,5 +152,4 @@ export class ProcessingService {
   public getProcessingTakeOffFittings(): number {
     return this.processingTakeOffFittingsSubject.getValue();
   }
-  
 }

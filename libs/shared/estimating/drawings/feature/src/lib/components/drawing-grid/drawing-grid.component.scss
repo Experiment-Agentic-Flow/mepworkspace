@@ -369,3 +369,24 @@
     align-items: center;
   }
 }
+
+:host ::ng-deep .scaleSelectionDropdownWrapper {
+  height: 36px !important;
+  line-height: normal !important;
+
+  .cell-scale-select-dropdown {
+    height: 100%;
+
+    .ng-select-container {
+      height: 100%;
+      border-color: #e2e2e7;
+    }
+  }
+}
+
+::ng-deep #total-drawings {
+  margin-left: 16px;
+  font-size: $font-size-12;
+  font-weight: $font-weight-regular;
+  line-height: 21px;
+}

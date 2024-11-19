@@ -9,7 +9,6 @@ export interface IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
-  TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -40,7 +39,6 @@ export interface IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
-  TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -51,6 +49,7 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
+  TruEst_MultipleDuplicateAuditTrail: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -65,7 +64,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
-  TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
@@ -101,7 +99,6 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
-  TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
@@ -116,6 +113,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_RealignDrawings: boolean;
   LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
+  TruEst_MultipleDuplicateAuditTrail: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -130,7 +128,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LMP: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
-  TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_AutoCount: false,
@@ -166,7 +163,6 @@ export const initialFeatureData: FeatureToggleData = {
   LC_3dQuantityTakeoff: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
-  TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
   TruEst_DEV_SaveEditedAssembly: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
@@ -181,4 +177,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_RealignDrawings: false,
   LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,
+  TruEst_MultipleDuplicateAuditTrail: false,
 };

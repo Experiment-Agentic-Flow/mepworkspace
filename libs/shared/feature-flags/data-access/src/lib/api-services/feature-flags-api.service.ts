@@ -25,7 +25,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureMCAALabor$ = this.featureFlagsFacade.featureMCAALabor$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
   featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
-  featureProFixedWBS$ = this.featureFlagsFacade.featureProFixedWBS$;
   featureLineItemAttachments$ = this.featureFlagsFacade.featureLineItemAttachments$;
   featureLMP$ = this.featureFlagsFacade.featureLMP$;
 
@@ -34,7 +33,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureImproveFavorites$ = this.featureFlagsFacade.featureImproveFavorites$;
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
-  featureSplitPrimaryDrawing$ = this.featureFlagsFacade.featureSplitPrimaryDrawing$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
   featureTruEstDevTopazPriceUpdateMock$ =  this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
   featureMigrateLegacyItems$ = this.featureFlagsFacade.featureMigrateLegacyItems$;
@@ -44,6 +42,7 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
+  featureMultipleDuplicateAuditTrail$ = this.featureFlagsFacade.featureMultipleDuplicateAuditTrail$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 

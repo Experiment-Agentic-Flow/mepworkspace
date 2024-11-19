@@ -15,6 +15,7 @@
           [position]="ProductTilePosition.Absolute"
           [itemHeight]="config.itemHeight"
           [margin]="config.margin"
+          (productClicked)="onProductClick($event)"
         ></mep-product-tile>
       </ng-container>
     </div>

@@ -32,32 +32,57 @@ describe('VersionDrawingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
-      const versionDrawingRequest = {
+      const versionDrawingRequests = [{
         correlationId: 'correlation-id',
         originalDrawingId: 'drawing1',
         revisedDrawingId: 'drawing2',
-        matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         estimateId: 'estimate-id'
-      }
+      }]
       subject
         .orchestrateCopyAnnotationsToNewDrawing(
-          versionDrawingRequest
+          versionDrawingRequests
         )
         .subscribe((drawings) => {});
 
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({
+      expect(req.request.body).toEqual([{
         originalDrawingId: 'drawing1',
         revisedDrawingId: 'drawing2',
         transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         estimateId: 'estimate-id',
         correlationId: 'correlation-id',
+      }]);
+
+      req.flush([]);
+    });
+  });
+
+  describe('orchestrateCopyAnnotationsCancelRequested', () => {
+    it('should send a post request to orchestrate the cancel version drawings process', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: VersionDrawingsService = TestBed.inject(VersionDrawingsService);
+      const correlationIds = ['correlationId1', 'correlationId2'];
+      const estimateId = 'estimateId';
+
+      subject
+        .orchestrateCopyAnnotationsCancelRequested(
+          correlationIds,
+          estimateId
+        )
+        .subscribe((cancel) => {});
+
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/cancelVersions`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({
+        correlationIds,
+        estimateId
       });
 
       req.flush([]);
     });
   });
 
- 
 });

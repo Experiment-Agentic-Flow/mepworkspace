@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
@@ -28,6 +28,11 @@ import { AddFittingBtnModule } from '../add-fitting-btn';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { MockModule } from 'ng-mocks';
 import { SysqueNumberBoxVM } from '../../../../../../shared/ui/src/lib/models/sysque-number-box-vm';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { ItemReorderInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item-reorder-info';
+import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar/sysque-progress-bar.module';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.module';
+import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service/sysque-gauge-take-off-service.module';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -41,7 +46,7 @@ describe('CategoryScopeComponent', () => {
     isSysQueConnectOn: false,
   }; 
 
-  const mockCategoryScopeFacade = {
+  const facade = {
     registerControllers: jest.fn(),
     sendDrawingOptions: jest.fn(),
     tooltipMouseEnter: jest.fn(),
@@ -66,6 +71,8 @@ describe('CategoryScopeComponent', () => {
     updateManageSrcStateFittingListProperty: jest.fn(),
     updateLocalStorageForEditDuplicateAlert: jest.fn(),
     updateManageDestStateFittingListProperty: jest.fn(),
+    saveNewFittingsOrder: jest.fn(),
+    isTooltipOn: jest.fn().mockReturnValue(of(true)),
     windowKey: {
       next: jest.fn(),
     },
@@ -226,11 +233,8 @@ describe('CategoryScopeComponent', () => {
     height: ''
   };
 
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
   afterEach(() => {
+    jest.clearAllMocks();
     jest.clearAllTimers();
     clearTimeout(component.tooltipTimeout);
   });
@@ -253,12 +257,15 @@ describe('CategoryScopeComponent', () => {
         MockModule(SysqueTooltipModule),
         MockModule(AddFittingBtnModule),
         MockModule(SysqueAlertModule),
+        MockModule(SysqueProgressBarModule),
+        MockModule(SysqueContextMenuModule),
+        MockModule(SysqueGaugeTakeOffServiceModule),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
+        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: facade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -276,6 +283,7 @@ describe('CategoryScopeComponent', () => {
       { tabName: 'Category 1', tabType: 'test', isCustomContent: 'test' },
       { tabName: 'Category 2', tabType: 'test', isCustomContent: 'test' },
     ];
+    jest.spyOn(facade, 'isTooltipOn').mockReturnValue(of(true));
 
     component.categoryList$ = of(mockCategories);
 
@@ -344,7 +352,7 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
+    const spy = jest.spyOn(facade, 'sendDrawingOptions');
 
     component.onItemClick(item);
 
@@ -435,11 +443,14 @@ describe('CategoryScopeComponent', () => {
       panelName: 'panelName',
       wirefillSpec: 'wirefillSpec',
       checkBoxConfigs: mockCheckBoxConfigs,
-      cableTrayNumberText: ctNumberText
+      cableTrayNumberText: ctNumberText,
+      takeOffLength: ''
     }; 
-    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
-    const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
-    jest.spyOn(mockCategoryScopeFacade, 'getSysqueConnectState').mockReturnValue(true);
+    component.showTakeOffDialog = false;
+    component.selectedTakeOffItem = item;
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+    const spy = jest.spyOn(facade, 'sendDrawingOptions');
+    jest.spyOn(facade, 'getSysqueConnectState').mockReturnValue(true);
     component.onItemClick(item);
 
     const expectedDrawingObject: DockableDrawingObject = {
@@ -455,6 +466,7 @@ describe('CategoryScopeComponent', () => {
       wireFillSpec: dockedState.wirefillSpec,
       circuits: expectedCheckBoxConfigs,
       cableTrayNumberText: dockedState.cableTrayNumberText,
+      takeOffLength: '',
     };
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
   });
@@ -792,6 +804,7 @@ describe('CategoryScopeComponent', () => {
     const i = 1;
     component.fittingList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
+    jest.useFakeTimers();
 
     component.tooltipMouseEnter(i);
     jest.advanceTimersByTime(3000);
@@ -820,25 +833,47 @@ describe('CategoryScopeComponent', () => {
     expect(cdrSpy).toHaveBeenCalled();
   });
 
-  it('should hide tooltip for all fitting items except the specified one on mouse leave', () => {
+  it('should hide tooltip and clear hoveredItemIndex after timeout', () => {
     const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
+    
+    // Use fake timers to control the setTimeout function
+    jest.useFakeTimers();
+  
+    // Spy on the window.setTimeout function
+    const setTimeoutSpy = jest.spyOn(window, 'setTimeout');
+  
     const event = {
-      relatedTarget: {
-        classList: {
-          contains: jest.fn().mockReturnValue(false),
-        },
-        closest: jest.fn().mockReturnValue(null),
-      },
+      relatedTarget: { classList: { contains: jest.fn().mockReturnValue(false) }, closest: jest.fn() }
     };
-    const index = 0;
-    component.fittingList = [fittingItem1, fittingItem2];
-
-    component.tooltipMouseLeave(event, index);
-
+  
+    // Initialize fittingList with at least one element
+    component.fittingList = [fittingItem1];
+  
+    // Set hoveredItemIndex to 0 to simulate an active item
+    component.hoveredItemIndex = 0;
+  
+    // Call the method
+    component.tooltipMouseLeave(event, 0);
+  
+    // Check if setTimeout has been called
+    expect(setTimeoutSpy).toHaveBeenCalled();
+    
+    // Fast-forward the timers
+    jest.runAllTimers();
+  
+    // Check if the tooltip visibility was set to false after the timeout
     expect(component.fittingList[0].tooltipVisible).toBe(false);
-    expect(component.fittingList[1].tooltipVisible).toBe(false);
+    
+    // Check if hoveredItemIndex is cleared
+    expect(component.hoveredItemIndex).toBeNull();
+    
+    // Check if detectChanges was called
     expect(cdrSpy).toHaveBeenCalled();
+  
+    // Cleanup spies
+    setTimeoutSpy.mockRestore();
   });
+  
 
   it('should clear the tooltip timeout if it is set', () => {
     component.tooltipTimeout = setTimeout(() => {}, 1000);
@@ -851,11 +886,27 @@ describe('CategoryScopeComponent', () => {
 
   it('should not call clearTimeout if tooltipTimeout is not set', () => {
     component.tooltipTimeout = null;
+    jest.useFakeTimers();
     jest.spyOn(window, 'clearTimeout');
 
     component.tooltipContainerMouseEnter();
 
     expect(clearTimeout).not.toHaveBeenCalled();
+  });
+
+  it('should hide tooltip and reset hoveredItemIndex on mouse leave', () => {
+    // Arrange
+    component.hoveredItemIndex = 0;
+    fittingItem1.tooltipVisible = true;
+    component.fittingList = [fittingItem1];
+
+    // Act
+    component.tooltipContainerMouseLeave();
+    jest.advanceTimersByTime(1000);
+
+    // Assert
+    expect(component.fittingList[0].tooltipVisible).toBe(false);
+    expect(component.hoveredItemIndex).toBeNull();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
@@ -1067,7 +1118,7 @@ describe('CategoryScopeComponent', () => {
       isHangerNeeded: false,
       isSysQueConnectOn: false,
     }; 
-    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
     jest.spyOn(component, 'setRemoveDefaultLogic');
@@ -1564,7 +1615,7 @@ it('should handle "remove default"', () => {
   });
 
   it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
-    const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
+    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
     component.addFittingClickedNotification();
 
@@ -1582,7 +1633,7 @@ it('should handle "remove default"', () => {
     const key = 'key1';
 
     const expectedTooltipItems = [];
-    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+    facade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
 
     const result = component.getTooltipInputData(item, key);
 
@@ -1593,7 +1644,7 @@ it('should handle "remove default"', () => {
       isHidden: true,
     });
 
-    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+    expect(facade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
   it('should handle when tooltipVisible is false', () => {
@@ -1606,7 +1657,7 @@ it('should handle "remove default"', () => {
     const key = 'key1';
 
     const expectedTooltipItems = [];
-    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+    facade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
 
     const result = component.getTooltipInputData(item, key);
 
@@ -1617,10 +1668,25 @@ it('should handle "remove default"', () => {
       isHidden: false,
     });
 
-    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+    expect(facade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
   });
 
-  it('should hadle handleStorageEvent', () => {
+  it('should not handle any event if event is nyll', () => {
+    // Arrange
+    const event = null;
+    component.isTooltipOn = true;
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(facade.createAddFamilyInformationBasedOnItemType).not.toHaveBeenCalled();
+    expect(facade.getAddFamilyInformationDialogType).not.toHaveBeenCalled();
+    expect(component.isTooltipOn).toBeTruthy();
+  });
+
+  it('should handle FAMILY_INFORMATION_RESPONSE event', () => {
+    // Arrange
     const response = {
       Data: {
         ServiceTypes: [],
@@ -1641,14 +1707,29 @@ it('should handle "remove default"', () => {
       DialogType: 0,
     };
     const event = new StorageEvent('storage', {
-      key: 'familyInformationResponse',
+      key: GlobalConstants.FAMILY_INFORMATION_RESPONSE,
       newValue: JSON.stringify(response),
     });
 
+    // Act
     component.handleStorageEvent(event);
 
-    expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
-    
+    // Assert
+    expect(facade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
+  });
+
+  it('should not handle FAMILY_INFORMATION_RESPONSE event if new value is empty ', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.FAMILY_INFORMATION_RESPONSE,
+      newValue: '',
+    });
+
+    // Act
+    component.handleStorageEvent(event);
+
+    // Assert
+    expect(facade.createAddFamilyInformationBasedOnItemType).not.toHaveBeenCalled();
   });
   
   it('should handle SHOW_EDIT_DUPLICATE_ITEM_WINDOW event', () => {
@@ -1665,6 +1746,21 @@ it('should handle "remove default"', () => {
     
     expect(spy).toHaveBeenCalledWith(component.duplicateFitting);
   });
+  
+  it('should not handle SHOW_EDIT_DUPLICATE_ITEM_WINDOW event if event.newValue is empty', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_WINDOW,
+      newValue: '',
+    });
+    component.duplicateFitting = fittingItem1 as IFamilyInformationItem;
+
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(facade.getAddFamilyInformationDialogType).not.toHaveBeenCalledWith(component.duplicateFitting);
+  });
 
 it('should remove the item from itemIdList and update copyPasteService when cancelClick is called', () => {
     const itemIdList = ['s_1', 's_2', 's_3'];
@@ -1676,5 +1772,139 @@ it('should remove the item from itemIdList and update copyPasteService when canc
     expect(itemIdList).toEqual(['s_1', 's_3']);
     expect(spy).toHaveBeenCalledWith(['s_1', 's_3']);
     expect(item.isCopyState).toBeFalsy();
-  }); 
+  });
+
+  it('should set draggedItemIndex and add dragging class on onDragStart', () => {
+    const mockEvent = { currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'add');
+
+    component.onDragStart(mockEvent, 1);
+
+    expect(component.draggedItemIndex).toBe(1);
+    expect((mockEvent.currentTarget as HTMLElement).classList.add).toHaveBeenCalledWith('dragging');
+  });
+
+  it('should prevent default and add drag-over class on onDragOver', () => {
+    const mockEvent = { preventDefault: jest.fn(), currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'add');
+
+    component.onDragOver(mockEvent);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect((mockEvent.currentTarget as HTMLElement).classList.add).toHaveBeenCalledWith('drag-over');
+  });
+
+  it('should reorder items and remove drag-over class on onDrop when indexes are different', () => {
+    component.fittingList = [fittingItem1, fittingItem2, item];
+    
+    component.draggedItemIndex = 0;
+    const mockEvent = { preventDefault: jest.fn(), currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'remove');
+    const reorderSpy = jest.spyOn(component, 'reorderFittings');
+
+    component.onDrop(mockEvent, 1);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
+    expect(reorderSpy).toHaveBeenCalledWith(0, 1);
+    
+    expect(component.fittingList).toEqual([fittingItem2, fittingItem1, item]);
+  });
+
+  it('should not reorder items on onDrop when indexes are the same', () => {
+    component.draggedItemIndex = 0;
+    const mockEvent = { preventDefault: jest.fn(), currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'remove');
+    const reorderSpy = jest.spyOn(component, 'reorderFittings');
+
+    component.onDrop(mockEvent, 0);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
+    expect(reorderSpy).not.toHaveBeenCalled();
+  });
+
+  it('should remove drag-over class on onDragLeave', () => {
+    const mockEvent = { currentTarget: document.createElement('div') } as unknown as DragEvent;
+    jest.spyOn((mockEvent.currentTarget as HTMLElement).classList, 'remove');
+
+    component.onDragLeave(mockEvent);
+
+    expect((mockEvent.currentTarget as HTMLElement).classList.remove).toHaveBeenCalledWith('drag-over');
+  });
+
+  it('should reorder fittingList correctly in reorderFittings', fakeAsync(() => {
+    // Arrange
+    const state = new SysqueElectricalState();
+    const items: ItemReorderInfo[] = [
+      {
+        name: fittingItem2.name,
+        itemType: fittingItem2.itemType,
+        specId: fittingItem2.specId,
+        dispPosition: '1',
+        displayPosition: '0,0'
+      },
+      {
+        name: item.name,
+        itemType: item.itemType,
+        specId: item.specId,
+        dispPosition: '2',
+        displayPosition: '1,0'
+      },
+      {
+        name: fittingItem1.name,
+        itemType: fittingItem1.itemType,
+        specId: fittingItem1.specId,
+        dispPosition: '3',
+        displayPosition: '2,0'
+      }
+    ]
+    state.selectedSystem = 'Test System';
+    state.selectedCategory = 'Test Category';
+    component.fittingList = [fittingItem1, fittingItem2, item];
+
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
+    jest.spyOn(facade, 'saveNewFittingsOrder');
+
+    // Act
+    component.reorderFittings(0, 2);
+
+    tick();
+
+    // Assert
+    expect(component.fittingList).toEqual([fittingItem2, item, fittingItem1]);
+    expect(facade.saveNewFittingsOrder).toHaveBeenCalledWith(items, state.selectedSystem, state.selectedCategory);
+  }));
+
+  it('should handle tooltip on/off', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.IS_TOOLTIP_ON,
+      newValue: JSON.stringify('true'),
+    });
+    component.isTooltipOn = false;
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+
+    // Act
+    component.handleStorageEvent(event)
+
+    // Assert
+    expect(component.isTooltipOn).toBeTruthy();
+  });
+
+  it('should not handle tooltip on/off if newValue is null', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.IS_TOOLTIP_ON,
+      newValue: null
+    });
+    component.isTooltipOn = false;
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+
+    // Act
+    component.handleStorageEvent(event)
+
+    // Assert
+    expect(component.isTooltipOn).toBeFalsy();
+  });
 });

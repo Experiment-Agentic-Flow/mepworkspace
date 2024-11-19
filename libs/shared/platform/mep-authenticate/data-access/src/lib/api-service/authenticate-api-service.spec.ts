@@ -77,6 +77,22 @@ describe('AuthenticateApiService', () => {
     });
   });
 
+  describe('hasIdToken$', () => {
+    [true, false].forEach((testCase) => {
+      it('should provide the hasIdToken', (done) => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(mepAuthenticateQuery.hasIdToken, testCase);
+
+        const subject = TestBed.inject(AuthenticateApiService);
+
+        subject.hasIdToken$.subscribe((hasIdToken) => {
+          expect(hasIdToken).toEqual(testCase);
+          done();
+        });
+      });
+    });
+  });
+
   describe('deleteSession', () => {
     it('should call delete session on the facade', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);

@@ -1,0 +1,15 @@
+[
+  {
+    // Scenario : Properties for edit custom Style
+    "styleName": "_EditNameStyle",
+    "industry": "Mechanical",
+    "pointType": "GFI",
+    "linePattern": "Solid",
+    "pointSize": "25",
+    "strokeWidth": "25",
+    "pointText": "_EditPointText",
+    "highlighterWidth": "20",
+    "transparencyFiftyPercent": 43
+  }
+]
+

@@ -111,6 +111,7 @@ describe('AddFittingPopupComponent', () => {
       instance: {
         option: jest.fn(),
         selectItem: jest.fn(),
+        on: jest.fn(),
       },
       expandItem: jest.fn(),
       onItemClick: jest.fn(),
@@ -119,6 +120,7 @@ describe('AddFittingPopupComponent', () => {
         instance: {
           option: jest.fn(),
           selectItem: jest.fn(),
+          on: jest.fn(),
         },
       },
     } as unknown as FittingTreeViewComponent;
@@ -343,18 +345,14 @@ describe('AddFittingPopupComponent', () => {
     expect(component.duplicateListIndex).toBe(1);
   });
 
-  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
+  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', () => {
     jest.useFakeTimers();
     const event = 'Error message';
 
     component.onPasteError(event);
-    jest.advanceTimersByTime(3000);
 
-    expect(component.warningMessage).toBe('');
+    expect(component.warningMessage).toBe(event);
     expect(component.showDialog).toBe(false);
-
-    jest.useRealTimers();
-    done();
   });
 
   it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {

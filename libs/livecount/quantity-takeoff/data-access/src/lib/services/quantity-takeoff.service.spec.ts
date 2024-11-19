@@ -3,7 +3,7 @@ import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
-import { of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
@@ -13,6 +13,7 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import $ from 'jquery';
 import {
+  ColumnOptions,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -20,14 +21,18 @@ import {
 import { Guid } from 'guid-typescript';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
   const accessTokenValue = 'accessToken';
+  const selectedEstimatedSubject = new BehaviorSubject<Estimate>(undefined);
+  const estimateApiSpy: Partial<EstimatesApi> = {
+    selectedEstimate$: selectedEstimatedSubject.asObservable()
+  }
 
   beforeEach(() => {
     const configStub = {};
-
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
     });
@@ -48,6 +53,7 @@ describe('QuantityTakeoffService', () => {
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useValue: estimateApiSpy },
         provideMockStore(),
       ],
     });
@@ -129,41 +135,45 @@ describe('QuantityTakeoffService', () => {
     expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
   });
 
-  it('should append token on header before making request', () => {
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
-      };
-
-      return store;
-    };
-
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `quantityTakeoffURI`,
-      errorHandler: (error) => {},
-    };
-
-    const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-
-    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    const requestoptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        estimateId: '123',
-        parentId: 'testParentId',
-      },
-    };
-    quantityTakeoffService.getDataSourceConfiguration(requestoptions);
-    const beforeSendOptions = { headers: <any>{} };
-    createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
-
-    expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+  describe('onBeforeSend', () => {
+    it('should append token on header before making request', async () => {
+      const beforeSendOptions = { headers: <any>{} };
+  
+      await service[`beforeSendFn`](undefined, beforeSendOptions);
+  
+      expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+    });
+  
+    it('should not append estimate metric flag when method is not Update', async () => {
+      const mockedEstimatApi = TestBed.inject(EstimatesApi);
+      selectedEstimatedSubject.next(undefined);
+      const beforeSendOptions = { headers: <any>{}, data: undefined };
+      
+      await service[`beforeSendFn`]("DoesNotMatter", beforeSendOptions);
+  
+      expect(beforeSendOptions.data?.isMetricJob).not.toBeDefined();
+    });
+  
+    it('should append estimate metric flag as false when method is update and selectedEstimate is undefined', async () => {
+      const mockedEstimatApi = TestBed.inject(EstimatesApi);
+      selectedEstimatedSubject.next(undefined);
+      const beforeSendOptions = { headers: <any>{}, data: undefined };
+      
+      await service[`beforeSendFn`]("update", beforeSendOptions);
+  
+      expect(beforeSendOptions.data.isMetricJob).toBeDefined();
+      expect(beforeSendOptions.data.isMetricJob).toBeFalse();
+    });
+  
+    it('should append estimate metric flag as true when method is update and selectedEstimate is undefined', async () => {
+      selectedEstimatedSubject.next({ measurementSystem: MeasurementSystem.MetricScale } as any);
+      const beforeSendOptions = { headers: <any>{}, data: undefined };
+      
+      await service[`beforeSendFn`]("update", beforeSendOptions);
+  
+      expect(beforeSendOptions.data.isMetricJob).toBeDefined();
+      expect(beforeSendOptions.data.isMetricJob).toBeTrue();
+    });
   });
 
   it('should notify with a failed message for non-update request failures', () => {
@@ -202,7 +212,7 @@ describe('QuantityTakeoffService', () => {
     let result = service.getItemTypes();
 
     expect(result.length).toBe(13);
-  });
+  }); 
 
   it('should make a service call to add takeoff item', () => {
     const newTakeoffItem = {
@@ -270,5 +280,17 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
+  });
+
+  it('should make a service call to load column options', () => {
+    const subject: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    subject.loadColumnOptions('estimateId').subscribe((columnOptions: ColumnOptions) => {
+      expect(columnOptions.defaultVisibleColumns.length).toEqual(1);
+      expect(columnOptions.jobModelProperties.length).toEqual(1);
+    });
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/columnoptions/estimateId`);
+    expect(request.request.method).toEqual('GET');
   });
 });

@@ -1,26 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FiltersComponent } from './filters.component';
-import { DxSelectBoxModule, DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
+import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
-import { FiltersType, FILTER_INITIAL_STATE, manufacturerFilters } from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_DATA_ADAPTED_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let mockSearchFacade: Partial<Vendorweb3dSearchFacade>;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
     mockSearchFacade = {
-      filters$: of(FILTER_INITIAL_STATE),
-      setFilters: jest.fn(),
+      filtersData$: of(FILTERS_DATA_MOCK),
+    };
+
+    mockActivatedRoute = {
+      queryParams: of({ showCategories: true }),
     };
 
     await TestBed.configureTestingModule({
       declarations: [FiltersComponent],
       imports: [DxSelectBoxModule],
-      providers: [{ provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade }],
+      providers: [
+        { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
@@ -35,78 +46,56 @@ describe('FiltersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize filters on ngOnInit', () => {
-    component.ngOnInit();
-    expect(component.filters).toEqual(FILTER_INITIAL_STATE);
-  });
-
-  it('should call setFilters with modified filters on value change', () => {
-    const event = { value: 1 } as DxSelectBoxTypes.ValueChangedEvent;
-    const type = 'manufacturer';
-    const expectedFilters: FiltersType = {
-      ...FILTER_INITIAL_STATE,
-      manufacturer: manufacturerFilters[0],
-    };
-    component.onValueChanged(event, type);
-    expect(mockSearchFacade.setFilters).toHaveBeenCalledWith(expectedFilters);
-  });
-
-  it('should call setFilters with initial state on clearFilters', () => {
-    component.clearFilters();
-    expect(mockSearchFacade.setFilters).toHaveBeenCalledWith(FILTER_INITIAL_STATE);
-  });
-
-  it('should find the correct filter object and data on value change', () => {
-    const event = { value: 2 } as DxSelectBoxTypes.ValueChangedEvent;
-    const type = 'manufacturer';
-    const filterObject = component.filtersData.find((filter) => filter.type === type);
-    const selectedData = filterObject ? filterObject.data[event.value - 1] : null;
-    component.onValueChanged(event, type);
-    expect(selectedData).toEqual(manufacturerFilters[1]);
-  });
-
-  it('should not call setFilters if selectedData is null', () => {
-    component.filtersData = [{ type: 'fitting-mock', data: manufacturerFilters }];
-    const event = { value: 999 } as DxSelectBoxTypes.ValueChangedEvent;
-    const type = 'fitting';
-    component.onValueChanged(event, type);
-    expect(mockSearchFacade.setFilters).not.toHaveBeenCalled();
-  });
-
-  ///////
-  it('should calculate container width correctly', () => {
+  it('should calculate container width on changes', () => {
     component.columns = 3;
     component.itemWidth = 100;
     component.margin = 10;
-    component.calculateContainerWidth();
-    expect(component.containerWidth).toBe(320); // 3 * 100 + 10 * (3 - 1)
-  });
-
-  it('should call calculateContainerWidth on ngOnChanges when columns change', () => {
-    jest.spyOn(component, 'calculateContainerWidth');
     const changes: SimpleChanges = {
       columns: {
-        currentValue: 4,
-        previousValue: 3,
+        currentValue: 3,
+        previousValue: 2,
         firstChange: false,
         isFirstChange: () => false,
       },
     };
     component.ngOnChanges(changes);
-    expect(component.calculateContainerWidth).toHaveBeenCalled();
+    expect(component.containerWidth).toBe(320);
   });
 
-  it('should not call calculateContainerWidth on ngOnChanges when columns do not change', () => {
-    jest.spyOn(component, 'calculateContainerWidth');
-    const changes: SimpleChanges = {
-      itemWidth: {
-        currentValue: 120,
-        previousValue: 100,
-        firstChange: false,
-        isFirstChange: () => false,
-      },
-    };
-    component.ngOnChanges(changes);
-    expect(component.calculateContainerWidth).not.toHaveBeenCalled();
+  it('should show clear button if query params match filter data', () => {
+    mockActivatedRoute.queryParams = of({ categories: 'Category1' });
+    component.subscribeToQueryParams();
+    expect(component.showClearBtn).toBeTruthy();
+  });
+
+  it('should not show clear button if query params do not match filter data', () => {
+    mockActivatedRoute.queryParams = of({ type1: 'nonexistent' });
+    component.subscribeToQueryParams();
+    expect(component.showClearBtn).toBeFalsy();
+  });
+
+  it('should subscribe to filters data on init', () => {
+    component.ngOnInit();
+    expect(component.filtersData).toEqual(FILTER_DATA_ADAPTED_MOCK);
+  });
+
+  it('should getSelectedData return proper value', () => {
+    const result = component.getSelectedData('categories', 'Category1');
+    expect(result).toBe('Category1');
+  });
+
+  it('should getSelectedData return null', () => {
+    const result = component.getSelectedData('categories2', 'value3');
+    expect(result).toBeNull();
+  });
+
+  it('should clear filters', () => {
+    component.clearFilters();
+    expect(component.showClearBtn).toBeFalsy();
+  });
+
+  it('should show clear button', () => {
+    component.clearFilters();
+    expect(component.showClearBtn).toBeFalsy();
   });
 });

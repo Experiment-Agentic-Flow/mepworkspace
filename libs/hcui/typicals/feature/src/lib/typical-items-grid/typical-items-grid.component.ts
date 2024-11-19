@@ -1,4 +1,16 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnDestroy, OnInit, ViewChild, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import {
+  CUSTOM_ELEMENTS_SCHEMA,
+  Component,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  EventEmitter,
+  Output,
+  SimpleChanges,
+  OnChanges,
+  effect
+} from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -21,6 +33,7 @@ import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/us
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
+import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -45,10 +58,9 @@ import { featureScopeFactory } from '../transloco.scope';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class TypicalItemsGridComponent implements OnInit, OnDestroy {
-  @Input() items: EstimateLineItem[];
+export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedWbsCategory: { id: string; name: string };
-  @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
+  @Output() onItemRemoved: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -60,6 +72,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   selectedWbsCategoryName: string;
+  items: EstimateLineItem[];
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -67,23 +80,27 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private selectedItemsService: SelectedItemsSignalService
+  ) {
+    this.items = this.selectedItemsService.getSelectedItems();
+    effect(() => {
+      this.items = this.selectedItemsService.getSelectedItems();
+    });
+  }
 
   ngOnInit() {
-    this.configureGrid();
-
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedWbsCategory.currentValue) {
-       const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
-       this.selectedWbsCategoryName = wbsCategoryName;
-       this.mepGrid.dxGrid.instance.refresh();
+    if (changes.selectedWbsCategory?.currentValue) {
+      const wbsCategoryName = changes.selectedWbsCategory.currentValue.name;
+      this.selectedWbsCategoryName = wbsCategoryName;
     }
+    this.configureGrid();
   }
 
   configureGrid() {
@@ -186,10 +203,10 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
     if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
       return {
-        isHidden: true
+        isHidden: true,
       };
     }
-    
+
     if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
@@ -221,7 +238,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
     Promise.all(removePromises).then(() => {
       dataSource.reload();
-      this.onItemRemoved.emit(selectedRowKeys[0]);
+      this.onItemRemoved.emit(selectedRowKeys);
     });
   }
 

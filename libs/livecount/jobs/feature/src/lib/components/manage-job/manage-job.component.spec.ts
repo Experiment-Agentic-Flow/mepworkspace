@@ -1,10 +1,12 @@
 import { forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Estimate, EstimateStatus, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -16,7 +18,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -26,6 +28,7 @@ describe('ManageJobComponent', () => {
   let stateService: StateService;
   let livecountJobsFacade: LivecountJobsFacade;
   let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
@@ -34,9 +37,6 @@ describe('ManageJobComponent', () => {
       featureFlagData$: EMPTY,
       hasProjectsFeatureOnLC$: of(true),
       selectedProjectId$: EMPTY,
-      companySettings$: of({
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC] as DiscriminatorIndustry[],
-      } as CompanySettings),
       allUserProjects$: of([
         { id: 'test', name: 'test' },
         { id: 'test1', name: 'test1' },
@@ -58,7 +58,11 @@ describe('ManageJobComponent', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       editEstimate: jasmine.createSpy('editEstimate') as any,
-    })
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      userName$: of('userName'),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -89,7 +93,8 @@ describe('ManageJobComponent', () => {
           useExisting: forwardRef(() => component),
           multi: true,
         },
-        {provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
       ],
     }).compileComponents();
 
@@ -112,7 +117,13 @@ describe('ManageJobComponent', () => {
       isCreateNewProjectOption: true,
     };
     component.projectId = 'test';
-    component.selectedEstimate = {name: 'test', measurementSystem: MeasurementSystem.UsScale, projectId: 'test', industry: DiscriminatorIndustry.Mechanical, status: 'InProgress'} as any;
+    component.selectedEstimate = {
+      name: 'test',
+      measurementSystem: MeasurementSystem.UsScale,
+      projectId: 'test',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: 'InProgress',
+    } as Estimate;
     return component;
   }
 
@@ -152,25 +163,104 @@ describe('ManageJobComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialise industries data', () => {
+    it('should initialise available industries', () => {
       const component = createComponent();
-      stateService.companySettings$ = of({
-        industry: DiscriminatorIndustry.Mechanical,
-      } as CompanySettings);
-      component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
 
       const _localStorage = Object.getPrototypeOf(localStorage);
       (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
+        JSON.stringify({ name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical },
+        )
       );
 
       component.ngOnInit();
-      expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
+      expect(component.currentIndustry).toEqual({ name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical });
+      expect(component.availableIndustries).toEqual(
+        [
+          { name: 'mepEstimates.industry.mechanical', type: DiscriminatorIndustry.Mechanical },
+          { name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical },
+          { name: 'mepEstimates.industry.ict', type: DiscriminatorIndustry.ICT },
+          { name: 'mepEstimates.industry.sheetmetal', type: DiscriminatorIndustry.SheetMetal },
+          { name: 'mepEstimates.industry.specialtyconstruction', type: DiscriminatorIndustry.SpecialtyConstruction },
+          { name: 'mepEstimates.industry.generalconstruction', type: DiscriminatorIndustry.GeneralConstruction }
+        ]);
     });
+    
     it('should set default status value', () => {
       const component = createComponent();
       component.ngOnInit();
       expect(component.selectedStatusId).toEqual('None');
+    });
+
+    [
+      {
+        isTrimbleConnectProjectsFeatureEnabled: true,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: false,
+        expectedStatus: true,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: true,
+        projectId: 'testProjectId',
+        isOnAllJobsPage: true,
+        expectedStatus: true,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: true,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: true,
+        expectedStatus: true,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: true,
+        projectId: 'testProjectId',
+        isOnAllJobsPage: false,
+        expectedStatus: false,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: false,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: false,
+        expectedStatus: false,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: false,
+        projectId: 'testProjectId',
+        isOnAllJobsPage: true,
+        expectedStatus: false,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: false,
+        projectId: NO_PROJECT,
+        isOnAllJobsPage: true,
+        expectedStatus: false,
+      },
+      {
+        isTrimbleConnectProjectsFeatureEnabled: false,
+        projectId: 'testProjectId',
+        isOnAllJobsPage: false,
+        expectedStatus: false,
+      },
+    ].forEach((testData) => {
+      it('should set isNoProjectSelected status correctly', () => {
+        const component = createComponent();
+        stateService.hasProjectsFeatureOnLC$ = of(testData.isTrimbleConnectProjectsFeatureEnabled);
+        component.isOnAllJobsPage = testData.isOnAllJobsPage;
+        component.projectId = testData.projectId;
+
+        component.ngOnInit();
+
+        expect(component.isNoProjectSelected).toEqual(testData.expectedStatus);
+      });
+    });
+
+    it('should set user from authenticateApi', () => {
+      const expectedUserName = 'testUserName';
+      const component = createComponent();
+      authenticateApi.userName$ = of(expectedUserName);
+
+      component.ngOnInit();
+
+      expect(component.user).toEqual(expectedUserName);
     });
   });
 
@@ -257,6 +347,22 @@ describe('ManageJobComponent', () => {
       expect(component.selectedStatusId).toEqual('InProgress');
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
     });
+
+    it('should change the value of selected estimate status as "None" if the pre populated value of status is unknown', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+      } as Estimate;
+
+      component.onShowing();
+
+      expect(component.selectedStatusId).toEqual(EstimationStatusTypes.None);
+    });
   });
 
   describe('onSubmit', () => {
@@ -276,11 +382,22 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.isNoProjectSelected = true;
       component.isNewJob = true;
+      component.user = 'testUserName';
+
+      const expectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: undefined,
+        industry: DiscriminatorIndustry.Mechanical,
+        version: 2,
+        status: 'None',
+        estimatorName: 'testUserName',
+      } as Estimate;
 
       component.onSubmit();
 
-      expect(stateService.createEstimate).toHaveBeenCalled();
-      expect(component.isNoProjectSelected).toBeFalsy();
+      expect(stateService.createEstimate).toHaveBeenCalledTimes(1);
+      expect(stateService.createEstimate).toHaveBeenCalledWith(expectedEstimate);
     });
 
     it('should call editEstimate when editing', () => {
@@ -340,10 +457,12 @@ describe('ManageJobComponent', () => {
 
     it('should manage job creation after creating a new project', () => {
       const component = createComponent();
+      component.isNewJob = true;
       component.jobForm.controls.name.setValue('test');
       component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.selectedProject = component.createNewProjectOption;
+      component.user = 'testUserName';
       component.onSubmit();
 
       const estimate = {
@@ -353,6 +472,7 @@ describe('ManageJobComponent', () => {
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
         status: 'None',
+        estimatorName: 'testUserName',
       } as Estimate;
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
@@ -369,6 +489,27 @@ describe('ManageJobComponent', () => {
       let createdJob = component.jobForm.value as Estimate;
       expect(component.close.emit).toHaveBeenCalledWith(true);
       expect(createdJob.status).toEqual('InProgress');
+    });
+
+    [
+      { isOnAllJobsPage: true, isNoProjectSelected: true, expectedIsNoProjectSelected: true },
+      { isOnAllJobsPage: false, isNoProjectSelected: true, expectedIsNoProjectSelected: false },
+      { isOnAllJobsPage: true, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
+      { isOnAllJobsPage: false, isNoProjectSelected: false, expectedIsNoProjectSelected: false },
+    ].forEach((testData) => {
+      it('should set isNoProjectSelected correctly', () => {
+        const component = createComponent();
+        component.isOnAllJobsPage = testData.isOnAllJobsPage;
+        component.isNoProjectSelected = testData.isNoProjectSelected;
+        component.jobForm.controls.name.setValue('test');
+        component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+        component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
+        component.selectedProject = component.createNewProjectOption;
+
+        component.onSubmit();
+
+        expect(component.isNoProjectSelected).toEqual(testData.expectedIsNoProjectSelected);
+      });
     });
   });
 
@@ -585,7 +726,6 @@ describe('ManageJobComponent', () => {
 
       expect(component.showErrorForInvalidCharactersInJobName).toBeFalsy();
     });
-
   });
 
   describe('mapFormFieldsToSelectedEstimate', () => {

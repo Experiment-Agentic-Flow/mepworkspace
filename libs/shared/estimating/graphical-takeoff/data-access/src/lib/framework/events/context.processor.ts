@@ -6,8 +6,6 @@ import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import ActiveTool from '../+state/active-tool';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Selector from '../core/selector';
 
@@ -18,7 +16,6 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 })
 export class ContextProcessor {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
@@ -28,17 +25,18 @@ export class ContextProcessor {
       return null;
     }
 
-    const canvas = ActiveCanvas.canvas;
-
     const runLength = ActiveRun.run.length;
-    const activeRun = runLength > 0 || ActiveRun.inProgress || this.activeCanvasService.isMultiPageRunInProgress;
+    const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    const activeRun = Boolean(
+      runLength > 0 || canvasTool || this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
+    );
 
     const objects = [];
     const groups: FabricObjectWith<'groupId'>[][] = [];
     let selectedObject;
 
     if (!activeRun) {
-      selectedObject = this.findSelectionObj(pointer, canvas);
+      selectedObject = this.findSelectionObj(pointer, ActiveCanvas.canvas);
       if (selectedObject) {
         if (!this.objectAllowsContextMenu(selectedObject)) {
           return null;
@@ -54,17 +52,19 @@ export class ContextProcessor {
       }
     }
 
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
+
     return {
       objects,
       groups,
       selectedObject,
       activeRun,
       runLength,
-      runType: ActiveTool.tool.name,
-      estimatingGroupType: this.activeCanvasService.nextTakeoff?.command.tool.name,
-      isLinkToEstimatingStep: Boolean(this.activeCanvasService.nextTakeoff?.isLinkToEstimatingStep),
+      runType: canvasTool?.name,
+      estimatingGroupType: takeoffInProgress?.annotationGroupType,
+      isLinkToEstimatingStep: Boolean(takeoffInProgress?.isLinkToEstimatingStep),
       canvasClickPoint: null,
-      canDrawNextTakeoff: Boolean(this.activeCanvasService.nextTakeoff?.canDraw),
+      canDrawTakeoffInProgress: Boolean(takeoffInProgress?.canDraw),
     };
   }
 
@@ -269,20 +269,20 @@ export class ContextProcessor {
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {
-    const { isLinkToEstimatingStep, canDrawNextTakeoff, groups } = contextInfo;
-    if (!isLinkToEstimatingStep || !canDrawNextTakeoff || groups.length !== 1) {
+    const { isLinkToEstimatingStep, canDrawTakeoffInProgress, groups } = contextInfo;
+    if (!isLinkToEstimatingStep || !canDrawTakeoffInProgress || groups.length !== 1) {
       return false;
     }
 
-    const { estimatingGroupType: nextTakeoffToolName, selectedObject } = contextInfo;
+    const { estimatingGroupType, selectedObject } = contextInfo;
     return this.annotationObjectInfo.canBeLinkedWithEstimating(
       selectedObject,
-      nextTakeoffToolName as AnnotationGroupType
+      estimatingGroupType as AnnotationGroupType
     );
   }
 
   canCancelLinkToEstimating(contextInfo: ContextInfo) {
-    if (contextInfo.canDrawNextTakeoff) {
+    if (contextInfo.canDrawTakeoffInProgress) {
       return contextInfo.isLinkToEstimatingStep;
     }
     return false;

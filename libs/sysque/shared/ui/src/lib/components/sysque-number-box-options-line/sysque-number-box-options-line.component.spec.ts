@@ -5,6 +5,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueNumberBoxOptionsLineComponent } from './sysque-number-box-options-line.component';
 import { SysqueNumberBoxVM } from '../../models/sysque-number-box-vm';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { FormsModule } from '@angular/forms';
+import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueNumberBoxOptionsLineComponent', () => {
   let component: SysqueNumberBoxOptionsLineComponent;
@@ -13,6 +18,8 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueNumberBoxOptionsLineComponent],
+      imports: [ CommonModule, FormsModule, MockModule(DxNumberBoxModule), MockModule(DxButtonModule) ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 
@@ -23,22 +30,22 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
 
   it('should create items for numberBoxItems in ngOnInit', () => {
     component.numberBoxItems = [
-      {label: 'title1', value: 100, isMetric: false},
-      {label: 'title2', value: 200, isMetric: true}
+      {label: 'title1', value: 100, isMetric: false, isInFeet: false, isAngle: false, height: '100px', width: '100px', disabled: false, minValue: 0},
+      {label: 'title2', value: 200, isMetric: true, isInFeet: false, isAngle: false, height: '100px', width: '100px', disabled: false, minValue: 0}
     ] as SysqueNumberBoxVM[];
     component.ngOnInit();
     expect(component.items.length).toBe(2);
-    expect(component.items[0]).toEqual({label: 'title1', value: 100, isMetric: false, unit:'0#.#####"'});
-    expect(component.items[1]).toEqual({label: 'title2', value: 200, isMetric: true, unit:'0#.#####mm'});
+    expect(component.items[0]).toEqual({label: 'title1', value: 100, isAngle: false,  isMetric: false, unit:'0#.#####"', height: '100px', width: '100px', disabled: false, minValue: 0});
+    expect(component.items[1]).toEqual({label: 'title2', value: 200, isAngle: false, isMetric: true, unit:'0#.#####mm', height: '100px', width: '100px', disabled: false, minValue: 0});
   });
 
   it('should create items for numberBoxItems in ngOnInit', () => {
     component.numberBoxItems = [
-      {label: 'title1', value: 100, isAngle: true},
+      {label: 'title1', value: 100, isAngle: true, height: '100px', width: '100px', disabled: false, minValue: 0},
     ] as SysqueNumberBoxVM[];
     component.ngOnInit();
     expect(component.items.length).toBe(1);
-    expect(component.items[0]).toEqual({label: 'title1', value: 100, isAngle: true, unit:'0#°'});
+    expect(component.items[0]).toEqual({label: 'title1', value: 100, isMetric: false, isAngle: true, unit:'0#°', height: '100px', width: '100px', disabled: false, minValue: 0});
   });
   
   it('should update value and emit event when onValueChanged is called', () => {

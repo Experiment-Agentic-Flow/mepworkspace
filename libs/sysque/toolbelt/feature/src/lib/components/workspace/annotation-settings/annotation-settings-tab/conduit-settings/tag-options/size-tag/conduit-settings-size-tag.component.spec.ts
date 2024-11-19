@@ -6,7 +6,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsSizeTagComponent } from './conduit-settings-size-tag.component';
 import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
@@ -132,7 +131,7 @@ describe('ConduitSettingsSizeTagComponent', () => {
 
   it('should have a value ignoreStraightsItems', () => {
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: 0, isMetric: true }
+      { label: '', value: 0, isMetric: true, minValue: 0 }
     ]);
   });
 
@@ -215,7 +214,7 @@ describe('ConduitSettingsSizeTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true, minValue: 0 },
     ]);
   });
 

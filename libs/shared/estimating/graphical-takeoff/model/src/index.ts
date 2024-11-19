@@ -1,7 +1,10 @@
+import './lib/fabric-objects/fabric-types';
+
 export * from './lib/canvas-callback';
 export * from './lib/canvas-command.model';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
+export * from './lib/canvas-tool-source';
 export * from './lib/canvasCommand';
 export * from './lib/enums/canvas-mode.enum';
 export * from './lib/fabric-objects/annotation/fabric.annotation';
@@ -36,4 +39,3 @@ export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
-export * from './lib/tool-style';

@@ -1,74 +1,30 @@
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_OBJECT, PRODUCTS_EMPTY_STATE, ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE, MaterialSchedule, FILTER_INITIAL_STATE } from '@hcworkspace/vendorweb3d/search/model';
+import { PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  GRID_COLUMN_COUNT_THREE,
+  FILTER_INITIAL_STATE,
+  FILTERS_DATA_MOCK,
+  MOCK_TREE_DATA_RESPONSE,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Selectors', () => {
   let storeState: {
     search: Vendorweb3dSearchState;
   };
 
-  const mockTreeData: TreeNode[] = [
-    {
-      folders: [
-        {
-          folders: [
-            {
-              folders: [],
-              name: 'Stainless Steel',
-              schedules: [
-                {
-                  id: '65299b4d043e3eaadcf1a6a6',
-                  name: 'Pressure',
-                  path: '.\\Imperial\\Accessories\\ABB\\SS Pressure Transmitter Thrd\\Stainless Steel\\Pressure',
-                },
-              ],
-            },
-          ],
-          name: 'SS Pressure Transmitter Thrd',
-          schedules: null,
-        },
-      ],
-      name: 'ABB',
-      schedules: null,
-    },
-  ];
-
-  const mockSelectedSchedule = { path: 'ABB\\Steel', id: '13411' };
-
-  const schedule: MaterialSchedule = {
-    data: {
-      id: '1',
-      name: 'Steel',
-      path: 'ABB\\Steel',
-      fittings: [
-        {
-          fittingEntryId: '',
-          fittingIDNumber: '',
-          imageBase64: '',
-          longDescription: '',
-        },
-      ],
-    },
-  };
-
-  const mockDownloadsList: ProductFile[] = [
-    { id: 1, fileName: 'file1', fileType: '', size: '60' },
-    { id: 2, fileName: 'file2', fileType: '', size: '60' },
-  ];
+  const mockSelectedSchedule = { path: 'ABB\\Steel', schedulePath: 'ABB\\Steel' };
 
   beforeEach(() => {
     storeState = {
       search: {
-        treeData: mockTreeData,
+        treeData: MOCK_TREE_DATA_RESPONSE,
         selectedSchedule: mockSelectedSchedule,
-        schedule,
         toggleTreeView: true,
-        products: PRODUCTS_OBJECT,
-        filters: FILTER_INITIAL_STATE,
+        products: PRODUCTS_PAGINATED_OBJECT,
+        filtersState: FILTER_INITIAL_STATE,
+        filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: mockDownloadsList,
       },
     };
   });
@@ -76,14 +32,13 @@ describe('Search Selectors', () => {
   describe('getSearchState', () => {
     it('should select the feature state', () => {
       const mockSearchState: Vendorweb3dSearchState = {
-        treeData: mockTreeData,
-        schedule,
+        treeData: MOCK_TREE_DATA_RESPONSE,
         selectedSchedule: mockSelectedSchedule,
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
-        filters: FILTER_INITIAL_STATE,
+        filtersState: FILTER_INITIAL_STATE,
+        filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: mockDownloadsList,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -98,7 +53,7 @@ describe('Search Selectors', () => {
   describe('getTreeData', () => {
     it('should return the current tree data', () => {
       const result = searchQuery.getTreeData(storeState);
-      expect(result).toEqual(mockTreeData);
+      expect(result).toEqual(MOCK_TREE_DATA_RESPONSE);
     });
 
     it('should handle empty tree data', () => {
@@ -163,7 +118,7 @@ describe('Search Selectors', () => {
   describe('getAllProducts', () => {
     it('should return the current products data', () => {
       const result = searchQuery.getAllProducts(storeState);
-      expect(result).toEqual(PRODUCTS_OBJECT);
+      expect(result).toEqual(PRODUCTS_PAGINATED_OBJECT);
     });
 
     it('should handle empty products data', () => {
@@ -207,37 +162,38 @@ describe('Search Selectors', () => {
     });
   });
 
-  describe('getDownloadsList', () => {
-    it('should return downloads list', () => {
-      const result = searchQuery.getDownloadsList(storeState);
-      expect(result).toEqual(mockDownloadsList);
+  describe('getFiltersData', () => {
+    it('should return filters data', () => {
+      const result = searchQuery.getFiltersData(storeState);
+      expect(result).toEqual(FILTERS_DATA_MOCK);
     });
 
-    it('should handle undefined download data', () => {
+    it('should handle null filters data', () => {
       storeState = {
         search: {
           ...storeState.search,
-          downloadsList: undefined,
+          filtersData: null,
         },
       };
-      const result = searchQuery.getDownloadsList(storeState);
-      expect(result).toEqual(undefined);
+      const result = searchQuery.getFiltersData(storeState);
+      expect(result).toBeNull();
     });
   });
-  describe('getFilters', () => {
-    it('should return filters', () => {
-      const result = searchQuery.getFilters(storeState);
+
+  describe('getFiltersState', () => {
+    it('should return filters state', () => {
+      const result = searchQuery.getFiltersState(storeState);
       expect(result).toEqual(FILTER_INITIAL_STATE);
     });
 
-    it('should handle null filters', () => {
+    it('should handle null filters state', () => {
       storeState = {
         search: {
           ...storeState.search,
-          filters: null,
+          filtersState: null,
         },
       };
-      const result = searchQuery.getFilters(storeState);
+      const result = searchQuery.getFiltersState(storeState);
       expect(result).toBeNull();
     });
   });

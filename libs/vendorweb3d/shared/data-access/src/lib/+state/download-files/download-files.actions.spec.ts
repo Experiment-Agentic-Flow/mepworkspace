@@ -1,0 +1,94 @@
+import * as DownloadFilesActions from './download-files.actions';
+import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+
+describe('DownloadFilesActions Actions', () => {
+  it('should addDownloads action with payload', () => {
+    const productFiles: ProductDetailsFile[] = [
+      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+    ];
+    const action = DownloadFilesActions.addDownloads({ productFiles });
+    expect(action.type).toBe('[Downloads] Add Download');
+    expect(action.productFiles).toEqual(productFiles);
+  });
+
+  it('should removeDownload action with payload', () => {
+    const productFileId = '1';
+    const action = DownloadFilesActions.removeDownload({ productFileId });
+    expect(action.type).toBe('[Downloads] Remove Download');
+    expect(action.productFileId).toEqual(productFileId);
+  });
+
+  it('should clearDownloadsList action', () => {
+    const action = DownloadFilesActions.clearDownloadsList();
+    expect(action.type).toBe('[Downloads] Clear Downloads List');
+  });
+
+  it('should create downloadFiles action with payload', () => {
+    const params = [{ productId: 1, fileTypes: ['itm'] }];
+    const action = DownloadFilesActions.downloadFiles({ params });
+    expect(action.type).toBe('[DownloadFiles] Download Files');
+    expect(action.params).toEqual(params);
+  });
+
+  it('should create downloadFilesSuccess action with payload', () => {
+    const downloadFiles = [
+      {
+        productId: 1,
+        path: '',
+        fileDownloads: [
+          {
+            fileType: 'itm',
+            downloadUrl: '',
+            fileName: 'test',
+            image: '',
+          },
+        ],
+      },
+    ];
+    const action = DownloadFilesActions.downloadFilesSuccess({ downloadFiles });
+    expect(action.type).toBe('[DownloadFiles] Download Files Success');
+    expect(action.downloadFiles).toEqual(downloadFiles);
+  });
+
+  it('should create downloadFilesFailure action with payload', () => {
+    const errorMessage = 'Error downloading files';
+    const action = DownloadFilesActions.downloadFilesFailure({ errorMessage });
+    expect(action.type).toBe('[DownloadFiles] Download Files Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create clearDownloadFiles action', () => {
+    const action = DownloadFilesActions.clearDownloadFiles();
+    expect(action.type).toBe('[DownloadFiles] Clear Download Files');
+  });
+
+  it('should create clearDownloadsHistory action', () => {
+    const action = DownloadFilesActions.clearDownloadsHistory();
+    expect(action.type).toBe('[Downloads] Clear Downloads History');
+  });
+
+  it('should create downloadCSV action', () => {
+    const action = DownloadFilesActions.downloadCSV();
+    expect(action.type).toBe('[DownloadCSV] Download CSV');
+  });
+
+  it('should create downloadCSVSuccess action with payload', () => {
+    const text = '';
+    const action = DownloadFilesActions.downloadCSVSuccess({ text });
+    expect(action.type).toBe('[DownloadCSV] Download CSV Success');
+    expect(action.text).toEqual(text);
+  });
+
+  it('should create downloadCSVFailure action with payload', () => {
+    const errorMessage = 'Error loading data';
+    const action = DownloadFilesActions.downloadCSVFailure({ errorMessage });
+    expect(action.type).toBe('[DownloadCSV] Download CSV Failure');
+    expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create clearDownloadCSV action', () => {
+    const action = DownloadFilesActions.clearDownloadCSV();
+    expect(action.type).toBe('[ClearDownloadCSV] Clear Download CSV');
+  });
+});

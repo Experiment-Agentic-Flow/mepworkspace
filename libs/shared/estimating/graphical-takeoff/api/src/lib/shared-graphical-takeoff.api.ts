@@ -1,22 +1,27 @@
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Signal } from '@angular/core';
+import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
   /**
-   * Emits the current value of next takeoff. If defined, it means takeoff is in progress - either:
+   * Emits the current value of the takeoff in progress:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
+   *
+   * If undefined, it means no takeoff is in progress.
    */
-  abstract readonly nextTakeoff$: Observable<NextTakeoff>;
+  abstract readonly takeoffInProgress$: Observable<TakeoffInProgress>;
 
   /**
-   * Gets the current value of next takeoff. If defined, it means takeoff is in progress - either:
+   * Gets the current value of the takeoff in progress:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
+   *
+   * If undefined, it means no takeoff is in progress.
    */
-  abstract get nextTakeoff(): NextTakeoff;
+  abstract takeoffInProgress: Signal<TakeoffInProgress>;
 
   /**
    * Emits the ids of the takeoffs which have had their quantities changed or were linked.
@@ -24,14 +29,27 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly takeoffQtyOrLinkChanged$: Observable<{ takeoffIds: string[] }>;
 
   /**
-   * Emits the current active tool. If defined, it means a tool is active on the canvas.
+   * Emits the current active canvas tool. If defined, it means a tool is active on the canvas.
    */
-  abstract readonly activeTool$: Observable<CanvasTool>;
+  abstract readonly canvasTool$: Observable<CanvasTool>;
+
+  /**
+   * The current active canvas tool. If defined, it means a tool is active on the canvas.
+   */
+  abstract readonly canvasTool: Signal<CanvasTool>;
 
   /**
    * Emits the id of the drawing successfully loaded on the canvas.
    */
   abstract readonly loadedDrawingId$: Observable<string>;
+  /**
+   * Emits when annotations are loaded on the canvas.
+   */
+  abstract readonly annotationsLoaded$: Observable<void>;
+
+  abstract readonly mergeMode: Signal<boolean>;
+
+  abstract readonly splitMode: Signal<boolean>;
 
   /**
    * Emits the value of whether migrating company styles is in progress.
@@ -39,16 +57,74 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;
 
   /**
-   * Sets the value of next takeoff, starting a new takeoff process where either:
+   * The value indicating if editing the takeoffs is disabled or enabled.
+   */
+  abstract readonly takeoffEditingDisabled: Signal<boolean>;
+
+  /**
+   * Emits the current value indicating if canvas manager is initialized or not initialized.
+   */
+  abstract readonly isInitializedCanvasManager$: Observable<boolean>;
+
+  /**
+   * The current value indicating if canvas manager is initialized or not initialized.
+   */
+  abstract readonly isInitializedCanvasManager: Signal<boolean>;
+
+  /**
+   * The current value indicating if the annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden: Signal<boolean>;
+
+  /**
+   * Emits when run was cancelled.
+   */
+  abstract readonly cancelRunSuccess$: Observable<CancelRunData>;
+
+  /**
+   * Emits the current multi page run.
+   */
+  abstract readonly multiPageRunInfo$: Observable<MultiPageRunInfo>;
+
+  /**
+   * The current multi page run.
+   */
+  abstract readonly multiPageRunInfo: Signal<MultiPageRunInfo>;
+
+  /**
+   * Emits the current value indicating if a multi page is in progress or not.
+   */
+  abstract readonly isMultiPageRunInProgress$: Observable<boolean>;
+
+  /**
+   * The current value indicating if a multi page is in progress or not.
+   */
+  abstract readonly isMultiPageRunInProgress: Signal<boolean>;
+
+  /**
+   * Sets the active canvas tool.
+   *
+   * If a different tool is already set, that will be cancelled. The `isExternal` flag will be passed on along with the
+   * cancellation. Clients consuming the cancel event can check this flag to determine if the cancellation was
+   * initiated by them. Known use cases include:
+   * * LiveCount considers actions originating from Accubid to be external. If a cancellation is initiated by Accubid,
+   *   LiveCount will not notify Accubid of the cancellation (so as to not have an infinite loop of notifications).
+   * * Estimation MEP sets isExternal to true when it does not want to cancel the takeoff in progress.
+   */
+  abstract setCanvasTool(tool: CanvasTool, isExternal: boolean): void;
+
+  /**
+   * Starts a new takeoff process where, depending on the given value for `TakeoffInProgress.isLinkToEstimatingStep`,
+   * either:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
    */
-  abstract setNextTakeoff(nextTakeoff: NextTakeoff): void;
+  abstract startTakeoff(takeoff: TakeoffInProgress): void;
 
   /**
-   * Resets the value of next takeoff, essentially cancelling an in-progress takeoff.
+   * Resets the value of the takeoff in progress, essentially cancelling an in-progress takeoff.
    */
-  abstract clearNextTakeoff(): void;
+  abstract clearTakeoffInProgress(): void;
 
   /**
    * @param takeoffIds - The ids of the takeoffs to be selected.
@@ -66,6 +142,10 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 
+  abstract setMergeMode(mergeMode: boolean): void;
+
+  abstract setSplitMode(splitMode: boolean): void;
+
   /**
    * Draws the search results on the canvas.
    * @param resultsToDraw - The results to be drawn on the canvas.
@@ -79,49 +159,50 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]>;
 
   /**
-   * Activates the tool for renaming drawings by allowing you to select an area from the canvas.
-   * Will call `AutoRenameApi.snapshotTaken` after selecting area from canvas.
-   * Will call `AutoRenameApi.canceledAutoRenamed` if the tool is cancelled (reset).
-   */
-  abstract activateAutoRenameDrawingTool(): void;
-
-  /**
-   * Activates the tool for AutoCount that allows the user to select an area from the canvas.
-   */
-  abstract activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void;
-
-  /**
-   * Activates the tool for AutoCount that allows the user to add missed symbols to an existing search.
-   */
-  abstract activateAutoCountMissedSymbolsTool(): void;
-
-  /**
    * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.
+   *
+   * The `isExternal` flag will be passed on along with the
+   * cancellation. Clients consuming the cancel event can check this flag to determine if the cancellation was
+   * initiated by them. Known use cases include:
+   * * LiveCount considers actions originating from Accubid to be external. If a cancellation is initiated by Accubid,
+   *   LiveCount will not notify Accubid of the cancellation (so as to not have an infinite loop of notifications).
+   * * Estimation MEP sets isExternal to true when it does not want to cancel the takeoff in progress.
    */
   abstract cancelRun(isExternal: boolean): void;
 
   /**
-   * Resets any active tool.
-   * TODO: Should this be removed leaving just cancelRun?
+   * Enable takeoff editing.p
    */
-  abstract resetActiveTool(): void;
+  abstract enableTakeoffEditing(): void;
+
+  /**
+   * Disable takeoff editing.
+   */
+  abstract disableTakeoffEditing(): void;
 }
 
 /**
  * Describes an in-progress takeoff to be performed by the user by either drawing a new annotation group or selecting
  * an existing one.
  */
-export interface NextTakeoff {
+export interface TakeoffInProgress {
   /**
    * The takeoff id represents the link between an annotation group and a graphical takeoff item.
    */
   takeoffId: string;
 
   /**
-   * The command used for drawing a new annotation group (e.g. the length takeoff annotation tool).
+   * Description of the graphical takeoff item to set on the annotation group.
    */
-  // TODO: update the api so that only the type of takeoff is required (count, length or area)
-  command: CanvasCommand;
+  itemDescription: string;
+
+  /**
+   * The type of annotation group to link to or draw.
+   */
+  annotationGroupType:
+    | AnnotationGroupType.lengthTakeoff
+    | AnnotationGroupType.manualCountTakeoff
+    | AnnotationGroupType.areaTakeoff;
 
   /**
    * If set to:
@@ -136,4 +217,9 @@ export interface NextTakeoff {
    * - `false`, the user should only be able selecting an existing one.
    */
   canDraw: boolean;
+}
+
+export interface CancelRunData {
+  isExternal?: boolean;
+  groupId?: string;
 }

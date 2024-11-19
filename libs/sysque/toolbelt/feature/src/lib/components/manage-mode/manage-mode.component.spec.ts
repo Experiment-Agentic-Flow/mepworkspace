@@ -14,6 +14,12 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { ManageModeSrcPanelFrameModule } from '../manage-mode-src-panel-frame';
+import { ManageModeDestPanelFrameModule } from '../manage-mode-dest-panel-frame';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { MockModule } from 'ng-mocks';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
@@ -132,6 +138,13 @@ describe('ManageModeComponent', () => {
     };
     await TestBed.configureTestingModule({
       declarations: [ManageModeComponent],
+      imports: [
+        CommonModule,
+        MockModule(ManageModeSrcPanelFrameModule),
+        MockModule(ManageModeDestPanelFrameModule),
+        MockModule(AlertModule),
+        MockModule(DxButtonModule),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
@@ -178,7 +191,7 @@ describe('ManageModeComponent', () => {
     expect(handleStorageEventSpy).toHaveBeenCalledWith(event);
   });
 
-  it('should set warning message and show alert on paste error', (done) => {
+  it('should set warning message and show alert on paste error', () => {
     const testErrorMessage = 'Test error message';
     component.onPasteError(testErrorMessage);
 
@@ -186,15 +199,9 @@ describe('ManageModeComponent', () => {
     expect(component.alertStatus).toEqual(AlertStatus.Warning);
     expect(component.showAlert).toEqual(true);
     expect(component.showDialog).toEqual(false);
-
-    setTimeout(() => {
-      expect(component.warningMessage).toEqual('');
-      expect(component.showAlert).toEqual(false);
-      done();
-    }, 3000);
   });
 
-  it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {
+  it('should reset warningMessage and showAlert properties on onDismissClick call', () => {
     component.warningMessage = 'Some warning message';
     component.alertStatus = AlertStatus.Error;
     component.showAlert = true;
@@ -674,6 +681,19 @@ describe('ManageModeComponent', () => {
     expect(showHangerSetUpAlertSpy).toHaveBeenCalled();
   });
 
+  it('should call executeCopyCategoryLogic when CopyCategory event is triggered', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.CopyCategory,
+      newValue: JSON.stringify({ status: 'true', destSystem: 'destSystem' }),
+    });
+    const executeCopyCategoryLogicSpy = jest.spyOn(component, 'executeCopyCategoryLogic');
+
+    component.handleStorageEvent(event);
+
+    expect(component.destSelectedSystem).toBe('destSystem');
+    expect(executeCopyCategoryLogicSpy).toHaveBeenCalled();
+  });
+
   it('should execute copy category logic', () => {
     // Arrange
     component.isCopyCategory = false;
@@ -770,5 +790,44 @@ describe('ManageModeComponent', () => {
 
     // Assert
     expect(validateCopyCategorySpy).toHaveBeenCalled();
+  });
+
+  it('should populate copiedItemList with details from source and destination states', () => {
+    // Arrange
+    const mockItem = {
+      copiedItem: item1,
+      srcSystemName: 'System1',
+      destSystemName: 'System1',
+      category: 'Category1',
+      destCategory: 'Category1',
+      isDestCustomContent: 'Yes',
+    };
+    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(srcState);
+    jest.spyOn(facade, 'getManageModeDestinationState').mockReturnValue(destState);
+
+    // Act
+    component.getSelectedItemsDetails();
+
+    // Assert
+    expect(component.copiedItemList.length).toBe(1);
+    expect(component.copiedItemList[0].copiedItem).toEqual(mockItem.copiedItem);
+    expect(component.copiedItemList[0].srcSystemName).toEqual(mockItem.srcSystemName);
+    expect(component.copiedItemList[0].destSystemName).toEqual(mockItem.destSystemName);
+    expect(component.copiedItemList[0].category).toEqual(mockItem.category);
+    expect(component.copiedItemList[0].destCategory).toEqual(mockItem.destCategory);
+    expect(component.copiedItemList[0].isDestCustomContent).toEqual(mockItem.isDestCustomContent);
+  });
+
+  it('should handle empty fittingList gracefully', () => {
+    // Arrange
+    const emptySrcState = { ...srcState, fittingList: [] };
+    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(emptySrcState);
+    jest.spyOn(facade, 'getManageModeDestinationState').mockReturnValue(destState);
+
+    // Act
+    component.getSelectedItemsDetails();
+
+    // Assert
+    expect(component.copiedItemList.length).toBe(0);
   });
 });

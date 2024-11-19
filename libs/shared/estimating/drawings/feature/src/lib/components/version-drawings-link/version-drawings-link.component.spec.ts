@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, LinkedDrawingItem, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
@@ -12,6 +12,11 @@ import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-g
 import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Guid } from 'guid-typescript';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { version } from 'os';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -24,9 +29,10 @@ describe('VersionDrawingsLinkComponent', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       currentActiveDrawings$: EMPTY,
     });
+    const toastServiceStub = MockService(ToastService);
 
     versionDrawingsFacade = MockService(VersionDrawingsFacade, {
-      completedVersionDrawingRequest$: EMPTY,
+      requestsInProgress$: EMPTY,
     });
     estimatesApi = {
       selectedEstimateId$: of('estimate-id'),
@@ -37,9 +43,7 @@ describe('VersionDrawingsLinkComponent', () => {
         VersionDrawingsLinkComponent,
         MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(VersionDrawingsSelectionGridComponent),
-        MockComponent(VersionDrawingsLinkedGridComponent),
-        MockComponent(VersionDrawingsProgressDialogComponent),
-        MockComponent(VersionDrawingsFailuresDialogComponent),
+        MockComponent(VersionDrawingsLinkedGridComponent),        
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -49,11 +53,13 @@ describe('VersionDrawingsLinkComponent', () => {
             defaultLang: 'en',
           },
         }),
+        TranslocoLocaleModule,
       ],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -94,7 +100,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.drawingsSelectedOfQuantity).toEqual('2');
     });
 
-    it(`should set the available new drawings to the current active drawings minus the selected drawings that are being compared 
+    it(`should set the available new drawings to the current active drawings minus the selected drawings that are being compared
       which is an array of ExtendedDrawing objects which includes a showLinkButton property which is set to false `, () => {
       createComponent();
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -115,6 +121,26 @@ describe('VersionDrawingsLinkComponent', () => {
         { id: '6', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false },
       ]);
     });
+
+    it(`should filter avaliableNewDrawings by removing items that are version greater than 1`, () => {
+      createComponent();
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      component.selectedDrawings = [<any>{ id: '1' }, ];
+      drawingsFacade.currentActiveDrawings$ = of(<any>[
+        { id: '1', isDigitalDrawing: true, hasAnnotations: false },
+        { id: '2', isDigitalDrawing: true, hasAnnotations: false },
+        { id: '3', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 1 },
+        { id: '4', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 2 },
+      ]);
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.availableNewDrawings).toEqual(<any>[
+        { id: '2', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false },
+        { id: '3', isDigitalDrawing: true, hasAnnotations: false, versionNumber: 1, showLinkButton: false },
+      ]);
+    });
   });
 
   describe('cancelClicked', () => {
@@ -127,49 +153,54 @@ describe('VersionDrawingsLinkComponent', () => {
   });
 
   describe('copyAnnotationsToNewVersions', () => {
-    it('should start the orchestration process with the first item in the array ', () => {
+    it('should start the orchestration process with an array of requests created from the selected linked items and emit copyingAnnotations', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      Guid.create = jasmine.createSpy().and.returnValue('correlationId');
       createComponent();
-      component.selectedLinkedDrawings = [<any>{ currentDrawing: <any>{ id: '1234' }, newDrawing: <any>{ id: '567' } }];
-      component.inProgressDialogVisible = false;
-      spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      spyOn(component.copyingAnnotations, 'emit');
+      component.estimateId = 'estimate-id';
+      component.selectedLinkedDrawings = <any>[
+        { currentDrawing: <any>{ id: '1234', name: 'current_drawing_1' }, newDrawing: <any>{ id: '567' } },
+        { currentDrawing: <any>{ id: '5678', name: 'current_drawing_2' }, newDrawing: <any>{ id: '91011' } },
+      ];
+      const orchestrateCopyAnnotationsSpy = spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
       component.copyAnnotationsToNewVersions();
-
-      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith('1234', '567', null);
-      expect(component.inProgressDialogVisible).toEqual(true);
+      expect(orchestrateCopyAnnotationsSpy).toHaveBeenCalledWith([
+        {
+          correlationId: 'correlationId',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: null
+        },
+        {
+          correlationId: 'correlationId',
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: null,
+        },
+      ]);
+      expect(component.copyingAnnotations.emit).toHaveBeenCalledWith(2);
     });
-  });
 
-  describe('showDrawingVersioningResults', () => {
-    it('should set the failuresDialogVisible to true ', () => {
+    it('should do nothing if no drawing have been chosen for linking', () => {     
+      Guid.create = jasmine.createSpy().and.returnValue('correlationId');
       createComponent();
-      component.failuresDialogVisible = false;
+      spyOn(component.copyingAnnotations, 'emit');
+      component.estimateId = 'estimate-id';
+      component.selectedLinkedDrawings = <any>[ ];
+      const orchestrateCopyAnnotationsSpy = spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
-      component.showDrawingVersioningResults();
-
-      expect(component.failuresDialogVisible).toEqual(true);
-    });
-  });
-
-  describe('onCloseFailuresDialog', () => {
-    it('should set the failuresDialogVisible to false ', () => {
-      createComponent();
-      component.failuresDialogVisible = true;
-
-      component.onCloseFailuresDialog();
-
-      expect(component.failuresDialogVisible).toEqual(false);
-    });
-  });
-
-  describe('onCancelDrawingVersioning', () => {
-    it('should set the inProgressModelVisible to false ', () => {
-      createComponent();
-      component.inProgressDialogVisible = true;
-
-      component.onCancelDrawingVersioning();
-
-      expect(component.inProgressDialogVisible).toEqual(false);
+      component.copyAnnotationsToNewVersions();
+      expect(orchestrateCopyAnnotationsSpy).not.toHaveBeenCalled();
+      expect(component.copyingAnnotations.emit).not.toHaveBeenCalled();
     });
   });
 
@@ -289,10 +320,8 @@ describe('VersionDrawingsLinkComponent', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();
       spyOn(component.unsubscribe$, 'next');
-      spyOn(versionDrawingsFacade, 'disconnectVersionDrawingHub');
       component.ngOnDestroy();
 
-      expect(versionDrawingsFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
       expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });

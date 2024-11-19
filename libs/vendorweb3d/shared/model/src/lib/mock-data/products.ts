@@ -1,53 +1,29 @@
-import { Product } from '../interfaces/product/product.interface';
+import { Product } from '../models/product.model';
 
 export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) => ({
-  _id: index + 1,
-  materialName: `Material ${index + 1}`,
-  manufacturerName: `Manufacturer ${index + 1}`,
-  productLine: `Line ${index + 1}`,
-  base64Image: `Image ${index + 1}`,
-  isFittingDataDocument: false,
-  catalogLocation: '',
-  catalogName: '',
-  componentGroup: '',
-  componentGroupID: 0,
-  discontinued: false,
-  fittingEntryID: 0,
-  fittingIDNumber: '',
-  fittingTypeID: 0,
-  fittingUnitsName: '',
-  installType: '',
-  installTypeID: 0,
-  longDescription: '',
-  manufacturerAbbreviation: '',
-  manufacturerID: 0,
-  manufProductLineID: 0,
-  materialID: 0,
-  materialSchedule: '',
-  numberOfConnections: 0,
-  product: '',
-  productDiscipline: '',
-  productDisciplineID: 0,
-  productURL: '',
-  schedule: '',
-  scheduleID: 0,
-  shortDescription: '',
-  subProductID: 0,
-  subProductName: '',
-  sysQueLongDescription: '',
-  textMatchScore: 0,
-  unitsName: '',
-  unitsOriginID: 0,
-  valveClass: '',
-  valveClassID: 0,
+  id: index,
+  manufacturer: `manufacturer ${index + 1}`,
+  description: '',
+  productLine: '',
+  image: '',
+  path: '',
+  isFergusonApproved: false,
 }));
 
-export const PRODUCT_CORE = {
-  _id: 1,
-  longDescription: 'Material',
-  manufacturerName: 'ABB',
+export const PRODUCT_MOCK: Product = {
+  id: 1,
+  manufacturer: 'Material',
+  description: 'ABB',
   productLine: 'Line',
-  base64Image: '',
+  image: '',
+  path: '',
+  isFergusonApproved: false,
+};
+
+export const VIRTUAL_PRODUCT_MOCK = {
+  data: PRODUCT_MOCK,
+  offsetTop: 0,
+  offsetLeft: 0,
 };
 
 export const PRODUCTS_OBJECT = {
@@ -60,10 +36,21 @@ export const PRODUCTS_OBJECT = {
 
 export const PRODUCTS_EMPTY_STATE = {
   items: [],
-  searchWords: null,
-  startIndex: null,
-  recordCount: null,
+  itemCount: null,
+  totalPages: null,
+  totalItems: null,
+  pageNumber: null,
+  pageSize: null,
   loading: false,
+};
+
+export const PRODUCTS_PAGINATED_OBJECT = {
+  items: MOCK_PRODUCTS,
+  itemCount: 100,
+  totalPages: 2,
+  totalItems: 100,
+  pageNumber: 1,
+  pageSize: 50,
 };
 
 export const MOCK_SEARCH_KEY = 'mock-search-key';

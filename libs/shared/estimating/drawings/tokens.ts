@@ -31,35 +31,44 @@ export const CONVERSION_HOST_URI_OVERRIDE = new InjectionToken<string>('CONVERSI
   factory: () => '',
 });
 
-export const TRIMBLE_NOTIFICATIONS_BASE_URI = new InjectionToken<string>('TRIMBLE_NOTIFICATIONS_BASE_URI', {
+export const NOTIFICATIONS_DOTNET_CORE_BASE_URI = new InjectionToken<string>('NOTIFICATIONS_DOTNET_CORE_BASE_URI', {
   providedIn: 'root',
   factory: () => {
     const platformServiceURI = inject(PLATFORM_SERVICES_URI);
-    const serviceHostOverrideURI = inject(TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE);
+    const serviceHostOverrideURI = inject(NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE);
 
     return `${serviceHostOverrideURI || platformServiceURI}/signalr`;
   },
 });
 
-export const TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE = new InjectionToken<string>('TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE', {
-  providedIn: 'root',
-  factory: () => '',
-});
+export const NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE = new InjectionToken<string>(
+  'NOTIFICATIONS_DOTNET_CORE_HOST_URI_OVERRIDE',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);
 
-export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE', {
-  providedIn: 'root',
-  factory: () => {
-    const drawingServiceURI = inject(DRAWINGS_HOST_URI_OVERRIDE);
-    const serviceHostOverrideURI = inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE);
+export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>(
+  'VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE',
+  {
+    providedIn: 'root',
+    factory: () => {
+      const drawingServiceURI = inject(DRAWINGS_BASE_URI);
+      const serviceHostOverrideURI = inject(VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE);
 
-    return {
-      hubName: 'VersionDrawingHub',
-      url: `${serviceHostOverrideURI || drawingServiceURI}/versiondrawinghub`,
-    }; 
-  },
-});
+      return {
+        hubName: 'VersionDrawingHub',
+        url: `${serviceHostOverrideURI || drawingServiceURI}/versiondrawinghub`,
+      };
+    },
+  }
+);
 
-export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<string>('VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE', {
-  providedIn: 'root',
-  factory: () => '',
-});
+export const VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE = new InjectionToken<string>(
+  'VERSION_DRAWINGS_SAGA_HUB_HOST_URI_OVERRIDE',
+  {
+    providedIn: 'root',
+    factory: () => '',
+  }
+);

@@ -8,26 +8,43 @@ import { SearchBarComponent } from '../../../../../../shared/feature/src/lib/com
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('HomePageComponent', () => {
   let component: HomePageComponent;
   let fixture: ComponentFixture<HomePageComponent>;
-  let searchFacade: Vendorweb3dSearchFacade;
-  const routerStub: Router = <any>{
-    navigateByUrl() {},
-  };
+  let router: Router;
+
+  const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
+    clearSearchResults: jest.fn(),
+    loadProducts: jest.fn(),
+  });
+
+  const manufacturersFacadeStub = MockService(Vendorweb3dManufacturersFacade, {
+    loadManufacturersData: jest.fn(),
+  });
+
+  const homePageFacadeStub = MockService(Vendorweb3dHomePageFacade, {
+    loadCategoriesData: jest.fn(),
+  });
+
+  const routerStub = { navigateByUrl: jest.fn() };
 
   beforeEach(async () => {
-    const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
-      clearSearchResults: jest.fn(),
-      loadProducts: jest.fn(),
-    });
-
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [
         HomePageComponent,
+        MepSpinnerDirectiveStub,
         MockComponent(HomePageHeaderComponent),
         MockComponent(HomePageFooterComponent),
         MockComponent(HomePageContentComponent),
@@ -36,7 +53,9 @@ describe('HomePageComponent', () => {
       ],
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
-        { provide: Router, useFactory: () => MockService(Router, routerStub) },
+        { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
+        { provide: Vendorweb3dHomePageFacade, useFactory: () => homePageFacadeStub },
+        { provide: Router, useValue: routerStub },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -45,35 +64,27 @@ describe('HomePageComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(HomePageComponent);
     component = fixture.componentInstance;
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    router = TestBed.inject(Router);
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should not call "loadProducts" if searchQuery is empty string', () => {
-    const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
-    const navigateByUrlSpy = jest.spyOn(routerStub, 'navigateByUrl');
-
-    const searchQuery = ' ';
-
-    component.startSearchProcess(searchQuery);
-
-    expect(loadProductsSpy).not.toHaveBeenCalled();
-    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+  it('should navigate to search page with searchKey and mode when searchKey is not empty', () => {
+    const searchKey = 'test';
+    component.startSearchProcess(searchKey);
+    expect(router.navigateByUrl).toHaveBeenCalledWith(`/search?searchKey=${searchKey}&mode=${SearchViewModes.Filter}`);
   });
 
-  it('should call "loadProducts" if searchQuery is not empty string', () => {
-    const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
-    const navigateByUrlSpy = jest.spyOn(routerStub, 'navigateByUrl');
-
-    const searchQuery = 'test';
-
-    component.startSearchProcess(searchQuery);
-
-    expect(loadProductsSpy).toHaveBeenCalled();
-    expect(navigateByUrlSpy).toHaveBeenCalled();
+  it('should not navigate when searchKey is empty', () => {
+    const searchKey = ' ';
+    component.startSearchProcess(searchKey);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 });

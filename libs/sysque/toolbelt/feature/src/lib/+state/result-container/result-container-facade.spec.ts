@@ -87,19 +87,6 @@ describe('ResultContainerFacade', () => {
     });
   });
 
-  it('should dispatch searchForCurateSearchAction and showAddFittingResultPanelAction when getNext is called', () => {
-    const lastCurateSearchQuery = new CurateSearchVm();
-    const count = 5;
-
-    const searchForCurateSearchActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
-    const showAddFittingResultPanelActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
-
-    facade.getNext(lastCurateSearchQuery, count);
-
-    expect(searchForCurateSearchActionSpy).toHaveBeenCalledWith(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex: false, count: count }));
-    expect(showAddFittingResultPanelActionSpy).toHaveBeenCalledWith(showAddFittingResultPanelAction({ mode: true }));
-  });
-
   it('should select selectLastCurateSearchQuery when selectLastCurateSearchQuery is called', (done) => {
     const lastCurateSearchQuery = new CurateSearchVm();
     store.select = jest.fn().mockReturnValue(of(lastCurateSearchQuery));
@@ -131,19 +118,6 @@ describe('ResultContainerFacade', () => {
       expect(result).toEqual(resultInformation);
       done();
     });
-  });
-
-  it('should dispatch searchForCurateSearchAction and showAddFittingResultPanelAction when getNext is called', () => {
-    const lastCurateSearchQuery = new CurateSearchVm();
-    const count = 5;
-
-    const searchForCurateSearchActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
-    const showAddFittingResultPanelActionSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
-
-    facade.getNext(lastCurateSearchQuery, count);
-
-    expect(searchForCurateSearchActionSpy).toHaveBeenCalledWith(searchForCurateSearchAction({ query: lastCurateSearchQuery, resetIndex: false, count: count }));
-    expect(showAddFittingResultPanelActionSpy).toHaveBeenCalledWith(showAddFittingResultPanelAction({ mode: true }));
   });
 
   it('should select selectLastCurateSearchQuery when selectLastCurateSearchQuery is called', (done) => {

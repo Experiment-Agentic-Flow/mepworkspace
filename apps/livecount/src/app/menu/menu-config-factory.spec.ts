@@ -41,7 +41,7 @@ describe('MenuConfigFactory', () => {
     menuOptions.menuBottom = [];
 
     const menuHomeConfig = TestBed.inject(MenuHomeConfig);
-    spyOn(menuHomeConfig, 'getMenuItems').and.returnValue(of(menuOptions));
+    jest.spyOn(menuHomeConfig, 'getMenuItems').mockReturnValue(of(menuOptions));
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
@@ -57,7 +57,7 @@ describe('MenuConfigFactory', () => {
     };
 
     const menuJobsConfig = TestBed.inject(MenuJobsConfig);
-    spyOn(menuJobsConfig, 'getMenuItems').and.returnValue(of(menuOptions));
+    jest.spyOn(menuJobsConfig, 'getMenuItems').mockReturnValue(of(menuOptions));
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
@@ -73,7 +73,7 @@ describe('MenuConfigFactory', () => {
     };
 
     const menuProjectsConfig = TestBed.inject(MenuProjectsConfig);
-    const getMenuItemsSpy = spyOn(menuProjectsConfig, 'getMenuItems').and.returnValue(of(menuOptions));
+    const getMenuItemsSpy = jest.spyOn(menuProjectsConfig, 'getMenuItems').mockReturnValue(of(menuOptions));
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];

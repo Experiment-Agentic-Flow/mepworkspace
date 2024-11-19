@@ -303,23 +303,34 @@ describe('SystemManagerComponent', () => {
     // Arrange
     const systems: SystemManagerRowVm[] = [
       {
-        label: 'Test System',
+        label: 'Test System 1',
         order: '1',
         switchValue: false,
         index: '0',
         shape: 'Conduit',
         selected: false,
       },
+      {
+        label: 'Test System 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'FielfabConduit',
+        selected: false,
+      }
     ];
     component.allSystemsSelected = false;
-    component.specificMenuSystems = systems;
-    const label = 'Test System';
+    component.visibleInvisibleSystems = JSON.parse(JSON.stringify(systems));
+    component.specificMenuSystems = [JSON.parse(JSON.stringify(systems[1]))];
+    const label = 'Test System 2';
 
     // Act
     component.onRowCheckedChange({ label, detail: true });
 
     // Assert
     expect(component.systemsChecked).toContain(label);
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[1].selected).toBeTruthy();
     expect(component.specificMenuSystems[0].selected).toBeTruthy();
   });
 
@@ -487,11 +498,10 @@ describe('SystemManagerComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', fakeAsync(() => {
+  it('should call onWindowResize on the facade with alertHeight and set height and warningMessage when showAlert is called', fakeAsync(() => {
     // Arrange
     const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
     const message = 'Test Message';
-    const alertType = 'Test Alert Type';
     component.alertHeight = 200;
 
     // Act
@@ -797,7 +807,7 @@ describe('SystemManagerComponent', () => {
       panelName: ''
     };
     const dialogRoute = 'dialog/delete-system-dialog';
-    const sysquePopupConfig = { width: 505, height: 210 };
+    const sysquePopupConfig = { width: 505, height: 225 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');
@@ -1565,6 +1575,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
+        selected: true
       },
     ];
     component.systemsSwitched = [ { label: 'test', isSwitched: false } ];
@@ -1575,7 +1586,7 @@ describe('SystemManagerComponent', () => {
     component.onSwitchChange('test');
 
     // Assert
-    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
     expect(component.systemsSwitched.length).toBe(1);
     expect(component.systemsSwitched[0].isSwitched).toBeTruthy();
@@ -1591,6 +1602,7 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
+        selected: true
       },
     ];
     component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
@@ -1601,7 +1613,7 @@ describe('SystemManagerComponent', () => {
     component.onSwitchChange('test');
 
     // Assert
-    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeFalsy();
     expect(component.systemsSwitched).not.toContain('test');
   });
@@ -1615,17 +1627,21 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
+        selected: true
       },
     ];
     component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
     component.allSystemsSelected = false;
-    component.specificMenuSystems = systems;
+    component.visibleInvisibleSystems = JSON.parse(JSON.stringify(systems));
+    component.specificMenuSystems = JSON.parse(JSON.stringify(systems));
 
     // Act
     component.onSwitchChange('test');
 
     // Assert
-    expect(component.specificMenuSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[0].switchValue).toBeFalsy();
+    expect(component.specificMenuSystems[0].selected).toBeFalsy();
     expect(component.specificMenuSystems[0].switchValue).toBeFalsy();
   });
 
@@ -1644,7 +1660,7 @@ describe('SystemManagerComponent', () => {
     component.visibleInvisibleSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '1', selected: true });
+    const result = component.getRowClass({ order: '1', selected: true });
 
     // Assert
     expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_SELECTED);
@@ -1665,7 +1681,7 @@ describe('SystemManagerComponent', () => {
     component.visibleInvisibleSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '1', selected: false });
+    const result = component.getRowClass({ order: '1', selected: false });
 
     // Assert
     expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_UNSELECTED);
@@ -1683,7 +1699,7 @@ describe('SystemManagerComponent', () => {
       },
       {
         label: 'test',
-        order: '1',
+        order: '2',
         switchValue: true,
         index: '2',
         shape: 'Conduit',
@@ -1693,7 +1709,7 @@ describe('SystemManagerComponent', () => {
     component.specificMenuSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '2', selected: true });
+    const result = component.getRowClass({ order: '2', selected: true });
 
     // Assert
     expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_SELECTED);
@@ -1711,7 +1727,7 @@ describe('SystemManagerComponent', () => {
       },
       {
         label: 'test',
-        order: '1',
+        order: '2',
         switchValue: true,
         index: '2',
         shape: 'Conduit',
@@ -1721,7 +1737,7 @@ describe('SystemManagerComponent', () => {
     component.specificMenuSystems = systems;
 
     // Act
-    const result = component.getRowClass({ index: '2', selected: false });
+    const result = component.getRowClass({ order: '2', selected: false });
 
     // Assert
     expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED);

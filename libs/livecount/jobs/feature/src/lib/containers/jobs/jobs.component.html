@@ -1,25 +1,39 @@
-<div id="jobsContainer" *transloco="let t">
-  <h2 id="jobsTitle" class="title" *ngIf ="showAllJobs"> {{t('allJobsTitle') }}</h2>
-  <mep-estimate-grid
-    [dataSource]="allEstimates"
-    [gridOptions]="gridOptions"
-    [hideCreateEstimateButton]="false"
-    [hideCopyEstimateButton]="hideCopyEstimateButton"
-    [hideEditEstimateButton]="hideEditEstimateButton"
-    (createEstimateEvent)="onCreateEstimate()"
-    (copyEstimateEvent)="onCopyEstimate($event)"
-    (rowDoubleClickEvent)="onRowDblClick($event)"
-    (editEstimateEvent)="onEditEstimate($event)"
-  >
-    <mep-manage-job
-      manageEstimateComponent
-      (close)="onCloseCreateJobPopup()"
-      [isPopUpVisible]="isCreateJobPopUpVisible"
-      [projectId]="projectId"
-      [selectedEstimate]="selectedEstimate"
-      [isNewJob]="isNewJob"
-    ></mep-manage-job>
-  </mep-estimate-grid>
+<div
+  id="jobsContainer"
+  [ngClass]="{
+    'all-jobs-page': showAllJobs,
+  }"
+  *transloco="let t"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <h2 id="jobsTitle" class="title" *ngIf="showAllJobs">{{ t('allJobsTitle') }}</h2>
+
+  @if (isDataLoaded) {
+    <mep-estimate-grid
+      id = "mepEstimateGrid"
+      [dataSource]="allEstimates"
+      [gridOptions]="gridOptions"
+      [hideCreateEstimateButton]="false"
+      [hideCopyEstimateButton]="hideCopyEstimateButton"
+      [hideEditEstimateButton]="hideEditEstimateButton"
+      (createEstimateEvent)="onCreateEstimate()"
+      (copyEstimateEvent)="onCopyEstimate($event)"
+      (rowDoubleClickEvent)="onRowDblClick($event)"
+      (editEstimateEvent)="onEditEstimate($event)"
+    >
+      <mep-manage-job
+        manageEstimateComponent
+        (close)="onCloseCreateJobPopup()"
+        [isPopUpVisible]="isCreateJobPopUpVisible"
+        [projectId]="projectId"
+        [selectedEstimate]="selectedEstimate"
+        [isNewJob]="isNewJob"
+        [isOnAllJobsPage]="showAllJobs"
+      ></mep-manage-job>
+    </mep-estimate-grid>
+  }
 
   <mep-copy-job
     (close)="onCloseCopyJobPopup($event)"
@@ -28,5 +42,4 @@
   >
   </mep-copy-job>
 </div>
-
 <router-outlet></router-outlet>

@@ -2,24 +2,23 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
-import { BUILDING_DATA_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
-import { DEV_API_KEY, STG_API_KEY, PROD_API_KEY, IMAGES_FOLDER, USER_KEY } from './constants';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { MaterialSchedule } from '../../../../model/src/lib/models/schedule.model';
+import { Vendorweb3dSearchDataAccessModule } from '../vendorweb3d-search-data-access.module';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
   let searchService: SearchService;
-  const baseUri = 'https://dev-buildingdata.mepdevelopment.net';
+  const baseUri = 'https://cloud.dev.api.trimblecloud.com';
 
   const setupTestBed = (env: string) => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(Vendorweb3dSearchDataAccessModule)],
       providers: [
         SearchService,
-        { provide: BUILDING_DATA_BASE_URI, useValue: baseUri },
+        { provide: CONTENT_BASE_URI, useValue: baseUri },
         { provide: ENVIRONMENT_TYPE, useValue: env },
       ],
     });
@@ -43,13 +42,13 @@ describe('SearchService', () => {
     });
 
     it('should get tree data successfully', () => {
-      const mockTreeData: TreeNode[] = [{ folders: [], name: 'Test Tree', schedules: null }];
+      const mockTreeData: TreeNode[] = [{ folders: [], name: 'Test Tree' }];
 
       searchService.getTree().subscribe((data) => {
         expect(data).toEqual(mockTreeData);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/v1/tree/fab-2020`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
       expect(req.request.method).toEqual('GET');
       req.flush({ folders: mockTreeData });
     });
@@ -62,45 +61,8 @@ describe('SearchService', () => {
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/v1/tree/fab-2020`);
+      const req = httpTestingController.expectOne(`${baseUri}/foldertreeview`);
       req.flush('Failed to load tree data', { status: 500, statusText: 'Server Error' });
-    });
-  });
-
-  describe('getScheduleDataById', () => {
-    beforeEach(() => {
-      setupTestBed('dev');
-    });
-
-    it('should get schedule data successfully', () => {
-      const mockSchedule: MaterialSchedule = {
-        data: {
-          id: '1',
-          name: 'Steel',
-          path: 'ABB\\Steel',
-          fittings: [],
-        },
-      };
-
-      searchService.getScheduleDataById('1').subscribe((data) => {
-        expect(data).toEqual(mockSchedule);
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/v2/schedules/1`);
-      expect(req.request.method).toEqual('GET');
-      req.flush(mockSchedule);
-    });
-
-    it('should handle errors when getting schedule data', () => {
-      searchService.getScheduleDataById('1').subscribe({
-        next: () => fail('should have failed with a 404 error'),
-        error: (error) => {
-          expect(error.status).toEqual(404);
-        },
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/v2/schedules/1`);
-      req.flush('Schedule not found', { status: 404, statusText: 'Not Found' });
     });
   });
 
@@ -112,68 +74,54 @@ describe('SearchService', () => {
     it('should get items successfully', () => {
       const mockItems = { results: [], totalCount: 0 };
 
-      searchService.getItems('mock-search-key', 0, 10).subscribe((data) => {
+      searchService.getItems('mock-search-key', 10, 1, []).subscribe((data) => {
         expect(data).toEqual(mockItems);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/v1/fittingdata/query`);
+      const req = httpTestingController.expectOne(`${baseUri}/products/searches?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ searchWords: 'mock-search-key', startIndex: 0, recordCount: 10 });
+      expect(req.request.body).toEqual({ searchText: 'mock-search-key', filters: [] });
       req.flush(mockItems);
     });
 
     it('should handle errors when getting items', () => {
-      searchService.getItems('mock-search-key', 0, 10).subscribe({
+      searchService.getItems('mock-search-key', 10, 1, []).subscribe({
         next: () => fail('should have failed with a 400 error'),
         error: (error) => {
           expect(error.status).toEqual(400);
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/v1/fittingdata/query`);
+      const req = httpTestingController.expectOne(`${baseUri}/products/searches?pageSize=10&pageNumber=1`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
 
-  describe('createHeaders', () => {
-    it('should create headers with default values for dev environment', () => {
+  describe('getFilters', () => {
+    beforeEach(() => {
       setupTestBed('dev');
-      const headers = searchService['createHeaders']();
-      expect(headers.get('Content-Type')).toEqual('application/json');
-      expect(headers.get('accept')).toEqual('application/json');
-      expect(headers.get('user-Key')).toEqual(USER_KEY);
-      expect(headers.get('api-key')).toEqual(DEV_API_KEY);
-      expect(headers.get('imagesFolder')).toEqual('');
     });
 
-    it('should create headers with a specific imagesFolder value for dev environment', () => {
-      setupTestBed('dev');
-      const headers = searchService['createHeaders'](IMAGES_FOLDER.SYSQUE);
-      expect(headers.get('Content-Type')).toEqual('application/json');
-      expect(headers.get('accept')).toEqual('application/json');
-      expect(headers.get('user-Key')).toEqual(USER_KEY);
-      expect(headers.get('api-key')).toEqual(DEV_API_KEY);
-      expect(headers.get('imagesFolder')).toEqual(IMAGES_FOLDER.SYSQUE);
+    it('should get filters successfully', () => {
+      searchService.getFilters().subscribe((data) => {
+        expect(data).toEqual(FILTERS_DATA_MOCK);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filters`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(FILTERS_DATA_MOCK);
     });
 
-    it('should create headers for stg environment', () => {
-      setupTestBed('stg');
-      const headers = searchService['createHeaders']();
-      expect(headers.get('Content-Type')).toEqual('application/json');
-      expect(headers.get('accept')).toEqual('application/json');
-      expect(headers.get('user-Key')).toEqual(USER_KEY);
-      expect(headers.get('api-key')).toEqual(STG_API_KEY);
-      expect(headers.get('imagesFolder')).toEqual('');
-    });
+    it('should handle errors when getting filters', () => {
+      searchService.getFilters().subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
 
-    it('should create headers for prod environment', () => {
-      setupTestBed('prod');
-      const headers = searchService['createHeaders']();
-      expect(headers.get('Content-Type')).toEqual('application/json');
-      expect(headers.get('accept')).toEqual('application/json');
-      expect(headers.get('user-Key')).toEqual(USER_KEY);
-      expect(headers.get('api-key')).toEqual(PROD_API_KEY);
-      expect(headers.get('imagesFolder')).toEqual('');
+      const req = httpTestingController.expectOne(`${baseUri}/filters`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });
 });

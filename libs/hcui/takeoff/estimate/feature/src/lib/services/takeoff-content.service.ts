@@ -30,9 +30,9 @@ export class TakeoffContentService {
         switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {
           return contentProvider.getContentDetails(contentItemId).pipe(
             map((contentItem) => {
-              const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;              
+              const drawingId = selectedDrawing === undefined ? selectedEstimateId : selectedDrawing.id;
               const estimateLineItem = this.mapToEstimateLine(contentItem, selectedEstimateId, drawingId);
-              
+
               estimateLineItem.children = contentItem.children?.map((component) =>
                 this.mapToEstimateLine(component, selectedEstimateId, drawingId)
               );
@@ -65,6 +65,7 @@ export class TakeoffContentService {
         material: contentItem.material,
         color: contentItem.color,
         finish: contentItem.finish,
+        upc: contentItem.itemProps?.upc
       },
       labor: contentItem.laborHours,
       manufacturer: contentItem.manufacturerName,
@@ -88,7 +89,7 @@ export class TakeoffContentService {
         itemFrequency: contentItem.assemblyItemFrequency,
         itemQuantity: contentItem.quantity,
       },
-      
+
       netPrice: contentItem.netPrice,
       priceOrigin: contentItem.priceOrigin,
       discountOrigin: contentItem.discountOrigin,
@@ -96,7 +97,7 @@ export class TakeoffContentService {
       laborType: contentItem.laborType,
 
       // Calculated server side
-      laborTotal: 0,      
+      laborTotal: 0,
       priceTotal: 0,
     };
 

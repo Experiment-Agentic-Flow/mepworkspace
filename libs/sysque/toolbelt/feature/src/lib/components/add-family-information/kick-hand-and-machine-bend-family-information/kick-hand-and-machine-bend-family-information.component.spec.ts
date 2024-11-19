@@ -127,7 +127,6 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
-      getEditFamilyInformationItem: jest.fn(),
       setItemToAdd: jest.fn()
     };
 
@@ -281,7 +280,8 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     component.hideAlert();
 
     // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe("");
+    expect(component.isAlertVisible).toBe(false);
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
@@ -366,6 +366,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
@@ -413,11 +414,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-     
-    const item = {
-      pushParameters: 'param1,param2,param3',
-    };
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null)); 
   
     const paramList: Parameters = {
       parameters: [
@@ -433,11 +430,17 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
           lstSizes: [],
           isPushOption: true,
           index: 0,
+          isPushedChecked: false
         },
       ],
     };
+
+    const item = {
+      pushParameters: 'param1,param2,param3',
+      parameters: paramList,
+    };
   
-    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationItem').mockReturnValue(item);
     const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
   
@@ -450,7 +453,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
     expect(item.pushParameters).toEqual('param1,param2,param3');
-    expect(component.item.parameters[0]).toEqual(paramList);
+    expect(component.item.parameters).toEqual(paramList);
   });
   
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {

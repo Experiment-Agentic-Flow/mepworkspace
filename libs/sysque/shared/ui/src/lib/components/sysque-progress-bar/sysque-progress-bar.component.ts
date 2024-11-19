@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input } from '@angular/core';
 
 @Component({
@@ -9,6 +13,7 @@ export class SysqueProgressBarComponent {
   @Input() actionName: string;
   @Input() actionText: string;
   @Input() value: string;
+  @Input() isDisabled: boolean;
 
   format() {
     return '';

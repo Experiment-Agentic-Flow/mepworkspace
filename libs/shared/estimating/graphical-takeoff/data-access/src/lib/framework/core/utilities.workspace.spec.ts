@@ -1,11 +1,13 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Calculate from './calculate';
 import Selector from './selector';
 import WorkspaceUtil from './utilities.workspace';
@@ -20,9 +22,9 @@ describe('WorkspaceUtil', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOn(annotationObjectInfo, 'getAbsoluteCoords').and.returnValue({ left: 34, top: 56 });
-    spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').and.returnValue({ left: 78, top: 91 });
-    spyOn(annotationObjectInfo, 'isWorkspace').and.callFake((annotation) => {
+    jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 34, top: 56 });
+    jest.spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').mockReturnValue({ left: 78, top: 91 });
+    jest.spyOn(annotationObjectInfo, 'isWorkspace').mockImplementation((annotation) => {
       return annotation.groupType === 'rectangleWorkspace' || annotation.groupType === 'polygonWorkspace'
         ? true
         : false;
@@ -31,7 +33,12 @@ describe('WorkspaceUtil', () => {
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
 
-    workspaceUtil = new WorkspaceUtil(annotationObjectInfo, calculate);
+    workspaceUtil = TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: Calculate, useValue: calculate },
+      ],
+    }).inject(WorkspaceUtil);
 
     workspace = AnnotationsHelper.generatePolygonWorkspace();
   });
@@ -39,21 +46,21 @@ describe('WorkspaceUtil', () => {
   describe('getDetailScale', () => {
     it('should return falsy detailScaleMultiplier if are not workspaces', () => {
       // see MANTA-2858, HON-8654
-      ActiveCanvas.canvas = <any>{ getObjects: jasmine.createSpy().and.returnValue([]) };
+      ActiveCanvas.canvas = <any>{ getObjects: jest.fn().mockReturnValue([]) };
       const detailScale = workspaceUtil.getDetailScale({});
       expect(detailScale.detailScaleMultiplier).toBeFalsy();
     });
 
     it('should return detailScaleMultiplier of workspace if annotation in workspace', () => {
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
-      spyOn(Calculate, 'getScaleMultiplier').and.returnValue(2.456);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(true);
+      jest.spyOn(calculate, 'getScaleMultiplier').mockReturnValue(2.456);
 
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
       polygonWorkspace.detailScale = {
         screenUoM: {},
       };
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
 
       const detailScale = workspaceUtil.getDetailScale({});
 
@@ -62,10 +69,10 @@ describe('WorkspaceUtil', () => {
     });
 
     it('should return falsy detailScaleMultiplier if the workspace has not detailScale', () => {
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(true);
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
 
       const detailScale = workspaceUtil.getDetailScale({});
       expect(detailScale.detailScaleMultiplier).toBeFalsy();
@@ -75,7 +82,7 @@ describe('WorkspaceUtil', () => {
     it('should return falsy detailScaleMultiplier if annotations are not in workspace', () => {
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
 
       const detailScale = workspaceUtil.getDetailScale({});
       expect(detailScale.detailScaleMultiplier).toBeFalsy();
@@ -84,6 +91,9 @@ describe('WorkspaceUtil', () => {
   });
 
   describe('areAnnotationsInWorkspace()', function () {
+    beforeEach(() => {
+      jest.spyOn(Calculate, 'isPointInPolygon').mockRestore();
+    });
     it('should return false if annotations are outside of polygon', function () {
       const areInside = workspaceUtil.areAnnotationsInWorkspace(
         AnnotationsHelper.generateAnnotationObjects_connectedLine(2),
@@ -100,11 +110,11 @@ describe('WorkspaceUtil', () => {
         ann.top = 450;
       });
 
-      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.callFake((annotation) => {
+      annotationObjectInfo.getAbsoluteCoords = jest.fn().mockImplementation((annotation) => {
         return { left: annotation.left, top: annotation.top };
       });
 
-      const isPointInPolygonSpy = spyOn(Calculate, 'isPointInPolygon').and.returnValue(true);
+      const isPointInPolygonSpy = jest.spyOn(Calculate, 'isPointInPolygon').mockReturnValue(true);
       const areInside = workspaceUtil.areAnnotationsInWorkspace(annotations, workspace);
 
       expect(areInside).toBe(true);
@@ -122,7 +132,7 @@ describe('WorkspaceUtil', () => {
       annotations[2].left = 850;
       annotations[2].top = 750;
 
-      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.callFake((annotation) => {
+      annotationObjectInfo.getAbsoluteCoords = jest.fn().mockImplementation((annotation) => {
         return { left: annotation.left, top: annotation.top };
       });
 
@@ -185,7 +195,7 @@ describe('WorkspaceUtil', () => {
         a.top = 150;
       });
 
-      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.callFake((annotation) => {
+      annotationObjectInfo.getAbsoluteCoords = jest.fn().mockImplementation((annotation) => {
         return { left: annotation.left, top: annotation.top };
       });
 
@@ -209,9 +219,9 @@ describe('WorkspaceUtil', () => {
 
     it('should return empty list if annotations are not in workspace', () => {
       const annotations = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue(annotations);
 
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(false);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(false);
 
       const collidingObjects = workspaceUtil.getCollidingObjects(workspace);
 
@@ -220,9 +230,9 @@ describe('WorkspaceUtil', () => {
 
     it('should return annotations which are not in workspace', () => {
       const annotations = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(annotations);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue(annotations);
 
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(true);
 
       const collidingObjects = workspaceUtil.getCollidingObjects(workspace);
 
@@ -232,7 +242,7 @@ describe('WorkspaceUtil', () => {
 
   describe('setObjectsWorkspace()', () => {
     beforeEach(() => {
-      spyOn(workspaceUtil, 'updateAnnotationsScale');
+      jest.spyOn(workspaceUtil, 'updateAnnotationsScale');
     });
 
     it('should not set workspace scale on annotations if are not workspaces on canvas - set quantities with drawing scale', () => {
@@ -253,9 +263,9 @@ describe('WorkspaceUtil', () => {
 
       workspace.detailScale = detailScale;
 
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([workspace]);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([workspace]);
 
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(true);
 
       const circles = AnnotationsHelper.generateAnnotationObjects_circles(2);
       workspaceUtil.setObjectsWorkspace(circles);
@@ -270,15 +280,14 @@ describe('WorkspaceUtil', () => {
 
   describe('updateAnnotationsScale()', () => {
     beforeEach(() => {
-      spyOn(Calculate, 'getScaleMultiplier').and.returnValue(23.489);
-      calculate.setAndRenderPolygonArea as jasmine.Spy;
-      calculate.setAndRenderPolygonPerimeter as jasmine.Spy;
-      spyOn(Calculate, 'setRectangleDimensions');
-      spyOn(Calculate, 'setCircleDimensions');
+      jest.spyOn(calculate, 'getScaleMultiplier').mockReturnValue(23.489);
+      calculate.setAndRenderPolygonArea = jest.fn();
+      calculate.setAndRenderPolygonPerimeter = jest.fn();
+      jest.spyOn(calculate, 'setRectangleDimensions');
     });
 
     it(`should set dimensions for '${AnnotationGroupType.lengthTakeoff}' and '${AnnotationGroupType.dimension}'`, () => {
-      spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 4.123, rawLength: 5.789 });
+      jest.spyOn(calculate, 'getScaledLineLengths').mockReturnValue({ length: 4.123, rawLength: 5.789 });
 
       const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(2);
       const updatedConnectedLine = workspaceUtil.updateAnnotationsScale(connectedLine, {});
@@ -290,7 +299,7 @@ describe('WorkspaceUtil', () => {
           expect(ann.length).toEqual(4.123);
           expect(ann.rawLength).toEqual(5.789);
 
-          expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
+          expect(calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
         });
 
       const dimensions = [
@@ -306,10 +315,10 @@ describe('WorkspaceUtil', () => {
         expect(ann.length).toEqual(4.123);
         expect(ann.rawLength).toEqual(5.789);
 
-        expect(Calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
+        expect(calculate.getScaledLineLengths).toHaveBeenCalledWith(ann);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.polygon}' and '${AnnotationGroupType.areaTakeoff}'`, () => {
@@ -331,7 +340,7 @@ describe('WorkspaceUtil', () => {
         expect(calculate.setAndRenderPolygonPerimeter).toHaveBeenCalledWith(area, false);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.rectangle}' and '${AnnotationGroupType.rectangularWorkspace}'`, () => {
@@ -341,21 +350,21 @@ describe('WorkspaceUtil', () => {
       const updatedRectangles = workspaceUtil.updateAnnotationsScale([rectangle], {});
 
       updatedRectangles.forEach((rectangle) => {
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, rectangle.width, rectangle.height);
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, rectangle.width, rectangle.height);
       });
 
       const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
       const updatedRectanglesWorkspace = workspaceUtil.updateAnnotationsScale([rectangleWorkspace], {});
 
       updatedRectanglesWorkspace.forEach((rectangleWorkspace) => {
-        expect(Calculate.setRectangleDimensions).toHaveBeenCalledWith(
+        expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(
           rectangleWorkspace,
           rectangleWorkspace.width,
           rectangleWorkspace.height
         );
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it(`should set dimensions for '${AnnotationGroupType.circle}'`, () => {
@@ -365,16 +374,16 @@ describe('WorkspaceUtil', () => {
       const updatedCircles = workspaceUtil.updateAnnotationsScale(circles, {});
 
       updatedCircles.forEach((circle) => {
-        expect(Calculate.setCircleDimensions).toHaveBeenCalledWith(circle, circle.radius);
+        expect(calculate.setCircleDimensions).toHaveBeenCalledWith(circle, circle.radius);
       });
 
-      expect(Calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
+      expect(calculate.getScaleMultiplier).toHaveBeenCalledWith({} as Scale);
     });
 
     it('should display decorations for annotation', () => {
       const annotation = {
         decorations: [{}],
-        updateDecorations: jasmine.createSpy('annotation.updateDecorations'),
+        updateDecorations: jest.fn().mockName('annotation.updateDecorations'),
       };
 
       const updatedAnnotations = workspaceUtil.updateAnnotationsScale([annotation], {});
@@ -387,8 +396,8 @@ describe('WorkspaceUtil', () => {
 
   describe('updateWorkspaceOnObjects()', () => {
     beforeEach(() => {
-      spyOn(workspaceUtil, 'setObjectsWorkspace');
-      spyOn(workspaceUtil, 'updateAnnotationsScale');
+      jest.spyOn(workspaceUtil, 'setObjectsWorkspace').mockImplementation();
+      jest.spyOn(workspaceUtil, 'updateAnnotationsScale').mockImplementation();
     });
 
     it('should set workspace detailScaleMultiplier on non-workspace modified annotations', () => {
@@ -407,8 +416,8 @@ describe('WorkspaceUtil', () => {
         expect(ann.workspaceId).toBeFalsy;
       });
 
-      spyOn(Selector, 'getAnnotationsByWorkspaceId').and.returnValue([]);
-      spyOn(workspaceUtil, 'getCollidingObjects').and.returnValue(annotations);
+      jest.spyOn(Selector, 'getAnnotationsByWorkspaceId').mockReturnValue([]);
+      jest.spyOn(workspaceUtil, 'getCollidingObjects').mockReturnValue(annotations);
 
       const modifiedAnnotations = workspaceUtil.updateWorkspaceOnObjects([workspace]);
 
@@ -428,8 +437,8 @@ describe('WorkspaceUtil', () => {
         expect(ann.workspaceId).toBeFalsy;
       });
 
-      spyOn(Selector, 'getAnnotationsByWorkspaceId').and.returnValue([]);
-      spyOn(workspaceUtil, 'getCollidingObjects').and.returnValue([workspace, ...annotations]);
+      jest.spyOn(Selector, 'getAnnotationsByWorkspaceId').mockReturnValue([]);
+      jest.spyOn(workspaceUtil, 'getCollidingObjects').mockReturnValue([workspace, ...annotations]);
 
       const modifiedAnnotations = workspaceUtil.updateWorkspaceOnObjects([workspace]);
 
@@ -449,8 +458,8 @@ describe('WorkspaceUtil', () => {
         ann.workspaceId = 'workspace_Id';
       });
 
-      spyOn(Selector, 'getAnnotationsByWorkspaceId').and.returnValue(annotations);
-      spyOn(workspaceUtil, 'getCollidingObjects').and.returnValue([]);
+      jest.spyOn(Selector, 'getAnnotationsByWorkspaceId').mockReturnValue(annotations);
+      jest.spyOn(workspaceUtil, 'getCollidingObjects').mockReturnValue([]);
 
       const modifiedAnnotations = workspaceUtil.updateWorkspaceOnObjects([workspace]);
 
@@ -468,8 +477,8 @@ describe('WorkspaceUtil', () => {
 
       workspace.detailScale = {};
 
-      spyOn(Selector, 'getAnnotationsByWorkspaceId').and.returnValue([]);
-      spyOn(workspaceUtil, 'getCollidingObjects').and.returnValue([rectangleWorkspace]);
+      jest.spyOn(Selector, 'getAnnotationsByWorkspaceId').mockReturnValue([]);
+      jest.spyOn(workspaceUtil, 'getCollidingObjects').mockReturnValue([rectangleWorkspace]);
 
       const modifiedAnnotations = workspaceUtil.updateWorkspaceOnObjects([workspace]);
 
@@ -488,9 +497,9 @@ describe('WorkspaceUtil', () => {
 
     it('should return undefined if the annotation is not inside of workspaces', () => {
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
 
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(false);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(false);
 
       const workspace = workspaceUtil.getWorkspaceForAnnotation({} as fabric.Object);
 
@@ -499,9 +508,9 @@ describe('WorkspaceUtil', () => {
 
     it('should return workspace if the annotation is inside of workspace', () => {
       const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+      ActiveCanvas.canvas.getObjects = jest.fn().mockReturnValue([polygonWorkspace]);
 
-      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
+      jest.spyOn(workspaceUtil, 'areAnnotationsInWorkspace').mockReturnValue(true);
 
       const workspace = workspaceUtil.getWorkspaceForAnnotation({} as fabric.Object);
 

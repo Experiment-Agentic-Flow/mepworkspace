@@ -2,6 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
+import { SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-toolbar',
@@ -10,29 +11,42 @@ import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
 })
 export class ToolbarComponent implements OnInit {
   @Input() isHideCategoriesBtnAvailable?: boolean = true;
-  isToggled = true;
+  isToggled = false;
   icon: string;
   text: string;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
-    private router: Router
+    private router: Router,
+    private searchControlService: SearchControlService
   ) {}
 
   ngOnInit() {
-    this.icon = ICON_PATHS.toggled;
-    this.text = TOGGLE_TEXT.toggled;
+    this.searchFacade.toggleTreeView$.subscribe((browseCategory) => {
+      this.isToggled = browseCategory;
+      this.setToggleButton();
+    });
   }
 
   toggleButton(): void {
     this.isToggled = !this.isToggled;
-    const state = this.isToggled ? 'toggled' : 'untoggled';
-    this.icon = ICON_PATHS[state];
-    this.text = TOGGLE_TEXT[state];
+    this.setToggleButton();
+    this.searchControlService.setIgnoreToggle(true);
+    this.setQuery(this.isToggled);
     this.searchFacade.toggleTreeView(this.isToggled);
   }
 
-  navigateToHomePage() {
-    this.router.navigate(['/homepage']);
+  setToggleButton() {
+    const state = this.isToggled ? 'toggled' : 'untoggled';
+    this.icon = ICON_PATHS[state];
+    this.text = TOGGLE_TEXT[state];
+  }
+
+  setQuery(isToggled: boolean): void {
+    const queryParams = isToggled ? { showCategories: true } : { showCategories: null };
+    this.router.navigate([], {
+      queryParams: queryParams,
+      queryParamsHandling: 'merge',
+    });
   }
 }
