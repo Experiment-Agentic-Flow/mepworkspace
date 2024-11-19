@@ -17,7 +17,7 @@ export class QuantityTakeoffManagerEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
-  
+
   deleteTakeoffItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
@@ -76,13 +76,13 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.updateItemType),
       switchMap((action) => {
-        return this.quantityTakeoffService.getAnnotationIdsOfNonApplicableQuantitiesForUpdatedItemType(action.updateItemTypeRequest).pipe(
-          map((annotationIds) => {
-            if (annotationIds.length > 0) {
+        return this.quantityTakeoffService
+          .fetchNonApplicableQuantityTakeoffIdsByItemType(action.updateItemTypeRequest)
+          .pipe(
+            map((annotationIds) => {
               return QuantityTakeoffManagerAction.setAnnotationIdsToBeDeleted({ annotationIds });
-            }
-          })
-        );
+            })
+          );
       })
     )
   );

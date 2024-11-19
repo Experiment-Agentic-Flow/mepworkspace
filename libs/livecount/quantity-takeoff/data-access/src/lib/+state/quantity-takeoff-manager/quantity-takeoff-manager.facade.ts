@@ -3,7 +3,11 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, RestoreTakeoffQuantity, UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  RestoreTakeoffQuantity,
+  UpdateItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -15,6 +19,7 @@ export class QuantityTakeoffManagerFacade {
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
+  annotationIdsToBeDeleted$ = this.store.select(quantityTakeoffManagerQuery.getAnnotationIdsToBeDeleted);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
@@ -44,6 +49,10 @@ export class QuantityTakeoffManagerFacade {
 
   resetIsTakeoffManagerLoaded() {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+  }
+
+  resetAnnotationIdsAndIsTakeoffItemDeleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted());
   }
 
   deleteQuantityTakeoffItem(id: string) {
