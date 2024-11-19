@@ -83,7 +83,7 @@ export class TreeViewComponent implements OnInit {
     this.treeView.instance.collapseAll();
   }
 
-  private loadScheduleByExistPath(children: TreeViewNode[]): void {
+  loadScheduleByExistPath(children: TreeViewNode[]): void {
     const index = this.initialPath[0];
     const childNode = children[index];
     this.initialPath.shift();

@@ -71,6 +71,14 @@ const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsS
   return state.convertingList;
 });
 
+const getTotalDrawingsToConvert = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.totalDrawingsToConvert;
+});
+
+const getDrawingsConverted = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.drawingsConverted;
+});
+
 const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
   if (isLoaded) {
     const drawingsWithScale = state.drawingsList.filter((drawing) => drawing.scaleId);
@@ -314,4 +322,6 @@ export const drawingsQuery = {
   getActiveAndInactiveDrawingsFilesAndFolders,
   getUnmanagedActiveDrawings,
   getUnmanagedActiveAndInactiveDrawings,
+  getTotalDrawingsToConvert,
+  getDrawingsConverted,
 };

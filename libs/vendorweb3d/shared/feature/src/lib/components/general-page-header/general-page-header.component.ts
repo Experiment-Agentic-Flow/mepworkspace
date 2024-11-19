@@ -1,11 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Component({
   selector: 'mep-general-page-header',
@@ -22,13 +22,13 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
     private popupControlService: PopupControlService,
     private authenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
-    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     this.checkUserAccess();
-    this.searchFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
+    this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
       this.downloadListLength = downloadList.length;
     });
   }

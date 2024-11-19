@@ -43,6 +43,7 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
+  @ViewChild('drawingsConvertedProgress', { static: true }) drawingsConvertedProgress: any;
   @ViewChild('totalDrawings', { static: true }) totalDrawings: any;
 
   AddDrawingMode = AddDrawingsMode;
@@ -69,6 +70,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingVersioningSuccessSnackbarConfig = null;
   cancellingInProgress = false;
   cancelStarted$ = new Subject<void>();
+  totalDrawingsBeingConverted = 0;
+  drawingsConvertedCount = 0;
   drawingVersioningResults: DrawingVersioningResults;
   drawingsCount = 0;
 
@@ -283,6 +286,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         }
 
     });
+
+    this.drawingsFacade.drawingsConverted$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe((convertedDrawings) => {        
+      this.drawingsConvertedCount = convertedDrawings;
+    });
+    
+    this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((totalDrawingsToConvert) => {
+        this.totalDrawingsBeingConverted = totalDrawingsToConvert;
+    });
   }
 
   get selectedDrawingIds(): string[] {
@@ -368,7 +381,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
+    this.gridOptions.toolbarOptions.items = [     
       {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
@@ -394,12 +407,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       this.getDrawingUploadToolbarItem(),
     ];
+
     this.gridOptions.toolbarOptions.items.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
-    });
+    });    
+    
     this.gridOptions.toolbarOptions.items.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
@@ -419,6 +434,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       });
     }
+
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomHtmlToolbarItem,
+      id: 'drawings-being-converted-status',
+      htmlTemplateRef: this.drawingsConvertedProgress,
+    });
 
     if (this.enableAutomateTakeoff) {
       this.gridOptions.toolbarOptions.items.splice(
@@ -695,6 +716,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsFacade.resetConvertDrawings();
   }
 
   uploadChunk = (file: File) => {
