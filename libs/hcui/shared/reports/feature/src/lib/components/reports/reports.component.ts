@@ -4,33 +4,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    PowerBIEmbedModule,
-    HcuiSharedReportsDataAccessModule,
-    SharedUserInterfaceMepSpinnerModule,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnDestroy {
@@ -56,8 +41,7 @@ export class ReportsComponent implements OnDestroy {
   constructor(
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private translocoService: TranslocoService
   ) {
     this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
@@ -117,9 +101,8 @@ export class ReportsComponent implements OnDestroy {
     });
 
     this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
-      this.isSpinnerVisible = false;
-      this.toastService.error(this.translocoService.translate('reports.createReportFailure'));
       console.error('Error creating report:', response.error);
+      this.isSpinnerVisible = false;
     });
   }
 
