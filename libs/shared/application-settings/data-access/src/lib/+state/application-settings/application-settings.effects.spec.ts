@@ -8,14 +8,13 @@ import {
 } from '@hcworkspace/shared/application-settings/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
 import * as ApplicationSettingsActions from './application-settings.actions';
@@ -23,41 +22,35 @@ import { ApplicationSettingsEffects } from './application-settings.effects';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 
 describe('ApplicationSettingsEffects', () => {
+  let subject: ApplicationSettingsEffects;
   let actions$: Observable<any>;
+  let applicationSettingsServiceStub: ApplicationSettingsService;
+  let regionalSettingsServiceStub: RegionalSettingsService;
+  let toastServiceStub: ToastService;
+  let logsFacadeStub: LogsFacade;
+  let router: Router;
+  let applicationSettingsFacadestub: ApplicationSettingsFacade
 
   beforeEach(() => {
-    const applicationSettingsServiceStub: ApplicationSettingsService = <any>{
-      getApplicationSettings() {},
-      saveApplicationSettings() {},
-      getUserAppData() {},
-      saveUserAppData() {},
-    };
+    applicationSettingsServiceStub = MockService(ApplicationSettingsService);
+    spyOnAllFunctions(applicationSettingsServiceStub);
 
-    const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-      buildSettings() {},
-    };
+    regionalSettingsServiceStub = MockService(RegionalSettingsService);
+    spyOnAllFunctions(regionalSettingsServiceStub);
 
-    const toastServiceStub: ToastService = <any>{
-      error() {},
-      success() {},
-    };
+    toastServiceStub = MockService(ToastService);
+    spyOnAllFunctions(toastServiceStub);
 
-    const logsFacadeStub: LogsFacade = <any>{
-      saveLog() {},
-    };
+    logsFacadeStub = MockService(LogsFacade);
+    spyOnAllFunctions(logsFacadeStub);
 
-    const router: Router = <any>{
-      navigate() {},
-    };
+    router = MockService(Router);
+    spyOnAllFunctions(router);
 
-    const initialState = <any>{
-      customer: <any>{
-        customer: <Customer>{
-          accountId: '1234',
-          accountName: 'customerName',
-        },
-      },
-    };
+    applicationSettingsFacadestub = MockService(ApplicationSettingsFacade, {
+      regionSettings$: of({}),
+    });
+    spyOnAllFunctions(applicationSettingsFacadestub);
 
     TestBed.configureTestingModule({
       imports: [
@@ -72,25 +65,21 @@ describe('ApplicationSettingsEffects', () => {
       providers: [
         ApplicationSettingsEffects,
         {
-          provide: ApplicationSettingsFacade,
-          useFactory: () =>
-            MockService(ApplicationSettingsFacade, {
-              regionSettings$: of({}),
-            }),
+          provide: ApplicationSettingsFacade, useValue: applicationSettingsFacadestub
         },
-        { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
-        { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: Router, useFactory: () => router },
-        provideMockActions(() => actions$),
-        provideMockStore({ initialState }),
+        { provide: ApplicationSettingsService, useValue: applicationSettingsServiceStub },
+        { provide: RegionalSettingsService, useValue: regionalSettingsServiceStub },
+        { provide: ToastService, useValue: toastServiceStub },
+        { provide: LogsFacade, useValue: logsFacadeStub },
+        { provide: Router, useValue: router },
+        provideMockActions(() => actions$)
       ],
     });
+
+    subject = TestBed.inject(ApplicationSettingsEffects);
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
     expect(subject).toBeTruthy();
   });
 
@@ -98,7 +87,6 @@ describe('ApplicationSettingsEffects', () => {
     it('should call getApplicationSettings and return loadApplicationSettingsSuccess when region and selected industries are configured', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const applicationSettings: ApplicationSettings = {
         region: 'UK',
         tenant: '123',
@@ -109,10 +97,8 @@ describe('ApplicationSettingsEffects', () => {
       };
 
       const serviceSpy = jest
-        .spyOn(applicationSettingsService, 'getApplicationSettings')
+        .spyOn(applicationSettingsServiceStub, 'getApplicationSettings')
         .mockReturnValue(of(applicationSettings));
-
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
       subject.loadApplicationSettings$.subscribe((result) => resultData.push(result));
@@ -135,7 +121,6 @@ describe('ApplicationSettingsEffects', () => {
     ].forEach((testCase) => {
       it(`should call getApplicationSettings and return selectRegionForApplicationSettings action when region or selected industries are NOT configured`, (done) => {
         actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
-        const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
         const appSettings: ApplicationSettings = {
           region: testCase.region as Region,
           industry: DiscriminatorIndustry.Mechanical,
@@ -145,10 +130,9 @@ describe('ApplicationSettingsEffects', () => {
           selectedIndustries: testCase.selectedIndustries,
         };
         const serviceSpy = jest
-          .spyOn(applicationSettingsService, 'getApplicationSettings')
+          .spyOn(applicationSettingsServiceStub, 'getApplicationSettings')
           .mockReturnValue(of(appSettings));
 
-        const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
         let resultData: any = null;
         subject.loadApplicationSettings$.subscribe((setting) => {
           resultData = setting;
@@ -167,10 +151,8 @@ describe('ApplicationSettingsEffects', () => {
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const error = 'error happened!';
-      jest.spyOn(applicationSettingsService, 'getApplicationSettings').mockReturnValue(throwError(error));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      jest.spyOn(applicationSettingsServiceStub, 'getApplicationSettings').mockReturnValue(throwError(error));
 
       const resultData: any = [];
       subject.loadApplicationSettings$.subscribe((result) => resultData.push(result));
@@ -192,12 +174,10 @@ describe('ApplicationSettingsEffects', () => {
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
 
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const serviceSpy = jest
-        .spyOn(applicationSettingsService, 'saveApplicationSettings')
+        .spyOn(applicationSettingsServiceStub, 'saveApplicationSettings')
         .mockReturnValue(of(settings));
 
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
       subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
@@ -221,13 +201,10 @@ describe('ApplicationSettingsEffects', () => {
       } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      jest.spyOn(applicationSettingsService, 'saveApplicationSettings').mockReturnValue(of(settings));
+      jest.spyOn(applicationSettingsServiceStub, 'saveApplicationSettings').mockReturnValue(of(settings));
 
-      const toastService = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastService, 'success');
+      const toastServiceSpy = jest.spyOn(toastServiceStub, 'success');
 
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
       subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
@@ -246,13 +223,10 @@ describe('ApplicationSettingsEffects', () => {
       } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      jest.spyOn(applicationSettingsService, 'saveApplicationSettings').mockReturnValue(of(settings));
+      jest.spyOn(applicationSettingsServiceStub, 'saveApplicationSettings').mockReturnValue(of(settings));
 
-      const toastService = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastService, 'success');
+      const toastServiceSpy = jest.spyOn(toastServiceStub, 'success');
 
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
       subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
@@ -271,10 +245,8 @@ describe('ApplicationSettingsEffects', () => {
       } as ApplicationSettings;
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }) });
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const error = 'error!';
-      jest.spyOn(applicationSettingsService, 'saveApplicationSettings').mockReturnValue(cold('#', {}, error));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      jest.spyOn(applicationSettingsServiceStub, 'saveApplicationSettings').mockReturnValue(cold('#', {}, error));
 
       expect(subject.saveApplicationSettings$).toBeObservable(
         hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
@@ -282,8 +254,7 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError and call toast service when setting is in edit mode and an error happens', () => {
-      const toastService = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastService, 'error');
+      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
 
       const settings: ApplicationSettings = {
         region: 'UK',
@@ -295,23 +266,20 @@ describe('ApplicationSettingsEffects', () => {
       } as ApplicationSettings;
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }) });
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const error = 'error!';
-      jest.spyOn(applicationSettingsService, 'saveApplicationSettings').mockReturnValue(cold('#', {}, error));
+      jest.spyOn(applicationSettingsServiceStub, 'saveApplicationSettings').mockReturnValue(cold('#', {}, error));
 
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      expect(subject.saveApplicationSettings$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
-      );
-      expect(toastServiceSpy).toHaveBeenCalledTimes(1);
+      expect(subject.saveApplicationSettings$).toSatisfyOnFlush(() => {
+        expect(subject.saveApplicationSettings$).toBeObservable(
+          hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
+        );
+        expect(toastServiceSpy).toHaveBeenCalledTimes(1);
+      })
     });
   });
 
   describe('buildApplicationSettings$', () => {
     it('should return SaveApplicationSettings action with a ApplicationSettings payload', () => {
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
       const regionalSettings: RegionalSettings = {};
       const applicationSettings: ApplicationSettings = {
         region: 'UK',
@@ -322,9 +290,8 @@ describe('ApplicationSettingsEffects', () => {
         selectedIndustries: [],
       } as ApplicationSettings;
 
-      const regionalSettingsService = TestBed.inject(RegionalSettingsService);
       const serviceSpy = jest
-        .spyOn(regionalSettingsService, 'buildSettings')
+        .spyOn(regionalSettingsServiceStub, 'buildSettings')
         .mockReturnValue(of(applicationSettings.regionSettings));
 
       actions$ = hot('a', {
@@ -334,13 +301,15 @@ describe('ApplicationSettingsEffects', () => {
       const emits = [];
       subject.buildApplicationSettings$.subscribe((d) => emits.push(d));
 
-      expect(subject.buildApplicationSettings$).toBeObservable(
-        hot('a', {
-          a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings }),
-        })
-      );
+      expect(subject.buildApplicationSettings$).toSatisfyOnFlush(() => {
+        expect(subject.buildApplicationSettings$).toBeObservable(
+          hot('a', {
+            a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings }),
+          })
+        );
 
-      expect(serviceSpy).toHaveBeenCalled();
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
@@ -356,19 +325,17 @@ describe('ApplicationSettingsEffects', () => {
       actions$ = hot('a', {
         a: ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: settings }),
       });
-      const regionalSettingsService = TestBed.inject(RegionalSettingsService);
       const error = { message: 'error!' };
-      jest.spyOn(regionalSettingsService, 'buildSettings').mockReturnValue(cold('#', {}, error));
+      jest.spyOn(regionalSettingsServiceStub, 'buildSettings').mockReturnValue(cold('#', {}, error));
 
-      const logsFacade = TestBed.inject(LogsFacade);
-      const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
+      const logsFacadeSpy = jest.spyOn(logsFacadeStub, 'saveLog');
 
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      expect(subject.buildApplicationSettings$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
-      );
-      expect(logsFacadeSpy).toHaveBeenCalled();
+      expect(subject.buildApplicationSettings$).toSatisfyOnFlush(() => {
+        expect(subject.buildApplicationSettings$).toBeObservable(
+          hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
+        );
+        expect(logsFacadeSpy).toHaveBeenCalled();
+      })
     });
   });
 });
