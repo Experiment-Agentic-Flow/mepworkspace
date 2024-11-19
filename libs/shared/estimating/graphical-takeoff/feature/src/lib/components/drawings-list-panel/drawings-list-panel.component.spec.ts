@@ -18,6 +18,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsListPanelItemComponent } from '../drawings-list-panel-item/drawings-list-panel-item.component';
 import { editDrawingStatus } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DrawingsListPanelComponent', () => {
   let component: DrawingsListPanelComponent;
@@ -68,7 +69,7 @@ describe('DrawingsListPanelComponent', () => {
     detachedGraphicalTakeOffStore = MockService(DetachedGraphicalTakeoffStore, {
       selectedDrawingId$: EMPTY,
       selectedDrawing$: EMPTY,
-      updateSelectedDrawing: jasmine.createSpy('componentStore.updateSelectedDrawing'),
+      updateSelectedDrawing: jest.fn(),
     });
 
     stateService = MockService(StateService, {
@@ -160,7 +161,7 @@ describe('DrawingsListPanelComponent', () => {
       createComponent();
       tick(101); // called once from afterViewInit
 
-      const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
+      const scrollToIndexSpy = jest.spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
       component.activeDrawing = { id: 'id:3' } as Drawing;
       const changes: SimpleChanges = {
         activeDrawing: new SimpleChange(null, { id: 'active-drawing-Id' }, false),
@@ -170,14 +171,14 @@ describe('DrawingsListPanelComponent', () => {
 
       tick(101);
 
-      expect(scrollToIndexSpy).toHaveBeenCalledOnceWith(2, 'smooth');
+      expect(scrollToIndexSpy).toHaveBeenCalledExactlyOnceWith(2, 'smooth');
     }));
 
     it('should not scroll to active drawing when "activeDrawing" input is changed with undefined value', fakeAsync(() => {
       createComponent();
       tick(101); // called once from afterViewInit
 
-      const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
+      const scrollToIndexSpy = jest.spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
       component.activeDrawing = { id: 'id:3' } as Drawing;
       const changes: SimpleChanges = {};
 
@@ -194,21 +195,21 @@ describe('DrawingsListPanelComponent', () => {
       createComponent();
       tick(101); // called once from afterViewInit
 
-      const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
+      const scrollToIndexSpy = jest.spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
       component.activeDrawing = { id: 'id:3' } as Drawing;
 
       component.ngAfterViewInit();
 
       tick(101);
 
-      expect(scrollToIndexSpy).toHaveBeenCalledOnceWith(2, 'smooth');
+      expect(scrollToIndexSpy).toHaveBeenCalledExactlyOnceWith(2, 'smooth');
     }));
   });
 
   describe('onOpenInDetachedWindow', () => {
     it('should call open window and set stateOptions in detachWindow mode', () => {
       const detachedWindow = {} as Window;
-      const openSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
+      const openSpy = jest.spyOn(window, 'open').mockReturnValue(detachedWindow);
 
       createComponent();
       component.onOpenInDetachedWindow('test');
@@ -221,7 +222,7 @@ describe('DrawingsListPanelComponent', () => {
   describe('onDrawingStatusChanged', () => {
     it('should change the drawings status', () => {
       createComponent();
-      spyOn(drawingsApi, 'editDrawingStatus');
+      jest.spyOn(drawingsApi, 'editDrawingStatus').mockImplementation(() => {});
 
       component.onDrawingStatusChanged({ drawing: currentActiveDrawings[0], newStatus: 3 });
 
@@ -234,7 +235,7 @@ describe('DrawingsListPanelComponent', () => {
       createComponent();
       component.handleDrawingSearch('new-filter');
 
-      expect(stateService.setDrawingsListFilterText).toHaveBeenCalledOnceWith('new-filter');
+      expect(stateService.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith('new-filter');
     });
   });
 
@@ -245,7 +246,7 @@ describe('DrawingsListPanelComponent', () => {
         id: 'drawing-Id',
       } as Drawing;
 
-      spyOn(drawingsApi, 'selectDrawing');
+      jest.spyOn(drawingsApi, 'selectDrawing').mockImplementation(() => {});
       component.setActiveDrawing('drawing-Id');
 
       expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
@@ -259,7 +260,7 @@ describe('DrawingsListPanelComponent', () => {
       } as Drawing;
 
       component.detachedMode = true;
-      spyOn(drawingsApi, 'selectDrawing');
+      jest.spyOn(drawingsApi, 'selectDrawing').mockImplementation(() => {});
 
       const drawingId = 'drawing-Id';
       component.setActiveDrawing(drawingId);
@@ -274,10 +275,10 @@ describe('DrawingsListPanelComponent', () => {
         id: 'other-drawing-Id',
       } as Drawing;
 
-      spyOn(drawingsApi, 'selectDrawing');
+      jest.spyOn(drawingsApi, 'selectDrawing').mockImplementation(() => {});
       component.setActiveDrawing('drawing-Id');
 
-      expect(drawingsApi.selectDrawing).toHaveBeenCalledOnceWith('drawing-Id');
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('drawing-Id');
       expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
     });
   });
@@ -285,7 +286,7 @@ describe('DrawingsListPanelComponent', () => {
   describe('onCdkVirtualScrollViewportResize', () => {
     it('should re-render cdkVirtualScrollViewport if it exists', () => {
       createComponent();
-      spyOn(component.cdkVirtualScrollViewport, 'checkViewportSize');
+      jest.spyOn(component.cdkVirtualScrollViewport, 'checkViewportSize').mockImplementation(() => {});
 
       component.onCdkVirtualScrollViewportResize();
 
