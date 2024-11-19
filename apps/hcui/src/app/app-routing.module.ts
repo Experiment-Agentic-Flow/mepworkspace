@@ -8,11 +8,10 @@ import {
   EstimatesProjectGuard,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
-import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
-import { MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { MainPageBreadcrumbResolver, QuotationBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { ReportsComponent, ReportsGuard } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 import {
   MepAuthenticateGuard,
@@ -37,7 +36,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { FavoriteListsContainerComponent } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
-import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
@@ -246,18 +244,6 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
-    },
-  },
-  {
-    path: 'mycontent',
-    children: [...itemManagerRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    data: {
-      breadcrumb: { skip: true },
-      myContentGuard: { redirectTo: 'estimates' },
-      menuType: menuType.home,
-      menuItemIds: ['menuMycontent'],
-      shouldChangeExpanded: true,
     },
   },
   {
@@ -496,15 +482,6 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'uicommon',
-    children: [...uiCommonRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    data: {
-      breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
-    },
-  },
-  {
     path: 'contacts',
     children: [...contactsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
@@ -575,18 +552,24 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'reports',
+    path: 'quotation',
     component: ReportsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ReportsGuard],
     data: {
       featureFlagGuard: {
         name: 'TruEst_DEV_QuotationbyAreaReport',
         redirectTo: '',
         useDefaultRedirect: false,
       },
+      reportsGuard: { redirectTo: 'estimate-closeout/final-pricing' },
       menuType: 'Estimates',
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (_, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+      },
     },
+    resolve: { breadcrumbData: QuotationBreadcrumbResolver },
   },
 ];
 

@@ -121,6 +121,7 @@ describe('LicenseEffects', () => {
           deviceId: '0',
           accountId: expectedAccountId,
           coreFeature: expectedFeature,
+          sku: expectedSku,
         };
         const effects = TestBed.inject(LicenseEffects);
 

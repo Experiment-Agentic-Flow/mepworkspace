@@ -2,6 +2,10 @@
 
 .mobile-btn-outlined {
   text-transform: capitalize;
+
+  .button-content {
+    font-size: $font-size-14;
+  }
 }
 
 .toggle-dropdown {
@@ -25,17 +29,17 @@
 .checkbox-dropdown-items-wrapper {
   background-color: $col_neutral_white;
   margin-top: 8px;
-  width: fit-content;
+  max-width: 160px;
+  max-height: 40vh;
   border-radius: 4px;
   border: 1px solid $col_neutral_gray_6;
   position: absolute;
-  overflow: hidden;
+  overflow-x: hidden;
   text-overflow: ellipsis;
   z-index: 9999;
 
   .checkbox-dropdown-item {
-    height: 48px;
-    padding: 12px;
+    padding: 6px 12px;
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
@@ -45,9 +49,17 @@
 
     &-active {
       background-color: $col_blue_pale;
+
+      .checkbox-dropdown-item-text {
+        font-weight: $font-weight-bold;
+        color: $col_trimble_brand_blue;
+      }
     }
 
     &-text {
+      white-space: break-spaces;
+      font-weight: $font-weight-regular;
+      color: $col_trimble_brand_neutral_gray;
       margin-left: 8px;
     }
 

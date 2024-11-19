@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NotificationCardComponent } from '@hcworkspace/hcui/shared/ui';
+import { NotificationCardComponent } from '@hcworkspace/shared/user-interface/mep-notification-card';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
@@ -11,6 +11,7 @@ import { SummaryNotificationsComponent } from './summary-notifications.component
 
 describe('SummaryNotificationsComponent', () => {
   beforeEach(async () => {
+    jest.resetAllMocks();
     const notificationServiceStub = {
       notifications$: new Subject<any>().asObservable(),
       priceUpdateNotification$: new Subject<any>().asObservable(),
@@ -66,7 +67,7 @@ describe('SummaryNotificationsComponent', () => {
     ]);
 
     const event = <any>{ component: { content() {} } };
-    const contentSpy = spyOn(event.component, 'content').and.returnValue({ style: {} });
+    const contentSpy = jest.spyOn(event.component, 'content').mockReturnValue({ style: {} });
 
     const fixture = TestBed.createComponent(SummaryNotificationsComponent);
     fixture.detectChanges();
@@ -82,7 +83,7 @@ describe('SummaryNotificationsComponent', () => {
     fixture.detectChanges();
 
     const titleHeading = fixture.debugElement.query(By.css('.notifications-heading')).nativeElement as HTMLElement;
-    expect(titleHeading.innerText).toEqual('Notifications');
+    expect(titleHeading.textContent).toEqual('Notifications');
   });
 
   it('should display a divider between notifications', () => {
@@ -246,7 +247,7 @@ describe('SummaryNotificationsComponent', () => {
 
     it('should invoke applyEstimateLineItemsPricingUpdate when use click on Update prices', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      spyOn(summaryFacade, 'applyEstimateLineItemsPricingUpdate');
+      jest.spyOn(summaryFacade, 'applyEstimateLineItemsPricingUpdate');
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
@@ -394,7 +395,7 @@ describe('SummaryNotificationsComponent', () => {
 
     it('should apply or clear the pricing update items filter when the pricing update view menu item is clicked', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const filterSummaryPricingUpdateItemsSpy = spyOn(summaryFacade, 'filterSummaryPricingUpdateItems');
+      const filterSummaryPricingUpdateItemsSpy = jest.spyOn(summaryFacade, 'filterSummaryPricingUpdateItems');
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       const component = fixture.componentInstance;
@@ -411,7 +412,7 @@ describe('SummaryNotificationsComponent', () => {
 
     it('should apply or clear the missing price items filter when the missing prices view menu item is clicked', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const filterSummaryMissingPriceItemsSpy = spyOn(summaryFacade, 'filterSummaryMissingPriceItems');
+      const filterSummaryMissingPriceItemsSpy = jest.spyOn(summaryFacade, 'filterSummaryMissingPriceItems');
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       const component = fixture.componentInstance;
@@ -428,7 +429,7 @@ describe('SummaryNotificationsComponent', () => {
 
     it('should apply or clear the missing labor items filter when the missing labor view menu item is clicked', () => {
       const summaryFacade = TestBed.inject(SummaryFacade);
-      const filterSummaryMissingLaborItemsSpy = spyOn(summaryFacade, 'filterSummaryMissingLaborItems');
+      const filterSummaryMissingLaborItemsSpy = jest.spyOn(summaryFacade, 'filterSummaryMissingLaborItems');
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       const component = fixture.componentInstance;

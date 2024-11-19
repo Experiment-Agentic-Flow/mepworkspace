@@ -1,10 +1,7 @@
 import { Component, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import {
-  ImportItemsFacade,
-  ImportItemsStatus,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -35,14 +32,12 @@ export class ItemLibraryContainerComponent {
     private importItemsFacade: ImportItemsFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     forkJoin([
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_AdditionalPricingColumns).pipe(take(1)),
       this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_UKLicense).pipe(take(1)),
       this.stateService.featureMigrateLegacyItems$.pipe(take(1)),
-    ]).subscribe(([featureMultiLaborColumns, featureAdditionalPricingColumns, isUkLicense, featureMigrateLegacyItems]) => {
+    ]).subscribe(([isUkLicense, featureMigrateLegacyItems]) => {
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
@@ -50,24 +45,18 @@ export class ItemLibraryContainerComponent {
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(
-            featureMultiLaborColumns,
-            featureAdditionalPricingColumns,
-            isUkLicense
-          ),
+          columnOptions: isUkLicense
+            ? this.itemLibraryGridColumnDefinition.getUKColumns()
+            : this.itemLibraryGridColumnDefinition.getNAColumns(),
         },
       });
     });
 
-    this.stateService.featureTopazUserPricing$
-      .pipe(take(1))
-      .subscribe((featureTopazUserPricing) => {
-
-        this.activeToolbarItem =
-          featureTopazUserPricing
-            ? ItemLibraryToolbarOptions.TrimbleLibrary
-            : ItemLibraryToolbarOptions.CustomLibrary;
-      });
+    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
+      this.activeToolbarItem = featureTopazUserPricing
+        ? ItemLibraryToolbarOptions.TrimbleLibrary
+        : ItemLibraryToolbarOptions.CustomLibrary;
+    });
 
     this.showBusy = toSignal(
       this.importItemsFacade.importStatus$.pipe(

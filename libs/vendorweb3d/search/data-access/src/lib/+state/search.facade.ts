@@ -5,7 +5,6 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
-import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -14,11 +13,8 @@ export class Vendorweb3dSearchFacade {
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
-  downloadsList$ = this.store.select(searchQuery.getDownloadsList);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
-  getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
-  downloadHistoryList$ = this.store.select(searchQuery.getDownloadHistoryList);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -53,31 +49,11 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setGridColumnCount({ count }));
   }
 
-  addDownloads(productFiles: ProductDetailsFile[]): void {
-    this.store.dispatch(SearchActions.addDownloads({ productFiles }));
-  }
-
-  removeDownload(productFileId: string): void {
-    this.store.dispatch(SearchActions.removeDownload({ productFileId }));
-  }
-
-  clearDownloadsList(): void {
-    this.store.dispatch(SearchActions.clearDownloadsList());
-  }
-
   setFiltersState(filtersState: FiltersState): void {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
   loadFilters(): void {
     this.store.dispatch(SearchActions.loadFiltersData());
-  }
-
-  setHideRouteFolderPopup(value: boolean): void {
-    this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
-  }
-
-  loadDownloadHistory(): void {
-    this.store.dispatch(SearchActions.loadDownloadHistory());
   }
 }

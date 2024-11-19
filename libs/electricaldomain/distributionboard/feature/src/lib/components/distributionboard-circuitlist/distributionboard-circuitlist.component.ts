@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Circuit} from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
+import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Observable } from 'rxjs';
-import { SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-db-circuitlist',
@@ -12,15 +15,89 @@ import { SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/
   templateUrl: './distributionboard-circuitlist.component.html',
   styleUrls: ['./distributionboard-circuitlist.component.scss'],
 })
-export class DistributionboardCircuitlistComponent {
+export class DistributionboardCircuitlistComponent implements OnInit {
   SpecificPhase = SpecificPhase;
 
-  circuits: Observable<Circuit[] | undefined>;
-  constructor(distributionBoardFacade: DistributionBoardFacade) {
-    this.circuits = distributionBoardFacade.circuits$; 
+  projectId: string;
+  dbId: string;
+
+  circuits$: Observable<Circuit[] | undefined>;
+  deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
+
+  constructor(distributionBoardFacade: DistributionBoardFacade, private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute) {
+    this.circuits$ = distributionBoardFacade.circuits$;
+    this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
+
+    this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
+    this.dbId = route.parent?.snapshot.paramMap.get('dbId') ?? '';
   }
-  
+
+  ngOnInit(): void {
+    this.protectivedeviceFacade.getBulkCombinationOptions(this.projectId, this.dbId);
+  }
+
+  showCircuits(circuits: Circuit[] | undefined, deviceByLocationId: DeviceCombinationEntityByLocationId | undefined): boolean {
+    return circuits !== undefined && deviceByLocationId !== undefined;
+  }
+
+  getDevicesName(deviceByLocationId: DeviceCombinationEntityByLocationId, locationId: string | null | undefined): DeviceNamePart[] {
+    if (locationId === undefined || locationId === null) {
+      return [];
+    }
+
+    const deviceCombinationEntity = deviceByLocationId[locationId];
+    if (!deviceCombinationEntity) {
+      return [];
+    }
+
+    const devicesName: DeviceNamePart[] = [];
+
+    const ocpd = deviceCombinationEntity.currentState?.ocpd;
+    if (ocpd) {
+      devicesName.push({ text: "OCPD: ", isBold: true });
+      devicesName.push({ text: getDeviceName(ocpd, "Auto"), isBold: false });
+    }
+
+    const rcd = deviceCombinationEntity.currentState?.rcd;
+    if (rcd) {
+      if (devicesName.length > 0) {
+        devicesName.push({ text: "\n", isBold: false });
+      }
+      devicesName.push({ text: "RCD: ", isBold: true });
+      devicesName.push({ text: getDeviceName(rcd, "Auto"), isBold: false });
+    }
+
+    const afdd = deviceCombinationEntity.currentState?.afdd;
+    if (afdd) {
+      if (devicesName.length > 0) {
+        devicesName.push({ text: "\n", isBold: false });
+      }
+      devicesName.push({ text: "AFDD: ", isBold: true });
+      devicesName.push({ text: getDeviceName(afdd, "Auto"), isBold: false });
+    }
+
+    return devicesName;
+  }
+
+  getPhaseDisplayName(circuit: Circuit): string {
+    if (circuit.isThreePhase) {
+      return "L123";
+    }
+
+    switch (circuit.specificPhase) {
+      case SpecificPhase.SingleA:
+        return "L1";
+      case SpecificPhase.SingleB:
+        return "L2";
+      case SpecificPhase.SingleC:
+        return "L3";
+      default:
+        return "";
+    }
+  }
 }
 
-
-  
+export interface DeviceNamePart {
+  text: string;
+  isBold: boolean;
+}

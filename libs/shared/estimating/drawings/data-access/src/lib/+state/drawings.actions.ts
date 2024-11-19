@@ -158,6 +158,15 @@ export const editDrawingVersionTextError = createAction(
   props<{ drawingId: string; oldVersionText: string }>()
 );
 
+export const convertDrawings = createAction(
+  '[Drawings] Convert Drawings',
+  props<{ totalDrawingsToConvert: number }>()
+);
+
+export const resetConvertDrawings = createAction(
+  '[Drawings] Reset Convert Drawings'  
+);
+
 export const createDrawingVersion = createAction(
   '[Drawings] Create Drawing Version',
   props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()

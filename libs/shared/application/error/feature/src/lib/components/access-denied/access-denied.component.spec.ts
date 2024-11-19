@@ -22,7 +22,7 @@ describe('AccessDeniedComponent', () => {
     const routes: Routes = [{ path: 'demo', component: FakeComponent }];
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute_paramMap = new ReplaySubject<ParamMap>();
-    spyOnProperty(activatedRoute, 'paramMap', 'get').and.returnValue(activatedRoute_paramMap);
+    jest.spyOn(activatedRoute, 'paramMap', 'get').mockReturnValue(activatedRoute_paramMap);
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule.forRoot({
@@ -71,7 +71,7 @@ describe('AccessDeniedComponent', () => {
     } as Partial<ParamMap> as ParamMap);
 
     initComponent();
-
+    
     expect(subject.translocoScopeName).toEqual('translocoScopeName');
   });
 });

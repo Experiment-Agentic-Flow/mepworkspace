@@ -7,3 +7,13 @@ export const getShowNewVersionOverlay = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.showNewVersionOverlay
 );
+
+export const getShowNewVersionToast = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.showNewVersionToast
+);
+
+export const getDrawingCompareMode = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.drawingCompareMode
+);

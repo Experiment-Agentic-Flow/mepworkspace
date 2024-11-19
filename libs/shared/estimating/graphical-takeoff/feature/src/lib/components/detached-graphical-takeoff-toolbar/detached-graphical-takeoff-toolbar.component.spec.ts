@@ -1,9 +1,10 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ScalesService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -11,19 +12,17 @@ import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let scalesService: ScalesService;
+  let drawingCompareApi: DrawingCompareApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let toolsService: ToolsService;
 
   beforeEach(async () => {
-    scalesService = MockService(ScalesService, {
-      selectedScale$: EMPTY,
-    });
+    drawingCompareApi = MockService(DrawingCompareApi);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool$() {
@@ -34,9 +33,9 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
-    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
-    (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'modeToolId' } as CanvasCommand]);
+    (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
+    (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
+    (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'modeToolId' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -50,7 +49,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       ],
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
-        { provide: ScalesService, useValue: scalesService },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ToolsService, useValue: toolsService },
       ],
@@ -72,19 +71,19 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
 
     it('should have detached takeoff tools', () => {
       createComponent();
-      expect(component.takeoffTools).toContain({ id: 'takeoffToolId' } as CanvasCommand);
+      expect(component.takeoffTools).toContainEqual({ id: 'takeoffToolId' } as CanvasCommand);
       expect(toolsService.getTakeoffTools).toHaveBeenCalledWith(true);
     });
 
     it('should have detached non-takeoff tools', () => {
       createComponent();
-      expect(component.nonTakeoffTools).toContain({ id: 'nonTakeoffToolId' } as CanvasCommand);
+      expect(component.nonTakeoffTools).toContainEqual({ id: 'nonTakeoffToolId' } as CanvasCommand);
       expect(toolsService.getNonTakeoffTools).toHaveBeenCalledWith(true);
     });
 
     it('should have detached mode tools', () => {
       createComponent();
-      expect(component.modeTools).toContain({ id: 'modeToolId' } as CanvasCommand);
+      expect(component.modeTools).toContainEqual({ id: 'modeToolId' } as CanvasCommand);
       expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
     });
   });
@@ -92,7 +91,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   describe('ngOnDestroy', () => {
     it('should unsubscribe from observable collections', () => {
       createComponent();
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -102,7 +101,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should enable dimension tools when scale is not isometric', () => {
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
         { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
       ]);
       const drawing: Drawing = {
@@ -123,7 +122,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should disable dimension tool when scale is isometric', () => {
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
         { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
       ]);
 
@@ -145,7 +144,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should disable dimension tool when scale is not set', () => {
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([
+      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
         { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
       ]);
 
@@ -166,7 +165,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     it('should emit toolSelected', () => {
       createComponent();
 
-      const toolSelectedSpy = spyOn(component.toolSelected, 'emit');
+      const toolSelectedSpy = jest.spyOn(component.toolSelected, 'emit');
 
       const canvasCommand: CanvasCommand = { id: 'canvasCommandId' } as CanvasCommand;
 

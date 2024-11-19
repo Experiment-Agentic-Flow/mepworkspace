@@ -13,6 +13,9 @@ import { SEARCH_FEATURE_KEY } from '@hcworkspace/vendorweb3d/search/data-access'
 import { MANUFACTURERS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
+import { REQUEST_LICENSE_FEATURE_KEY } from '@hcworkspace/vendorweb3d/request-license/data-access';
+import { GUEST_TERMS_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DOWNLOAD_FILES_FEATURE_KEY } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -47,11 +50,20 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       NAVIGATION_FEATURE_KEY,
       FEATURE_FLAGS_FEATURE_KEY,
       {
-        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'downloadsList'],
+        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs'],
       },
       {
-        [MANUFACTURERS_FEATURE_KEY]: []
-      }
+        [MANUFACTURERS_FEATURE_KEY]: [],
+      },
+      {
+        [REQUEST_LICENSE_FEATURE_KEY]: ['requestedLicense'],
+      },
+      {
+        [GUEST_TERMS_FEATURE_KEY]: ['acceptedGuestTerms'],
+      },
+      {
+        [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList'],
+      },
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
@@ -80,7 +92,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      state = undefined;
+      const { guestTerms } = state || {};
+      state = { guestTerms };
     }
     return reducer(state, action);
   };

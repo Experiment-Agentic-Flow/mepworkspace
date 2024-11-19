@@ -93,42 +93,30 @@ describe('LaborHelperService', () => {
   });
 
 describe('getCustomItemLaborValueFromItemProps', () => {
-    it('should return labor value from itemProps when defaultTrimbleLabor is true', () => {
+    it('should return labor value from itemProps', () => {
       const itemProps = {
-        [LaborCustomDataField.LaborHours]: 10,
+        [LaborCustomDataField.Labor2Hours]: 10,
       };
       const laborUnits = LaborUnits.Labor2;
-      const defaultTrimbleLabor = true;
-      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
-      expect(result).toBe(itemProps[LaborCustomDataField.LaborHours]);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits);
+      expect(result).toBe(itemProps[LaborCustomDataField.Labor2Hours]);
     });
 
-    it('should return zero when no labor value from itemProps and defaultTrimbleLabor is true', () => {
-      const itemProps = {};
-      const laborUnits = LaborUnits.Labor2;
-      const defaultTrimbleLabor = true;
-      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
-      expect(result).toBe(0);
-    });
-
-
-    it('should return labor value from itemProps based on laborUnits when defaultTrimbleLabor is false', () => {
+    it('should return labor value from itemProps based on laborUnits', () => {
       const itemProps = {
         [LaborCustomDataField.Labor3Hours]: 6,
         [LaborCustomDataField.Labor2Hours]: 4,
         [LaborCustomDataField.LaborHours]: 2,
       };
       const laborUnits = LaborUnits.Labor3;
-      const defaultTrimbleLabor = false;
-      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits);
       expect(result).toBe(itemProps[LaborCustomDataField.Labor3Hours]);
     });
 
     it('should return 0 when labor value is not found in itemProps', () => {
       const itemProps = {};
       const laborUnits = LaborUnits.TrimbleLabor;
-      const defaultTrimbleLabor = false;
-      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits);
       expect(result).toBe(0);
     });
   });

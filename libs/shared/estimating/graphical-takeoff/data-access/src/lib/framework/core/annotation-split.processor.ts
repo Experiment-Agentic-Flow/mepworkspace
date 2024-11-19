@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, effect } from '@angular/core';
 import {
   ActionType,
   AnnotationGroupType,
@@ -7,7 +7,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricCountTakeoffAnnotation,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
@@ -19,11 +18,11 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, Subscription } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ContextInfo } from '../events/context.processor';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import PendingSelectionManager from './pending-selection.manager';
@@ -47,8 +46,15 @@ export class AnnotationSplitProcessor implements OnDestroy {
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private pendingSelectionManager: PendingSelectionManager,
     private toastService: ToastService,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {
+    effect(() => {
+      if (!this.sharedGraphicalTakeoffFacade.splitMode()) {
+        this.deactivateSplitMode();
+      }
+    });
+  }
 
   splitAnnotationGroup(contextInfo: ContextInfo) {
     if (!contextInfo) {
@@ -70,7 +76,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       Boolean('takeoffId' in selectedAnnotationGroup[0] && selectedAnnotationGroup[0].takeoffId) &&
       selectedAnnotationGroup[0].groupType === AnnotationGroupType.lengthTakeoff
     ) {
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.activateSplitModeCallback);
+      this.sharedGraphicalTakeoffFacade.setSplitMode(true);
       const selectedLengthTakeoffGroup = selectedAnnotationGroup as FabricLengthTakeoffAnnotation[];
 
       if (selectedObject.type === AnnotationType.line) {
@@ -381,7 +387,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
     this.splitConnectedLineAtACirclePoint(circleToSplitFrom, groupWithNewPoint);
   }
 
-  deactivateSplitMode() {
+  private deactivateSplitMode() {
     this.pendingSelectionManager.cancelSelection();
     this.subscription?.unsubscribe();
     // remove potential split point on cancel

@@ -17,6 +17,7 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -34,7 +35,7 @@ describe('ImportScheduleComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule],
+      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule, MockModule(AlertModule) ],
       providers: [
           { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }

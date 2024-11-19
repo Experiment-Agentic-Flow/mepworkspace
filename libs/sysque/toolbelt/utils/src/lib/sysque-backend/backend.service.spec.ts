@@ -335,8 +335,7 @@ describe('BackendService', () => {
     const result: ElectricalSettingsStatusChanges = {
       settingName: '',
       returnCodes: ElectricalSettingsReturnCodes.Success,
-      applicationName: '',
-      settingNameDuplicate: '',
+      applicationName: ''
     };
     const mockResult = result;
     jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));

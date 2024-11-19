@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { Store } from '@ngrx/store';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -30,23 +29,15 @@ describe('ManufacturerComponent', () => {
     loadManufacturersData: jest.fn(),
   });
 
-  const storeStub = {
-    select() {},
-  };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        ManufacturersComponent,
-        MepSpinnerDirectiveStub,
-      ],
+      declarations: [ManufacturersComponent, MepSpinnerDirectiveStub],
       providers: [
         { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeStub },
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => manufacturersFacadeStub },
-        { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ManufacturersComponent);
@@ -70,7 +61,7 @@ describe('ManufacturerComponent', () => {
 
     expect(loadProductsSpy).not.toHaveBeenCalled();
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
-  })
+  });
 
   it('should call "loadProducts" if searchQuery is not empty string', () => {
     const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
@@ -82,5 +73,5 @@ describe('ManufacturerComponent', () => {
 
     expect(loadProductsSpy).toHaveBeenCalled();
     expect(navigateByUrlSpy).toHaveBeenCalled();
-  })
+  });
 });

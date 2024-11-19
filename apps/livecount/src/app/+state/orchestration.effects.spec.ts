@@ -1,4 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { JobActions, LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { LivecountProjectsActions } from '@hcworkspace/livecount/projects/data-access';
@@ -21,7 +22,9 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -30,6 +33,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
+import { ROUTE_PATHS } from '../app.constants';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
 
@@ -38,6 +42,8 @@ describe('OrchestrationEffects', () => {
   let estimatesFacade: EstimatesFacade;
   let licenseFacade: LicenseFacade;
   let livecountJobsFacade: LivecountJobsFacade;
+  let featureFlagApi: FeatureFlagsApi;
+  let router: Router;
 
   beforeEach(() => {
     actions$ = undefined;
@@ -49,6 +55,14 @@ describe('OrchestrationEffects', () => {
     });
     livecountJobsFacade = MockService(LivecountJobsFacade, {
       pendingJob$: EMPTY,
+    });
+
+    featureFlagApi = MockService(FeatureFlagsApi, {
+      featureFlagData$: EMPTY,
+    });
+
+    router = MockService(Router, {
+      navigate: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -66,6 +80,8 @@ describe('OrchestrationEffects', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagApi },
+        { provide: Router, useValue: router },
         provideMockActions(() => actions$),
       ],
     });
@@ -323,6 +339,84 @@ describe('OrchestrationEffects', () => {
           b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
         })
       );
+    });
+  });
+
+  describe('openJobOnCreateSuccess$', () => {
+    it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess} when LC_AllJobsPage is true` , () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: true });
+      actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.openJobOnCreateSuccess$).toBeObservable(
+        cold('(ab)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        })
+      );
+    });
+
+    it(`should not dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.createEstimateSuccess} when LC_AllJobsPage is false`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: false });
+      actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.openJobOnCreateSuccess$).toBeObservable(cold('-')
+      );
+    });
+
+    it(`should navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }" and LC_AllJobsPage is true`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: true });
+
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.MODELS], { state: { waitForResolver: false } });
+      });
+    });
+
+    it(`should not navigate to "${ROUTE_PATHS.MODELS}" route when has access to LC_3dQuantityTakeoff FF and on "${
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }" and LC_AllJobsPage is false`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: true, LC_AllJobsPage: false });
+
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+    });
+
+    it(`should navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }" and LC_AllJobsPage is true`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false, LC_AllJobsPage: true });
+
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
+      });
+    });
+
+    it(`should not navigate to "${ROUTE_PATHS.DRAWINGS}" route when not has access to LC_3dQuantityTakeoff FF and on "${
+      EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type
+    }" and LC_AllJobsPage is false`, () => {
+      featureFlagApi.featureFlagData$ = of(<FeatureToggleData>{ LC_3dQuantityTakeoff: false, LC_AllJobsPage: false });
+
+      actions$ = of({ type: EstimateActions.createEstimateSuccess({ estimate: { id: '' } as Estimate }).type });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      subject.openJobOnCreateSuccess$.subscribe(() => {
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
     });
   });
 });

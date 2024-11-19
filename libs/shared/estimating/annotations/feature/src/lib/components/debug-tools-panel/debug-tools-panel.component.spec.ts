@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -13,8 +14,9 @@ describe('DebugToolsPanelComponent', () => {
   let component: DebugToolsPanelComponent;
   let fixture: ComponentFixture<DebugToolsPanelComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let estimatesApi: EstimatesApi;
   let stateService: StateService;
-  
+
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       activeCanvasCommand$: EMPTY,
@@ -33,7 +35,11 @@ describe('DebugToolsPanelComponent', () => {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationId$: EMPTY,
       selectedAnnotationSegmentDetails$: EMPTY,
-    });    
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedSubJob$: EMPTY,
+    });
 
     stateService = MockService(StateService, {
       selectedDrawing$: EMPTY,
@@ -60,6 +66,7 @@ describe('DebugToolsPanelComponent', () => {
       declarations: [DebugToolsPanelComponent],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: StateService, useValue: stateService },
         provideTranslocoLocale(),
       ],

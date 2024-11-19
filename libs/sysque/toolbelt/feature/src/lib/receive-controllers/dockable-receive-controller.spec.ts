@@ -526,6 +526,39 @@ describe('DockableReceiveController', () => {
     controller.NoSystemSelected();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.NO_SYSTEM_SELECTED, true);
+  });
+
+  it('should update the status for system does not exist in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.SystemNameDoesNotExist();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST, true);
+  });
+
+  it('should update the status for feature does not work with selection in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.FeatureMayNotWorkWithSelection();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION, true);
+  });
+
+  it('should update the status for select conduit/cable tray/fitting in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.SelectConduitCableTrayFitting();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING, true);
   });
 });

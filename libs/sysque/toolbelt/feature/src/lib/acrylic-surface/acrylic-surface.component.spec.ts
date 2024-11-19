@@ -8,6 +8,7 @@ import { LocalStorageService } from '../../../../utils/src/lib/local-storage/loc
 import { AcrylicSurfaceService } from './acrylic-surface.service';
 import { AcrylicSurfaceComponent } from './acrylic-surface.component';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('AcrylicSurfaceService', () => {
   let component: AcrylicSurfaceComponent;
@@ -23,6 +24,7 @@ describe('AcrylicSurfaceService', () => {
     TestBed.configureTestingModule({
       declarations: [AcrylicSurfaceComponent],
       imports: [CommonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         AcrylicSurfaceService,
         { provide: LocalStorageService, useValue: localStorageServiceMock }
