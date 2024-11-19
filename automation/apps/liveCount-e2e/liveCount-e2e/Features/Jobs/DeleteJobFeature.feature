@@ -16,7 +16,7 @@ Scenario: Complete deletion of existing job
   Given the estimator for <regionIndustry> has logged in
   When the estimator creates a new <unitOfMeasure> job
   Then the user completes the deletion of the job
-  #And the jobs table is not present
+  And the jobs table is not present
 
       Examples: 
     | regionIndustry     | unitOfMeasure                |
