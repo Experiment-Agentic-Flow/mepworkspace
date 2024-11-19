@@ -14,6 +14,16 @@ export default class ActiveCanvas {
   static canvas: MepCanvas;
   static foregroundCanvas: MepCanvas;
 
+  static dispose() {
+    ActiveCanvas.backgroundCanvas?.dispose();
+    ActiveCanvas.canvas?.dispose();
+    ActiveCanvas.foregroundCanvas?.dispose();
+
+    ActiveCanvas.backgroundCanvas = undefined;
+    ActiveCanvas.canvas = undefined;
+    ActiveCanvas.foregroundCanvas = undefined;
+  }
+
   private static _position$ = new BehaviorSubject({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
   static get position$() {
     return this._position$.asObservable();
@@ -230,6 +240,18 @@ export default class ActiveCanvas {
         options
       );
     });
+  }
+
+  static getBackgroundCanvasTopLeft(): { left: number; top: number } {
+    const result = { left: 0, top: 0 };
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    if (image) {
+      result.left = (image.width / 2) * image.scaleX - image.left;
+      result.top = (image.height / 2) * image.scaleY - image.top;
+    }
+
+    return result;
   }
 
   static addImageToBackgroundCanvas(image: fabric.Image) {

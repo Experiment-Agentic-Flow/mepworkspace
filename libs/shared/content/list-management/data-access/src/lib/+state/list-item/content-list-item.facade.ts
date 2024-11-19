@@ -4,13 +4,14 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import * as ListItemActions from './content-list-item.actions';
-import { getIsAddItemSpinnerVisible } from './content-list-item.selectors';
+import { getIsAddItemSpinnerVisible, getSanitizedItemsCount } from './content-list-item.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListItemFacade {
   itemAddedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   itemAddedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
   isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
+  sanitizedItemsCount = this.store.selectSignal(getSanitizedItemsCount);
 
   itemDeletedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemDeletedSuccess),

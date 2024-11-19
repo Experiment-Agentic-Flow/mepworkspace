@@ -2,8 +2,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ProductDetailsService } from './product-details.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { Vendorweb3dSharedDataAccessModule } from '../../vendorweb3d-shared-data-access.module';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 
@@ -14,7 +14,7 @@ describe('ProductDetailsService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, MockModule(Vendorweb3dManufacturersDataAccessModule)],
+      imports: [HttpClientTestingModule, MockModule(Vendorweb3dSharedDataAccessModule)],
       providers: [ProductDetailsService, { provide: CONTENT_BASE_URI, useValue: baseUri }],
     });
 
