@@ -1,7 +1,7 @@
 <div class="main">
   <div class="product-container" #productContainer
        [style.height.px]="containerHeight"
-       [style.width.px]="containerWidth"
+       [style.width]="containerWidth"
        [ngClass]="{'disable': isLoading}"
        (scroll)="onScroll($event)">
     <div [style.height.px]="totalHeight" class="grid-container">

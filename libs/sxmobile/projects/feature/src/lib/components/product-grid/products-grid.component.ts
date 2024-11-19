@@ -27,7 +27,7 @@ export class ProductsGridComponent {
   isLoading = false;
 
   containerHeight = 0;
-  containerWidth = 0;
+  containerWidth: string = '0';
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
@@ -82,7 +82,8 @@ export class ProductsGridComponent {
 
   buildContainer() {
     this.totalHeight = this.productListScrollService.getTotalHeight();
-    this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
+    const containerWidthCalculation = this.productListScrollService.getContainerWidth(this.scrollPadding);
+    this.containerWidth = this.cardView ? `${containerWidthCalculation}px` : 'auto';
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
