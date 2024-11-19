@@ -159,7 +159,7 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor1", true);
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor1");
       _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
@@ -168,7 +168,7 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor2", true);
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor2");
       _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
@@ -177,7 +177,7 @@ namespace hcui_e2e.Steps.LaborSteps
     {
       _assemblyManualTakeoffStep.CreateItemLibraryToBeUsedInAssembly();
       _assemblyManualTakeoffStep.CreateAssemblyFromCustomLibrary();
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor3", true);
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor3");
       _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
