@@ -33,6 +33,8 @@ export class ProductsGridComponent {
   endIndex = 0;
   scrollPadding = 0;
   @ViewChild('productContainer') productContainer: ElementRef;
+  @Output() onscrollend = new EventEmitter<boolean>();
+  private scrollTimeout;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
@@ -61,6 +63,7 @@ export class ProductsGridComponent {
       this.isLoading = true;
       this.loadProducts.emit(true);
     }
+    this.onScrollEnd();
   }
   setVirtualItems(startIndex: number, endIndex: number) {
     this.virtualItems = [];
@@ -95,5 +98,14 @@ export class ProductsGridComponent {
     this.items = [];
     this.containerHeight = 0;
     this.totalHeight = 0;
+  }
+
+  onScrollEnd() {
+    if (this.scrollTimeout) {
+      clearTimeout(this.scrollTimeout);
+    }
+    this.scrollTimeout = setTimeout(() => {
+      this.onscrollend.emit(true);
+    }, 200);
   }
 }

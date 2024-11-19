@@ -66,6 +66,12 @@ describe('ProductsGridComponent', () => {
     expect(component.endIndex).toBe(mockedConfig.rows * component.columns);
   });
 
+  it('should initialize the grid with config when endIndex !== 0', () => {
+    component.endIndex = 1;
+    component.initGrid();
+    expect(productListScrollService.init).toHaveBeenCalledWith(mockedConfig, mockItems.length, component.columns);
+  });
+
   it('should set virtual items correctly', () => {
     component.setVirtualItems(0, 2);
     expect(component.virtualItems.length).toBe(2);
@@ -96,5 +102,38 @@ describe('ProductsGridComponent', () => {
     expect(component.items).toEqual([]);
     expect(component.containerHeight).toBe(0);
     expect(component.totalHeight).toBe(0);
+  });
+
+  it('should clear the previous timeout if scrollTimeout exists', () => {
+    const clearTimeoutSpy = jest.spyOn(window, 'clearTimeout');
+
+    component['scrollTimeout'] = setTimeout(() => {}, 200);
+    const previousTimeout = component['scrollTimeout'];
+
+    component.onScrollEnd();
+
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(previousTimeout);
+  });
+
+  it('should set a new timeout for 200ms', () => {
+    const setTimeoutSpy = jest.spyOn(window, 'setTimeout');
+
+    component.onScrollEnd();
+
+    const currentTimeout = component['scrollTimeout'];
+
+    expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 200);
+    expect(currentTimeout).toBeTruthy();
+  });
+
+  it('should emit onscrollend event after 200ms', () => {
+    jest.useFakeTimers();
+    const emitSpy = jest.spyOn(component.onscrollend, 'emit');
+
+    component.onScrollEnd();
+
+    jest.advanceTimersByTime(200);
+
+    expect(emitSpy).toHaveBeenCalledWith(true);
   });
 });
