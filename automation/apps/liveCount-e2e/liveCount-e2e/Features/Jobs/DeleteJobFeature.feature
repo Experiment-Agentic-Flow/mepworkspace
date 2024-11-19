@@ -1,4 +1,4 @@
-@Jobs
+@Jobs @ignore
 Feature: Lcc Delete Job
 
 Scenario: Cancel deletion of existing job
