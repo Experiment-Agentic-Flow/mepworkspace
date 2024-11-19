@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, throwError } from 'rxjs';
@@ -13,6 +15,8 @@ describe('ReportsEffects', () => {
   let effects: ReportsEffects;
   let reportsService: ReportsService;
   let reportsFacade: ReportsFacade;
+  let toastService: MepToastService;
+  let translocoService: TranslocoService;
 
   beforeEach(() => {
     reportsService = MockService(ReportsService, {
@@ -24,12 +28,17 @@ describe('ReportsEffects', () => {
     reportsFacade.reportId$ = new BehaviorSubject<string>('');
     reportsFacade.embedToken$ = new BehaviorSubject<EmbedToken>(null);
 
+    toastService = MockService(MepToastService);
+    translocoService = MockService(TranslocoService, { translate: jest.fn() });
+
     TestBed.configureTestingModule({
       providers: [
         ReportsEffects,
         provideMockActions(() => actions$),
         { provide: ReportsService, useValue: reportsService },
         { provide: ReportsFacade, useValue: reportsFacade },
+        { provide: MepToastService, useValue: toastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     });
 
@@ -111,6 +120,7 @@ describe('ReportsEffects', () => {
       });
       expect(resultValue).toEqual(output);
       expect(createReportSpy).toHaveBeenCalledWith('123', 'userEstimateId', 'test', 100, '$');
+      expect(translocoService.translate).toHaveBeenCalledWith('quotation.createReportFailure');
     });
   });
 
@@ -182,7 +192,7 @@ describe('ReportsEffects', () => {
         complete() {
           expect(emittedValues.length).toBe(0);
           done();
-        }
+        },
       });
     });
 

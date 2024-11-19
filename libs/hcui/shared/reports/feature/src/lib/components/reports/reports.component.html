@@ -1,5 +1,14 @@
-<div class="mep-reports-container hasBreadcrumbs" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
-  <div class="controls" *ngIf="reportConfiguration.id" >    
-    <powerbi-paginated-report id="embedPaginatedReport" [embedConfig]="reportConfiguration" [cssClassName]="reportClass" ></powerbi-paginated-report>
+<div
+  class="mep-reports-container hasBreadcrumbs"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <div class="controls" *ngIf="reportConfiguration.id">
+    <powerbi-paginated-report
+      id="embedPaginatedReport"
+      [embedConfig]="reportConfiguration"
+      [cssClassName]="reportClass"
+    ></powerbi-paginated-report>
   </div>
 </div>
