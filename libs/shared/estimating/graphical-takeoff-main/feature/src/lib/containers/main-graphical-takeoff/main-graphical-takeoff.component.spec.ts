@@ -1566,7 +1566,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
         component.scaleMultiplier = 2;
 
-      annotationsFacade.isAnnotationScaleUpdated$ = of(true);
+        annotationsFacade.isAnnotationScaleUpdated$ = of(true);
         component.ngOnInit();
         fixture.detectChanges();
 
@@ -1983,7 +1983,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           component.isIsoQuantityHandled = true;
           component.isIsometric = true;
-          component.annotationGroups = <any>[{ id: '1' }];
           const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
 
           component.onDataChanged(fakeEvent);

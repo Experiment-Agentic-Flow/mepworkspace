@@ -7,8 +7,10 @@ import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimat
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
+export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
+
 export const SharedGraphicalTakeoffActions = createActionGroup({
-  source: 'SharedGraphicalTakeoff Page',
+  source: SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE,
   events: {
     Init: emptyProps(),
     'Migrate Company Styles': props<{ jobId: string; industry: DiscriminatorIndustry }>(),

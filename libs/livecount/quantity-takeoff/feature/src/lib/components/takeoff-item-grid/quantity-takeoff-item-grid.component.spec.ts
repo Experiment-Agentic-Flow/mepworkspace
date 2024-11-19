@@ -100,7 +100,6 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffCommitted$: EMPTY,
   });
 
-
   let estimatesApiStub = MockService(EstimatesApi);
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: 'US customary units (feet, inches)',
@@ -927,7 +926,7 @@ describe('TakeoffItemGridComponent', () => {
       },
     };
     stateService.selectedView$ = of(view);
-    
+
     const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
     let spy = spyOn(component.viewHiddenColumnInfo, 'emit');
     component.ngOnInit();
