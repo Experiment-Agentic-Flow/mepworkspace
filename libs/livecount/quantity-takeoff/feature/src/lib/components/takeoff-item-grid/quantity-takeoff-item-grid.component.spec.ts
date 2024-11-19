@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { View, USER_SELECTED_VIEW } from '@hcworkspace/livecount/mep-grid-views/model';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
@@ -35,6 +35,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -46,6 +47,7 @@ describe('TakeoffItemGridComponent', () => {
   let quantityTakeoffService: QuantityTakeoffService;
   let getDataSourceConfigurationSpy;
   let mepDialogService: MepDialogService;
+  let sessionStorageService: SessionStorageService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -98,12 +100,14 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffCommitted$: EMPTY,
   });
 
+
   let estimatesApiStub = MockService(EstimatesApi);
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: 'US customary units (feet, inches)',
   } as Estimate);
 
   beforeEach(async () => {
+    const sessionStorageSpy = jasmine.createSpyObj('SessionStorageService', ['get', 'set']);
     mepDialogService = MockService(MepDialogService);
     await TestBed.configureTestingModule({
       imports: [
@@ -127,6 +131,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: SessionStorageService, useValue: sessionStorageSpy },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -289,6 +294,7 @@ describe('TakeoffItemGridComponent', () => {
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
     component.takeoffItems = dataSource;
+    sessionStorageService = TestBed.inject(SessionStorageService) as jasmine.SpyObj<SessionStorageService>;
   }
 
   it('should create', () => {
@@ -562,8 +568,19 @@ describe('TakeoffItemGridComponent', () => {
     expect(setUpColumnsSpy).toHaveBeenCalled();
   });
 
-  it('should not set up columns by job item type when the view is default view and isColumnOptionsLoaded is not set to true', () => {
+  it('should set up columns by job item type when the view is default view and isGridLoaded is false', () => {
     createComponent();
+    component.areColumnOptionsLoaded = false;
+    component.isGridLoaded = false;
+    fixture.detectChanges();
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
+    component.initializeOnTakeoffManagerLoaded();
+    expect(setUpColumnsSpy).toHaveBeenCalled();
+  });
+
+  it('should not set up columns by job item type when the view is not a default view and isColumnOptionsLoaded is not set to true', () => {
+    createComponent();
+    component.selectedView = { id: 'default', name: 'sample', isDefaultView: false };
     fixture.detectChanges();
     let setUpColumnsSpy = spyOn(component, 'setUpColumns');
     component.initializeOnTakeoffManagerLoaded();
@@ -910,12 +927,14 @@ describe('TakeoffItemGridComponent', () => {
       },
     };
     stateService.selectedView$ = of(view);
+    
     const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
     let spy = spyOn(component.viewHiddenColumnInfo, 'emit');
     component.ngOnInit();
     expect(component.selectedView).toBe(view);
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
     expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
+    expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, 'view-name');
   });
 
   it('should assign created view from state service', () => {
