@@ -6,7 +6,7 @@ import {
   AnnotationGroupSaveObject,
   DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { CompareDrawingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -57,7 +57,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       declarations: [
         LiveCountGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
-        MockComponent(CompareDrawingsComponent),
+        MockComponent(DrawingCompareAlignContainerComponent),
         MockComponent(LinkTakeoffComponent),
         MockDirective(SpinnerDirective),
       ],

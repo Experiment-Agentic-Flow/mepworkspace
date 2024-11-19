@@ -34,6 +34,8 @@
     }
 
     .item-counter-input {
+      -webkit-user-select: text;
+      user-select: text;
       border: none;
       outline: none;
       text-align: center;
