@@ -296,15 +296,12 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
-    public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType, bool mechanical = false)
+    public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-
-      if (mechanical)
-      {
         switch (estimateType)
         {
           case "MechanicalLabor1":
@@ -316,12 +313,6 @@ namespace hcui_e2e.Helpers.Common
           case "MechanicalLabor3":
             _estimateHelper.CreateLaborEstimate(_createMechanicalLabor3EstimateData, true);
             break;
-        }
-      }
-      else
-      {
-        switch (estimateType)
-        {
           case "ElectricalLabor2":
             _estimateHelper.CreateLaborEstimate(_createLabor2EstimateData);
             break;
@@ -329,8 +320,6 @@ namespace hcui_e2e.Helpers.Common
             _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
             break;
         }
-      }
-
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
