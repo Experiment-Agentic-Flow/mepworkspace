@@ -22,7 +22,7 @@ describe('HoverPanelComponent', () => {
   });
 
   it('ngOnChanges() should call refreshPanel', () => {
-    const refreshSpy = spyOn(component, 'refreshPanel');
+    const refreshSpy = jest.spyOn(component, 'refreshPanel');
     component.ngOnChanges();
     expect(refreshSpy).toHaveBeenCalled();
   });
@@ -58,7 +58,7 @@ describe('HoverPanelComponent', () => {
   it('followLink() should emit hoverPanelEvent event', () => {
     component.linkId = 'asdf';
     component.data = { drawingId: 'dummy-id', viewport: { a: 321 } };
-    const emitSpy = spyOn(component.hoverPanelEvent, 'emit');
+    const emitSpy = jest.spyOn(component.hoverPanelEvent, 'emit');
     component.followLink();
     expect(emitSpy).toHaveBeenCalledWith(component.data);
   });
