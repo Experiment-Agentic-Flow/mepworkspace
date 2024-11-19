@@ -45,7 +45,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.discountMultiplier = { dataField: 'discountMultiplier' };
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
-    trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
+    trimbleContentExplorerGridColumnDefinition.laborQuantity  = { dataField: 'laborQuantity' };
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       region: signal('US' as Region),
     });
@@ -378,7 +378,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { dataField: 'laborHours' },
         { dataField: 'customLabor' },
         { dataField: 'priceQuantity' },
-        { dataField: 'laborUnit' },
+        { dataField: 'laborQuantity' },
       ];
       const columns = [
         { dataField: 'color' },
@@ -390,7 +390,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { dataField: 'discountMultiplier' },
         { dataField: 'netPrice' },
         { dataField: 'customLabor' },
-        { dataField: 'laborUnit' },
+        { dataField: 'laborQuantity' },
       ];
       const spy = jest
         .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
@@ -419,14 +419,14 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { dataField: 'laborHours' },
         { dataField: 'customLabor' },
         { dataField: 'priceQuantity' },
-        { dataField: 'laborUnit' },
+        { dataField: 'laborQuantity' },
       ];
       const columns = [{ dataField: 'color' }, { dataField: 'laborHours' }, { dataField: 'priceQuantity' }];
       const trimbleContentExplorerGridColumns = [
         { dataField: 'discountMultiplier' },
         { dataField: 'netPrice' },
         { dataField: 'customLabor' },
-        { dataField: 'laborUnit' },
+        { dataField: 'laborQuantity' },
       ];
       const spy = jest
         .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
@@ -457,7 +457,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { dataField: 'netPrice' },
         { dataField: 'laborHours' },
         { dataField: 'priceQuantity' },
-        { dataField: 'laborUnit' },
+        { dataField: 'laborQuantity' },
       ];
       const columns = [
         { dataField: 'color' },
@@ -468,7 +468,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const trimbleContentExplorerGridColumns = [
         { dataField: 'discountMultiplier' },
         { dataField: 'netPrice' },
-        { dataField: 'laborUnit' },
+        { dataField: 'laborQuantity' },
       ];
       const spy = jest
         .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
