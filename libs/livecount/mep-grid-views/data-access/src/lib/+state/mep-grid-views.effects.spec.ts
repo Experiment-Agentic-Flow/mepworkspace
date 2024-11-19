@@ -255,7 +255,7 @@ describe('MepGridViewsEffects', () => {
   });
 
   describe('setSelectedView$', () => {
-    it('should dispatch setSelectedView with the found view', () => {
+    it('should set the session storage view if it is present', () => {
       const views: View[] = [
         { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
         { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true }
@@ -271,13 +271,29 @@ describe('MepGridViewsEffects', () => {
       expect(effects.setSelectedView$).toBeObservable(expected);
     });
   
-    it('should dispatch setSelectedView with the default view if no view is found', () => {
+    it('shouls set the deafult view if the session storage view is not present', () => {
       const views: View[] = [
         { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
         { id: '2', name: 'View2', gridConfig: {}, isDefaultView: true }
       ];
       const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
       const completion = MepGridViewsActions.setSelectedView({ view: views[1] });
+  
+      sessionStorageService.get.and.returnValue('NonExistentView');
+  
+      actions$ = hot('-a-', { a: action });
+      const expected = hot('-b-', { b: completion });
+  
+      expect(effects.setSelectedView$).toBeObservable(expected);
+    });
+
+    it('should set the first index of the views array if both default view and session storage view is not present', () => {
+      const views: View[] = [
+        { id: '1', name: 'View1', gridConfig: {}, isDefaultView: false },
+        { id: '2', name: 'View2', gridConfig: {}, isDefaultView: false }
+      ];
+      const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
+      const completion = MepGridViewsActions.setSelectedView({ view: views[0] });
   
       sessionStorageService.get.and.returnValue('NonExistentView');
   

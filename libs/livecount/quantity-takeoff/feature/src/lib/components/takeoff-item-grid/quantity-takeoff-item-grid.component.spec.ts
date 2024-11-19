@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { View, USER_SELECTED_VIEW } from '@hcworkspace/livecount/mep-grid-views/model';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
@@ -570,6 +570,7 @@ describe('TakeoffItemGridComponent', () => {
 
   it('should set up columns by job item type when the view is default view and isGridLoaded is false', () => {
     createComponent();
+    component.areColumnOptionsLoaded = false;
     component.isGridLoaded = false;
     fixture.detectChanges();
     let setUpColumnsSpy = spyOn(component, 'setUpColumns');
@@ -933,7 +934,7 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.selectedView).toBe(view);
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
     expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
-    expect(sessionStorageService.set).toHaveBeenCalledWith('usedView', 'view-name');
+    expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, 'view-name');
   });
 
   it('should assign created view from state service', () => {
