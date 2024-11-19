@@ -166,7 +166,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     [Then(@"the custom library added to assembly in graphical takeoff displays correctly")]
     public void ThenTheCustomLibraryAddedToAssemblyInGraphicalTakeoffDisplaysCorrectly()
     {
-      AssertHelper(_scenarioRegionIndustry, proLicenseAuditTrailData[9], proLicenseSummaryGridData[2]);
+      AssertHelper(_scenarioRegionIndustry, proLicenseAuditTrailData[9], proLicenseSummaryGridData[3]);
     }
 
     [Then(@"the favorite assembly in graphical takeoff displays correctly")]
