@@ -46,7 +46,7 @@ describe('ApierrorComponent', () => {
 
   it('should log out on logout', () => {
     const auth = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(auth, 'logout');
+    const spy = jest.spyOn(auth, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

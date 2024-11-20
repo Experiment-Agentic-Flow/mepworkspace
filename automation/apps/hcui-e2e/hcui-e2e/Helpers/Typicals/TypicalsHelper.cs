@@ -27,13 +27,13 @@ namespace hcui_e2e.Helpers.Typicals
       _actionsHelper = actionsHelper;
     }
 
-    public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData)
+    public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData,string wbsTag)
     {
-      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
-      _typicalsPage.ClickTypicalIcon();
-      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
-      _typicalsPage.ClickCreateTypicalButton();
+      SelectItemsAndClickTypicalIcon(noofLineItems);
       _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory("Area");
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
       _typicalsPage.ClickCreateButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _toastPage.WaitForToastSuccessToBeVisible();
@@ -42,33 +42,42 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
-    public void DeleteItemFromTypicalItemsGrid(int noofLineItems,int indexToDelete)
-    {
-      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
-      _typicalsPage.ClickTypicalIcon();
-      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
-      _typicalsPage.ClickCreateTypicalButton();
-      _waitHelper.PowerNap("large");
-      _typicalsPage.ClickOnLineItem(indexToDelete);
-      _typicalsPage.ClickOnDeleteIcon();
-    }
-    public void EnterTypicalNameAndSave(EstimateLineItemData typicalsData)
-    {
-      _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
-      _typicalsPage.ClickCreateButton();
-      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
-      _toastPage.WaitForToastSuccessToBeVisible();
-      _toastPage.WaitForToastSuccessToBeInvisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-    }
+
     public void SelectItemsAndClickTypicalIcon(int noofLineItems)
     {
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _typicalsPage.ClickTypicalIcon();
       _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
       _typicalsPage.ClickCreateTypicalButton();
+    }
+
+    public void DeleteItemFromTypicalItemsGrid(int indexToDelete)
+    {
+      _waitHelper.PowerNap("large");
+      _typicalsPage.ClickOnLineItem(indexToDelete);
+      _typicalsPage.ClickOnDeleteIcon();
+    }
+    public void CreateTypicalOnlyWithName(EstimateLineItemData typicalsData)
+    {
+      _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.ClickCreateButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _toastPage.WaitForToastSuccessToBeVisible();
+      _toastPage.WaitForToastSuccessToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void AddItemToExistingTypical(int lineItemIndex, EstimateLineItemData typicalsData)
+    {
+      _auditTrailPage.ClickOnLineItem(lineItemIndex);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickOnExistingTypicalFromList(typicalsData.TypicalName);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
     public void AssertHelper_TypicalItemGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS", bool scrollRequired = true)
     {

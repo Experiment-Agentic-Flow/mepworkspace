@@ -64,7 +64,7 @@ class MockSearchFilterComponent implements ISearchFilterPanelComponent {
   itemSelected = new EventEmitter<string>();
   selectionChanged = new EventEmitter<string[]>();
   selectedFilterIds = [];
-  config: FilterComponentConfig
+  config: FilterComponentConfig;
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -122,6 +122,7 @@ class MockProviderConfig implements ContentSearchProviderConfig {
 
 describe('ContentSearchService', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const searchProviderFacadeStub = MockService(SearchProviderFacade, {
       searchProviders$: of([]),
       selectedSearchProviderId$: of(''),
@@ -153,7 +154,7 @@ describe('ContentSearchService', () => {
   describe('clearSelectedResults ', () => {
     it('should clear the selected search results', () => {
       const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.clearSelectedSearchResults = jasmine.createSpy('clearSelectedSearchResults');
+      searchFacade.clearSelectedSearchResults = jest.fn().mockName('clearSelectedSearchResults');
       const subject = TestBed.inject(ContentSearchService);
 
       subject.clearSelectedResults();
@@ -175,7 +176,7 @@ describe('ContentSearchService', () => {
 
     it('should check that each of the specified provider configurations are valid', () => {
       const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
-      configService.validateProviderConfig = jasmine.createSpy('validateProviderConfig');
+      configService.validateProviderConfig = jest.fn().mockName('validateProviderConfig');
       const subject = TestBed.inject(ContentSearchService);
 
       const providerConfig = new MockProviderConfig();
@@ -191,7 +192,7 @@ describe('ContentSearchService', () => {
       const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
 
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
-      searchProviderStub.addSearchProvider = jasmine.createSpy('addSearchProvider');
+      searchProviderStub.addSearchProvider = jest.fn().mockName('addSearchProvider');
 
       const providerConfigA = new MockProviderConfig();
       providerConfigA.providerName = 'mock-provider';
@@ -218,7 +219,7 @@ describe('ContentSearchService', () => {
       const subject = TestBed.inject(ContentSearchService);
       const searchProviderStub = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
-      searchProviderStub.selectSearchProvider = jasmine.createSpy('selectSearchProvider');
+      searchProviderStub.selectSearchProvider = jest.fn().mockName('selectSearchProvider');
 
       const providerConfigA = new MockProviderConfig();
       providerConfigA.providerName = 'mock-provider';
@@ -230,12 +231,20 @@ describe('ContentSearchService', () => {
       providerConfigB.providerKey = 'key-2';
       providerConfigB.searchAdapter = mockContentSearchAdapter;
 
-      searchProviderStub.addSearchProvider = jasmine
-        .createSpy('addSearchProvider')
-        .withArgs('mock-provider', 'key', mockContentSearchAdapter)
-        .and.returnValue('1')
-        .withArgs('mock-provider-2', 'key-2', mockContentSearchAdapter)
-        .and.returnValue('2');
+      searchProviderStub.addSearchProvider = jest
+        .fn()
+        .mockName('addSearchProvider')
+        .mockImplementation((providerName, providerKey, searchAdapter) => {
+          if (providerName === 'mock-provider' && providerKey === 'key' && searchAdapter === mockContentSearchAdapter) {
+            return '1';
+          } else if (
+            providerName === 'mock-provider-2' &&
+            providerKey === 'key-2' &&
+            searchAdapter === mockContentSearchAdapter
+          ) {
+            return '2';
+          }
+        });
 
       subject.addSearchProviders([providerConfigA, providerConfigB]);
 
@@ -248,7 +257,7 @@ describe('ContentSearchService', () => {
       searchProviderStub.addSearchProvider = () => '2';
 
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
-      searchProviderStub.selectSearchProvider = jasmine.createSpy('selectSearchProvider');
+      searchProviderStub.selectSearchProvider = jest.fn().mockName('selectSearchProvider');
 
       const providerConfigA = new MockProviderConfig();
       providerConfigA.providerName = 'mock-provider';
@@ -273,7 +282,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        componentRegistrationServiceStub.registerComponent = jasmine.createSpy('registerComponent');
+        componentRegistrationServiceStub.registerComponent = jest.fn().mockName('registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -287,7 +296,7 @@ describe('ContentSearchService', () => {
         subject.addSearchProviders([providerConfig]);
 
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
-          jasmine.any(String),
+          expect.any(String),
           ContentPanelComponentKey.searchBar,
           MockSearchBarComponent,
           undefined
@@ -300,7 +309,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        componentRegistrationServiceStub.registerComponent = jasmine.createSpy('registerComponent');
+        componentRegistrationServiceStub.registerComponent = jest.fn().mockName('registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -314,7 +323,7 @@ describe('ContentSearchService', () => {
         subject.addSearchProviders([providerConfig]);
 
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
-          jasmine.any(String),
+          expect.any(String),
           ContentPanelComponentKey.searchBar,
           SearchBarComponent,
           undefined
@@ -327,7 +336,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -345,8 +354,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[1]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.searchFilter,
           SearchFilterTreeComponent,
           undefined,
@@ -359,7 +368,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -379,10 +388,10 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[1].args).toEqual([
+        expect(registerSpy.mock.calls[1]).toEqual([
           'provider-id',
           ContentPanelComponentKey.searchFilter,
-          jasmine.anything(),          
+          expect.anything(),
           { heading: 'Filter title' },
         ]);
       });
@@ -393,7 +402,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -414,9 +423,9 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        console.log(registerSpy.calls.all()[1].args);
-        expect(registerSpy.calls.all()[1].args).toEqual([
-          jasmine.any(String),
+        console.log(registerSpy.mock.calls[1]);
+        expect(registerSpy.mock.calls[1]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.searchFilter,
           MockSearchFilterComponent,
           undefined,
@@ -429,7 +438,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -449,8 +458,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[3].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[3]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.searchResults,
           MockSearchResultsComponent,
           undefined,
@@ -463,7 +472,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -481,8 +490,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[3].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[3]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.searchResults,
           ResultsGridComponent,
           undefined,
@@ -495,7 +504,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -515,10 +524,10 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[3].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[3]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.searchResults,
-          jasmine.anything(),
+          expect.anything(),
           { type: 'results-config' },
         ]);
       });
@@ -529,7 +538,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -548,8 +557,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[4].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[4]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.resultFilter,
           MockResultFilterPanelComponent,
         ]);
@@ -561,7 +570,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -580,8 +589,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[4].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[4]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.resultFilter,
           ResultFilterComponent,
         ]);
@@ -593,7 +602,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -613,8 +622,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[5].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[5]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.appliedResultFilter,
           MockAppliedResultFilterPanelComponent,
           undefined,
@@ -627,7 +636,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -647,8 +656,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[5].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[5]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.appliedResultFilter,
           AppliedResultFilterComponent,
           undefined,
@@ -661,7 +670,7 @@ describe('ContentSearchService', () => {
         const componentRegistrationServiceStub = TestBed.inject(
           ComponentRegistrationService
         ) as ComponentRegistrationService;
-        const registerSpy = spyOn(componentRegistrationServiceStub, 'registerComponent');
+        const registerSpy = jest.spyOn(componentRegistrationServiceStub, 'registerComponent');
 
         const subject = TestBed.inject(ContentSearchService);
 
@@ -686,8 +695,8 @@ describe('ContentSearchService', () => {
         };
         subject.addSearchProviders([<any>providerConfig]);
 
-        expect(registerSpy.calls.all()[5].args).toEqual([
-          jasmine.any(String),
+        expect(registerSpy.mock.calls[5]).toEqual([
+          expect.any(String),
           ContentPanelComponentKey.appliedResultFilter,
           AppliedResultFilterComponent,
           componentConfig,
@@ -699,10 +708,14 @@ describe('ContentSearchService', () => {
   describe('Event Streams', () => {
     it('should expose an event stream that publishes the search items that were selected to be added', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.getEventObservable = jasmine
-        .createSpy('getEventObservable')
-        .withArgs(ContentSearchEventKeys.actions.addSearchItems)
-        .and.returnValue(of({ id: '1' }));
+      eventService.getEventObservable = jest
+        .fn()
+        .mockName('getEventObservable')
+        .mockImplementation((key) => {
+          if (key === ContentSearchEventKeys.actions.addSearchItems) {
+            return of({ id: '1' });
+          }
+        });
 
       const subject = TestBed.inject(ContentSearchService);
       let addedItem;
@@ -714,10 +727,14 @@ describe('ContentSearchService', () => {
     it('should expose an event stream that requests a new item be created', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       const createNewItemObservable = of();
-      eventService.getEventObservable = jasmine
-        .createSpy('getEventObservable')
-        .withArgs(ContentSearchEventKeys.actions.createNewItem)
-        .and.returnValue(createNewItemObservable);
+      eventService.getEventObservable = jest
+        .fn()
+        .mockName('getEventObservable')
+        .mockImplementation((key) => {
+          if (key === ContentSearchEventKeys.actions.createNewItem) {
+            return createNewItemObservable;
+          }
+        });
 
       const subject = TestBed.inject(ContentSearchService);
 
@@ -727,10 +744,14 @@ describe('ContentSearchService', () => {
     it('should expose an event stream that publishes the search item that was selected in the grid', () => {
       const expectedSelectedItem = { id: '1' };
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.getEventObservable = jasmine
-        .createSpy('getEventObservable')
-        .withArgs(ContentSearchEventKeys.actions.selectedItem)
-        .and.returnValue(of(expectedSelectedItem));
+      eventService.getEventObservable = jest
+        .fn()
+        .mockName('getEventObservable')
+        .mockImplementation((key) => {
+          if (key === ContentSearchEventKeys.actions.selectedItem) {
+            return of(expectedSelectedItem);
+          }
+        });
 
       const subject = TestBed.inject(ContentSearchService);
       let selectedItem;

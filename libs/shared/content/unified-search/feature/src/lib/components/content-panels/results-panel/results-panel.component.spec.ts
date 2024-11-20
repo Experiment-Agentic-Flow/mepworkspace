@@ -1,7 +1,12 @@
 import { EventEmitter } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SearchFacade, SearchFilterCategory, SearchFilterFacade, SearchProviderFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import {
+  SearchFacade,
+  SearchFilterCategory,
+  SearchFilterFacade,
+  SearchProviderFacade,
+} from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective, MockService } from 'ng-mocks';
@@ -15,6 +20,8 @@ describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     resultsComponentMock = {
       config: { enableNothingToSearchForImage: false, enableSelectedItemHasNoResultsImage: false },
       selectedItems: [],
@@ -30,7 +37,7 @@ describe('ResultsPanelComponent', () => {
       enableMultiSelect: false,
       showBeginYourSearchImage: true,
       showNothingToSearchForImage: false,
-      showSelectedItemHasNoResultsImage: false
+      showSelectedItemHasNoResultsImage: false,
     };
 
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
@@ -58,8 +65,8 @@ describe('ResultsPanelComponent', () => {
     const searchFilterFacadeStub = MockService(SearchFilterFacade, {
       filterCategories$: EMPTY,
       isLoadingfilters$: EMPTY,
-      selectedFilterCategories$: EMPTY
-    });    
+      selectedFilterCategories$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       declarations: [ResultsPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
@@ -67,7 +74,7 @@ describe('ResultsPanelComponent', () => {
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: SearchProviderFacade, useFactory: () => searchProviderFacadeStub },
         { provide: SearchFilterFacade, useFactory: () => searchFilterFacadeStub },
-        { provide: SearchFacade, useFactory: () => searchFacadeStub },        
+        { provide: SearchFacade, useFactory: () => searchFacadeStub },
       ],
     }).compileComponents();
   }));
@@ -85,15 +92,16 @@ describe('ResultsPanelComponent', () => {
     searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine
-      .createSpy('loadComponent')
-      .and.returnValue(of(resultsComponentMock));
+    componentCreatorService.loadComponent = jest
+      .fn()
+      .mockName('loadComponent')
+      .mockReturnValue(of(resultsComponentMock));
 
     const fixture = TestBed.createComponent(ResultsPanelComponent);
     fixture.detectChanges();
 
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
-      jasmine.any(ContentHostDirective),
+      expect.any(ContentHostDirective),
       '1',
       'searchResults'
     );
@@ -150,7 +158,7 @@ describe('ResultsPanelComponent', () => {
       searchFacade.pageNumber$ = of(1);
       searchFacade.totalResultsCount$ = of(1);
 
-      resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
+      resultsComponentMock.setSearchResults = jest.fn().mockName('setSearchResults');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -173,7 +181,7 @@ describe('ResultsPanelComponent', () => {
       searchFacade.totalResultsCount$ = of(9);
       searchFacade.pageNumber$ = of(1);
 
-      resultsComponentMock.setPagedSearchResults = jasmine.createSpy('setPagedSearchResults');
+      resultsComponentMock.setPagedSearchResults = jest.fn().mockName('setPagedSearchResults');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -191,13 +199,13 @@ describe('ResultsPanelComponent', () => {
           id: '1',
           searchAdapter: { paginationMode: 'client' },
         });
-  
+
         const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
         searchFacade.searchResults$ = of([]);
         searchFacade.pageNumber$ = of(1);
         searchFacade.totalResultsCount$ = of(1);
         searchFacade.searchFailed$ = of(testCase);
-        
+
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
         componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
@@ -256,7 +264,7 @@ describe('ResultsPanelComponent', () => {
       searchFacade.pageNumber$ = of(1);
       searchFacade.searchResults$ = resultsSource.asObservable();
 
-      resultsComponentMock.setSearchResults = jasmine.createSpy('setSearchResults');
+      resultsComponentMock.setSearchResults = jest.fn().mockName('setSearchResults');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -280,7 +288,7 @@ describe('ResultsPanelComponent', () => {
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.pageSize$ = of(0);
-      spyOn(searchFacade, 'updatePageSize');
+      jest.spyOn(searchFacade, 'updatePageSize');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
@@ -350,7 +358,7 @@ describe('ResultsPanelComponent', () => {
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       const component = fixture.componentInstance;
-      component.itemSelected.emit = jasmine.createSpy('emit');
+      component.itemSelected.emit = jest.fn().mockName('emit');
 
       fixture.detectChanges();
 
@@ -379,7 +387,7 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.componentInstance.options.enableMultiSelect = true;
       const component = fixture.componentInstance;
-      component.itemSelected.emit = jasmine.createSpy('emit');
+      component.itemSelected.emit = jest.fn().mockName('emit');
 
       fixture.detectChanges();
 
@@ -440,7 +448,7 @@ describe('ResultsPanelComponent', () => {
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.searchResults$ = of([]);
-      searchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
+      searchFacade.updatePageNumber = jest.fn().mockName('gotoPage');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -463,7 +471,7 @@ describe('ResultsPanelComponent', () => {
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.searchResults$ = of([]);
-      searchFacade.updatePageNumber = jasmine.createSpy('gotoPage');
+      searchFacade.updatePageNumber = jest.fn().mockName('gotoPage');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -483,7 +491,7 @@ describe('ResultsPanelComponent', () => {
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
       searchFacade.searchResults$ = of([]);
-      searchFacade.updateSelectedSearchResults = jasmine.createSpy('updateSelectedSearchResults');
+      searchFacade.updateSelectedSearchResults = jest.fn().mockName('updateSelectedSearchResults');
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -506,7 +514,7 @@ describe('ResultsPanelComponent', () => {
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
-      const itemDblClickedSpy = spyOn(fixture.componentInstance.itemRowDblClicked, 'emit');
+      const itemDblClickedSpy = jest.spyOn(fixture.componentInstance.itemRowDblClicked, 'emit');
 
       resultsComponentMock.rowDblClicked.emit();
 
@@ -578,15 +586,15 @@ describe('ResultsPanelComponent', () => {
       searchFacade.totalResultsCount$ = of(100);
       searchFacade.searchResults$ = of([{ id: '1' }]);
 
-      spyOn(resultsComponentMock, 'setPagedSearchResults');
+      jest.spyOn(resultsComponentMock, 'setPagedSearchResults');
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      const loadComponentSpyOn = spyOn(componentCreatorService, 'loadComponent');
-      loadComponentSpyOn.and.returnValue(of(resultsComponentMock));
+      const loadComponentSpyOn = jest.spyOn(componentCreatorService, 'loadComponent');
+      loadComponentSpyOn.mockReturnValue(of(resultsComponentMock));
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      loadComponentSpyOn.and.returnValue(EMPTY);
+      loadComponentSpyOn.mockReturnValue(EMPTY);
       selectedSearchProviderSubject.next(<any>{
         id: '2',
         searchAdapter: { paginationMode: 'server' },
@@ -610,15 +618,15 @@ describe('ResultsPanelComponent', () => {
       searchFacade.totalResultsCount$ = of(100);
       searchFacade.searchResults$ = searchResultsSubject.asObservable();
 
-      spyOn(resultsComponentMock, 'setSearchResults');
+      jest.spyOn(resultsComponentMock, 'setSearchResults');
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      const loadComponentSpyOn = spyOn(componentCreatorService, 'loadComponent');
-      loadComponentSpyOn.and.returnValue(of(resultsComponentMock));
+      const loadComponentSpyOn = jest.spyOn(componentCreatorService, 'loadComponent');
+      loadComponentSpyOn.mockReturnValue(of(resultsComponentMock));
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      loadComponentSpyOn.and.returnValue(EMPTY);
+      loadComponentSpyOn.mockReturnValue(EMPTY);
       selectedSearchProviderSubject.next(<any>{
         id: '2',
         searchAdapter: { paginationMode: 'client' },
@@ -641,13 +649,13 @@ describe('ResultsPanelComponent', () => {
       searchFacade.selectedSearchResults$ = selectedSearchResultsSubject.asObservable();
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      const loadComponentSpyOn = spyOn(componentCreatorService, 'loadComponent');
-      loadComponentSpyOn.and.returnValue(of(resultsComponentMock));
+      const loadComponentSpyOn = jest.spyOn(componentCreatorService, 'loadComponent');
+      loadComponentSpyOn.mockReturnValue(of(resultsComponentMock));
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      loadComponentSpyOn.and.returnValue(EMPTY);
+      loadComponentSpyOn.mockReturnValue(EMPTY);
       selectedSearchProviderSubject.next(<any>{
         id: '2',
         searchAdapter: { paginationMode: 'client' },
@@ -659,40 +667,45 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component, searchResults$ sets showSelectedItemHasNoResultsImage', () => {
-    const testCases: { enableSelectedItemHasNoResultsImage: boolean, searchResults: { id: '1'}[]; filterCategoryHasBeenSelected: boolean, showSelectedItemHasNoResultsImage: boolean }[] = [
-      { 
+    const testCases: {
+      enableSelectedItemHasNoResultsImage: boolean;
+      searchResults: { id: '1' }[];
+      filterCategoryHasBeenSelected: boolean;
+      showSelectedItemHasNoResultsImage: boolean;
+    }[] = [
+      {
         enableSelectedItemHasNoResultsImage: true,
-        searchResults: undefined, 
+        searchResults: undefined,
         filterCategoryHasBeenSelected: false,
-        showSelectedItemHasNoResultsImage: false
+        showSelectedItemHasNoResultsImage: false,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: true,
-        searchResults: undefined, 
+        searchResults: undefined,
         filterCategoryHasBeenSelected: true,
-        showSelectedItemHasNoResultsImage: true 
+        showSelectedItemHasNoResultsImage: true,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: true,
-        searchResults: [], 
+        searchResults: [],
         filterCategoryHasBeenSelected: true,
-        showSelectedItemHasNoResultsImage: true 
+        showSelectedItemHasNoResultsImage: true,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: false,
-        searchResults: [], 
+        searchResults: [],
         filterCategoryHasBeenSelected: true,
-        showSelectedItemHasNoResultsImage: false 
+        showSelectedItemHasNoResultsImage: false,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: true,
-        searchResults: [ { id: '1'}], 
+        searchResults: [{ id: '1' }],
         filterCategoryHasBeenSelected: true,
-        showSelectedItemHasNoResultsImage: false 
+        showSelectedItemHasNoResultsImage: false,
       },
     ];
-    
-    testCases.forEach(testCase => {
+
+    testCases.forEach((testCase) => {
       it('should set showSelectedItemHasNoResultsImage', () => {
         const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         searchProviderFacade.selectedSearchProvider$ = of(<any>{
@@ -713,7 +726,7 @@ describe('ResultsPanelComponent', () => {
 
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         fixture.componentInstance.filterCategoryHasBeenSelected = testCase.filterCategoryHasBeenSelected;
-        
+
         fixture.detectChanges();
 
         expect(resultsComponentMock.showSelectedItemHasNoResultsImage).toBe(testCase.showSelectedItemHasNoResultsImage);
@@ -722,59 +735,64 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('Results Component, searchFilterFacade: filterCategories$ and isLoadingfilters$ sets showNothingToSearchForImage', () => {
-    const testCases: { enableNothingToSearchForImage: boolean, filterCategories: SearchFilterCategory[], isLoading: boolean, showNothingToSearchForImage: boolean }[] = [
-      { 
-        enableNothingToSearchForImage: true,        
-        filterCategories: undefined, 
+    const testCases: {
+      enableNothingToSearchForImage: boolean;
+      filterCategories: SearchFilterCategory[];
+      isLoading: boolean;
+      showNothingToSearchForImage: boolean;
+    }[] = [
+      {
+        enableNothingToSearchForImage: true,
+        filterCategories: undefined,
         isLoading: false,
-        showNothingToSearchForImage: false
+        showNothingToSearchForImage: false,
       },
-      { 
-        enableNothingToSearchForImage: true,        
-        filterCategories: [], 
+      {
+        enableNothingToSearchForImage: true,
+        filterCategories: [],
         isLoading: false,
-        showNothingToSearchForImage: true 
+        showNothingToSearchForImage: true,
       },
-      { 
-        enableNothingToSearchForImage: false,        
-        filterCategories: [], 
+      {
+        enableNothingToSearchForImage: false,
+        filterCategories: [],
         isLoading: false,
-        showNothingToSearchForImage: false 
+        showNothingToSearchForImage: false,
       },
-      { 
-        enableNothingToSearchForImage: true,        
-        filterCategories: [], 
+      {
+        enableNothingToSearchForImage: true,
+        filterCategories: [],
         isLoading: true,
-        showNothingToSearchForImage: false 
+        showNothingToSearchForImage: false,
       },
-      { 
-        enableNothingToSearchForImage: true,        
-        filterCategories: [ { id: '1'} as SearchFilterCategory], 
+      {
+        enableNothingToSearchForImage: true,
+        filterCategories: [{ id: '1' } as SearchFilterCategory],
         isLoading: false,
-        showNothingToSearchForImage: false 
+        showNothingToSearchForImage: false,
       },
     ];
-    
-    testCases.forEach(testCase => {
+
+    testCases.forEach((testCase) => {
       it('should set setShowNothingToSearchForImage', () => {
         const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
-  
+
         const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
         searchFacade.searchResults$ = of([]);
-  
+
         const searchFilterFacade = TestBed.inject(SearchFilterFacade) as SearchFilterFacade;
         searchFilterFacade.filterCategories$ = of(testCase.filterCategories);
         searchFilterFacade.isLoadingfilters$ = of(testCase.isLoading);
-  
+
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-  
+
         componentCreatorService.loadComponent = () => of(resultsComponentMock);
-  
+
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         resultsComponentMock.showNothingToSearchForImage = false;
         resultsComponentMock.config.enableNothingToSearchForImage = testCase.enableNothingToSearchForImage;
-        
+
         fixture.detectChanges();
         expect(resultsComponentMock.showNothingToSearchForImage).toBe(testCase.showNothingToSearchForImage);
       });
@@ -782,49 +800,53 @@ describe('ResultsPanelComponent', () => {
   });
 
   describe('searchFilterFacade: selectedFilterCategories$ sets filterCategoryHasBeenSelected', () => {
-    const testCases: { selectedFilterCategories: SearchFilterCategory[], enableSelectedItemHasNoResultsImage: boolean,filterCategoryHasBeenSelected: boolean }[] = [
-      { 
+    const testCases: {
+      selectedFilterCategories: SearchFilterCategory[];
+      enableSelectedItemHasNoResultsImage: boolean;
+      filterCategoryHasBeenSelected: boolean;
+    }[] = [
+      {
         enableSelectedItemHasNoResultsImage: true,
-        selectedFilterCategories: undefined, 
-        filterCategoryHasBeenSelected: false
+        selectedFilterCategories: undefined,
+        filterCategoryHasBeenSelected: false,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: true,
-        selectedFilterCategories: [], 
-        filterCategoryHasBeenSelected: false 
+        selectedFilterCategories: [],
+        filterCategoryHasBeenSelected: false,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: true,
-        selectedFilterCategories: [ { hasChildren: true } as SearchFilterCategory], 
-        filterCategoryHasBeenSelected: false 
+        selectedFilterCategories: [{ hasChildren: true } as SearchFilterCategory],
+        filterCategoryHasBeenSelected: false,
       },
-      { 
+      {
         enableSelectedItemHasNoResultsImage: true,
-        selectedFilterCategories: [ { hasChildren: false } as SearchFilterCategory], 
-        filterCategoryHasBeenSelected: true 
-      },      
-      { 
+        selectedFilterCategories: [{ hasChildren: false } as SearchFilterCategory],
+        filterCategoryHasBeenSelected: true,
+      },
+      {
         enableSelectedItemHasNoResultsImage: false,
-        selectedFilterCategories: [ { hasChildren: false } as SearchFilterCategory], 
-        filterCategoryHasBeenSelected: false 
-      },      
+        selectedFilterCategories: [{ hasChildren: false } as SearchFilterCategory],
+        filterCategoryHasBeenSelected: false,
+      },
     ];
 
-    testCases.forEach(testCase => {
+    testCases.forEach((testCase) => {
       it('should set filterCategoryHasBeenSelected', () => {
         const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
         searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
-  
+
         const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
         searchFacade.searchResults$ = of([]);
-  
+
         const searchFilterFacade = TestBed.inject(SearchFilterFacade) as SearchFilterFacade;
         searchFilterFacade.selectedFilterCategories$ = of(testCase.selectedFilterCategories);
-  
+
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-  
+
         componentCreatorService.loadComponent = () => of(resultsComponentMock);
-  
+
         const fixture = TestBed.createComponent(ResultsPanelComponent);
         fixture.componentInstance.filterCategoryHasBeenSelected = false;
         resultsComponentMock.config.enableSelectedItemHasNoResultsImage = testCase.enableSelectedItemHasNoResultsImage;

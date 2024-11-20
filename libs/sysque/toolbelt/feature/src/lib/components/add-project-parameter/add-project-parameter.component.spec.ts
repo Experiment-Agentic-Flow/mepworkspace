@@ -107,7 +107,7 @@ describe('AddProjectParameterComponent', () => {
         MockModule(DxSelectBoxModule),
         MockModule(DxListModule),
         MockModule(DxButtonModule),
-        AlertModule,
+        MockModule(AlertModule),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],

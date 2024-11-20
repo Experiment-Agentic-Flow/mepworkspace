@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -25,6 +25,7 @@ describe('SavedOverlaysComponent', () => {
   let savedOverlaysService;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const mockOverlay = {
     id: 'mockOverlayId1',
@@ -58,8 +59,8 @@ describe('SavedOverlaysComponent', () => {
       allActiveDrawings$: new Subject<any>(),
     });
 
-    const featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     TestBed.overrideProvider(SavedOverlaysService, { useFactory: () => savedOverlaysService }); // Required when overiding providers at component level.
@@ -88,6 +89,7 @@ describe('SavedOverlaysComponent', () => {
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: DrawingCompareApi, useFactory: () => drawingCompareApi },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -150,7 +152,9 @@ describe('SavedOverlaysComponent', () => {
 
   describe('Realign', () => {
     it('should show button when featureRealignDrawingsEnabled is true', () => {
-      component.featureRealignDrawingsEnabled = true;
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+        signal(flag === 'TruEst_LC_RealignDrawings' ? true : false)
+      );
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
       realignButtons.forEach(button => {
@@ -159,7 +163,9 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should not show button when featureRealignDrawingsEnabled is false', () => {
-      component.featureRealignDrawingsEnabled = false;
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+        signal(flag === 'TruEst_LC_RealignDrawings' ? false : true)
+      );
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
       realignButtons.forEach(button => {

@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -20,7 +21,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   @Input() isOpen: boolean;
 
-  @Output() drawingComparePanelCancelled = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() realignClicked = new EventEmitter<DrawingOverlay>();
   @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
@@ -45,10 +45,11 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   isExportOverlayPopupOpen = false;
 
   constructor(
-    private drawingsApi: DrawingsApi,
     private canvasManager: CanvasManager,
+    private drawingCompareFacade: DrawingCompareFacade,
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
     private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.drawingsApi.getDrawingOverlays(estimateId);
@@ -89,7 +90,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   }
 
   onPanelClosed() {
-    this.drawingComparePanelCancelled.emit();
+    this.drawingCompareFacade.setDrawingCompareMode(false);
   }
 
   onCompareDrawingsButtonClicked() {

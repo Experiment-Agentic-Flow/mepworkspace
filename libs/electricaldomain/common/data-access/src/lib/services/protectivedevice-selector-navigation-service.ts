@@ -14,7 +14,7 @@ export class ProtectivedeviceSelectorNavigationService {
   rating: number;
 
   action: NavigationServiceAction;
-  updateCombinationOptionsIsSuccessful: boolean;
+  getBulkCombinationOptionsHasBeenCalled: boolean;
 
   deviceUseCase: DeviceUseCase | null;
 
@@ -31,7 +31,7 @@ export class ProtectivedeviceSelectorNavigationService {
     this.rating = -1;
 
     this.action = NavigationServiceAction.NoAction;
-    this.updateCombinationOptionsIsSuccessful = false;
+    this.getBulkCombinationOptionsHasBeenCalled = false;
 
     this.deviceUseCase = null;
   }
@@ -46,12 +46,6 @@ export class ProtectivedeviceSelectorNavigationService {
       return false;
     }
 
-    if (this.action === NavigationServiceAction.Select || this.action === NavigationServiceAction.Add) {
-      if (this.updateCombinationOptionsIsSuccessful) {
-        this.action = NavigationServiceAction.Cancel;
-      }
-      return this.updateCombinationOptionsIsSuccessful;
-    }
     return true;
   }
 }

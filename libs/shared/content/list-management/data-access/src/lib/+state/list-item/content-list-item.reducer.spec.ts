@@ -6,7 +6,8 @@ describe('ContentListItem Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      isAddItemSpinnerVisible: false
+      isAddItemSpinnerVisible: false,
+      sanitizedCount: 0,
     };
   });
   describe('itemSelectedToAdd', () => {
@@ -53,6 +54,21 @@ describe('ContentListItem Reducer', () => {
       expect(newState).toEqual({
         ...state,
         isAddItemSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('sanitizedItemsCountSuccess', () => {
+    it('should set sanitizedCount to the value provided in the action', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = contentListItemReducer(
+        state,
+        ContentListItemActions.sanitizedItemsCountSuccess({ sanitizedCount: 10 })
+      );
+      expect(newState).toEqual({
+        ...state,
+        sanitizedCount: 10,
       });
     });
   });

@@ -7,6 +7,7 @@ import { ShiftSegmentComponent } from './shift-segment.component';
 import { DxButtonModule } from 'devextreme-angular';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
 
 describe('ShiftSegmentComponent', () => {
   let component: ShiftSegmentComponent;
@@ -15,7 +16,7 @@ describe('ShiftSegmentComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ShiftSegmentComponent],
-      imports: [MockModule(DxButtonModule)]
+      imports: [CommonModule, MockModule(DxButtonModule)]
     }).compileComponents();
   });
 

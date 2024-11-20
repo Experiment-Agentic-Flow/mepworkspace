@@ -22,6 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
     private By _byAdderValueField = By.Id("editAdderElevation");
+    private By _byAnnotationAdderValues = By.CssSelector("[class=\"annotation-details\"]");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
     private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
@@ -33,7 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
-    private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
+    private By _byAreaQuantity = By.ClassName("annotation-detail-value"); //By.cssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value")
     private By _byCanvasCreateJobStyleDialog = By.Id("create-style-title-popup-id");
     private By _byColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byDuplicateStyleNameWarning = By.Id("duplicate-name-error-message-id");
@@ -75,13 +76,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
     private By _byStyleHeaderText = By.Id("style-header");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
-    private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
-    private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
+    private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
+    private By _byTotalLength = By.CssSelector("#annotation-content .annotation-detail-value");
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector(".label-font");
     private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");
-    private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
+    private By _byUserName = By.CssSelector("#annotation-content > .annotation-details > .annotation-detail-value");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
 
@@ -159,6 +160,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
 
+    public void IsVisibleElevationSidePanelField() => ActionsHelper.IsElementVisible(_byAdderValueField);
+
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
     public void MoveAnnotationPropertiesSidePanelDown()
@@ -193,6 +196,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(_byIncludeInCheckBox);
 
+    public string ReturnTextAddersValues() => ActionsHelper.ReturnText(_byAnnotationAdderValues, 5);
+
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(_byAdderValueField, "value");
 
     public string ReturnTextAnnotationDescriptionField() => ActionsHelper.ReturnAttributeValue(_byAnnotationDescriptionField, "value");
@@ -201,7 +206,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextAnnotationType() => ActionsHelper.ReturnText(_byAnnotationType);
 
-    public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(_byAreaQuantity);
+    public string ReturnTextAreaQuantity() => ActionsHelper.ReturnText(_byAreaQuantity, 1);
 
     public string ReturnTextDuplicateStyleNameWarning() => ActionsHelper.ReturnText(_byDuplicateStyleNameWarning);
 
@@ -225,7 +230,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextOutlineColorValue() => ActionsHelper.ReturnAttributeValue(_byOutlineColor, "value");
 
-    public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(_byPerimeterQuantity);
+    public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(_byAreaQuantity, 2);
 
     public string ReturnTextPointBackgroundColorValue() => ActionsHelper.ReturnAttributeValue(_byPointTextBackgroundColor, "value");
 
@@ -247,7 +252,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextTotalDimensionLength() => ActionsHelper.ReturnText(_byTotalDimensionLength);
 
-    public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength);
+    public string ReturnTextTotalLength() => ActionsHelper.ReturnText(_byTotalLength, index: 3);
+
+    public string ReturnTextTotalLengthWithoutAdders() => ActionsHelper.ReturnText(_byAnnotationAdderValues, 6);
 
     public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(_byTotalManualCount);
 

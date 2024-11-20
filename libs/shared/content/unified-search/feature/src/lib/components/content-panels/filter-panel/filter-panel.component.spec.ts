@@ -14,6 +14,8 @@ describe('FilterPanelComponent', () => {
   let filterComponentMock: ISearchFilterPanelComponent;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     filterComponentMock = {
       filters: [],
       selectedFilterIds: [],
@@ -59,7 +61,10 @@ describe('FilterPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(filterComponentMock));
+    componentCreatorService.loadComponent = jest
+      .fn()
+      .mockName('loadComponent')
+      .mockReturnValue(of(filterComponentMock));
 
     // Act
     const fixture = TestBed.createComponent(FilterPanelComponent);
@@ -67,7 +72,7 @@ describe('FilterPanelComponent', () => {
 
     // Assert
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
-      jasmine.any(ContentHostDirective),
+      expect.any(ContentHostDirective),
       '1',
       'searchFilter'
     );
@@ -219,7 +224,7 @@ describe('FilterPanelComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.filterCategories$ = of(<any>[]);
-      searchFilterFacade.updateSelectedFilterCategories = jasmine.createSpy('updateSelectedFilterCategories');
+      searchFilterFacade.updateSelectedFilterCategories = jest.fn().mockName('updateSelectedFilterCategories');
 
       const fixture = TestBed.createComponent(FilterPanelComponent);
       fixture.detectChanges();
@@ -240,7 +245,7 @@ describe('FilterPanelComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.filterCategories$ = of(<any>[]);
-      searchFilterFacade.updateSelectedFilterCategories = jasmine.createSpy('updateSelectedFilterCategories');
+      searchFilterFacade.updateSelectedFilterCategories = jest.fn().mockName('updateSelectedFilterCategories');
 
       const fixture = TestBed.createComponent(FilterPanelComponent);
       filterComponentMock.selectedFilterIds = ['filter-id-a', 'filter-id-b', 'filter-id-c'];
@@ -262,7 +267,7 @@ describe('FilterPanelComponent', () => {
 
       const searchFilterFacade = TestBed.inject(SearchFilterFacade);
       searchFilterFacade.filterCategories$ = of(<any>[]);
-      searchFilterFacade.updateSelectedFilterCategories = jasmine.createSpy('updateSelectedFilterCategories');
+      searchFilterFacade.updateSelectedFilterCategories = jest.fn().mockName('updateSelectedFilterCategories');
 
       const fixture = TestBed.createComponent(FilterPanelComponent);
       fixture.detectChanges();

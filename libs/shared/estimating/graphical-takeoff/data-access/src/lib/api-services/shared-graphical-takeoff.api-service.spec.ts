@@ -1,39 +1,55 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Action } from '@ngrx/store';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
-  let activeCanvasService: ActiveCanvasService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
-    const takeoffInProgress$ = of(undefined);
-    activeCanvasService = MockService(ActiveCanvasService, {
-      get takeoffInProgress() {
-        return undefined;
-      },
-      get takeoffInProgress$() {
-        return takeoffInProgress$;
-      },
-      setTakeoffInProgress: jasmine.createSpy('setTakeoffInProgress'),
-      clearTakeoffInProgress: jasmine.createSpy('clearTakeoffInProgress'),
-    });
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      takeoffInProgress$: EMPTY,
+      takeoffInProgress: signal(undefined),
+      takeoffQtyOrLinkChanged$: EMPTY,
+      canvasTool$: EMPTY,
+      canvasTool: signal(undefined),
       loadedDrawingId$: of('drawing-id'),
+      annotationsLoaded$: EMPTY,
+      isMigratingCompanyStylesInProgress$: EMPTY,
+      takeoffEditingDisabled: signal(undefined),
+      isInitializedCanvasManager$: EMPTY,
+      isInitializedCanvasManager: signal(undefined),
+      areAnnotationsHidden: signal(undefined),
+      cancelRunSuccess$: EMPTY,
+      multiPageRunInfo$: EMPTY,
+      multiPageRunInfo: signal(undefined),
+      isMultiPageRunInProgress$: EMPTY,
+      isMultiPageRunInProgress: signal(undefined),
+      setMergeMode: jest.fn().mockName('setMergeMode'),
+      setSplitMode: jest.fn().mockName('setSplitMode'),
+      get mergeMode() {
+        return signal(undefined);
+      },
+      get splitMode() {
+        return signal(undefined);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     TestBed.configureTestingModule({
       providers: [
         SharedGraphicalTakeoffApiService,
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
@@ -44,11 +60,61 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.takeoffInProgress$).toBe(sharedGraphicalTakeoffFacade.takeoffInProgress$);
   });
 
+  it('takeoffInProgress should be sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.takeoffInProgress).toBe(sharedGraphicalTakeoffFacade.takeoffInProgress);
+  });
+
   it('isMigratingCompanyStylesInProgress$ should be sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.isMigratingCompanyStylesInProgress$).toBe(
       sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$
     );
+  });
+
+  it('takeoffEditingDisabled should be sharedGraphicalTakeoffFacade.takeoffEditingDisabled', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.takeoffEditingDisabled).toBe(sharedGraphicalTakeoffFacade.takeoffEditingDisabled);
+  });
+
+  it('isInitializedCanvasManager$ should be sharedGraphicalTakeoffFacade.isInitializedCanvasManager$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isInitializedCanvasManager$).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager$);
+  });
+
+  it('isInitializedCanvasManager should be sharedGraphicalTakeoffFacade.isInitializedCanvasManager', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isInitializedCanvasManager).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager);
+  });
+
+  it('areAnnotationsHidden should be sharedGraphicalTakeoffFacade.areAnnotationsHidden', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.areAnnotationsHidden).toBe(sharedGraphicalTakeoffFacade.areAnnotationsHidden);
+  });
+
+  it('cancelRunSuccess$ should be sharedGraphicalTakeoffFacade.cancelRunSuccess$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.cancelRunSuccess$).toBe(sharedGraphicalTakeoffFacade.cancelRunSuccess$);
+  });
+
+  it('multiPageRunInfo$ should be sharedGraphicalTakeoffFacade.multiPageRunInfo$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.multiPageRunInfo$).toBe(sharedGraphicalTakeoffFacade.multiPageRunInfo$);
+  });
+
+  it('multiPageRunInfo should be sharedGraphicalTakeoffFacade.multiPageRunInfo', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.multiPageRunInfo).toBe(sharedGraphicalTakeoffFacade.multiPageRunInfo);
+  });
+
+  it('isMultiPageRunInProgress$ should be sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isMultiPageRunInProgress$).toBe(sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$);
+  });
+
+  it('isMultiPageRunInProgress should be sharedGraphicalTakeoffFacade.isMultiPageRunInProgress', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isMultiPageRunInProgress).toBe(sharedGraphicalTakeoffFacade.isMultiPageRunInProgress);
   });
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
@@ -59,6 +125,30 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('loadedDrawingId$ should be sharedGraphicalTakeoffFacade.loadedDrawingId$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.loadedDrawingId$).toBe(sharedGraphicalTakeoffFacade.loadedDrawingId$);
+  });
+
+  it('annotationsLoaded$ should be sharedGraphicalTakeoffFacade.annotationsLoaded$', (done) => {
+    sharedGraphicalTakeoffFacade.annotationsLoaded$ = of({
+      type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+      annotations: [],
+    } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] });
+
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.annotationsLoaded$.subscribe((annotationsLoaded) => {
+      expect(annotationsLoaded).toEqual(undefined);
+      done();
+    });
+  });
+
+  it('mergeMode should get sharedGraphicalTakeoffFacade.mergeMode', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.mergeMode).toBe(sharedGraphicalTakeoffFacade.mergeMode);
+  });
+
+  it('splitMode should get sharedGraphicalTakeoffFacade.splitMode', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.splitMode).toBe(sharedGraphicalTakeoffFacade.splitMode);
   });
 
   it('takeoffInProgress should get sharedGraphicalTakeoffFacade.takeoffInProgress', () => {
@@ -112,6 +202,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
   });
 
+  it('setMergeMode should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setMergeMode(true);
+
+    expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(true);
+  });
+
+  it('setSplitMode should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.setSplitMode(true);
+
+    expect(sharedGraphicalTakeoffFacade.setSplitMode).toHaveBeenCalledWith(true);
+  });
+
   it('drawSearchResults should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     const resultsToDraw = { searchId: 'testID', matches: [] } as ResultsToDraw;
@@ -137,5 +243,21 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.cancelRun(isExternal);
 
     expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(isExternal);
+  });
+
+  it('enableTakeoffEditing should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.enableTakeoffEditing();
+
+    expect(sharedGraphicalTakeoffFacade.enableTakeoffEditing).toHaveBeenCalled();
+  });
+
+  it('disableTakeoffEditing should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.disableTakeoffEditing();
+
+    expect(sharedGraphicalTakeoffFacade.disableTakeoffEditing).toHaveBeenCalled();
   });
 });

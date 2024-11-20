@@ -21,9 +21,10 @@ import {
   FabricRectangleAnnotation,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import { SaveAnnotationGroupsCallbackData } from './callback.data';
@@ -31,12 +32,18 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { LegendProcessor } from '../legend/legend.processor';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { signal } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DataSerializer', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSerializer: AnnotationSerializer;
+  let legendProcessor: LegendProcessor;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -54,6 +61,16 @@ describe('DataSerializer', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      get loadedDrawing() {
+        return signal(undefined);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -61,45 +78,29 @@ describe('DataSerializer', () => {
     spyOnAllFunctions(workspaceUtil);
 
     CallbackInvoker.invoke = () => {};
-    spyOn(CallbackInvoker, 'invoke');
-    spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback');
+    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback');
 
-    spyOn(ObjectUtils, 'generateGuid');
+    jest.spyOn(ObjectUtils, 'generateGuid');
 
     dataSerializer = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AnnotationObjectInfo,
-          useValue: annotationObjectInfo,
-        },
-        {
-          provide: AnnotationObjectStyler,
-          useValue: annotationObjectStyler,
-        },
-        {
-          provide: AnnotationQuantityProcessor,
-          useValue: annotationQuantityProcessor,
-        },
-        {
-          provide: AnnotationSerializer,
-          useValue: annotationSerializer,
-        },
-        {
-          provide: Utilities,
-          useValue: utilities,
-        },
-        {
-          provide: WorkspaceUtil,
-          useValue: workspaceUtil,
-        },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: LegendProcessor, useValue: legendProcessor },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(DataSerializer);
   });
 
   describe('serializeObject', () => {
     beforeEach(() => {
-      (annotationSerializer.serializeObject as jasmine.Spy).and.callFake((obj) => ({ id: obj.id, type: obj.type }));
-      (ObjectUtils.generateGuid as jasmine.Spy).and.callFake(() => 'test-new-id');
+      annotationSerializer.serializeObject = jest.fn().mockImplementation((obj) => ({ id: obj.id, type: obj.type }));
+      ObjectUtils.generateGuid = jest.fn().mockImplementation(() => 'test-new-id');
     });
 
     it('should return serialized object with new id if not already set', () => {
@@ -120,9 +121,10 @@ describe('DataSerializer', () => {
       dataSerializer.saveObjects([{} as FabricArrowAnnotation], {});
 
       expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
-      const callbackData: SaveAnnotationGroupsCallbackData = (
-        CallbackInvoker.invokeSaveAnnotationGroupsCallback as jasmine.Spy
-      ).calls.mostRecent().args[0];
+      const callbackData: SaveAnnotationGroupsCallbackData = jest.spyOn(
+        CallbackInvoker,
+        'invokeSaveAnnotationGroupsCallback'
+      ).mock.lastCall[0];
       const options = callbackData?.objects[0]?.command?.options;
       expect(options).toBeDefined();
       expect(options.isNew).toBe(false);
@@ -137,9 +139,10 @@ describe('DataSerializer', () => {
       dataSerializer.saveObjects([{} as FabricRectangleAnnotation], { notify: true });
 
       expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
-      const callbackData: SaveAnnotationGroupsCallbackData = (
-        CallbackInvoker.invokeSaveAnnotationGroupsCallback as jasmine.Spy
-      ).calls.mostRecent().args[0];
+      const callbackData: SaveAnnotationGroupsCallbackData = jest.spyOn(
+        CallbackInvoker,
+        'invokeSaveAnnotationGroupsCallback'
+      ).mock.lastCall[0];
       const options = callbackData?.objects[0]?.command?.options;
       expect(options).toBeDefined();
       expect(options.isNew).toBe(false);
@@ -151,7 +154,9 @@ describe('DataSerializer', () => {
     });
 
     it('should involve save legend position callback if object group type is legend', () => {
-      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ top: -180, left: -50 });
+      annotationObjectInfo.getAbsoluteCoords = jest.fn().mockReturnValue({ top: -180, left: -50 });
+      const loadedDrawing = signal({ id: 'drawingId' } as Drawing);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
 
       dataSerializer.saveObjects(
         [
@@ -169,16 +174,16 @@ describe('DataSerializer', () => {
         }
       );
 
-      expect(CallbackInvoker.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
-      expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
-      expect(callbackArgs.data).toEqual({ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 });
+      expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+        { top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 },
+        loadedDrawing()
+      );
     });
   });
 
   describe('getSaveAnnotationsCommandData', () => {
     it('should call getQuantities', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{});
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{});
 
       dataSerializer.getSaveAnnotationsCommandData([{ id: '1234' }], [{ id: '5678' }], {});
 
@@ -186,8 +191,8 @@ describe('DataSerializer', () => {
     });
 
     it('should call setObjectSpecialStyle passing in the annotation and setting counted to false and reducing countedCount by one if uncount is true', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
-      spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>[]);
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
+      jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>[]);
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [{ id: '1234', counted: true, groupId: '1234' }],
@@ -201,11 +206,11 @@ describe('DataSerializer', () => {
     });
 
     it('should set shadow to null, if annotation has a shadow', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
-      spyOn(dataSerializer, 'serializeObject').and.returnValue(<any>[]);
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
+      jest.spyOn(dataSerializer, 'serializeObject').mockReturnValue(<any>[]);
 
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set(param1, param2) {} };
-      spyOn(annotation1, 'set');
+      jest.spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
@@ -217,11 +222,11 @@ describe('DataSerializer', () => {
     });
 
     it('should set ordinal if recalcOrdinal is true', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedCount: 5 });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{ countedCount: 5 });
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = { id: '1234', counted: true, groupId: '1234', shadow: true, set() {}, ordinal: 0 };
-      spyOn(annotation1, 'set');
+      jest.spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
@@ -234,12 +239,12 @@ describe('DataSerializer', () => {
     });
 
     it('should set the multiDrawingLink properties if multiDrawingLink is true', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
         countedCount: 5,
         countedLength: 10.1,
         countedSegments: 8,
       });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -250,18 +255,18 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
               groupId: '1234',
             },
-          },
+          ],
         },
       };
-      spyOn(annotation1, 'set');
+      jest.spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
@@ -271,25 +276,25 @@ describe('DataSerializer', () => {
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
       expect(serialized.multiDrawingLink).toEqual({
-        allCounts: {
-          test: {
+        allCounts: [
+          {
             revisionId: 'draw_1',
             length: 10.1,
             count: 4,
             segment: 8,
             groupId: '1234',
           },
-        },
+        ],
       });
     });
 
     it('should not set allCounts properties if multiDrawingLink is true but the drawingId does not match the revisionId', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
         countedCount: 5,
         countedLength: 10.1,
         countedSegments: 8,
       });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => ({ rawShape: JSON.stringify(obj) }));
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => ({ rawShape: JSON.stringify(obj) }));
 
       const annotation1 = {
         id: '1234',
@@ -300,17 +305,17 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'not_draw_id',
               length: 0,
               count: 0,
               segment: 0,
             },
-          },
+          ],
         },
       };
-      spyOn(annotation1, 'set');
+      jest.spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
@@ -320,27 +325,27 @@ describe('DataSerializer', () => {
 
       const serialized = JSON.parse(returnedCommand.objects[0].rawShape);
       expect(serialized.multiDrawingLink).toEqual({
-        allCounts: {
-          test: {
+        allCounts: [
+          {
             revisionId: 'not_draw_id',
             length: 0,
             count: 0,
             segment: 0,
           },
-        },
+        ],
       });
     });
 
     it('should return a command object with all properties set except viewport if annotation grouptype is not linked view', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
         countedCount: 5,
         countedLength: 10.1,
         countedSegments: 8,
       });
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => obj);
 
       ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom');
+      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom');
 
       const annotation1 = {
         id: '1234',
@@ -351,18 +356,18 @@ describe('DataSerializer', () => {
         set() {},
         ordinal: 0,
         multiDrawingLink: {
-          allCounts: {
-            test: {
+          allCounts: [
+            {
               revisionId: 'draw_1',
               length: 0,
               count: 0,
               segment: 0,
               groupId: '1234',
             },
-          },
+          ],
         },
       };
-      spyOn(annotation1, 'set');
+      jest.spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
@@ -371,7 +376,7 @@ describe('DataSerializer', () => {
       );
 
       expect(returnedCommand.objects[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: '1234',
           counted: false,
           groupId: '1234',
@@ -379,9 +384,7 @@ describe('DataSerializer', () => {
           drawingId: 'draw_1',
           ordinal: 1,
           multiDrawingLink: {
-            allCounts: {
-              test: { revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' },
-            },
+            allCounts: [{ revisionId: 'draw_1', length: 10.1, count: 4, segment: 8, groupId: '1234' }],
           },
         })
       );
@@ -392,20 +395,20 @@ describe('DataSerializer', () => {
     });
 
     it('should set the viewport property if annotations group type is linkedView', () => {
-      (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{
+      annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(<any>{
         countedCount: 5,
         countedLength: 10.1,
         countedSegments: 8,
       });
 
       ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
-      spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').and.returnValue({
+      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockReturnValue({
         zoomValue: 1.2,
         absolutePanX: 159.36,
         absolutePanY: -256.78,
       });
 
-      spyOn(dataSerializer, 'serializeObject').and.callFake((obj) => obj);
+      jest.spyOn(dataSerializer, 'serializeObject').mockImplementation((obj) => obj);
 
       const annotation1 = {
         id: '1234',
@@ -417,7 +420,7 @@ describe('DataSerializer', () => {
         ordinal: 0,
         groupType: 'linkedView',
       };
-      spyOn(annotation1, 'set');
+      jest.spyOn(annotation1, 'set');
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData(
         [annotation1],
@@ -436,7 +439,7 @@ describe('DataSerializer', () => {
 
   describe('saveAnnotationGroups', () => {
     it('should invoke save annotation groups callback', () => {
-      spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{
+      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
         objects: [{ id: '12345' }],
         options: { test: 'test123' },
       });
@@ -452,9 +455,10 @@ describe('DataSerializer', () => {
       dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
       expect(CallbackInvoker.invokeSaveAnnotationGroupsCallback).toHaveBeenCalled();
-      const callbackData: SaveAnnotationGroupsCallbackData = (
-        CallbackInvoker.invokeSaveAnnotationGroupsCallback as jasmine.Spy
-      ).calls.mostRecent().args[0];
+      const callbackData: SaveAnnotationGroupsCallbackData = jest.spyOn(
+        CallbackInvoker,
+        'invokeSaveAnnotationGroupsCallback'
+      ).mock.lastCall[0];
       expect(callbackData.objects).toEqual([
         {
           command: {
@@ -468,9 +472,13 @@ describe('DataSerializer', () => {
     });
 
     describe('applyChangesBeforeSave', () => {
+      beforeEach(() => {
+        jest.clearAllMocks();
+      });
       it('should call resizeToTextWidth for sticky note annotations', () => {
         const annotation = { groupType: AnnotationGroupType.note } as FabricNoteAnnotation;
-        annotation.resizeToTextWidth = jasmine.createSpy('resizeToTextWidth');
+        annotation.resizeToTextWidth = jest.fn().mockName('resizeToTextWidth');
+        jest.spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback');
 
         dataSerializer.saveAnnotationGroups(
           [
@@ -487,17 +495,21 @@ describe('DataSerializer', () => {
           }
         );
 
-        expect(annotation.resizeToTextWidth).toHaveBeenCalledBefore(CallbackInvoker.invokeSaveAnnotationGroupsCallback);
+        expect(annotation.resizeToTextWidth).toHaveBeenCalledBefore(
+          jest.spyOn(CallbackInvoker, 'invokeSaveAnnotationGroupsCallback')
+        );
       });
     });
   });
 
   it('should invoke separate callback for legend', () => {
-    spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{
+    jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
       objects: [{ id: '12345' }],
       options: { test: 'test123' },
     });
-    (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ top: 10, left: 20 });
+    (annotationObjectInfo.getAbsoluteCoords as jest.Mock).mockReturnValue({ top: 10, left: 20 });
+    const loadedDrawing = signal({ id: 'drawingId' } as Drawing);
+    jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
 
     const annotationGroupSaveObjects = [
       {
@@ -519,10 +531,10 @@ describe('DataSerializer', () => {
 
     dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, {});
 
-    expect(CallbackInvoker.invoke).toHaveBeenCalled();
-    const callbackData = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
-    expect(callbackData.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
-    expect(callbackData.data).toEqual({ top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 });
+    expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
+      { top: 10, left: 20, angle: 30, scaleX: 4, scaleY: 5 },
+      loadedDrawing()
+    );
   });
 
   describe('updateAndSaveCollidingObjects', () => {
@@ -538,9 +550,9 @@ describe('DataSerializer', () => {
         { type: AnnotationType.circle },
         { type: AnnotationType.circle },
       ] as FabricObjectWith<'groupId'>[];
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
-      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
-      spyOn(dataSerializer, 'saveObjects');
+      workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
+      workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
+      jest.spyOn(dataSerializer, 'saveObjects');
 
       dataSerializer.updateAndSaveCollidingObjects(workspace);
 
@@ -567,9 +579,9 @@ describe('DataSerializer', () => {
         { type: AnnotationType.circle },
         { type: AnnotationType.circle },
       ] as FabricObjectWith<'groupId'>[];
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
-      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
-      spyOn(dataSerializer, 'saveObjects');
+      workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
+      workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
+      jest.spyOn(dataSerializer, 'saveObjects');
 
       dataSerializer.updateAndSaveCollidingObjects(workspace);
 
@@ -588,9 +600,9 @@ describe('DataSerializer', () => {
       const workspace = { groupType: AnnotationGroupType.rectangle };
       const collidingObjects = null;
       const objectsToSave = null;
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
-      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
-      spyOn(dataSerializer, 'saveObjects');
+      workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
+      workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
+      jest.spyOn(dataSerializer, 'saveObjects');
 
       dataSerializer.updateAndSaveCollidingObjects(workspace);
 
@@ -613,9 +625,9 @@ describe('DataSerializer', () => {
         { type: AnnotationType.circle },
       ];
       const objectsToSave = null;
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
-      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
-      spyOn(dataSerializer, 'saveObjects');
+      workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
+      workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
+      jest.spyOn(dataSerializer, 'saveObjects');
 
       dataSerializer.updateAndSaveCollidingObjects(workspace);
 
@@ -632,9 +644,9 @@ describe('DataSerializer', () => {
         { type: AnnotationType.circle },
       ];
       const objectsToSave = new Set();
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue(collidingObjects);
-      (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.returnValue(objectsToSave);
-      spyOn(dataSerializer, 'saveObjects');
+      workspaceUtil.getCollidingObjects = jest.fn().mockReturnValue(collidingObjects);
+      workspaceUtil.updateWorkspaceOnObjects = jest.fn().mockReturnValue(objectsToSave);
+      jest.spyOn(dataSerializer, 'saveObjects');
 
       dataSerializer.updateAndSaveCollidingObjects(workspace);
 

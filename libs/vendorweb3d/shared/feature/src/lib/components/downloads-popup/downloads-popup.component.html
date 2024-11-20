@@ -1,36 +1,35 @@
-<mep-base-popup *ngIf="showPopup$ | async" [visible]="showPopup$ | async" [popupConfig]="popupConfig" (closePopup)="handlePopupHiding()">
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="closePopup()">
   <div popup-title>
-    <mep-downloads-popup-title (closePopup)="handlePopupHiding()"></mep-downloads-popup-title>
+    <mep-downloads-popup-title (closePopup)="closePopup()"></mep-downloads-popup-title>
   </div>
 
   <div class="popup-content" popup-body>
     <dx-tabs
-      [width]="width"
-      [(selectedIndex)]="selectedIndex"
+      [(selectedIndex)]="selectedTabIndex"
       [rtlEnabled]="false"
       [scrollByContent]="false"
       [showNavButtons]="false"
       [dataSource]="tabs"
-      [orientation]="horizontal"
-      [stylingMode]="secondary"
-      [iconPosition]="left"
+      [orientation]="'horizontal'"
+      [stylingMode]="'secondary'"
+      [iconPosition]="'left'"
       class="tabs"
       itemTemplate="content"
-      (onItemClick)="onTabClick($event)"
+      (onItemClick)="onTabSelect($event)"
     >
       <div *dxTemplate="let c of 'content'">
         <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
         {{ c.text }}
-        <span *ngIf="c.id === 1 && updatedHistoryFilesLength" class="badge">{{ historyFiles.length }}</span>
+        <span *ngIf="c.id === 1 && updatedHistoryFilesCount" class="badge">{{ updatedHistoryFilesCount }}</span>
       </div></dx-tabs
     >
-
     <div class="popup-content-container">
-      <ng-container *ngIf="selectedIndex === 0">
-        <div class="tab-content" *ngIf="files.length; else emptyDownloadList">
+      <ng-container *ngIf="selectedTabIndex === 0">
+        <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
-            [files]="files"
-            (delete)="deleteFiles($event)"
+            [files]="downloadListFiles"
+            (delete)="deleteFile($event)"
+            (load)="initiateFileDownload($event)"
           ></mep-downloads-files>
         </div>
         <ng-template #emptyDownloadList>
@@ -41,15 +40,20 @@
         </ng-template>
       </ng-container>
 
-      <ng-container *ngIf="selectedIndex === 1">
-        <div class="tab-content" *ngIf="historyFiles.length; else emptyDownloadHistory">
+      <ng-container *ngIf="selectedTabIndex === 1">
+        <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
+        <div class="tab-content" *ngIf="!(historyLoading$ | async) && historyFiles.length; else emptyDownloadHistory">
+          <div class="download-csv-container" (click)="downloadCSV()">
+            Get product information 
+            <div class="download-csv"> Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" /></div>
+          </div>
           <mep-history-files
             [files]="historyFiles"
-            [clearFilesSelection]="clearFilesSelection"
             (select)="setSelectedFiles($event)"
-            (add)="findAndAddToDownloadList($event)"
+            (add)="addFilesToDownloadList($event)"
           ></mep-history-files>
         </div>
+
         <ng-template #emptyDownloadHistory>
           <div class="empty-download-container">
             <img [src]="'/assets/images/icons/delete-history.svg'" alt="Empty Download History Icon" />
@@ -64,7 +68,7 @@
         <div
           *ngIf="showActions"
           class="actions-container"
-          [ngClass]="downloadsPopupContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
+          [ngClass]="currentContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
         >
           <span *ngIf="selectedFiles.length" class="selected-files">
             Selected {{ selectedFiles.length }}
@@ -75,17 +79,19 @@
           </span>
           <mep-downloads-popup-actions
             class="actions"
-            [downloadsPopupContentType]="downloadsPopupContentType"
-            (add)="addToDownloadList()"
-            (clear)="clearDownloadsList()"
-            (download)="handleDownloadFiles()"
+            [downloadsPopupContentType]="currentContentType"
+            [downloading]="downloading$ | async"
+            (add)="addSelectedFilesToDownloadList()"
+            (clear)="clearDownloads()"
+            (download)="initiateFileDownload()"
+            (cancel)="cancelDownload()"
           ></mep-downloads-popup-actions>
         </div>
         <mep-toast
-          *ngIf="isVisibleToast"
-          [width]="'700px'"
-          [filesLength]="addedFiles.length"
-          (review)="reviewDownloadList($event)"
+          *ngIf="showToastNotification"
+          [toastConfig]="toastConfig"
+          (reviewList)="openDownloadList()"
+          (reviewHistory)="openDownloadHistory()"
         >
         </mep-toast>
       </div>

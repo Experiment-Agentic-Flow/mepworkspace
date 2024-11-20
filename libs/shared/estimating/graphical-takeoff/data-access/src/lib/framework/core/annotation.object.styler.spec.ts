@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { StyleConstants } from '../config/style-constants';
@@ -109,14 +110,14 @@ describe('AnnotationObjectStyler', () => {
     });
 
     it('if rendering shadows, should set unlinked shadow for unlinked takeoff', () => {
-      spyOn(annotationObjectStyler, 'createUnlinkedShadow').and.returnValue('unlinked-shadow' as any);
-      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+      jest.spyOn(annotationObjectStyler, 'createUnlinkedShadow').mockReturnValue('unlinked-shadow' as any);
+      (annotationObjectInfo.isTakeoffType as any) = jest.fn().mockReturnValue(true);
 
       const unlinkedTakeoff = {
         groupType: 'pointGroup',
         counted: true,
         takeoffId: null,
-        set: jasmine.createSpy('set'),
+        set: jest.fn().mockName('set'),
       };
       annotationObjectStyler.setSpecialStyle(unlinkedTakeoff, { renderShadows: true });
 
@@ -130,14 +131,14 @@ describe('AnnotationObjectStyler', () => {
         groupType: 'pointGroup',
         stroke: '#A0F1CD',
         fill: '#FFFF33',
-        set: jasmine.createSpy('set'),
+        set: jest.fn().mockName('set'),
       };
-      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+      (annotationObjectInfo.isTakeoffType as any) = jest.fn().mockReturnValue(true);
 
       annotationObjectStyler.setSpecialStyle(obj);
 
       expect(obj.set).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           stroke: 'rgba(160,241,205,0.01)',
           fill: 'rgba(255,255,51,0.1)',
         })
@@ -151,14 +152,14 @@ describe('AnnotationObjectStyler', () => {
         counted: true,
         takeoffId: 'testTakeOffId',
         groupType: 'pointGroup',
-        set: jasmine.createSpy('set'),
+        set: jest.fn().mockName('set'),
       };
-      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+      (annotationObjectInfo.isTakeoffType as any) = jest.fn().mockReturnValue(true);
 
       annotationObjectStyler.setSpecialStyle(obj);
 
       expect(obj.set).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           stroke: '#A0F1CD',
           fill: '#FFFF33',
         })
@@ -178,7 +179,7 @@ describe('AnnotationObjectStyler', () => {
         const obj = {
           baseVertexStroke: 'baseVertexStroke',
           groupType: testCase.groupType,
-          set: jasmine.createSpy('set'),
+          set: jest.fn().mockName('set'),
           stroke: 'stroke',
           type: testCase.type,
         };
@@ -186,7 +187,7 @@ describe('AnnotationObjectStyler', () => {
         annotationObjectStyler.setSpecialStyle(obj);
 
         expect(obj.set).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             stroke: testCase.expected ? obj.baseVertexStroke : obj.stroke,
           })
         );
@@ -199,13 +200,13 @@ describe('AnnotationObjectStyler', () => {
         groupType: 'group-Type',
         stroke: '#FF5733',
         baseVertexStroke: '#CEFF33',
-        set: jasmine.createSpy('set'),
+        set: jest.fn().mockName('set'),
       };
 
       annotationObjectStyler.setSpecialStyle(obj);
 
       expect(obj.set).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           stroke: '#CEFF33',
         })
       );
@@ -215,13 +216,13 @@ describe('AnnotationObjectStyler', () => {
         stroke: '#FF5733',
         groupType: 'group-Type',
         baseVertexStroke: '#CEFF33',
-        set: jasmine.createSpy('set'),
+        set: jest.fn().mockName('set'),
       };
 
       annotationObjectStyler.setSpecialStyle(obj);
 
       expect(obj.set).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           stroke: '#CEFF33',
         })
       );
@@ -232,13 +233,13 @@ describe('AnnotationObjectStyler', () => {
         baseFill: 'baseFill',
         groupType: AnnotationGroupType.note,
         backgroundColor: undefined,
-        set: jasmine.createSpy('set'),
+        set: jest.fn().mockName('set'),
       };
 
       annotationObjectStyler.setSpecialStyle(obj);
 
       expect(obj.set).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           backgroundColor: obj.baseFill,
         })
       );
@@ -276,13 +277,13 @@ describe('AnnotationObjectStyler', () => {
             type: testCase.type,
             groupType: testCase.groupType,
             fill: '#FFFF33',
-            set: jasmine.createSpy('set'),
+            set: jest.fn().mockName('set'),
           };
 
           annotationObjectStyler.setSpecialStyle(obj);
 
           expect(obj.set).toHaveBeenCalledWith(
-            jasmine.objectContaining({
+            expect.objectContaining({
               fill: 'rgba(255,255,51,0.1)',
             })
           );
@@ -293,13 +294,13 @@ describe('AnnotationObjectStyler', () => {
         const obj = {
           groupType: MiscFabricGroupType.patternSearchBox,
           fill: '#CEFF33',
-          set: jasmine.createSpy('set'),
+          set: jest.fn().mockName('set'),
         };
 
         annotationObjectStyler.setSpecialStyle(obj);
 
         expect(obj.set).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             fill: 'rgba(206,255,51,0.1)',
           })
         );
@@ -312,13 +313,13 @@ describe('AnnotationObjectStyler', () => {
           type: 'circle',
           groupType: AnnotationGroupType.lengthTakeoff,
           strokeDashArray: 'anything',
-          set: jasmine.createSpy('set'),
+          set: jest.fn().mockName('set'),
         };
 
         annotationObjectStyler.setSpecialStyle(obj);
 
         expect(obj.set).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             strokeDashArray: null,
           })
         );
@@ -341,7 +342,7 @@ describe('AnnotationObjectStyler', () => {
 
   describe('createSelectShadow()', () => {
     it('should return a fabric shadow using select options', () => {
-      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+      jest.spyOn(fabric, 'Shadow').mockImplementation(function (options) {
         this.options = options;
         return this;
       });
@@ -354,7 +355,7 @@ describe('AnnotationObjectStyler', () => {
 
   describe('createUnlinkedShadow()', () => {
     it('should return a fabric shadow using unlinked options', () => {
-      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+      jest.spyOn(fabric, 'Shadow').mockImplementation(function (options) {
         this.options = options;
         return this;
       });
