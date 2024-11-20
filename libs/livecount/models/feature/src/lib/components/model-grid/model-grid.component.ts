@@ -140,8 +140,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   }
 
   onRowUpdating = (event) => {
-    type Model3DField = keyof Model3D;
-    const updatePropertyName: Model3DField = Object.keys(event.newData)[0].toString() as Model3DField;
+    const updatePropertyName = Object.keys(event.newData)[0];
     let updateModelRequest: Update3DModelRequest = {
       id: event.key,
       fieldName: updatePropertyName,
