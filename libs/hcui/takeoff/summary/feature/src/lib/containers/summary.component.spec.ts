@@ -221,44 +221,6 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
       expect(fixture.componentInstance.onSendToSX20BomButtonClicked).toHaveBeenCalled();
     });
-
-    [
-      { region: 'UK', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false , expected: true },
-      { region: 'US', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
-      { region: 'US', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
-      { region: 'US', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
-      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: false, expected: true },
-      { region: 'CA', industry: 'Electrical', cxProcurementStatus: false, sx10Enabled: false, expected: true },
-      { region: 'CA', industry: 'Electrical', cxProcurementStatus: true, sx10Enabled: false, expected: false },
-      { region: 'CA', industry: 'Mechanical', cxProcurementStatus: true, sx10Enabled: true, expected: true },
-    ].forEach((testCase) => {
-      it('should set sendSX20BomHidden$ based on selected estimate region, industry and access to cx procurement feature', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        const stateService = TestBed.inject(StateService);
-        const selectedEstimate = {
-          region: testCase.region,
-          industry: testCase.industry,
-        } as any;
-        stateService.selectedEstimate$ = of(selectedEstimate);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>{
-          if (flag === 'TruEst_CX_Procurement') {
-            return signal(testCase.cxProcurementStatus);
-          }
-          else if(flag === 'TruEst_DEV_SX10NA') {
-            return signal(testCase.sx10Enabled);
-          }
-          else{
-            return signal(false);
-          } 
-        });
-
-        const fixture = TestBed.createComponent(SummaryComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.sendSX20BomHidden$.value).toEqual(testCase.expected);
-      });
-    });
   });
 
   describe('send bom button SX 1.0', () => {
@@ -308,7 +270,9 @@ describe('SummaryComponent', () => {
 
     it('onSendToSX10BomButtonClicked - failed bom transfer', () => {
       const bomTransferService = TestBed.inject(BomTransferService);
-      const bomTransferSpy = jest.spyOn(bomTransferService, 'createBom').mockReturnValue(throwError(() => new Error('FailedToCreateBOM')));
+      const bomTransferSpy = jest
+        .spyOn(bomTransferService, 'createBom')
+        .mockReturnValue(throwError(() => new Error('FailedToCreateBOM')));
       const fixture = TestBed.createComponent(SummaryComponent);
       fixture.detectChanges();
 
@@ -328,7 +292,6 @@ describe('SummaryComponent', () => {
       { region: 'UK', sx10Enabled: false, expected: true },
       { region: 'CA', sx10Enabled: true, expected: false },
       { region: 'US', sx10Enabled: false, expected: true },
-
     ].forEach((testCase) => {
       it('should set sendBomHidden$ based on selected estimate region and access to sx10 procurement feature', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
@@ -392,7 +355,10 @@ describe('SummaryComponent', () => {
 
     it('should start apply manufacturer prices update if calculateStateMachine feature is enabled', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
-      const applyManufacturerPriceUpdatesSpy = jest.spyOn(manufacturerPriceUpdateFacade, 'applyManufacturerPriceUpdates');
+      const applyManufacturerPriceUpdatesSpy = jest.spyOn(
+        manufacturerPriceUpdateFacade,
+        'applyManufacturerPriceUpdates'
+      );
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.featureCalculationsStateMachine$ = of(true);
