@@ -6,7 +6,9 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
-import * as ContentListSelectors from '../../+state/list/content-list.selectors';
+import * as ContentListSelectors from '../list/content-list.selectors';
+import * as ContentListItemSelectors from './content-list-item.selectors';
+import * as ContentListManagementSelectors from '../content-list-management.selectors';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
@@ -113,6 +115,7 @@ describe('ContentListItemEffects', () => {
       const selectedListId = 'selected-list-id';
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getSelectedList, { id: selectedListId } as any);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
@@ -126,7 +129,26 @@ describe('ContentListItemEffects', () => {
       expect(listManagementService.updateItem).toHaveBeenCalledWith(selectedListId, 'item-id', updates);
     });
 
-    it('should dispatch a failure action when the item failed to be updated', () => {
+    it('should set sanitized content changed when item is updated and sanitization filter is applied', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, true);
+
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.itemUpdated$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemUpdated({ itemId: 'item-id', updates: updates }));
+
+      // Assert
+      expect(emits[1]).toEqual(ListItemActions.setSanitizedItemChanged());
+    });
+
+    it('should dispatch a failure action when the item failed to be updated', () => { 
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(throwError(() => 'failed'));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -141,6 +163,8 @@ describe('ContentListItemEffects', () => {
     });
 
     it('should dispatch a success action with the id of the item that was successfully updated', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -287,9 +311,29 @@ describe('ContentListItemEffects', () => {
   });
 
   describe('itemDeleted$', () => {
+    it('should set sanitized content changed when item is deleted and sanitization filter is applied', () => {
+      const selectedListId = 'selected-list-id';
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, true);
+
+      const listManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(listManagementService, 'deleteItem').mockReturnValue(of(true));
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.itemDeleted$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.itemDeleted({ itemId: 'item-id', listId: selectedListId }));
+
+      // Assert
+      expect(emits[1]).toEqual(ListItemActions.setSanitizedItemChanged());
+    });
+
     it('should dispatch an action to itemDeletedSuccess after success deleting item', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
 
       const contentListManagementServiceResponse = cold('a', { a: true });
       const serviceSpy = jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(contentListManagementServiceResponse);
@@ -311,6 +355,8 @@ describe('ContentListItemEffects', () => {
     it('should dispatch an action to itemDeletedFailure when there has been error deleting item', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -336,6 +382,8 @@ describe('ContentListItemEffects', () => {
     it('should dispatch an action to loadItemsSuccess when loading items is successful', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
 
       const contentListManagementServiceResponse = cold('a', { a: [{ id: '1', listId: '1234' }] });
       const serviceSpy = jest.spyOn(serviceStub, 'loadListItems').mockReturnValue(contentListManagementServiceResponse);
@@ -358,6 +406,8 @@ describe('ContentListItemEffects', () => {
     it('should dispatch an action to loadItemsFailure when there has been error loading items', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, true);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -421,6 +471,40 @@ describe('ContentListItemEffects', () => {
       expect(subject.sanitizedItemsCount$).toBeObservable(
         hot('-a', { a: ListItemActions.sanitizedItemsCountFailure() })
       );
+    });
+  });
+
+  describe('sanitizedItemChanged$', () => {
+    it('should reset sanitized content changed when items got loaded', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Category1', 'Category2']);
+      store.overrideSelector(ContentListItemSelectors.getIsSanitizedItemChanged, true);
+
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.sanitizedItemChanged$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.loadItemsSuccess({ items: [{} as ContentListItem] }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.resetSanitizedItemChanged());
+    });
+
+    it('should reload list when all sanitized items resolved for selected list', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['Category1', 'Category2']);
+      store.overrideSelector(ContentListItemSelectors.getIsSanitizedItemChanged, true);
+
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.sanitizedItemChanged$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.loadItemsSuccess({ items: [] }));
+
+      // Assert
+      expect(emits[1]).toEqual(ListsActions.loadLists({ categories: ['Category1', 'Category2'] }));
     });
   });
 });

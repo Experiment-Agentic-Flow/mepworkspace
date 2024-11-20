@@ -15,11 +15,20 @@ export interface ContentListManagementPartialState {
 export interface ContentListManagementState {
   list: ContentListState;
   listItems: ContentListItemState;
+  showSanitizedContent: boolean;
 }
 
 export const contentListManagementReducer = combineReducers<ContentListManagementState>({
   list: contentListReducer,
   listItems: contentListItemReducer,
+  showSanitizedContent: (state = false, action: Action) => {
+    switch (action.type) {
+      case ContentListManagementActions.showSanitizedContent.type:
+        return true;
+      default:
+        return state;
+    }
+  },
 });
 
 const clearStateActionTypes = [ContentListManagementActions.clearState.type] as string[];

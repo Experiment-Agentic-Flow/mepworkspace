@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { ContentListFacade, ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ContentListItemFacade, ContentListManagementFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
@@ -29,6 +29,9 @@ describe('ContentListTreeComponent', () => {
     jest.resetAllMocks();
 
     contentListFacade = MockService(ContentListFacade);
+    const contentListManagementFacade = MockService(ContentListManagementFacade, {
+      showSanitizedContentSignal: signal(false),
+    });
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
     contentListFacade.selectedList$ = new Subject<ContentList>();
@@ -87,6 +90,10 @@ describe('ContentListTreeComponent', () => {
           provide: ContentListItemFacade,
           useValue: contentListItemFacade,
         },
+        {
+          provide: ContentListManagementFacade,
+          useFactory: () => contentListManagementFacade,
+        }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -236,6 +243,16 @@ describe('ContentListTreeComponent', () => {
 
           expect(component.importItemsClicked.emit).toHaveBeenCalled();
         });
+
+        it('should disable import items when sanitization filter is applied', () => {
+          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          initComponent();
+
+          const importItemsButton = queryImportItemsButton();
+
+          expect(importItemsButton.isDisabled()).toBeTruthy();
+        });
       });
 
       describe('Notification button', () => {
@@ -267,6 +284,16 @@ describe('ContentListTreeComponent', () => {
 
           expect(notificationButton.tooltip()).toEqual('listManagement.contentListsTree.toolbar.sanitizedItems');
         });
+
+        it('should disable sanitization warning icon when sanitization filter is applied', () => {
+          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          initComponent();
+
+          const notificationButton = queryNotificationButton();
+
+          expect(notificationButton.isDisabled()).toBeTruthy();
+        });
       });
 
       describe('Delete button', () => {
@@ -284,6 +311,16 @@ describe('ContentListTreeComponent', () => {
 
         it('should be disabled when seeded list is selected', () => {
           contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+
+          const deleteButton = queryDeleteToolbarItem();
+
+          expect(deleteButton.isDisabled()).toBeTruthy();
+        });
+
+        it('should be disabled when sanitization filter is applied', () => {
+          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+          contentListManagementFacade.showSanitizedContentSignal = signal(true);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -392,6 +429,16 @@ describe('ContentListTreeComponent', () => {
           expect(editButton.isDisabled()).toBeTruthy();
         });
 
+        it('should be disabled when sanitization fitler is applied', () => {
+          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          initComponent();
+
+          const editButton = queryEditToolbarItem();
+
+          expect(editButton.isDisabled()).toBeTruthy();
+        });
+
         it('should be enabled when a list is selected', () => {
           contentListFacade.selectedList$ = of({
             id: '1234',
@@ -429,6 +476,16 @@ describe('ContentListTreeComponent', () => {
 
         it('should be disabled when seeded list is selected', () => {
           contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          initComponent();
+
+          const addButton = queryAddToolbarItem();
+
+          expect(addButton.isDisabled()).toBeTruthy();
+        });
+
+        it('should be disabled when sanitization filter is applied', () => {
+          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+          contentListManagementFacade.showSanitizedContentSignal = signal(true);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -712,6 +769,42 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listMoved).not.toHaveBeenCalled();
       expect(eventObject.cancel).toBeTruthy();
       expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`);
+    });
+
+    it('should not allow to drag when sanitization filter is applied', () => {
+      jest.spyOn(contentListFacade, 'listMoved');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+      contentListManagementFacade.showSanitizedContentSignal = signal(true);
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListFacade.listMoved).not.toHaveBeenCalled();
+      expect(eventObject.cancel).toBeTruthy();
     });
 
     it('should allow to drag a list on top of all lists in the tree, to index 0', () => {

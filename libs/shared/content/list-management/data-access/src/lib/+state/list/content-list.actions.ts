@@ -85,3 +85,8 @@ export const listRenamedDuplicateNameFailure = createAction(
 );
 
 export const listRenamedFailure = createAction('[Content List Management] List Renamed Failure');
+
+export const selectFirstSanitizedList = createAction(
+  '[Content List Management] Show First Sanitized List',
+  props<{ listId: string }>()
+);

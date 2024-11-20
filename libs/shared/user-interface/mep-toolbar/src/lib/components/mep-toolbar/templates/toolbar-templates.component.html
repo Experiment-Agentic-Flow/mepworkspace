@@ -118,7 +118,7 @@
     [ngClass]="{
       'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
       'btn image-button': action.imageSrc || action.iconOnly,
-      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
+      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick,
     }"
     type="button"
     [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
@@ -141,7 +141,11 @@
 
   <dx-popup
     id="actionPopup_{{ action.id }}"
-    *ngIf="action.showPopupOnClick && activeItemId === action.id"
+    *ngIf="
+      action.showPopupOnClick &&
+      activeItemId === action.id &&
+      !(action.useSignals ? action.isDisabled() : (action.disableItem$ | async))
+    "
     [wrapperAttr]="{ id: 'mep-toolbar-popup' }"
     class="toolbar-popup"
     [width]="'auto'"
@@ -169,7 +173,8 @@
   </div>
 
   <ng-container
-    *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"></ng-container>
+    *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"
+  ></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">

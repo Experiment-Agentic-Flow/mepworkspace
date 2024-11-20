@@ -56,8 +56,13 @@ export class ContentListManagementService {
     );
   }
 
-  loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
+  loadLists(
+    categories: string[],
+    parentId: string = undefined,
+    showSanitizedContent = false
+  ): Observable<ContentList[]> {
     const queryParams = new URLSearchParams();
+    queryParams.append('showSanitizedContent', showSanitizedContent.toString());
     categories.forEach((category) => queryParams.append('categories', category));
     if (parentId) {
       queryParams.append('parentId', parentId);
@@ -84,15 +89,19 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
-  loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
-    let queryParams = '';
-
-    if (sourceFilters.length > 0) {
-      queryParams = '?' + sourceFilters.map((filter) => `sourceFilters=${encodeURIComponent(filter)}`).join('&');
-    }
+  loadListItems(
+    listId: string,
+    sourceFilters: string[] = [],
+    showSanitizedContent = false
+  ): Observable<ContentListItem[]> {
+    const queryParams = new URLSearchParams();
+    queryParams.append('showSanitizedContent', showSanitizedContent.toString());
+    sourceFilters.forEach((filter) => queryParams.append('sourceFilters', `${encodeURIComponent(filter)}`));
 
     return this.httpClient
-      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items${queryParams}`)
+      .get<{
+        data: ContentListItem[];
+      }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`)
       .pipe(map((response) => response.data));
   }
 

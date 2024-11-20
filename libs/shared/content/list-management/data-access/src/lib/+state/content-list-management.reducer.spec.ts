@@ -15,6 +15,7 @@ describe('ContentListManagement Reducer', () => {
     initialState = {
       list: { ...initialContentListState },
       listItems: { ...initialContentListItemState },
+      showSanitizedContent: false,
     };
   });
 
@@ -23,8 +24,8 @@ describe('ContentListManagement Reducer', () => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = cloneDeep(initialState);
         populatedState['categories'] = ['Electrical'];
-        const favoritesReducer = clearFeatureState(contentListManagementReducer);
-        const reducedState = favoritesReducer(populatedState, clearAction);
+        const reducer = clearFeatureState(contentListManagementReducer);
+        const reducedState = reducer(populatedState, clearAction);
 
         expect(reducedState).toEqual(initialState);
       });
@@ -33,10 +34,19 @@ describe('ContentListManagement Reducer', () => {
     it('should NOT clear the state when a regular action is received', () => {
       const populatedState = cloneDeep(initialState);
       populatedState['categories'] = ['Electrical'];
-      const favoritesReducer = clearFeatureState(contentListManagementReducer);
-      const reducedState = favoritesReducer(populatedState, { type: 'action' });
+      const reducer = clearFeatureState(contentListManagementReducer);
+      const reducedState = reducer(populatedState, { type: 'action' });
 
       expect(reducedState).toEqual(populatedState);
+    });
+  });
+
+  describe('Show sanitized content', () => {
+    it('should set showSanitizedContent to true', () => {
+      const action = ContentListManagementActions.showSanitizedContent();
+      const reducedState = contentListManagementReducer(initialState, action);
+
+      expect(reducedState.showSanitizedContent).toEqual(true);
     });
   });
 });

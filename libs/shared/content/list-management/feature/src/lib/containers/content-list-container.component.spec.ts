@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ContentListFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
+import {
+  ContentListFacade,
+  ContentListManagementFacade,
+  ScopeService,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AngularSplitModule } from 'angular-split';
@@ -9,7 +13,7 @@ import { AddListItemComponent } from '../components/add-list-item/add-list-item.
 import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListContainerComponent } from './content-list-container.component';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, signal } from '@angular/core';
 
 describe('ContentListContainerComponent', () => {
   let component: ContentListContainerComponent;
@@ -18,6 +22,9 @@ describe('ContentListContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     const scopeService = MockService(ScopeService);
     const contentListFacade = MockService(ContentListFacade);
+    const contentListManagementFacade = MockService(ContentListManagementFacade, {
+      showSanitizedContentSignal: signal(false),
+    });
     TestBed.configureTestingModule({
       imports: [MockModule(AngularSplitModule)],
       declarations: [
@@ -29,6 +36,7 @@ describe('ContentListContainerComponent', () => {
       providers: [
         { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListFacade, useFactory: () => contentListFacade },
+        { provide: ContentListManagementFacade, useFactory: () => contentListManagementFacade },
       ],
     }).compileComponents();
   }));
@@ -258,6 +266,32 @@ describe('ContentListContainerComponent', () => {
       const emitSpy = jest.spyOn(component.importItemsClicked, 'emit');
       component.onImportItemsClicked();
       expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Clear State', () => {
+    it('should emit clear state action when component destroyed if sanitization filter is applied', () => {
+      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+      contentListManagementFacade.showSanitizedContentSignal = signal(true);
+      jest.spyOn(contentListManagementFacade, 'clearState');
+      setupFixture();
+      fixture.detectChanges();
+
+      fixture.destroy();
+
+      expect(contentListManagementFacade.clearState).toHaveBeenCalled();
+    });
+
+    it('should not emit clear state action when component destroyed if sanitization filter is not applied', () => {
+      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+      contentListManagementFacade.showSanitizedContentSignal = signal(false);
+      jest.spyOn(contentListManagementFacade, 'clearState');
+      setupFixture();
+      fixture.detectChanges();
+
+      fixture.destroy();
+
+      expect(contentListManagementFacade.clearState).not.toHaveBeenCalled();
     });
   });
 });

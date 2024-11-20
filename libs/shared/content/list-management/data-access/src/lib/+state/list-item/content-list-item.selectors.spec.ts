@@ -34,4 +34,12 @@ describe('ContentListItem Selectors', () => {
 
     expect(result).toEqual(5);
   });
+
+  it("getIsSanitizedItemChanged should return the 'isSanitizedItemChanged'", () => {
+    contentListItemState.isSanitizedItemChanged = true;
+
+    const result = ContentListItemSelectors.getIsSanitizedItemChanged(storeState);
+
+    expect(result).toBeTruthy();
+  });
 });

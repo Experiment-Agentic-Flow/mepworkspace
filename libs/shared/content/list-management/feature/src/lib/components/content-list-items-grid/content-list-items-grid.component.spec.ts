@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListItemFacade,
+  ContentListManagementFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
@@ -54,6 +55,10 @@ describe('ContentListItemsGridComponent', () => {
       region: signal('US' as Region),
     });
 
+    const contentListManagementFacade = MockService(ContentListManagementFacade, {
+      showSanitizedContentSignal: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -99,6 +104,10 @@ describe('ContentListItemsGridComponent', () => {
         {
           provide: RegionService,
           useValue: MockService(RegionService),
+        },
+        {
+          provide: ContentListManagementFacade,
+          useFactory: () => contentListManagementFacade,
         },
       ],
     })
@@ -373,6 +382,18 @@ describe('ContentListItemsGridComponent', () => {
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isVisible()).toEqual(false);
     });
+
+    it('should disable add item when sanitization filter is applied', () => {
+      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+      contentListManagementFacade.showSanitizedContentSignal = signal(true);
+      initializeComponent(false, {
+        isAddItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      const addItemToolbarItem = queryAddToolbarItem();
+      expect(addItemToolbarItem.isDisabled()).toBeTruthy();
+    });
   });
 
   describe('Create list Item', () => {
@@ -442,6 +463,18 @@ describe('ContentListItemsGridComponent', () => {
         // Act
         isNewRowActive.set(true);
 
+        expect(createButton.isDisabled()).toBeTruthy();
+      });
+
+      it('should disable create item when sanitization filter is applied', () => {
+        const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
+        contentListManagementFacade.showSanitizedContentSignal = signal(true);
+        initializeComponent(false, {
+          isAddItemEnabled: signal(true),
+        });
+        fixture.detectChanges();
+
+        const createButton = queryCreateToolbarItem();
         expect(createButton.isDisabled()).toBeTruthy();
       });
 
@@ -1126,7 +1159,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propB: 'santized' } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when sanitized data does not exist', () => {
@@ -1134,7 +1167,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
@@ -1142,7 +1175,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
   });
 });
