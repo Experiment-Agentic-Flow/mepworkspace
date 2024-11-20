@@ -121,7 +121,7 @@ namespace liveCount_e2e.Hooks
         CreateScreenshot();
         _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
       }
-      DeleteAllJobs();
+      //DeleteAllJobs();
       DeleteAllProjects();
       webDriverManager.ReleaseWebDrivers();
     }

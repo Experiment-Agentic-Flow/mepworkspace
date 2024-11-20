@@ -2,19 +2,19 @@
 Feature: Sync Annotations Drawn on primary and modified on secondary drawing window
 
 @secondaryDrawingWindow
-Scenario: Draw annotations on primary and modify on the secondary drawing window
+Scenario: Draw rectangular workspace on primary and modify on the secondary drawing window
 Given the estimator for LcSelenium has logged in
-
 And the estimator draws a rectangular workspace on the primary drawing
 When the estimator verifies the rectangular workspace is synced to the secondary drawing window
 Then the estimator moves the rectangular workspace to a new location on the secondary drawing window
 And the estimator selects the rectangular workspace at its new location on the primary drawing
+And the estimator deletes the rectangular ws on the primary
 
-#And the estimator draws a polygon workspace on the primary drawing
-#When the estimator verifies the polygon workspace is synced to the secondary drawing window
-#Then the estimator moves the polygon workspace to a new location on the secondary drawing window
-#And the estimator selects the polygon workspace at its new location on the primary drawing
-#
+And the estimator draws a polygon workspace on the primary drawing
+When the estimator verifies the polygon workspace is synced to the secondary drawing window
+Then the estimator moves the polygon workspace to a new location on the secondary drawing window
+And the estimator selects the polygon workspace at its new location on the primary drawing
+
 #And the estimator draws an unlinked area on the primary drawing
 #When the estimator verifies the unlinked area is synced to the secondary drawing window
 #Then the estimator resizes the unlinked area on the secondary drawing window

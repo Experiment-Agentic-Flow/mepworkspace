@@ -1,18 +1,15 @@
+using liveCount_e2e.Helper;
+using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData.DrawingData;
+using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
-using MEP.automation.graphicalTakeoff.TestData;
-using System.Threading;
-using liveCount_e2e.Helper;
-using Xunit.Sdk;
-using liveCount_e2e.TestData.CommonAnnotationData;
 
 namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 {
@@ -71,11 +68,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
 
     #endregion Constructor
 
-    /// <summary>
-    /// Scenario: Draw annotations on primary and modify on the secondary drawing window
-    /// </summary>
-
-    #region Rectangle Workspace
+    #region Scenario: Draw rectangular workspace on primary and modify on the secondary drawing window
 
     [Given(@"the estimator draws a rectangular workspace on the primary drawing")]
     public void GivenTheEstimatorDrawsARectangularWorkspaceOnThePrimaryDrawing()
@@ -89,14 +82,21 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [Then(@"the estimator moves the rectangular workspace to a new location on the secondary drawing window")]
     public void ThenTheEstimatorMovesTheRectangularWorkspaceToANewLocationOnTheSecondaryDrawingWindow()
     {
-      RectangleCoords moveStartEndCoords = new(125, 125, 300, 300);
+      PointCoords[] selectRectCoords = { new(600, 600) };
+      RectangleCoords moveStartEndCoords = new(185, 185, 500, 500);
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
     }
 
     [Then(@"the estimator selects the rectangular workspace at its new location on the primary drawing")]
     public void ThenTheEstimatorSelectsTheRectangularWorkspaceAtItsNewLocationOnThePrimaryDrawing()
     {
-      PointCoords[] selectRectCoords = { new(300, 300) };
+      PointCoords[] selectRectCoords = { new(500, 500) };
+      _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(0);
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      Thread.Sleep(2000); //wait is needed to load the drawing and have the canvas and annotations displayed
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _assertHelper.AnnotationTypeAssertHelper(_rectWS);
       _assertHelper.WorkspaceAssertHelper("Workspace 1", "1/8\" = 1'");
@@ -108,13 +108,12 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromLeftHandNavigationPanelDrawingList(0);
       _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(1);
       _waitHelper.WaitUntilUrlContains("drawing-viewer");
-      //_canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
-      //_canvasLeftHandNavigationToolbarPage.WaitUntilVisibilityOfLeftHandDrawingList();
-      //Assert.Equal("1", _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingName(0));
-      //_canvasLeftHandNavigationToolbarPage.ClickCloseLeftHandSidePanelButton();
-      _secondaryDrawingWindowHelper.SelectAnnotationOnDetached(150, 105);
+      Thread.Sleep(2000); //wait is needed to load the drawing and have the canvas and annotations displayed
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(185, 185);
+      Assert.True(_canvasContextMenuPage.IsContextMenuVisible());
     }
 
-    #endregion Rectangle Workspace
+    #endregion Scenario: Draw rectangular workspace on primary and modify on the secondary drawing window
   }
 }
