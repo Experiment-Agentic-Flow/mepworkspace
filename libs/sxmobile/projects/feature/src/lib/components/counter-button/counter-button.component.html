@@ -12,15 +12,16 @@
     <span class="item-counter prevent-select" *ngIf="!isEditing">
       {{ config?.counter }}
     </span>
-    <input class="item-counter-input prevent-select"
+    <input class="item-counter-input"
            pattern="\d*"
            maxlength="7"
            type="text"
-           #counterInput *ngIf="isEditing"
+           #counterInput
            [(ngModel)]="config.counter"
            (input)="validateInput($event)"
            (keydown)="onBlurOrEnter($event)"
            (blur)="onBlurOrEnter($event)"
+           [hidden]="!isEditing"
     />
     <span class="item-counter item-counter-uom prevent-select"> {{ config?.uom }}</span>
   </div>

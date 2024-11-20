@@ -15,13 +15,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/logrocket/data-access/src/test.ts",
         "tsConfig": "libs/shared/platform/logrocket/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/logrocket/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/platform/logrocket/data-access/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-logrocket-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-logrocket-data-access"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

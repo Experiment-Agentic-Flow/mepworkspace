@@ -38,10 +38,9 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
@@ -112,11 +111,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private typicalsApi: TypicalsApi,
+    private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
-    private viewContainerRef: ViewContainerRef,
-    private selectedItemsSignalService: SelectedItemsSignalService
+    private viewContainerRef: ViewContainerRef
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;

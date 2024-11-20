@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
  */
 export abstract class DrawingCompareApi {
   /**
-   * Show the new version overlay
+   * Show the new version overlay //TODO: Remove since it does not need to be public HON-29716
    */
   showNewVersionOverlay$: Observable<boolean | undefined>;
 
@@ -16,7 +16,7 @@ export abstract class DrawingCompareApi {
   drawingCompareMode: Signal<boolean>;
 
   /**
-   * Toggle the new version drawing overlay
+   * Toggle the new version drawing overlay //TODO: Remove since it does not need to be public HON-29716
    */
   abstract toggleNewVersionOverlay(value: boolean): void;
 

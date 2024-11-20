@@ -10,6 +10,8 @@ import { ScopeService } from './scope.service';
 
 describe('ScopeService', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+
     const storeFeatures = [{ key: CONTENTSEARCH_FEATURE_KEY, reducers: undefined }];
     const reducerManager = MockService(ReducerManager);
     const effectSources = MockService(EffectSources);
@@ -45,7 +47,7 @@ describe('ScopeService', () => {
     const feature = TestBed.inject(STORE_FEATURES)[0];
 
     const reducerManager = TestBed.inject(ReducerManager);
-    reducerManager.addFeature = jasmine.createSpy('addFeature');
+    reducerManager.addFeature = jest.fn().mockName('addFeature');
     const subject = TestBed.inject(ScopeService);
 
     subject.addFeatureScope();
@@ -60,7 +62,7 @@ describe('ScopeService', () => {
       const feature = TestBed.inject(STORE_FEATURES)[0];
 
       const reducerManager = TestBed.inject(ReducerManager);
-      reducerManager.addFeature = jasmine.createSpy('addFeature');
+      reducerManager.addFeature = jest.fn().mockName('addFeature');
       const subject = TestBed.inject(ScopeService);
 
       subject.addFeatureScope();
@@ -71,15 +73,15 @@ describe('ScopeService', () => {
 
     it('should register the scoped feature effects specified', () => {
       const effectSources = TestBed.inject(EffectSources);
-      effectSources.addEffects = jasmine.createSpy('addEffects');
+      effectSources.addEffects = jest.fn().mockName('addEffects');
       const subject = TestBed.inject(ScopeService);
       const scopedSearchEffects = MockService(SearchEffects);
       const scopedFilterEffects = MockService(SearchFilterEffects);
 
       subject.addFeatureScope([scopedSearchEffects, scopedFilterEffects]);
 
-      expect((effectSources.addEffects as jasmine.Spy).calls.allArgs()[0]).toEqual([scopedSearchEffects]);
-      expect((effectSources.addEffects as jasmine.Spy).calls.allArgs()[1]).toEqual([scopedFilterEffects]);
+      expect(jest.mocked(effectSources.addEffects).mock.calls[0]).toEqual([scopedSearchEffects]);
+      expect(jest.mocked(effectSources.addEffects).mock.calls[1]).toEqual([scopedFilterEffects]);
     });
   });
 

@@ -42,7 +42,6 @@ const reducer = createReducer(
   on(MepGridViewsActions.getAllMepGridViewsSuccess, (state, action) => ({
     ...state,
     views: action.views,
-    selectedView: action.views[0],
   })),
   on(MepGridViewsActions.saveMepGridViewSuccess, (state, action) => ({
     ...state,

@@ -20,6 +20,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
+import { signal } from '@angular/core';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
@@ -37,7 +38,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
   featureFlagApi = MockService(FeatureFlagsApi, {
     featureTopazUserPricing$: of(false),
   });
-  featureFlagApi.getFeatureFlagStatus = () => of(false);
+  featureFlagApi.getFlagStatus = () => signal(false);
 
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{

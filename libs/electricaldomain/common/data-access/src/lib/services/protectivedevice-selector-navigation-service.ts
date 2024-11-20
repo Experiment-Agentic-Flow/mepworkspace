@@ -14,6 +14,7 @@ export class ProtectivedeviceSelectorNavigationService {
   rating: number;
 
   action: NavigationServiceAction;
+  getBulkCombinationOptionsHasBeenCalled: boolean;
 
   deviceUseCase: DeviceUseCase | null;
 
@@ -30,6 +31,7 @@ export class ProtectivedeviceSelectorNavigationService {
     this.rating = -1;
 
     this.action = NavigationServiceAction.NoAction;
+    this.getBulkCombinationOptionsHasBeenCalled = false;
 
     this.deviceUseCase = null;
   }
