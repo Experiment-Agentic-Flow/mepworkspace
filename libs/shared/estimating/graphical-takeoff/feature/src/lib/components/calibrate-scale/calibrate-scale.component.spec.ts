@@ -444,9 +444,9 @@ describe('CalibrateDrawingPaneComponent', () => {
             };
             const setPendingCalibrationSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setPendingCalibration');
             component.calculatedScale = detailScale;
-            let saveSpy: jest.Mock<(detailScale) => void>;
+            let saveSpy: jest.SpyInstance;
             if ('saveCallback' in calibration) {
-              saveSpy = jest.spyOn(calibration, 'saveCallback') as jest.Mock;
+              saveSpy = jest.spyOn(calibration, 'saveCallback').mockImplementation();
             }
 
             component.onCalibrateComplete();
@@ -468,9 +468,9 @@ describe('CalibrateDrawingPaneComponent', () => {
             };
             const setPendingCalibrationSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setPendingCalibration');
             component.calculatedScale = detailScale;
-            let saveSpy: jest.Mock<(detailScale) => void>;
+            let saveSpy: jest.SpyInstance;
             if ('saveCallback' in calibration) {
-              saveSpy = jest.spyOn(calibration, 'saveCallback') as jest.Mock;
+              saveSpy = jest.spyOn(calibration, 'saveCallback').mockImplementation();
             }
 
             component.onCalibrateComplete();
