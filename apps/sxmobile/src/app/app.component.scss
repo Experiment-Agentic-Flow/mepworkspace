@@ -102,6 +102,7 @@
   #headerDropdownOverlay {
     width: 100% !important;
     height: 0 !important;
+    z-index: 9999 !important;
 
     .dx-popup-normal {
       padding: 0 !important;

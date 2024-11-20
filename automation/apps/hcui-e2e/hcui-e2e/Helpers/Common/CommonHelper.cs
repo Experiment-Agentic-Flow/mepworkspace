@@ -114,6 +114,11 @@ namespace hcui_e2e.Helpers.Common
     private List<EstimateLineItemData> _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private int index = 0;
     private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
+    private CreateEstimateDataModel _createLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[10];
+    private CreateEstimateDataModel _createLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[9];
+    private CreateEstimateDataModel _createMechanicalLabor1EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[11];
+    private CreateEstimateDataModel _createMechanicalLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[12];
+    private CreateEstimateDataModel _createMechanicalLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[13];
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -290,6 +295,32 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
       _estimateHelper.CreateEstimate();
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
+    public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType)
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+        switch (estimateType)
+        {
+          case "MechanicalLabor1":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor1EstimateData, true);
+            break;
+          case "MechanicalLabor2":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor2EstimateData, true);
+            break;
+          case "MechanicalLabor3":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor3EstimateData, true);
+            break;
+          case "ElectricalLabor2":
+            _estimateHelper.CreateLaborEstimate(_createLabor2EstimateData);
+            break;
+          case "ElectricalLabor3":
+            _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
+            break;
+        }
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
@@ -1274,10 +1305,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
     {
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
@@ -1294,7 +1322,7 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[0]);
+      _typicalsHelper.CreateTypical(2, typicalsDataList[1],"Area 1");
     }
   }
 }
