@@ -24,11 +24,11 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
 import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
-import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
 import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
 import { MapQuantitiesComponent } from './components/add-models/map-quantities/map-quantities.component';
 import { AddTakeoffQuantityComponent } from './components/add-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { SelectModelPropertiesGridComponent } from './components/add-models/select-model-properties-grid/select-model-properties-grid.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -59,7 +59,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     AddModelsComponent,
     SelectModelComponent,
     SelectModelItemTypesComponent,
-    SelectModelPropertiesComponent,
+    SelectModelPropertiesGridComponent,
     SelectToiBuilderPropertiesComponent,
     MapQuantitiesComponent,
     AddTakeoffQuantityComponent,
