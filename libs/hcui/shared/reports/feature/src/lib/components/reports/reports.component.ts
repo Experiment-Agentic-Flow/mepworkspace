@@ -3,12 +3,12 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService } from '@ngneat/transloco';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
   selector: 'mep-reports',
@@ -41,7 +41,7 @@ export class ReportsComponent implements OnDestroy {
   constructor(
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
@@ -74,8 +74,6 @@ export class ReportsComponent implements OnDestroy {
         take(1)
       )
       .subscribe(([response, quotationId]) => {
-        console.log('response token', response.embedToken.token);
-        console.log('response expiration', response.embedToken.expiration);
         this.isSpinnerVisible = false;
         this.reportConfiguration = {
           ...this.reportConfiguration,
@@ -84,14 +82,12 @@ export class ReportsComponent implements OnDestroy {
           embedUrl: response.embedUrl,
           parameterValues: [
             { name: 'QuotationId', value: quotationId },
-            { name: 'Language', value: this.language }
+            { name: 'Language', value: this.language },
           ],
         };
       });
 
     this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
-      console.log('response after refresh token', response.embedToken.token);
-      console.log('response after refresh expiration', response.embedToken.expiration);
       this.reportConfiguration = {
         ...this.reportConfiguration,
         accessToken: response.embedToken.token,
@@ -105,7 +101,7 @@ export class ReportsComponent implements OnDestroy {
     });
 
     this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
-      console.error('Error creating report', response.error);
+      console.error('Error creating report:', response.error);
       this.isSpinnerVisible = false;
     });
   }

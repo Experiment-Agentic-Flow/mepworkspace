@@ -20,6 +20,7 @@ describe('Search Effects:', () => {
   const scopeKey = 'scope-key';
 
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
     const searchFacade = MockService(SearchFacade);
     const searchProviderFacade = MockService(SearchProviderFacade);
@@ -62,7 +63,7 @@ describe('Search Effects:', () => {
       const mockProvider = {
         searchAdapter: {
           paginationMode: 'client',
-          runSearchQuery: jasmine.createSpy('runSearchQuery'),
+          runSearchQuery: jest.fn().mockName('runSearchQuery'),
           categorySearchLevel: 'leaf',
         },
       };
@@ -74,7 +75,7 @@ describe('Search Effects:', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
       mockProvider.searchAdapter.paginationMode = 'server';
-      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -97,7 +98,7 @@ describe('Search Effects:', () => {
     it('should perform a search when the search term is updated', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -110,14 +111,14 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       expect(mockProvider.searchAdapter.runSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({ searchTerm: 'search-term' })
+        expect.objectContaining({ searchTerm: 'search-term' })
       );
     });
 
     it('should perform a search when a filter search action is dispatched', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of(<any>[]);
@@ -135,7 +136,7 @@ describe('Search Effects:', () => {
     it('should perform searches using the currently selected filters', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id' }]);
@@ -150,14 +151,14 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       expect(mockProvider.searchAdapter.runSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({ filters: [{ id: 'filter-id' }] })
+        expect.objectContaining({ filters: [{ id: 'filter-id' }] })
       );
     });
 
     it('should dispatch a scoped success action with the loaded search results', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
+      mockProvider.searchAdapter.runSearchQuery.mockImplementation(() => {
         return of({ data: [{ id: 'search-result-1' }, { id: 'search-result-2' }] });
       });
 
@@ -189,7 +190,7 @@ describe('Search Effects:', () => {
     it('should dispatch a scoped failure action when search results failed to load', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
+      mockProvider.searchAdapter.runSearchQuery.mockImplementation(() => {
         return throwError('error');
       });
 
@@ -214,7 +215,7 @@ describe('Search Effects:', () => {
     it('should perform searches when result filters are applied', () => {
       const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
       const mockProvider = getMockProvider();
-      mockProvider.searchAdapter.runSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -236,7 +237,7 @@ describe('Search Effects:', () => {
       );
 
       expect(mockProvider.searchAdapter.runSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           resultFilters: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         })
       );
@@ -252,7 +253,7 @@ describe('Search Effects:', () => {
         it(`should cancel the current scoped search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
           const { providerFacade, filterFacade, searchFacade } = getDependencies();
           const mockProvider = getMockProvider();
-          mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
+          mockProvider.searchAdapter.runSearchQuery.mockImplementation(() => {
             return of({}).pipe(delay(100));
           });
 
@@ -283,7 +284,7 @@ describe('Search Effects:', () => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockProvider();
         mockProvider.searchAdapter.categorySearchLevel = 'all';
-        mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
+        mockProvider.searchAdapter.runSearchQuery.mockImplementation(() => {
           return of({}).pipe(delay(100));
         });
 
@@ -312,7 +313,7 @@ describe('Search Effects:', () => {
       it(`should replace the previous running search when the search term is updated`, fakeAsync(() => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockProvider();
-        mockProvider.searchAdapter.runSearchQuery.and.callFake(({ searchTerm }) => {
+        mockProvider.searchAdapter.runSearchQuery.mockImplementation(({ searchTerm }) => {
           return searchTerm === 'search-term-a'
             ? of({}).pipe(delay(100))
             : of({ data: [{ id: 'search-result' }] }).pipe(delay(100));
@@ -354,7 +355,7 @@ describe('Search Effects:', () => {
       const mockProvider = {
         searchAdapter: {
           paginationMode: 'server',
-          runPagedSearchQuery: jasmine.createSpy('runPagedSearchQuery'),
+          runPagedSearchQuery: jest.fn().mockName('runPagedSearchQuery'),
           categorySearchLevel: 'leaf',
         },
       };
@@ -366,7 +367,7 @@ describe('Search Effects:', () => {
       const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
       mockProvider.searchAdapter.paginationMode = 'client';
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runPagedSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -391,7 +392,7 @@ describe('Search Effects:', () => {
     it('should perform a search using the updated search term, when the search term was updated', () => {
       const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runPagedSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -406,14 +407,14 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({ searchTerm: 'search-term' })
+        expect.objectContaining({ searchTerm: 'search-term' })
       );
     });
 
     it('should perform a search using the latest paging data, when the results page was changed', () => {
       const { providerFacade, filterFacade, searchFacade, scopeService } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runPagedSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -428,14 +429,14 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchResultsPageChanged({ pageNumber: 2, pageSize: 25 }));
 
       expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({ pageNumber: 2, pageSize: 10 })
+        expect.objectContaining({ pageNumber: 2, pageSize: 10 })
       );
     });
 
     it('should perform a search when a filter search action is dispatched', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runPagedSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of(<any>[]);
@@ -455,7 +456,7 @@ describe('Search Effects:', () => {
     it('should perform searches using the currently selected filters', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runPagedSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id' }]);
@@ -470,14 +471,14 @@ describe('Search Effects:', () => {
       actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
 
       expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({ filters: [{ id: 'filter-id' }] })
+        expect.objectContaining({ filters: [{ id: 'filter-id' }] })
       );
     });
 
     it('should dispatch a scoped success action with the loaded search results', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
+      mockProvider.searchAdapter.runPagedSearchQuery.mockImplementation(() => {
         return of({
           data: [{ id: 'search-result-1' }, { id: 'search-result-2' }],
           totalCount: 2,
@@ -514,7 +515,7 @@ describe('Search Effects:', () => {
     it('should dispatch a scoped failure action when search results failed to load', () => {
       const { providerFacade, filterFacade, searchFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
+      mockProvider.searchAdapter.runPagedSearchQuery.mockImplementation(() => {
         return throwError('error');
       });
 
@@ -541,7 +542,7 @@ describe('Search Effects:', () => {
     it('should perform searches when result filters are applied', () => {
       const { providerFacade, filterFacade, searchFacade, resultFilterFacade } = getDependencies();
       const mockProvider = getMockPagedProvider();
-      mockProvider.searchAdapter.runPagedSearchQuery.and.returnValue(EMPTY);
+      mockProvider.searchAdapter.runPagedSearchQuery.mockReturnValue(EMPTY);
 
       providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
       filterFacade.selectedFilterCategories$ = of([]);
@@ -563,7 +564,7 @@ describe('Search Effects:', () => {
       );
 
       expect(mockProvider.searchAdapter.runPagedSearchQuery).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           resultFilters: [{ filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] }],
         })
       );
@@ -579,7 +580,7 @@ describe('Search Effects:', () => {
         it(`should cancel the current scoped search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
           const { providerFacade, filterFacade, searchFacade } = getDependencies();
           const mockProvider = getMockPagedProvider();
-          mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
+          mockProvider.searchAdapter.runPagedSearchQuery.mockImplementation(() => {
             return of({}).pipe(delay(100));
           });
 
@@ -615,7 +616,7 @@ describe('Search Effects:', () => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockPagedProvider();
         mockProvider.searchAdapter.categorySearchLevel = 'all';
-        mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
+        mockProvider.searchAdapter.runPagedSearchQuery.mockImplementation(() => {
           return of({}).pipe(delay(100));
         });
 
@@ -649,7 +650,7 @@ describe('Search Effects:', () => {
       it(`should replace the previous running search when the search term is updated`, fakeAsync(() => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockPagedProvider();
-        mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(({ searchTerm }) => {
+        mockProvider.searchAdapter.runPagedSearchQuery.mockImplementation(({ searchTerm }) => {
           return searchTerm === 'search-term-a'
             ? of({}).pipe(delay(100))
             : of({ data: [{ id: 'search-result' }], totalCount: 1 }).pipe(delay(100));

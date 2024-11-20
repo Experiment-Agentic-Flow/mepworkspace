@@ -22,6 +22,7 @@ describe('Result Filter Effects', () => {
   const scopeKey = 'scope-key';
 
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
     const initialState = {
       contentSearch: {},
@@ -71,9 +72,18 @@ describe('Result Filter Effects', () => {
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters')
-        .withArgs('steel', [{ filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory])
-        .and.returnValue(of(resultFilters));
+      jest
+        .spyOn(provider.searchAdapter, 'loadResultFilters')
+        .mockImplementation((searchText: string, categoryFilters: SearchFilterCategory[]) => {
+          if (
+            searchText === 'steel' &&
+            categoryFilters[0].filterKey === 'productClass' &&
+            categoryFilters[0].filterValue === 'product-class-1'
+          ) {
+            return of(resultFilters);
+          }
+        });
+
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -103,9 +113,17 @@ describe('Result Filter Effects', () => {
           loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
         } as ContentSearchAdapter,
       };
-      spyOn(provider.searchAdapter, 'loadResultFilters')
-        .withArgs('steel', [{ filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory])
-        .and.returnValue(throwError('error'));
+      jest
+        .spyOn(provider.searchAdapter, 'loadResultFilters')
+        .mockImplementation((searchText: string, categoryFilters: SearchFilterCategory[]) => {
+          if (
+            searchText === 'steel' &&
+            categoryFilters[0].filterKey === 'productClass' &&
+            categoryFilters[0].filterValue === 'product-class-1'
+          ) {
+            return throwError('error');
+          }
+        });
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -133,9 +151,17 @@ describe('Result Filter Effects', () => {
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters')
-        .withArgs('steel', [{ filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory])
-        .and.returnValue(of(resultFilters).pipe(delay(100)));
+      jest
+        .spyOn(provider.searchAdapter, 'loadResultFilters')
+        .mockImplementation((searchText: string, categoryFilters: SearchFilterCategory[]) => {
+          if (
+            searchText === 'steel' &&
+            categoryFilters[0].filterKey === 'productClass' &&
+            categoryFilters[0].filterValue === 'product-class-1'
+          ) {
+            return of(resultFilters).pipe(delay(100));
+          }
+        });
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -166,7 +192,11 @@ describe('Result Filter Effects', () => {
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(of(resultFilters));
+      jest.spyOn(provider.searchAdapter, 'loadResultFilters').mockImplementation((searchText: string) => {
+        if (searchText === 'steel') {
+          return of(resultFilters);
+        }
+      });
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -192,7 +222,11 @@ describe('Result Filter Effects', () => {
           loadResultFilters(searchText: string) {},
         } as ContentSearchAdapter,
       };
-      spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(throwError('error'));
+      jest.spyOn(provider.searchAdapter, 'loadResultFilters').mockImplementation((searchText: string) => {
+        if (searchText === 'steel') {
+          return throwError('error');
+        }
+      });
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -216,9 +250,11 @@ describe('Result Filter Effects', () => {
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters')
-        .withArgs('steel')
-        .and.returnValue(of(resultFilters).pipe(delay(100)));
+      jest.spyOn(provider.searchAdapter, 'loadResultFilters').mockImplementation((searchText: string) => {
+        if (searchText === 'steel') {
+          return of(resultFilters).pipe(delay(100));
+        }
+      });
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -247,7 +283,11 @@ describe('Result Filter Effects', () => {
         } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(of(resultFilters));
+      jest.spyOn(provider.searchAdapter, 'loadResultFilters').mockImplementation((searchText: string) => {
+        if (searchText === 'steel') {
+          return of(resultFilters);
+        }
+      });
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);

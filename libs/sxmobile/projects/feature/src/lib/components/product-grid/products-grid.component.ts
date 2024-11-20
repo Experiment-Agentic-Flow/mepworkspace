@@ -27,12 +27,14 @@ export class ProductsGridComponent {
   isLoading = false;
 
   containerHeight = 0;
-  containerWidth = 0;
+  containerWidth: string = '0';
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
   scrollPadding = 0;
   @ViewChild('productContainer') productContainer: ElementRef;
+  @Output() onscrollend = new EventEmitter<boolean>();
+  private scrollTimeout;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
@@ -61,6 +63,7 @@ export class ProductsGridComponent {
       this.isLoading = true;
       this.loadProducts.emit(true);
     }
+    this.onScrollEnd();
   }
   setVirtualItems(startIndex: number, endIndex: number) {
     this.virtualItems = [];
@@ -82,7 +85,8 @@ export class ProductsGridComponent {
 
   buildContainer() {
     this.totalHeight = this.productListScrollService.getTotalHeight();
-    this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
+    const containerWidthCalculation = this.productListScrollService.getContainerWidth(this.scrollPadding);
+    this.containerWidth = this.cardView ? `${containerWidthCalculation}px` : 'auto';
     this.containerHeight = this.productListScrollService.getContainerHeight();
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
@@ -94,5 +98,14 @@ export class ProductsGridComponent {
     this.items = [];
     this.containerHeight = 0;
     this.totalHeight = 0;
+  }
+
+  onScrollEnd() {
+    if (this.scrollTimeout) {
+      clearTimeout(this.scrollTimeout);
+    }
+    this.scrollTimeout = setTimeout(() => {
+      this.onscrollend.emit(true);
+    }, 200);
   }
 }

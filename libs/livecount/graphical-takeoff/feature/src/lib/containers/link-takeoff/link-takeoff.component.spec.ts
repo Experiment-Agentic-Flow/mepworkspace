@@ -5,6 +5,7 @@ import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/s
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -39,7 +40,7 @@ describe('LinkTakeoffComponent', () => {
       get takeoffInProgress$() {
         return takeoffInProgress$;
       },
-      startTakeoff: jasmine.createSpy('startTakeoff'),
+      startTakeoff: jest.fn().mockName('startTakeoff'),
     });
 
     await TestBed.configureTestingModule({
@@ -82,9 +83,9 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         annotationGroupType: validGroupType,
       } as TakeoffInProgress;
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
 
-      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, groupType) => {
+      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockImplementation((obj, groupType) => {
         return obj?.id === 'valid-annotation-id' && groupType === validGroupType;
       });
     });
@@ -142,7 +143,8 @@ describe('LinkTakeoffComponent', () => {
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next({
         annotations: [annotation],
       } as AnnotationGroup);
-      (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake(() => {
+
+      annotationObjectInfo.canBeLinkedWithEstimating = jest.fn().mockImplementation(() => {
         throw Error('💣');
       });
 
@@ -159,7 +161,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: false,
         takeoffId: 'test-takeoffId',
       } as TakeoffInProgress;
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
 
       component.cancel();
 
@@ -172,8 +174,8 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         takeoffId: 'test-takeoffId',
       } as TakeoffInProgress;
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(of(takeoffInProgress));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(of(takeoffInProgress));
 
       component.cancel();
 
@@ -189,8 +191,8 @@ describe('LinkTakeoffComponent', () => {
         takeoffId: 'test-takeoffId',
       } as TakeoffInProgress;
 
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(signal(takeoffInProgress));
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress$', 'get').and.returnValue(of(takeoffInProgress));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(of(takeoffInProgress));
 
       component.goToLinkToEstimatingStep();
 
@@ -220,7 +222,7 @@ describe('LinkTakeoffComponent', () => {
         ],
       } as AnnotationGroup;
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
-      spyOnProperty(graphicalTakeoffApi, 'takeoffInProgress', 'get').and.returnValue(
+      jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress').mockImplementation(
         signal({
           takeoffId: 'next-takeoffId',
         } as TakeoffInProgress)
@@ -236,7 +238,9 @@ describe('LinkTakeoffComponent', () => {
     it('should clear selection before updating the group', () => {
       component.linkSelectedAnnotationGroup();
 
-      expect(canvasManager.clearSelection).toHaveBeenCalledBefore(annotationsFacade.linkAnnotationGroup as jasmine.Spy);
+      const linkAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'linkAnnotationGroup');
+
+      expect(canvasManager.clearSelection).toHaveBeenCalledBefore(linkAnnotationGroupSpy);
     });
   });
 });

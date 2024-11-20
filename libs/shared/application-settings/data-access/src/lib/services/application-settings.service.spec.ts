@@ -54,7 +54,7 @@ describe('ApplicationSettingsService', () => {
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
 
       const appSettingsUri = applicationSettingsURI + '/companydata';
 
@@ -105,14 +105,15 @@ describe('ApplicationSettingsService', () => {
       expect(results[0].tenant).toEqual(settings.tenant);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydata', settings);
+      expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydata');
+      expect(testRequest.request.body).toEqual(settings);
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
       const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
       const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
 
       const appSettingsUri = applicationSettingsURI + '/companydata';

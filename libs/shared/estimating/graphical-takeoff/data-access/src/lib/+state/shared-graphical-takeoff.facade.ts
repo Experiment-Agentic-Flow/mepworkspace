@@ -21,7 +21,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
@@ -151,7 +151,7 @@ export class SharedGraphicalTakeoffFacade {
     // this is a workaround to get a result from CanvasManager, which is where we currently have the logic to
     // transform canvas coords to pattern coords
     const resultPromise = firstValueFrom(
-      this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.getExistingCountsResults))
+      this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts))
     );
     this.store.dispatch(SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }));
     return resultPromise.then((result) => result.counts);
@@ -217,7 +217,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   resetActiveTool() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
+    this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
