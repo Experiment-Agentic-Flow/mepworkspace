@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import * as ContentListManagementActions from '../content-list-management.actions';
+import * as ContentListManagementSelectors from '../content-list-management.selectors';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { Store } from '@ngrx/store';
@@ -22,17 +24,20 @@ export class ContentListEffects {
       withLatestFrom(
         this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
         this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContentListSelectors.getExpandedListIds)
+        this.store.select(ContentListSelectors.getExpandedListIds),
+        this.store.select(ContentListManagementSelectors.getShowSanitizedContent)
       ),
-      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds]) => {
+      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds, showSanitizedContent]) => {
         const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(this.contentListManagementService.loadLists(categories));
+        loadListsCalls.push(this.contentListManagementService.loadLists(categories, undefined, showSanitizedContent));
         //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
         const expandedLists =
-          expandedListIds?.length > 0 ? expandedListIds : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
+          expandedListIds?.length > 0
+            ? expandedListIds
+            : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
         if (expandedLists) {
           expandedLists.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id))
+            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, showSanitizedContent))
           );
         }
         return forkJoin(loadListsCalls);
@@ -48,6 +53,49 @@ export class ContentListEffects {
     )
   );
 
+  showSanitizedList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListManagementActions.showSanitizedContent),
+      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
+      switchMap(([_, categories]) => this.selectFirstSanitizedList(categories, undefined))
+    )
+  );
+
+  selectFirstSanitizedList$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentListActions.selectFirstSanitizedList),
+      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
+      switchMap(([action, categories]) => this.selectFirstSanitizedList(categories, action.listId))
+    )
+  );
+
+  private selectFirstSanitizedList(categories: string[], listId: string) {
+    return this.contentListManagementService.loadLists(categories, listId, true).pipe(
+      mergeMap((lists) => {
+        const result: any[] = [
+          ContentListActions.listsLoadedSuccess({
+            loadedLists: lists,
+          }),
+        ];
+
+        if (lists[0].hasChildren) {
+          result.push(
+            ContentListActions.selectFirstSanitizedList({
+              listId: lists[0].id,
+            })
+          );
+        } else {
+          result.push(ContentListActions.listSelected({ selectedList: lists[0] }));
+        }
+
+        return result;
+      }),
+      catchError(() => {
+        return of(ContentListActions.listsLoadedFailure());
+      })
+    );
+  }
+
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.loadLists),
@@ -58,11 +106,14 @@ export class ContentListEffects {
   listExpanded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.listExpanded),
-      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
-      switchMap(([action, categories]) =>
+      withLatestFrom(
+        this.store.select(ContentListSelectors.getCategories),
+        this.store.select(ContentListManagementSelectors.getShowSanitizedContent)
+      ),
+      switchMap(([action, categories, showSanitizedContent]) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.loadLists(categories, action.listId).pipe(
+          this.contentListManagementService.loadLists(categories, action.listId, showSanitizedContent).pipe(
             map((lists) => {
               return ContentListActions.listsLoadedSuccess({
                 loadedLists: lists,

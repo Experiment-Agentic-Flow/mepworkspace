@@ -1,6 +1,7 @@
 import { ContentList, ContentListTreeState } from '@hcworkspace/shared/content/list-management/model';
 import { createReducer, on } from '@ngrx/store';
 import * as ContentListActions from './content-list.actions';
+import * as ContentListManagementActions from '../content-list-management.actions';
 import { cloneDeep } from 'lodash';
 
 export interface ContentListState {
@@ -205,6 +206,19 @@ export const contentListReducer = createReducer<ContentListState>(
   on(ContentListActions.listRenamedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
+  })),
+  on(ContentListManagementActions.showSanitizedContent, (state) => ({
+    ...state,
+    expandedListIds: [],
+    contentListTreeStatesByCategory: {},
+    lists: [],
+    listsLoaded: false,
+    isSpinnerVisible: true,
+  })),
+  on(ContentListActions.selectFirstSanitizedList, (state, action) => ({
+    ...state,
+    expandedListIds: [...state.expandedListIds, action.listId],
+    isSpinnerVisible: true,
   }))
 );
 

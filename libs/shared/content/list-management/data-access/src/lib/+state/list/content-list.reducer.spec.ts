@@ -1,4 +1,5 @@
 import * as ContentListActions from './content-list.actions';
+import * as ContentListManagementActions from '../content-list-management.actions';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListState } from './content-list.reducer';
 import { contentListReducer } from './content-list.reducer';
@@ -688,6 +689,62 @@ describe('ContentList Reducer', () => {
         ...state,
         isSpinnerVisible: false,
       });
+    });
+  });
+
+  describe('showSanitizedContent', () => {
+    it('should reset expandable list ids', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
+
+      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      expect(newState.expandedListIds).toEqual([]);
+    });
+
+    it('should reset contentListTreeStatesByCategory', () => {
+      const state = Object.freeze({
+        ...initialState,
+        contentListTreeStatesByCategory: { list1: { selectedListId: 'id1', expandedListIds: ['id2'] } },
+      });
+
+      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      expect(newState.contentListTreeStatesByCategory).toEqual({});
+    });
+
+    it('should reset existing lists', () => {
+      const state = Object.freeze({ ...initialState, lists: [{} as ContentList] });
+
+      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      expect(newState.lists).toEqual([]);
+    });
+
+    it('should reset lists not loaded', () => {
+      const state = Object.freeze({ ...initialState, listsLoaded: true });
+
+      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      expect(newState.listsLoaded).toBeFalsy();
+    });
+
+    it('should show spinner', () => {
+      const state = Object.freeze({ ...initialState, isSpinnerVisible: false });
+
+      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      expect(newState.isSpinnerVisible).toBeTruthy();
+    });
+  });
+
+  describe('selectFirstSanitizedList', () => {
+    it('should add listId as expanded with existing expandedListIds', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: ['id1'] });
+
+      const newState = contentListReducer(state, ContentListActions.selectFirstSanitizedList({ listId: 'id2' }));
+      expect(newState.expandedListIds).toEqual(['id1', 'id2']);
+    });
+
+    it('should show spinner', () => {
+      const state = Object.freeze({ ...initialState, isSpinnerVisible: false });
+
+      const newState = contentListReducer(state, ContentListActions.selectFirstSanitizedList({ listId: 'id2' }));
+      expect(newState.isSpinnerVisible).toBeTruthy();
     });
   });
 });

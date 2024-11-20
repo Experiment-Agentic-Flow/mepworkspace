@@ -2,8 +2,10 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import * as ContentListSelectors from '../../+state/list/content-list.selectors';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import * as ContentListSelectors from '../list/content-list.selectors';
+import * as ContentListItemSelectors from './content-list-item.selectors';
+import * as ContentListManagementSelectors from '../content-list-management.selectors';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
@@ -38,11 +40,20 @@ export class ContentListItemEffects {
   itemUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.itemUpdated),
-      withLatestFrom(this.store.select(ContentListSelectors.getSelectedList)),
-      switchMap(([action, selectedList]) =>
+      withLatestFrom(
+        this.store.select(ContentListSelectors.getSelectedList),
+        this.store.select(ContentListManagementSelectors.getShowSanitizedContent)
+      ),
+      switchMap(([action, selectedList, showSanitizedContent]) =>
         this.contentListManagementService.updateItem(selectedList.id, action.itemId, action.updates).pipe(
-          map(() => {
-            return ListItemActions.itemUpdatedSuccess({ itemId: action.itemId });
+          mergeMap(() => {
+            const response: any[] = [ListItemActions.itemUpdatedSuccess({ itemId: action.itemId })];
+
+            if (showSanitizedContent) {
+              response.push(ListItemActions.setSanitizedItemChanged());
+            }
+
+            return response;
           }),
           catchError(() => {
             return of(ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));
@@ -87,10 +98,17 @@ export class ContentListItemEffects {
   itemDeleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.itemDeleted),
-      switchMap((action) =>
+      withLatestFrom(this.store.select(ContentListManagementSelectors.getShowSanitizedContent)),
+      switchMap(([action, showSanitizedContent]) =>
         this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
-          map(() => {
-            return ListItemActions.itemDeletedSuccess({ itemId: action.itemId });
+          mergeMap(() => {
+            const response: any[] = [ListItemActions.itemDeletedSuccess({ itemId: action.itemId })];
+
+            if (showSanitizedContent) {
+              response.push(ListItemActions.setSanitizedItemChanged());
+            }
+
+            return response;
           }),
           catchError(() => {
             return of(ListItemActions.itemDeletedFailure({ itemId: action.itemId }));
@@ -104,8 +122,9 @@ export class ContentListItemEffects {
     this.actions$.pipe(
       ofType(ListItemActions.loadItems),
       filter((action) => !!action.listId),
-      switchMap((action) =>
-        this.contentListManagementService.loadListItems(action.listId).pipe(
+      withLatestFrom(this.store.select(ContentListManagementSelectors.getShowSanitizedContent)),
+      switchMap(([action, showSanitizedContent]) =>
+        this.contentListManagementService.loadListItems(action.listId, [], showSanitizedContent).pipe(
           map((items) => {
             return ListItemActions.loadItemsSuccess({ items: items });
           }),
@@ -129,6 +148,26 @@ export class ContentListItemEffects {
             return of(ListItemActions.sanitizedItemsCountFailure());
           })
         );
+      })
+    )
+  );
+
+  sanitizedItemChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListItemActions.loadItemsSuccess),
+      withLatestFrom(
+        this.store.select(ContentListItemSelectors.getIsSanitizedItemChanged),
+        this.store.select(ContentListSelectors.getCategories)
+      ),
+      filter(([_, isSanitizedItemChanged]) => isSanitizedItemChanged),
+      mergeMap(([action, _, categories]) => {
+        const response: any[] = [ListItemActions.resetSanitizedItemChanged()];
+
+        if (action.items.length === 0) {
+          response.push(ListsActions.loadLists({ categories }));
+        }
+
+        return response;
       })
     )
   );

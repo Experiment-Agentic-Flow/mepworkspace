@@ -29,7 +29,7 @@ describe('ContentListManagementService', () => {
       const emits = [];
       subject.loadLists(['Electrical']).subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/lists?categories=Electrical`
+        `${listManagementURI}/contentlist/lists?showSanitizedContent=false&categories=Electrical`
       );
       testRequest.flush({ data: {} });
 
@@ -45,7 +45,7 @@ describe('ContentListManagementService', () => {
       const emits = [];
       subject.loadLists(['Electrical'], 'id').subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/lists?categories=Electrical&parentId=id`
+        `${listManagementURI}/contentlist/lists?showSanitizedContent=false&categories=Electrical&parentId=id`
       );
       testRequest.flush({ data: {} });
 
@@ -189,7 +189,7 @@ describe('ContentListManagementService', () => {
       subject.loadListItems(listId, ['source-1', 'source-2']).subscribe((response) => emits.push(response));
 
       const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/lists/${listId}/items?sourceFilters=source-1&sourceFilters=source-2`
+        `${listManagementURI}/contentlist/lists/${listId}/items?showSanitizedContent=false&sourceFilters=source-1&sourceFilters=source-2`
       );
       testRequest.flush({ data });
 
@@ -217,7 +217,7 @@ describe('ContentListManagementService', () => {
 
       subject.loadListItems(listId).subscribe((response) => emits.push(response));
 
-      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/${listId}/items`);
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/${listId}/items?showSanitizedContent=false`);
       testRequest.flush({ data });
 
       expect(testRequest.request.method).toEqual('GET');

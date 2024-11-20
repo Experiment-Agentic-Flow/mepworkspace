@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { ContentListManagementFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
   selector: 'mep-items-notification-card',
@@ -8,7 +9,13 @@ import { Component, input } from '@angular/core';
 export class ItemsNotificationCardComponent {
   numberOfSanitizedItems = input(0);
 
+  constructor(private contentListManagementFacade: ContentListManagementFacade) {}
+
   get sanitizedItemsCount(): number {
     return this.numberOfSanitizedItems();
+  }
+
+  onViewSanitizedItemsClicked() {
+    this.contentListManagementFacade.showSanitizedContent();
   }
 }

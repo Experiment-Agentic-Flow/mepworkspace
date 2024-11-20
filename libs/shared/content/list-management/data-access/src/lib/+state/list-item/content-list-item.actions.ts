@@ -80,3 +80,7 @@ export const sanitizedItemsCountSuccess = createAction(
 );
 
 export const sanitizedItemsCountFailure = createAction('[Content List Management] Sanitized Items Count Failure');
+
+export const setSanitizedItemChanged = createAction('[Content List Management] Set Sanitized Item Changed');
+
+export const resetSanitizedItemChanged = createAction('[Content List Management] Reset Sanitized Item Changed');
