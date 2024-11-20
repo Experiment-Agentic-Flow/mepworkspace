@@ -1,12 +1,9 @@
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, signal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import {
-  ImportItemsFacade,
-  ImportItemsStatus,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -30,25 +27,28 @@ describe('ItemLibraryContainerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
-      featureMigrateLegacyItems$: of(false),
       featureTopazUserPricing$: of(false),
       searchProviderConfigs$: EMPTY,
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
-      getColumns(isMultipleLaborEnabled): any {
-        if (isMultipleLaborEnabled) {
-          return [
-            { caption: 'labor1', dataField: 'labor1' },
-            { caption: 'labor2', dataField: 'labor2' },
-            { caption: 'labor3', dataField: 'labor3' },
-          ];
-        }
-        return [{ caption: 'caption', dataField: 'dataField' }];
+      getNAColumns(): any {
+        return [
+          { caption: 'labor1', dataField: 'labor1' },
+          { caption: 'labor2', dataField: 'labor2' },
+          { caption: 'labor3', dataField: 'labor3' },
+        ];
+      },
+      getUKColumns(): any {
+        return [
+          { caption: 'laboruk1', dataField: 'laboruk1' },
+          { caption: 'laboruk2', dataField: 'laboruk2' },
+          { caption: 'laboruk3', dataField: 'laboruk3' },
+        ];
       },
     });
 
@@ -168,20 +168,22 @@ describe('ItemLibraryContainerComponent', () => {
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
-        { caption: 'caption', dataField: 'dataField' },
+        { caption: 'labor1', dataField: 'labor1' },
+        { caption: 'labor2', dataField: 'labor2' },
+        { caption: 'labor3', dataField: 'labor3' },
       ]);
     });
 
     it('should provide column options with the columns from the grid column definition', () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+      featureFlagsApi.getFlagStatus = () => signal(true);
       initComponent();
       fixture.detectChanges();
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
-        { caption: 'labor1', dataField: 'labor1' },
-        { caption: 'labor2', dataField: 'labor2' },
-        { caption: 'labor3', dataField: 'labor3' },
+        { caption: 'laboruk1', dataField: 'laboruk1' },
+        { caption: 'laboruk2', dataField: 'laboruk2' },
+        { caption: 'laboruk3', dataField: 'laboruk3' },
       ]);
     });
 
@@ -206,11 +208,11 @@ describe('ItemLibraryContainerComponent', () => {
       it(`should ${
         testData.isImportEnabled ? '' : 'not'
       } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${testData.featureMigrateLegacyItems} and ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
-        stateService.featureMigrateLegacyItems$ = of(testData.featureMigrateLegacyItems);
-        featureFlagsApi.getFeatureFlagStatus = () => of(testData.isUKLicense);
-        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockImplementation((flag) => {
-          return of(flag === 'TruEst_UKLicense' ? testData.isUKLicense : false);
-        });
+        featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(flag === 'TruEst_UKLicense' 
+            ? testData.isUKLicense : flag === 'TruEst_DEV_MigrateLegacyItems' 
+            ? testData.featureMigrateLegacyItems : false);  
+        };
 
         initComponent();
         component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;

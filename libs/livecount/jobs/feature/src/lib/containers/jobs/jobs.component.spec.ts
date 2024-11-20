@@ -19,6 +19,7 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
+import { signal } from '@angular/core';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -71,6 +72,7 @@ describe('JobsComponent', () => {
       selectedEstimate$: of(estimate),
       clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
       selectedEstimateProjectId$: of(),
+      loaded: signal<boolean>(false),
     });
 
     authenticateApiStub = {
@@ -195,6 +197,19 @@ describe('JobsComponent', () => {
 
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
       });
+
+    [
+      { showAllJobsStatus: true, expectedHideEditEstimateButton: true },
+      { showAllJobsStatus: false, expectedHideEditEstimateButton: false },
+    ].forEach((testCase) => {
+      it('should set the hideEditEstimateButton correctly based on showAllJobs', () => {
+        jobsPageConfig.showAllJobs = testCase.showAllJobsStatus;
+
+        createComponent();
+
+        expect(component.hideEditEstimateButton).toEqual(testCase.expectedHideEditEstimateButton);
+      });
+    });
   });
 
   describe('ngOnInit', () => {
@@ -422,5 +437,23 @@ describe('JobsComponent', () => {
     jobsPageConfig.storageKey = 'all-jobs-test';
     createComponent();
     expect(component.gridOptions.stateStoring.storageKey).toEqual(`${jobsPageConfig.storageKey}-${userId}`);
+  });
+
+  describe('loaded', () => {
+    it('should show the grid if allEstimates are loaded', () => {
+      spyOn(estimatesApi, 'loaded').and.returnValue(true);      
+      createComponent();
+
+      const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
+      expect(grid).toBeTruthy();
+    });
+
+    it('should NOT show the grid if allEstimates are NOT loaded', () => {
+      spyOn(estimatesApi, 'loaded').and.returnValue(false);      
+      createComponent();
+
+      const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
+      expect(grid).toBeFalsy();
+    });
   });
 });

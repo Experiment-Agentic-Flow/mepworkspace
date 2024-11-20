@@ -9,7 +9,10 @@ import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-st
 import { ANNOTATIONS_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimating/estimates/data-access';
+import {
+  ESTIMATES_FEATURE_KEY,
+  ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
@@ -57,11 +60,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return reducer(state, action);
     }
 
-    const keys = [
+    const commonKeys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
-      ESTIMATES_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       DRAWINGS_FEATURE_KEY,
       SCALES_FEATURE_KEY,
@@ -75,18 +77,26 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       FEATURE_FLAGS_FEATURE_KEY,
     ];
 
-    if (action.type === STORAGE && keys.includes(action.payload)) {
+    const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY];
+    const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS];
+
+    if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
-      return { ...state, ...rehydratedState };
+
+      const nextState = { ...state };
+      Object.keys(rehydratedState).forEach((key) => {
+        nextState[key] = { ...state[key], ...rehydratedState[key] };
+      });
+      return nextState;
     }
 
     return localStorageSync({
-      keys,
+      keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }

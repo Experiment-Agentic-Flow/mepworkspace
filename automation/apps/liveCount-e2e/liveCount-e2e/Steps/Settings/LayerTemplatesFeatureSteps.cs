@@ -64,20 +64,17 @@ namespace liveCount_e2e.Steps.Settings
 
     #region Scenario: Create Layer template
 
-    private void CreateLayerTemplate()
+    [Then(@"the estimator deletes the layer template")]
+    public void ThenTheEstimatorDeletesTheLayerTemplate()
     {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _layerTemplatesPage.ClickLayerTemplatesLink();
-      _layerTemplatesHelper.DeleteLayerTemplateIfOneExistsThenCreate
-        (
-        LayerTemplateProperties.layerTemplateName,
-        LayerTemplateProperties.industryElectrical,
-        LayerTemplateProperties.templateDescription,
-        LayerTemplateProperties.layer1,
-        LayerTemplateProperties.layer2,
-        LayerTemplateProperties.style1,
-        LayerTemplateProperties.style2
-        );
+      _layerTemplatesHelper.ValidateEnterUniqueTemplateName(LayerTemplateProperties.layerTemplateName);
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+    }
+
+    [Then(@"the estimator validates the created layer template")]
+    public void ThenTheEstimatorValidatesTheCreatedLayerTemplate()
+    {
+      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateName, LayerTemplateProperties.industryMechanical, LayerTemplateProperties.templateDescription);
     }
 
     [When(@"the estimator creates a new layer template")]
@@ -86,33 +83,30 @@ namespace liveCount_e2e.Steps.Settings
       CreateLayerTemplate();
     }
 
-    [Then(@"the estimator validates the created layer template")]
-    public void ThenTheEstimatorValidatesTheCreatedLayerTemplate()
+    private void CreateLayerTemplate()
     {
-      LayerTemplatesAssertHelper(LayerTemplateProperties.layerTemplateName, LayerTemplateProperties.industryElectrical, LayerTemplateProperties.templateDescription);
-    }
-
-    [Then(@"the estimator deletes the layer template")]
-    public void ThenTheEstimatorDeletesTheLayerTemplate()
-    {
-      _layerTemplatesHelper.ValidateEnterUniqueTemplateName(LayerTemplateProperties.layerTemplateName);
-      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _layerTemplatesPage.ClickLayerTemplatesLink();
+      _layerTemplatesHelper.DeleteLayerTemplateIfOneExistsThenCreate
+        (
+        LayerTemplateProperties.layerTemplateName,
+        LayerTemplateProperties.industryMechanical,
+        LayerTemplateProperties.templateDescription,
+        LayerTemplateProperties.layer1,
+        LayerTemplateProperties.layer2,
+        LayerTemplateProperties.style1,
+        LayerTemplateProperties.style2
+        );
     }
 
     #endregion Scenario: Create Layer template
 
     #region Scenario: Edit Layer Template
 
-    [When(@"the estimator edits the existing layer template")]
-    public void WhenTheEstimatorEditsTheExistingLayerTemplate()
+    [Then(@"the estimator deletes the updated layer template")]
+    public void ThenTheEstimatorDeletesTheUpdatedLayerTemplate()
     {
-      _layerTemplatesHelper.EditExistingLayerTemplate
-        (
-        LayerTemplateProperties.layerTemplateName,
-        LayerTemplateProperties.updatedLayerTemplateName,
-        LayerTemplateProperties.industryMechanical,
-        LayerTemplateProperties.updatedTemplateDescription
-        );
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.updatedLayerTemplateName);
     }
 
     [Then(@"the estimator validates the edited layer template")]
@@ -121,15 +115,27 @@ namespace liveCount_e2e.Steps.Settings
       LayerTemplatesAssertHelper(LayerTemplateProperties.updatedLayerTemplateName, LayerTemplateProperties.updatedIndustry, LayerTemplateProperties.updatedTemplateDescription);
     }
 
-    [Then(@"the estimator deletes the updated layer template")]
-    public void ThenTheEstimatorDeletesTheUpdatedLayerTemplate()
+    [When(@"the estimator edits the existing layer template")]
+    public void WhenTheEstimatorEditsTheExistingLayerTemplate()
     {
-      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.updatedLayerTemplateName);
+      _layerTemplatesHelper.EditExistingLayerTemplate
+        (
+        LayerTemplateProperties.layerTemplateName,
+        LayerTemplateProperties.updatedLayerTemplateName,
+        LayerTemplateProperties.industryElectrical,
+        LayerTemplateProperties.updatedTemplateDescription
+        );
     }
 
     #endregion Scenario: Edit Layer Template
 
     #region Scenario: Delete Layer Template
+
+    [Then(@"the estimator validates the list of layer templates")]
+    public void ThenTheEstimatorValidatesTheListOfLayerTemplates()
+    {
+      Assert.Equal(0, _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed());
+    }
 
     [When(@"the estimator deletes existing layer template")]
     public void WhenTheEstimatorDeletesExistingLayerTemplate()
@@ -138,25 +144,16 @@ namespace liveCount_e2e.Steps.Settings
       _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
     }
 
-    [Then(@"the estimator validates the list of layer templates")]
-    public void ThenTheEstimatorValidatesTheListOfLayerTemplates()
-    {
-      Assert.Equal(0, _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed());
-    }
-
     #endregion Scenario: Delete Layer Template
 
     #region Scenario: Import Layer Template to the canvas
 
-    [When(@"the estimator imports a layer template to the canvas")]
-    public void WhenTheEstimatorImportsALayerTemplateToTheCanvas()
+    [Then(@"the estimator deletes the imported layer template")]
+    public void ThenTheEstimatorDeletesTheImportedLayerTemplate()
     {
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      CreateLayerTemplate();
-      _waitHelper.PowerNap("large");
-      _headerPage.ClickGoBackLink();
-      _waitHelper.PowerNap("large");
-      _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _layerTemplatesPage.ClickLayerTemplatesLink();
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
     }
 
     [Then(@"the estimator validates the imported layer template")]
@@ -168,12 +165,14 @@ namespace liveCount_e2e.Steps.Settings
       Assert.Equal(LayerTemplateProperties.layer2, _canvasLayerPage.ReturnTextFromLayerList(2));
     }
 
-    [Then(@"the estimator deletes the imported layer template")]
-    public void ThenTheEstimatorDeletesTheImportedLayerTemplate()
+    [When(@"the estimator imports a layer template to the canvas")]
+    public void WhenTheEstimatorImportsALayerTemplateToTheCanvas()
     {
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _layerTemplatesPage.ClickLayerTemplatesLink();
-      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      CreateLayerTemplate();
+      _headerPage.ClickGoBackLink();
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateName);
     }
 
     private void LayerTemplatesAssertHelper(string name, string industry, string description)

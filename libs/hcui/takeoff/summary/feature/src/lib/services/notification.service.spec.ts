@@ -5,6 +5,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NotificationService } from './notification.service';
 
 describe('Notification Service', () => {
+  jest.resetAllMocks();
   beforeEach(async () => {
     const translocoServceStub = {
       translate() {},
@@ -46,9 +47,16 @@ describe('Notification Service', () => {
 
     it('should show labor missing notifications', (done) => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.notifications.missingLaborHeading').and.returnValue('labor missing heading');
-      translateSpy.withArgs('newSummary.notifications.missingLaborMessage').and.returnValue('labor missing message');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'newSummary.notifications.missingLaborHeading':
+            return 'labor missing heading';
+          case 'newSummary.notifications.missingLaborMessage':
+            return 'labor missing message';
+          default:
+            return key;
+        }
+      });
 
       const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
@@ -75,9 +83,16 @@ describe('Notification Service', () => {
 
     it('should show price missing notifications', (done) => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.notifications.missingPriceHeading').and.returnValue('price missing heading');
-      translateSpy.withArgs('newSummary.notifications.missingPriceMessage').and.returnValue('price missing message');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'newSummary.notifications.missingPriceHeading':
+            return 'price missing heading';
+          case 'newSummary.notifications.missingPriceMessage':
+            return 'price missing message';
+          default:
+            return key;
+        }
+      });
 
       const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.priceUpdateEstimateLineItems$ = of([]);
@@ -149,13 +164,24 @@ describe('Notification Service', () => {
 
     it('should sort notifications based on priority', (done) => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('newSummary.notifications.pricingUpdateHeading').and.returnValue('price update heading');
-      translateSpy.withArgs('newSummary.notifications.pricingUpdateMessage').and.returnValue('price update message');
-      translateSpy.withArgs('newSummary.notifications.missingLaborHeading').and.returnValue('labor missing heading');
-      translateSpy.withArgs('newSummary.notifications.missingLaborMessage').and.returnValue('labor missing message');
-      translateSpy.withArgs('newSummary.notifications.missingPriceHeading').and.returnValue('price missing heading');
-      translateSpy.withArgs('newSummary.notifications.missingPriceMessage').and.returnValue('price missing message');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        switch (key) {
+          case 'newSummary.notifications.pricingUpdateHeading':
+            return 'price update heading';
+          case 'newSummary.notifications.pricingUpdateMessage':
+            return 'price update message';
+          case 'newSummary.notifications.missingLaborHeading':
+            return 'labor missing heading';
+          case 'newSummary.notifications.missingLaborMessage':
+            return 'labor missing message';
+          case 'newSummary.notifications.missingPriceHeading':
+            return 'price missing heading';
+          case 'newSummary.notifications.missingPriceMessage':
+            return 'price missing message';
+          default:
+            return key;
+        }
+      });
 
       const summaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.priceUpdateEstimateLineItems$ = of([

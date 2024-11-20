@@ -8,7 +8,7 @@ export class MockComponent {}
 
 describe('ComponentCreatorService', () => {
   beforeEach(() => {
-    const factoryResolverStub = {};
+    jest.clearAllMocks();
     const registrationServiceStub = {};
     TestBed.configureTestingModule({
       providers: [
@@ -29,7 +29,7 @@ describe('ComponentCreatorService', () => {
 
     const contentHostStub = {
       viewContainerRef: {
-        clear: jasmine.createSpy('clear'),
+        clear: jest.fn().mockName('clear'),
         createComponent: () => ({ instance: {} }),
       },
     };
@@ -46,18 +46,19 @@ describe('ComponentCreatorService', () => {
     const contentHostStub = {
       viewContainerRef: {
         clear() {},
-        createComponent: jasmine
-          .createSpy('createComponent')
-          .withArgs(MockComponent)
-          .and.returnValue({ instance: mockComponentInstance }),
+        createComponent: jest.fn().mockName('createComponent').mockReturnValue({ instance: mockComponentInstance }),
       },
     };
 
     const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
-    registrationService.getComponentRegistration = jasmine
-      .createSpy('getComponentRegistration')
-      .withArgs('1', 'component-key')
-      .and.returnValue({ component: MockComponent });
+    registrationService.getComponentRegistration = jest
+      .fn()
+      .mockName('getComponentRegistration')
+      .mockImplementation((parentId, componentKey) => {
+        if (parentId === '1' && componentKey === 'component-key') {
+          return { component: MockComponent };
+        }
+      });
 
     const subject = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
@@ -69,16 +70,20 @@ describe('ComponentCreatorService', () => {
 
   it('should set the components configuration', () => {
     const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
-    registrationService.getComponentRegistration = jasmine
-      .createSpy('getComponentRegistration')
-      .withArgs('1', 'component-key')
-      .and.returnValue({ component: MockComponent, componentConfig: {} });
+    registrationService.getComponentRegistration = jest
+      .fn()
+      .mockName('getComponentRegistration')
+      .mockImplementation((parentId, componentKey) => {
+        if (parentId === '1' && componentKey === 'component-key') {
+          return { component: MockComponent, componentConfig: {} };
+        }
+      });
 
     const mockComponentInstance = {};
     const contentHostStub = {
       viewContainerRef: {
         clear() {},
-        createComponent: jasmine.createSpy('createComponent').withArgs(MockComponent).and.returnValue({ instance: mockComponentInstance }),
+        createComponent: jest.fn().mockName('createComponent').mockReturnValue({ instance: mockComponentInstance }),
       },
     };
 
@@ -92,20 +97,24 @@ describe('ComponentCreatorService', () => {
 
   it('should mark the the component for change detection when an input property is changed', () => {
     const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
-    registrationService.getComponentRegistration = jasmine
-      .createSpy('getComponentRegistration')
-      .withArgs('1', 'component-key')
-      .and.returnValue({ component: MockComponent, componentConfig: {} });
+    registrationService.getComponentRegistration = jest
+      .fn()
+      .mockName('getComponentRegistration')
+      .mockImplementation((parentId, componentKey) => {
+        if (parentId === '1' && componentKey === 'component-key') {
+          return { component: MockComponent, componentConfig: {} };
+        }
+      });
 
     const componentInstance = { property: undefined };
     const componentRef = {
       instance: componentInstance,
-      changeDetectorRef: { markForCheck: jasmine.createSpy('markForCheck') },
+      changeDetectorRef: { markForCheck: jest.fn().mockName('markForCheck') },
     };
     const contentHostStub = {
       viewContainerRef: {
         clear() {},
-        createComponent: jasmine.createSpy('createComponent').withArgs(MockComponent).and.returnValue(componentRef),
+        createComponent: jest.fn().mockName('createComponent').mockReturnValue(componentRef),
       },
     };
 

@@ -72,7 +72,7 @@
                   (switchClicked)="onWallTypeClicked($event)">
                 </sysque-switch-button>
               </div> -->
-              <div *ngIf="isHangerVisible">
+              <div *ngIf="isHangerVisible" class="hanger-container">
                 <sysque-switch-button 
                   [buttonInfo]="hangerButtonInfo"
                   (switchClicked)="onHangerSwitchClicked($event)">

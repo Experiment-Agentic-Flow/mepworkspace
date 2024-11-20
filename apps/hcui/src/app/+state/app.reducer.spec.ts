@@ -27,7 +27,6 @@ describe('App Reducer', () => {
         mepauthenticate: undefined,
         ipAddress: undefined,
         terms: undefined,
-        itemManager: undefined,
         workBreakdownStructures: undefined,
         orchestration: undefined,
         estimateTakeoff: undefined,
@@ -38,7 +37,7 @@ describe('App Reducer', () => {
         projects: undefined,
         layers: undefined,
       };
-      
+
       const reducer = (state, action) => {
         expect(action).toEqual({
           type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
@@ -51,7 +50,6 @@ describe('App Reducer', () => {
         mepauthenticate: true,
         ipAddress: true,
         terms: true,
-        itemManager: true,
         workBreakdownStructures: true,
         orchestration: true,
         estimateTakeoff: true,
@@ -62,7 +60,7 @@ describe('App Reducer', () => {
         projects: true,
         layers: true,
       };
-    
+
       const action = {
         type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
         isClearLocalStorageEnabled: true,

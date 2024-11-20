@@ -1,13 +1,14 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationMergeProcessor } from './annotation-merge.processor';
 import DataSerializer from './data-serializer';
@@ -15,6 +16,8 @@ import { ObjectFactory } from './object-factory';
 import PendingSelectionManager from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
+import { signal } from '@angular/core';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 describe('AnnotationMergeProcessor', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -24,6 +27,8 @@ describe('AnnotationMergeProcessor', () => {
   let objectFactory: ObjectFactory;
   let pendingSelectionManager: PendingSelectionManager;
   let toastService: ToastService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let boolSignal = signal(undefined);
 
   beforeEach(() => {
     dataSerializer = MockService(DataSerializer);
@@ -31,7 +36,7 @@ describe('AnnotationMergeProcessor', () => {
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.getActiveProperties as jasmine.Spy).and.returnValue({
+    (objectFactory.getActiveProperties as jest.Mock).mockReturnValue({
       userId: 'user-id',
       userName: 'User Name',
       drawingId: 'drawing-id',
@@ -53,6 +58,13 @@ describe('AnnotationMergeProcessor', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      setSplitMode: jest.fn(),
+      get mergeMode() {
+        return boolSignal;
+      },
+    });
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     annotationMergeProcessor = TestBed.configureTestingModule({
@@ -72,6 +84,7 @@ describe('AnnotationMergeProcessor', () => {
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: ToastService, useValue: toastService },
         { provide: Utilities, useValue: utilities },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).inject(AnnotationMergeProcessor);
   });
@@ -84,12 +97,12 @@ describe('AnnotationMergeProcessor', () => {
 
       expect(pendingSelectionManager.startSelection).toHaveBeenCalledWith({
         firstItemSelected: { id: '123456' } as FabricObject,
-        verifySelectionCallback: jasmine.any(Function),
+        verifySelectionCallback: expect.any(Function),
       });
     });
 
     it('should subscribe to pendingSelectionManager.annotationSelected$ and call mergeGroupsFromObjects when the next value is emitted', () => {
-      spyOn(annotationMergeProcessor, 'mergeGroupsFromObjects').and.callFake((first, second) => {
+      jest.spyOn(annotationMergeProcessor, 'mergeGroupsFromObjects').mockImplementation((first, second) => {
         return;
       });
 
@@ -143,21 +156,26 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('endMerge()', () => {
-    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', () => {
+    beforeEach(() => {
+      boolSignal.set(true);
+    });
+    it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', fakeAsync(() => {
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
-      spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
+      jest.spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
 
-      annotationMergeProcessor.endMerge();
+      boolSignal.set(false);
+
+      tick();
 
       expect(annotationMergeProcessor.subscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
       expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
-    });
+    }));
   });
 
   describe('isMergeSelectionValid()', () => {
     it('should return false if the first group is null', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(null, [{ id: 'group2' }]);
 
@@ -165,7 +183,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the first group is an empty array', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid([], [{ id: 'group2' }]);
 
@@ -173,7 +191,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the second group is null', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid([{ id: 'group1' }], null);
 
@@ -181,7 +199,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the second group is an empty array', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid([{ id: 'group1' }], []);
 
@@ -189,7 +207,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return false if the first groups groupId is the same as the second groups groupId', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1' }],
@@ -200,7 +218,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should create warning toast with message if the first groups groupId is the same as the second groups groupId', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1' }],
@@ -211,7 +229,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should create warning toast and return false if verifying pointGroup against connectedLine', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
@@ -223,7 +241,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return true if verifying pointGroup against searchResults', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
@@ -235,7 +253,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should create warning toast with message if both the groups that are selected is linked annotations', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', takeoffId: '1' }],
@@ -245,8 +263,8 @@ describe('AnnotationMergeProcessor', () => {
       expect(toastService.warning).toHaveBeenCalledWith('canvas.toast.warning.cannotBothBeLinked');
     });
 
-    it('should return false if the first group selected doesnt support the merge', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.callFake((group) => {
+    it('should return false if the first group selected does not support the merge', () => {
+      annotationObjectInfo.supportMerge = jest.fn().mockImplementation((group) => {
         return group.id === 'group2';
       });
 
@@ -258,8 +276,8 @@ describe('AnnotationMergeProcessor', () => {
       expect(mergeValid).toEqual(false);
     });
 
-    it('should return false if the second group selected doesnt support the merge', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.callFake((group) => {
+    it('should return false if the second group selected does not support the merge', () => {
+      annotationObjectInfo.supportMerge = jest.fn().mockImplementation((group) => {
         return group.id === 'group1';
       });
 
@@ -272,7 +290,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should return true a both groups are valid', () => {
-      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
+      annotationObjectInfo.supportMerge = jest.fn().mockReturnValue(true);
 
       const mergeValid = annotationMergeProcessor.isMergeSelectionValid(
         [{ id: 'group1', groupId: 'test1', groupType: AnnotationGroupType.manualCountTakeoff }],
@@ -284,8 +302,12 @@ describe('AnnotationMergeProcessor', () => {
   });
 
   describe('mergeGroupsFromObjects()', () => {
+    beforeEach(() => {
+      jest.spyOn(Selector, 'getObjectGroup').mockClear();
+    });
+
     it('should get the object group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
-      spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation((groupId) => {
         if (groupId === 'group1') {
           return [{ id: 'group1' }] as FabricObjectWith<'groupId'>[];
         }
@@ -294,8 +316,8 @@ describe('AnnotationMergeProcessor', () => {
         }
         return null;
       });
-      spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
-      spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
+      jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(true);
+      jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockReturnValue();
       annotationMergeProcessor.subscription = { unsubscribe: function () {} };
 
       annotationMergeProcessor.mergeGroupsFromObjects(
@@ -312,7 +334,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should not call mergeGroups if the groups are not valid ', () => {
-      spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation((groupId) => {
         if (groupId === 'group1') {
           return [{ id: 'group1' }] as FabricObjectWith<'groupId'>[];
         }
@@ -321,8 +343,8 @@ describe('AnnotationMergeProcessor', () => {
         }
         return null;
       });
-      spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(false);
-      spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
+      jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(false);
+      jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockReturnValue();
 
       annotationMergeProcessor.mergeGroupsFromObjects(
         { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
@@ -337,8 +359,8 @@ describe('AnnotationMergeProcessor', () => {
       expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
     });
 
-    it('should not call mergeGroups if the groups are null arent valid ', () => {
-      spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
+    it('should not call mergeGroups if the groups are null are not valid ', () => {
+      jest.spyOn(Selector, 'getObjectGroup').mockImplementation((groupId) => {
         if (groupId === 'group1') {
           return <any>{ id: 'group1' };
         } else if (groupId === 'group2') {
@@ -346,8 +368,8 @@ describe('AnnotationMergeProcessor', () => {
         }
         return null;
       });
-      spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(false);
-      spyOn(annotationMergeProcessor, 'mergeGroups').and.returnValue();
+      jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(false);
+      jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockReturnValue();
 
       annotationMergeProcessor.mergeGroupsFromObjects(null, null);
 
@@ -357,17 +379,20 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should call endMerge', () => {
-      spyOn(annotationMergeProcessor, 'endMerge');
-      spyOn(annotationMergeProcessor, 'mergeGroups');
-      spyOn(annotationMergeProcessor, 'isMergeSelectionValid').and.returnValue(true);
+      jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockImplementation();
+      jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(true);
+
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
+      jest.spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
 
       annotationMergeProcessor.mergeGroupsFromObjects(
         { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
-      expect(annotationMergeProcessor.endMerge).toHaveBeenCalled();
+      expect(annotationMergeProcessor.subscription).toBeDefined();
+      expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
+      expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
     });
   });
 
@@ -391,12 +416,12 @@ describe('AnnotationMergeProcessor', () => {
         [
           {
             group: [
-              jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-              jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-              jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-              jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
-              jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
-              jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
+              expect.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
+              expect.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
+              expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
+              expect.objectContaining({ id: 'item4', ordinal: 5 }),
+              expect.objectContaining({ id: 'item5', ordinal: 6 }),
+              expect.objectContaining({ id: 'item6', ordinal: 7 }),
             ],
             crudOperation: CrudOperation.save,
           },
@@ -413,7 +438,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should connect a new Line To the last point on the first group and the first point on the second group if the group type is a connected line', () => {
-      utilities.cloneDistinct = jasmine.createSpy().and.returnValue({
+      utilities.cloneDistinct = jest.fn().mockReturnValue({
         id: 'itemClone',
         groupId: 'group1',
         ordinal: 2,
@@ -424,6 +449,7 @@ describe('AnnotationMergeProcessor', () => {
         totalIsoLength: 5,
         isoText: 'test',
       });
+      const recalculateLineFromPointSpy = jest.spyOn(utilities, 'recalculateLineFromPoint').mockReturnValue();
 
       const firstGroupSelected = [
         {
@@ -458,7 +484,7 @@ describe('AnnotationMergeProcessor', () => {
         },
       ];
 
-      const canvasSpy = spyOn(firstGroupSelected[2].canvas, 'add');
+      const canvasSpy = jest.spyOn(firstGroupSelected[2].canvas, 'add');
       const secondGroupSelected = [
         {
           id: 'item4',
@@ -489,10 +515,10 @@ describe('AnnotationMergeProcessor', () => {
       annotationMergeProcessor.mergeGroups(firstGroupSelected, secondGroupSelected);
 
       expect(canvasSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({ id: 'itemClone', groupId: 'group1', ordinal: 4 })
+        expect.objectContaining({ id: 'itemClone', groupId: 'group1', ordinal: 4 })
       );
       expect(utilities.cloneDistinct).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'item2',
           groupId: 'group1',
           ordinal: 2,
@@ -504,7 +530,7 @@ describe('AnnotationMergeProcessor', () => {
         })
       );
       expect(utilities.connectLineToCircle).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           id: 'itemClone',
           groupId: 'group1',
           ordinal: 4,
@@ -514,25 +540,26 @@ describe('AnnotationMergeProcessor', () => {
           totalIsoLength: 0,
           isoText: undefined,
         }),
-        jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
+        expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
         AttachPoint.start
       );
-      expect(utilities.recalculateLineFromPoint).toHaveBeenCalledTimes(2);
-      expect((utilities.recalculateLineFromPoint as jasmine.Spy).calls.all()[0].args[0]).toEqual(
-        jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 })
+      expect(recalculateLineFromPointSpy).toHaveBeenCalledTimes(2);
+      expect(recalculateLineFromPointSpy.mock.calls[0][0]).toEqual(
+        expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 })
       );
-      expect((utilities.recalculateLineFromPoint as jasmine.Spy).calls.all()[1].args[0]).toEqual(
-        jasmine.objectContaining({ id: 'item4', ordinal: 5 })
+
+      expect(recalculateLineFromPointSpy.mock.calls[1][0]).toEqual(
+        expect.objectContaining({ id: 'item4', ordinal: 5 })
       );
 
       expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
         [
           {
             group: [
-              jasmine.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
-              jasmine.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
-              jasmine.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
-              jasmine.objectContaining({
+              expect.objectContaining({ id: 'item1', groupId: 'group1', ordinal: 1 }),
+              expect.objectContaining({ id: 'item2', groupId: 'group1', ordinal: 2 }),
+              expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
+              expect.objectContaining({
                 id: 'itemClone',
                 groupId: 'group1',
                 ordinal: 4,
@@ -542,9 +569,9 @@ describe('AnnotationMergeProcessor', () => {
                 totalIsoLength: 0,
                 isoText: undefined,
               }),
-              jasmine.objectContaining({ id: 'item4', ordinal: 5 }),
-              jasmine.objectContaining({ id: 'item5', ordinal: 6 }),
-              jasmine.objectContaining({ id: 'item6', ordinal: 7 }),
+              expect.objectContaining({ id: 'item4', ordinal: 5 }),
+              expect.objectContaining({ id: 'item5', ordinal: 6 }),
+              expect.objectContaining({ id: 'item6', ordinal: 7 }),
             ],
             crudOperation: CrudOperation.save,
           },
@@ -561,7 +588,7 @@ describe('AnnotationMergeProcessor', () => {
     });
 
     it('should not add the new line to the canvas layer on the last point of the start group if canvas is null', () => {
-      utilities.cloneDistinct = jasmine.createSpy().and.returnValue({
+      utilities.cloneDistinct = jest.fn().mockReturnValue({
         id: 'itemClone',
         groupId: 'group1',
         ordinal: 2,
@@ -632,7 +659,7 @@ describe('AnnotationMergeProcessor', () => {
         },
       ];
 
-      const canvasSpy = spyOn(firstGroupSelected[2].canvas, 'add');
+      const canvasSpy = jest.spyOn(firstGroupSelected[2].canvas, 'add');
 
       firstGroupSelected[2].canvas = null;
 
@@ -663,9 +690,8 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      const saveObjects: { group: any[]; crudOperation: string }[] = (
-        dataSerializer.saveAnnotationGroups as jasmine.Spy
-      ).calls.mostRecent().args[0];
+      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(dataSerializer, 'saveAnnotationGroups')
+        .mock.lastCall[0];
       const saved = saveObjects.find((x) => x.crudOperation === 'save');
       expect(saved.group[0].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
       expect(saved.group[1].groupType).toBe(AnnotationGroupType.manualCountTakeoff);
@@ -709,9 +735,8 @@ describe('AnnotationMergeProcessor', () => {
 
       annotationMergeProcessor.mergeGroups([obj1], [obj2]);
 
-      const saveObjects: { group: any[]; crudOperation: string }[] = (
-        dataSerializer.saveAnnotationGroups as jasmine.Spy
-      ).calls.mostRecent().args[0];
+      const saveObjects: { group: any[]; crudOperation: string }[] = jest.spyOn(dataSerializer, 'saveAnnotationGroups')
+        .mock.lastCall[0];
       const saved = saveObjects.find((x) => x.crudOperation === 'save');
       [saved.group[0], saved.group[1]].forEach((obj) => {
         expect(obj.description).toBe('description 1');

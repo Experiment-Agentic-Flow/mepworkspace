@@ -1,181 +1,357 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupComponent } from './product-popup.component';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { BehaviorSubject, of, Subject } from 'rxjs';
-import { PopupType, Product, PRODUCT_MOCK, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { MockService } from 'ng-mocks';
-import { DxButtonModule, DxDataGridModule, DxPopupModule } from 'devextreme-angular';
-import { ProductPopupActionsComponent } from './product-popup-actions/product-popup-actions.component';
-import { ProductPopupTitleComponent } from './product-popup-title/product-popup-title.component';
-import { ProductPopupFilesComponent } from './product-popup-files/product-popup-files.component';
-import { BasePopupComponent } from '../base-popup/base-popup.component';
-import { StoreModule } from '@ngrx/store';
+import { PopupControlService } from '../../services/popup/popup-control.service';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { of, Subject } from 'rxjs';
+import { ActionType, PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import { ToastControlService } from '../../services/toast-control/toast-control.service';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import {
+  Vendorweb3dDownloadFilesFacade,
+  Vendorweb3dGuestTermsFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { MockService } from 'ng-mocks';
+import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('ProductPopupComponent', () => {
   let component: ProductPopupComponent;
   let fixture: ComponentFixture<ProductPopupComponent>;
-  let popupControlService: PopupControlService;
-  let showPopupSubject: BehaviorSubject<boolean>;
-  let dataSubject: BehaviorSubject<Product>;
-  let searchFacade: Vendorweb3dSearchFacade;
+  let popupService: PopupControlService;
+  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
+  let authFacade: MepAuthenticateFacade;
+  let toastControlService: ToastControlService;
   let downloadFilesService: DownloadFilesService;
-  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let guestTermsFacade: Vendorweb3dGuestTermsFacade;
+  let guestTermsService: GuestTermsService;
+  let licenseFacade: LicenseFacade;
 
-  beforeEach(async () => {
-    const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
-      addDownloads: jest.fn(),
-      getHideRouteFolderPopup$: new BehaviorSubject<boolean>(false),
-    });
-
-    showPopupSubject = new BehaviorSubject<boolean>(false);
-    dataSubject = new BehaviorSubject<Product>(null);
-
-    const popupControlServiceMock = {
-      showProductPopup: showPopupSubject.asObservable(),
-      data: dataSubject.asObservable(),
+  beforeEach(() => {
+    const mockPopupService = {
+      data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
       setData: jest.fn(),
+      hideRoutePopup: of(false),
     };
-
-    const downloadFilesServiceMock = {
-      initDownloadFiles: jest.fn(),
+    const mockFileDownloadService = {
+      downloading: of(false),
       downloadFilesInit: new Subject<boolean>(),
+      initDownloadFiles: jest.fn(),
+      resetObservables: jest.fn(),
+      downloadFilesSuccess: new Subject<string[]>(),
+      downloadFilesFailed: new Subject<string[]>(),
+      browserNotSupportError$: new Subject<void>(),
+      openHistoryTab: {
+        next: jest.fn(),
+      },
+    };
+    const mockDownloadFilesFacade = {
+      addDownloads: jest.fn(),
+    };
+    const mockAuthFacade = {
+      isAuthenticated$: of(true),
+    };
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
+    };
+    const mockToastControlService = {
+      getSuccessToastConfig: jest.fn().mockReturnValue({}),
+      getFailedToastConfig: jest.fn().mockReturnValue({}),
+      getBrowserNotSupportToastConfig: jest.fn().mockReturnValue({}),
     };
 
-    const mepAuthenticateFacadeMock = {
-      isAuthenticated$: of(false),
+    const guestTermsFacadeStub = {
+      acceptedGuestTerms$: of(false),
     };
 
-    await TestBed.configureTestingModule({
-      declarations: [
-        ProductPopupComponent,
-        BasePopupComponent,
-        ProductPopupActionsComponent,
-        ProductPopupTitleComponent,
-        ProductPopupFilesComponent,
-      ],
-      imports: [DxPopupModule, DxButtonModule, DxDataGridModule, StoreModule.forRoot({})],
+    const guestTermsServiceStub = MockService(GuestTermsService, {
+      setGuestTerms: jest.fn(),
+      setTermsComplete: jest.fn(),
+      setTermsPopupType: jest.fn(),
+      guestTermsComplete: new Subject<boolean>(),
+      guestTermsPopupType: new Subject<PopupType>(),
+    });
+
+    TestBed.configureTestingModule({
+      declarations: [ProductPopupComponent],
+      imports: [HttpClientTestingModule],
       providers: [
-        { provide: PopupControlService, useValue: popupControlServiceMock },
-        { provide: DownloadFilesService, useValue: downloadFilesServiceMock },
-        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
-        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
+        { provide: PopupControlService, useValue: mockPopupService },
+        { provide: DownloadFilesService, useValue: mockFileDownloadService },
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: ToastControlService, useValue: mockToastControlService },
+        { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
+        { provide: GuestTermsService, useValue: guestTermsServiceStub },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupComponent);
     component = fixture.componentInstance;
-    popupControlService = TestBed.inject(PopupControlService);
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+
+    popupService = TestBed.inject(PopupControlService);
+    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
+    authFacade = TestBed.inject(MepAuthenticateFacade);
     downloadFilesService = TestBed.inject(DownloadFilesService);
-    mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    fixture.detectChanges();
+    toastControlService = TestBed.inject(ToastControlService);
+    guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
+    guestTermsService = TestBed.inject(GuestTermsService);
+    licenseFacade = TestBed.inject(LicenseFacade);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('should initialize popup and product on init', () => {
-    component.ngOnInit();
-    expect(component.product$).toStrictEqual(dataSubject.asObservable());
-  });
+  describe('Initialization', () => {
+    it('should create the component', () => {
+      expect(component).toBeTruthy();
+    });
 
-  it('should update showPopup when showPopupSubject emits', () => {
-    showPopupSubject.next(true);
-    component.ngOnInit();
-    component.showPopup$.subscribe((value) => {
-      expect(value).toBe(true);
+    it('should check user authentication on initialization', () => {
+      component.ngOnInit();
+      expect(authFacade.isAuthenticated$).toBeDefined();
+      expect(component.hasExtendedAccess).toBe(true);
+      expect(licenseFacade.licenseCheckedOut$).toBeDefined();
+      expect(component.hasExtendedAccess).toBe(true);
+    });
+
+    it('should initialize product details and populate product files list', () => {
+      component.ngOnInit();
+      const productDetails: ProductDetails = {
+        description: 'Test product',
+        files: [
+          {
+            fileName: 'file1',
+            image: 'image1',
+            fileType: 'itm',
+            sizeInBytes: 2048,
+          },
+          {
+            fileName: 'file2',
+            image: 'image2',
+            fileType: 'itm',
+            sizeInBytes: 1024,
+          },
+        ],
+        id: 1,
+        image: 'string',
+        isFergusonApproved: true,
+        material: 'Test material',
+        manufacturer: 'Test manufacturer',
+        path: '/test/path',
+        productLine: 'Test product line',
+      };
+
+      popupService.data.next(productDetails);
+      expect(component.productDetails).toEqual(productDetails);
+      expect(component.productFilesList).toEqual([
+        {
+          ...productDetails.files[0],
+          id: '1itm',
+          productId: 1,
+          path: productDetails.path,
+        },
+        {
+          ...productDetails.files[1],
+          id: '1itm',
+          productId: 1,
+          path: productDetails.path,
+        },
+      ]);
+    });
+
+    it('should not set productDetails or populate productFilesList if no product is emitted', () => {
+      component.ngOnInit();
+      popupService.data.next(undefined);
+      expect(component.productDetails).toBeUndefined();
+      expect(component.productFilesList).toEqual([]);
     });
   });
 
-  it('should update product when dataSubject emits', () => {
-    const product: Product = PRODUCT_MOCK;
-    dataSubject.next(product);
-    component.product$.subscribe((productData) => {
-      expect(productData).toEqual(product);
+  describe('Popup Control', () => {
+    it('should close the popup', () => {
+      component.closePopup();
+      expect(popupService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
+      expect(popupService.setData).toHaveBeenCalledWith(null);
     });
   });
 
-  it('should handle popup hiding', () => {
-    component.handlePopupHiding();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
-    expect(popupControlService.setData).toHaveBeenCalledWith(null);
-    expect(component.selectedFiles).toEqual([]);
-    expect(component.isVisibleToast).toBe(false);
+  describe('File Download', () => {
+    it('should add files to download list when user is authenticated', () => {
+      component.hasExtendedAccess = true;
+      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.addFilesToDownloadList('1itm');
+      expect(component.selectedFileId).toBe('1itm');
+      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith([component.productFilesList[0]]);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.AddToDownload,
+        1,
+        '560px',
+        true
+      );
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should add files to download list when no selected', () => {
+      component.hasExtendedAccess = true;
+      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.addFilesToDownloadList();
+      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith([component.productFilesList[0]]);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.AddToDownload,
+        1,
+        '560px',
+        true
+      );
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should prompt user to authenticate when not authenticated', () => {
+      component.hasExtendedAccess = false;
+      component.addFilesToDownloadList('1itm');
+      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
+    });
+
+    it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
+      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.ngOnInit();
+      downloadFilesService.downloadFilesInit.next(true);
+
+      expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith([component.productFilesList[0]]);
+    });
   });
 
-  it('should set selected files', () => {
-    const mockFiles: ProductDetailsFile[] = [
-      { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
-      { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
-    ];
-    component.setSelectedFiles(mockFiles);
-    expect(component.selectedFiles).toEqual(mockFiles);
+  describe('Download Notifications', () => {
+    it('should handle download is successful', () => {
+      component.ngOnInit();
+      const downloadedIds = ['1', '2'];
+      downloadFilesService.downloadFilesSuccess.next(downloadedIds);
+      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+        ActionType.Download,
+        downloadedIds.length,
+        '560px',
+        true
+      );
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should handle download failure', () => {
+      component.ngOnInit();
+      const failedProductIds = ['1', '2'];
+      downloadFilesService.downloadFilesFailed.next(failedProductIds);
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should not display toast notification if no failed product IDs', () => {
+      component.ngOnInit();
+      downloadFilesService.downloadFilesFailed.next([]);
+      expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
+      expect(component.toastConfig).toBeUndefined();
+    });
+
+    it('should handle browser not supported error', () => {
+      component.ngOnInit();
+      downloadFilesService.browserNotSupportError$.next();
+      expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
   });
 
-  it('should show sign-in popup when not authenticated', () => {
-    mepAuthenticateFacade.isAuthenticated$ = of(false);
-
-    component.ngOnInit();
-
-    component.addToDownloadList();
-
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
-  });
-  it('should add selected files to download list when authenticated', () => {
-    const selectedFiles: ProductDetailsFile[] = [
-      { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
-      { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
-    ];
-
-   component.selectedFiles = selectedFiles;
-
-    mepAuthenticateFacade.isAuthenticated$ = of(true);
-
-    component.ngOnInit();
-
-    component.addToDownloadList();
-
-    expect(searchFacade.addDownloads).toHaveBeenCalledWith(selectedFiles);
-    expect(component.addedFiles).toEqual(selectedFiles);
-    expect(component.selectedFiles).toEqual([]);
+  it('should initiate file download', () => {
+    const acceptedGuestTerms$ = new Subject<boolean>();
+    guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+    component.hasExtendedAccess = false;
+    component.initiateFileDownload();
+    acceptedGuestTerms$.next(false);
+    expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
   });
 
-  it('should switch popups and reset data when reviewDownloadList is called', () => {
-    component.reviewDownloadList();
+  it('should initiate file download and call hideRoutePopupResolver', () => {
+    component.hasExtendedAccess = true;
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+    const acceptedGuestTerms$ = new Subject<boolean>();
+    guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
-    expect(popupControlService.setData).toHaveBeenCalledWith(null);
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
-    expect(component.selectedFiles).toEqual([]);
-    expect(component.isVisibleToast).toBe(false);
+    component.initiateFileDownload();
+    acceptedGuestTerms$.next(false);
+
+    expect(spy).toHaveBeenCalled();
   });
 
-  it('should call initDownloadFiles when downloadFilesInit emits true', () => {
-    downloadFilesService.downloadFilesInit.next(true);
-    component.handleDownloadFiles();
-    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalled();
+  it('should call switchPopup and setData with correct parameters', () => {
+    component['switchPopups']();
+
+    expect(popupService.switchPopup).toHaveBeenCalledWith(false, PopupType.Product);
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Downloads);
+    expect(popupService.setData).toHaveBeenCalledWith(null);
   });
 
-  it('should not call initDownloadFiles when downloadFilesInit emits false', () => {
-    downloadFilesService.downloadFilesInit.next(false);
-    component.handleDownloadFiles();
-    expect(downloadFilesService.initDownloadFiles).not.toHaveBeenCalled();
+  it('should call switchPopups when openDownloadHistory is called', () => {
+    component.openDownloadHistory();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
   });
 
-  it('should call switchPopup with true and PopupType.RouteFolder when handleDownloadFiles is called and getHideRouteFolderPopup$ emits false', () => {
-    component.handleDownloadFiles();
-    expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+  it('should call switchPopups when openDownloadList is called', () => {
+    component.openDownloadList();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
   });
 
-  it('should call initDownloadFiles when handleDownloadFiles is called and getHideRouteFolderPopup$ emits true', () => {
-    searchFacade.getHideRouteFolderPopup$ = of(true);
+  it('should call downloadFilesInit.next when startFileDownload is called', () => {
+    const nextSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
-    component.handleDownloadFiles();
+    component['startFileDownload']();
 
-    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalled();
+    expect(nextSpy).toHaveBeenCalled();
+  });
+
+  it('should call switchPopup with true and RouteFolder when showRouteFolderPopup is called', () => {
+    component['showRouteFolderPopup']();
+
+    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.RouteFolder);
+  });
+
+  it('should call showRouteFolderPopup when hidePopup is false', () => {
+    const startFileDownloadSpy = jest.spyOn(component as any, 'startFileDownload');
+    const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+
+    component.hideRoutePopupResolver(false);
+
+    expect(showRouteFolderPopupSpy).toHaveBeenCalled();
+    expect(startFileDownloadSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call startFileDownload when hidePopup is true', () => {
+    const startFileDownloadSpy = jest.spyOn(component as any, 'startFileDownload');
+    const showRouteFolderPopupSpy = jest.spyOn(component as any, 'showRouteFolderPopup');
+
+    component.hideRoutePopupResolver(true);
+
+    expect(startFileDownloadSpy).toHaveBeenCalled();
+    expect(showRouteFolderPopupSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call hideRoutePopupResolver when guestTermsComplete is true and termsPopupType is Product', () => {
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+
+    component['subscribeToGuestTerms']();
+
+    guestTermsService.guestTermsComplete.next(true);
+    guestTermsService.guestTermsPopupType.next(PopupType.Product);
+
+    expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
   });
 });

@@ -14,7 +14,6 @@ describe('TrimbleContentExplorerContainerComponent', () => {
 
   beforeEach(async () => {
     stateService = stateService = MockService(StateService, {
-      featureMigrateLegacyItems$: of(false),
       featureTopazUserPricing$: of(false),
       searchProviderConfigs$: EMPTY,
     });

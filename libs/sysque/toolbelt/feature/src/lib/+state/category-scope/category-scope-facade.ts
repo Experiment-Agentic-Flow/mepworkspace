@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { ICategoryScopeFacade } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, from, Observable } from 'rxjs';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
@@ -36,7 +36,6 @@ import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-
 })
 export class CategoryScopeFacade implements ICategoryScopeFacade {
   windowKey: BehaviorSubject<string> = new BehaviorSubject<string>('');
-  private readonly closed$ = new Subject<void>();
   constructor(
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
@@ -45,6 +44,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private sysqueStateService: SysQueStateService,
     private stateMangerSvc: SystemStateManager
   ) {}
+
+  public isTooltipOn(): Observable<boolean>{
+    return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsTooltipOn));
+  }
 
   public updateManageDestStateFittingListPropertyForCopiedItem(state: SysqueElectricalState, item: Item): void {
     let currentState = this.sysqueStateService.getManageDestState();

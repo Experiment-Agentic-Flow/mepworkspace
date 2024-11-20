@@ -3,18 +3,31 @@ import { Router } from '@angular/router';
 import { SupportComponent } from './support.component';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { BehaviorSubject } from 'rxjs';
 
 describe('SupportComponent', () => {
   let component: SupportComponent;
   let fixture: ComponentFixture<SupportComponent>;
   let router: Router;
+  let popupControlServiceStub: Partial<PopupControlService>;
 
   beforeEach(async () => {
+    popupControlServiceStub = {
+      showProductPopup: new BehaviorSubject(true),
+      showDownloadsPopup: new BehaviorSubject(true),
+      showSignInPopup: new BehaviorSubject(true),
+      showGuestPopup: new BehaviorSubject(true),
+    };
+
     const routerSpy = { navigateByUrl: jest.fn() };
 
     await TestBed.configureTestingModule({
       declarations: [SupportComponent],
-      providers: [{ provide: Router, useValue: routerSpy }],
+      providers: [
+        { provide: PopupControlService, useValue: popupControlServiceStub },
+        { provide: Router, useValue: routerSpy },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -36,5 +49,13 @@ describe('SupportComponent', () => {
   it('should not navigate if searchKey is empty', () => {
     component.startSearchProcess('');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('should initialize popup visibility observables', () => {
+    component.ngOnInit();
+    expect(component.isProductPopupVisible$).toBe(popupControlServiceStub.showProductPopup);
+    expect(component.isDownloadsPopupVisible$).toBe(popupControlServiceStub.showDownloadsPopup);
+    expect(component.isSignInPopupVisible$).toBe(popupControlServiceStub.showSignInPopup);
+    expect(component.isGuestPopupVisible$).toBe(popupControlServiceStub.showGuestPopup);
   });
 });

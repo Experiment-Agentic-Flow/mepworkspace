@@ -2,23 +2,25 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { Subject, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationsApiService } from './annotations-api.service';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
+  let annotationsService: AnnotationsService;
   let actions$: Subject<any>;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationQtyOrLinkChanged$: of({ changedAnnotationGroupIds: ['123'] }),
       annotationGroups$: of(<any>[{ id: '123' }, { id: '456' }]),
-      filteredAnnotationGroups$: of([
-        { id: 'filtered-annotation-group-id-1' } as AnnotationGroup,
-        { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
-      ] as AnnotationGroup[]),
+      filterableAnnotationGroups$: EMPTY,
+      get filteredAnnotationGroups$() {
+        return EMPTY;
+      },
       currentAdderOrElevationValue$: of(12345),
       get currentAnnotation$() {
         return of(undefined);
@@ -30,10 +32,14 @@ describe('AnnotationsApiService', () => {
 
     actions$ = new Subject();
 
+    annotationsService = MockService(AnnotationsService);
+    spyOnAllFunctions(annotationsService);
+
     TestBed.configureTestingModule({
       providers: [
         AnnotationsApiService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AnnotationsService, useValue: annotationsService },
         { provide: Actions, useValue: actions$ },
       ],
     });
@@ -61,17 +67,35 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('filteredAnnotationGroups$', () => {
-    it('should return the filtered annotation groups', (done) => {
+  describe('filterableAnnotationGroups$', () => {
+    it('should return the annotations groups for the current sub job', () => {
+      const annotationsGroups = [
+        { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
+        { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
+      ];
+      annotationsFacade.filterableAnnotationGroups$ = of(annotationsGroups);
       const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
 
-      api.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
-        expect(filteredAnnotationGroups).toEqual([
-          { id: 'filtered-annotation-group-id-1' } as AnnotationGroup,
-          { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
-        ] as AnnotationGroup[]);
-        done();
-      });
+      api.filterableAnnotationGroups$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(annotationsGroups);
+    });
+  });
+
+  describe('filteredAnnotationGroups$', () => {
+    it('should return the annotations groups by filters and sub job or non takeoffs', () => {
+      const annotationsGroups = [
+        { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
+        { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
+      ];
+      spyOnProperty(annotationsFacade, 'filteredAnnotationGroups$', 'get').and.returnValue(of(annotationsGroups));
+      const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
+
+      api.filteredAnnotationGroups$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(annotationsGroups);
     });
   });
 
@@ -132,6 +156,18 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('deleteAnnotationGroupById', () => {
+    it('should delete the annotation group by id', () => {
+      const groupId = 'group-id';
+      const api = TestBed.inject(AnnotationsApiService);
+      const deleteAnnotationGroupByIdSpy = spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+
+      api.deleteAnnotationGroupById(groupId);
+
+      expect(deleteAnnotationGroupByIdSpy).toHaveBeenCalledWith(groupId);
+    });
+  });
+
   describe('setOrderAndSaveAnnotationGroups', () => {
     it('should set the order and save the annotation groups', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -140,6 +176,16 @@ describe('AnnotationsApiService', () => {
       api.setOrderAndSaveAnnotationGroups(['123', '456'], 'back');
 
       expect(setOrderAndSaveAnnotationGroupsSpy).toHaveBeenCalledWith(['123', '456'], 'back');
+    });
+  });
+  describe('resetCurrentAnnotationGroup', () => {
+    it('should reset the current annotation', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const resetCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'resetCurrentAnnotationGroup');
+
+      api.resetCurrentAnnotationGroup();
+
+      expect(resetCurrentAnnotationGroupSpy).toHaveBeenCalled();
     });
   });
 
@@ -200,6 +246,41 @@ describe('AnnotationsApiService', () => {
 
       expect(emits).toBeDefined();
       expect(emits).toEqual([{ id: '123' }]);
+    });
+  });
+
+  describe('getDrawingIdsByTakeoffIds', () => {
+    it('should get drawing ids by takeoff ids', async () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      (annotationsService.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawing-id-1', 'drawing-id-2']);
+
+      const drawingIds = await annotationsApi.getDrawingIdsByTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
+
+      expect(drawingIds).toEqual(['drawing-id-1', 'drawing-id-2']);
+      expect(annotationsService.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['takeoff-id-1', 'takeoff-id-2']);
+    });
+  });
+
+  describe('clearSelectedAnnotations', () => {
+    it('should clear the selected annotations', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const clearSelectedAnnotationsSpy = spyOn(annotationsFacade, 'clearSelectedAnnotations');
+
+      api.clearSelectedAnnotations();
+
+      expect(clearSelectedAnnotationsSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('setSelectedAnnotations', () => {
+    it('should set the selected annotations', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const setSelectedAnnotationsSpy = spyOn(annotationsFacade, 'setSelectedAnnotations');
+      const annotationIds = ['id-1', 'id-2'];
+
+      api.setSelectedAnnotations(annotationIds, true);
+
+      expect(setSelectedAnnotationsSpy).toHaveBeenCalledWith(annotationIds, true);
     });
   });
 });

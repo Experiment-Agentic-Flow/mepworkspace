@@ -16,7 +16,7 @@ export const isExistingTypical = createAction('[Typicals] Is Existing Typical', 
 
 export const editTypical = createAction(
   '[Typicals] Edit Typical',
-  props<{ typicalData: { estimateId: string; name: string } }>()
+  props<{ typicalData: TypicalDefinition }>()
 );
 
 export const addItemsToTypical = createAction('[Typicals] Add Items To Typical', props<{ typicalInfo: {typicalHeaderId: string; typicalDefinitionIds: string[] }}>());

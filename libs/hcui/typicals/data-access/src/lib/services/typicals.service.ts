@@ -37,7 +37,7 @@ export class TypicalsService {
     );
   }
 
-  editTypical(typicalData: { estimateId: string; name: string }): Observable<any> {
+  editTypical(typicalData: TypicalDefinition): Observable<any> {
     return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/edit', typicalData);
   }
 

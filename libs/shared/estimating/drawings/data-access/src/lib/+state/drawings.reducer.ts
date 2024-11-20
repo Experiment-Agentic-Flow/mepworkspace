@@ -62,12 +62,16 @@ import {
   setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
+  convertDrawings,
+  resetConvertDrawings,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
+  totalDrawingsToConvert: number;
+  drawingsConverted: number;
   /**
    * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
    */
@@ -99,6 +103,8 @@ export interface DrawingsState {
 
 export const initialState: DrawingsState = {
   convertingList: [],
+  drawingsConverted: 0,
+  totalDrawingsToConvert: 0,
   drawingsList: [],
   previousSelectedIds: [],
   nextSelectedIds: [],
@@ -126,7 +132,13 @@ const reducer = createReducer(
   on(effectsInit, (state) => {
     // Remove any converting items when ngrx bootstraps
     // (otherwise stale data may be restored from local storage)
-    state = { ...state, busy: false, convertingList: [] };
+    state = { 
+      ...state, 
+      busy: false, 
+      convertingList: [],
+      drawingsConverted: 0,
+      totalDrawingsToConvert: 0, 
+    };
 
     // restore initial values for keys that are not already in state
     // (otherwise state restored from local storage may not contain those properties leading to runtime errors)
@@ -155,26 +167,55 @@ const reducer = createReducer(
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId),
   })),
   on(convertDrawingSuccess, (state, action) => {
+    let updatedConvertingList = [...state.convertingList];
+
     if (action.convertId === null) {
       // don't know which file was converted so just remove the first one
-      const convertingList = [...state.convertingList];
-      convertingList.shift();
-      state = {
-        ...state,
-        convertingList,
-      };
+      updatedConvertingList.shift();
     } else {
-      state = {
-        ...state,
-        convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
-      };
+      updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     }
-    return state;
+
+    return {
+      ...state,
+      convertingList: updatedConvertingList,
+      drawingsConverted: state.drawingsConverted + 1
+    };
   }),
   on(convertDrawingError, (state, action) => ({
     ...state,
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
+    drawingsConverted: state.drawingsConverted + 1
   })),
+  on(convertDrawings, (state, action) => {
+    if (state.drawingsConverted === state.totalDrawingsToConvert) {
+      return {
+        ...state,
+        totalDrawingsToConvert: action.totalDrawingsToConvert,
+        drawingsConverted: 0,
+      };
+    }
+    else{
+      return {
+        ...state,
+        totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
+      };
+    }
+  }),
+  on(resetConvertDrawings, (state) => {
+    if (state.drawingsConverted === state.totalDrawingsToConvert) {
+      return {
+        ...state,
+        totalDrawingsToConvert: 0,
+        drawingsConverted: 0,
+      }
+    }
+    else{
+      return {
+        ...state,
+      }
+    }
+  }),
   on(loadDrawings, (state) => ({
     ...state,
     drawingsList: [],

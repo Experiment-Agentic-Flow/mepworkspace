@@ -1,6 +1,5 @@
 import { LogAdded, LogsLoaded } from './logs.actions';
-import { LogsState, Log, initialState, logsReducer } from './logs.reducer';
-import { using } from 'jasmine-test-cases';
+import { Log, LogsState, initialState, logsReducer } from './logs.reducer';
 
 describe('Logs Reducer', () => {
   const getLogsId = (it) => it['id'];
@@ -35,11 +34,13 @@ describe('Logs Reducer', () => {
   });
 
   describe('unknown action', () => {
-    using.cases([undefined], [initialState]).it('should return the initial state', (state) => {
-      const action = {} as any;
-      const result = logsReducer(state, action);
+    [undefined, initialState].forEach((state) => {
+      it('should return the initial state', () => {
+        const action = {} as any;
+        const result = logsReducer(state, action);
 
-      expect(result).toBe(initialState);
+        expect(result).toBe(initialState);
+      });
     });
   });
 });

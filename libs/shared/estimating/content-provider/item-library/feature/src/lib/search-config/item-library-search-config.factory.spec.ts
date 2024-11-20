@@ -15,14 +15,15 @@ import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
   let featureFlagsApi : FeatureFlagsApi ;
 
-  featureFlagsApi  = MockService(FeatureFlagsApi );
-  featureFlagsApi .getFeatureFlagStatus = () => of(false);
+  featureFlagsApi = MockService(FeatureFlagsApi );
+  featureFlagsApi.getFlagStatus = () => signal(false);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -71,7 +72,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     it(`should return configuration that includes a translated name for the provider`, () => {
       const expectedProviderName = 'itemLibrary';
       const transloco = TestBed.inject(TranslocoService);
-      featureFlagsApi .getFeatureFlagStatus = () => of(false);
+      featureFlagsApi.getFlagStatus = () => signal(false);
       jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(expectedProviderName));
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
@@ -121,23 +122,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
   });
 
   describe('Column Configuration', () => {
-    it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is false', () => {
+    it('should return configuration with the supported columns', () => {
       let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
-        of([{ dataField: 'column-a', caption: '' }])
-      );
-
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
-
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-      expect(columnFactory.getColumns).toHaveBeenCalledWith(LaborUnits.TrimbleLabor);
-    });
-
-    it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is true', () => {
-      let searchConfig: ContentSearchProviderConfig;
-      featureFlagsApi .getFeatureFlagStatus = () => of(true);
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
       jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
@@ -158,7 +144,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
         const regionService = TestBed.inject(RegionService);
         let searchConfig: ContentSearchProviderConfig;
-        featureFlagsApi .getFeatureFlagStatus = () => of(false);
+        featureFlagsApi.getFlagStatus = () => signal(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
         
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
@@ -179,7 +165,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
         const regionService = TestBed.inject(RegionService);
         let searchConfig: ContentSearchProviderConfig;
-        featureFlagsApi .getFeatureFlagStatus = () => of(false);
+        featureFlagsApi.getFlagStatus = () => signal(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
         
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
@@ -200,7 +186,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       it(`should set that  getSearchConfig is called with labor ${testCase.laborUnit}`, () => {
         const columnFactory = TestBed.inject(ColumnFactory);
         let searchConfig: ContentSearchProviderConfig;
-        featureFlagsApi .getFeatureFlagStatus = () => of(true);
+        featureFlagsApi.getFlagStatus = () => signal(true);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
         
         jest.spyOn(columnFactory, "getColumns");

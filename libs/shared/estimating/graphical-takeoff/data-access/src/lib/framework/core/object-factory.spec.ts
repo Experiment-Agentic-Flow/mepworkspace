@@ -6,6 +6,7 @@ import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotatio
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricManualCountTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -37,7 +38,7 @@ describe('objectFactory', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get takeoffInProgress() {
-        return undefined;
+        return signal(undefined);
       },
       get elevationValue() {
         return signal(0);
@@ -54,7 +55,7 @@ describe('objectFactory', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    spyOn(fabric, 'Polygon');
+    jest.spyOn(fabric, 'Polygon').mockImplementation();
 
     objectFactory = TestBed.configureTestingModule({
       imports: [
@@ -79,7 +80,7 @@ describe('objectFactory', () => {
     it('should not define left and top options', function () {
       objectFactory.buildPolygon({ left: 0, top: 0 }, [{ x: 1, y: 2 }]);
 
-      const options = (fabric.Polygon as any as jasmine.Spy).calls.mostRecent().args[1];
+      const options = jest.spyOn(fabric, 'Polygon').mock.lastCall[1];
       expect(options.left).not.toBeDefined();
       expect(options.top).not.toBeDefined();
     });
@@ -109,7 +110,7 @@ describe('objectFactory', () => {
       fabric.RectangleWorkspace = function (properties) {
         return Object.assign(this, properties);
       } as any;
-      spyOn(objectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+      jest.spyOn(objectFactory, 'getWorkspaceIndexedLabel').mockReturnValue('Indexed Label 1');
 
       const result = objectFactory.buildRectangleWorkspace(
         { label: 'label that should be overriden by the indexed one' },
@@ -131,11 +132,11 @@ describe('objectFactory', () => {
         });
       } as any;
 
-      spyOn(objectFactory, 'getWorkspaceIndexedLabel').and.returnValue('Indexed Label 1');
+      jest.spyOn(objectFactory, 'getWorkspaceIndexedLabel').mockReturnValue('Indexed Label 1');
 
       const result = objectFactory.buildPolygonWorkspace({}, [{ x: 1, y: 2 }]);
       expect(result).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           type: AnnotationType.polygonWorkspace,
           groupType: AnnotationGroupType.polygonWorkspace,
           points: [{ x: 1, y: 2 }],
@@ -183,9 +184,9 @@ describe('objectFactory', () => {
     });
 
     it('should set baseStroke as default options.baseStroke', () => {
-      spyOnProperty(annotationStylesApi, 'activeStyle').and.returnValue(
-        signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style)
-      );
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style));
       const options = {
         highlighterStroke: null,
       };
@@ -262,21 +263,21 @@ describe('objectFactory', () => {
 
   describe('buildCircle', () => {
     it('should include item description if it is defined for the takeoff in progress', () => {
-      const takeoffInProgressSpy = spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffInProgress');
+      const takeoffInProgressSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress');
       {
-        takeoffInProgressSpy.and.returnValue(undefined);
+        takeoffInProgressSpy.mockReturnValue(undefined);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        takeoffInProgressSpy.and.returnValue({ itemDescription: undefined } as TakeoffInProgress);
+        takeoffInProgressSpy.mockReturnValue({ itemDescription: undefined } as TakeoffInProgress);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBeUndefined();
       }
 
       {
-        takeoffInProgressSpy.and.returnValue({ itemDescription: 'test description' } as TakeoffInProgress);
+        takeoffInProgressSpy.mockReturnValue({ itemDescription: 'test description' } as TakeoffInProgress);
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }

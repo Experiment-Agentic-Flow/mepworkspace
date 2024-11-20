@@ -41,4 +41,42 @@ describe('DrawingCompare Selectors', () => {
       expect(result2).toEqual(true);
     });
   });
+
+  describe('getShowNewVersionToast()', () => {
+    it('should return the current showNewVersionToast state', () => {
+      state.drawingCompare.showNewVersionToast = false;
+      const result = DrawingCompareSelectors.getShowNewVersionToast(state);
+      expect(result).toEqual(false);
+
+      const state2 = {
+        drawingCompare: {
+          ...initialDrawingCompareState,
+          showNewVersionToast: true,
+        },
+      };
+
+      const result2 = DrawingCompareSelectors.getShowNewVersionToast(state2);
+      expect(result2).toEqual(true);
+    });
+  });
+
+  describe('getDrawingCompareMode()', () => {
+    it('should return the current drawingCompareMode state', () => {
+      state.drawingCompare.drawingCompareMode = false;
+
+      let result: boolean;
+      result = DrawingCompareSelectors.getDrawingCompareMode(state);
+      expect(result).toEqual(false);
+
+      state = {
+        drawingCompare: {
+          ...initialDrawingCompareState,
+          drawingCompareMode: true,
+        },
+      };
+
+      result = DrawingCompareSelectors.getDrawingCompareMode(state);
+      expect(result).toEqual(true);
+    });
+  });
 });

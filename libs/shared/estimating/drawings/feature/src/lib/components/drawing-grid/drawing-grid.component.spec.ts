@@ -44,6 +44,7 @@ import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -137,6 +138,8 @@ describe('DrawingGridComponent', () => {
       busy$: of(false),
       convertingDrawings$: EMPTY,
       currentActiveAndInactiveDrawings$: EMPTY,
+      drawingsConverted$: EMPTY,
+      totalDrawingsToConvert$: EMPTY,
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -197,6 +200,7 @@ describe('DrawingGridComponent', () => {
         MockComponent(VersionDrawingsProgressDialogComponent),
         MockComponent(VersionDrawingsFailuresDialogComponent),
         MockComponent(SnackbarComponent),
+        MockComponent(DrawingsConvertedProgressComponent)
       ],
 
       providers: [
@@ -872,6 +876,44 @@ describe('DrawingGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
+  it('should refresh the grid and set the drawings count if isProgressDialogVisible = false', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
+    createComponent();
+    component.drawingsCount = 5;
+    component.isProgressDialogVisible = false;
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
+    expect(component.drawingsCount).toEqual(1);
+  });
+
+  it('should not refresh the grid if isProgressDialogVisible = true', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
+    createComponent();
+    component.drawingsCount = 5;
+    component.isProgressDialogVisible = true;
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.option).not.toHaveBeenCalled();
+    expect(component.drawingsCount).toEqual(5);
+  });
+
   it('should find old scale data is already existing in oldscales array', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
@@ -1434,6 +1476,26 @@ describe('DrawingGridComponent', () => {
 
         expect(connectFoldersDropdownItem).toBeDefined();
       });
+
+      it('should show the total drawings', () => {
+        createComponent();
+
+        const totalDrawingsItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'total-drawings'
+        );
+
+        expect(totalDrawingsItem).toBeDefined();
+      });
+    });
+
+    describe('drawingsBeingConvertedStatus', () => {
+      it('should appear as the first item on the toolbar', () => {
+        createComponent();
+
+        const firstItem = component.gridOptions.toolbarOptions.items[0];
+
+        expect(firstItem.id).toEqual('drawings-being-converted-status');
+      });
     });
 
     describe('Delete button', () => {
@@ -1784,6 +1846,33 @@ describe('DrawingGridComponent', () => {
       expect(hasTheSameReference).toEqual(false);
     });
 
+    it('should set the drawingsConvertedCount ', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.drawingsConverted$ = of(10);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 0;
+
+      component.ngOnInit();
+
+      expect(component.drawingsConvertedCount).toEqual(10);
+    });
+
+    it('should set the totalDrawingsBeingConverted count ', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(20);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(20);
+    });
+
+
     it('should set hasPendingAIDetection = true if there are automated searches in pending', () => {
       const drawings: Drawing[] = [{ id: 'drawing-1', pngPath: 'drawing-url-1' } as Drawing];
       const pendingAIDetections: AIDetectionStatus[] = [{ drawingUrl: 'drawing-url-1', categories: ['category-1'] }];
@@ -1900,6 +1989,18 @@ describe('DrawingGridComponent', () => {
       component.closeVersionDrawingsLinkModal();
 
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call resetConvertDrawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingFacade, 'resetConvertDrawings');
+      createComponent();
+     
+      component.ngOnDestroy();
+
+      expect(drawingFacade.resetConvertDrawings).toHaveBeenCalled();
     });
   });
 
@@ -2116,6 +2217,52 @@ describe('DrawingGridComponent', () => {
       expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
       expect(component.failuresDialogVisible).toEqual(true);
       expect(component.isProgressDialogVisible).toEqual(false);
+    });
+
+    it(`should set the drawingVersioningResults to an object containing both successes and failures`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          correlationId: 'cor_1234',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
+        },
+        {
+          correlationId: 'cor_5678',
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.drawingVersioningResults).toEqual({
+        totalSuccesses: 1,
+        totalFailures: 1,
+        failures: [
+          {
+            correlationId: 'cor_1234',
+            originalDrawingId: '1234',
+            originalDrawingName: 'current_drawing_1',
+            revisedDrawingId: '567',
+            estimateId: 'estimate-id',
+          },
+        ]
+      });
     });
   });
 

@@ -62,7 +62,7 @@ describe('DiscoverySearchAdapter', () => {
     const subject = TestBed.inject(DiscoverySearchAdapterFactory);
     const adapter = subject.createAdapter([]);
 
-    expect(adapter.filterCategoriesSupported).toBeTrue();
+    expect(adapter.filterCategoriesSupported).toBeTruthy();
   });
 
   Object.values(LaborUnits).forEach((laborUnit) => {
@@ -70,10 +70,10 @@ describe('DiscoverySearchAdapter', () => {
       const subject = TestBed.inject(DiscoverySearchAdapterFactory);
       const searchService = TestBed.inject(DiscoverySearchService);
       const toastService = TestBed.inject(MepToastService);
-  
+
       const filters = [{ filterProperty: 'filter-key', filterHeading: 'filter-heading' }];
       const adapter = subject.createAdapter([], filters, laborUnit);
-  
+
       expect(adapter).toEqual(new DiscoverySearchAdapter(searchService, toastService, [], filters, laborUnit));
     });
   });

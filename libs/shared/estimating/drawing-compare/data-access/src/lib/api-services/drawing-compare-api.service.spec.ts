@@ -12,6 +12,7 @@ describe('DrawingCompareApiService', () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       showNewVersionOverlay$: of(false),
       toggleNewVersionOverlay: jest.fn(),
+      setDrawingCompareMode: jest.fn(),
     });
 
     jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
@@ -46,6 +47,15 @@ describe('DrawingCompareApiService', () => {
       subject.toggleNewVersionOverlay(true);
 
       expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('setDrawingCompareMode', () => {
+    it('should call set drawing compare mode', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.setDrawingCompareMode(true);
+
+      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
     });
   });
 });

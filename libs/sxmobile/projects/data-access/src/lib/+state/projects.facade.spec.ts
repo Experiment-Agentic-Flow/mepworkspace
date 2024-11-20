@@ -12,8 +12,8 @@ import {
   IndustryType,
   ProcurementProject,
   PurchaseList,
-  SortOrder,
   RequisitionStatuses,
+  SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
@@ -216,12 +216,12 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setSearchQuery', () => {
-    it('should dispatch a setSearchQuery action', () => {
+  describe('setSearchText', () => {
+    it('should dispatch a setSearchText action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setSearchQuery('test');
+      projectsFacade.setSearchText('test');
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchQuery({ searchQuery: 'test' }));
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchText({ searchText: 'test' }));
     });
   });
 
@@ -233,15 +233,6 @@ describe('ProjectsFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.setCommodityActive({ commodityFilter: 'test', active: true })
       );
-    });
-  });
-
-  describe('setupProductsFacets', () => {
-    it('should dispatch a setupProductsFacets action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setupProductsFacets();
-
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setupProductsFacets());
     });
   });
 
@@ -448,6 +439,36 @@ describe('ProjectsFacade', () => {
           status: RequisitionStatuses.Rejected,
           pageSize: 1,
           pageNumber: 1,
+        })
+      );
+    });
+  });
+
+  describe('toggleDropdownOptions', () => {
+    it('should dispatch a toggleDropdownOptions action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.toggleDropdownOptions(true, 'material');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.toggleDropdownOptions({
+          active: true,
+          dropdownId: 'material',
+        })
+      );
+    });
+  });
+
+  describe('updateRequisitionName', () => {
+    it('should dispatch a updateRequisitionName action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.updateRequisitionName('1', 'test');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.updateRequisitionName({
+          projectId: '1',
+          name: 'test',
         })
       );
     });

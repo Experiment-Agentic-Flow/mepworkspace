@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { filter, startWith, take, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Signal } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
@@ -11,6 +11,8 @@ import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
+import { FeatureFlags } from '../../../../../closeout-flags';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -22,13 +24,15 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   labor$ = this.closeoutFacade.labor$;
   breakdown$ = this.closeoutFacade.breakdown$;
   currency$ = this.stateService.currency$;
+  isFinalPricingLoaded$ = this.closeoutFacade.loadedFinalPricing$;
 
   alive = true;
   finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
-  hasQuotationbyAreaReportEnabled: boolean;
+
+  readonly hasQuotationbyAreaReportEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_QuotationbyAreaReport);
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -51,7 +55,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private closeoutFacade: CloseoutFacade,
     private router: Router,
     private stateService: CloseoutStateService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private reportsApi: ReportsApi
   ) {
     this.router.events
       .pipe(
@@ -62,12 +67,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       .subscribe((navEvent: NavigationEnd) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
-
-    this.featureFlagsApi.featureFlagData$
-      .pipe(take(1))
-      .subscribe(
-        (featureFlags) => (this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport)
-      );
   }
 
   ngOnInit(): void {
@@ -119,8 +118,10 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     this.stateService.exportEstimate(this.selectedEstimate);
   }
 
-  generateQuotation() {
-    this.router.navigateByUrl('/reports');
+  generateQuotation() {  
+    // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
+    this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
+    this.router.navigateByUrl('/quotation');
   }
 
   onDataChange(e) {

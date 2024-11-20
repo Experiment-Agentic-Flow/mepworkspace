@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/graphical-takeoff/data-access/src/test.ts",
-        "tsConfig": "libs/shared/estimating/graphical-takeoff/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/graphical-takeoff/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/graphical-takeoff/data-access/jest.config.ts",
+        "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-data-access"]
     }

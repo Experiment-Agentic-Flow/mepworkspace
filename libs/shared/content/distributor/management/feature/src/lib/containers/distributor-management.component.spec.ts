@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router, Routes } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, RouterModule, Routes } from '@angular/router';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
@@ -30,7 +29,7 @@ describe('DistributorManagementComponent', () => {
       ];
 
       TestBed.configureTestingModule({
-        imports: [RouterTestingModule.withRoutes(routes),
+        imports: [RouterModule.forRoot(routes),
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {
