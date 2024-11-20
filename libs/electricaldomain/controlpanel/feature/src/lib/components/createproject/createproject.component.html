@@ -1,8 +1,8 @@
 <div class="createproject-container">
     <h4>Create Project</h4>
-    <label>Project Name</label>
-    <input id="name" [(ngModel)]="projectName" />
-    <select [(ngModel)]="regulation">
+    <label class="spaced-element">Project Name</label>
+    <input id="name" [(ngModel)]="projectName" class="spaced-element" />
+    <select [(ngModel)]="regulation" class="spaced-element">
         <option *ngFor="let reg of regulations" [ngValue]="reg.display">
             {{reg.display}}
         </option>
