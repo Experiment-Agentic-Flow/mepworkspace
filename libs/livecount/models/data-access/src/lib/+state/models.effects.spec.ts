@@ -210,7 +210,7 @@ describe(ModelsEffects.name, () => {
   });
 
   describe('updateModel$', () => {
-    it('should dispatch updateModelSuccess', () => {
+    it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const serviceSpy = spyOn(serviceStub, 'updateModel').and.returnValue(of(true));
       actions = hot('-a-|', {

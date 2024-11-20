@@ -191,7 +191,7 @@ describe('ModelsService', () => {
   });
 
   describe('updateModel', () => {
-    it('should update Model', () => {
+    it('should call the update Model PATCH API with updateRequest as param and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
       let update3DModelRequest: Update3DModelRequest = {
         id: '1',
