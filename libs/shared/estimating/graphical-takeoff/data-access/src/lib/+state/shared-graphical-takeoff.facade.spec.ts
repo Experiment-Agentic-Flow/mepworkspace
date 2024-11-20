@@ -20,48 +20,7 @@ import { MemoizedSelector, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
-import {
-  annotationsLoaded,
-  cancelRun,
-  cancelRunSuccess,
-  changeCanvasMode,
-  clearMultiPageRunInfo,
-  clearTakeoffInProgress,
-  copy,
-  disableTakeoffEditing,
-  disconnect,
-  drawSearchResults,
-  enableTakeoffEditing,
-  getExistingCounts,
-  getExistingCountsResults,
-  hideAnnotations,
-  openLayerSelector,
-  openStyleSelector,
-  paste,
-  resetActiveTool,
-  selectAnnotationsByGroupIds,
-  selectAnnotationsByTakeoffIds,
-  setCanvasTool,
-  setDpi,
-  setElevationValue,
-  setLoadedDrawing,
-  setMultiPageRunInfo,
-  setPendingCalibration,
-  setPointText,
-  setPolarMode,
-  setTakeoffInProgress,
-  showAnnotations,
-  toggleAddersAndElevations,
-  toggleAddImageNoProjectPopup,
-  toggleIsCanvasViewportSet,
-  toggleIsCrossHairEnabled,
-  toggleIsInitializedCanvasManager,
-  togglePolarOverride,
-  uncountAnnotation,
-  undoInRun,
-  setMergeMode,
-  setSplitMode,
-} from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
@@ -269,7 +228,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleAddImageNoProjectPopup(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(toggleAddImageNoProjectPopup(true));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(true));
     });
   });
 
@@ -282,7 +241,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.selectAnnotationsByTakeoffIds(['1', '2']);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(
-        selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false })
+        SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false })
       );
     });
   });
@@ -296,7 +255,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.selectAnnotationsByGroupIds(['1', '2']);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(
-        selectAnnotationsByGroupIds({ groupIds: ['1', '2'], isExternal: false })
+        SharedGraphicalTakeoffActions.selectAnnotationsByGroupIds({ groupIds: ['1', '2'], isExternal: false })
       );
     });
   });
@@ -310,7 +269,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.drawSearchResults(resultsToDraw);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(drawSearchResults({ resultsToDraw }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }));
     });
   });
 
@@ -323,9 +282,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
       jest
         .spyOn(store, 'dispatch')
-        .mockImplementation((arg) => getExistingCounts({ countableAnnotations }))
+        .mockImplementation((arg) => SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }))
         .mockImplementation(() => {
-          actionsSubject.next(getExistingCountsResults(expectedResult));
+          actionsSubject.next(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts(expectedResult));
         });
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
@@ -343,7 +302,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.copy();
       expect(copySpy).toHaveBeenCalledTimes(1);
-      expect(copySpy).toHaveBeenCalledWith(copy());
+      expect(copySpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.copy());
     });
   });
 
@@ -355,7 +314,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.paste();
       expect(pasteSpy).toHaveBeenCalledTimes(1);
-      expect(pasteSpy).toHaveBeenCalledWith(paste());
+      expect(pasteSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.paste());
     });
   });
 
@@ -367,7 +326,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.undoInRun();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(undoInRun());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.undoInRun());
     });
   });
 
@@ -379,7 +338,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.paste();
       expect(pasteSpy).toHaveBeenCalledTimes(1);
-      expect(pasteSpy).toHaveBeenCalledWith(paste());
+      expect(pasteSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.paste());
     });
   });
 
@@ -390,7 +349,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.undoInRun();
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(undoInRun());
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(SharedGraphicalTakeoffActions.undoInRun());
     });
   });
 
@@ -402,7 +361,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         const dispatchSpy = jest.spyOn(store, 'dispatch').mockClear();
 
         subject.cancelRun(isExternal);
-        expect(dispatchSpy).toHaveBeenCalledWith(cancelRun({ isExternal }));
+        expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRun({ isExternal }));
       });
     });
   });
@@ -418,9 +377,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.cancelRunSuccess(data);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
-      expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
-      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
       expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
     });
 
@@ -458,10 +417,10 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.cancelRunSuccess(data);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
-      expect(dispatchSpy).toHaveBeenCalledWith(cancelRunSuccess(data));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelRunSuccess(data));
       expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalledWith('group-id');
-      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
       expect(annotationsApi.deleteAnnotationGroupById).toHaveBeenCalled();
     });
   });
@@ -503,7 +462,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.setCanvasTool({ name: AnnotationGroupType.arrow }, false);
 
       expect(subject.cancelRun).toHaveBeenCalledWith(false);
-      expect(dispatchSpy).toHaveBeenCalledWith(setCanvasTool({ canvasTool: { name: AnnotationGroupType.arrow } }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.arrow } })
+      );
     });
 
     it('should not cancel run before setting if the same tool is already set', () => {
@@ -517,7 +478,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       expect(subject.cancelRun).not.toHaveBeenCalled();
       expect(dispatchSpy).toHaveBeenCalledWith(
-        setCanvasTool({ canvasTool: { name: AnnotationGroupType.linkedView, paused: true } })
+        SharedGraphicalTakeoffActions.setCanvasTool({
+          canvasTool: { name: AnnotationGroupType.linkedView, paused: true },
+        })
       );
     });
   });
@@ -530,7 +493,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.resetActiveTool();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(resetActiveTool());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.resetCanvasTool());
     });
   });
 
@@ -554,15 +517,19 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       // should await a microtask before setting the canvas tool
       expect(dispatchSpy).not.toHaveBeenCalledWith(
-        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+        SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
       );
-      expect(dispatchSpy).not.toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
+      );
       await Promise.resolve();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+        SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
       );
-      expect(dispatchSpy).toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
+      );
     });
 
     it('should not set canvas tool if in link step', async () => {
@@ -584,15 +551,19 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       // should await a microtask before setting the canvas tool
       expect(dispatchSpy).not.toHaveBeenCalledWith(
-        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+        SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
       );
-      expect(dispatchSpy).not.toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
+      expect(dispatchSpy).not.toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
+      );
       await Promise.resolve();
 
       expect(dispatchSpy).not.toHaveBeenCalledWith(
-        setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
+        SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
       );
-      expect(dispatchSpy).toHaveBeenCalledWith(setTakeoffInProgress({ takeoffInProgress: takeoff }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
+      );
     });
   });
 
@@ -603,7 +574,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearTakeoffInProgress();
-      expect(dispatchSpy).toHaveBeenCalledWith(clearTakeoffInProgress());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearTakeoffInProgress());
     });
   });
 
@@ -615,7 +586,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.changeCanvasMode(MODES.select);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(changeCanvasMode({ mode: MODES.select }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.changeCanvasMode({ mode: MODES.select }));
     });
   });
 
@@ -626,7 +597,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setElevationValue(10);
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setElevationValue({ elevationValue: 10 }));
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+        SharedGraphicalTakeoffActions.setElevationValue({ elevationValue: 10 })
+      );
     });
   });
 
@@ -638,7 +611,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setMultiPageRunInfo(multiPageRunInfo);
-      expect(dispatchSpy).toHaveBeenCalledWith(setMultiPageRunInfo({ multiPageRunInfo }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setMultiPageRunInfo({ multiPageRunInfo }));
     });
   });
 
@@ -649,7 +622,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.clearMultiPageRunInfo();
-      expect(dispatchSpy).toHaveBeenCalledWith(clearMultiPageRunInfo());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
     });
   });
 
@@ -662,7 +635,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setPendingCalibration({ drawingId: 'drawingId' });
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(setPendingCalibration({ calibration }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
     });
   });
 
@@ -673,7 +646,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.enableTakeoffEditing();
-      expect(dispatchSpy).toHaveBeenCalledWith(enableTakeoffEditing());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.enableTakeoffEditing());
     });
   });
 
@@ -684,7 +657,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.disableTakeoffEditing();
-      expect(dispatchSpy).toHaveBeenCalledWith(disableTakeoffEditing());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.disableTakeoffEditing());
     });
   });
 
@@ -695,7 +668,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setPolarMode(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(setPolarMode({ isActive: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPolarMode({ isActive: true }));
     });
   });
 
@@ -706,7 +679,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleIsInitializedCanvasManager(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(toggleIsInitializedCanvasManager({ initialize: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager({ initialize: true })
+      );
     });
   });
 
@@ -717,7 +692,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleIsCanvasViewportSet(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(toggleIsCanvasViewportSet({ isSet: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet({ isSet: true })
+      );
     });
   });
 
@@ -728,7 +705,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.toggleIsCrossHairEnabled(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(toggleIsCrossHairEnabled({ isEnabled: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled({ isEnabled: true })
+      );
     });
   });
 
@@ -739,7 +718,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setPointText(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(setPointText({ isActive: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPointText({ isActive: true }));
     });
   });
 
@@ -750,7 +729,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.showAnnotations();
-      expect(dispatchSpy).toHaveBeenCalledWith(showAnnotations());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.showAnnotations());
     });
   });
 
@@ -761,7 +740,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.hideAnnotations();
-      expect(dispatchSpy).toHaveBeenCalledWith(hideAnnotations());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.hideAnnotations());
     });
   });
 
@@ -773,7 +752,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.openLayerSelector();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(openLayerSelector());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.openLayerSelector());
     });
   });
 
@@ -785,7 +764,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.openStyleSelector();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(openStyleSelector());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.openStyleSelector());
     });
   });
 
@@ -1105,7 +1084,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.uncountAnnotation();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(uncountAnnotation());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.uncountAnnotation());
     });
   });
 
@@ -1116,7 +1095,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setMergeMode(true);
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setMergeMode({ isMerged: true }));
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+        SharedGraphicalTakeoffActions.setMergeMode({ isMerged: true })
+      );
     });
   });
 
@@ -1127,7 +1108,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setSplitMode(true);
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(setSplitMode({ isSplit: true }));
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+        SharedGraphicalTakeoffActions.setSplitMode({ isSplit: true })
+      );
     });
   });
 
@@ -1139,7 +1122,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.disconnect();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(disconnect());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.disconnect());
     });
   });
 
@@ -1151,7 +1134,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.togglePolarOverride();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(togglePolarOverride());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.togglePolarOverride());
     });
   });
 
@@ -1163,7 +1146,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.toggleAddersAndElevations();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(toggleAddersAndElevations());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.toggleAddersAndElevations());
     });
   });
 
@@ -1176,7 +1159,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setLoadedDrawing(drawing);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(setLoadedDrawing({ drawing }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setLoadedDrawing({ drawing }));
     });
   });
 
@@ -1186,8 +1169,11 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.annotationsLoaded();
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsLoaded());
+      subject.annotationsLoaded([{ id: 'test' }] as UngroupedAnnotation[]);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.annotationsLoaded({ annotations: [{ id: 'test' }] as UngroupedAnnotation[] })
+      );
     });
   });
 
@@ -1199,7 +1185,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.setDpi(96);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(setDpi({ dpi: 96 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setDpi({ dpi: 96 }));
     });
   });
 

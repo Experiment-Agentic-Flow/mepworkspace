@@ -20,6 +20,7 @@
     "scaleDetected": "Schaal werd automatisch herkend",
     "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
     "calibrateDrawing": "Kalibreren",
+    "drawingsConvertedProgressText": "{{drawingsConverted}} van {{totalDrawingToConvert}} geconverteerd",
     "drawingsText": "tekeningen"
   },
   "takeoff": {
@@ -85,6 +86,7 @@
     "description": "Sommige van uw tekeningen hebben het versiebeheerproces niet doorstaan. U kunt de mislukte versies hier opnieuw proberen.",
     "retryFailedVersions": "Probeer mislukte versies opnieuw",
     "failures": "Mislukkingen",
+    "successes": "Successen",
     "close": "Sluiten",
     "drawingVersioningSuccess": "{{totalDrawings}} tekeningenversies zijn met succes verwerkt en annotaties gekopieerd.",
     "progressDialogText": "Versiebeheer verwerken - {{requestsCompleted}} van {{totalRequests}} tekeningen voltooid...",

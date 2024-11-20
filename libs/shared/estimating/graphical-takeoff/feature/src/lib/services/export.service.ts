@@ -3,13 +3,13 @@ import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/d
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay, PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExportProcessor } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
 import { PdfAnnotator, PdfLoader, PdfUtils } from '@hcworkspace/shared/utilities/pdf';
 import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import JSZip from 'jszip';
 import { map, take } from 'rxjs/operators';
-import { ExportProcessor } from './export.processor';
 
 export const libs = {
   JSZip,
@@ -78,10 +78,8 @@ export class ExportService {
 
   // added this as a single point to handle zero or more overlays with a more standard name
   async exportOverlays(overlays: DrawingOverlay[]): Promise<void> {
-    if (overlays.length === 1)
-      await this.exportOverlay(overlays[0]);  
-    else
-      await this.exportMultipleOverlays(overlays);  
+    if (overlays.length === 1) await this.exportOverlay(overlays[0]);
+    else await this.exportMultipleOverlays(overlays);
   }
 
   async exportOverlay(overlay: DrawingOverlay): Promise<void> {
@@ -89,12 +87,12 @@ export class ExportService {
   }
 
   async exportMultipleOverlays(overlays: DrawingOverlay[]): Promise<void> {
-    const zipFile = new JSZip();
+    const zipFile = new libs.JSZip();
     for (let overlay of overlays) {
       await this.processOverlay(overlay, zipFile);
     }
     zipFile.generateAsync({ type: 'blob' }).then((content) => {
-      saveAs(content, 'DrawingOverlays.zip');
+      libs.saveAs(content, 'DrawingOverlays.zip');
     });
   }
 

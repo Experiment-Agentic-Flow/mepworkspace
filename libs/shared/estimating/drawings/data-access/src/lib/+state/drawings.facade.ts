@@ -60,6 +60,8 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  convertDrawings,
+  resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 import { FeatureFlags } from '../../../../drawings-flags';
@@ -76,7 +78,7 @@ export class DrawingsFacade {
     private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -148,6 +150,10 @@ export class DrawingsFacade {
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
+  totalDrawingsToConvert$ = this.store.select(drawingsQuery.getTotalDrawingsToConvert);
+
+  drawingsConverted$ = this.store.select(drawingsQuery.getDrawingsConverted);
+
   activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
     drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
   );
@@ -161,6 +167,8 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
+    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
+    
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
@@ -351,5 +359,9 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
+  }
+
+  resetConvertDrawings(){
+    this.store.dispatch(resetConvertDrawings());
   }
 }

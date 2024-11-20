@@ -78,29 +78,29 @@ describe('TakeoffPricingComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowColumnReordering: false,
           allowColumnResizing: true,
-          editing: jasmine.objectContaining({
+          editing: expect.objectContaining({
             mode: 'cell',
           }),
         })
       );
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffPricing.priceUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
@@ -120,19 +120,19 @@ describe('TakeoffPricingComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: true,
           caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: true,
           caption: 'coreTakeoffFeature.takeoffPricing.priceUnit',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
         })
@@ -148,7 +148,7 @@ describe('TakeoffPricingComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            refresh: jasmine.createSpy('refresh'),
+            refresh: jest.fn(),
           },
         },
       };
@@ -173,14 +173,14 @@ describe('TakeoffPricingComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffPricing.price  ($)',
           width: '50%',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffPricing.totalPrice  ($)',
           width: '50%',
@@ -200,7 +200,7 @@ describe('TakeoffPricingComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'new caption  ($)',
         })
@@ -215,7 +215,7 @@ describe('TakeoffPricingComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const validatorSpy = spyOn(component.takeoffForm.controls.takeoffPricing, 'addValidators');
+      const validatorSpy = jest.spyOn(component.takeoffForm.controls.takeoffPricing, 'addValidators');
 
       component.ngOnInit();
 
@@ -262,7 +262,7 @@ describe('TakeoffPricingComponent', () => {
   describe('onRowUpdating', () => {
     it('should call priceClear of TakeoffPricingFacade when the price cell has been deleted', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'priceCleared');
+      jest.spyOn(takeoffPricingFacade, 'priceCleared');
 
       initComponent();
 
@@ -277,7 +277,7 @@ describe('TakeoffPricingComponent', () => {
 
     it('should call updatePrice of TakeoffPricingFacade when the price cell has been updated', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'priceUpdated');
+      jest.spyOn(takeoffPricingFacade, 'priceUpdated');
 
       initComponent();
 
@@ -292,7 +292,7 @@ describe('TakeoffPricingComponent', () => {
 
     it('should call clearPriceQuantity of TakeoffPricingFacade when the priceQuantity cell has been deleted', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'priceQuantityCleared');
+      jest.spyOn(takeoffPricingFacade, 'priceQuantityCleared');
 
       initComponent();
 
@@ -307,7 +307,7 @@ describe('TakeoffPricingComponent', () => {
 
     it('should call updatePriceQuantity of TakeoffPricingFacade when the priceQuantity cell has been updated', () => {
       const takeoffPricingFacade = TestBed.inject(TakeoffPricingFacade);
-      spyOn(takeoffPricingFacade, 'priceQuantityUpdated');
+      jest.spyOn(takeoffPricingFacade, 'priceQuantityUpdated');
 
       initComponent();
 
@@ -328,7 +328,7 @@ describe('TakeoffPricingComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
 
       const onRowValidatingEvent = { isValid: false };
       component.onRowValidating(onRowValidatingEvent);
@@ -344,7 +344,7 @@ describe('TakeoffPricingComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffPricing, 'updateValueAndValidity');
 
       const onKeyDownEvent = { event: { key: 'Escape' } };
       component.onKeyDown(onKeyDownEvent);
@@ -357,7 +357,7 @@ describe('TakeoffPricingComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(TakeoffPricingComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
+      jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -382,12 +382,12 @@ describe('TakeoffPricingComponent', () => {
         initComponent();
         const event = {
           parentType: 'dataRow',
-          editorOptions: { onFocusOut: jasmine.createSpy('onFocusOut').and.callThrough() },
+          editorOptions: { onFocusOut: jest.fn() },
           component: {
             hasEditData: () => {
               return testValue;
             },
-            saveEditData: jasmine.createSpy('saveEditData'),
+            saveEditData: jest.fn(),
           },
         };
 
