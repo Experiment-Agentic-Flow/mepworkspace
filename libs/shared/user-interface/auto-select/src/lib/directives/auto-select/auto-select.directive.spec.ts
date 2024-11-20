@@ -13,7 +13,7 @@ describe('AutoSelectDirective', () => {
   it('should select all text in native element when FIRST model value changes', () => {
     const elementRef: ElementRef = { nativeElement: { select() {} } };
     const ngModel: NgModel = <any>{ valueChanges: of({}) };
-    const selectSpy = spyOn(elementRef.nativeElement, 'select');
+    const selectSpy = jest.spyOn(elementRef.nativeElement, 'select');
 
     const directive = new AutoSelectDirective(elementRef, ngModel);
 
@@ -23,7 +23,7 @@ describe('AutoSelectDirective', () => {
   it('should NOT select all text in native element after FIRST model value changes', () => {
     const elementRef: ElementRef = { nativeElement: { select() {} } };
     const ngModel: NgModel = <any>{ valueChanges: of({}, {}, {}) };
-    const selectSpy = spyOn(elementRef.nativeElement, 'select');
+    const selectSpy = jest.spyOn(elementRef.nativeElement, 'select');
 
     const directive = new AutoSelectDirective(elementRef, ngModel);
 
@@ -33,7 +33,7 @@ describe('AutoSelectDirective', () => {
   it('should select when autoSelect input is true', () => {
     const elementRef: ElementRef = { nativeElement: { select() {} } };
     const ngModel: NgModel = <any>{ valueChanges: EMPTY };
-    const selectSpy = spyOn(elementRef.nativeElement, 'select');
+    const selectSpy = jest.spyOn(elementRef.nativeElement, 'select');
 
     const changes: SimpleChanges = <any>{
       autoSelect: {
@@ -51,7 +51,7 @@ describe('AutoSelectDirective', () => {
   it('should NOT select when autoSelect input is false', () => {
     const elementRef: ElementRef = { nativeElement: { select() {} } };
     const ngModel: NgModel = <any>{ valueChanges: EMPTY };
-    const selectSpy = spyOn(elementRef.nativeElement, 'select');
+    const selectSpy = jest.spyOn(elementRef.nativeElement, 'select');
 
     const changes: SimpleChanges = <any>{
       autoSelect: {
