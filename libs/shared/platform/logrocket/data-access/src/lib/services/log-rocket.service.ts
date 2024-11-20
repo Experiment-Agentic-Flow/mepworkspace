@@ -28,7 +28,7 @@ export class LogRocketService {
         if (lr) {
           const userName = x.name;
           const userEmail = x.email;
-
+          console.log('LogRocket enabled for user: ', userName);
           LogRocket.init(this.logRocketKey, {
             network: {
               requestSanitizer: (request) => this.requestSanitizer(request),
