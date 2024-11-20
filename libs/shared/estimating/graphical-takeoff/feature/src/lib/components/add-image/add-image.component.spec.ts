@@ -158,9 +158,9 @@ describe('AddImageComponent', () => {
         files: [file] as any,
       } as HTMLInputElement;
       const event = { target: input as EventTarget } as Event;
-      imageAnnotationProcessor.createImageAnnotation = jest.fn().mockReturnValue('Failed to upload file');
+      imageAnnotationProcessor.createImageAnnotation = jest.fn().mockReturnValue(new Error('Failed to upload file'));
 
-      createComponent(); //TODO ask Vio ce face asta
+      createComponent();
 
       await component.onOpenFiles(event);
       expect(input.value).toEqual('');
