@@ -16,6 +16,8 @@ describe('AppliedResultFilterPanelComponent', () => {
   let appliedResultFilterComponentMock: IAppliedResultFilterPanelComponent;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     appliedResultFilterComponentMock = {
       appliedResultFilters: [],
       filterSelected: new EventEmitter<string>(),
@@ -57,9 +59,10 @@ describe('AppliedResultFilterPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine
-      .createSpy('loadComponent')
-      .and.returnValue(of(appliedResultFilterComponentMock));
+    componentCreatorService.loadComponent = jest
+      .fn()
+      .mockName('loadComponent')
+      .mockReturnValue(of(appliedResultFilterComponentMock));
 
     // Act
     const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
@@ -67,7 +70,7 @@ describe('AppliedResultFilterPanelComponent', () => {
 
     // Assert
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
-      jasmine.any(ContentHostDirective),
+      expect.any(ContentHostDirective),
       '1',
       'appliedResultFilter'
     );
@@ -119,7 +122,7 @@ describe('AppliedResultFilterPanelComponent', () => {
       ] as ResultFilterCategory[]);
 
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
-      const spyFilters = spyOn(resultFilterFacade, 'clearSelectedFilter');
+      const spyFilters = jest.spyOn(resultFilterFacade, 'clearSelectedFilter');
       fixture.detectChanges();
 
       appliedResultFilterComponentMock.filterSelected.emit('1');
@@ -140,7 +143,7 @@ describe('AppliedResultFilterPanelComponent', () => {
       ]);
 
       const fixture = TestBed.createComponent(AppliedResultFilterPanelComponent);
-      const spy = spyOn(resultFilterFacade, 'clearFiltersApplied');
+      const spy = jest.spyOn(resultFilterFacade, 'clearFiltersApplied');
       fixture.detectChanges();
 
       appliedResultFilterComponentMock.clearAllFilters.emit();
