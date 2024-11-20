@@ -1,9 +1,8 @@
 import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { DownloadFile, DownloadHistory, Paginated, Product, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { uniqBy } from 'lodash';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { Paginated, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   FILTER_INITIAL_STATE,
   Filters,
@@ -22,10 +21,6 @@ export interface Vendorweb3dSearchState {
   filtersState: FiltersState;
   filtersData: Filters;
   gridColumnCount: number;
-  downloadsList: ProductDetailsFile[];
-  downloadHistory: Paginated<DownloadHistory>;
-  downloadFiles: DownloadFile[];
-  downloadCSV: string;
 }
 
 export interface SearchPartialState {
@@ -45,21 +40,9 @@ export const initialState: Vendorweb3dSearchState = {
     pageSize: null,
     loading: false,
   },
-  downloadHistory: {
-    items: [],
-    itemCount: null,
-    totalPages: null,
-    totalItems: null,
-    pageNumber: null,
-    pageSize: null,
-    loading: true,
-  },
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
-  downloadsList: [],
-  downloadFiles: [],
-  downloadCSV: null
 };
 
 export const searchReducer = createReducer(
@@ -125,20 +108,6 @@ export const searchReducer = createReducer(
     ...state,
     gridColumnCount: count,
   })),
-  on(searchActions.addDownloads, (state, { productFiles }) => ({
-    ...state,
-    downloadsList: uniqBy([...state.downloadsList, ...productFiles], 'id'),
-  })),
-  on(searchActions.removeDownload, (state, { productFileId }) => ({
-    ...state,
-    downloadsList: state.downloadsList.filter((file) => file.id !== productFileId),
-  })),
-  on(searchActions.clearDownloadsList, (state) => {
-    return {
-      ...state,
-      downloadsList: initialState.downloadsList,
-    };
-  }),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,
     filtersState: filtersState,
@@ -146,55 +115,5 @@ export const searchReducer = createReducer(
   on(searchActions.loadFiltersDataSuccess, (state, { filters }) => ({
     ...state,
     filtersData: filters,
-  })),
-  on(searchActions.loadDownloadHistory, (state) => ({
-    ...state,
-    downloadHistory: {
-      ...state.downloadHistory,
-      loading: true,
-    },
-  })),
-  on(searchActions.loadDownloadHistorySuccess, (state, action) => ({
-    ...state,
-    downloadHistory: {
-      ...action.downloadHistory,
-      loading: false,
-      items: [...(action.downloadHistory?.items ?? [])],
-    },
-  })),
-  on(searchActions.loadDownloadHistoryFailure, (state) => {
-    return {
-      ...state,
-      downloadHistory: {
-        ...state.downloadHistory,
-        loading: false,
-      },
-    };
-  }),
-  on(searchActions.downloadFilesSuccess, (state, { downloadFiles }) => ({
-    ...state,
-    downloadFiles: downloadFiles
-  })),
-  on(searchActions.clearDownloadFiles, (state) => {
-    return {
-      ...state,
-      downloadFiles: initialState.downloadFiles,
-    };
-  }),
-  on(searchActions.clearDownloadsHistory, (state) => {
-    return {
-      ...state,
-      downloadHistory: initialState.downloadHistory,
-    };
-  }),
-  on(searchActions.downloadCSVSuccess, (state, { text }) => ({
-    ...state,
-    downloadCSV: text
-  })),
-  on(searchActions.clearDownloadCSV, (state) => {
-    return {
-      ...state,
-      downloadCSV: null,
-    };
-  }),
+  }))
 );

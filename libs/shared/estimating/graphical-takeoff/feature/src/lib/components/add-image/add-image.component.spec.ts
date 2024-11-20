@@ -9,6 +9,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AddImageWithoutConnectComponent } from '../add-image-without-connect/add-image-without-connect.component';
 import { AddImageComponent } from './add-image.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('AddImageComponent', () => {
   let component: AddImageComponent;
@@ -27,9 +28,7 @@ describe('AddImageComponent', () => {
     imageAnnotationProcessor = MockService(ImageAnnotationProcessor, {
       acceptedFilesExtensions: ['png', 'jpg', 'jpeg'],
     });
-    imageAnnotationProcessor.createImageAnnotation = jasmine
-      .createSpy('ImageAnnotationProcessor.uploadFile')
-      .and.resolveTo(Promise.resolve('connect-file-id'));
+    imageAnnotationProcessor.createImageAnnotation = jest.fn().mockResolvedValue(Promise.resolve('connect-file-id'));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       showAddImageNoProjectPopup$: EMPTY,
@@ -63,20 +62,20 @@ describe('AddImageComponent', () => {
       estimatesFacade.isEstimateLinkedToProject$ = of(true);
       createComponent();
 
-      const clickSpy = spyOn(component.fileInput.nativeElement, 'click');
+      const clickSpy = jest.spyOn(component.fileInput.nativeElement, 'click');
 
       const simpleChanges: SimpleChanges = {
         isOpen: new SimpleChange(false, true, true),
       };
       component.ngOnChanges(simpleChanges);
 
-      expect(clickSpy).toHaveBeenCalledOnceWith();
+      expect(clickSpy).toHaveBeenCalledExactlyOnceWith();
     });
 
     it('should not click file input', () => {
       createComponent();
 
-      const clickSpy = spyOn(component.fileInput.nativeElement, 'click');
+      const clickSpy = jest.spyOn(component.fileInput.nativeElement, 'click');
 
       const simpleChanges: SimpleChanges = {
         isOpen: new SimpleChange(false, false, true),
@@ -90,8 +89,8 @@ describe('AddImageComponent', () => {
   it('should call toggleAddImageNoProjectPopup with true when estimate is not linked to a project', () => {
     estimatesFacade.isEstimateLinkedToProject$ = of(false);
     createComponent();
-    const clickSpy = spyOn(component.fileInput.nativeElement, 'click');
-    const onCloseSpy = spyOn(component.onClose, 'emit');
+    const clickSpy = jest.spyOn(component.fileInput.nativeElement, 'click');
+    const onCloseSpy = jest.spyOn(component.onClose, 'emit');
 
     const simpleChanges: SimpleChanges = {
       isOpen: new SimpleChange(false, true, true),
@@ -100,14 +99,14 @@ describe('AddImageComponent', () => {
 
     expect(clickSpy).not.toHaveBeenCalled();
     expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
-    expect(onCloseSpy).toHaveBeenCalledOnceWith();
+    expect(onCloseSpy).toHaveBeenCalledExactlyOnceWith();
   });
 
   describe('onOpenFiles()', () => {
     it('should emit close event', async () => {
       createComponent();
 
-      const closeSpy = spyOn(component.onClose, 'emit');
+      const closeSpy = jest.spyOn(component.onClose, 'emit');
 
       await component.onOpenFiles({ target: { files: [new File([], 'file.png')] } } as any);
 
@@ -134,7 +133,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles(event);
 
-      expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledOnceWith(file);
+      expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledExactlyOnceWith(file);
     });
 
     it('should reset input value', async () => {
@@ -159,14 +158,11 @@ describe('AddImageComponent', () => {
         files: [file] as any,
       } as HTMLInputElement;
       const event = { target: input as EventTarget } as Event;
-      imageAnnotationProcessor.createImageAnnotation = jasmine
-        .createSpy('ImageAnnotationProcessor.createImageAnnotation')
-        .and.returnValue(new Error('Failed to upload file'));
+      imageAnnotationProcessor.createImageAnnotation = jest.fn().mockReturnValue(new Error('Failed to upload file'));
 
       createComponent();
 
       await component.onOpenFiles(event);
-
       expect(input.value).toEqual('');
     });
   });
@@ -175,22 +171,22 @@ describe('AddImageComponent', () => {
     it('should emit close event', () => {
       createComponent();
 
-      const closeSpy = spyOn(component.onClose, 'emit');
+      const closeSpy = jest.spyOn(component.onClose, 'emit');
 
       component.onCancel();
 
-      expect(closeSpy).toHaveBeenCalledOnceWith();
+      expect(closeSpy).toHaveBeenCalledExactlyOnceWith();
     });
   });
 
   describe('onCloseAddImageNoProjectPopup', () => {
     it('should toggleAddImageNoProjectPopup with false', () => {
       createComponent();
-      const closeSpy = spyOn(component.onClose, 'emit');
+      const closeSpy = jest.spyOn(component.onClose, 'emit');
 
       component.onCloseAddImageNoProjectPopup();
 
-      expect(closeSpy).toHaveBeenCalledOnceWith();
+      expect(closeSpy).toHaveBeenCalledExactlyOnceWith();
       expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(false);
     });
   });

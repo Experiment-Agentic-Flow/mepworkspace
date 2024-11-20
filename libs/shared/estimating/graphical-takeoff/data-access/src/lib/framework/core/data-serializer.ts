@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLegend,
   FabricNoteAnnotation,
   FabricObjectWith,
@@ -16,7 +15,9 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep, groupBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
+import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import { SaveAnnotationGroupsCallbackDataCommand } from './callback.data';
@@ -38,6 +39,8 @@ export default class DataSerializer {
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSerializer: AnnotationSerializer,
+    private legendProcessor: LegendProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {}
@@ -141,7 +144,7 @@ export default class DataSerializer {
       scaleX: legendObj.scaleX,
       scaleY: legendObj.scaleY,
     };
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack, legendPosition);
+    this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
   }
 
   getSaveAnnotationsCommandData(

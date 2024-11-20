@@ -86,5 +86,32 @@
     "TotalLabor": "2.000",
     "Notification": "",
     "Material": "Material123"
+  },
+  // 4
+  // *********************** Assembly ***********************
+  {
+    "ItemType": "ItemType123",
+    "CatalogNumber": "740",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Size": "Size123",
+    "Manufacturer": "Manufacturer123",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "2.00",
+    "Price": "1.23",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1.23",
+    "Labor": "1.111",
+    "Labor2": "2.222",
+    "Labor3": "3.333",
+    "NECANormal": "4.444",
+    "NECADifficult": "5.555",
+    "NECAVeryDifficult": "6.666",
+    "PriceUnit": "1.23",
+    "LaborUnit": "1.23",
+    "TotalPrice": "2.00",
+    "TotalLabor": "2.000",
+    "Notification": "",
+    "Material": "Material123"
   }
 ]

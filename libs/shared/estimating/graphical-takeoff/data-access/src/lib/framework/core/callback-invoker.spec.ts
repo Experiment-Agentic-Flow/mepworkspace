@@ -104,18 +104,4 @@ describe('CallbackInvoker', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.deletePreventedCallBack, data);
     });
   });
-
-  describe('invokeToggleLegendCallBack', () => {
-    it('should call CallbackInvoker.invoke with toggleLegend', () => {
-      jest.spyOn(CallbackInvoker, 'invoke');
-
-      CallbackInvoker.invokeToggleLegendCallBack();
-
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        type: CANVAS_CALLBACK_TYPE.legend,
-        name: CANVAS_CALLBACK_NAME.toggleLegend,
-        data: {},
-      });
-    });
-  });
 });

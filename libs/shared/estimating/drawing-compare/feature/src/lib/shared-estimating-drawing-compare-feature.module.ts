@@ -28,9 +28,11 @@ import { CompareDrawingsListComponent } from './components/compare-drawings-list
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
+import { DrawingCompareAlignContainerComponent } from './containers/drawing-compare-align/drawing-compare-align-container.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { DrawingCompareSetupContainerComponent } from './containers/drawing-compare-setup/drawing-compare-setup-container.component';
+import { ScaleChangeNotificationPopUpComponent } from './components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
 
 @NgModule({
   imports: [
@@ -74,17 +76,13 @@ import { SharedEstimatingDrawingCompareDataAccessModule } from '@hcworkspace/sha
     DrawingCompareSidePanelComponent,
     CompareDrawingsListComponent,
     CompareDrawingsToolbarComponent,
-    CompareDrawingsComponent,
+    DrawingCompareAlignContainerComponent,
+    DrawingCompareSetupContainerComponent,
+    ScaleChangeNotificationPopUpComponent
   ],
   exports: [
-    ExportOverlayPopupComponent,
-    OverlaySettingsComponent,
-    SavedOverlaysComponent,
-    SaveOverlayModalComponent,
-    DrawingCompareSidePanelComponent,
-    CompareDrawingsListComponent,
-    CompareDrawingsToolbarComponent,
-    CompareDrawingsComponent,
+    DrawingCompareAlignContainerComponent,
+    DrawingCompareSetupContainerComponent
   ],
   providers: [
     {

@@ -78,6 +78,23 @@ export class DistributionboardCircuitlistComponent implements OnInit {
 
     return devicesName;
   }
+
+  getPhaseDisplayName(circuit: Circuit): string {
+    if (circuit.isThreePhase) {
+      return "L123";
+    }
+
+    switch (circuit.specificPhase) {
+      case SpecificPhase.SingleA:
+        return "L1";
+      case SpecificPhase.SingleB:
+        return "L2";
+      case SpecificPhase.SingleC:
+        return "L3";
+      default:
+        return "";
+    }
+  }
 }
 
 export interface DeviceNamePart {

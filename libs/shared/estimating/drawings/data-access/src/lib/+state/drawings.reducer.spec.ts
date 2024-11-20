@@ -15,6 +15,7 @@ import {
   clearSelectedDrawingIds,
   convertDrawingError,
   convertDrawingSuccess,
+  convertDrawings,
   createDrawingVersion,
   createDrawingVersionError,
   createDrawingVersionSuccess,
@@ -51,6 +52,7 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
+  resetConvertDrawings,
   saveAndSwapDrawingOverlaySuccess,
   saveDocumentToConvert,
   saveDocumentToConvertError,
@@ -69,6 +71,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import exp from 'constants';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -175,32 +178,89 @@ describe('Drawings Reducer', () => {
     });
 
     describe('convertDrawingSuccess', () => {
-      it('if convertId is null, should remove the first drawing from the conversion list', () => {
+      it('if convertId is null, should remove the first drawing from the conversion list and add 1 to the number of drawings converted', () => {
         const state = {
           convertingList: [
             <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
             <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
           ],
+          drawingsConverted: 16
         };
 
         const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: null }));
+
+        expect(result.drawingsConverted).toEqual(17);
         expect(result.convertingList).toEqual([
           <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
         ]);
       });
 
-      it('if convertId is not null, should remove the drawing from the conversion list', () => {
+      it('if convertId is not null, should remove the drawing from the conversion list and add 1 to the number of drawings converted', () => {
         const state = {
           convertingList: [
             <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
             <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
           ],
+          drawingsConverted: 16
         };
 
         const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: 'drawing-id' }));
+        expect(result.drawingsConverted).toEqual(17);
         expect(result.convertingList).toEqual([
           <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
         ]);
+      });
+    });
+
+    describe('convertDrawings', () => {
+      it('should set the totalDrawingsToConvert to value passed in and drawings converted to 0 if drawing conversion is not already in progress', () => {
+        const state = {         
+          drawingsConverted: 16,
+          totalDrawingsToConvert: 16,
+        };
+
+        const result = drawingsReducer(<any>state, convertDrawings({ totalDrawingsToConvert: 22 }));
+
+        expect(result.drawingsConverted).toEqual(0);
+        expect(result.totalDrawingsToConvert).toEqual(22);
+      });
+
+      it('should set the add to the totalDrawingsToConvert with the value passed in and not update drawingsConverted if drawing conversion is already in progress', () => {
+        const state = {         
+          drawingsConverted: 16,
+          totalDrawingsToConvert: 22,
+        };
+
+        const result = drawingsReducer(<any>state, convertDrawings({ totalDrawingsToConvert: 5 }));
+
+        expect(result.drawingsConverted).toEqual(16);
+        expect(result.totalDrawingsToConvert).toEqual(27);
+      });
+    });
+
+    describe('resetConvertDrawings', () => {
+      it('should set the totalDrawingsToConvert to 0 in and drawings converted to 0 if drawing conversion is not already in progress', () => {
+        const state = {         
+          drawingsConverted: 16,
+          totalDrawingsToConvert: 16,
+        };
+
+        const result = drawingsReducer(<any>state, resetConvertDrawings());
+
+        expect(result.drawingsConverted).toEqual(0);
+        expect(result.totalDrawingsToConvert).toEqual(0);
+      });
+
+      it('should not change the totalDrawingsToConvert and not update drawingsConverted if drawing conversion is already in progress', () => {
+        const state = {         
+          drawingsConverted: 16,
+          totalDrawingsToConvert: 22,
+        };
+
+        const result = drawingsReducer(<any>state, resetConvertDrawings());
+
+        expect(result.drawingsConverted).toEqual(16);
+        expect(result.totalDrawingsToConvert).toEqual(22);
       });
     });
 
@@ -672,17 +732,19 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('convertDrawingError - should remove the drawing from the conversion list', () => {
+    it('convertDrawingError - should remove the drawing from the conversion list and add 1 to the number of drawings converted', () => {
       const state = {
         convertingList: [
           <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
         ],
+        drawingsConverted: 16,
       };
 
       const result = drawingsReducer(
         <any>state,
         convertDrawingError({ error: 'error', convertId: 'drawing-id', filename: 'filename.pdf' })
       );
+      expect(result.drawingsConverted).toEqual(17);
       expect(result.convertingList).toEqual([]);
     });
 

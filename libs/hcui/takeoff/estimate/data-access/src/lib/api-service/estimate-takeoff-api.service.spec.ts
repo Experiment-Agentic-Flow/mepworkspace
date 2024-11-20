@@ -4,9 +4,12 @@ import { MockService } from 'ng-mocks';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { of } from 'rxjs';
 import { EstimateTakeoffApiService } from './estimate-takeoff-api.service';
+import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('EstimateTakeoffApiService', () => {
   let estimateTakeoffFacade: EstimateTakeoffFacade;
+  let selectedItemsSignalService: SelectedItemsSignalService;
 
   beforeEach(() => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
@@ -17,8 +20,19 @@ describe('EstimateTakeoffApiService', () => {
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
     });
+
+
+    selectedItemsSignalService = MockService(SelectedItemsSignalService, {      
+      setSelectedItems: jest.fn(),
+      getSelectedItems: jest.fn(),
+      deleteSelectedItems: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
-      providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],
+      providers: [
+        EstimateTakeoffApiService, 
+        { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService }],
     });
   });
 
@@ -34,5 +48,34 @@ describe('EstimateTakeoffApiService', () => {
       const api = TestBed.inject(EstimateTakeoffApiService);
       expect(api.toggleTakeoff$).toBe(estimateTakeoffFacade.toggleTakeoff$);
     });
+  });  
+
+  it('should call the getSelectedItems from selectedItemsSignalService', () => {
+    const api = TestBed.inject(EstimateTakeoffApiService);
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+
+    api.getSelectedItems();
+
+    expect(selectedItemsSignalService.getSelectedItems).toHaveBeenCalled();
+  });
+
+  it('should call the setSelectedItems from selectedItemsSignalService', () => {
+    const api = TestBed.inject(EstimateTakeoffApiService);
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+
+    const items = [{ id: '1' } as EstimateLineItem];
+    api.setSelectedItems(items);
+
+    expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith(items);
+  });
+
+  it('should call the deleteSelectedItems from selectedItemsSignalService', () => {
+    const api = TestBed.inject(EstimateTakeoffApiService);
+    const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+
+    const deleteItemIds = ['1', '2'];
+    api.deleteSelectedItems(deleteItemIds);
+
+    expect(selectedItemsSignalService.deleteSelectedItems).toHaveBeenCalledWith(deleteItemIds);
   });
 });

@@ -86,7 +86,7 @@ export class AnnotationDeleteProcessor {
       const group = objectsByGroupId[groupId];
 
       if (group[0].groupType === MiscFabricGroupType.legend) {
-        CallbackInvoker.invokeToggleLegendCallBack();
+        this.sharedGraphicalTakeoffFacade.toggleLegend();
         return false;
       }
 

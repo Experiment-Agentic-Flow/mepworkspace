@@ -1,6 +1,10 @@
 .mep-reports-container {
   height: 100%;
   padding-bottom: 5px;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 35px);
+  }
 }
 
 .controls {

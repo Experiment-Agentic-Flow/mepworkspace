@@ -25,8 +25,8 @@
 //    private By _byClearQuantityButton = By.CssSelector("[class='dx-icon dx-icon-clear']");
 //    private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
 //    private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
-//    private By _byContentSearchInput = By.Id("contentSearchInput");
-//    private By _byContentSource = By.CssSelector("[class='ng-option-label']");
+//    private By _byContentSearchInput = By.Id("contentSearchInput");
+//    private By _byContentSource = By.CssSelector("[class='ng-option-label']");
 //    private By _byDeleteContainer = By.Id("deleteContainer");
 //    private By _byDeleteItemButton = By.Id("deleteAssemblyItemButton");
 //    private By _byDeleteItemButtonDisabled = By.Id("deleteAssemblyItemButton");
@@ -40,12 +40,12 @@
 //    private By _byLeaveButton = By.Id("modalSubmit");
 //    private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
 //    private By _bySearchItemButton = By.Id("btnSearch");
-//    private By _byStayButton = By.Id("modalCancel");
-//    private By _byTooltipDeleteAssemblyItemButton = By.CssSelector(".dx-popup-content-scrollable .dx-template-wrapper");
-//    private By _byXButton = By.CssSelector("[class='ticons ticons-content_close']");
-
+//    private By _byStayButton = By.Id("modalCancel");
+//    private By _byTooltipDeleteAssemblyItemButton = By.CssSelector(".dx-popup-content-scrollable .dx-template-wrapper");
+//    private By _byXButton = By.CssSelector("[class='ticons ticons-content_close']");
+
 //    #endregion By Locators
-
+
 //    #region Methods
         
 //    public void ClearAssemblyName()
@@ -147,10 +147,10 @@
 //      ClickSearchItemByIndex(index);
 //    }
 
-//    public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
-
-//    public void SelectContentSource(string source) => ActionsHelper.ClickOnEqualText(_byContentSource, source);
-
+//    public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
+
+//    public void SelectContentSource(string source) => ActionsHelper.ClickOnEqualText(_byContentSource, source);
+
 //    public void SelectItemByCustomLibraryCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCustomLibraryCatalogNumber, catalogNumber);
 
 //    #endregion Methods
