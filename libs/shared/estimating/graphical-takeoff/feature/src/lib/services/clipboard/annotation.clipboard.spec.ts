@@ -611,6 +611,7 @@ describe('AnnotationClipboard', () => {
 
   describe('paste()', () => {
     beforeEach(() => {
+      //clear all mocks because we have static functions that are not reset
       jest.clearAllMocks();
       spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
     });
