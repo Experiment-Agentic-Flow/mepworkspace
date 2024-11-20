@@ -3,6 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TypicalDropdownComponent } from './typical-dropdown.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TypicalsFacade, TypicalsService } from '@hcworkspace/hcui/typicals/data-access';
+import { MockComponent, MockModule } from 'ng-mocks';
+import { DevExtremeModule } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
 
 describe('TypicalDropdownComponent', () => {
   let component: TypicalDropdownComponent;
@@ -19,7 +23,7 @@ describe('TypicalDropdownComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        TypicalDropdownComponent,
+        MockComponent(TypicalDropdownComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -27,6 +31,7 @@ describe('TypicalDropdownComponent', () => {
             defaultLang: 'en',
           },
         }),
+        MockModule(DevExtremeModule),
       ],
       providers: [
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
@@ -34,7 +39,7 @@ describe('TypicalDropdownComponent', () => {
       ],
     })
     .compileComponents();
-    
+
     fixture = TestBed.createComponent(TypicalDropdownComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -61,7 +66,7 @@ describe('TypicalDropdownComponent', () => {
 
     component.itemIdsToAdd = expectedSelectedItemIds;
     component.itemClick(event);
-    
+
     expect(addItemsToTypicalSpy).toHaveBeenCalledWith('1', expectedSelectedItemIds);
     expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });

@@ -12,7 +12,8 @@ import {
   ProductItem,
   PurchaseList,
   QuantityUom,
-  RequisitionDetails, SearchLoadTypes,
+  RequisitionDetails,
+  SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
@@ -220,10 +221,12 @@ export const projectsReducer = createReducer(
       },
     };
   }),
-  on(projectsActions.setSelectedProject, (state, { project }) => ({
-    ...state,
-    selectedProject: { ...state?.selectedProject, ...project },
-  })),
+  on(projectsActions.setSelectedProject, (state, { project }) => {
+    return {
+      ...state,
+      selectedProject: project ? { ...state?.selectedProject, ...project } : null,
+    };
+  }),
   on(projectsActions.resetSelectedProject, (state) => ({
     ...state,
     selectedProject: initialState.selectedProject,

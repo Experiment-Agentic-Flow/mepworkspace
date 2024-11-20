@@ -13,8 +13,13 @@ describe('TypicalsApiService', () => {
       getTypicalDefinition: jest.fn(),
       resetTypical: jest.fn(),
     });
+
+
     TestBed.configureTestingModule({
-      providers: [TypicalsApiService, { provide: TypicalsFacade, useValue: typicalsFacade }],
+      providers: [
+        TypicalsApiService,
+        { provide: TypicalsFacade, useValue: typicalsFacade },
+      ],
     });
   });
 

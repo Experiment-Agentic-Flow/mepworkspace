@@ -121,7 +121,7 @@ namespace liveCount_e2e.Hooks
         CreateScreenshot();
         _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
       }
-      //DeleteAllJobs();
+      // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
       DeleteAllProjects();
       webDriverManager.ReleaseWebDrivers();
     }

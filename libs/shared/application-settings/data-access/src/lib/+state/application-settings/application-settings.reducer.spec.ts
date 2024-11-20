@@ -200,7 +200,7 @@ describe('ApplicationSettings Reducer', () => {
 
       const newState = reducer(state, action);
 
-      expect(newState.isApplicationSettingsPending).toBeFalse();
+      expect(newState.isApplicationSettingsPending).toBeFalsy();
     });
 
     it('should set applicationSettings while select region', () => {

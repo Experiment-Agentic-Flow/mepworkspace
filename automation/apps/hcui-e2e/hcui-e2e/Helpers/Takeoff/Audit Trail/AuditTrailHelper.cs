@@ -165,5 +165,13 @@ namespace hcui_e2e.Helpers.AuditTrail
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList, 0);
       _projectHelper.DeleteAllProjects();
     }
+
+    public void ClickAuditTrailAndWait()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.ClickColumnPicker();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
   }
 }

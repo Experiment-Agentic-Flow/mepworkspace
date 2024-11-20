@@ -154,12 +154,15 @@ export class CanvasManager {
       }
     });
 
-    effect(() => {
-      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
-      if (toolActive) {
-        this.clearSelection();
-      }
-    });
+    effect(
+      () => {
+        const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+        if (toolActive) {
+          this.clearSelection();
+        }
+      },
+      { allowSignalWrites: true /** may update annotation state to clear selected items */ }
+    );
 
     effect(() => {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
