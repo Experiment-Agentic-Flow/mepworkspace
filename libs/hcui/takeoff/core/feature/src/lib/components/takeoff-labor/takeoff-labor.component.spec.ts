@@ -72,29 +72,29 @@ describe('TakeoffLaborComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowColumnReordering: false,
           allowColumnResizing: false,
-          editing: jasmine.objectContaining({
+          editing: expect.objectContaining({
             mode: 'cell',
           }),
         })
       );
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffLabor.laborQuantity',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffLabor.totalLabor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
@@ -110,7 +110,7 @@ describe('TakeoffLaborComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            refresh: jasmine.createSpy('refresh'),
+            refresh: jest.fn(),
           },
         },
       };
@@ -139,14 +139,14 @@ describe('TakeoffLaborComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
           width: '50%',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'coreTakeoffFeature.takeoffLabor.totalLabor (coreTakeoffFeature.takeoffLabor.hrs)',
           width: '50%',
@@ -166,7 +166,7 @@ describe('TakeoffLaborComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: false,
           caption: 'new caption (coreTakeoffFeature.takeoffLabor.hrs)',
         })
@@ -179,7 +179,7 @@ describe('TakeoffLaborComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const validatorSpy = spyOn(component.takeoffForm.controls.takeoffLabor, 'addValidators');
+      const validatorSpy = jest.spyOn(component.takeoffForm.controls.takeoffLabor, 'addValidators');
 
       component.ngOnInit();
 
@@ -196,13 +196,13 @@ describe('TakeoffLaborComponent', () => {
       component.ngOnInit();
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: true,
           caption: 'coreTakeoffFeature.takeoffLabor.labor (coreTakeoffFeature.takeoffLabor.hrs)',
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: true,
           caption: 'coreTakeoffFeature.takeoffLabor.laborQuantity',
         })
@@ -222,7 +222,7 @@ describe('TakeoffLaborComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
+      jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -263,7 +263,7 @@ describe('TakeoffLaborComponent', () => {
   describe('onRowUpdating', () => {
     it('should call laborHoursCleared of TakeoffLaborFacade when the labor cell has been deleted', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'laborHoursCleared');
+      jest.spyOn(takeoffLaborFacade, 'laborHoursCleared');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -280,7 +280,7 @@ describe('TakeoffLaborComponent', () => {
 
     it('should call laborHoursUpdated of TakeoffLaborFacade when the labor cell has been updated', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'laborHoursUpdated');
+      jest.spyOn(takeoffLaborFacade, 'laborHoursUpdated');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -297,7 +297,7 @@ describe('TakeoffLaborComponent', () => {
 
     it('should call laborQuantityCleared of TakeoffLaborFacade when the laborQuantity cell has been deleted', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'laborQuantityCleared');
+      jest.spyOn(takeoffLaborFacade, 'laborQuantityCleared');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -314,7 +314,7 @@ describe('TakeoffLaborComponent', () => {
 
     it('should call laborQuantityUpdated of TakeoffLaborFacade when the laborQuantity cell has been updated', () => {
       const takeoffLaborFacade = TestBed.inject(TakeoffLaborFacade);
-      spyOn(takeoffLaborFacade, 'laborQuantityUpdated');
+      jest.spyOn(takeoffLaborFacade, 'laborQuantityUpdated');
 
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
@@ -337,7 +337,7 @@ describe('TakeoffLaborComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
 
       const onRowValidatingEvent = { isValid: false };
       component.onRowValidating(onRowValidatingEvent);
@@ -353,7 +353,7 @@ describe('TakeoffLaborComponent', () => {
       component.takeoffForm = new FormGroup([]);
       component.isEditable = true;
       fixture.detectChanges();
-      const updateValueAndValiditySpy = spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
+      const updateValueAndValiditySpy = jest.spyOn(component.takeoffForm.controls.takeoffLabor, 'updateValueAndValidity');
 
       const onKeyDownEvent = { event: { key: 'Escape' } };
       component.onKeyDown(onKeyDownEvent);
@@ -366,7 +366,7 @@ describe('TakeoffLaborComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(TakeoffLaborComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
+      jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -395,12 +395,12 @@ describe('TakeoffLaborComponent', () => {
         fixture.detectChanges();
         const event = {
           parentType: 'dataRow',
-          editorOptions: { onFocusOut: jasmine.createSpy('onFocusOut').and.callThrough() },
+          editorOptions: { onFocusOut: jest.fn() },
           component: {
             hasEditData: () => {
               return testValue;
             },
-            saveEditData: jasmine.createSpy('saveEditData'),
+            saveEditData: jest.fn(),
           },
         };
 
