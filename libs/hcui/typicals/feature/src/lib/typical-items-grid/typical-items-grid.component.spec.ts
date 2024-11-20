@@ -12,6 +12,9 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
