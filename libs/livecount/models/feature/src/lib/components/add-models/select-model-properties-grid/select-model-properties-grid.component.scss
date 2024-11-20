@@ -90,4 +90,12 @@
     }
   }
 
+  ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
+    & > td {
+      background-color: $col_blue_pale;
+      & div.dx-template-wrapper {
+        background-color: $col_blue_pale;
+      }
+    }
+  }
 }
