@@ -1305,10 +1305,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
     {
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
@@ -1325,7 +1322,7 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[0]);
+      _typicalsHelper.CreateTypical(2, typicalsDataList[1],"Area 1");
     }
   }
 }
