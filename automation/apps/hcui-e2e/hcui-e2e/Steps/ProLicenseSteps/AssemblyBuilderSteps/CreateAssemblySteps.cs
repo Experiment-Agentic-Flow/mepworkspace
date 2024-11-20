@@ -22,13 +22,13 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
 
     private AssembliesHelper _assembliesHelper;
     private AssemblyAssertHelper _assemblyAssertHelper;
-    private AssemblyBuilderHelper _assemblyBuilderHelper;    
-    private AssemblyBuilderPage _assemblyBuilderPage;    
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
+    private AssemblyBuilderPage _assemblyBuilderPage;
     private CommonHelper _commonHelper;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
-    public CreateAssemblySteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper, AssemblyBuilderHelper assemblyBuilderHelper, 
+    public CreateAssemblySteps(AssembliesHelper assembliesHelper, AssemblyAssertHelper assemblyAssertHelper, AssemblyBuilderHelper assemblyBuilderHelper,
        AssemblyBuilderPage assemblyBuilderPage, CommonHelper commonHelper, WebDriverManager webDriverManager)
     {
       _assembliesHelper = assembliesHelper;
@@ -88,7 +88,6 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
       _assemblyBuilderHelper.SaveAssembly();
     }
 
-
     [When(@"an assembly is added that has base absolute")]
     public void WhenAnAssemblyIsAddedThatHasBaseAbsolute()
     {
@@ -102,7 +101,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
       _assemblyBuilderHelper.AddItem(_assemblyData[1].itemName);
       _assemblyBuilderHelper.ChangeHowOften(0, "99");
       _assemblyBuilderHelper.ChangeHowMany("99");
-      _assemblyBuilderHelper.ChangeBase(0, "Absolute");
+      _assemblyBuilderHelper.ChangeBase(0, "Absolute", 0);
       _assemblyBuilderHelper.SaveAssembly();
       _assemblyBuilderHelper.CloseAssembly();
     }
@@ -120,7 +119,6 @@ namespace hcui_e2e.Steps.ProLicenseSteps.AssemblyBuilderSteps
       Assert.False(_assemblyBuilderPage.IsDeleteItemButtonDisabled());
       Assert.Equal("Last non-Absolute item cannot be deleted", _assemblyBuilderPage.ReturnTextForTooltipDeleteAssemblyItemButton(0));
     }
-
 
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()

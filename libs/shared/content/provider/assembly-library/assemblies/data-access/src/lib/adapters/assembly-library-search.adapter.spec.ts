@@ -7,7 +7,6 @@ import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   beforeEach(() => {
@@ -24,7 +23,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
             new AssemblyLibrarySearchAdapter(
               assemblyLibrarySearchServiceStub,
               mepToastServiceStub,
-              translocoServiceStub,
+              translocoServiceStub
             ),
         },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
@@ -73,7 +72,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const filters = [] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      spyOn(assemblySearchService, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+      jest.spyOn(assemblySearchService, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -89,7 +88,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      spyOn(assemblySearchService, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+      jest.spyOn(assemblySearchService, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -105,7 +104,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      spyOn(assemblySearchService, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+      jest.spyOn(assemblySearchService, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -126,7 +125,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
       } as any);
-      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValue(pagedSearchResponse);
+      jest.spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').mockReturnValue(pagedSearchResponse);
 
       const emits = [];
       subject
@@ -151,10 +150,10 @@ describe('AssemblyLibrarySearchAdapter', () => {
         message: 'There is a network issue',
       };
 
-      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
+      jest.spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').mockReturnValue(throwError(error));
+      jest.spyOn(toastService, 'error');
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       const emits = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term' }).subscribe(
@@ -177,7 +176,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      spyOn(assemblySearchServiceNew, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+      jest.spyOn(assemblySearchServiceNew, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -193,7 +192,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
-      spyOn(assemblySearchServiceNew, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+      jest.spyOn(assemblySearchServiceNew, 'getAssemblies').mockReturnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
@@ -214,7 +213,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
           { assemblyId: '2', assemblyName: 'assemblyName 2' },
         ],
       } as any);
-      spyOn(assemblySearchServiceNew, 'getAssembliesByKeywordSearch').and.returnValue(pagedSearchResponse);
+      jest.spyOn(assemblySearchServiceNew, 'getAssembliesByKeywordSearch').mockReturnValue(pagedSearchResponse);
 
       const emits = [];
       subject
@@ -239,10 +238,10 @@ describe('AssemblyLibrarySearchAdapter', () => {
         message: 'There is a network issue',
       };
 
-      spyOn(assemblySearchServiceNew, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
+      jest.spyOn(assemblySearchServiceNew, 'getAssembliesByKeywordSearch').mockReturnValue(throwError(error));
+      jest.spyOn(toastService, 'error');
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       const emits = [];
       subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: 'search-term' }).subscribe(
@@ -261,17 +260,20 @@ describe('AssemblyLibrarySearchAdapter', () => {
   describe('loadFilterCategories', () => {
     it('should load filter categories', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      spyOn(assemblyLibrarySearchService, 'getRootFolders')
-        .and.returnValue(of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }]));
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .mockReturnValue(
+          of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }])
+        );
 
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const emits = [];
       subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
 
-      console.log(emits)
+      console.log(emits);
 
       expect(emits[0][0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           filterHeading: 'description',
           filterKey: 'id',
           hasChildren: true,
@@ -279,20 +281,23 @@ describe('AssemblyLibrarySearchAdapter', () => {
       );
     });
   });
-    
+
   describe('loadFilterSubCategories', () => {
     it('should load sub filter categories', () => {
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
-        .withArgs('parentId')
-        .and.returnValue(of([{ id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false }]));
+      jest.spyOn(assemblyLibrarySearchService, 'getFoldersByParentId').mockImplementation((arg) => {
+        if (arg === 'parentId')
+          return of([
+            { id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false },
+          ]);
+      });
 
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const emits = [];
       subject.loadFilterSubCategories('parentId').subscribe((filterCategories) => emits.push(filterCategories));
 
       expect(emits[0][0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           filterHeading: 'description-2',
           filterKey: 'id-2',
           hasChildren: false,

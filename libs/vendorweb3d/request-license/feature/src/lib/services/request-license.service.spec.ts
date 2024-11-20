@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RequestLicenseService } from './request-license.service';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
 import { MockModule } from 'ng-mocks';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
@@ -39,8 +39,8 @@ describe('RequestLicenseService', () => {
       companyName: 'Example Inc.',
       companyAddress: '123 Example Street',
       phoneNumber: '1234567890',
-      numberOfProcurementLicenses: '1',
-      numberOfVdcLicenses: '1',
+      numberOfProcurementLicenses: 1,
+      numberOfVdcLicenses: 1,
     };
 
     requestLicenseService.requestLicense(payload).subscribe((data) => {

@@ -151,6 +151,30 @@ describe('ProtectivedeviceFacade', () => {
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
+    it('should getBulkCombinationOptions', () => {
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const navigationAction = NavigationServiceAction.NoAction;
+      navigationService.action = navigationAction;
+      navigationService.getBulkCombinationOptionsHasBeenCalled = false;
+
+      facade.getBulkCombinationOptions(projectId, ownerId);
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getBulkCombinationOptions(
+        { projectId, ownerId }));
+      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
+      expect(navigationService.getBulkCombinationOptionsHasBeenCalled).toBe(true);
+
+      navigationService.getBulkCombinationOptionsHasBeenCalled = false;
+      facade.getBulkCombinationOptions(projectId, ownerId, navigationAction);
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getBulkCombinationOptions(
+        { projectId, ownerId }));
+      expect(navigationService.action).toBe(navigationAction);
+      expect(navigationService.getBulkCombinationOptionsHasBeenCalled).toBe(true);
+    });
+
     it('should handleNavigationAction: case NavigationServiceAction.Cancel', () => {
       navigationService.action = NavigationServiceAction.Cancel;
 
@@ -226,7 +250,7 @@ describe('ProtectivedeviceFacade', () => {
 
       expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
-      expect(navigationService.action).toBe(NavigationServiceAction.Select);
+      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
     it('should handleNavigationAction: case default', () => {

@@ -557,4 +557,9 @@ export interface DeviceCombinationConductorOptions {
     isConnectedUpstream?: boolean;
 }
 
+// A dictionary where the key is a location id and the value is the options for a device combination.
+export interface DeviceCombinationEntityByLocationId {
+    [index: string]: DeviceCombinationEntity;
+}
+
 export const qpRegulation = 'reg';

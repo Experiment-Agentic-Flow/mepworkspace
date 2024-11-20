@@ -123,16 +123,3 @@ export class FabricExtensionsObject {
     }
   }
 }
-
-declare global {
-  namespace fabric {
-    interface Object {
-      /**
-       * Resizes an object that has been scaled (e.g. by manipulating the handles), setting scale to 1 and
-       * recalculating bounding box where necessary
-       */
-      resizeToScale(): void;
-      _requestRerender(): void;
-    }
-  }
-}

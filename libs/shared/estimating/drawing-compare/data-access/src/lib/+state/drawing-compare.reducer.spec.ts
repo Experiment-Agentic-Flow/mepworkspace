@@ -16,4 +16,24 @@ describe('DrawingCompare Reducer', () => {
     expect(result).toBeDefined();
     expect(result.showNewVersionOverlay).toEqual(true);
   });
+
+  it('should set showNewVersionToast in state when toggleNewVersionToast is executed', () => {
+    const action = DrawingCompareActions.toggleNewVersionToast({ value: true });
+    const result: DrawingCompareState = drawingCompareReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.showNewVersionToast).toEqual(true);
+  });
+
+  describe('setDrawingCompareMode', () => {
+    it('should set drawingCompareMode', () => {
+      const action = DrawingCompareActions.setDrawingCompareMode({
+        isActive: true,
+      });
+
+      const result = drawingCompareReducer(undefined, action);
+
+      expect(result.drawingCompareMode).toBe(true);
+    });
+  });
 });

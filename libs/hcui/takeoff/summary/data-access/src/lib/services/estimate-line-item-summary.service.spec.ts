@@ -4,7 +4,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import $ from 'jquery';
+import * as $ from 'jquery';
 import { of } from 'rxjs';
 
 import { SummaryGridLoadSuccess } from '../+state/summary.actions';
@@ -45,6 +45,7 @@ describe('Estimate Line Item Summary Service', () => {
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     const logsFacadeStub = <any>{
       saveLog() {},
     };
@@ -69,7 +70,7 @@ describe('Estimate Line Item Summary Service', () => {
     it('should validate that an authorization token has been specified', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       expect(() =>
         estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: 'estimate-id', authorizationToken: '' })
@@ -79,7 +80,7 @@ describe('Estimate Line Item Summary Service', () => {
     it('should validate that an estimate id has been specified', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       expect(() =>
         estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: '', authorizationToken: 'token' })
@@ -89,7 +90,7 @@ describe('Estimate Line Item Summary Service', () => {
     it('should setup datasource for the estimate line item summary', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       const result: any = estimateLineItemSummaryService.getDataSourceConfiguration({
         estimateId: 'estimate-id',
@@ -103,7 +104,7 @@ describe('Estimate Line Item Summary Service', () => {
     it('should be configured to load summary view of estimate line items for the specified estimate', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       const datasourceConfig = estimateLineItemSummaryService.getDataSourceConfiguration({
         estimateId: '1',
@@ -111,7 +112,7 @@ describe('Estimate Line Item Summary Service', () => {
       });
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      expect(createStoreSpy.calls.first().args[0].loadUrl).toEqual(`${estimateLineItemURI}/summary/1`);
+      expect(createStoreSpy.mock.calls[0][0].loadUrl).toEqual(`${estimateLineItemURI}/summary/1`);
 
       expect(datasourceConfig.dataSource.filter()).toEqual(['estimateId', '=', '1']);
     });
@@ -119,23 +120,23 @@ describe('Estimate Line Item Summary Service', () => {
     it('should be configured to update the summary estimate line items', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       estimateLineItemSummaryService.getDataSourceConfiguration({ estimateId: '1', authorizationToken: 'token' });
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-      expect(createStoreSpy.calls.first().args[0].updateUrl).toEqual(
+      expect(createStoreSpy.mock.calls[0][0].updateUrl).toEqual(
         `${estimateLineItemURI}/v2/estimatelineitem/records`
       );
     });
 
     it('should be configured to dispatch an action to flag that the summary grid has loaded', async () => {
       const store = TestBed.inject(MockStore);
-      store.dispatch = jasmine.createSpy('dispatch');
+      store.dispatch = jest.fn(() => 'dispatch');
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       const config = estimateLineItemSummaryService.getDataSourceConfiguration({
         estimateId: '1',
@@ -216,14 +217,14 @@ describe('Estimate Line Item Summary Service', () => {
     it('should amend token on header before making request', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       estimateLineItemSummaryService.getDataSourceConfiguration({
         estimateId: 'estimate-id',
         authorizationToken: 'token',
       });
       const beforeSendOptions = { headers: <any>{} };
-      createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+      createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
       expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
     });
@@ -231,7 +232,7 @@ describe('Estimate Line Item Summary Service', () => {
     it('should make the load request with rollup keys', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       estimateLineItemSummaryService.getDataSourceConfiguration({
         estimateId: 'estimate-id',
@@ -239,7 +240,7 @@ describe('Estimate Line Item Summary Service', () => {
       });
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const beforeSendOptions = { headers: <any>{}, url: estimateLineItemURI };
-      createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
+      createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
         `${estimateLineItemURI}?rollUpKeys=${JSON.stringify(['itemId', 'sizeString', 'replacedId'])}`
@@ -249,7 +250,7 @@ describe('Estimate Line Item Summary Service', () => {
     it('should make the load request with group keys for roll up items', () => {
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       estimateLineItemSummaryService.getDataSourceConfiguration({
@@ -258,7 +259,7 @@ describe('Estimate Line Item Summary Service', () => {
         groupKeys: ['manufacturer', 'material'],
       });
       const beforeSendOptions = { headers: <any>{}, url: estimateLineItemURI };
-      createStoreSpy.calls.first().args[0].onBeforeSend('load', beforeSendOptions);
+      createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
 
       expect(beforeSendOptions.url).toEqual(
         `${estimateLineItemURI}?rollUpKeys=${JSON.stringify([
@@ -276,14 +277,14 @@ describe('Estimate Line Item Summary Service', () => {
     const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
     const logsFacade = TestBed.inject(LogsFacade);
 
-    const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    spyOn(logsFacade, 'saveLog');
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+    jest.spyOn(logsFacade, 'saveLog');
 
     estimateLineItemSummaryService.getDataSourceConfiguration({
       estimateId: 'estimate-id',
       authorizationToken: 'token',
     });
-    createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
+    createStoreSpy.mock.calls[0][0].errorHandler(<any>{ message: 'error' });
 
     expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
   });

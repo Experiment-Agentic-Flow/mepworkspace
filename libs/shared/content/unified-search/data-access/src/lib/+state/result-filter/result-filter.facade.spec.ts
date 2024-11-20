@@ -9,6 +9,7 @@ import * as ResultFilterQuery from './result-filter.selectors';
 describe('ResultFilterFacade', () => {
   const scopedStoreStub = MockService(ScopedStore, { select: () => EMPTY });
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [ResultFilterFacade, { provide: ScopedStore, useFactory: () => scopedStoreStub }],
     });
@@ -17,12 +18,15 @@ describe('ResultFilterFacade', () => {
   describe('isPanelOpen$', () => {
     it('should query state for result filter panel is open', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.select = jasmine.createSpy('select').and.callFake((selector) => {
-        if (selector === ResultFilterQuery.getResultFilterPanelOpen) {
-          return of(true);
-        }
-        return EMPTY;
-      });
+      mockStore.select = jest
+        .fn()
+        .mockName('select')
+        .mockImplementation((selector) => {
+          if (selector === ResultFilterQuery.getResultFilterPanelOpen) {
+            return of(true);
+          }
+          return EMPTY;
+        });
 
       const subject = TestBed.inject(ResultFilterFacade);
 
@@ -36,7 +40,7 @@ describe('ResultFilterFacade', () => {
   describe('applyResultFilters', () => {
     it('should dispatch an action to apply result filters', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.resultFiltersApplied([
@@ -64,7 +68,7 @@ describe('ResultFilterFacade', () => {
   describe('closeResultFilterPanel', () => {
     it('should dispatch an action to close result filter panel open', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.closeResultFilterPanel();
@@ -76,7 +80,7 @@ describe('ResultFilterFacade', () => {
   describe('loadResultFilters', () => {
     it('should dispatch an action to load result filters', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(ResultFilterFacade);
 
@@ -89,7 +93,7 @@ describe('ResultFilterFacade', () => {
   describe('openResultFilterPanel', () => {
     it('should dispatch an action to open result filter panel open', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.openResultFilterPanel();
@@ -101,7 +105,7 @@ describe('ResultFilterFacade', () => {
   describe('clearFiltersApplied', () => {
     it('should dispatch an action to clear all the filters applied', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.clearFiltersApplied();
@@ -113,7 +117,7 @@ describe('ResultFilterFacade', () => {
   describe('clearFiltersApplied', () => {
     it('should dispatch an action to clear the selected filter', () => {
       const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(ResultFilterFacade);
 
       subject.clearSelectedFilter('selectedFilterText');

@@ -20,6 +20,9 @@ import { ImageDescriptionType } from 'libs/sysque/shared/ui/src/lib/enums/image-
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
+  if (!inputString) {
+    return [];
+  }
   const stringRows = inputString.trim().split(',');
 
   const result: SysqueSizeRangeItemsVM[] = [];

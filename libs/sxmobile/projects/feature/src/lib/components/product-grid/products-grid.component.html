@@ -1,7 +1,7 @@
-<div class="main" [mepSpinner]="isLoading" mepSpinnerSize="large">
-  <div class="product-container"
+<div class="main">
+  <div class="product-container" #productContainer
        [style.height.px]="containerHeight"
-       [style.width.px]="containerWidth"
+       [style.width]="containerWidth"
        [ngClass]="{'disable': isLoading}"
        (scroll)="onScroll($event)">
     <div [style.height.px]="totalHeight" class="grid-container">
@@ -10,8 +10,8 @@
           [item]="item"
           [type]="ProductTileType.Search"
           [position]="ProductTilePosition.Absolute"
-          [itemHeight]="itemHeight"
-          [margin]="margin"
+          [itemHeight]="config.itemHeight"
+          [margin]="config.margin"
           [cardView]="cardView"
           [cardImageWrapperHeight]="cardImageWrapperHeight"
           [mobileView]="mobileView"

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   COMMAND,
   CanvasCommand,
@@ -11,16 +11,15 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-  let activeCanvasService: ActiveCanvasService;
   let hotkeysService: HotkeysService;
   let stateService: StateService;
   let toolHotkeyService: ToolHotkeyService;
@@ -28,12 +27,6 @@ describe('CanvasToolbarComponent', () => {
   let panTool;
 
   beforeEach(async () => {
-    activeCanvasService = MockService(ActiveCanvasService);
-    activeCanvasService.polarMode$ = of(false);
-    activeCanvasService.pointText$ = of(false);
-    activeCanvasService.isCrossHairEnabled$ = of(false);
-    activeCanvasService.toggleAnnotations$ = EMPTY;
-
     hotkeysService = MockService(HotkeysService, {
       hotkeys: [{ description: 'Show / hide this help menu' } as Hotkey],
     });
@@ -59,7 +52,6 @@ describe('CanvasToolbarComponent', () => {
         HotkeyModule,
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: HotkeysService, useValue: hotkeysService },
         { provide: StateService, useValue: stateService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },
@@ -199,10 +191,10 @@ describe('CanvasToolbarComponent', () => {
     selectTool = component.tools[0];
     panTool = component.tools[1];
 
-    spyOn(component.toolSelectedEvent, 'emit');
-    spyOn(component, 'filterTools').and.callThrough();
-    spyOn(component, 'activateTool').and.callThrough();
-    spyOn(window.console, 'log');
+    jest.spyOn(component.toolSelectedEvent, 'emit').mockImplementation(() => {});
+    jest.spyOn(component, 'filterTools');
+    jest.spyOn(component, 'activateTool');
+    jest.spyOn(window.console, 'log').mockImplementation(() => {});
     fixture.detectChanges();
   });
 
@@ -233,7 +225,7 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should bind hotkeys if keybindings provided', () => {
-    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+    (toolHotkeyService.getHotkeyBindingFromTool as jest.Mock).mockImplementation(((tool, keybindings) => {
       return keybindings[tool.hotkey];
     }) as ToolHotkeyService['getHotkeyBindingFromTool']);
     const keyboardShortcuts = {
@@ -244,16 +236,16 @@ describe('CanvasToolbarComponent', () => {
 
     component.ngOnInit();
 
-    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls;
     expect(hotkeyAddCalls.length).toBe(2);
 
-    const selectHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const selectHotkey = hotkeyAddCalls[0][0] as Hotkey;
     selectHotkey.callback({} as KeyboardEvent, '');
     expect(component.activateTool).toHaveBeenCalledWith(selectTool);
     expect(selectHotkey.combo).toEqual([keyboardShortcuts[KEY_BINDING_ACTION.select]]);
     expect(selectHotkey.description).toEqual((selectTool as CanvasCommand).name);
 
-    const panHotkey = hotkeyAddCalls[1].args[0] as Hotkey;
+    const panHotkey = hotkeyAddCalls[1][0] as Hotkey;
     panHotkey.callback({} as KeyboardEvent, '');
     expect(component.activateTool).toHaveBeenCalledWith(panTool);
     expect(panHotkey.combo).toEqual([keyboardShortcuts[KEY_BINDING_ACTION.pan]]);
@@ -261,7 +253,7 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should not prevent bubbling if the keybindings are Ctrl + V', () => {
-    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+    (toolHotkeyService.getHotkeyBindingFromTool as jest.Mock).mockImplementation(((tool, keybindings) => {
       return keybindings[tool.hotkey];
     }) as ToolHotkeyService['getHotkeyBindingFromTool']);
     const keyboardShortcuts = {
@@ -272,22 +264,22 @@ describe('CanvasToolbarComponent', () => {
 
     component.ngOnInit();
 
-    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls;
     expect(hotkeyAddCalls.length).toBe(2);
 
-    const ctrlVHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const ctrlVHotkey = hotkeyAddCalls[0][0] as Hotkey;
     const ctrlVEvent = { code: 'KeyV', ctrlKey: true, returnValue: undefined } as KeyboardEvent;
     ctrlVHotkey.callback(ctrlVEvent as KeyboardEvent, '');
     expect(ctrlVEvent.returnValue).toBeUndefined();
 
-    const otherHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const otherHotkey = hotkeyAddCalls[0][0] as Hotkey;
     const otherEvent = { code: 'KeyM', ctrlKey: false, returnValue: undefined } as KeyboardEvent;
     otherHotkey.callback(otherEvent as KeyboardEvent, '');
     expect(otherEvent.returnValue).toBe(false);
   });
 
   it('should not try to bind if keybinding is not provided', () => {
-    (toolHotkeyService.getHotkeyBindingFromTool as jasmine.Spy).and.callFake(((tool, keybindings) => {
+    (toolHotkeyService.getHotkeyBindingFromTool as jest.Mock).mockImplementation(((tool, keybindings) => {
       return keybindings[tool.hotkey];
     }) as ToolHotkeyService['getHotkeyBindingFromTool']);
     const keyboardShortcuts = {
@@ -298,10 +290,10 @@ describe('CanvasToolbarComponent', () => {
 
     component.ngOnInit();
 
-    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jasmine.Spy).calls.all();
+    const hotkeyAddCalls = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls;
     expect(hotkeyAddCalls.length).toBe(1); // tried to bind a single one
 
-    const selectHotkey = hotkeyAddCalls[0].args[0] as Hotkey;
+    const selectHotkey = hotkeyAddCalls[0][0] as Hotkey;
     expect(selectHotkey.combo).toEqual([keyboardShortcuts[KEY_BINDING_ACTION.select]]);
   });
 
@@ -339,8 +331,8 @@ describe('CanvasToolbarComponent', () => {
           id: 'aaa',
         };
         const toolButton = { blur() {} } as HTMLElement;
-        spyOn(document, 'getElementById').and.returnValue(toolButton);
-        spyOn(toolButton, 'blur');
+        jest.spyOn(document, 'getElementById').mockReturnValue(toolButton);
+        jest.spyOn(toolButton, 'blur').mockImplementation(() => {});
 
         component.activateTool(mockCommand);
 
@@ -357,8 +349,8 @@ describe('CanvasToolbarComponent', () => {
         };
 
         const toolButton = { blur() {} } as HTMLElement;
-        spyOn(document, 'getElementById').and.returnValue(undefined);
-        spyOn(toolButton, 'blur');
+        jest.spyOn(document, 'getElementById').mockReturnValue(undefined);
+        jest.spyOn(toolButton, 'blur').mockImplementation(() => {});
 
         component.activateTool(mockCommand);
 

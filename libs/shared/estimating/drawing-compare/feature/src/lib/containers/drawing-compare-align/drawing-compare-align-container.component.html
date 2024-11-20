@@ -1,0 +1,86 @@
+<div class="compare-drawings-layout">
+  <mep-compare-drawings-toolbar
+    [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
+    [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
+    [drawingCompareMode]="drawingCompareMode"
+    [isInManualAlignMode]="isInManualAlignMode"
+    [isInRealignMode]="this.drawingCompareConfig?.realignMode"
+    [isNextBtnDisabled]="isNextBtnDisabled"
+    [manualAlignStep]="manualAlignStep"
+    [canCopyAllAnnotations]="canCopyAllAnnotations"
+    (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
+    (activateManualAlignMode)="onActivateManualAlignMode()"
+    (copyAllAnnotations)="onCopyAllAnnotations()"
+    (manualAlignCancel)="onManualAlignCancel()"
+    (manualAlignNext)="onManualAlignNextClick()"
+    (saveOverlay)="onSaveOverlay()"
+    (realignDrawingOverlay)="onRealignDrawingOverlay()"
+  >
+  </mep-compare-drawings-toolbar>
+
+  <mep-canvas-layout>
+    <mep-canvas
+      id="drawingCompareCanvas"
+      [canvasCommand]="activeCommand"
+      (notificationEvent)="onNotifyUser($event)"
+    ></mep-canvas>
+
+    <mep-canvas-navigation-toolbar
+      [isInDrawingCompareMode]="true"
+      (toolSelected)="onToolSelected($event)"
+    ></mep-canvas-navigation-toolbar>
+  </mep-canvas-layout>
+</div>
+
+<!--
+  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
+  (popups, dx side panels, snackbars, etc.).
+-->
+<ng-container>
+  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource"></mep-gt-keyboard-shortcuts>
+
+  <mep-snackbar
+    *ngIf="snackbarService.autoAlignSuccessConfig"
+    [config]="snackbarService.autoAlignSuccessConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.manualAlignSuccessConfig"
+    [config]="snackbarService.manualAlignSuccessConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.manualAlignStepOneConfig"
+    [config]="snackbarService.manualAlignStepOneConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.manualAlignStepTwoConfig"
+    [config]="snackbarService.manualAlignStepTwoConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.realignSuccessConfig"
+    [config]="snackbarService.realignSuccessConfig"
+  ></mep-snackbar>
+
+  <dx-popup
+    #saveOverlayModal
+    id="saveOverlayModal"
+    [width]="392"
+    [height]="177"
+    [showTitle]="true"
+    [title]="modalParameters?.title"
+    [dragEnabled]="false"
+    [shading]="true"
+    [hideOnOutsideClick]="false"
+    [visible]="modalParameters"
+    (onHidden)="onModalHidden()"
+    (onShown)="onModalShown()"
+    [wrapperAttr]="{ class: 'saveOverlayDxPopup' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <mep-save-overlay-modal [data]="modalParameters"></mep-save-overlay-modal>
+    </div>
+  </dx-popup>
+</ng-container>

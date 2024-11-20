@@ -4,11 +4,10 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxAccordionModule,
@@ -27,15 +26,14 @@ import { ItemQuantityComponent } from './components/item-quantity/item-quantity.
 import { LengthCountAssemblyComponent } from './components/length-count-assembly/length-count-assembly.component';
 import { MeasureTypeComponent } from './components/measure-type/measure-type.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
-import { NotificationCardComponent } from './components/messages/notification-card/notification-card.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
 import { featureScopeFactory } from './transloco.scope';
+
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
-    SharedLegacyUiCommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
     NgSelectModule,
@@ -58,7 +56,6 @@ import { featureScopeFactory } from './transloco.scope';
     ItemQuantityComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
-    NotificationCardComponent,
     ColorSelectorComponent,
     MeasureTypeComponent,
     ScrollIntoViewDirective,
@@ -72,7 +69,6 @@ import { featureScopeFactory } from './transloco.scope';
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
-    NotificationCardComponent,
     ColorSelectorComponent,
     ScrollIntoViewDirective,
     PricingLaborComponent,

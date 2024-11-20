@@ -451,123 +451,186 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public handleStorageEvent(event: StorageEvent): void {
     this.isMsgPopupVisible = false;
-    if (JSON.parse(event.newValue) === '') {
+    if (event.newValue === '') {
       return;
     }
+    const response = JSON.parse(event.newValue);
 
-    if (event.key === GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE) {
-      this.isTetherConfiguration = true;
-      this.popupDialogTitle = GlobalConstants.TetherConfigurationTitle;
-      this.popupDialogBody = GlobalConstants.TetherConfigurationText;
+    switch (event.key) {
+      case GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE: {
+        this.showLinkedProjectMessage();
+        break;
+      }
+      case GlobalConstants.MSG_TITLE:
+      case GlobalConstants.MSG_CONTENT: {
+        this.messageTitleContent();
+        break;
+      }
+      case GlobalConstants.DuplicateItemsUpdate: {
+        if (response) {
+          this.onShowDuplicateError(this.duplicateItemList);
+        }
+        break;
+      }
+      case GlobalConstants.SYSQUE_CONNECT_RESULT: {
+        this.sysqueConnectResult(response);
+        break;
+      }
+      case GlobalConstants.UPDATE_FAMILIES: {
+        this.genericFittingsDialog();
+        break;
+      }
+      case GlobalConstants.DOWNLOAD_MISSING_FAMILIES: {
+        this.handleDownloadMissingFamilies();
+        break;
+      }
+      case GlobalConstants.DOWNLOAD_GENERIC_FAMILIES: {
+        this.handleDownloadgenericFamilies();
+        break;
+      }
+      case GlobalConstants.CHECK_MISSING_FAMILIES: {
+        this.handleCheckMissingFamilies(response);
+        break;
+      }
+      case GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE: {
+        this.handlePanelDataValidationResponse(response);
+        break;
+      }
+      case GlobalConstants.CONVERT_SYSTEM_RESPONSE: {
+        this.handleConvertSystemResponse(response);
+        break;
+      }
+      case GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT: {
+        this.hanldeEditDuplicateItemAlert();
+        break;
+      }
+      case GlobalConstants.NO_SYSTEM_SELECTED: {
+        if (!response) {
+          return;
+        }
+        this.setDialogProperties(GlobalConstants.TitleNoSystemSelected, GlobalConstants.BodyNoSystemSelected);
+        break;
+      }
+      case GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST: {
+        if (!response) {
+          return;
+        }
+        this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.SystemNameDoesNotExist);
+        break;
+      }
+      case GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION: {
+        if (!response) {
+          return;
+        }
+        this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.FeatureMayNotWorkWithSelection);
+        break;
+      }
+      case GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING: {
+        if (!JSON.parse(event.newValue)) {
+          return;
+        }
+        this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.SelectConduitCableTrayFitting);
+        break;
+      }
+    }
+  }
+
+  //#region Handle storage events
+
+  private showLinkedProjectMessage(): void {
+    this.isTetherConfiguration = true;
+    this.popupDialogTitle = GlobalConstants.TetherConfigurationTitle;
+    this.popupDialogBody = GlobalConstants.TetherConfigurationText;
+    this.cd.detectChanges();
+  }
+
+  private messageTitleContent(): void {
+    this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
+    this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
+    if (this.dialogTitle && this.dialogBody) {
+      this.isMsgPopupVisible = true;
       this.cd.detectChanges();
     }
+  }
 
-    if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
-      this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
-      this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
-      if (this.dialogTitle && this.dialogBody) {
-        this.isMsgPopupVisible = true;
-        this.cd.detectChanges();
-      }
+  private sysqueConnectResult(response: SysQueGaugeReturnCodes): void {
+    if (response === SysQueGaugeReturnCodes.ResetAll) {
+      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+      this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
+      this.cd.detectChanges();
+    }
+    if (response === SysQueGaugeReturnCodes.Reset) {
+      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+    }
+    if (response === SysQueGaugeReturnCodes.FaceBased) {
+      this.getFaceBasedAlertInfo();
     }
 
-    if (event.key === GlobalConstants.DuplicateItemsUpdate) {
-      const response = JSON.parse(event.newValue);
-      if (response) {
-        this.onShowDuplicateError(this.duplicateItemList);
-      }
+    if (response === SysQueGaugeReturnCodes.ShowAcrylicSurface) {
+      this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+      return;
     }
-    if (event.key === GlobalConstants.SYSQUE_CONNECT_RESULT) {
-      if (event.newValue === '') {
-        return;
-      }
-      const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
-      if (response === SysQueGaugeReturnCodes.ResetAll) {
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-        this.facade.updateLocalStorage(GlobalConstants.RELOAD_FITTINGS, true);
-        this.cd.detectChanges();
-      }
-      if (response === SysQueGaugeReturnCodes.Reset) {
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-      }
-      if (response === SysQueGaugeReturnCodes.FaceBased) {
-        this.getFaceBasedAlertInfo();
-      }
+    this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
+  }
 
-      if (response === SysQueGaugeReturnCodes.ShowAcrylicSurface) {
-        this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
-        return;
-      }
-      this.facade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
-    }
+  private getFaceBasedAlertInfo(): void {
+    this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
+    this.dialogBody = GlobalConstants.BodyForSysQueConnect;
+    this.isMsgPopupVisible = true;
+  }
 
-    if (event.key === GlobalConstants.UPDATE_FAMILIES) {
-      this.acrylicSurfaceService.hide();
-      this.genericFittingsDialog();
-    }
+  private setDialogProperties(title: string, body: string): void {
+    this.isError = true;
+    this.dialogTitle = title;
+    this.dialogBody = body;
+    this.confirmationButton = GlobalConstants.Dismiss;
+    this.isDisapprovalButtonDisabled = true;
+    this.cd.detectChanges();
+  }
 
-    if (event.key === GlobalConstants.DOWNLOAD_MISSING_FAMILIES) {
-      this.acrylicSurfaceService.hide();
-      from(this.facade.checkIfMissingFamilies())
+  private handleDownloadMissingFamilies(): void {
+    this.acrylicSurfaceService.hide();
+    from(this.facade.checkIfMissingFamilies())
       .pipe(take(1))
       .subscribe((result) => {
         this.checkIfMissingFamilies(result, true);
       });
-    }
-
-    if (event.key === GlobalConstants.DOWNLOAD_GENERIC_FAMILIES) {
-      this.isLoading = true;
-      this.progressBarTitle = GlobalConstants.Downloading;
-      this.progressBarBody = GlobalConstants.GenericFamilies;
-      this.cd.detectChanges();
-    }
-
-    if (event.key === GlobalConstants.CHECK_MISSING_FAMILIES) {
-      this.isLoading = false;
-      this.cd.detectChanges();
-      let response = event.newValue === 'true' ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
-      this.checkIfMissingFamilies(response, false);
-    }
-
-    if (event.key === GlobalConstants.PANEL_DATA_VALIDATION_RESPONSE) {
-      if (event.newValue === '') {
-        return;
-      }
-      this.isMsgPopupVisible = true;
-      this.getApplyPanelAlertInfo(event.newValue);
-      this.cd.detectChanges();
-    }
-
-    if (event.key === GlobalConstants.CONVERT_SYSTEM_RESPONSE) {
-      if (event.newValue === '') {
-        return;
-      }
-      this.isMsgPopupVisible = true;
-      this.getConvertSystemAlertInfo(event.newValue);
-      this.cd.detectChanges();
-    }
-
-    if (event.key === GlobalConstants.SHOW_EDIT_DUPLICATE_ITEM_ALERT) {
-      if (event.newValue === '') {
-        return;
-      }
-      this.isEditDuplicateElectricalItemAlert = true;
-      this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
-      this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
-      this.cd.detectChanges();
-    }
-
-    if(event.key === GlobalConstants.NO_SYSTEM_SELECTED) {
-      if(JSON.parse(event.newValue) === 'true') {
-        this.isError = true;
-        this.dialogTitle = GlobalConstants.TitleNoSystemSelected;
-        this.dialogBody = GlobalConstants.BodyNoSystemSelected;
-        this.confirmationButton = GlobalConstants.Dismiss;
-        this.isDisapprovalButtonDisabled = true;
-        this.cd.detectChanges();
-      }
-    }
   }
+
+  private handleDownloadgenericFamilies(): void {
+    this.isLoading = true;
+    this.progressBarTitle = GlobalConstants.Downloading;
+    this.progressBarBody = GlobalConstants.GenericFamilies;
+    this.cd.detectChanges();
+  }
+
+  private handleCheckMissingFamilies(response: boolean): void {
+    this.isLoading = false;
+    this.cd.detectChanges();
+    let codeResponse = response ? DownloadFamiliesReturnCodes.Download : DownloadFamiliesReturnCodes.NotDownload;
+    this.checkIfMissingFamilies(codeResponse, false);
+  }
+
+  private handlePanelDataValidationResponse(response: PanelCircuitDataReturnCodes): void {
+    this.isMsgPopupVisible = true;
+    this.getApplyPanelAlertInfo(response);
+    this.cd.detectChanges();
+  }
+
+  private handleConvertSystemResponse(response: ConvertOptionReturnCodes): void {
+    this.isMsgPopupVisible = true;
+    this.getConvertSystemAlertInfo(response);
+    this.cd.detectChanges();
+  }
+
+  private hanldeEditDuplicateItemAlert(): void {
+    this.isEditDuplicateElectricalItemAlert = true;
+    this.dialogTitle = GlobalConstants.TitleForEditDuplicateElectricalItem;
+    this.dialogBody = GlobalConstants.BodyForEditDuplicateElectricalItem;
+    this.cd.detectChanges();
+  }
+
+  //#endregion
 
   //#region Copy Paste logic
 
@@ -661,7 +724,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#endregion
 
-  public onOkClickTetherConfiguration() {
+  public onOkClickTetherConfiguration(): void {
     if (!this.isTetherConfiguration) {
       this.okClickPopupMessage(this.getPopupMessageType());
     }
@@ -1102,14 +1165,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.cd.detectChanges();
   }
 
-  private getFaceBasedAlertInfo(): void {
-    this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
-    this.dialogBody = GlobalConstants.BodyForSysQueConnect;
-    this.isMsgPopupVisible = true;
-  }
-
-  private getApplyPanelAlertInfo(response: string): void {
-    switch (JSON.parse(response)) {
+  private getApplyPanelAlertInfo(response: PanelCircuitDataReturnCodes): void {
+    switch (response) {
       case PanelCircuitDataReturnCodes.NoSelection:
         this.dialogTitle = GlobalConstants.SelectApplyPanelSelectionRequired;
         this.dialogBody = GlobalConstants.SelectApplyPanelSelectionStructure;
@@ -1123,8 +1180,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
   }
 
-  private getConvertSystemAlertInfo(response: string): void {
-    switch (JSON.parse(response)) {
+  private getConvertSystemAlertInfo(response: ConvertOptionReturnCodes): void {
+    switch (response) {
       case ConvertOptionReturnCodes.NoFittingSupport:
         this.dialogBody = GlobalConstants.FittingsDoNotSupportConvertSystem;
         break;
@@ -1191,6 +1248,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
    * Sets the dialog properties for the update generic fittings
    */
   private genericFittingsDialog(): void {
+    this.acrylicSurfaceService.hide();
     this.areMissing = true;
     this.confirmationButton = GlobalConstants.Yes;
     this.isDisapprovalButtonDisabled = false;
