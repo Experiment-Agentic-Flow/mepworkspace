@@ -52,7 +52,7 @@ describe('CanDeactivateGuard', () => {
     [CanDeactivateGuard],
     (guard: CanDeactivateGuard) => {
       const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
-      spyOn(component.componentInstance, 'canDeactivate').and.returnValue(false);
+      jest.spyOn(component.componentInstance, 'canDeactivate').mockReturnValue(false);
 
       const result = guard.canDeactivate(component.componentInstance, null, null, null);
 

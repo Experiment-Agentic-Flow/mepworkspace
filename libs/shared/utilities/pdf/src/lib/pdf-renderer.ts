@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import { RenderParameters } from 'pdfjs-dist/types/src/display/api';
+import { GetViewportParameters, RenderParameters } from 'pdfjs-dist/types/src/display/api';
 import { PdfLoader } from './pdf-loader';
 
 export interface RenderViewport {
@@ -27,23 +27,24 @@ export class PdfRenderer {
   renderPdfToCanvas(
     pdfFilePath: string,
     dpi: number,
-    targetViewport: RenderViewport,
+    targetViewport: RenderViewport = undefined,
     pageNumber = PdfLoader.FIRST_PAGE_NUMBER
   ): Promise<HTMLCanvasElement> {
     this._renderTask?.cancel();
 
     return this.pdfLoader.loadPdfPage(pdfFilePath, pageNumber, async (page: PDFPageProxy) => {
       const DPI_SCALE = dpi / PdfLoader.DEFAULT_PDF_DPI;
-      const scale = targetViewport.scale * DPI_SCALE;
+      const scale = targetViewport ? targetViewport.scale * DPI_SCALE : DPI_SCALE;
 
-      const { width, height } = page.getViewport({ scale });
-
-      const offset = this.viewportToPageOffset(targetViewport, { width, height });
-      const viewport = page.getViewport({ scale, offsetX: offset.x, offsetY: offset.y });
+      let viewport = page.getViewport({ scale });
+      if (targetViewport) {
+        const offset = this.viewportToPageOffset(targetViewport, { width: viewport.width, height: viewport.height });
+        viewport = page.getViewport({ scale, offsetX: offset.x, offsetY: offset.y });
+      }
 
       const canvas = document.createElement('canvas');
-      canvas.width = targetViewport.width;
-      canvas.height = targetViewport.height;
+      canvas.width = targetViewport ? targetViewport.width : viewport.width;
+      canvas.height = targetViewport ? targetViewport.height : viewport.height;
 
       const canvasContext = canvas.getContext('2d');
       canvasContext.imageSmoothingEnabled = true;

@@ -19,7 +19,7 @@ import { PanelDetails } from '../../models/panel-detail';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
@@ -27,6 +27,19 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MockModule } from 'ng-mocks';
+import { RootPathSelectorModule } from '../root-path-selector';
+import { SelectSystemModule } from '../select-system';
+import { CategoryScopeModule } from '../category-scope';
+import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CableTraySystemModule } from '../system-options/cable-tray-system';
+import { DxButtonGroupModule, DxContextMenuModule, DxProgressBarModule } from 'devextreme-angular';
+import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { PanelSystemModule } from '../system-options/panel-system';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -75,7 +88,6 @@ describe('SystemPanelFrameComponent', () => {
   facade.getSystems = jest.fn().mockReturnValue(of([]));
   facade.getSysQueConnectOnState = jest.fn().mockReturnValue(false);
   facade.openHangerSpecification = jest.fn();
-  facade.isTooltipOn = jest.fn().mockReturnValue(of(false));
 
   const item1: Item = {
     descriptionInstance: 'Test Description',
@@ -195,6 +207,22 @@ describe('SystemPanelFrameComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
+      imports: [
+        CommonModule,
+        FormsModule,
+        MockModule(RootPathSelectorModule),
+        MockModule(SelectSystemModule),
+        MockModule(CategoryScopeModule),
+        MockModule(SysqueAlertModule),
+        MockModule(SysqueContextMenuModule),
+        MockModule(PanelSystemModule),
+        MockModule(CableTraySystemModule),
+        MockModule(DxButtonGroupModule),
+        MockModule(DxProgressBarModule),
+        MockModule(DxContextMenuModule),
+        MockModule(SysqueProgressBarModule),
+        MockModule(AlertModule)
+      ],
       providers: [
         { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: RootPathSelectorComponent, useValue: {} },
@@ -296,8 +324,21 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should update the isCableTrayClearanceNeeded value and local storage', () => {
+    let state = new SysqueElectricalState();
+    state.systemList = [
+      {
+        name: 'system',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: false,
+      }
+    ];
+    state.selectedSystem = 'system';
     const event = true;
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
     const updateClearanceSpy = jest.spyOn(facade, 'updateClearance');
     const selectClearanceSpy = jest.spyOn(facade, 'selectClearance');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -313,6 +354,7 @@ describe('SystemPanelFrameComponent', () => {
       component.dockedState
     );
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
+    expect(component.dockedState.systemList[0].isClearance).toBeTruthy();
   });
 
   it('should update the panel list', (done) => {

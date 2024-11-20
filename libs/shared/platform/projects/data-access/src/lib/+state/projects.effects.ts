@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
+import {
+  NO_ACCESS,
+  NO_PROJECT,
+  ProjectResponse,
+  UserDetailsResponse,
+} from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
@@ -269,11 +274,18 @@ export class ProjectsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(ProjectsActions.getFilesAndFolders),
       switchMap(() => {
-        return this.projectsFacade.selectedProjectId$.pipe(
-          filter((selectedProjectId) => Boolean(selectedProjectId)),
+        return this.projectsFacade.selectedProject$.pipe(
+          filter((selectedProject) =>
+            Boolean(
+              selectedProject &&
+                selectedProject.id &&
+                selectedProject.id !== NO_PROJECT &&
+                selectedProject.access !== NO_ACCESS
+            )
+          ),
           take(1),
-          switchMap((selectedProjectId) => {
-            return this.projectsService.getFilesAndFolders(selectedProjectId).pipe(
+          switchMap((selectedProject) => {
+            return this.projectsService.getFilesAndFolders(selectedProject.id).pipe(
               map((result) => {
                 return ProjectsActions.getFilesAndFoldersSuccess({ filesAndFolders: result.items });
               }),

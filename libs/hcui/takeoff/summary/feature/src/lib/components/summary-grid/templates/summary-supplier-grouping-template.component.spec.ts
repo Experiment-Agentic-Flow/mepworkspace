@@ -5,6 +5,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SummarySupplierGroupingTemplateComponent } from './summary-supplier-grouping-template.component';
 
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-summary-supplier-grouping-template
@@ -23,6 +26,7 @@ class WrapperComponent {
 
 describe('SummarySupplierGroupingTemplateComponent', () => {
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -62,7 +66,7 @@ describe('SummarySupplierGroupingTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector(
       '#customSupplierGroupCellTemplate'
     ) as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('test');
+    expect(cellTemplate.innerHTML.trim()).toEqual('test');
   }));
 
   it('should return "No Supplier" when Supplier is undefined', fakeAsync(() => {
@@ -83,6 +87,6 @@ describe('SummarySupplierGroupingTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector(
       '#customSupplierGroupCellTemplate'
     ) as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('summary.grouping.noSupplier');
+    expect(cellTemplate.innerHTML.trim()).toEqual('summary.grouping.noSupplier');
   }));
 });

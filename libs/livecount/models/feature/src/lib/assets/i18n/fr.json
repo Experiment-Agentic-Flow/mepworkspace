@@ -21,6 +21,7 @@
       "close": "Fermer",
       "delete": "Supprimer",
       "continue": "Continuer",
+      "goBack": "Retour", 
       "applyFields": "Appliquer les champs",
       "deleteModel":{
         "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
@@ -34,7 +35,12 @@
         "title": "Sélectionnez les propriétés",
         "description": "Sélectionnez les propriétés disponibles parmi les types d'éléments précédemment sélectionnés à utiliser dans votre métré. Ces propriétés seront également utilisées pour définir vos éléments de relevé. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées.",
         "search": "Rechercher",
-        "numberOfPropertiesSelected": "propriétés sélectionnés"
+        "numberOfPropertiesSelected": "propriétés sélectionnés",
+        "listHeaders": {
+          "name": "Nom",
+          "propertySet": "Ensemble de propriétés",
+          "type": "Type"
+        }
       },
       "mapQuantities": {
         "title": "Associer des quantités",

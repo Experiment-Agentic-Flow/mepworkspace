@@ -1,102 +1,62 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { createAction, props } from '@ngrx/store';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
-export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff Page] Init');
+export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
 
-export const migrateCompanyStyles = createAction(
-  '[SharedGraphicalTakeoff Page] Migrate Company Styles',
-  props<{ jobId: string; industry: DiscriminatorIndustry }>()
-);
-
-export const migrateCompanyStylesSuccess = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles Success');
-
-export const migrateCompanyStylesFailure = createAction('[SharedGraphicalTakeoff Page] Migrate Company Styles Failure');
-
-export const restoreAnnotationGroupInCanvas = createAction(
-  '[SharedGraphicalTakeoff Page] Restore Annotation Group In Canvas',
-  props<{ groupId: string }>()
-);
-
-export const toggleAddImageNoProjectPopup = createAction(
-  '[SharedGraphicalTakeoff Page] Toggle Add Image No Project Popup',
-  (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup })
-);
-
-// select Annotations By Takeoff Ids action
-export const selectAnnotationsByTakeoffIds = createAction(
-  '[SharedGraphicalTakeoff Page] Select Annotations By Takeoff Ids',
-  props<{ takeoffIds: string[]; isExternal?: boolean }>()
-);
-
-// select Annotations By Group Ids action
-export const selectAnnotationsByGroupIds = createAction(
-  '[SharedGraphicalTakeoff Page] Select Annotations By Group Ids',
-  props<{ groupIds: string[]; isExternal?: boolean }>()
-);
-
-export const drawSearchResults = createAction(
-  '[SharedGraphicalTakeoff Page] Draw Search Results',
-  props<{ resultsToDraw: ResultsToDraw }>()
-);
-
-export const getExistingCounts = createAction(
-  '[SharedGraphicalTakeoff Page] Get Existing Counts',
-  props<{ countableAnnotations: CountTakeoffAnnotation[] }>()
-);
-export const getExistingCountsResults = createAction(
-  '[SharedGraphicalTakeoff Page] Successfully Calculated Existing Counts',
-  props<{ counts: Count[] }>()
-);
-
-export const copy = createAction('[SharedGraphicalTakeoff Page] Copy');
-
-export const paste = createAction('[SharedGraphicalTakeoff Page] Paste');
-
-export const undoInRun = createAction('[SharedGraphicalTakeoff Page] Undo In Run');
-
-export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
-
-export const setCanvasTool = createAction(
-  '[SharedGraphicalTakeoff Page] Set Canvas Tool',
-  props<{ canvasTool: CanvasTool }>()
-);
-
-export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Canvas Tool');
-
-export const changeCanvasMode = createAction(
-  '[SharedGraphicalTakeoff Page] Change Canvas Mode',
-  props<{ mode: MODES }>()
-);
-
-export const setElevationValue = createAction(
-  '[SharedGraphicalTakeoff] Set Elevation Value',
-  props<{ elevationValue: number }>()
-);
-
-export const setPendingCalibration = createAction(
-  '[SharedGraphicalTakeoff] Set Pending Calibration',
-  props<{ calibration: PendingCalibration }>()
-);
-
-export const openLayerSelector = createAction('[SharedGraphicalTakeoff Page] Open Layer Selector');
-
-export const openStyleSelector = createAction('[SharedGraphicalTakeoff Page] Open Style Selector');
-
-export const uncountAnnotation = createAction('[SharedGraphicalTakeoff Page] Uncount Annotation');
-
-export const disconnect = createAction('[SharedGraphicalTakeoff Page] Disconnect');
-
-export const togglePolarOverride = createAction('[SharedGraphicalTakeoff Page] Toggle Polar Override');
-
-export const toggleAddersAndElevations = createAction('[SharedGraphicalTakeoff Page] Toggle Adders And Elevations');
-
-export const setLoadedDrawing = createAction(
-  '[SharedGraphicalTakeoff Page] Set Active Drawing',
-  props<{ drawing: Drawing }>()
-);
-export const setDpi = createAction('[SharedGraphicalTakeoff Page] Set Dpi', props<{ dpi: number }>());
+export const SharedGraphicalTakeoffActions = createActionGroup({
+  source: SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE,
+  events: {
+    Init: emptyProps(),
+    'Migrate Company Styles': props<{ jobId: string; industry: DiscriminatorIndustry }>(),
+    'Migrate Company Styles Success': emptyProps(),
+    'Migrate Company Styles Failure': emptyProps(),
+    'Restore Annotation Group In Canvas': props<{ groupId: string }>(),
+    'Toggle Add Image No Project Popup': (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup }),
+    'Select Annotations By Takeoff Ids': props<{ takeoffIds: string[]; isExternal?: boolean }>(),
+    'Select Annotations By Group Ids': props<{ groupIds: string[]; isExternal?: boolean }>(),
+    'Draw Search Results': props<{ resultsToDraw: ResultsToDraw }>(),
+    'Get Existing Counts': props<{ countableAnnotations: CountTakeoffAnnotation[] }>(),
+    'Successfully Calculated Existing Counts': props<{ counts: Count[] }>(),
+    Copy: emptyProps(),
+    Paste: emptyProps(),
+    'Undo In Run': emptyProps(),
+    'Cancel Run': props<{ isExternal: boolean }>(),
+    'Cancel Run Success': props<CancelRunData>(),
+    'Set Canvas Tool': props<{ canvasTool: CanvasTool }>(),
+    'Set Takeoff In Progress': props<{ takeoffInProgress: TakeoffInProgress }>(),
+    'Clear Takeoff In Progress': emptyProps(),
+    'Set Multi Page Run Info': props<{ multiPageRunInfo: MultiPageRunInfo }>(),
+    'Clear Multi Page Run Info': emptyProps(),
+    'Reset Canvas Tool': emptyProps(),
+    'Change Canvas Mode': props<{ mode: MODES }>(),
+    'Set Elevation Value': props<{ elevationValue: number }>(),
+    'Set Pending Calibration': props<{ calibration: PendingCalibration }>(),
+    'Set Point Text': props<{ isActive: boolean }>(),
+    'Show Annotations': emptyProps(),
+    'Hide Annotations': emptyProps(),
+    'Enable Takeoff Editing': emptyProps(),
+    'Disable Takeoff Editing': emptyProps(),
+    'Set Polar Mode': props<{ isActive: boolean }>(),
+    'Toggle Is Initialized Canvas Manager': props<{ initialize: boolean }>(),
+    'Toggle Is Canvas Viewport Set': props<{ isSet: boolean }>(),
+    'Toggle Is Cross Hair Enabled': props<{ isEnabled: boolean }>(),
+    'Open Layer Selector': emptyProps(),
+    'Open Style Selector': emptyProps(),
+    'Uncount Annotation': emptyProps(),
+    Disconnect: emptyProps(),
+    'Toggle Polar Override': emptyProps(),
+    'Toggle Adders And Elevations': emptyProps(),
+    'Set Loaded Drawing': props<{ drawing: Drawing }>(),
+    'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Set Dpi': props<{ dpi: number }>(),
+    'Toggle Legend': emptyProps(),
+    'Set Merge Mode': props<{ isMerged: boolean }>(),
+    'Set Split Mode': props<{ isSplit: boolean }>(),
+  },
+});

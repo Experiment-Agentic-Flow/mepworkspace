@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -15,7 +15,7 @@ import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
 })
-export class QuickListComponent implements OnInit, OnDestroy {
+export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
 
   private unsubscribe$ = new Subject<void>();
@@ -75,12 +75,16 @@ export class QuickListComponent implements OnInit, OnDestroy {
     });
 
     this.projectFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error('Failed to submit request. PLease try again', null, 1000);
+      this.toastService.error('Failed to submit request. Please try again', null, 1000);
 
       this.showSpinner = false;
     });
 
     this.addressChangeHandler();
+  }
+
+  ngAfterViewInit() {
+    this.setFocus();
   }
 
   initForm(): void {
@@ -160,10 +164,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
             this.form.get('name')?.setValue(quickLists[selectedProject?.id]?.name);
           } else {
             const date = new Date();
-            const dateCreation = date.toLocaleDateString('en-GB', {
-              day: '2-digit',
+            const dateCreation = date.toLocaleDateString('en-US', {
               month: '2-digit',
-              year: '2-digit',
+              day: '2-digit',
+              year: 'numeric',
             });
             const timeCreation = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 
@@ -262,7 +266,10 @@ export class QuickListComponent implements OnInit, OnDestroy {
 
   startEditName(): void {
     this.isNameEditing = true;
+    this.setFocus();
+  }
 
+  setFocus(): void {
     // Wait for the next change detection cycle to set focus
     setTimeout(() => {
       this.editNameInput?.nativeElement.focus();

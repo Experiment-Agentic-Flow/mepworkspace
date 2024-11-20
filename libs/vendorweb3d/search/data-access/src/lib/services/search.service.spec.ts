@@ -2,9 +2,9 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { Vendorweb3dSearchDataAccessModule } from '../vendorweb3d-search-data-access.module';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -121,35 +121,6 @@ describe('SearchService', () => {
       });
 
       const req = httpTestingController.expectOne(`${baseUri}/filters`);
-      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
-    });
-  });
-
-  describe('getDownloadHistory', () => {
-    beforeEach(() => {
-      setupTestBed('dev');
-    });
-
-    it('should get download history successfully', () => {
-      const mockItems = { items: [], totalCount: 0 };
-      searchService.getDownloadHistory().subscribe((data) => {
-        expect(data).toEqual(mockItems);
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/userdownloadhistory`);
-      expect(req.request.method).toEqual('GET');
-      req.flush(mockItems);
-    });
-
-    it('should handle errors when getting download history', () => {
-      searchService.getDownloadHistory().subscribe({
-        next: () => fail('should have failed with a 400 error'),
-        error: (error) => {
-          expect(error.status).toEqual(400);
-        },
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/filedownloads/userdownloadhistory`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });

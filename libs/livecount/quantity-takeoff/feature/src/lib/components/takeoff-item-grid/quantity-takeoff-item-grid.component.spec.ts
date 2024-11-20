@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { View, USER_SELECTED_VIEW } from '@hcworkspace/livecount/mep-grid-views/model';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
@@ -35,6 +35,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -46,6 +47,7 @@ describe('TakeoffItemGridComponent', () => {
   let quantityTakeoffService: QuantityTakeoffService;
   let getDataSourceConfigurationSpy;
   let mepDialogService: MepDialogService;
+  let sessionStorageService: SessionStorageService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -104,6 +106,7 @@ describe('TakeoffItemGridComponent', () => {
   } as Estimate);
 
   beforeEach(async () => {
+    const sessionStorageSpy = jasmine.createSpyObj('SessionStorageService', ['get', 'set']);
     mepDialogService = MockService(MepDialogService);
     await TestBed.configureTestingModule({
       imports: [
@@ -127,6 +130,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: MepDialogService, useValue: mepDialogService },
+        { provide: SessionStorageService, useValue: sessionStorageSpy },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -191,7 +195,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.columnOptions$ = of({
       defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
       jobModelProperties: ['property (1),prop', 'property (2),prop'],
-      itemTypes: ['window', 'door', 'other'],
+      itemTypes: [QuantityTakeoffItemType.window, QuantityTakeoffItemType.door, QuantityTakeoffItemType.other],
     });
     quantityTakeoffManagerFacade.isQuantityRestored$ = of(undefined);
     stateService = TestBed.inject(StateService);
@@ -274,7 +278,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
         addColumn: jasmine.createSpy('addColumn'),
-        closeEditCell: jasmine.createSpy('closeEditCell')
+        closeEditCell: jasmine.createSpy('closeEditCell'),
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: dataSource,
@@ -289,6 +293,7 @@ describe('TakeoffItemGridComponent', () => {
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
     component.takeoffItems = dataSource;
+    sessionStorageService = TestBed.inject(SessionStorageService) as jasmine.SpyObj<SessionStorageService>;
   }
 
   it('should create', () => {
@@ -308,7 +313,7 @@ describe('TakeoffItemGridComponent', () => {
           hoverStateEnabled: true,
           disabled: false,
           columnResizingMode: 'widget',
-          columnAutoWidth: true,
+          columnAutoWidth: false,
           wordWrapEnabled: true,
           allowColumnResizing: true,
           columnMinWidth: 16,
@@ -551,6 +556,34 @@ describe('TakeoffItemGridComponent', () => {
     expect(component.hasAnnotation).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
     expect(component.visibleColumnsList.length).toEqual(3);
+  });
+
+  it('should set up columns by job item type when the view is default view and isColumnOptionsLoaded is true', () => {
+    createComponent();
+    component.areColumnOptionsLoaded = true;
+    fixture.detectChanges();
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
+    component.initializeOnTakeoffManagerLoaded();
+    expect(setUpColumnsSpy).toHaveBeenCalled();
+  });
+
+  it('should set up columns by job item type when the view is default view and isGridLoaded is false', () => {
+    createComponent();
+    component.areColumnOptionsLoaded = false;
+    component.isGridLoaded = false;
+    fixture.detectChanges();
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
+    component.initializeOnTakeoffManagerLoaded();
+    expect(setUpColumnsSpy).toHaveBeenCalled();
+  });
+
+  it('should not set up columns by job item type when the view is not a default view and isColumnOptionsLoaded is not set to true', () => {
+    createComponent();
+    component.selectedView = { id: 'default', name: 'sample', isDefaultView: false };
+    fixture.detectChanges();
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
+    component.initializeOnTakeoffManagerLoaded();
+    expect(setUpColumnsSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should select the row item when the store is updated', () => {
@@ -893,12 +926,14 @@ describe('TakeoffItemGridComponent', () => {
       },
     };
     stateService.selectedView$ = of(view);
+
     const setCurrentGridStateSpy = spyOn(quantityTakeoffManagerFacade, 'setCurrentGridState');
     let spy = spyOn(component.viewHiddenColumnInfo, 'emit');
     component.ngOnInit();
     expect(component.selectedView).toBe(view);
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(view.gridConfig);
     expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
+    expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, 'view-name');
   });
 
   it('should assign created view from state service', () => {
@@ -1047,6 +1082,73 @@ describe('TakeoffItemGridComponent', () => {
     });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
     expect(component.currentGridStateInfo).toEqual(expectedGridState);
+  });
+
+  it('should not set the visibleWidth if the visibleWidth coming from the grid component is undefined on state storing customSave', () => {
+    createComponent();
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: undefined });
+
+    component.defaultView = { id: 'default', name: 'default' };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
+
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+    const gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(gridState);
+  });
+
+  it('should set the visibleWidth if the visibleWidth coming from the grid component is NOT undefined on state storing customSave', () => {
+    createComponent();
+    fixture.detectChanges();
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    (component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).and.returnValue({ visibleWidth: 300 });
+    component.defaultView = { id: 'default', name: 'default' };
+    component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: {} };
+    const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    const setCurrentGridStateSpy = spyOn(takeoffManagerFacade, 'setCurrentGridState');
+
+    const columnState = {
+      visibleIndex: 2,
+      dataField: 'itemType',
+      name: 'itemType',
+      dataType: 'string',
+      visible: true,
+      fixed: true,
+    };
+    const gridState = {
+      columns: [columnState],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+    mepGrid.gridOptions.stateStoring.customSave(gridState);
+
+    const expectedGridState = {
+      ...gridState,
+      columns: [{ ...columnState, visibleWidth: 300 }],
+    };
+    expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
   });
 
   describe('on Editing Grid ', () => {
@@ -1848,7 +1950,7 @@ describe('TakeoffItemGridComponent', () => {
       origin: OriginType.manual,
       estimateId: '1',
     } as QuantityTakeoffItem;
-    
+
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,

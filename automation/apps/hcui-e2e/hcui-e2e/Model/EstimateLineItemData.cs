@@ -27,6 +27,11 @@ namespace hcui_e2e.TestData
     public string NetPrice { get; set; }
     public string TotalPrice { get; set; }
     public string Labor { get; set; }
+    public string Labor2 { get; set; }
+    public string Labor3 { get; set; }
+    public string NecaNormal { get; set; }
+    public string NecaDifficult { get; set; }
+    public string NecaVeryDifficult { get; set; }
     public string LaborUnit { get; set; }
     public string TotalLabor { get; set; }
     public string Drawing { get; set; }
@@ -50,5 +55,6 @@ namespace hcui_e2e.TestData
     public string ValidationMessage { get; set; }
     public string Notification { get; set; }
     public string TypicalName { get; set; }
+    public string WbsTag { get; set; }
   }
 }

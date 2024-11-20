@@ -1,0 +1,117 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.guest-popup-form {
+  p {
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+    line-height: 21px;
+    letter-spacing: 0.15px;
+    color: $buildable-content-primary;
+    margin-bottom: 16px;
+
+    b {
+      font-weight: $font-weight-bold;
+      line-height: 24px;
+    }
+  }
+
+  form {
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      label {
+        font-size: $font-size-12;
+        font-weight: $font-weight-bold;
+        line-height: 18px;
+        letter-spacing: 0.15px;
+        color: $neutral-prog-grey8;
+        margin-bottom: 2px;
+      }
+    }
+
+    .input-row {
+      display: flex;
+      gap: 16px;
+    }
+  }
+
+  .terms-of-use-checkbox {
+    margin-top: 8px;
+    display: flex;
+    align-items: start;
+    gap: 8px;
+
+    p {
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      line-height: 21px;
+      letter-spacing: 0.15px;
+      color: $buildable-content-primary;
+      margin: 0;
+
+      a {
+        font-weight: $font-weight-bold;
+        line-height: 24px;
+        color: $blue-prog-dark;
+      }
+    }
+  }
+
+  .btn-submit {
+    margin-top: 16px;
+    width: 100%;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $col_neutral_white;
+    background-color: $buildable-content-primary;
+    height: 40px;
+
+
+  }
+}
+
+:host ::ng-deep {
+  .dx-texteditor.dx-editor-outlined {
+    margin-bottom: 16px;
+  }
+
+  .dx-placeholder::before {
+    color: $neutral-prog-grey4;
+    font-style: normal;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    border: 1px solid $neutral-prog-grey6;
+    border-radius: 4px;
+
+  }
+  .dx-invalid.dx-texteditor {
+    border: 1px solid $red-prog-red;
+  }
+
+  .dx-widget input {
+    color: $neutral-prog-grey8;
+    min-height: 32px;
+  }
+
+  .dx-checkbox-icon {
+    width: 16px;
+    height: 16px;
+    border: 2px solid $buildable-content-primary !important;
+    border-radius: 2px;
+    margin-top: 4px;
+  }
+
+  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+    background-color: $buildable-content-primary;
+  }
+
+  .dx-button.dx-state-disabled {
+    background-color: $primary-prog-grey7 !important;
+  }
+}

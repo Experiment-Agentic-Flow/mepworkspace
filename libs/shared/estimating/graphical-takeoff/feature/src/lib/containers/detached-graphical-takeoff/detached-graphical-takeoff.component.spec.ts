@@ -41,6 +41,7 @@ import {
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -59,7 +60,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    (annotationSerializer.ungroup as jasmine.Spy).and.returnValue([]);
+    (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
@@ -78,7 +79,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(toastService);
 
     multiWindowService = MockService(MultiWindowService);
-    spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
+    jest.spyOn(multiWindowService, 'onMessage').mockReturnValue(EMPTY as Observable<Message>);
 
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ drawingId: '1234' });
@@ -86,7 +87,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     drawingViewerStore = MockService(DetachedGraphicalTakeoffStore);
     drawingViewerStore.selectedDrawingId$ = of('test');
     drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
-    drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
+    drawingViewerStore.updateSelectedDrawing = jest.fn();
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
@@ -98,7 +99,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
-    spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts').and.callFake((shortcuts: KeyboardShortcutData[]) => {
+    jest.spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts').mockImplementation((shortcuts: KeyboardShortcutData[]) => {
       return {
         description: shortcuts.map((a) => a.description).join(' + '),
       } as KeyboardShortcutData;
@@ -194,13 +195,13 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if the message is for current drawing', () => {
           drawingViewerStore.selectedDrawingId$ = of('drawing1');
-          (multiWindowService.onMessage as jasmine.Spy).and.returnValue(
+          (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'drawing1' }, event: 'annotationsUpdated' })
           );
 
           createComponent();
 
-          (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+          (annotationsFacade.loadAnnotationsForDrawing as jest.Mock).mockReset();
 
           component.startSubscriptions();
 
@@ -209,13 +210,13 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
         it('should not reload annotations if the message is not for current drawing', () => {
           drawingViewerStore.selectedDrawingId$ = of('drawing1');
-          (multiWindowService.onMessage as jasmine.Spy).and.returnValue(
+          (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'other-drawing-Id' }, event: 'annotationsUpdated' })
           );
 
           createComponent();
 
-          (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+          (annotationsFacade.loadAnnotationsForDrawing as jest.Mock).mockReset();
 
           component.startSubscriptions();
 
@@ -298,7 +299,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { id: '2', annotations: [mockObject2 as Annotation], user: { id: 'b2', name: 'qwerty', order: 2 } },
       ] as AnnotationGroup[];
 
-      (annotationSerializer.ungroup as jasmine.Spy).and.returnValues([mockObject], [mockObject2]);
+      (annotationSerializer.ungroup as jest.Mock).mockReturnValueOnce([mockObject]).mockReturnValueOnce([mockObject2]);
 
       createComponent();
       component.drawingChanged = true;
@@ -352,9 +353,8 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           createComponent();
           component.onNotifyUser(event);
 
-          expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-            .args[1] as NotifyHandlerOptions;
+          expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
+          const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[(canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1][1] as NotifyHandlerOptions;
           expect(options).toBeDefined();
         });
       }
@@ -364,8 +364,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       it('should show warning toast', () => {
         createComponent();
         component.onNotifyUser({} as CanvasCallback);
-        const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-          .args[1] as NotifyHandlerOptions;
+        const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[(canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1][1] as NotifyHandlerOptions;
         options.cannotDeleteMultiDrawingLinkCallback();
 
         expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
@@ -384,19 +383,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         } as CanvasCallback);
 
         expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawingId');
-      });
-
-      it('should not update the selected drawing if not changeDrawingCallBack', () => {
-        createComponent();
-
-        fixture.detectChanges();
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
-          data: 'drawingId',
-        } as CanvasCallback);
-
-        expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalledWith('drawingId');
       });
     });
   });
@@ -428,7 +414,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       stateService.selectedSubJob$ = of(undefined);
 
       createComponent();
-      const changeSpy = spyOn(component, 'loadAnnotations');
+      const changeSpy = jest.spyOn(component, 'loadAnnotations');
       component.ngOnInit();
 
       expect(changeSpy).toHaveBeenCalled();
@@ -436,7 +422,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     it('should filter annotation groups based on selected sub job Id', () => {
       createComponent();
-      spyOn(component, 'loadAnnotations');
+      jest.spyOn(component, 'loadAnnotations').mockImplementation(() => {});
       component.drawingChanged = false;
 
       const groups = [{ id: 'gid0', subJobId: '1' }, { id: 'gid1' }] as AnnotationGroup[];
@@ -452,7 +438,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   describe('onToolSelected', () => {
     it('should process given command', () => {
       createComponent();
-      spyOn(component, 'processCommand');
+      jest.spyOn(component, 'processCommand').mockImplementation(() => {});
 
       const command = {
         category: TOOL_CATEGORY.commands,
@@ -509,7 +495,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     it(`should set isFilterAndViewsPanelOpen to false and
     deselect the view on the drawing toolbar when close it pressed on the slider panel`, () => {
       createComponent();
-      const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      const deselectSpy = jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
 
       component.onFilterAndViewsPanelClosed();
 

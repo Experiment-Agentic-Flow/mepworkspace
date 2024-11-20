@@ -69,7 +69,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
 
     public void ClickBase(int index) => ActionsHelper.Click(_byBase, index);
 
-    public void ClickBaseDropDown() => ActionsHelper.Click(_byBaseDropdown);
+    public void ClickBaseDropDown(int index) => ActionsHelper.Click(_byBaseDropdown, index: index);
 
     public void ClickBaseValue(int index) => ActionsHelper.Click(_byBaseValue, index);
 
@@ -85,7 +85,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
 
     public void ClickDeleteItemButton() => ActionsHelper.Click(_byDeleteItemButton);
 
-    public void ClickDropdownArrow() => ActionsHelper.Click(_byDropdownArrow);
+    public void ClickDropdownArrow(int index) => ActionsHelper.Click(_byDropdownArrow, index);
 
     public void ClickHowOftenInput(int index) => ActionsHelper.Click(_byHowOften, index);
 
@@ -136,6 +136,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     public void SearchItem(string itemName)
     {
       ClickContentSearchInput();
+      WaitHelper.PowerNap("small");
       ActionsHelper.SendKeys(_byContentSearchInput, itemName);
       ClickSearchItem();
     }
@@ -143,6 +144,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     public void SearchItemByIndex(string itemName, int index)
     {
       ClickContentSearchInputByIndex(index);
+      WaitHelper.PowerNap("small");
       ActionsHelper.SendKeys(_byContentSearchInput, itemName, index);
       ClickSearchItemByIndex(index);
     }

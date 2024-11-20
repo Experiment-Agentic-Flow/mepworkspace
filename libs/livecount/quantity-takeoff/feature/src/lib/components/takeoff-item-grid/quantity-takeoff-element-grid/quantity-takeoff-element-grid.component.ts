@@ -97,7 +97,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this._gridState);
     this._gridState?.columns.forEach((col) => {
-      this.elementGrid.dxGrid?.instance.columnOption(col.dataField, 'width', col.visibleWidth);
+      this.elementGrid.dxGrid?.instance.columnOption(
+        col.dataField,
+        'width',
+        col.visibleWidth === 'auto' ? col.width : col.visibleWidth
+      );
     });
   }
 

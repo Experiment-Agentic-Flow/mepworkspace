@@ -5,6 +5,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueNumberBoxOptionsLineComponent } from './sysque-number-box-options-line.component';
 import { SysqueNumberBoxVM } from '../../models/sysque-number-box-vm';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { FormsModule } from '@angular/forms';
+import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueNumberBoxOptionsLineComponent', () => {
   let component: SysqueNumberBoxOptionsLineComponent;
@@ -13,6 +18,8 @@ describe('SysqueNumberBoxOptionsLineComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueNumberBoxOptionsLineComponent],
+      imports: [ CommonModule, FormsModule, MockModule(DxNumberBoxModule), MockModule(DxButtonModule) ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 

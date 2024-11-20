@@ -50,7 +50,7 @@ describe('TakeoffDetailReducer', () => {
         })
       );
 
-      expect(result).toEqual(jasmine.objectContaining(loadedDetails));
+      expect(result).toEqual(expect.objectContaining(loadedDetails));
     });
   });
 

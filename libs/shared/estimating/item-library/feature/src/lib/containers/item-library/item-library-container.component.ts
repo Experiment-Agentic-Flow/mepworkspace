@@ -1,21 +1,17 @@
 import { Component, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import {
-  ImportItemsFacade,
-  ImportItemsStatus,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, map, take } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../flags';
+import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { StateService } from '../../application-services/state.service';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeName } from '../../transloco.scope';
-import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -28,6 +24,8 @@ export class ItemLibraryContainerComponent {
   isImportItemsPopupVisible = false;
   activeToolbarItem: ItemLibraryToolbarOptions;
   showBusy: Signal<boolean>;
+  private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
+  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private stateService: StateService,
@@ -35,39 +33,27 @@ export class ItemLibraryContainerComponent {
     private importItemsFacade: ImportItemsFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
-    forkJoin([
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_AdditionalPricingColumns).pipe(take(1)),
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_UKLicense).pipe(take(1)),
-      this.stateService.featureMigrateLegacyItems$.pipe(take(1)),
-    ]).subscribe(([featureMultiLaborColumns, featureAdditionalPricingColumns, isUkLicense, featureMigrateLegacyItems]) => {
-      this.contentListOptions = createContentListOptions({
-        scope: FEATURE_SCOPE_IDENTIFIER,
-        categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
-        isImportEnabled: featureMigrateLegacyItems && !isUkLicense,
-        listItemOptions: {
-          isCreateItemEnabled: signal(true),
-          isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(
-            featureMultiLaborColumns,
-            featureAdditionalPricingColumns,
-            isUkLicense
-          ),
+    this.contentListOptions = createContentListOptions({
+      scope: FEATURE_SCOPE_IDENTIFIER,
+      categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
+      isImportEnabled: this.featureMigrateLegacyItems() && !this.isUkLicense(),
+      listItemOptions: {
+        isCreateItemEnabled: signal(true),
+        isAddItemEnabled: signal(false),
+        columnOptions: this.isUkLicense()
+            ? this.itemLibraryGridColumnDefinition.getUKColumns()
+            : this.itemLibraryGridColumnDefinition.getNAColumns(),
         },
-      });
+      },
+    );
+
+    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
+      this.activeToolbarItem = featureTopazUserPricing
+        ? ItemLibraryToolbarOptions.TrimbleLibrary
+        : ItemLibraryToolbarOptions.CustomLibrary;
     });
-
-    this.stateService.featureTopazUserPricing$
-      .pipe(take(1))
-      .subscribe((featureTopazUserPricing) => {
-
-        this.activeToolbarItem =
-          featureTopazUserPricing
-            ? ItemLibraryToolbarOptions.TrimbleLibrary
-            : ItemLibraryToolbarOptions.CustomLibrary;
-      });
 
     this.showBusy = toSignal(
       this.importItemsFacade.importStatus$.pipe(

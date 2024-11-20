@@ -53,8 +53,7 @@ export class CompanyWbsComponent {
     ]).pipe(
       takeUntilDestroyed(),
       switchMap(([companySettings, hvacIndustryEnabled]) => {
-        const availableIndustry = this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries);
-
+        const availableIndustry = this.setAvailableIndustry(hvacIndustryEnabled);
         return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
       })
     ).subscribe((companyCategories) => {
@@ -94,10 +93,12 @@ export class CompanyWbsComponent {
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }
 
-  private setAvailableIndustry(hvacEnabled: boolean, companyIndustries: DiscriminatorIndustry[] = []): DiscriminatorIndustry[] {
-    if (!hvacEnabled) {
-      return companyIndustries.filter(industry => industry !== DiscriminatorIndustry.HVAC);
+  private setAvailableIndustry(hvacEnabled: boolean): DiscriminatorIndustry[] {
+    // Electrical and Mechanical are always enabled
+    const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+    if (hvacEnabled) {
+      industries.push(DiscriminatorIndustry.HVAC);
     }
-    return companyIndustries
+    return industries;
   }
 }

@@ -11,6 +11,10 @@ import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import DataSource from 'devextreme/data/data_source';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
@@ -72,6 +76,10 @@ describe('TypicalItemsGridComponent', () => {
       estimateWbsTreeList$: EMPTY,
     };
 
+    const estimateTakeoffApiStub = {
+      getSelectedItems : jest.fn().mockReturnValue([]),
+    };
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -95,6 +103,7 @@ describe('TypicalItemsGridComponent', () => {
           providers: [
             { provide: TypicalItemsGridColumnDefinition, useValue: columnDefinitionsStub },
             { provide: TypicalItemsGridConfig, useValue: gridConfigStub },
+            { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
           ],
         },
       })
@@ -491,6 +500,6 @@ describe('TypicalItemsGridComponent', () => {
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith(55);
+    expect(emitSpy).toHaveBeenCalledWith([55]);
   }));
 });

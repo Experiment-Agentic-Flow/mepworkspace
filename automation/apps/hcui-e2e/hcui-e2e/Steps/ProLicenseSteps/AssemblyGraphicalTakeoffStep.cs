@@ -46,8 +46,10 @@ namespace hcui_e2e.Steps.ProFeatureSteps
 
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
+
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
+
     private List<EstimateLineItemData> proLicenseSummaryGridData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseSummaryGridData.json"));
 
@@ -94,7 +96,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       StepsToCreateAssemblyAndStartGraphicalTakeoffOfAssembly();
       _contentSearchPage.ClickPlusSign();
       _assemblyBuilderHelper.AddItemToTakeoff(_assemblyData[1].itemName, 1, 4);
-      _assemblyBuilderHelper.ChangeBase(0, absolute);
+      _assemblyBuilderHelper.ChangeBase(0, absolute, 1);
       StepsToFinishGraphicalTakeoff(proLicenseAuditTrailData[8].ItemDescription);
     }
 
@@ -209,7 +211,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
-      _assemblyBuilderPage.ClickDropdownArrow();
+      _assemblyBuilderPage.ClickDropdownArrow(0);
       _assemblyBuilderPage.SelectContentSource(customLibrary);
       _assemblyBuilderPage.SearchItem(_assemblyData[1].catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -282,7 +284,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _createAndTakeoffItemSliderPage.EnterItemDescription(itemDescription);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
       _commonHelper.CommonStepsAfterTakeoff();
-    }    
+    }
 
     private void StepsToGetToCanvas()
     {
