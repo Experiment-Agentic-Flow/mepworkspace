@@ -101,7 +101,7 @@ export class DrawingCompareProcessor {
   }
 
   removeAllAnnotations() {
-    ActiveCanvas.foregroundCanvas.getObjects().forEach((obj) => {
+    ActiveCanvas.foregroundCanvas?.getObjects().forEach((obj) => {
       if (obj?.name in ManualAlignStep) {
         ActiveCanvas.foregroundCanvas.remove(obj);
       }
@@ -109,7 +109,7 @@ export class DrawingCompareProcessor {
   }
 
   removeAllImages() {
-    ActiveCanvas.backgroundCanvas.getObjects().forEach((obj) => {
+    ActiveCanvas.backgroundCanvas?.getObjects().forEach((obj) => {
       if (obj?.name in ImageName) {
         ActiveCanvas.backgroundCanvas.remove(obj);
         (obj as fabric.Image).dispose?.();
