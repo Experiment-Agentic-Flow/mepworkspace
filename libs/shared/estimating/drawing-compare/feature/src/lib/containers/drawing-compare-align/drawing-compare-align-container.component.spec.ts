@@ -26,6 +26,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { signal } from '@angular/core';
 import { DrawingCompareAlignContainerComponent  } from './drawing-compare-align-container.component';
 
 function spyOnAllFunctions(obj: any) {
@@ -106,8 +107,8 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     } as VersionDrawingsApi;
 
     featureFlagsApi = MockService(FeatureFlagsApiService, {
-      getFeatureFlagStatus() {
-        return of(false);
+      getFlagStatus() {
+        return signal(false);
       },
     });
 
@@ -288,8 +289,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+          signal(flag === 'TruEst_LC_DrawingVersioningSaga' ? true : false)
+        );
         createComponent();
-        component.featureDrawingVersioningSagaEnabled = true;
+        
         component.estimateId = 'Est_1234';
         component.refreshDrawingsInProgress = false;
         component.drawingCompareConfig = <any>{
@@ -316,13 +320,15 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         but the version drawing request completed with errors but still and clear the requests in progress`, () => {
         const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
         const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+          signal(flag === 'TruEst_LC_DrawingVersioningSaga' ? true : false)
+        );
         createComponent();
         jest.spyOn(drawingsApi, 'refreshDrawings');
         jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
         jest.spyOn(drawingsApi, 'selectDrawing').mockReturnValue();
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
 
-        component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
         component.drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
@@ -349,9 +355,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
+         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+          signal(flag === 'TruEst_LC_DrawingVersioningSaga' ? false : true)
+        );
         createComponent();
-        component.featureDrawingVersioningSagaEnabled = false;
-
+     
         versionDrawingsApi.requestsInProgress$ = of([
           <any>{
             status: VersionDrawingRequestStatus.CompletedSuccessfully,
@@ -372,6 +380,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
         const allActiveDrawingsSubject = new Subject<any>();
         drawingsApi.allActiveDrawings$ = allActiveDrawingsSubject.asObservable();
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+          signal(flag === 'TruEst_LC_DrawingVersioningSaga' ? true : false)
+        );
         createComponent();
         component.estimateId = 'Est_1234';
         component.drawingCompareConfig = <any>{
@@ -379,7 +390,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           revisedDrawing: { id: '5779877' },
         };
 
-        component.featureDrawingVersioningSagaEnabled = true;
         jest.spyOn(component, 'deactivateDrawingCompareMode').mockReturnValue();
         jest.spyOn(drawingsApi, 'selectDrawing').mockReturnValue();
 
@@ -409,8 +419,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>
+          signal(flag === 'TruEst_LC_DrawingVersioningSaga' ? true : false)
+        );
         createComponent();
-        component.featureDrawingVersioningSagaEnabled = true;
         component.estimateId = 'Est_1234';
         component.drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
@@ -1535,7 +1547,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it(`should call orchestrateCopyAnnotations with a drawing request
       when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       createComponent();
       component.estimateId = 'Est_56789';
