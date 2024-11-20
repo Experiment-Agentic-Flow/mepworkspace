@@ -1,4 +1,4 @@
-import { Directive, Input, WritableSignal } from '@angular/core';
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -6,13 +6,12 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -73,7 +72,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
   
-  let selectedItemSignalService: SelectedItemsSignalService;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
@@ -151,10 +149,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
     estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
 
-    selectedItemSignalService = MockService(SelectedItemsSignalService);
-    selectedItemSignalService.setSelectedItems = jest.fn();
-    selectedItemSignalService.getSelectedItems = jest.fn();
-
     const columnDefinitionsStub = {
       laborUnit: {},
       pricePerUnit: {},
@@ -199,7 +193,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: SelectedItemsSignalService, useValue: selectedItemSignalService },
         { provide: Router, useFactory: () => router },        
       ],
     })
@@ -1710,8 +1703,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
-      const selectedItemSignalService = TestBed.inject(SelectedItemsSignalService);
-      selectedItemSignalService.setSelectedItems = jest.fn();
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.setSelectedItems = jest.fn();
 
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
@@ -1724,8 +1717,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.openCreateTypicalsDialog();
 
-      expect(selectedItemSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
-      expect(selectedItemSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -3530,11 +3523,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(preventDefaultSpy).not.toHaveBeenCalled();
   });
 
-  it('should select the rows that contain the items that are in selectedItemsSignal', () => {
+  it('should select the rows that contain the items that are return by getSelectedItems from typicalsApi', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
     initComponent();
     const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    selectedItemsSignalService.setSelectedItems = jest.fn();
     const mockEstimateLineItemsIds = ['id1', 'id2'];
     const mockSelectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
 
@@ -3554,10 +3548,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
   });
 
-  it('should deselect all the rows when there are no items selected in selectedItemsSignal', () => {
+  it('should deselect all the rows when there are no items selected in selectedItems from typicalsApi', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
-    initComponent();
+    initComponent();    
+    const typicalsApi = TestBed.inject(TypicalsApi);
+    typicalsApi.getTypicalDefinition = jest.fn();
     const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
 
     component.mepGrid.dxGrid = <any>{

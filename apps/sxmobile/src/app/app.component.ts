@@ -169,6 +169,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('window:resize', ['$event'])
   onResize() {
     this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+    this.tabletView = !this.mobileView;
   }
 
   onSearch($event) {
