@@ -12,7 +12,11 @@ import { StylesFacade } from './styles.facade';
 
 @Injectable()
 export class StylesEffects implements OnInitEffects {
-  constructor(private actions$: Actions, private stylesService: StylesService, private stylesFacade: StylesFacade) {}
+  constructor(
+    private actions$: Actions,
+    private stylesService: StylesService,
+    private stylesFacade: StylesFacade
+  ) {}
 
   ngrxOnInitEffects(): Action {
     return { type: StylesActionTypes.stylesEffectsInit };
@@ -60,7 +64,7 @@ export class StylesEffects implements OnInitEffects {
       switchMap((action) => {
         return this.stylesService.copyCompanyStylesToJob(action.jobId, action.industry).pipe(
           retryRequestWithIncrementalDelay(3, 300),
-          map((data: any) => {
+          map((data) => {
             return StylesActions.copyCompanyStylesToJobSuccess({ stylesMap: data.stylesMap, styles: data.styles });
           }),
           catchError((_) => {
@@ -75,9 +79,9 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.createCompanyStyle),
       switchMap((payload) => {
-        return this.stylesService.createStyle(payload.style).pipe(
-          map((style: Style) => {
-            return StylesActions.createCompanyStyleSuccess({ style });
+        return this.stylesService.createOrReplaceStyle(payload.style).pipe(
+          map(() => {
+            return StylesActions.createCompanyStyleSuccess({ style: payload.style });
           }),
           catchError(() => {
             return of(StylesActions.createCompanyStyleError());
@@ -91,9 +95,9 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.createJobStyle),
       switchMap((payload) => {
-        return this.stylesService.createStyle(payload.style).pipe(
-          map((style: Style) => {
-            return StylesActions.createJobStyleSuccess({ style });
+        return this.stylesService.createOrReplaceStyle(payload.style).pipe(
+          map(() => {
+            return StylesActions.createJobStyleSuccess({ style: payload.style });
           }),
           catchError(() => {
             return of(StylesActions.createJobStyleError());
@@ -107,10 +111,10 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.createCompanyStyleForNewLayer),
       switchMap((payload) => {
-        return this.stylesService.createStyle(payload.style).pipe(
-          map((style: Style) => {
+        return this.stylesService.createOrReplaceStyle(payload.style).pipe(
+          map(() => {
             return StylesActions.createCompanyStyleForNewLayerSuccess({
-              style,
+              style: payload.style,
               layerId: payload.layerId,
               layerName: payload.layerName,
             });
@@ -127,10 +131,10 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.createJobStyleForNewLayer),
       switchMap((payload) => {
-        return this.stylesService.createStyle(payload.style).pipe(
-          map((style: Style) => {
+        return this.stylesService.createOrReplaceStyle(payload.style).pipe(
+          map(() => {
             return StylesActions.createJobStyleForNewLayerSuccess({
-              style,
+              style: payload.style,
               layerId: payload.layerId,
               layerName: payload.layerName,
             });
@@ -147,8 +151,8 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.editCompanyStyle),
       switchMap((action) => {
-        return this.stylesService.updateStyle(action.style).pipe(
-          map((isSucceed: boolean) => {
+        return this.stylesService.createOrReplaceStyle(action.style).pipe(
+          map((isSucceed) => {
             if (isSucceed) {
               return StylesActions.editCompanyStyleSuccess({ style: action.style });
             } else {
@@ -167,8 +171,8 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.editJobStyle),
       switchMap((action) => {
-        return this.stylesService.updateStyle(action.style).pipe(
-          map((isSucceed: boolean) => {
+        return this.stylesService.createOrReplaceStyle(action.style).pipe(
+          map((isSucceed) => {
             if (isSucceed) {
               return StylesActions.editJobStyleSuccess({ style: action.style });
             } else {
@@ -189,7 +193,7 @@ export class StylesEffects implements OnInitEffects {
       withLatestFrom(this.stylesFacade.selectedStyleId$),
       switchMap(([_, selectedStyleId]) => {
         return this.stylesService.deleteStyle(selectedStyleId).pipe(
-          map((isStyleDeleted: boolean) => {
+          map((isStyleDeleted) => {
             if (isStyleDeleted) {
               return StylesActions.deleteCompanyStyleSuccess({ styleId: selectedStyleId });
             } else {
@@ -208,7 +212,7 @@ export class StylesEffects implements OnInitEffects {
       withLatestFrom(this.stylesFacade.selectedStyleId$),
       switchMap(([_, selectedStyleId]) => {
         return this.stylesService.deleteStyle(selectedStyleId).pipe(
-          map((isStyleDeleted: boolean) => {
+          map((isStyleDeleted) => {
             if (isStyleDeleted) {
               return StylesActions.deleteJobStyleSuccess({ styleId: selectedStyleId });
             } else {
@@ -225,9 +229,9 @@ export class StylesEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(StylesActions.addCompanyStylesToJob),
       switchMap((action: any) => {
-        return this.stylesService.addCompanyStylesToJob(action.styleIds, action.jobId).pipe(
-          map((data: Style[]) => {
-            return StylesActions.addCompanyStylesToJobSuccess({ styles: data });
+        return this.stylesService.copyStylesToJob(action.styleIds, action.jobId).pipe(
+          map((data) => {
+            return StylesActions.addCompanyStylesToJobSuccess({ styles: data.styles });
           }),
           catchError((_) => {
             return of(StylesActions.addCompanyStylesToJobError());
