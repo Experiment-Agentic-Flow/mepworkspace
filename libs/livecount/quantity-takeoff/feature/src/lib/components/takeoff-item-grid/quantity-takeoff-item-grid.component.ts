@@ -398,7 +398,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let updateItemTypeRequest: UpdateItemType = {
         estimateId: e.oldData.estimateId,
         itemId: e.key,
-        itemType: e.newData.itemType,
+        proposedItemTypeChange: e.newData.itemType,
       };
       this.quantityTakeoffManagerFacade.updateItemType(updateItemTypeRequest);
     }

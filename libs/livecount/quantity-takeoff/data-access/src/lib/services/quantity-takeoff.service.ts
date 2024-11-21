@@ -77,11 +77,11 @@ export class QuantityTakeoffService {
   fetchNonApplicableQuantityTakeoffIdsByItemType(
     updateItemTypeRequest: UpdateItemType
   ): Observable<string[]> {
-    const url = `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NotApplicableQuantityTakeoffIds`;
+    const url = `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds`;
     const params = {
       estimateId: updateItemTypeRequest.estimateId,
       itemId: updateItemTypeRequest.itemId,
-      updatedItemType: updateItemTypeRequest.itemType
+      proposedItemTypeChange: updateItemTypeRequest.proposedItemTypeChange
     };
 
     return this.httpClient.get<string[]>(url, { params });
