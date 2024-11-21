@@ -5,7 +5,7 @@ import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sx
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '../../assets/constants/project.constants';
 import { ProjectDetailsComponent } from '../project-details/project-details.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -182,6 +182,20 @@ describe('PurchaseListsComponent', () => {
       fixture.componentInstance.onItemSelected(2);
 
       expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
+    });
+
+    it('should change breadcrumbs when $event return 0 ', () => {
+      fixture = TestBed.createComponent(PurchaseListsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      jest.spyOn(projectsFacade, 'projectBreadcrumbsChanged');
+      jest.spyOn(projectsFacade, 'setSelectedProject');
+
+      fixture.componentInstance.onItemSelected(0);
+
+      expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
+      expect(projectsFacade.setSelectedProject).toHaveBeenCalled();
     });
   });
 

@@ -437,6 +437,10 @@ export class LegendProcessor {
    * Refreshes legend drawn on canvas.
    */
   refreshLegend(activeDrawing: Drawing, annotations: UngroupedAnnotation[], canvas: fabric.MepCanvas) {
+    if (!activeDrawing?.legend) {
+      return;
+    }
+
     const isActive = this.isLegendActive(activeDrawing);
     return this.toggleLegend(isActive, activeDrawing, annotations, canvas, undefined);
   }

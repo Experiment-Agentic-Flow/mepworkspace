@@ -5,7 +5,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ObjectUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
+import AnnotationsHelper from '../../../../../data-access/test/annotations/annotations-helper';
 import { ClipboardRulesService } from './clipboard.rules.service';
 import { RuleResultFactory } from './rule-result';
 
@@ -46,9 +46,9 @@ describe('ClipboardRulesService', () => {
       },
     };
 
-    spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
-    spyOn(ObjectValidator, 'isValidScale').and.callFake(() => spyResult.ObjectValidator.isValidScale);
-    spyOn(translocoServiceStub, 'translate').and.callFake((translationkey: any) => translationkey);
+    jest.spyOn(ObjectUtils, 'getObjectsOfObject').mockImplementation(() => spyResult.ObjectUtils.getObjectsOfObject);
+    jest.spyOn(ObjectValidator, 'isValidScale').mockImplementation(() => spyResult.ObjectValidator.isValidScale);
+    jest.spyOn(translocoServiceStub, 'translate').mockImplementation((translationkey: any) => translationkey);
   });
 
   it('should create an instance', () => {

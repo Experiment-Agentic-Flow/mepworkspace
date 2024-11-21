@@ -37,14 +37,18 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-1']");
     private By _byItemType = By.CssSelector("[data-test-field = 'itemProps.itemType']");
     private By _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
-    private By _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+    private By _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+    private By _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+    private By _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+    private By _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+    private By _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
     private By _byLaborUnit = By.CssSelector("[data-test-field = 'itemProps.laborQuantity']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byManufacturer = By.CssSelector("[data-test-field = 'itemProps.manufacturer']");
     private By _byMaterial = By.CssSelector("[data-test-field = 'itemProps.material']");
     private By _byMeasureType = By.CssSelector("[data-test-field = 'itemProps.measureType']");
     private By _byNoItemsMessage = By.Id("noDataInfographic");
-    private By _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
+    private By _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']"); 
     private By _byPriceField = By.CssSelector("[data-test-field='price']");
     private By _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-2']");
@@ -147,6 +151,36 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void EnterLabor(string labor)
     {
       ActionsHelper.Click(_byLabor);
+      IsDeleteButtonEnabled();
+      ActionsHelper.SendKeys(_byTextBox, labor);
+    }
+    public void EnterLabor2(string labor)
+    {
+      ActionsHelper.Click(_byLabor2);
+      IsDeleteButtonEnabled();
+      ActionsHelper.SendKeys(_byTextBox, labor);
+    }
+    public void EnterLabor3(string labor)
+    {
+      ActionsHelper.Click(_byLabor3);
+      IsDeleteButtonEnabled();
+      ActionsHelper.SendKeys(_byTextBox, labor);
+    }
+    public void EnterNecaNormal(string labor)
+    {
+      ActionsHelper.Click(_byNecaNormal);
+      IsDeleteButtonEnabled();
+      ActionsHelper.SendKeys(_byTextBox, labor);
+    }
+    public void EnterNecaDifficult(string labor)
+    {
+      ActionsHelper.Click(_byNecaDifficult);
+      IsDeleteButtonEnabled();
+      ActionsHelper.SendKeys(_byTextBox, labor);
+    }
+    public void EnterNecaVeryDifficult(string labor)
+    {
+      ActionsHelper.Click(_byNecaVeryDifficult);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
@@ -267,13 +301,79 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       try
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+        return ActionsHelper.ReturnText(_byLabor, index: index);
       }
       catch (StaleElementReferenceException)
       {
-        _byLaborHours = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
-        return ActionsHelper.ReturnText(_byLaborHours, index: index);
+        _byLabor = By.CssSelector("[data-test-field = 'itemProps.laborHours']");
+        return ActionsHelper.ReturnText(_byLabor, index: index);
+      }
+    }
+
+    public string ReturnTextForLabor2(int index)
+    {
+      try
+      {
+        _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+        return ActionsHelper.ReturnText(_byLabor2, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLabor2 = By.CssSelector("[data-test-field = 'itemProps.labor2Hours']");
+        return ActionsHelper.ReturnText(_byLabor2, index: index);
+      }
+    }
+    public string ReturnTextForLabor3(int index)
+    {
+      try
+      {
+        _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+        return ActionsHelper.ReturnText(_byLabor3, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byLabor3 = By.CssSelector("[data-test-field = 'itemProps.labor3Hours']");
+        return ActionsHelper.ReturnText(_byLabor3, index: index);
+      }
+    }
+    public string ReturnTextForNECADifficult(int index)
+    {
+      try
+      {
+        _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+        return ActionsHelper.ReturnText(_byNecaDifficult, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byNecaDifficult = By.CssSelector("[data-test-field = 'itemProps.necaDifficult']");
+        return ActionsHelper.ReturnText(_byNecaDifficult, index: index);
+      }
+    }
+    public string ReturnTextForNECAVeryDifficult(int index)
+    {
+      try
+      {
+        _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
+        return ActionsHelper.ReturnText(_byNecaVeryDifficult, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byNecaVeryDifficult = By.CssSelector("[data-test-field = 'itemProps.necaVeryDifficult']");
+        return ActionsHelper.ReturnText(_byNecaVeryDifficult, index: index);
+      }
+    }
+    public string ReturnTextForNECANormal(int index)
+    {
+      try
+      {
+        _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+        return ActionsHelper.ReturnText(_byNecaNormal, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        _byNecaNormal = By.CssSelector("[data-test-field = 'itemProps.necaNormal']");
+        return ActionsHelper.ReturnText(_byNecaNormal, index: index);
       }
     }
 

@@ -126,8 +126,6 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [Then(@"the estimator validates the saved overlay is created")]
     public void ThenTheEstimatorValidatesTheSavedOverlayIsCreated()
     {
-      _waitHelper.PowerNap("medium");
-      _drawingComparePage.ClickCanvasDrawingCompareButton();
       _waitHelper.PowerNap("large");
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");

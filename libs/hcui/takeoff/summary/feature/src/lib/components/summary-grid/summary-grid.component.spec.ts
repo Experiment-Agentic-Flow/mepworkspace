@@ -36,8 +36,9 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../flags';
+import { FeatureFlags } from '../../../../../summary-flags';
 import * as ExcelJS from 'exceljs';
+import { signal } from '@angular/core';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -84,7 +85,6 @@ describe('SummaryGridComponent', () => {
       currencySymbol$: of('US'),
       estimateWbsTrees$: EMPTY,
       userId$: EMPTY,
-      isProcurementEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       publishItemsForDistributorPricing: () => {},
@@ -135,7 +135,7 @@ describe('SummaryGridComponent', () => {
     const dialogServiceStub = MockService(MepDialogService);
 
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => EMPTY,
+      getFlagStatus: () => signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -1698,15 +1698,14 @@ describe('SummaryGridComponent', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
-    let itemLibraryUPCSupplierPricingEnabled$: BehaviorSubject<boolean>;
+    let itemLibraryUPCSupplierPricingEnabled = signal(false);
 
     beforeEach(() => {
-      itemLibraryUPCSupplierPricingEnabled$ = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockImplementation((arg) => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_DEV_TSIUPCCodePricing) {
-          return itemLibraryUPCSupplierPricingEnabled$.asObservable();
+          return itemLibraryUPCSupplierPricingEnabled;
         }
       });
       const stateService = TestBed.inject(StateService);
@@ -1925,6 +1924,7 @@ describe('SummaryGridComponent', () => {
         });
 
         it('should map the correct identifier and source properties based on the catalog item originated from ItemLibraryUPC when publishing', () => {
+          itemLibraryUPCSupplierPricingEnabled.set(true);
           const stateService = TestBed.inject(StateService);
           jest.spyOn(stateService, 'publishItemsForDistributorPricing').mockImplementation(() => [
             expect.anything(),
@@ -1939,7 +1939,7 @@ describe('SummaryGridComponent', () => {
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [{ catalog: Catalog.ItemLibrary, id: [1, 2], componentProperties: { upc: 'upc-1' } }],
           });
-          itemLibraryUPCSupplierPricingEnabled$.next(true);
+         
 
           // Act
           getPricesToolbarItem.itemClicked({});
@@ -2075,7 +2075,7 @@ describe('SummaryGridComponent', () => {
 
     describe('Item Library UPC Supplier Pricing Enabled', () => {
       beforeEach(() => {
-        itemLibraryUPCSupplierPricingEnabled$.next(true);
+        itemLibraryUPCSupplierPricingEnabled.set(true);
       });
 
       it('should enable get prices button if item library upc supplier pricing is enabled', () => {
