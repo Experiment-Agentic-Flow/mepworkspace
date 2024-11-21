@@ -310,7 +310,7 @@ describe('QuantityTakeoffService', () => {
       service.fetchNonApplicableQuantityTakeoffIdsByItemType(updateItemTypeRequest).subscribe();
 
       const request = httpTestingController.expectOne(
-        `${quantityTakeoffURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds?estimateId=1&itemId=2&updatedItemType=Other`
+        `${quantityTakeoffURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds?estimateId=1&itemId=2&proposedItemTypeChange=Other`
       );
       expect(request.request.method).toEqual('GET');
     });
