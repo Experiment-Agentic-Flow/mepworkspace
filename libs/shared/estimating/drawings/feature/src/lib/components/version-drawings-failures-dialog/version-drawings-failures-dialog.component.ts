@@ -20,7 +20,7 @@ export class VersionDrawingsFailuresDialogComponent  {
     this.closeClicked.emit(false);
   }
 
-  retryFailedVersions(){
+  onRetryClicked(){
     this.retryClicked.emit(false);
   }
   
