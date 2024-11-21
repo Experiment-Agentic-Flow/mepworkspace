@@ -14,7 +14,6 @@ import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/esti
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;

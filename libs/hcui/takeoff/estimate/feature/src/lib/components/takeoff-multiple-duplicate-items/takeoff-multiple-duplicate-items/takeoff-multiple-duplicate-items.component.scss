@@ -1,0 +1,14 @@
+@import 'trimbleThemes/theme.scss';
+
+.close-icon-holder {
+    height: 34px;
+    font-size: $font-size-large;
+    color: $col_gray_7;
+    background-color: $col_white;
+}
+
+::ng-deep .hidden-overflow {
+    .dx-popup-content-scrollable {
+      overflow: unset;
+    }
+}

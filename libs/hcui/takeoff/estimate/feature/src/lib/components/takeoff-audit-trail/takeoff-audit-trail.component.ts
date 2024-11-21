@@ -40,6 +40,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
+  isMultipleDuplicateItemsPopUpVisible: boolean = false;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
@@ -126,6 +127,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
     this.duplicateItem = cloneDeep(item);
     this.isDuplicateTakeoffPanelOpen = true;
+  }
+
+  onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
+    this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
 
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {
