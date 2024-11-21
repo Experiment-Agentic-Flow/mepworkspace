@@ -4,6 +4,11 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { Observable } from 'rxjs';
 
+interface CopyStylesResponse {
+  stylesMap: Record<string, string>;
+  styles: Style[];
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -14,28 +19,23 @@ export class StylesService {
   ) {}
 
   getJobStyles(jobId: string): Observable<Style[]> {
-    return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles/jobStyles?jobId=${jobId}`);
+    return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles?jobId=${jobId}`);
   }
 
   getCompanyStyles(): Observable<Style[]> {
-    return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles/companyStyles`);
+    return this.http.get<Style[]>(`${this.annotationsBaseURI}/styles?jobId=null`);
   }
 
-  copyCompanyStylesToJob(jobId: string, industry: string): Observable<any> {
-    const body = {
-      jobId: jobId,
-      industry: industry,
-    };
-
-    return this.http.post(`${this.annotationsBaseURI}/styles/copyCompanyStylesToJob`, body);
+  copyCompanyStylesToJob(jobId: string, industry: string) {
+    return this.http.post<CopyStylesResponse>(`${this.annotationsBaseURI}/styles/copy`, {
+      fromCompany: true,
+      toJobId: jobId,
+      industry,
+    });
   }
 
-  createStyle(style: Style): Observable<Style> {
-    return this.http.post<Style>(`${this.annotationsBaseURI}/styles`, style);
-  }
-
-  updateStyle(style: Style): Observable<boolean> {
-    return this.http.put<boolean>(`${this.annotationsBaseURI}/styles`, style);
+  createOrReplaceStyle(style: Style) {
+    return this.http.put<unknown>(`${this.annotationsBaseURI}/styles`, style);
   }
 
   deleteStyle(styleId: string): Observable<boolean> {
@@ -43,12 +43,10 @@ export class StylesService {
     return this.http.delete<boolean>(url);
   }
 
-  addCompanyStylesToJob(styleIds: string[], jobId: string): Observable<any> {
-    const body = {
-      companyStyleIds: styleIds,
-      jobId: jobId,
-    };
-
-    return this.http.post(`${this.annotationsBaseURI}/styles/addCompanyStylesToJob`, body);
+  copyStylesToJob(styleIds: string[], jobId: string) {
+    return this.http.post<CopyStylesResponse>(`${this.annotationsBaseURI}/styles/copy`, {
+      fromStyleIds: styleIds,
+      toJobId: jobId,
+    });
   }
 }
