@@ -1,11 +1,10 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { DRAFT, LaborUnits, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('Hcui Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -23,30 +22,30 @@ describe('Hcui Estimates Selectors', () => {
     physicalDrawings: PhysicalDrawing[] = [],
     isModelBased: boolean = true
   ): HcuiEstimate =>
-  ({
-    id,
-    name: name || `name-${id}`,
-    isDeleted: isDeleted,
-    measurementSystem: measurementSystem,
-    projectId: projectId,
-    estimateid: estimateid,
-    estimatorName: estimatorName,
-    dueDate: dueDate,
-    createdDate: null,
-    laborUnits: LaborUnits.TrimbleLabor,
-    availableLaborUnits: [],
-    priceUpdateAvailable: null,
-    datePriceUpdateAvailable: null,
-    physicalDrawings: physicalDrawings,
-    currency: Currency.USD,
-    mcaaLaborChosen: false,
-    region: 'US',
-    industry: DiscriminatorIndustry.Mechanical,
-    status: DRAFT,
-    contentLanguage: 'en',
-    workBreakdownTreeList: workBreakdownTreeList,
-    isModelBased: isModelBased,
-  } as HcuiEstimate);
+    ({
+      id,
+      name: name || `name-${id}`,
+      isDeleted: isDeleted,
+      measurementSystem: measurementSystem,
+      projectId: projectId,
+      estimateid: estimateid,
+      estimatorName: estimatorName,
+      dueDate: dueDate,
+      createdDate: null,
+      laborUnits: LaborUnits.TrimbleLabor,
+      availableLaborUnits: [],
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: null,
+      physicalDrawings: physicalDrawings,
+      currency: Currency.USD,
+      mcaaLaborChosen: false,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: DRAFT,
+      contentLanguage: 'en',
+      workBreakdownTreeList: workBreakdownTreeList,
+      isModelBased: isModelBased,
+    }) as HcuiEstimate;
 
   let storeState;
 
@@ -97,10 +96,6 @@ describe('Hcui Estimates Selectors', () => {
         loaded: true,
         selectedEstimateLoaded: true,
         selectedPhysicalDrawingId: 'drawing2',
-        estimatesNavigationList: {
-          estimate1: 'estimate1-id',
-          estimate2: 'estimate2-id',
-        },
         successOnEstimateTransfer: true,
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
@@ -121,10 +116,10 @@ describe('Hcui Estimates Selectors', () => {
 
     describe('getWbsTreeList()', () => {
       [
-        { treeName: 'Work Breakdown', assignedColor: "#363545" },
-        { treeName: 'WorkBreakdown2', assignedColor: "#009AD9" },
-        { treeName: 'WorkBreakdown3', assignedColor: "#FFBE00" },
-        { treeName: 'WorkBreakdown4', assignedColor: "#A45DC3" },
+        { treeName: 'Work Breakdown', assignedColor: '#363545' },
+        { treeName: 'WorkBreakdown2', assignedColor: '#009AD9' },
+        { treeName: 'WorkBreakdown3', assignedColor: '#FFBE00' },
+        { treeName: 'WorkBreakdown4', assignedColor: '#A45DC3' },
       ].forEach((testCase) => {
         it(`should assign the ${testCase.assignedColor} wbs category color for ${testCase.treeName} tree of the selected estimate`, () => {
           storeState.estimates.selectedEstimate = {
@@ -143,7 +138,7 @@ describe('Hcui Estimates Selectors', () => {
             <WorkBreakdownTree>{
               color: testCase.assignedColor,
               id: 'treeId',
-              name: testCase.treeName
+              name: testCase.treeName,
             },
           ]);
         });

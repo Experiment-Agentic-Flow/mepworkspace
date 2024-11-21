@@ -1,10 +1,10 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { UserData } from '@hcworkspace/data-models/estimate-models';
+import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StoreModule } from '@ngrx/store';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { UserSettingsService } from './user-settings.service';
-import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 
 let logsFacade: LogsFacade = <any>{
   saveLog() {},

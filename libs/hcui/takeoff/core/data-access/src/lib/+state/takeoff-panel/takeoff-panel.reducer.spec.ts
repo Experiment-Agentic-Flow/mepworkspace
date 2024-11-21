@@ -27,8 +27,8 @@ describe('TakeoffPanelReducer', () => {
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCancelled());
 
-      expect(result.isTakeoffPanelBusy).toBeFalse();
-      expect(result.isTakeoffPanelOpen).toBeFalse();
+      expect(result.isTakeoffPanelBusy).toEqual(false);
+      expect(result.isTakeoffPanelOpen).toEqual(false);
     });
   });
 
@@ -39,8 +39,8 @@ describe('TakeoffPanelReducer', () => {
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelClosed());
 
-      expect(result.isTakeoffPanelBusy).toBeFalse();
-      expect(result.isTakeoffPanelOpen).toBeFalse();
+      expect(result.isTakeoffPanelBusy).toEqual(false);
+      expect(result.isTakeoffPanelOpen).toEqual(false);
     });
   });
 
@@ -50,7 +50,7 @@ describe('TakeoffPanelReducer', () => {
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.panelCommitted());
 
-      expect(result.isTakeoffPanelBusy).toBeTrue();
+      expect(result.isTakeoffPanelBusy).toEqual(true);
     });
   });
 
@@ -58,9 +58,9 @@ describe('TakeoffPanelReducer', () => {
     it('should open the panel and show as busy', () => {
       const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoading({} as any));
 
-      expect(result.isTakeoffPanelBusy).toBeTrue();
-      expect(result.isTakeoffPanelOpen).toBeTrue();
-      expect(result.contentLoadFailed).toBeFalse();
+      expect(result.isTakeoffPanelBusy).toEqual(true);
+      expect(result.isTakeoffPanelOpen).toEqual(true);
+      expect(result.contentLoadFailed).toEqual(false);
     });
   });
 
@@ -69,8 +69,8 @@ describe('TakeoffPanelReducer', () => {
       const selectedContent = { id: 'test-id' };
       const result = takeoffPanelReducer(state, CoreTakeoffAction.contentLoadingForEdit(selectedContent));
 
-      expect(result.isTakeoffPanelBusy).toBeFalse();
-      expect(result.isTakeoffPanelOpen).toBeTrue();
+      expect(result.isTakeoffPanelBusy).toEqual(false);
+      expect(result.isTakeoffPanelOpen).toEqual(true);
     });
   });
 
@@ -79,14 +79,14 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelBusy = true;
       const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffCommitFailure());
 
-      expect(result.isTakeoffPanelBusy).toBeFalse();
+      expect(result.isTakeoffPanelBusy).toEqual(false);
     });
 
     it('should keep the panel open', () => {
       state.isTakeoffPanelOpen = true;
       const result = takeoffPanelReducer(state, CoreTakeoffAction.takeoffCommitFailure());
 
-      expect(result.isTakeoffPanelOpen).toBeTrue();
+      expect(result.isTakeoffPanelOpen).toEqual(true);
     });
   });
 
@@ -95,7 +95,7 @@ describe('TakeoffPanelReducer', () => {
       state.isTakeoffPanelBusy = true;
       const result = takeoffPanelReducer(state, CoreTakeoffAction.detailsLoaded({} as any));
 
-      expect(result.isTakeoffPanelBusy).toBeFalse();
+      expect(result.isTakeoffPanelBusy).toEqual(false);
     });
   });
 
@@ -107,7 +107,7 @@ describe('TakeoffPanelReducer', () => {
       const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
-      expect(newState.isTakeoffPanelBusy).toBeFalse();
+      expect(newState.isTakeoffPanelBusy).toEqual(false);
     });
 
     it('should set isTakeoffPanelOpen to true', () => {
@@ -117,7 +117,7 @@ describe('TakeoffPanelReducer', () => {
       const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
-      expect(newState.isTakeoffPanelOpen).toBeTrue();
+      expect(newState.isTakeoffPanelOpen).toEqual(true);
     });
 
     it('should set contentLoadFailed to true', () => {
@@ -127,7 +127,7 @@ describe('TakeoffPanelReducer', () => {
       const takeoffContentLoadingFailureAction = CoreTakeoffAction.contentLoadingFailure({ error: 'error' });
       const newState = takeoffPanelReducer(testState, takeoffContentLoadingFailureAction);
 
-      expect(newState.contentLoadFailed).toBeTrue();
+      expect(newState.contentLoadFailed).toEqual(true);
     });
   });
 });

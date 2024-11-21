@@ -12,6 +12,8 @@ describe('ResultFilterPanelComponent', () => {
   let resultFilterComponentMock: IResultFilterPanelComponent;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     resultFilterComponentMock = {
       filterCategories: [],
       isLoading: false,
@@ -59,9 +61,10 @@ describe('ResultFilterPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine
-      .createSpy('loadComponent')
-      .and.returnValue(of(resultFilterComponentMock));
+    componentCreatorService.loadComponent = jest
+      .fn()
+      .mockName('loadComponent')
+      .mockReturnValue(of(resultFilterComponentMock));
 
     // Act
     const fixture = TestBed.createComponent(ResultFilterPanelComponent);
@@ -69,7 +72,7 @@ describe('ResultFilterPanelComponent', () => {
 
     // Assert
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
-      jasmine.any(ContentHostDirective),
+      expect.any(ContentHostDirective),
       '1',
       'resultFilter'
     );
@@ -80,12 +83,13 @@ describe('ResultFilterPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-    spyOn(resultFilterFacade, 'loadResultFilters');
+    jest.spyOn(resultFilterFacade, 'loadResultFilters');
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine
-      .createSpy('loadComponent')
-      .and.returnValue(of(resultFilterComponentMock));
+    componentCreatorService.loadComponent = jest
+      .fn()
+      .mockName('loadComponent')
+      .mockReturnValue(of(resultFilterComponentMock));
 
     // Act
     const fixture = TestBed.createComponent(ResultFilterPanelComponent);
@@ -161,9 +165,10 @@ describe('ResultFilterPanelComponent', () => {
         resultFilterFacade.filterCategories$ = of([]);
         resultFilterFacade.isResultFiltersLoading$ = of(true);
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-        componentCreatorService.loadComponent = jasmine
-          .createSpy('loadComponent')
-          .and.returnValue(of(resultFilterComponentMock));
+        componentCreatorService.loadComponent = jest
+          .fn()
+          .mockName('loadComponent')
+          .mockReturnValue(of(resultFilterComponentMock));
 
         // Act
         const fixture = TestBed.createComponent(ResultFilterPanelComponent);
@@ -180,9 +185,10 @@ describe('ResultFilterPanelComponent', () => {
         resultFilterFacade.filterCategories$ = of([]);
         resultFilterFacade.isResultFiltersLoading$ = of(false);
         const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-        componentCreatorService.loadComponent = jasmine
-          .createSpy('loadComponent')
-          .and.returnValue(of(resultFilterComponentMock));
+        componentCreatorService.loadComponent = jest
+          .fn()
+          .mockName('loadComponent')
+          .mockReturnValue(of(resultFilterComponentMock));
 
         // Act
         const fixture = TestBed.createComponent(ResultFilterPanelComponent);
@@ -200,7 +206,7 @@ describe('ResultFilterPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      spyOn(resultFilterFacade, 'resultFiltersApplied');
+      jest.spyOn(resultFilterFacade, 'resultFiltersApplied');
       resultFilterFacade.filterCategories$ = of([]);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
@@ -233,7 +239,7 @@ describe('ResultFilterPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      spyOn(resultFilterFacade, 'closeResultFilterPanel');
+      jest.spyOn(resultFilterFacade, 'closeResultFilterPanel');
       resultFilterFacade.filterCategories$ = of([]);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;

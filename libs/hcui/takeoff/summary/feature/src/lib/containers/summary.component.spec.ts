@@ -25,6 +25,7 @@ import { SummaryGridComponent } from '../components/summary-grid/summary-grid.co
 import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { signal } from '@angular/core';
 
 describe('SummaryComponent', () => {
   beforeEach(async () => {
@@ -38,10 +39,9 @@ describe('SummaryComponent', () => {
     });
 
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      featureProcurement$: EMPTY,
       featureTruEstDevTopazPriceUpdateMock$: of(false),
       featureCalculationsStateMachine$: of(false),
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -179,7 +179,7 @@ describe('SummaryComponent', () => {
       stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureProcurement$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
@@ -240,8 +240,17 @@ describe('SummaryComponent', () => {
           industry: testCase.industry,
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
-        featureFlagsApi.featureProcurement$ = of(testCase.cxProcurementStatus);
-        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(testCase.sx10Enabled));
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>{
+          if (flag === 'TruEst_CX_Procurement') {
+            return signal(testCase.cxProcurementStatus);
+          }
+          else if(flag === 'TruEst_DEV_SX10NA') {
+            return signal(testCase.sx10Enabled);
+          }
+          else{
+            return signal(false);
+          } 
+        });
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -329,8 +338,7 @@ describe('SummaryComponent', () => {
           industry: 'Mechanical',
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
-        featureFlagsApi.featureProcurement$ = of(testCase.sx10Enabled);
-        jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(testCase.sx10Enabled));
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -388,8 +396,7 @@ describe('SummaryComponent', () => {
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.featureCalculationsStateMachine$ = of(true);
-      featureFlagsApi.featureProcurement$ = of(true);
-
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {
         id: 'id-1',

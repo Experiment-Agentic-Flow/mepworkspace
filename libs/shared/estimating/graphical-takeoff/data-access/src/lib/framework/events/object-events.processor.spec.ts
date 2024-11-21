@@ -1,8 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricObject,
@@ -31,6 +31,7 @@ import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { LegendProcessor } from '../legend/legend.processor';
 import { ObjectEventsProcessor } from './object-events.processor';
 
 describe('ObjectEventsProcessor', () => {
@@ -39,6 +40,7 @@ describe('ObjectEventsProcessor', () => {
   let annotationOutlineManager: AnnotationOutlineManager;
   let calculate: Calculate;
   let dataSerializer: DataSerializer;
+  let legendProcessor: LegendProcessor;
   let objectEventsProcessor: ObjectEventsProcessor;
   let pendingSelectionManager: PendingSelectionManager;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -67,12 +69,18 @@ describe('ObjectEventsProcessor', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
+
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
         return signal(MODES.select);
       },
       get canvasTool() {
         return signal(undefined);
+      },
+      get loadedDrawing() {
+        return signal({ id: 'loaded-drawing-id' } as Drawing);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -114,7 +122,6 @@ describe('ObjectEventsProcessor', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeLegend');
 
     jest
       .spyOn(Selector, 'getObjectGroup')
@@ -127,6 +134,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
         { provide: Calculate, useValue: calculate },
         { provide: DataSerializer, useValue: dataSerializer },
+        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: PendingSelectionManager, useValue: pendingSelectionManager },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -848,32 +856,28 @@ describe('ObjectEventsProcessor', () => {
       const subTargets = [{ id: 'columnHeaderId' }];
       objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
 
-      expect(CallbackInvoker.invokeLegend).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.sortLegendCallBack, {
-        columnHeaderId: 'columnHeaderId',
-      });
+      expect(legendProcessor.sortLegend).toHaveBeenCalledWith('columnHeaderId', { id: 'loaded-drawing-id' } as Drawing);
     });
 
     [null, undefined].forEach((item) => {
       it('should not invoke sortLegend without target', () => {
-        jest.spyOn(CallbackInvoker, 'invokeLegend').mockClear();
         objectEventsProcessor.onMouseDown({ target: item });
-        expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
+        expect(legendProcessor.sortLegend).not.toHaveBeenCalled();
       });
     });
 
     it('should not invoke sortLegend with not selectable target', () => {
       legend.selectable = false;
-      jest.spyOn(CallbackInvoker, 'invokeLegend').mockClear();
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
+      expect(legendProcessor.sortLegend).not.toHaveBeenCalled();
     });
 
     it('should not invoke sortLegend if target is not legend', () => {
       legend.groupType = AnnotationGroupType.areaTakeoff;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackInvoker.invokeLegend).not.toHaveBeenCalled();
+      expect(legendProcessor.sortLegend).not.toHaveBeenCalled();
     });
   });
 

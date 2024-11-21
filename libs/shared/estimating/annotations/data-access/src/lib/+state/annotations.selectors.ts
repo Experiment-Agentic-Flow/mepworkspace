@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   Annotation,
   AnnotationFilterState,
@@ -12,6 +13,7 @@ import {
   UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
 
@@ -19,7 +21,12 @@ import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer
   providedIn: 'root',
 })
 export class AnnotationsSelectors {
-  private readonly annotationObjectInfo = inject(AnnotationObjectInfo);
+  private readonly selectedSubJob = toSignal(this.estimatesApi.selectedSubJob$);
+
+  constructor(
+    private readonly annotationObjectInfo: AnnotationObjectInfo,
+    private readonly estimatesApi: EstimatesApi
+  ) {}
 
   private readonly getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
@@ -369,20 +376,36 @@ export class AnnotationsSelectors {
 
   readonly getBaseFilters = createSelector(this.getAnnotationsState, (state) => state.baseFilters);
 
+  readonly getFilterableAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+    if (!this.selectedSubJob()) {
+      return annotationGroups;
+    }
+
+    const annotationsGroupsBySubJobOrNonTakeoff = annotationGroups.filter((annotationGroup) => {
+      return (
+        annotationGroup.subJobId === this.selectedSubJob().id ||
+        (annotationGroup.annotations?.length > 0 &&
+          !this.annotationObjectInfo.isTakeoffType(annotationGroup.annotations[0]))
+      );
+    });
+
+    return annotationsGroupsBySubJobOrNonTakeoff;
+  });
+
   readonly getFilteredAnnotationGroups = createSelector(
-    this.getAnnotationGroups,
+    this.getFilterableAnnotationGroups,
     this.getFilterTakeoffIds,
     this.getIsEstimatingFilteringEnabled,
     this.getBaseFilters,
-    (annotationGroups, filterTakeoffIds, isEstimatingFilteringEnabled, baseFilters) => {
+    (filterableAnnotationGroups, filterTakeoffIds, isEstimatingFilteringEnabled, baseFilters) => {
       let filteredAnnotationGroups: AnnotationGroup[];
 
       if (filterTakeoffIds.length > 0 && isEstimatingFilteringEnabled) {
-        filteredAnnotationGroups = annotationGroups.filter((group) => {
+        filteredAnnotationGroups = filterableAnnotationGroups.filter((group) => {
           return !Boolean(group.estimateLineItemId) || filterTakeoffIds.includes(group.estimateLineItemId);
         });
       } else {
-        filteredAnnotationGroups = this.filterAnnotationGroupsByBaseFilters(annotationGroups, baseFilters);
+        filteredAnnotationGroups = this.filterAnnotationGroupsByBaseFilters(filterableAnnotationGroups, baseFilters);
       }
 
       return filteredAnnotationGroups;

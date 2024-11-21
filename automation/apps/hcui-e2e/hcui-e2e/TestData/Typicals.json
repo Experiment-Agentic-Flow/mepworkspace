@@ -1,12 +1,11 @@
 [
   {
-    //Create Typicals
+    //Create Typicals 
     "TypicalName": "Typical1",
     "ItemDescription": "Typical1",
     "CatalogNumber": "",
     "Size": "",
     "Manufacturer": "",
-    "WbsTag": "Area 1",
     "Area": "",
     "Phase": "",
     "System": "",

@@ -11,3 +11,4 @@ export * from './lib/services/assembly-calculation.service';
 export * from './lib/services/audit-trail-load.service';
 export * from './lib/services/estimate-line-item.service';
 export * from './lib/services/takeoff-automatic-fitting.service';
+export * from './lib/services//selected-items-signal.service';
