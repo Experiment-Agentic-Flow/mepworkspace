@@ -17,6 +17,7 @@ import { menuType } from './menu/menu-type';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { projectRoutes } from '@hcworkspace/sxmobile/projects/feature';
 import { RequsitionsComponent } from '../../../../libs/sxmobile/projects/feature/src/lib/containers/requsitions/requsitions.component';
+import { quickListRoutes } from '@hcworkspace/sxmobile/quick-list/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -130,6 +131,15 @@ const routes: Routes = [
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: 'quick-list',
+    children: [...quickListRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      headerDropdown: true,
+      quickList: true,
     },
   },
   {

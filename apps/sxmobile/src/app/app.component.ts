@@ -49,7 +49,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   get isQuickListRoute(): boolean {
-    return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
+    return this.router.url === `/quick-list`;
   }
 
   get searchPlaceholder() {
@@ -72,19 +72,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   keepSearchValueOnRefresh() {
-    combineLatest([this.keepSearchValue$, this.viewInit$, this.projectsFacade.searchText$]).pipe(
-      takeUntil(this.unsubscribe$)
-    ).subscribe(([keepSearchValue, viewInit, searchText]) => {
-      if (keepSearchValue && viewInit && searchText) {
-        this.searchText = searchText;
-        setTimeout(() => {
-          if (this.searchInput) {
-            this.searchBoxVisible = true;
-            this.searchInput.nativeElement.value = searchText;
-          }
-        }, 1000);
-      }
-    });
+    combineLatest([this.keepSearchValue$, this.viewInit$, this.projectsFacade.searchText$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([keepSearchValue, viewInit, searchText]) => {
+        if (keepSearchValue && viewInit && searchText) {
+          this.searchText = searchText;
+          setTimeout(() => {
+            if (this.searchInput) {
+              this.searchBoxVisible = true;
+              this.searchInput.nativeElement.value = searchText;
+            }
+          }, 1000);
+        }
+      });
   }
 
   searchIconClick() {
@@ -96,14 +96,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   quickListIconClick() {
     this.projectsFacade.setActiveQuickList(this.selectedProjectId);
-    this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
+    this.router.navigate([`/quick-list`]);
   }
 
   private subscribeOnProjectId() {
-    this.navigationStateService.projectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
-      if (projectId) {
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      if (selectedProject) {
         this.projectsService.loadAllProjects();
-        this.selectedProjectId = projectId;
+        this.selectedProjectId = selectedProject.id;
       }
     });
   }
@@ -190,7 +190,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate([`/projects/${e.value}`]);
     } else {
       this.projectsFacade.setActiveQuickList(e.value);
-      this.router.navigate([`/projects/${e.value}/quick-list`]);
+      this.router.navigate([`/quick-list`]);
     }
   }
 

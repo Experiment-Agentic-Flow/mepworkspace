@@ -63,13 +63,11 @@ import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/fe
 import { AppEndpointModule } from './app-endpoint.module';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SidebarComponent } from "./sidebar/sidebar.component";
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    SidebarComponent,
-  ],
+  declarations: [AppComponent, SidebarComponent],
   imports: [
     AppEndpointModule,
     BrowserModule,
@@ -109,6 +107,7 @@ import { SidebarComponent } from "./sidebar/sidebar.component";
     SharedPlatformGainsightUtilModule,
     SxmobileProjectsDataAccessModule,
     SxmobileProjectsFeatureModule,
+    SxmobileQuickListFeatureModule,
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,

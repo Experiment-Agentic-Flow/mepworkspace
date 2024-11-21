@@ -36,11 +36,8 @@ import { SwitcherComponent } from './components/switcher/switcher.component';
 import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
 import { ProductDetailsComponent } from './components/product-details/product-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { QuickListComponent } from './containers/quick-list/quick-list.component';
-import { QuickListItemComponent } from './components/quick-list-item/quick-list-item.component';
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
-import { QuickListProjectResolverService } from './services/quick-list-project-resolver.service';
 import { RequsitionsComponent } from './containers/requsitions/requsitions.component';
 
 export const projectRoutes: Route[] = [
@@ -77,16 +74,6 @@ export const projectRoutes: Route[] = [
     data: {
       headerDropdown: true,
       keepSearchValue: true,
-      quickList: true,
-    },
-  },
-  {
-    path: ':projectId/quick-list',
-    pathMatch: 'full',
-    component: QuickListComponent,
-    resolve: { data: QuickListProjectResolverService },
-    data: {
-      headerDropdown: true,
       quickList: true,
     },
   },
@@ -127,8 +114,6 @@ export const projectRoutes: Route[] = [
     SwitcherComponent,
     CheckboxDropdownComponent,
     ProductDetailsComponent,
-    QuickListComponent,
-    QuickListItemComponent,
     ProductsGridComponent,
     ProductTileComponent,
     RequsitionsComponent,
