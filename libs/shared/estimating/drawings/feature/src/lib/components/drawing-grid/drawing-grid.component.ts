@@ -44,6 +44,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
   @ViewChild('drawingsConvertedProgress', { static: true }) drawingsConvertedProgress: any;
+  @ViewChild('drawingsSuccessfullyConverted', { static: true }) drawingsSuccessfullyConverted: any;
   @ViewChild('totalDrawings', { static: true }) totalDrawings: any;
 
   AddDrawingMode = AddDrawingsMode;
@@ -74,6 +75,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingsConvertedCount = 0;
   drawingVersioningResults: DrawingVersioningResults;
   drawingsCount = 0;
+  drawingsSuccesfullyConvertedCount = 0;
+  showDrawingsSuccesfullyConvertedResults = false;
+  showConvertedDrawingsProgress = false;
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -289,12 +293,22 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.drawingsFacade.drawingsConverted$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((convertedDrawings) => {        
-      this.drawingsConvertedCount = convertedDrawings;
+      this.drawingsConvertedCount = convertedDrawings.length;
+      if (this.totalDrawingsBeingConverted > 0 && this.drawingsConvertedCount === this.totalDrawingsBeingConverted) {
+        //this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+
+        this.drawingsSuccesfullyConvertedCount = convertedDrawings.filter((d) => d.completedSuccessfully).length;
+        this.toastService.success(this.drawingsSuccesfullyConvertedCount + " drawings successfully converted");
+        this.showConvertedDrawingsProgress = false;
+        this.showDrawingsSuccesfullyConvertedResults = true
+      }
     });
     
     this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
       .subscribe((totalDrawingsToConvert) => {
         this.totalDrawingsBeingConverted = totalDrawingsToConvert;
+        this.showDrawingsSuccesfullyConvertedResults = false;
+        this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
     });
   }
 
@@ -439,6 +453,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       ...defaultCustomHtmlToolbarItem,
       id: 'drawings-being-converted-status',
       htmlTemplateRef: this.drawingsConvertedProgress,
+    });
+
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomHtmlToolbarItem,
+      id: 'drawings-successfully-converted-text',
+      htmlTemplateRef: this.drawingsSuccessfullyConverted,
     });
 
     if (this.enableAutomateTakeoff) {
