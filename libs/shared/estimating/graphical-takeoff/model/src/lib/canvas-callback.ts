@@ -27,7 +27,6 @@ export enum CANVAS_CALLBACK_NAME {
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
-  updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
