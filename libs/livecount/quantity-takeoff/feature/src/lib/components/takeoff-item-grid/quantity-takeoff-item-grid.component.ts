@@ -413,7 +413,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.quantityTakeoffManagerFacade.annotationIdsToBeDeleted$
         .pipe(first(), takeUntil(this.unsubscribe$))
         .subscribe((annotationIds) => {
-          if (annotationIds.length > 0) {
+          if (annotationIds?.length > 0) {
             this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationIds);
           }
         });

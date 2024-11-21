@@ -199,4 +199,25 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.isDrawingSelected).toBeFalse();
     });
   });
+
+  describe('setAnnotationIdsToBeDeleted', () => {
+    it('should set annotationIdsToBeDeleted', () => {
+      const annotationIds = ['1', '2'];
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.setAnnotationIdsToBeDeleted({ annotationIds })
+      );
+      expect(result.annotationIdsToBeDeleted).toEqual(annotationIds);
+    });
+  });
+
+  describe('resetAnnotationIdsAndIsTakeoffItemDeleted', () => {
+    it('should reset annotationIdsToBeDeleted and isTakeoffItemDeleted', () => {
+      state.annotationIdsToBeDeleted = ['1', '2'];
+      state.isTakeoffItemDeleted = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted());
+      expect(result.annotationIdsToBeDeleted).toBeUndefined();
+      expect(result.isTakeoffItemDeleted).toBeUndefined();
+    });
+  });
 });

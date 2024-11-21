@@ -181,6 +181,31 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('updateItemType', () => {  
+    it('should dispatch updateItemType action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const updateItemTypeRequest = { estimateId: '1', proposedItemTypeChange: QuantityTakeoffItemType.other, itemId: 'itemId' };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.updateItemType(updateItemTypeRequest);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.updateItemType({ updateItemTypeRequest }));
+    });
+  });
+
+  describe('resetAnnotationIdsAndIsTakeoffItemDeleted', () => {
+    it('should dispatch resetAnnotationIdsAndIsTakeoffItemDeleted action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetAnnotationIdsAndIsTakeoffItemDeleted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted());
+    });
+  });
+
   describe('loadColumnOptions', () => {
     it('should dispatch loadColumnOptions action', () => {
       const storeMock = TestBed.inject(MockStore);

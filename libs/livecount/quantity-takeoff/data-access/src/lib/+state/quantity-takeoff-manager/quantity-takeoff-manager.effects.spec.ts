@@ -276,6 +276,27 @@ describe('QuantityTakeoffManagerEffects', () => {
     expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
   });
 
+  describe('updateItemType$', () => { 
+    it('should set the annotation ids to be deleted', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const updateItemTypeRequest = {
+        estimateId: 'estimateId',
+        proposedItemTypeChange : QuantityTakeoffItemType.door,
+        itemId: 'itemId',
+      };
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'fetchNonApplicableQuantityTakeoffIdsByItemType').and.returnValue(of(['id1', 'id2']));
+
+      effect.updateItemType$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.updateItemType({ updateItemTypeRequest }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setAnnotationIdsToBeDeleted({ annotationIds: ['id1', 'id2'] }));
+    });
+  });
+
+
   describe('loadColumnOptions$', () => {
     it('should dispatch columnOptionsLoaded', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);

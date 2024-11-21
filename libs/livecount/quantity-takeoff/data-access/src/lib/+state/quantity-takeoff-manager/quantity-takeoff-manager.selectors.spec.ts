@@ -152,4 +152,13 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getAnnotationIdsToBeDeleted', () => {
+    it('should return annotation ids to be deleted from state', () => {
+      quantityTakeoffManagerState.annotationIdsToBeDeleted = ['1', '2', '3'];
+      const result = quantityTakeoffManagerQuery.getAnnotationIdsToBeDeleted(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.annotationIdsToBeDeleted);
+    });
+  });
 });
