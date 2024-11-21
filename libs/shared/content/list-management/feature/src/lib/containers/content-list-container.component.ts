@@ -56,7 +56,7 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
 
-    if (this.contentListManagementFacade.showSanitizedContentSignal()) {
+    if (this.contentListManagementFacade.isShowSanitizedContent()) {
       this.contentListManagementFacade.clearState();
     }
   }

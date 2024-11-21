@@ -56,7 +56,7 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      showSanitizedContentSignal: signal(false),
+      isShowSanitizedContent: signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -385,7 +385,7 @@ describe('ContentListItemsGridComponent', () => {
 
     it('should disable add item when sanitization filter is applied', () => {
       const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.showSanitizedContentSignal = signal(true);
+      contentListManagementFacade.isShowSanitizedContent = signal(true);
       initializeComponent(false, {
         isAddItemEnabled: signal(true),
       });
@@ -468,7 +468,7 @@ describe('ContentListItemsGridComponent', () => {
 
       it('should disable create item when sanitization filter is applied', () => {
         const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-        contentListManagementFacade.showSanitizedContentSignal = signal(true);
+        contentListManagementFacade.isShowSanitizedContent = signal(true);
         initializeComponent(false, {
           isAddItemEnabled: signal(true),
         });
