@@ -48,15 +48,11 @@
 
   #properties-container {
     height: calc(100vh - 400px);
-    padding-left: 20px;
+    padding: 0 20px;
 
     label {
       margin-bottom: 0px;
     }
-  }
-
-  ::ng-deep .dx-list-item {
-    border: none;
   }
 
   ::ng-deep .dx-list-search {
@@ -75,8 +71,31 @@
     }
   }
 
-  ::ng-deep .dx-list-item-content {
-    padding: 7px 0px;
+  ::ng-deep .dx-sort {
+    display: none;
   }
 
+  ::ng-deep mep-grid dx-data-grid {
+    .dx-datagrid-headers {
+      max-height: 40px;
+    }
+
+    .dx-toolbar-after:has(.dx-datagrid-search-panel) {
+      left: 0;
+      padding: 0;
+
+      .dx-datagrid-search-panel {
+        margin-left: 0;
+      }
+    }
+  }
+
+  ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
+    & > td {
+      background-color: $col_blue_pale;
+      & div.dx-template-wrapper {
+        background-color: $col_blue_pale;
+      }
+    }
+  }
 }

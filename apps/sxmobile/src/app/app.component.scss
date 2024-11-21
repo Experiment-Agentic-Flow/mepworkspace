@@ -120,7 +120,11 @@
       .header-dropdown-item {
         font-size: $font-size-14;
         color: $col_trimble_brand_neutral_gray;
-        line-height: 34px;
+        line-height: 24px;
+      }
+
+      .dx-list-item-content {
+        padding: 12px 24px;
       }
 
       .dx-list-item-selected {

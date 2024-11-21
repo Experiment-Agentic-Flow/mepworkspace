@@ -7,7 +7,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryFeatureStateService extends StateService {
-  featureMigrateLegacyItems$: Observable<boolean>;
   featureTopazUserPricing$: Observable<boolean>;
   isUkLicenseFlag$: Observable<boolean>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
@@ -15,7 +14,6 @@ export class ItemLibraryFeatureStateService extends StateService {
   constructor( private featureFlagsApi: FeatureFlagsApi, private trimbleContentExplorerSearchConfigFactory: TrimbleContentExplorerSearchConfigFactory) {
     super();
 
-    this.featureMigrateLegacyItems$ = this.featureFlagsApi.featureMigrateLegacyItems$;
     this.featureTopazUserPricing$ = this.featureFlagsApi.featureTopazUserPricing$;
     this.isUkLicenseFlag$ = this.featureFlagsApi.isUkLicenseFlag$;
     this.searchProviderConfigs$ = this.trimbleContentExplorerSearchConfigFactory.getSearchConfigs();

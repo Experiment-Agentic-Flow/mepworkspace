@@ -10,8 +10,9 @@ describe('AutoRenameDrawingImageService', () => {
   const dataUrl = '_Test_Data_URL_';
 
   beforeEach(() => {
+    jest.clearAllMocks();
     imageService = MockService(ImageService);
-    spyOn(imageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve([dataUrl]));
+    jest.spyOn(imageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve([dataUrl]));
 
     TestBed.configureTestingModule({
       imports: [],

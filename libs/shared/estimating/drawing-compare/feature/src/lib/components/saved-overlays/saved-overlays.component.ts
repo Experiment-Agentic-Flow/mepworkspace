@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy, Signal } from '@angular/core';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
-import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
+import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, map, Subject, take, takeUntil, withLatestFrom } from 'rxjs';
@@ -27,7 +27,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
   currentToggledOnId : string;
-  featureRealignDrawingsEnabled: boolean = false;
+  featureRealignDrawingsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_RealignDrawings);
   showNewVersionOverlay: boolean = false;
   unsubscribe = new Subject<void>();
 
@@ -42,9 +42,6 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     this.savedOverlaysService.notifyOverlayClosed$.pipe(takeUntil(this.unsubscribe)).subscribe(x => {
       this.resetActiveOverlay();
     })
-
-    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(take(1))
-    .subscribe(featureFlag => this.featureRealignDrawingsEnabled = featureFlag);
 
     combineLatest([
       this.drawingCompareApi.showNewVersionOverlay$,
