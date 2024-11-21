@@ -134,7 +134,7 @@ describe('SummaryComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    expect(component.toolbarItems.length).toBe(4);
+    expect(component.toolbarItems.length).toBe(3);
 
     expect(component.toolbarItems[0]).toEqual(
       expect.objectContaining({
@@ -148,22 +148,14 @@ describe('SummaryComponent', () => {
       expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
-        text: 'summaryFeature.sendBomText',
-        templateCssClass: 'theme-button-secondary btn-sm',
-      })
-    );
-    expect(component.toolbarItems[2]).toEqual(
-      expect.objectContaining({
-        iconOnly: false,
-        template: 'customAction',
         text: 'summaryFeature.updatePricesText',
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
-    component.toolbarItems[2].tooltipText$.subscribe((text) =>
+    component.toolbarItems[1].tooltipText$.subscribe((text) =>
       expect(text).toEqual('summaryFeature.updatePricesTooltip')
     );
-    expect(component.toolbarItems[3]).toEqual(
+    expect(component.toolbarItems[2]).toEqual(
       expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
         tooltipText: 'Upload Manufacturer Updated prices file',
@@ -186,40 +178,9 @@ describe('SummaryComponent', () => {
       fixture.detectChanges();
 
       let emit: boolean;
-      component.toolbarItems[3].hideItem$.subscribe((hidden) => (emit = hidden));
+      component.toolbarItems[2].hideItem$.subscribe((hidden) => (emit = hidden));
 
       expect(emit).toEqual(!acceptMockUpdatePrices);
-    });
-  });
-
-  describe('send bom button SX 2.0', () => {
-    [
-      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
-      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
-    ].forEach((input) => {
-      it('should set tooltipText based on button state ${enabled}', () => {
-        const fixture = TestBed.createComponent(SummaryComponent);
-        fixture.detectChanges();
-        const component = fixture.componentInstance;
-        component.isGridEmpty$.next(input.disabled);
-
-        expect(component.toolbarItems.length).toBe(4);
-        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
-      });
-    });
-
-    it('should handle item click', () => {
-      const fixture = TestBed.createComponent(SummaryComponent);
-      fixture.detectChanges();
-
-      const sendToProcurementToolbarItem = fixture.componentInstance.toolbarItems.find(
-        (i) => i.id === 'sendBomSX20ButtonToolbarItem'
-      );
-
-      fixture.componentInstance.onSendToSX20BomButtonClicked = jest.fn();
-      sendToProcurementToolbarItem.itemClicked({});
-      fixture.detectChanges();
-      expect(fixture.componentInstance.onSendToSX20BomButtonClicked).toHaveBeenCalled();
     });
   });
 
@@ -234,7 +195,7 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         component.isGridEmpty$.next(input.disabled);
 
-        expect(component.toolbarItems.length).toBe(4);
+        expect(component.toolbarItems.length).toBe(3);
         component.toolbarItems[0].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
       });
     });
@@ -323,8 +284,8 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         component.isGridEmpty$.next(input.disabled);
 
-        expect(component.toolbarItems.length).toBe(4);
-        component.toolbarItems[2].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        expect(component.toolbarItems.length).toBe(3);
+        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
       });
     });
 
