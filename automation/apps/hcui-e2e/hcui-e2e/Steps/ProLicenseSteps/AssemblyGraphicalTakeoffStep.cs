@@ -166,7 +166,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     [Then(@"the custom library added to assembly in graphical takeoff displays correctly")]
     public void ThenTheCustomLibraryAddedToAssemblyInGraphicalTakeoffDisplaysCorrectly()
     {
-      AssertHelper(_scenarioRegionIndustry, proLicenseAuditTrailData[9], proLicenseSummaryGridData[2]);
+      AssertHelper(_scenarioRegionIndustry, proLicenseAuditTrailData[9], proLicenseSummaryGridData[3]);
     }
 
     [Then(@"the favorite assembly in graphical takeoff displays correctly")]
@@ -211,7 +211,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyLibraryHelper.AddFolder(assemblyLibraryFolderName);
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
-      _assemblyBuilderPage.ClickDropdownArrow();
+      _assemblyBuilderPage.ClickDropdownArrow(0);
       _assemblyBuilderPage.SelectContentSource(customLibrary);
       _assemblyBuilderPage.SearchItem(_assemblyData[1].catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

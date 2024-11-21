@@ -3,9 +3,9 @@ import { ProductPopupFilesComponent } from './product-popup-files.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
@@ -16,17 +16,17 @@ const MOCK_FILES: ProductDetailsFile[] = [
 describe('ProductPopupFilesComponent', () => {
   let component: ProductPopupFilesComponent;
   let fixture: ComponentFixture<ProductPopupFilesComponent>;
-  let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
+  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
 
   beforeEach(async () => {
-    searchFacadeMock = {
+    downloadFilesFacadeMock = {
       downloadsList$: of([]),
     };
 
     await TestBed.configureTestingModule({
       declarations: [ProductPopupFilesComponent, ImageFallbackDirective],
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
-      providers: [{ provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock }],
+      providers: [{ provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupFilesComponent);

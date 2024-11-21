@@ -4,7 +4,7 @@ import { of, ReplaySubject, throwError } from 'rxjs';
 import { Vendorweb3dManufacturersEffects } from './manufacturers.effects';
 import { Vendorweb3dManufacturersFacade } from './manufacturers.facade';
 import { ManufacturersService } from '../services/manufacturers.service';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import * as ManufacturersActions from './manufacturers.actions';
 
@@ -51,19 +51,17 @@ describe('ManufacturersEffects', () => {
       let props = {
         pageNum: 1,
         pageSize: 10,
-        apiVer: '1.0'
+        apiVer: '1.0',
       };
 
       effects.loadManufacturers$.subscribe((action) => (result = action));
 
-      actions$.next(
-        ManufacturersActions.loadManufacturers(props)
-      );
+      actions$.next(ManufacturersActions.loadManufacturers(props));
 
       expect(manufacturersService.getManufacturers).toHaveBeenCalledTimes(1);
       expect(result).toEqual(
         ManufacturersActions.loadManufacturersSuccess({
-          manufacturersData : manufacturersMockData
+          manufacturersData: manufacturersMockData,
         })
       );
     });
@@ -74,16 +72,14 @@ describe('ManufacturersEffects', () => {
       let props = {
         pageNum: 1,
         pageSize: 10,
-        apiVer: '1.0'
+        apiVer: '1.0',
       };
 
       jest.spyOn(manufacturersService, 'getManufacturers').mockReturnValue(throwError(() => error));
 
       effects.loadManufacturers$.subscribe((action) => (result = action));
 
-      actions$.next(
-        ManufacturersActions.loadManufacturers(props)
-      );
+      actions$.next(ManufacturersActions.loadManufacturers(props));
 
       expect(manufacturersService.getManufacturers).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ManufacturersActions.loadManufacturersFailure({ errorMessage: error }));

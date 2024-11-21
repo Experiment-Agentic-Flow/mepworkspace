@@ -22,6 +22,7 @@ import { TrimbleConversionService } from '../services/trimble-conversion.service
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
+  convertDrawings,
   createDrawingVersion,
   deleteDrawing,
   deleteDrawingOverlay,
@@ -42,6 +43,7 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
+  resetConvertDrawings,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -61,6 +63,7 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
+import { signal } from '@angular/core';
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -70,7 +73,7 @@ describe('DrawingsFacade', () => {
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     estimatesApi = MockService(EstimatesApi);
@@ -136,6 +139,32 @@ describe('DrawingsFacade', () => {
       const emits = [];
       subject.selectedId$.subscribe((id) => emits.push(id));
       expect(emits[0]).toEqual('123');
+    });
+  });
+
+  describe('totalDrawingsToConvert$', () => {
+    it('should provide the total number of drawings being converted', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getTotalDrawingsToConvert, 15);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.totalDrawingsToConvert$.subscribe((total) => emits.push(total));
+      expect(emits[0]).toEqual(15);
+    });
+  });
+
+  describe('drawingsConverted$', () => {
+    it('should provide the number of drawings converted', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsConverted, 5);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      const emits = [];
+      subject.drawingsConverted$.subscribe((total) => emits.push(total));
+      expect(emits[0]).toEqual(5);
     });
   });
 
@@ -357,21 +386,37 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('resetConvertDrawings', () => {
+    it('should dispatch reset convert drawings action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.resetConvertDrawings();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetConvertDrawings());
+    });
+  });
+
   describe('uploadDrawings', () => {
-    it('should upload files to trimble conversion service', () => {
+    it('should upload files to trimble conversion service and dispatch a convertDrawings action with the number of drawings to convert', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
       const promise = Promise.resolve();
       spyOn(trimbleConversionService, 'uploadFiles').and.returnValue(promise);
       const subject = TestBed.inject(DrawingsFacade);
 
       const files = [{ blob: {} as Blob, fileName: 'file-name.pdf', connectFileId: 'connect-file-id' }];
+
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(convertDrawings({ totalDrawingsToConvert: 1 }));
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption false if no ff)', async () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake(() => of(false));
+      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake(() => signal(false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -398,8 +443,8 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if ff and estimate measurement system is metric)', async () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
-        of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
+      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake((flag) =>
+        signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
 
       estimatesApi.selectedEstimate$ = of({
@@ -427,8 +472,8 @@ describe('DrawingsFacade', () => {
     });
 
     it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if ff and estimate measurement system is imperial)', async () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.callFake((flag) =>
-        of(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
+      spyOn(featureFlagsApi, 'getFlagStatus').and.callFake((flag) =>
+        signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false)
       );
 
       estimatesApi.selectedEstimate$ = of({

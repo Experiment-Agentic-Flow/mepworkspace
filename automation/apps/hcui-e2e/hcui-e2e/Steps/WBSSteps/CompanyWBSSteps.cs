@@ -35,7 +35,6 @@ namespace hcui_e2e.Steps.WBSSteps
     private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
     string takeoffItemWithWbsTag;
     string companyWbsAreaTag1;
-    private List<EstimateLineItemData> WbsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"));
 
     public CompanyWBSSteps(CommonHelper commonHelper, EstimateWBSHelper estimateWbsHelper, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext,ContentSearchPage contentSearchPage,ProjectHelper projectHelper,AssertHelper assertHelper, WaitHelper waitHelper)
     {
@@ -177,13 +176,6 @@ namespace hcui_e2e.Steps.WBSSteps
       _commonHelper.SelectMenuFromMyContent("Work Breakdown");
       _wbsPage.ClickAreaCategory();
       _estimateWbsHelper.DeleteWBSTag(companyWbsAreaTag1);
-    }
-
-    [Given(@"the estimator adds company wbs tag in area category")]
-    public void GivenTheEstimatorAddsCompanyWbsTagInAreaCategory()
-    {
-      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
-      _estimateWbsHelper.AddWBSTag(WbsDataList[2].Area, 0);
     }
   }
 }

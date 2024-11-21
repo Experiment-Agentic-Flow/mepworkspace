@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
 } from '@angular/core';
@@ -63,8 +64,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../flags';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlags } from '../../../../../summary-flags';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -149,7 +149,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
-  private isTSIUPCCodePricingEnabled = false;
+  private readonly isTSIUPCCodePricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
 
   constructor(
     private stateService: StateService,
@@ -171,12 +171,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimate) => (this.estimate = estimate));
-    this.featureFlagsApi
-      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing)
-      .pipe(takeUntilDestroyed())
-      .subscribe((isTSIUPCCodePricingEnabled) => {
-        this.isTSIUPCCodePricingEnabled = isTSIUPCCodePricingEnabled;
-      });
   }
 
   ngOnInit() {
@@ -909,7 +903,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private checkSupportedSupplierPricingItem(item: EstimateLineItem): boolean {
-    if (this.isTSIUPCCodePricingEnabled) {
+    if (this.isTSIUPCCodePricingEnabled()) {
       const unsupportedSupplierPricingCatalogs: any = this.unsupportedSupplierPricingCatalogs.filter(
         (catalog) => catalog !== Catalog.ItemLibrary
       );

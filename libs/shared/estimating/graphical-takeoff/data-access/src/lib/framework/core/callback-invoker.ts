@@ -50,14 +50,6 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeLegend(name: CANVAS_CALLBACK_NAME, data = {}) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name,
-      data,
-    });
-  }
-
   static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
     this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
   }
@@ -88,10 +80,6 @@ export default class CallbackInvoker {
 
   static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
-  }
-
-  static invokeToggleLegendCallBack() {
-    CallbackInvoker.invokeLegend(CANVAS_CALLBACK_NAME.toggleLegend);
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {

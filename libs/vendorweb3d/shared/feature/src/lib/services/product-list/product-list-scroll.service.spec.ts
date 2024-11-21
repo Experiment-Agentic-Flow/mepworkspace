@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductListScrollService } from '../../../../../feature/src/lib/services/product-list/product-list-scroll.service';
 import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
-import { GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('ProductListScrollService', () => {
   let service: ProductListScrollService;
@@ -20,6 +19,7 @@ describe('ProductListScrollService', () => {
     rows: ROWS,
     margin: MARGIN,
   };
+  const GRID_COLUMN_COUNT_THREE = 3;
 
   const ITEMS_LENGTH = 100;
   const RANGE_START = 150;

@@ -3,16 +3,17 @@ import { HistoryFilesComponent } from './history-files.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { of, Subject } from 'rxjs';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../../services/download-files/download-files.service';
+import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
   let fixture: ComponentFixture<HistoryFilesComponent>;
-  let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
   let downloadFilesService: DownloadFilesService;
+  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
+
   const mockDataGrid = {
     instance: {
       clearSelection: jest.fn(),
@@ -25,7 +26,7 @@ describe('HistoryFilesComponent', () => {
     clearFilesSelection: new Subject<boolean>(),
   };
 
-  searchFacadeMock = {
+  downloadFilesFacadeMock = {
     downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
   };
 
@@ -35,7 +36,7 @@ describe('HistoryFilesComponent', () => {
       imports: [DxDataGridModule, DxoSelectionModule, DxiColumnModule],
       providers: [
         { provide: downloadFilesService, useValue: mockFileDownloadService },
-        { provide: Vendorweb3dSearchFacade, useFactory: () => searchFacadeMock },
+        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeMock },
       ],
     }).compileComponents();
 

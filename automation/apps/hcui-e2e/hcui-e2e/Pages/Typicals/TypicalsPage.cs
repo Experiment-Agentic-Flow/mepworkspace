@@ -88,6 +88,7 @@ namespace hcui_e2e.Pages.Typicals
     {
       List<string> _wbsTagNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byWbsTagName);
       int index = _wbsTagNames.FindIndex(listElement => listElement.Contains(wbsTag));
+      WaitHelper.WaitUntilElementIsClickable(_byWbsTagQuantity, Times.MINUTE);
       ActionsHelper.Click(_byWbsTagQuantity,index);
       ActionsHelper.SendKeys(_byQuantityInputBox, quantity);
     }
