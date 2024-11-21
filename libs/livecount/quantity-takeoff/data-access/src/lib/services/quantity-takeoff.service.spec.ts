@@ -293,4 +293,26 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/columnoptions/estimateId`);
     expect(request.request.method).toEqual('GET');
   });
+
+  describe('fetchNonApplicableQuantityTakeoffIdsByItemType', () => {
+    it('should make a service call to fetch non applicable quantity takeoff ids by item type', () => {
+      const updateItemTypeRequest = {
+        estimateId: '1',
+        itemId: '2',
+        proposedItemTypeChange: QuantityTakeoffItemType.other,
+      } as any;
+
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      service.fetchNonApplicableQuantityTakeoffIdsByItemType(updateItemTypeRequest).subscribe();
+
+      const request = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds?estimateId=1&itemId=2&updatedItemType=Other`
+      );
+      expect(request.request.method).toEqual('GET');
+    });
+  });
 });

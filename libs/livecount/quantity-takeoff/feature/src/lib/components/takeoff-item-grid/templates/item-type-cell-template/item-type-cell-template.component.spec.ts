@@ -88,14 +88,14 @@ describe('ItemTypeCellTemplateComponent', () => {
     };
 
     const dialogServiceSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-    const itemTypeUpdatedSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
+    const setUpdatedItemTypeSpy = spyOn(takeoffManagerFacade, 'setUpdatedItemType');
 
     component.itemTypeChanged(cell, event);
 
     expect(dialogServiceSpy).toHaveBeenCalledWith(dialogOptions);
     expect(cell.setValue).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
     expect(cell.component.saveEditData).toHaveBeenCalled();
-    expect(itemTypeUpdatedSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
+    expect(setUpdatedItemTypeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
     expect(cell.component.cancelEditData).not.toHaveBeenCalled();
   });
 
@@ -116,14 +116,14 @@ describe('ItemTypeCellTemplateComponent', () => {
     };
 
     const dialogServiceSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-    const itemTypeUpdatedSpy = spyOn(takeoffManagerFacade, 'itemTypeUpdated');
+    const setUpdatedItemTypeSpy = spyOn(takeoffManagerFacade, 'setUpdatedItemType');
 
     component.itemTypeChanged(cell, event);
 
     expect(dialogServiceSpy).toHaveBeenCalledWith(dialogOptions);
     expect(cell.setValue).not.toHaveBeenCalled();
     expect(cell.component.saveEditData).not.toHaveBeenCalled();
-    expect(itemTypeUpdatedSpy).not.toHaveBeenCalled();
+    expect(setUpdatedItemTypeSpy).not.toHaveBeenCalled();
     expect(cell.component.cancelEditData).toHaveBeenCalled();
   });
 
