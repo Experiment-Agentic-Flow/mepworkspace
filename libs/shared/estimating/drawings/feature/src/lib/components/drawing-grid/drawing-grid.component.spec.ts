@@ -541,20 +541,6 @@ describe('DrawingGridComponent', () => {
       );
       expect(component.cancellingInProgress).toBeFalse();
     });
-
-    it("should call grid's deselectAll when checkbox is unchecked", () => {
-      createComponent();
-      const mockEventData = <any>{ value: false };
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          deselectAll: jasmine.createSpy('deselectAll'),
-          repaint: jasmine.createSpy('repaint'),
-        },
-      };
-
-      component.onHeaderCheckboxSelectionValueChanged(mockEventData);
-      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
-    });
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
