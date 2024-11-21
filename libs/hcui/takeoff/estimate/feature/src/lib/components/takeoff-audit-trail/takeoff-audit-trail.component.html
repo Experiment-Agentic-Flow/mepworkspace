@@ -8,6 +8,7 @@
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
+    (isMultipleDuplicateItemsPopUpVisible)="onMultipleDuplicateItemsPopUpVisible($event)"
   >
   </mep-takeoff-audit-trail-grid>
 
@@ -20,6 +21,11 @@
     (duplicationSuccess)="onDuplicationSuccess()"
   >
   </mep-takeoff-duplicate-item>
+
+  <mep-takeoff-multiple-duplicate-items
+  [(visible)]="isMultipleDuplicateItemsPopUpVisible"
+  (isPopUpOpen)="onMultipleDuplicateItemsPopUpVisible($event)"
+  ></mep-takeoff-multiple-duplicate-items>
 
   <mep-takeoff-duplicate-assembly-item
     *ngIf="isDuplicateTakeoffPanelOpen && !showDuplicateItemPanel()"

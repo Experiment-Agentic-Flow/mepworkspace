@@ -40,7 +40,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
-  featureMultipleDuplicateAuditTrail$ = this.featureFlagsFacade.featureMultipleDuplicateAuditTrail$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 
