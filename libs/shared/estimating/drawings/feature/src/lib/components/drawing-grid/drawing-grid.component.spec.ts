@@ -498,6 +498,65 @@ describe('DrawingGridComponent', () => {
     }));
   });
 
+  describe('onRetryFailedVersions', () => {
+    it("should start a new copy annotations with the failed drawings", () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate').and.callThrough();
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      createComponent();
+      component.failuresDialogVisible = true;
+      component.isProgressDialogVisible = false;
+      component.drawingVersioningSuccessSnackbarConfig = {id: "12374" }
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',            
+            estimateId: 'est_123',     
+          }
+        ]
+      }
+     
+      component.onRetryFailedVersions();
+
+      expect(component.failuresDialogVisible).toBeFalse();
+      expect(component.isProgressDialogVisible).toBeTrue();
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([jasmine.objectContaining(
+        {
+          originalDrawingId: 'orig_123',
+          originalDrawingName: 'orig_name',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: null,
+          estimateId: 'est_123',
+          status: null
+        })
+      ])
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 1,
+        }
+      );
+      expect(component.cancellingInProgress).toBeFalse();
+    });
+
+    it("should call grid's deselectAll when checkbox is unchecked", () => {
+      createComponent();
+      const mockEventData = <any>{ value: false };
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          deselectAll: jasmine.createSpy('deselectAll'),
+          repaint: jasmine.createSpy('repaint'),
+        },
+      };
+
+      component.onHeaderCheckboxSelectionValueChanged(mockEventData);
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
+    });
+  });
+
   describe('onHeaderCheckboxSelectionValueChanged', () => {
     it("should call grid's selectAll when checkbox is checked", () => {
       createComponent();
