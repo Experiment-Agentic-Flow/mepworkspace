@@ -198,7 +198,7 @@ describe('PriceSettingsComponent', () => {
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], false);
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], true);
     });
 
     it('should publish distributor with accepting alternates when get prices button clicked', () => {

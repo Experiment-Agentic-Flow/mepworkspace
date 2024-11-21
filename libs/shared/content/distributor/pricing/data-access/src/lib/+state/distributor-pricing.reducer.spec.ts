@@ -10,7 +10,7 @@ describe('Distributor Pricing Reducer', () => {
       pricingRequestId: undefined,
       selectedDistributors: [],
       isApplyingPrices: false,
-      displayAlternatesItems: false,
+      displayAlternatesItems: true,
     };
   });
 
