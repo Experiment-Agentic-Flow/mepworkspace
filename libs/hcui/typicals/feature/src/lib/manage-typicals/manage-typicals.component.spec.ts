@@ -576,7 +576,7 @@ describe('ManageTypicalsComponent', () => {
       expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }]);
     });
 
-    it('should remove the wbs with quantity 0 if is edit typicals', () => {
+    it('should not remove the wbs with quantity 0 if is edit typicals', () => {
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 0 };
       const wbsTags: WbsTagForTypical[] = [
         { id: '245', name: 'tag1', quantity: 8 },
