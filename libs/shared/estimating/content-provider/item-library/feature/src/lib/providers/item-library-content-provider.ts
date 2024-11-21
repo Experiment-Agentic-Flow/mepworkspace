@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import {
   Catalog,
   ContentItem,
@@ -9,9 +9,8 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlags } from '../utils/flags';
+import { FeatureFlags } from '../../../../item-library-flags';
 import { LaborHelperService } from '../utils/labor-helper.service';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
@@ -20,7 +19,7 @@ import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 export class ItemLibraryContentProvider implements ContentProvider {
   providerKey = Catalog.ItemLibrary;
   estimateLabor = undefined;
-  private featureMigrateLegacyItems = false;
+  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
 
   constructor(
     private contentListManagementService: ContentListManagementService,
@@ -28,11 +27,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private estimateApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private laborHelperService: LaborHelperService
-  ) {
-    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems).pipe(takeUntilDestroyed()).subscribe(featureMigrateLegacyItems => {
-      this.featureMigrateLegacyItems = featureMigrateLegacyItems;
-    })
-  }
+  ) { }
 
   getContentDetails(itemId: string): Observable<ContentItem> {
     return this.contentListManagementService.getItem(itemId).pipe(
@@ -67,7 +62,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem, labourHoursValue) || {},
         };
 
-        if(this.featureMigrateLegacyItems) {
+        if(this.featureMigrateLegacyItems()) {
           item.priceOrigin = PriceOrigin.CompanyDefined;
         }
 

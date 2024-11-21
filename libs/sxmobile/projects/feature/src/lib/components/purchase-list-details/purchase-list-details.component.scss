@@ -58,6 +58,10 @@
 
       .button-content {
         font-size: $font-size-14;
+
+        span {
+          color: $col_trimble_gray;
+        }
       }
 
       &:not(:last-child) {

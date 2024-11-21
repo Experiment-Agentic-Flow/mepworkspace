@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutomateSearchCategoryComponent } from './automate-search-category.component';
+import { signal } from '@angular/core';
 
 describe('AutomateSearchCategoryComponent', () => {
   let component: AutomateSearchCategoryComponent;
@@ -32,7 +33,7 @@ describe('AutomateSearchCategoryComponent', () => {
     spyOnAllFunctions(drawingsFacade);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
+      getFlagStatus: () => signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -73,7 +74,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
   describe('initialize', () => {
     it('should initialize AICategories with switchRecognition', () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(true));
+      spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(true));
 
       createComponent();
 
@@ -92,7 +93,7 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     it('should initialize AICategories without switchRecognition', () => {
-      spyOn(featureFlagsApi, 'getFeatureFlagStatus').and.returnValue(of(false));
+      spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(false));
 
       createComponent();
 
