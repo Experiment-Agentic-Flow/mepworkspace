@@ -1,4 +1,4 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -22,11 +22,30 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let toolsService: ToolsService;
 
   beforeEach(async () => {
-    drawingCompareApi = MockService(DrawingCompareApi);
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      get drawingCompareMode() {
+        return signal(false);
+      },
+    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool$() {
         return EMPTY;
+      },
+      get canvasTool() {
+        return signal(undefined);
+      },
+      get polarMode() {
+        return signal(false);
+      },
+      get isCrossHairEnabled() {
+        return signal(false);
+      },
+      get pointText() {
+        return signal(false);
+      },
+      get areAnnotationsHidden() {
+        return signal(false);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -36,6 +55,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
     (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'modeToolId' } as CanvasCommand]);
+    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([]);
 
     await TestBed.configureTestingModule({
       imports: [
