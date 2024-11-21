@@ -19,6 +19,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
   {
     #region Private Variables
 
+    private CanvasSetupHelper _canvasSetupHelper;
     private DrawingsHelper _drawingsHelper;
     private DrawingsPage _drawingsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -46,7 +47,8 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       DrawingsHelper drawingsHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       ScenarioContext scenarioContext,
-      WaitHelper waitHelper
+      WaitHelper waitHelper,
+      CanvasSetupHelper canvasSetupHelper
     )
     {
       _drawingsPage = drawingsPage;
@@ -54,6 +56,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _isMetric = scenarioContext.IsMetric();
       _waitHelper = waitHelper;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     #endregion Constructor
@@ -83,6 +86,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [Then(@"The default list of (.*) scales is present")]
     public void ThenTheDefaultListOfScalesIsPresent(string unitOfMeasure)
     {
+      _waitHelper.PowerNap("large");
       _drawingsPage.ClickDrawingScaleDropdownByIndex(0);
 
       var expectedScales = UnitOfMeasureUtils.IsMetric(unitOfMeasure)
@@ -107,6 +111,7 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator leaves and then returns to the Drawings page")]
     public void WhenILeaveAndThenReturnToTheDrawingsPage()
     {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
@@ -123,20 +128,15 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator uploads multiple page drawing")]
     public void WhenTheEstimatorUploadsMultiplePageDrawing()
     {
-      _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension)>
-      {
-        (drawings.multiPageDrawing1, FileExtension.Png),
-        (drawings.multiPageDrawing2, FileExtension.Png),
-        (drawings.multiPageDrawing3, FileExtension.Png),
-        (drawings.multiPageDrawing4, FileExtension.Png),
-      });
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
     }
 
     [When(@"the estimator uploads single page drawing")]
     public void WhenTheEstimatorUploadsSinglePageDrawing()
     {
-      _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
     }
   }
 }

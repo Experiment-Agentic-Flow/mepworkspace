@@ -32,16 +32,21 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
   isSkipped(request: HttpRequest<unknown>, error: HttpErrorResponse): boolean {
     let result = false;
 
-    // Test example, how to use
-    // if (
-    //   /\/api\/test\/example\//.test(request.url) &&
-    //   ['POST', 'PATCH'].includes(request.method.toUpperCase()) &&
-    //   error.status === 400 &&
-    //   error.error &&
-    //   error.error.name
-    // ) {
-    //   result = true;
-    // }
+    if (
+      /\/licenses\/v3\/account(\?|\/|$)/.test(request.url) &&
+      ['GET'].includes(request.method.toUpperCase()) &&
+      error.status === 404
+    ) {
+      result = true;
+    }
+
+    if (
+      /api64\.ipify\.org(\?|\/|$)/.test(request.url) &&
+      ['GET'].includes(request.method.toUpperCase()) &&
+      error.status === 0
+    ) {
+      result = true;
+    }
 
     return result;
   }

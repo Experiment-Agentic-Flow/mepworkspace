@@ -1,4 +1,4 @@
-import { computed, Injectable } from '@angular/core';
+import { computed, Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -21,14 +21,16 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
+  
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
@@ -151,7 +153,7 @@ export class SharedGraphicalTakeoffFacade {
     // this is a workaround to get a result from CanvasManager, which is where we currently have the logic to
     // transform canvas coords to pattern coords
     const resultPromise = firstValueFrom(
-      this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.getExistingCountsResults))
+      this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts))
     );
     this.store.dispatch(SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }));
     return resultPromise.then((result) => result.counts);
@@ -217,7 +219,7 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   resetActiveTool() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
+    this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
@@ -260,14 +262,12 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
-      const canBranchLengthTakeoff = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_BranchLengthTakeoff')
-      );
+      const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
           addToGroupId: group.id,
-          additionStartId: canBranchLengthTakeoff ? annotation.id : undefined,
+          additionStartId: branchLengthTakeoffEnabled() ? annotation.id : undefined,
         },
         false
       );

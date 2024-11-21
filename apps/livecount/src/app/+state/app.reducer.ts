@@ -6,12 +6,14 @@ import {
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { ANNOTATIONS_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ESTIMATES_FEATURE_KEY,
   ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -40,8 +42,24 @@ export class Storage implements Action {
   constructor(readonly payload: string) {}
 }
 
+// Noting actions that we want to exit early from `localStorageSyncReducer` because older browsers used in Accubid 15
+// and Accubid 16.0.2 are slow to run the parse functions used by `localStorageSync` when `rehydrate` is set to `true`.
+// see https://jira.trimble.tools/browse/HON-29789?focusedCommentId=9845780
+const ignoredActionPrefixes = [ANNOTATIONS_ACTIONS_SOURCE, SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE].map(
+  (source) => `[${source}] `
+);
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
+    if (
+      (typeof action.type === 'string' &&
+        ignoredActionPrefixes.some((ignoredPrefix) => action.type.startsWith(ignoredPrefix))) ||
+      action.type === UPDATE_REDUCERS ||
+      action.type === RECOMPUTE
+    ) {
+      return reducer(state, action);
+    }
+
     const commonKeys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       PROJECTS_FEATURE_KEY,
@@ -66,11 +84,12 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
-      return { ...state, ...rehydratedState };
-    }
 
-    if (action.type === UPDATE_REDUCERS || action.type === RECOMPUTE) {
-      return reducer(state, action);
+      const nextState = { ...state };
+      Object.keys(rehydratedState).forEach((key) => {
+        nextState[key] = { ...state[key], ...rehydratedState[key] };
+      });
+      return nextState;
     }
 
     return localStorageSync({

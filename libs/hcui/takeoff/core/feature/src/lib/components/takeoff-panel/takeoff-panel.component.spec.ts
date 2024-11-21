@@ -80,9 +80,9 @@ describe('TakeoffPanelComponent', () => {
 
   const createSpyControl = () => {
     const control = new FormControl('');
-    spyOn(control, 'markAsTouched');
-    spyOn(control, 'markAsDirty');
-    spyOn(control, 'updateValueAndValidity');
+    jest.spyOn(control, 'markAsTouched');
+    jest.spyOn(control, 'markAsDirty');
+    jest.spyOn(control, 'updateValueAndValidity');
     return control;
   };
 
@@ -121,7 +121,7 @@ describe('TakeoffPanelComponent', () => {
   describe('ngOnDestroy', () => {
     it('should publish an action that the panel has been destroyed', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-      const panelDestroyedSpy = spyOn(takeoffPanelFacade, 'takeoffPanelDestroyed');
+      const panelDestroyedSpy = jest.spyOn(takeoffPanelFacade, 'takeoffPanelDestroyed');
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
 
       fixture.destroy();
@@ -165,14 +165,14 @@ describe('TakeoffPanelComponent', () => {
         .query(By.directive(SliderPanelComponent))
         .injector.get(SliderPanelComponent);
 
-      expect(sharedPanel.showMepBusy).toBeTrue();
+      expect(sharedPanel.showMepBusy).toEqual(true);
     });
   });
 
   describe('onPanelCloseClicked', () => {
     it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'takeoffPanelClosed');
+      jest.spyOn(takeoffPanelFacade, 'takeoffPanelClosed');
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
@@ -194,7 +194,7 @@ describe('TakeoffPanelComponent', () => {
   describe('onCancelButtonClicked', () => {
     it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+      jest.spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
@@ -218,13 +218,13 @@ describe('TakeoffPanelComponent', () => {
       describe('Form valid', () => {
         it('should notify that the panel has been committed', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
           const fixture = TestBed.createComponent(TakeoffPanelComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
-          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
-          spyOn(component.committed, 'emit');
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
+          jest.spyOn(component.committed, 'emit');
           fixture.detectChanges();
 
           // Act
@@ -237,7 +237,7 @@ describe('TakeoffPanelComponent', () => {
         it('should NOT revalidate all form controls', () => {
           const { fixture, component, controls } = setupFixtureWithControls();
           fixture.detectChanges();
-          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(true);
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
 
           // Act
           commitAction(component);
@@ -254,13 +254,13 @@ describe('TakeoffPanelComponent', () => {
       describe('Form invalid', () => {
         it('should NOT notify that the panel has been committed', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
-          spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+          jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
 
           const fixture = TestBed.createComponent(TakeoffPanelComponent);
           const component = fixture.componentInstance;
-          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(false);
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(false);
 
-          spyOn(component.committed, 'emit');
+          jest.spyOn(component.committed, 'emit');
 
           // Act
           commitAction(component);
@@ -273,7 +273,7 @@ describe('TakeoffPanelComponent', () => {
         it('should revalidate the entire form so that any validation error messages will be displayed', () => {
           const { fixture, component, controls } = setupFixtureWithControls();
           fixture.detectChanges();
-          spyOnProperty(component.takeoffPanelForm, 'valid').and.returnValue(false);
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(false);
 
           // Act
           commitAction(component);
@@ -304,7 +304,7 @@ describe('TakeoffPanelComponent', () => {
         const commitButton = commitButtonQuery(fixture);
 
         // Assert
-        expect(commitButton.disabled).toBeTrue();
+        expect(commitButton.disabled).toEqual(true);
       });
 
       it(`should be enabled when the form status becomes VALID`, () => {
@@ -317,14 +317,14 @@ describe('TakeoffPanelComponent', () => {
         const commitButton = commitButtonQuery(fixture);
 
         // Assert
-        expect(commitButton.disabled).toBeFalse();
+        expect(commitButton.disabled).toEqual(false);
       });
 
       it(`should NOT change disabled state while the form status is PENDING`, () => {
         const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
         const formBuilder = TestBed.inject(FormBuilder);
         const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });
-        spyOn(formBuilder, 'group').and.returnValue(formGroup);
+        jest.spyOn(formBuilder, 'group').mockReturnValue(formGroup);
 
         const fixture = TestBed.createComponent(TakeoffPanelComponent);
         fixture.detectChanges();
@@ -334,7 +334,7 @@ describe('TakeoffPanelComponent', () => {
         fixture.detectChanges();
         let commitButton = commitButtonQuery(fixture);
 
-        expect(commitButton.disabled).toBeFalse();
+        expect(commitButton.disabled).toEqual(false);
       });
     });
   });
@@ -347,7 +347,7 @@ describe('TakeoffPanelComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffPanelForm, 'markAsUntouched');
+      jest.spyOn(component.takeoffPanelForm, 'markAsUntouched');
       fixture.detectChanges();
 
       expect(component.takeoffPanelForm.markAsUntouched).toHaveBeenCalledTimes(1);
@@ -360,7 +360,7 @@ describe('TakeoffPanelComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffPanelForm, 'markAsUntouched');
+      jest.spyOn(component.takeoffPanelForm, 'markAsUntouched');
       fixture.detectChanges();
 
       activeTakeoffdSubject.next({ id: '456' } as ActiveTakeoff);
@@ -375,7 +375,7 @@ describe('TakeoffPanelComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffPanelForm, 'markAsUntouched');
+      jest.spyOn(component.takeoffPanelForm, 'markAsUntouched');
       fixture.detectChanges();
 
       activeTakeoffdSubject.next({ id: '123' } as ActiveTakeoff);

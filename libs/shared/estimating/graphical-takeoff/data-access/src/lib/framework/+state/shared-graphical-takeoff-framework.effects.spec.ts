@@ -11,10 +11,10 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   ActiveCanvas,
   CanvasManager,
+  SharedGraphicalTakeoffActions,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -284,7 +284,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
       expect(effects.getExistingCounts$).toBeObservable(
-        hot('-a', { a: SharedGraphicalTakeoffActions.getExistingCountsResults({ counts }) })
+        hot('-a', { a: SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts }) })
       );
     });
   });

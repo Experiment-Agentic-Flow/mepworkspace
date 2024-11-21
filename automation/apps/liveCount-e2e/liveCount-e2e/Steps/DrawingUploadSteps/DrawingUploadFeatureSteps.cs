@@ -49,11 +49,6 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.IsFirstJobDisplayed();
       _jobsPage.ClickFirstJobDisplayed();
