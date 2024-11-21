@@ -1,3 +1,3 @@
 import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/content/unified-search/feature');
+export default jestConfigBuilder('shared/estimating/auto-rename/data-access');
