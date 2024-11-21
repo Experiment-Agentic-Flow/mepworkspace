@@ -31,6 +31,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { Guid } from 'guid-typescript';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -776,6 +777,32 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.addDrawingsMode !== AddDrawingsMode.UploadDrawings
       ? this.translocoService.translate(`${featureScopeName}.noDrawingList.messageAddDrawings`)
       : this.translocoService.translate(`${featureScopeName}.noDrawingList.messageUploadDrawings`);
+  }
+
+  onRetryFailedVersions() {
+    const versionDrawingRequests: VersionDrawingRequest[] = this.drawingVersioningResults.failures.map(result => {
+      return {
+        correlationId: Guid.create().toString(),
+        originalDrawingId: result.originalDrawingId,
+        originalDrawingName: result.originalDrawingName,
+        revisedDrawingId: result.revisedDrawingId,
+        transformMatrix: null,
+        estimateId: result.estimateId,
+        status: null
+      }
+    });
+
+    this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
+    this.failuresDialogVisible = false;
+    
+    this.drawingVersioningSuccessSnackbarConfig = null;
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
+      {     
+        requestsCompleted: 0, 
+        totalRequests: versionDrawingRequests.length, 
+      });
+    this.cancellingInProgress = false;
+    this.isProgressDialogVisible = true;
   }
 
   showDrawingVersioningResults(results: VersionDrawingRequest[]) {
