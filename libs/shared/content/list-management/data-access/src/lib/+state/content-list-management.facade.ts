@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListManagementFacade {
-  showSanitizedContentSignal = this.store.selectSignal(ContentListManagementSelectors.getShowSanitizedContent);
+  isShowSanitizedContent = this.store.selectSignal(ContentListManagementSelectors.getShowSanitizedContent);
 
   constructor(private store: Store) {}
 

@@ -23,7 +23,7 @@ describe('ContentListContainerComponent', () => {
     const scopeService = MockService(ScopeService);
     const contentListFacade = MockService(ContentListFacade);
     const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      showSanitizedContentSignal: signal(false),
+      isShowSanitizedContent: signal(false),
     });
     TestBed.configureTestingModule({
       imports: [MockModule(AngularSplitModule)],
@@ -272,7 +272,7 @@ describe('ContentListContainerComponent', () => {
   describe('Clear State', () => {
     it('should emit clear state action when component destroyed if sanitization filter is applied', () => {
       const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.showSanitizedContentSignal = signal(true);
+      contentListManagementFacade.isShowSanitizedContent = signal(true);
       jest.spyOn(contentListManagementFacade, 'clearState');
       setupFixture();
       fixture.detectChanges();
@@ -284,7 +284,7 @@ describe('ContentListContainerComponent', () => {
 
     it('should not emit clear state action when component destroyed if sanitization filter is not applied', () => {
       const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.showSanitizedContentSignal = signal(false);
+      contentListManagementFacade.isShowSanitizedContent = signal(false);
       jest.spyOn(contentListManagementFacade, 'clearState');
       setupFixture();
       fixture.detectChanges();

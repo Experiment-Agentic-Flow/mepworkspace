@@ -258,7 +258,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         id: 'addContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         isDisabled: computed(
-          () => this.isReadonlyContentList() || this.contentListManagementFacade.showSanitizedContentSignal()
+          () => this.isReadonlyContentList() || this.contentListManagementFacade.isShowSanitizedContent()
         ),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
@@ -267,7 +267,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       getPrimaryToolbarItem({
         id: 'createContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
-        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList() || this.contentListManagementFacade.showSanitizedContentSignal()),
+        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList() || this.contentListManagementFacade.isShowSanitizedContent()),
         isVisible: this.listItemOptions.isCreateItemEnabled,
         tooltip: computed(() =>
           this.tooltipProvider.getCreateItemTooltip(this.isReadonlyContentList, this.mepGridApi?.isNewRowActive())

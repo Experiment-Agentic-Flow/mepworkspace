@@ -30,7 +30,7 @@ describe('ContentListTreeComponent', () => {
 
     contentListFacade = MockService(ContentListFacade);
     const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      showSanitizedContentSignal: signal(false),
+      isShowSanitizedContent: signal(false),
     });
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
@@ -246,7 +246,7 @@ describe('ContentListTreeComponent', () => {
 
         it('should disable import items when sanitization filter is applied', () => {
           const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          contentListManagementFacade.isShowSanitizedContent = signal(true);
           initComponent();
 
           const importItemsButton = queryImportItemsButton();
@@ -287,7 +287,7 @@ describe('ContentListTreeComponent', () => {
 
         it('should disable sanitization warning icon when sanitization filter is applied', () => {
           const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          contentListManagementFacade.isShowSanitizedContent = signal(true);
           initComponent();
 
           const notificationButton = queryNotificationButton();
@@ -320,7 +320,7 @@ describe('ContentListTreeComponent', () => {
 
         it('should be disabled when sanitization filter is applied', () => {
           const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          contentListManagementFacade.isShowSanitizedContent = signal(true);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -431,7 +431,7 @@ describe('ContentListTreeComponent', () => {
 
         it('should be disabled when sanitization fitler is applied', () => {
           const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          contentListManagementFacade.isShowSanitizedContent = signal(true);
           initComponent();
 
           const editButton = queryEditToolbarItem();
@@ -485,7 +485,7 @@ describe('ContentListTreeComponent', () => {
 
         it('should be disabled when sanitization filter is applied', () => {
           const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.showSanitizedContentSignal = signal(true);
+          contentListManagementFacade.isShowSanitizedContent = signal(true);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -776,7 +776,7 @@ describe('ContentListTreeComponent', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
       const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.showSanitizedContentSignal = signal(true);
+      contentListManagementFacade.isShowSanitizedContent = signal(true);
       initComponent();
       const componentStub = {
         getVisibleRows() {
