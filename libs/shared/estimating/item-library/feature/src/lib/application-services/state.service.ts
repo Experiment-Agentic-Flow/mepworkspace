@@ -3,7 +3,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract featureMigrateLegacyItems$: Observable<boolean>;
   abstract featureTopazUserPricing$: Observable<boolean>;
   abstract isUkLicenseFlag$: Observable<boolean>;
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;

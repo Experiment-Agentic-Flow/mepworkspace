@@ -10,8 +10,8 @@ describe('CanvasLayoutComponent', () => {
   beforeEach(() => {
     const localStoreMock: Record<string, any> = {};
     localStorageService = MockService(LocalStorageService, {
-      get: jest.fn((key: string) => localStoreMock[key]),
-      set: jest.fn((key: string, value: any) => (localStoreMock[key] = value)),
+      get: jest.fn().mockImplementation((key: string) => localStoreMock[key]),
+      set: jest.fn().mockImplementation((key: string, value: any) => (localStoreMock[key] = value)),
     });
 
     TestBed.configureTestingModule({

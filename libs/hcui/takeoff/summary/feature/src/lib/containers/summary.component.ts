@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Signal, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
@@ -28,7 +28,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../flags';
+import { FeatureFlags } from '../../../../summary-flags';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
@@ -53,6 +53,8 @@ export class SummaryComponent implements CanComponentDeactivate {
   private featureTruEstDevTopazPriceUpdateMock = false;
   private featureCalculationsStateMachine = false;
   private manufacturerPriceUpdateId: string;
+  private readonly cxProcurementStatus: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CX_Procurement)
+  private readonly featureSX10Procurement: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_SX10NA)
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
@@ -70,22 +72,16 @@ export class SummaryComponent implements CanComponentDeactivate {
     private featureFlagsApi: FeatureFlagsApi, 
     private projectsFacade: ProjectsFacade
   ) {
-    combineLatest([
-      this.stateService.selectedEstimate$,
-      this.featureFlagsApi.featureProcurement$,
-      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_SX10NA),
-    ])
-      .pipe(takeUntilDestroyed())
-      .subscribe(
-        ([selectedEstimate, cxProcurementStatus, featureSX10Procurement]) => {
+      this.stateService.selectedEstimate$.pipe(takeUntilDestroyed())
+        .subscribe((selectedEstimate) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
           //HON-29251 - SX1.0 FF
-          this.setSendBomButtonState(selectedEstimateRegion, featureSX10Procurement);
-          this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
+          this.setSendBomButtonState(selectedEstimateRegion, this.featureSX10Procurement());
+          this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, this.cxProcurementStatus());
 
           this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }

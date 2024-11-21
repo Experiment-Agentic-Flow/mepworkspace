@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/content/unified-search/ui/src/test.ts",
         "tsConfig": "libs/shared/content/unified-search/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/unified-search/ui/karma.conf.js"
+        "jestConfig": "libs/shared/content/unified-search/ui/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-unified-search-ui"]
     }

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -64,11 +64,15 @@ import {
   resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
+
+  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
@@ -168,20 +172,17 @@ export class DrawingsFacade {
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
-      const runScaleDetection = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales').pipe(
-          withLatestFrom(this.estimatesApi.selectedEstimate$),
-          map(([runScaleDetectionFlag, estimate]) => {
-            if (!runScaleDetectionFlag) {
-              return RunScaleDetectionOption.No;
-            }
+      const runScaleDetection = await firstValueFrom(this.estimatesApi.selectedEstimate$.pipe(
+        map((estimate) => {
+          if (!this.runScaleDetectionFlag()) {
+            return RunScaleDetectionOption.No;
+          }
 
-            return estimate?.measurementSystem === MeasurementSystem.MetricScale
-              ? RunScaleDetectionOption.YesMetric
-              : RunScaleDetectionOption.YesImperial;
-          })
-        )
-      );
+          return estimate?.measurementSystem === MeasurementSystem.MetricScale
+            ? RunScaleDetectionOption.YesMetric
+            : RunScaleDetectionOption.YesImperial;
+        })
+      ));
 
       this.saveDocumentToConvert(fileName, {
         estimateId,

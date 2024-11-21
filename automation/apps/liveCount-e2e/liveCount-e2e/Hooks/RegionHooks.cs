@@ -24,6 +24,7 @@ namespace liveCount_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
+    private readonly JobsHelper _jobsHelper;
     private readonly ProjectHelper _projectHelper;
     private readonly ScenarioContext _scenarioContext;
     private readonly ISpecFlowOutputHelper _specFlowOutputHelper;
@@ -36,7 +37,8 @@ namespace liveCount_e2e.Hooks
       ISpecFlowOutputHelper specFlowOutputHelper,
       WebDriverManager webDriverManager,
       ProjectHelper projectHelper,
-      Spinners spinners
+      Spinners spinners,
+      JobsHelper jobsHelper
       )
     {
       _scenarioContext = scenarioContext;
@@ -44,6 +46,7 @@ namespace liveCount_e2e.Hooks
       _webDriverManager = webDriverManager;
       _projectHelper = projectHelper;
       _spinners = spinners;
+      _jobsHelper = jobsHelper;
     }
 
     public enum RegionIndustry
@@ -118,7 +121,7 @@ namespace liveCount_e2e.Hooks
         CreateScreenshot();
         _specFlowOutputHelper.WriteLine($"SCENARIO TEST ERROR:\n{error}");
       }
-
+      // DeleteAllJobs(); -- This will be re-enabled once the existing jobs are deleted. Currently there are way too many jobs to delete which is causing the tests to fail.
       DeleteAllProjects();
       webDriverManager.ReleaseWebDrivers();
     }
@@ -226,6 +229,18 @@ namespace liveCount_e2e.Hooks
       catch (Exception e)
       {
         _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to create screenshot:\n{e}");
+      }
+    }
+
+    private void DeleteAllJobs()
+    {
+      try
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+      catch (Exception e)
+      {
+        _specFlowOutputHelper.WriteLine($"AFTER SCENARIO ERROR: Failed to delete all jobs:\n{e}");
       }
     }
 

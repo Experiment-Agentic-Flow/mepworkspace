@@ -12,6 +12,8 @@ describe('BreadcrumbPanelComponent', () => {
   let breadcrumbComponentMock: IBreadcrumbPanelComponent;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     breadcrumbComponentMock = {
       breadcrumbList: [],
       itemSelected: new EventEmitter<number>(),
@@ -52,9 +54,8 @@ describe('BreadcrumbPanelComponent', () => {
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
 
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine
-      .createSpy('loadComponent')
-      .and.returnValue(of(breadcrumbComponentMock));
+    componentCreatorService.loadComponent = jest.fn().mockName('loadComponent')
+      .mockReturnValue(of(breadcrumbComponentMock));
 
     // Act
     const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
@@ -62,7 +63,7 @@ describe('BreadcrumbPanelComponent', () => {
 
     // Assert
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
-      jasmine.any(ContentHostDirective),
+      expect.any(ContentHostDirective),
       '1',
       'searchBreadcrumb'
     );
@@ -122,7 +123,7 @@ describe('BreadcrumbPanelComponent', () => {
         { id: '2', filterHeading: 'two' },
         { id: '3', filterHeading: 'three' },
       ]);
-      searchFacade.updateSelectedFilterCategories = jasmine.createSpy('updateSelectedFilterCategories');
+      searchFacade.updateSelectedFilterCategories = jest.fn().mockName('updateSelectedFilterCategories');
 
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
       fixture.detectChanges();

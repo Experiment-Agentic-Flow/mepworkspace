@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, ViewChild } from '@angular/core';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
+import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingOverlay,
@@ -55,7 +55,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  featureDrawingVersioningSagaEnabled = false;
+  private readonly featureDrawingVersioningSagaEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_DrawingVersioningSaga);
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
@@ -83,11 +83,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
     });
-
-    this.featureFlagsApi
-      .getFeatureFlagStatus(flags.TruEst_LC_DrawingVersioningSaga)
-      .pipe(take(1))
-      .subscribe((featureFlag) => (this.featureDrawingVersioningSagaEnabled = featureFlag));
   }
 
   ngOnInit(): void {
@@ -147,7 +142,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         }
       });
 
-    if (this.featureDrawingVersioningSagaEnabled) {
+    if (this.featureDrawingVersioningSagaEnabled()) {
       this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
         if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
           if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
@@ -222,7 +217,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      if (this.featureDrawingVersioningSagaEnabled) {
+      if (this.featureDrawingVersioningSagaEnabled()) {
         this.toggleSpinner.emit(true);
         this.versionDrawingsApi.orchestrateCopyAnnotations([
           {
