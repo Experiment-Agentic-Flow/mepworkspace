@@ -1,4 +1,4 @@
-import { computed, Injectable } from '@angular/core';
+import { computed, Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -24,11 +24,13 @@ import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
+  
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
@@ -260,14 +262,12 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
-      const canBranchLengthTakeoff = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_BranchLengthTakeoff')
-      );
+      const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
           addToGroupId: group.id,
-          additionStartId: canBranchLengthTakeoff ? annotation.id : undefined,
+          additionStartId: branchLengthTakeoffEnabled() ? annotation.id : undefined,
         },
         false
       );

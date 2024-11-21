@@ -22,7 +22,6 @@ import {
   LaborUnits,
   MeasurementSystem,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
@@ -32,8 +31,6 @@ import { cloneDeep } from 'lodash';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FeatureFlags } from '../../flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Guid } from 'guid-typescript';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
@@ -55,7 +52,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
-  featureFlags: FeatureToggleData;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -92,7 +88,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
     private estimateFacade: HcuiEstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.isAlive = true;
@@ -110,9 +105,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
-    this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
-      this.featureFlags = featureFlagData;
-    });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(

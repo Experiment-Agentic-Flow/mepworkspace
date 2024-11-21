@@ -5,12 +5,13 @@ import { ResolvedListItem } from '@hcworkspace/shared/content/list-management/mo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('ItemLibraryListItemResolver', () => {
   let featureFlagsApi: FeatureFlagsApi;
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi);
-    featureFlagsApi.getFeatureFlagStatus = () => of(false);
+    featureFlagsApi.getFlagStatus = () => signal(false);
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -66,7 +67,7 @@ describe('ItemLibraryListItemResolver', () => {
     });
 
     it('should return a new list item with default properties set - multiple labor enabled', () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+      featureFlagsApi.getFlagStatus = () => signal(true);
 
       const expectedNewItem: ResolvedListItem = {
         description: undefined,

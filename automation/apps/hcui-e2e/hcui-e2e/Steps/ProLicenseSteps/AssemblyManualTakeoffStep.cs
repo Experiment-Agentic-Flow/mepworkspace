@@ -11,6 +11,7 @@ using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.SearchAndReplace;
 using hcui_e2e.TestData;
 using hcui_e2e.TestData.AssemblyLibrary;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -21,6 +22,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit.Sdk;
 
 namespace hcui_e2e.Steps.ProFeatureSteps
 {
@@ -66,12 +68,13 @@ namespace hcui_e2e.Steps.ProFeatureSteps
     private string customLibraryListName = "CustomLibraryListName";
     private string favoritesLists = "Favorites Lists";
     private string itemLibrary = "Item Library";
+    private WaitHelper _waitHelper;
 
     public AssemblyManualTakeoffStep(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AssembliesHelper assembliesHelper, AssemblyBuilderHelper assemblyBuilderHelper,
       AssemblyBuilderPage assemblyBuilderPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper, AssertHelper assertHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CommonHelper commonHelper, ContentSearchPage contentSearchPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       DrawingsHelper drawingsHelper, FavoritesListsPage favoritesListsPage, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ItemsPage itemsPage,
-      NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, SearchAndReplacePage searchAndReplacePage, Spinners spinner)
+      NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, SearchAndReplacePage searchAndReplacePage, Spinners spinner, WaitHelper waitHelper)
     {
       _addItemsToFavoritesListsPage = addItemsToFavoritesListsPage;
       _assembliesHelper = assembliesHelper;
@@ -91,6 +94,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _searchAndReplacePage = searchAndReplacePage;
       _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
     #region Given statements
@@ -226,6 +230,7 @@ namespace hcui_e2e.Steps.ProFeatureSteps
       _assemblyLibraryHelper.AddAssembly(0);
       _assemblyBuilderHelper.AddAssemblyName(proLicenseAuditTrailData[0].ItemDescription);
       _assemblyBuilderPage.ClickDropdownArrow(0);
+      _waitHelper.PowerNap("small");
       _assemblyBuilderPage.SelectContentSource(customLibrary);
       _assemblyBuilderPage.SearchItem(_assemblyData[1].catalogNumber);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
