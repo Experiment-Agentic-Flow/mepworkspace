@@ -36,18 +36,16 @@ describe('WorkBreakdownCategoryColorDirective', () => {
   let directiveEl;
   let directive;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [CommonModule],
-        declarations: [WrapperComponent, WorkBreakdownCategoryColorDirective],
-      }).compileComponents();
-      fixture = TestBed.createComponent(WrapperComponent);
-      component = fixture.componentInstance;
-      directiveEl = fixture.debugElement.query(By.directive(WorkBreakdownCategoryColorDirective));
-      directive = directiveEl.injector.get(WorkBreakdownCategoryColorDirective);
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [CommonModule],
+      declarations: [WrapperComponent, WorkBreakdownCategoryColorDirective],
+    }).compileComponents();
+    fixture = TestBed.createComponent(WrapperComponent);
+    component = fixture.componentInstance;
+    directiveEl = fixture.debugElement.query(By.directive(WorkBreakdownCategoryColorDirective));
+    directive = directiveEl.injector.get(WorkBreakdownCategoryColorDirective);
+  }));
 
   it('should create', () => {
     fixture.detectChanges();
