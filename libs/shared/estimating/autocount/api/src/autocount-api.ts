@@ -40,6 +40,10 @@ export abstract class AutocountApi {
   abstract toggleAddingMissedSymbols();
 
   /**
+   * Toggle listing of results in the right side panel.
+   */
+  abstract toggleListingResults();
+  /**
    * When the context is AddingMissedSymbols, this method is called to remember the missed symbols as they are added.
    * All pending missed symbols are saved when the context changes.
    */
