@@ -46,7 +46,7 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
     });
   });
 
-  describe('onCloseClicked', () => {
+  describe('onRetryClicked', () => {
     it('should emit that retry was clicked', () => {
       createComponent();
       spyOn(component.retryClicked, 'emit');
