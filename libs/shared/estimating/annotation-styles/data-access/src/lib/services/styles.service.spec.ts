@@ -1,8 +1,9 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { StylesService } from './styles.service';
 import { IndustryType, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { ANNOTATION_STYLES_BASE_URI } from '@hcworkspace/shared/estimating/annotation-styles/tokens';
+import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
+import { StylesService } from './styles.service';
 
 describe('StylesService', () => {
   let httpTestingController: HttpTestingController;
@@ -24,10 +25,11 @@ describe('StylesService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         StylesService,
-        { provide: ANNOTATION_STYLES_BASE_URI, useFactory: () => 'http://annotationstyles.service' },
+        { provide: ANNOTATIONS_BASE_URI, useFactory: () => 'http://annotations.service' },
       ],
     });
 
@@ -41,7 +43,7 @@ describe('StylesService', () => {
 
   describe('getCompanyStyles', () => {
     it('should call the styles service GET endpoint for company styles', (done) => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       service.getCompanyStyles().subscribe((result) => {
         expect(result).toEqual([STYLE_MOCK]);
         done();
@@ -58,7 +60,7 @@ describe('StylesService', () => {
 
   describe('getJobStyles', () => {
     it('should call the styles service GET endpoint for job styles', (done) => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       const JOB_ID_MOCK = 'job-id';
       service.getJobStyles(JOB_ID_MOCK).subscribe((result) => {
         expect(result).toEqual([STYLE_MOCK]);
@@ -76,7 +78,7 @@ describe('StylesService', () => {
 
   describe('createStyle', () => {
     it('should call the styles service POST endpoint', (done) => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       service.createStyle(STYLE_MOCK).subscribe((style) => {
         expect(style).toEqual({
           id: 'style-id-created',
@@ -97,7 +99,7 @@ describe('StylesService', () => {
 
   describe('updateStyle', () => {
     it('should call the styles service PUT endpoint', () => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       const results = [];
 
       service.updateStyle(STYLE_MOCK).subscribe((result) => results.push(result));
@@ -109,7 +111,7 @@ describe('StylesService', () => {
 
   describe('deleteStyle', () => {
     it('should call the delete style service endpoint', () => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       const results = [];
 
       service.deleteStyle('123').subscribe((result) => results.push(result));
@@ -121,7 +123,7 @@ describe('StylesService', () => {
 
   describe('copyCompanyStylesToJob', () => {
     it('should call the styles service POST endpoint', (done) => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       service.copyCompanyStylesToJob('job-id', IndustryType.Electrical).subscribe((data) => {
         expect(data).toEqual({
           styles: STYLE_MOCK,
@@ -145,7 +147,7 @@ describe('StylesService', () => {
 
   describe('addCompanyStylesToJob', () => {
     it('should call the styles service POST endpoint', (done) => {
-      const annotationsStylesURI = TestBed.inject(ANNOTATION_STYLES_BASE_URI);
+      const annotationsStylesURI = TestBed.inject(ANNOTATIONS_BASE_URI);
       service.addCompanyStylesToJob(['company-style-id'], 'job-id').subscribe((data) => {
         expect(data).toEqual([STYLE_MOCK]);
         done();
