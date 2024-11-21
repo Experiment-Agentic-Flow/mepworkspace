@@ -1,25 +1,27 @@
-<h4>Create Project</h4>
-<label>Project Name</label>
-<input id="name" [(ngModel)]="projectName"/>
-<select [(ngModel)]="regulation">
-    <option *ngFor="let reg of regulations" [ngValue]="reg.display">
-        {{reg.display}}
-    </option>
-</select>
-<button (click)="create()">Create</button>
-<table>
-    <tr>
-        <th>Project Id</th>
-        <th>View</th>
-        <th>Delete</th>
-    </tr>
-    <ng-container *ngFor="let projectId of myProjectIds$ | async">
+<div class="createproject-container">
+    <h4>Create Project</h4>
+    <label class="spaced-element">Project Name</label>
+    <input id="name" [(ngModel)]="projectName" class="spaced-element" />
+    <select [(ngModel)]="regulation" class="spaced-element">
+        <option *ngFor="let reg of regulations" [ngValue]="reg.display">
+            {{reg.display}}
+        </option>
+    </select>
+    <button (click)="create()">Create</button>
+    <table>
         <tr>
-            <td>
-                {{projectId}}
-            </td>
-            <td><a [routerLink]="editLink(projectId)"><button>Edit</button></a></td>
-            <td><button (click)="delete(projectId)">Delete</button></td>
+            <th>Project Id</th>
+            <th>View</th>
+            <th>Delete</th>
         </tr>
-    </ng-container>
-</table>
+        <ng-container *ngFor="let projectId of myProjectIds$ | async">
+            <tr>
+                <td>
+                    {{projectId}}
+                </td>
+                <td><a [routerLink]="editLink(projectId)"><button>Edit</button></a></td>
+                <td><button (click)="delete(projectId)">Delete</button></td>
+            </tr>
+        </ng-container>
+    </table>
+</div>
