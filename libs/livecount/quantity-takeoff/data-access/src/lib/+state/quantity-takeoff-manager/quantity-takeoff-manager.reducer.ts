@@ -8,7 +8,7 @@ export interface QuantityTakeoffManagerState {
   isTakeoffManagerLoaded: boolean;
   currentGridState: any;
   isGridEdited: boolean;
-  annotationIdsToBeDeleted: string[];
+  quantityTakeoffIdsForDeletion: string[];
   objects3DToBeHighlighted: number[];
   isQuantityRestored: boolean;
   isTakeoffItemDeleted: boolean;
@@ -22,7 +22,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffManagerLoaded: false,
   currentGridState: undefined,
   isGridEdited: false,
-  annotationIdsToBeDeleted: undefined,
+  quantityTakeoffIdsForDeletion: undefined,
   objects3DToBeHighlighted: undefined,
   isQuantityRestored: undefined,
   isTakeoffItemDeleted: undefined,
@@ -59,21 +59,21 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   })),
   on(quantityTakeoffManagerAction.itemDeleteSuccess, (state, action) => ({
     ...state,
-    annotationIdsToBeDeleted: action.annotationIds,
+    quantityTakeoffIdsForDeletion: action.quantityTakeoffIds,
     isTakeoffItemDeleted: true,
   })),
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
-    annotationIdsToBeDeleted: undefined,
+    quantityTakeoffIdsForDeletion: undefined,
     isTakeoffItemDeleted: undefined,
   })),
-  on(quantityTakeoffManagerAction.setAnnotationIdsToBeDeleted, (state, action) => ({
+  on(quantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion, (state, action) => ({
     ...state,
-    annotationIdsToBeDeleted: action.annotationIds,
+    quantityTakeoffIdsForDeletion: action.quantityTakeoffIds,
   })),
-  on(quantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted, (state) => ({
+  on(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted, (state) => ({
     ...state,
-    annotationIdsToBeDeleted: undefined,
+    quantityTakeoffIdsForDeletion: undefined,
     isTakeoffItemDeleted: undefined,
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({

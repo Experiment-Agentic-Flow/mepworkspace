@@ -89,7 +89,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ annotationIds: ['item1', 'item2'] }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ quantityTakeoffIds: ['item1', 'item2'] }));
     });
 
     it('should emit error on failure', () => {
@@ -277,7 +277,7 @@ describe('QuantityTakeoffManagerEffects', () => {
   });
 
   describe('updateItemType$', () => { 
-    it('should set the annotation ids to be deleted', () => {
+    it('should set the quantity takeoff ids to be deleted', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       const updateItemTypeRequest = {
@@ -292,7 +292,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.updateItemType$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.updateItemType({ updateItemTypeRequest }));
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setAnnotationIdsToBeDeleted({ annotationIds: ['id1', 'id2'] }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: ['id1', 'id2'] }));
     });
   });
 

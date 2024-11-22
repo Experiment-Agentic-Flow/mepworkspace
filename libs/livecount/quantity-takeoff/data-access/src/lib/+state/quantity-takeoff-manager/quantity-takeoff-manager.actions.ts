@@ -19,18 +19,18 @@ export const setUpdatedItemType = createAction(
   props<{ value: string }>()
 );
 export const clearUpdatedItemType = createAction('[Quantity Takeoff Manager] Clear ItemType');
-export const setAnnotationIdsToBeDeleted = createAction(
-  '[Quantity Takeoff Manager] Set Annotation Ids To Be Deleted',
-  props<{ annotationIds: string[] }>()
+export const setQuantityTakeoffIdsForDeletion = createAction(
+  '[Quantity Takeoff Manager] Set Quantity Takeoff Ids For Deletion',
+  props<{ quantityTakeoffIds: string[] }>()
 );
-export const resetAnnotationIdsAndIsTakeoffItemDeleted = createAction('[Quantity Takeoff Manager] Reset Annotation Ids And Is Takeoff Item Deleted');
+export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction('[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted');
 export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
 export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
 export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');
 export const itemDelete = createAction('[Quantity Takeoff Manager] Delete Takeoff Item', props<{ id: string }>());
 export const itemDeleteSuccess = createAction(
   '[Quantity Takeoff Manager] Delete Takeoff Item Success',
-  props<{ annotationIds: string[] }>()
+  props<{ quantityTakeoffIds: string[] }>()
 );
 export const itemDeleteFailed = createAction('[Quantity Takeoff Manager] Delete Takeoff Item Failed');
 

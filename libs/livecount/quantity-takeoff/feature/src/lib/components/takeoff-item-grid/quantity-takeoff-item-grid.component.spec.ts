@@ -64,9 +64,9 @@ describe('TakeoffItemGridComponent', () => {
     getCurrentGridState$: EMPTY,
     isGridEdited$: EMPTY,
     columnOptions$: EMPTY,
-    annotationIdsToBeDeleted$: EMPTY,
+    quantityTakeoffIdsForDeletion$: EMPTY,
     resetIsTakeoffManagerLoaded: () => {},
-    resetAnnotationIdsAndIsTakeoffItemDeleted: () => {},
+    resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: () => {},
     rowSelected: () => {
       return of(undefined);
     },
@@ -195,7 +195,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{ id: '1' });
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(false);
-    quantityTakeoffManagerFacade.annotationIdsToBeDeleted$ = of(undefined);
+    quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of(undefined);
     quantityTakeoffManagerFacade.columnOptions$ = of({
       defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
       jobModelProperties: ['property (1),prop', 'property (2),prop'],
@@ -557,7 +557,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
     expect(setUpColumnsSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
-    expect(component.hasAnnotation).toBeFalsy();
+    expect(component.hasQuantityTakeoffIds).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
     expect(component.visibleColumnsList.length).toEqual(3);
   });
@@ -792,7 +792,7 @@ describe('TakeoffItemGridComponent', () => {
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
-    quantityTakeoffManagerFacade.annotationIdsToBeDeleted$ = of(['item1', 'item2']);
+    quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of(['item1', 'item2']);
 
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -804,7 +804,7 @@ describe('TakeoffItemGridComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.hasAnnotation).toBeTruthy();
+    expect(component.hasQuantityTakeoffIds).toBeTruthy();
     expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(['item1', 'item2']);
   });
 
@@ -826,7 +826,7 @@ describe('TakeoffItemGridComponent', () => {
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{});
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
-    quantityTakeoffManagerFacade.annotationIdsToBeDeleted$ = of([]);
+    quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of([]);
 
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -838,7 +838,7 @@ describe('TakeoffItemGridComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.hasAnnotation).toBeFalsy();
+    expect(component.hasQuantityTakeoffIds).toBeFalsy();
     expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
     expect(successSpy).toHaveBeenCalledWith(
       translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
@@ -850,8 +850,8 @@ describe('TakeoffItemGridComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
     const successSpy = spyOn(toastService, 'success');
-    const resetAnnotationIdsAndIsTakeoffItemDeletedSpy = spyOn(quantityTakeoffManagerFacade, 'resetAnnotationIdsAndIsTakeoffItemDeleted');
-    quantityTakeoffManagerFacade.annotationIdsToBeDeleted$ = of(['item1', 'item2']);
+    const resetAnnotationIdsAndIsTakeoffItemDeletedSpy = spyOn(quantityTakeoffManagerFacade, 'resetQuantityTakeoffIdsAndIsTakeoffItemDeleted');
+    quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of(['item1', 'item2']);
 
     stateService.selectedEstimateId$ = of(null);
 
@@ -886,7 +886,7 @@ describe('TakeoffItemGridComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
     const errorSpy = spyOn(toastService, 'error');
-    const resetAnnotationIdsAndIsTakeoffItemDeletedSpy = spyOn(quantityTakeoffManagerFacade, 'resetAnnotationIdsAndIsTakeoffItemDeleted');
+    const resetQuantityTakeoffIdsAndIsTakeoffItemDeletedSpy = spyOn(quantityTakeoffManagerFacade, 'resetQuantityTakeoffIdsAndIsTakeoffItemDeleted');
 
 
     stateService.selectedEstimateId$ = of(null);
@@ -900,7 +900,7 @@ describe('TakeoffItemGridComponent', () => {
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>row);
     stateService.isAnnotationGroupDeletionFailed$ = of(true);
-    quantityTakeoffManagerFacade.annotationIdsToBeDeleted$ = of(['item1', 'item2']);
+    quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of(['item1', 'item2']);
 
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -911,7 +911,7 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
     component.ngOnInit();
-    expect(resetAnnotationIdsAndIsTakeoffItemDeletedSpy).toHaveBeenCalled();
+    expect(resetQuantityTakeoffIdsAndIsTakeoffItemDeletedSpy).toHaveBeenCalled();
     expect(errorSpy).toHaveBeenCalledWith(
       translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed')
     );
