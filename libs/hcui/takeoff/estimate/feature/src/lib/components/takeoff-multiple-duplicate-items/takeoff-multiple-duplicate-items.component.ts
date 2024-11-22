@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { featureScopeFactory } from '../../../transloco.scope';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-takeoff-multiple-duplicate-items',
