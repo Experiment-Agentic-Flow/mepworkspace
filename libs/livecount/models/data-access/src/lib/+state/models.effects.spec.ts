@@ -208,4 +208,39 @@ describe(ModelsEffects.name, () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('updateModel$', () => {
+    it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = spyOn(serviceStub, 'updateModel').and.returnValue(of(true));
+      actions = hot('-a-|', {
+        a: ModelsActions.updateModel({
+          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.updateModelSuccess({
+          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        }),
+      });
+      expect(effects.updateModel$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit an error action when there has been error updating model', () => {
+      actions = hot('a', {
+        a: ModelsActions.updateModel({
+          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        }),
+      });
+      const serviceStub = TestBed.inject(ModelsService);
+      spyOn(serviceStub, 'updateModel').and.returnValue(throwError('test-error'));
+
+      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+
+      subject.updateModel$.subscribe((result) => {
+        expect(result.type).toEqual(ModelsActions.updateModelError.type);
+      });
+    });
+  });
 });
