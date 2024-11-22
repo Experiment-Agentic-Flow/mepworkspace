@@ -41,15 +41,12 @@ describe('Feature Flags Selectors', () => {
   });
 
   describe('Flags Data', () => {
-    const cases = [
+    [
       [true, false],
       [false, true],
       [true, true],
-    ];
-
-    test.each(cases)(
-      "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
-      (flagsLoaded, flagsByGroupLoaded) => {
+    ].forEach(([flagsLoaded, flagsByGroupLoaded]) => {
+      it(`getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' is ${flagsLoaded} or 'flagsByGroupLoaded' is ${flagsByGroupLoaded}`, () => {
         let testFeatureFlagData = { ...FeatureFlagsData.initialFeatureData };
         testFeatureFlagData.IndirectLabor = true;
         storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
@@ -60,8 +57,8 @@ describe('Feature Flags Selectors', () => {
         const result = featureFlagsQuery.getFlagsData(storeState);
 
         expect(result).toEqual(expectedFeatureFlagData);
-      }
-    );
+      });
+    });
 
     it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
       let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
