@@ -71,7 +71,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
-  
+
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
@@ -117,6 +117,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       isAnnotationGroupUpdated$: of(false),
       deleteLineItem() {},
       isTypicalsEnabled$: of(false),
+      isTypicalsGraphicalTakeoffEnabled$: of(false),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -193,7 +194,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: Router, useFactory: () => router },        
+        { provide: Router, useFactory: () => router },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -206,7 +207,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       })
       .compileComponents();
   });
-
 
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -248,6 +248,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.ngOnInit();
 
     expect(component.isTypicalsEnabled).toBeFalsy();
+  });
+
+  it('should set isTypicalsGraphicalTakeoffEnabled to true when TypicalsGraphicalTakeoff feature enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeTruthy();
+  });
+
+  it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(false);
+
+    component.ngOnInit();
+
+    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeFalsy();
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
@@ -856,7 +877,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       window.dispatchEvent(new Event('resize'));
 
       expect(noDataSpan.innerHTML).not.toContain('class="nodatatext-content"');
-    })
+    });
   });
 
   it('should show the corect numers of rows based on datasource', async () => {
@@ -1630,9 +1651,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
-    it('should be visible while isTypicalsEnabled is enabled and hasGraphicalTakeoff is false', () => {
+    it('should be visible while isTypicalsEnabled is enabled and isTypicalsGraphicalTakeoffEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
+      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1646,9 +1668,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toEqual(true);
     });
 
-    it('should NOT be visible while isTypicalsEnabled is true and hasGraphicalTakeoff is true', () => {
+    it('should NOT be visible while isTypicalsEnabled is false and isTypicalsGraphicalTakeoffEnabled is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true);
+      stateService.isTypicalsEnabled$ = of(false);
+      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(false);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = true;
@@ -3551,7 +3574,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   it('should deselect all the rows when there are no items selected in selectedItems from typicalsApi', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
-    initComponent();    
+    initComponent();
     const typicalsApi = TestBed.inject(TypicalsApi);
     typicalsApi.getTypicalDefinition = jest.fn();
     const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
