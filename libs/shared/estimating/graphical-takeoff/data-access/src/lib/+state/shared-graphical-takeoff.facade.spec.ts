@@ -1413,4 +1413,16 @@ describe('SharedGraphicalTakeoffFacade', () => {
       });
     });
   });
+
+  describe('calculateCanvasViewPort()', () => {
+    it('should dispatch action to calculate canvas viewport', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.calculateCanvasViewPort();
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
+    });
+  });
 });
