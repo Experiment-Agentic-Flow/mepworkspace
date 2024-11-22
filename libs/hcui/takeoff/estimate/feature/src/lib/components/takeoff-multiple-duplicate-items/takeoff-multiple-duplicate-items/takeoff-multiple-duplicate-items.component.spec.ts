@@ -17,12 +17,10 @@ describe('TakeoffMultipleDuplicateItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TakeoffMultipleDuplicateItemsComponent
+        TakeoffMultipleDuplicateItemsComponent,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' }]
-    })
-    .compileComponents();
-
+      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' }],
+    }).compileComponents();
   });
 
   function createComponent() {

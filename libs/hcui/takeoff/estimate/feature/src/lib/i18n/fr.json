@@ -147,7 +147,7 @@
     "okButton": "OK, je comprends"
   },
   "nextSummary": "Suivant : Aperçu",
-  "multipleDuplicateItems": {
+  "multipleDuplicateItemsPopUp": {
     "title": "Dupliquer",
     "duplicateItems": "Dupliquer",
     "cancel": "Annuler"

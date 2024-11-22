@@ -21,8 +21,8 @@ import { featureScopeFactory } from '../../../transloco.scope';
 export class TakeoffMultipleDuplicateItemsComponent {
   @Input() visible: boolean;
   @Output() isPopUpOpen = new EventEmitter<boolean>();
-  
+
   closePopUp() {
     this.isPopUpOpen.emit(false);
-  } 
+  }
 }
