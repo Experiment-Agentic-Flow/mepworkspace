@@ -153,7 +153,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       sourceId: itemData0.id,
       source: ItemSourceType.ContentListManager,
       calculationBase:
-        itemData0.itemProps.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
+        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase() ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType:
         itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
           ? MeasureType.Count
