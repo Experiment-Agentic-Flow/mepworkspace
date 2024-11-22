@@ -69,4 +69,5 @@ export abstract class StateService {
     estimateId: string;
   });
   abstract isTypicalsEnabled$: Observable<boolean>;
+  abstract isMultipleDeleteEnabled$: Observable<boolean>;
 }

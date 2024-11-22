@@ -84,6 +84,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
+  isMultipleDeleteEnabled: boolean;
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -121,6 +122,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isTypicalsEnabled = enabled;
     });
 
+    this.stateService.isMultipleDeleteEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isMultipleDeleteEnabled = enabled;
+    });
+
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
@@ -149,7 +154,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
 
-    if (this.isTypicalsEnabled) {
+    if (this.isTypicalsEnabled || this.isMultipleDeleteEnabled) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -404,15 +409,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length != 1)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !this.isMultipleDeleteEnabled && rows.length != 1 || this.isMultipleDeleteEnabled && rows.length > 0)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
-            map((rows) =>
-              rows.length == 1
-                ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip')
-            )
+            map((rows) =>{
+              if (this.isMultipleDeleteEnabled) {
+                return rows.length > 0
+                  ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
+                  : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
+              } else {
+                rows.length == 1
+                  ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
+                  : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip')
+              }
+            })
           ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedRow();
