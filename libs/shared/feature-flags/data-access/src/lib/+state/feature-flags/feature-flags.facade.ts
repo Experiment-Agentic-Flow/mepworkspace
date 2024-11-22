@@ -34,6 +34,7 @@ export class FeatureFlagsFacade {
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals  ?? false));
   featureMultipleDuplicateAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MultipleDuplicateAuditTrail  ?? false));
+  featureMultipleDeleteAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MultipleDeleteAuditTrail  ?? false));
 
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) { }
 
