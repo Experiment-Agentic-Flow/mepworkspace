@@ -6,6 +6,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
 @Injectable({
@@ -16,6 +17,7 @@ export class ToolbarButtonsConfig {
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private stateService: StateService,
     private translocoService: TranslocoService
   ) {}
 
@@ -62,6 +64,74 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.polygonWorkspace')),
     icon$: of({ svgSrc: this.assetPath('polygon-workspace.svg') }),
     dataTestId: 'canvasPolygonWorkspace',
+  };
+
+  readonly areaTakeoff: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.areaTakeoff });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.areaTakeoff;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.area')),
+    icon$: of({ svgSrc: this.assetPath('area.svg') }),
+    dataTestId: 'canvasToolArea',
+  };
+
+  readonly lengthTakeoff: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.lengthTakeoff });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.lengthTakeoff;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.length')),
+    icon$: of({ svgSrc: this.assetPath('length.svg') }),
+    dataTestId: 'canvasLengthTakeoff',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length)),
+      description: this.translocoService.translate('takeoff.footer.length'),
+    },
+  };
+
+  readonly manualCountTakeoff: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.manualCountTakeoff });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.manualCountTakeoff;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.count')),
+    icon$: of({ svgSrc: this.assetPath('pointGroup.svg') }),
+    dataTestId: 'canvasToolManualCount',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.count)),
+      description: this.translocoService.translate('takeoff.footer.count'),
+    },
+  };
+
+  readonly autoCount: ToolbarButtonData = {
+    onClick: () => {
+      this.autocountApi.toggleListingResults();
+    },
+    isActive$: this.autocountApi.activeContext$.pipe(
+      map((context) => {
+        return context.type === AutocountContextType.ListingResults;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.autoCount')),
+    icon$: of({ svgSrc: this.assetPath('autoCount.svg') }),
+    dataTestId: 'canvasToolAutoCount',
   };
 
   private assetPath(fileName: string) {
