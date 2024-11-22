@@ -31,6 +31,8 @@ export abstract class FeatureFlagsApi {
 
   featureDevTypicals$: Observable<boolean>;
 
+  featureMultipleDeleteAuditTrail$: Observable<boolean>;
+
   /**
    * Return the feature flag data for the given feature flag keys
    */
