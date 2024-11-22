@@ -98,14 +98,8 @@ describe('MepFeatureService', () => {
       );
     });
 
-    const cases = [
-      { featureFlagsList: null },
-      { featureFlagsList: [] },
-    ];
-
- test.each(cases)(
-    'should throw an error when the service returns a null or empty result',
-    (serviceResponse) => {
+    [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
+      it('should throw an error when the service returns a null or empty result', () => {
         const service: MepFeatureService = TestBed.inject(MepFeatureService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
@@ -123,6 +117,7 @@ describe('MepFeatureService', () => {
         const expectedError = `Request feature flags based on region failed: No flags loaded`;
         expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
       });
+    });
   });
 
   describe('requestFeatureFlags()', () => {
@@ -186,23 +181,23 @@ describe('MepFeatureService', () => {
       expect(handleErrorSpy).toHaveBeenCalledWith(`Request feature flags failed: ${expectedError}`, 'error');
     });
 
-    const cases = [{ featureFlagsList: null }, { featureFlagsList: [] }];
+    [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
+      it('should throw an error when the service returns a null or empty result', () => {
+        const service: MepFeatureService = TestBed.inject(MepFeatureService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+        const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
 
-    test.each(cases)('should throw an error when the service returns a null or empty result', (serviceResponse) => {
-      const service: MepFeatureService = TestBed.inject(MepFeatureService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
+        config.featureFlagURI = 'https://dev-featureFlagServiceTest';
+        const errors = [];
+        service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
+        const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
+        testRequest.flush(serviceResponse.featureFlagsList);
 
-      config.featureFlagURI = 'https://dev-featureFlagServiceTest';
-      const errors = [];
-      service.requestFeatureFlags().subscribe({ error: (result) => errors.push(result) });
-      const testRequest = httpTestingController.expectOne(config.featureFlagURI + '/v3/flags/listavailable');
-      testRequest.flush(serviceResponse.featureFlagsList);
-
-      expect(errors.length).toBe(1);
-      const expectedError = `Request feature flags failed: No flags loaded`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
+        expect(errors.length).toBe(1);
+        const expectedError = `Request feature flags failed: No flags loaded`;
+        expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
+      });
     });
   });
 
