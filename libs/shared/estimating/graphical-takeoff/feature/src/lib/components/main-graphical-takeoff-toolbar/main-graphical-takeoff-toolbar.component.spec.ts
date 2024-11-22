@@ -11,7 +11,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
@@ -21,7 +22,6 @@ import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.compone
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
@@ -58,7 +58,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       scaleType: ScaleType.Imperial,
     };
 
-    drawingCompareApi = MockService(DrawingCompareApi);
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      get drawingCompareMode() {
+        return signal(false);
+      },
+    });
 
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
@@ -72,6 +76,8 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     stateService = MockService(StateService, {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
+      enableAreaTool$: of(false),
+      enableAutoCountTool$: of(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -82,6 +88,21 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       openStyleSelector$: EMPTY,
       get canvasTool$() {
         return of(undefined);
+      },
+      get polarMode() {
+        return signal(false);
+      },
+      get isCrossHairEnabled() {
+        return signal(false);
+      },
+      get pointText() {
+        return signal(false);
+      },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
+      get canvasTool() {
+        return signal({} as CanvasTool);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -111,6 +132,42 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         icon$: of({ svgSrc: 'polygon-workspace.svg' }),
         dataTestId: 'canvasPolygonWorkspace',
       } as ToolbarButtonData,
+
+      lengthTakeoff: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('lengthTakeoff'),
+        icon$: of({ svgSrc: 'length.svg' }),
+        dataTestId: 'canvasToolLength',
+      } as ToolbarButtonData,
+
+      manualCountTakeoff: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('manualCountTakeoff'),
+        icon$: of({ svgSrc: 'manual-count.svg' }),
+        dataTestId: 'canvasToolManualCount',
+      } as ToolbarButtonData,
+
+      areaTakeoff: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('areaTakeoff'),
+        icon$: of({ svgSrc: 'area.svg' }),
+        dataTestId: 'canvasToolArea',
+      } as ToolbarButtonData,
+
+      autoCount: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('autoCount'),
+        icon$: of({ svgSrc: 'auto-count.svg' }),
+        dataTestId: 'canvasToolAutoCount',
+      } as ToolbarButtonData,
     });
 
     await TestBed.configureTestingModule({
@@ -130,7 +187,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -244,7 +301,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('openStyleSelector should open StyleSelector', () => {
     const styleSelectorComponent = {
-      'openStyleSelector': jest.fn()
+      openStyleSelector: jest.fn(),
     };
 
     const openStyleSelectorSubject = new Subject<any>();
@@ -260,7 +317,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('openLayerSelector should open LayerSelector', () => {
     const layerSelectorComponent = {
-      'openLayerSelector': jest.fn()
+      openLayerSelector: jest.fn(),
     };
 
     const openLayerSelectorSubject = new Subject<any>();
@@ -318,9 +375,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       } as CanvasCommand;
       const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
       (toolsService.getDrawingTools as jest.Mock).mockReturnValue([drawingCompareTool, otherTool]);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockImplementation(
-        signal(takeoffEditingDisabled)
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
+        .mockImplementation(signal(takeoffEditingDisabled));
 
       createComponent();
 
@@ -393,20 +450,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   [true, false].forEach((testCase) => {
-    it(`should change state = ${testCase} of toggleAutoCountResults tool when isAutoCountResultsEnabled = ${testCase}`, () => {
-      const toggleAutoCountTool = { command: COMMAND.toggleAutoCountResults } as CanvasCommand;
-      (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([toggleAutoCountTool]);
-
-      createComponent();
-
-      fixture.componentRef.setInput('isAutoCountResultsEnabled', testCase);
-      fixture.detectChanges();
-
-      expect(toggleAutoCountTool.state).toEqual(testCase);
-    });
-  });
-
-  [true, false].forEach((testCase) => {
     it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
       const debugTool = { command: COMMAND.toggleDebugTools } as CanvasCommand;
       (toolsService.getDebugTools as jest.Mock).mockReturnValue([debugTool]);
@@ -417,6 +460,54 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       fixture.detectChanges();
 
       expect(debugTool.state).toEqual(testCase);
+    });
+  });
+
+  describe('takeoffButtonsDataSource', () => {
+    it('should add areaTakeoff button to the beginning of the dataSource if enableAreaTool is true', () => {
+      stateService.enableAreaTool$ = of(true);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.areaTakeoff,
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should add autoCount button to the end of the dataSource if enableAutoCountTool is true', () => {
+      stateService.enableAutoCountTool$ = of(true);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+        toolbarButtonsConfig.autoCount,
+      ]);
+    });
+
+    it('should not add areaTakeoff button to the beginning of the dataSource if enableAreaTool is false', () => {
+      stateService.enableAreaTool$ = of(false);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
+      stateService.enableAutoCountTool$ = of(false);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
     });
   });
 });
