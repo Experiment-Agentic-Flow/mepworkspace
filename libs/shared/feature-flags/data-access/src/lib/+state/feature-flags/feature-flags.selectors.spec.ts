@@ -41,23 +41,27 @@ describe('Feature Flags Selectors', () => {
   });
 
   describe('Flags Data', () => {
-    using
-      .cases([true, false], [false, true], [true, true])
-      .it(
-        "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
-        (flagsLoaded, flagsByGroupLoaded) => {
-          let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
-          testFeatureFlagData.IndirectLabor = true;
-          storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
-          storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = flagsLoaded;
-          storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
-          const expectedFeatureFlagData = testFeatureFlagData;
+    const cases = [
+      [true, false],
+      [false, true],
+      [true, true],
+    ];
 
-          const result = featureFlagsQuery.getFlagsData(storeState);
+    test.each(cases)(
+      "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
+      (flagsLoaded, flagsByGroupLoaded) => {
+        let testFeatureFlagData = { ...FeatureFlagsData.initialFeatureData };
+        testFeatureFlagData.IndirectLabor = true;
+        storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+        storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = flagsLoaded;
+        storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
+        const expectedFeatureFlagData = testFeatureFlagData;
 
-          expect(result).toEqual(expectedFeatureFlagData);
-        }
-      );
+        const result = featureFlagsQuery.getFlagsData(storeState);
+
+        expect(result).toEqual(expectedFeatureFlagData);
+      }
+    );
 
     it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
       let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
