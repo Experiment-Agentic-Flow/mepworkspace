@@ -827,11 +827,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
   }
 
-  updateAnnotationReviewStyle(annotation: any) {
-    this.utilities.setObjectSpecialStyle(annotation);
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
     const objectsToSave = [];
     if (object.groupId) {
