@@ -14,7 +14,7 @@ import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/esti
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { TakeoffMultipleDuplicateItemsComponent } from '../takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
+import { TakeoffMultipleDuplicateItemsComponent } from '../takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
