@@ -230,8 +230,8 @@
     <div id="success-check-box">
       <i class="ticons ticons-check_circle check-icon"></i>
     </div>
-    <div id="converted-drawings-success-message">
-      {{drawingsSuccesfullyConvertedCount}} drawings converted
+    <div id="converted-drawings-success-message" *transloco="let t; read: 'drawingsFeature'">
+      {{drawingsSuccesfullyConvertedCount}} {{t('drawings.drawingsConverted')}}
     </div>
   </div>
 </ng-template>
