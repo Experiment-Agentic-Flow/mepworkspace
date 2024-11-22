@@ -237,7 +237,6 @@ describe('ItemLibraryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0,
-              max: 99999,
               message: 'itemLibrary.columns.netPrice.maxRangeError',
             },
           ],

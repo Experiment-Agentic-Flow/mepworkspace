@@ -42,7 +42,7 @@
     },
     "netPrice": {
       "caption": "Prix net",
-      "maxRangeError": "Le prix net doit être compris entre 0.00 et 99999.00"
+      "maxRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
     },
     "laborHours": {
       "caption": "Travail 1",
