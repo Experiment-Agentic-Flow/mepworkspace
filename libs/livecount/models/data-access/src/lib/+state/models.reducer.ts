@@ -76,10 +76,14 @@ export const modelsReducer = createReducer<ModelsState>(
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
   })),
   on(ModelsActions.updateModelSuccess, (state, action) => {
-    const updatedModelsList = state.modelsList.filter((model) => model.id !== action.model.id);
+    const updatedModelsList = state.modelsList.map((model) =>
+      model.id === action.update3DModelRequest.id
+        ? { ...model, [action.update3DModelRequest.fieldName]: action.update3DModelRequest.updatedValue }
+        : model
+    );
     return {
       ...state,
-      modelsList: [...updatedModelsList, action.model],
+      modelsList: updatedModelsList,
     };
   }),
   on(ModelsActions.loadModelProperties, (state, action) => {
