@@ -21,22 +21,27 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
+import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
-  
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
     private readonly annotationsApi: AnnotationsApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
+
+  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
+  cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
+  openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
+  openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
+  calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -65,9 +70,6 @@ export class SharedGraphicalTakeoffFacade {
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
 
   splitMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSplitMode)));
-
-  openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
-  openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
   takeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffInProgress);
   takeoffInProgress = toSignal(this.takeoffInProgress$);
@@ -116,8 +118,6 @@ export class SharedGraphicalTakeoffFacade {
     this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier)
   );
 
-  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
-
   dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
   isIsometric = computed(() => {
     const scaleId = this.loadedDrawingScale()?.id;
@@ -128,8 +128,6 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
-
-  cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
 
   isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
 
@@ -262,7 +260,9 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
-      const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
+      const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+        FeatureFlags.TruEst_LC_BranchLengthTakeoff
+      );
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
@@ -446,5 +446,9 @@ export class SharedGraphicalTakeoffFacade {
       .subscribe(() => {
         callback();
       });
+  }
+
+  calculateCanvasViewPort() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
   }
 }

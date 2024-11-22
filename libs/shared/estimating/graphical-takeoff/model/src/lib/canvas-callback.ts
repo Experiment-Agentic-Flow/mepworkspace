@@ -22,7 +22,6 @@ export enum CANVAS_CALLBACK_NAME {
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
-  resetViewportCallback = 'resetViewportCallback',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
