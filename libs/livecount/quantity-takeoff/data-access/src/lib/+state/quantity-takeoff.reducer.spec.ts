@@ -80,7 +80,7 @@ describe('TakeoffReducer', () => {
       isQuantityRestored: undefined,
       columnOptions: undefined,
       isDrawingSelected: false,
-      annotationIdsToBeDeleted: undefined,
+      quantityTakeoffIdsForDeletion: undefined,
       isTakeoffItemDeleted: undefined,
     };
 

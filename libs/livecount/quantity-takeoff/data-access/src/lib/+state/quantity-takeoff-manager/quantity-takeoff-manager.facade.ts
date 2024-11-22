@@ -19,7 +19,7 @@ export class QuantityTakeoffManagerFacade {
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
-  annotationIdsToBeDeleted$ = this.store.select(quantityTakeoffManagerQuery.getAnnotationIdsToBeDeleted);
+  quantityTakeoffIdsForDeletion$ = this.store.select(quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
@@ -51,8 +51,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
   }
 
-  resetAnnotationIdsAndIsTakeoffItemDeleted() {
-    this.store.dispatch(quantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted());
+  resetQuantityTakeoffIdsAndIsTakeoffItemDeleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
   }
 
   deleteQuantityTakeoffItem(id: string) {

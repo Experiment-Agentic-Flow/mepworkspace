@@ -79,25 +79,25 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
 
       expect(result.isTakeoffManagerLoaded).toBeFalsy();
-      expect(result.annotationIdsToBeDeleted).toBeUndefined();
+      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
     });
   });
 
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
-      const annotationIds = ['item1', 'item2'];
+      const quantityTakeoffIds = ['item1', 'item2'];
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.itemDeleteSuccess({ annotationIds })
+        quantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds })
       );
 
-      expect(result.annotationIdsToBeDeleted).toEqual(annotationIds);
+      expect(result.quantityTakeoffIdsForDeletion).toEqual(quantityTakeoffIds);
     });
 
     it('should set isTakeoffItemDeleted false', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteFailed());
 
-      expect(result.annotationIdsToBeDeleted).toBeUndefined();
+      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
     });
   });
 
@@ -200,23 +200,25 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('setAnnotationIdsToBeDeleted', () => {
-    it('should set annotationIdsToBeDeleted', () => {
-      const annotationIds = ['1', '2'];
+  describe('setQuantityTakeoffIdsForDeletion', () => {
+    it('should set quantityTakeoffIdsForDeletion', () => {
+      const quantityTakeoffIds = ['1', '2'];
+
       const result = quantityTakeoffManagerReducer(
         state,
-        quantityTakeoffManagerAction.setAnnotationIdsToBeDeleted({ annotationIds })
+        quantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: quantityTakeoffIds })
       );
-      expect(result.annotationIdsToBeDeleted).toEqual(annotationIds);
+      
+      expect(result.quantityTakeoffIdsForDeletion).toEqual(quantityTakeoffIds);
     });
   });
 
-  describe('resetAnnotationIdsAndIsTakeoffItemDeleted', () => {
-    it('should reset annotationIdsToBeDeleted and isTakeoffItemDeleted', () => {
-      state.annotationIdsToBeDeleted = ['1', '2'];
+  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
+    it('should reset quantityTakeoffIdsForDeletion and isTakeoffItemDeleted', () => {
+      state.quantityTakeoffIdsForDeletion = ['1', '2'];
       state.isTakeoffItemDeleted = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted());
-      expect(result.annotationIdsToBeDeleted).toBeUndefined();
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
+      expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
   });

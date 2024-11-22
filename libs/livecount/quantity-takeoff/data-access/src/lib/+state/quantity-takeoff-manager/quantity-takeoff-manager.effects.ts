@@ -23,8 +23,8 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
         this.quantityTakeoffService.deleteTakeoffItem(action.id).pipe(
-          map((annotationIds) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ annotationIds });
+          map((quantityTakeoffIds) => {
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds });
           }),
           catchError(() => {
             this.toastService.error(
@@ -79,8 +79,8 @@ export class QuantityTakeoffManagerEffects {
         return this.quantityTakeoffService
           .fetchNonApplicableQuantityTakeoffIdsByItemType(action.updateItemTypeRequest)
           .pipe(
-            map((annotationIds) => {
-              return QuantityTakeoffManagerAction.setAnnotationIdsToBeDeleted({ annotationIds });
+            map((quantityTakeoffIds) => {
+              return QuantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: quantityTakeoffIds });
             })
           );
       })

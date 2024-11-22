@@ -194,15 +194,15 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('resetAnnotationIdsAndIsTakeoffItemDeleted', () => {
-    it('should dispatch resetAnnotationIdsAndIsTakeoffItemDeleted action', () => {
+  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
+    it('should dispatch resetQuantityTakeoffIdsAndIsTakeoffItemDeleted action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.resetAnnotationIdsAndIsTakeoffItemDeleted();
+      subject.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetAnnotationIdsAndIsTakeoffItemDeleted());
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
     });
   });
 
