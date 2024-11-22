@@ -12,7 +12,7 @@ describe('FeatureFlagsApiService', () => {
 
   beforeEach(() => {
     featureFlagsFacade = { featureFlagData$: of({ testFeature: true }) };
-    
+
     TestBed.configureTestingModule({
       providers: [
         FeatureFlagsApiService,
@@ -35,7 +35,7 @@ describe('FeatureFlagsApiService', () => {
       ]);
     });
   });
- 
+
   describe('getFlagStatus', () => {
     it('should provide the feature flag from license facade', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
