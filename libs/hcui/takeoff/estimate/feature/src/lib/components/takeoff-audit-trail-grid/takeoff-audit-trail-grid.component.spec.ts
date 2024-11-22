@@ -71,7 +71,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
-  
+
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
@@ -117,6 +117,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       isAnnotationGroupUpdated$: of(false),
       deleteLineItem() {},
       isTypicalsEnabled$: of(false),
+      isMultipleDeleteEnabled$: of(false),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -193,7 +194,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: Router, useFactory: () => router },        
+        { provide: Router, useFactory: () => router },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -239,7 +240,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isTypicalsEnabled).toBeTruthy();
   });
 
-  it('should set isTypicalsEnabled to false when typicals feature enabled', () => {
+  it('should set isTypicalsEnabled to false when typicals feature not enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
@@ -292,6 +293,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.ngOnInit();
 
     expect(component.isLineItemAttachmentsEnabled).toBeFalsy();
+  });
+
+  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isMultipleDeleteEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    expect(component.isMultipleDeleteEnabled).toBeTruthy();
+  });
+
+  it('should set isMultipleDeleteEnabled to false when multiple delete feature are not enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isMultipleDeleteEnabled$ = of(false);
+
+    component.ngOnInit();
+
+    expect(component.isMultipleDeleteEnabled).toBeFalsy();
   });
 
   [
@@ -1088,6 +1110,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           { id: '1', catalog: Catalog.Typical },
           { id: '2', catalog: Catalog.Assemblies },
         ],
+        isMultipleDelete: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
@@ -1095,15 +1118,24 @@ describe('TakeoffAuditTrailGridComponent', () => {
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Typical },
         ],
+        isMultipleDelete: false,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip',
+        selectedRowsData: [],
+        isMultipleDelete: true,
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
         selectedRowsData: [],
+        isMultipleDelete: false,
       },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of delete item button if button is disabled `, () => {
+      it(`should provide a translated tooltip of delete item(s) button if button is disabled `, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
+        const stateService = TestBed.inject(StateService);
+        stateService.isMultipleDeleteEnabled$ = of(testcase.isMultipleDelete);
         component.isAlive = true;
         fixture.detectChanges();
 
@@ -1125,17 +1157,54 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        isMultipleDelete: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isMultipleDelete: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        isMultipleDelete: false,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Typical },
+          { id: '2', catalog: Catalog.Assemblies },
+        ],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.ItemLibrary },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDelete: true,
       },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of delete item button if button is enabled `, () => {
+      it(`should provide a translated tooltip of delete item(s) button if button is enabled `, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isMultipleDeleteEnabled$ = of(testcase.isMultipleDelete);
+
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.isAlive = true;
@@ -3551,7 +3620,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   it('should deselect all the rows when there are no items selected in selectedItems from typicalsApi', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
-    initComponent();    
+    initComponent();
     const typicalsApi = TestBed.inject(TypicalsApi);
     typicalsApi.getTypicalDefinition = jest.fn();
     const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
