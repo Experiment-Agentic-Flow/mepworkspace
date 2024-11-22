@@ -1330,29 +1330,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
-        component.dataSource = new DataSource({
-          store: {
-            type: 'array',
-            key: 'id',
-            data: [{ id: '1', quantity: 10 }],
-          },
-        });
-
+        
         const stateService = TestBed.inject(StateService);
         stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
         fixture.detectChanges();
-        
-        component.mepGrid = {
-          dxGrid: {
-            instance: {
-              getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10 }]),
-            },
-          },
-        } as any;
-        fixture.detectChanges();
 
         component.isMultipleDuplicateItemsPopUpVisible.emit = jest.fn();
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] } as any);
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
         item.itemClicked(undefined);
