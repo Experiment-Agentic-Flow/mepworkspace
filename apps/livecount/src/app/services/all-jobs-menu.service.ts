@@ -14,7 +14,7 @@ export class AllJobsMenuService {
   allJobsMenu$: Observable<Menu[]>;
   private hasConnectLicense = toSignal(this.livecountConnectLicenseService.enableTrimbleConnectProjects$);
   private isStandaloneBrowserApp = toSignal(this.authenticateApi.hasIdToken$);
-  private readonly hasAllJobsPageFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AllJobsPage);
+  private readonly hasAllJobsPageFF = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AllJobsPage);
 
   constructor(
     private menuDefinition: MenuDefinition,
