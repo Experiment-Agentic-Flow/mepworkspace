@@ -22,7 +22,7 @@ describe('AllJobsMenuService', () => {
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal<boolean>(false),
+      getFlagStatus: () => signal(false),
     });
 
     livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
