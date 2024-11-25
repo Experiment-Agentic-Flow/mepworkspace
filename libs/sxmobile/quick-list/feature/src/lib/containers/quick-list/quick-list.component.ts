@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
 
 @Component({
   selector: 'mep-quick-list',
@@ -40,12 +41,13 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private fb: FormBuilder,
     private router: Router,
     private projectFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade,
     private toastService: MepToastService,
     private breakpointObserver: BreakpointObserver
   ) {}
 
   navigateBack(): void {
-    this.projectFacade.resetActiveQuickList();
+    this.quickListFacade.resetActiveQuickList();
     this.location.back();
   }
 
@@ -68,13 +70,13 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
         this.isTablet = result.breakpoints[Breakpoints.Tablet];
       });
 
-    this.projectFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.quickListFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.toastService.success('Request was submitted successfully.', null, 1000);
 
       this.showSpinner = false;
     });
 
-    this.projectFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.toastService.error('Failed to submit request. Please try again', null, 1000);
 
       this.showSpinner = false;
@@ -99,14 +101,14 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       .get('comment')
       .valueChanges.pipe(distinctUntilChanged(), debounceTime(300))
       .subscribe((comment) => {
-        this.projectFacade.updateQuickListComment(this.selectedProject.id, comment);
+        this.quickListFacade.updateQuickListComment(this.selectedProject.id, comment);
       });
 
     this.form
       .get('needByDate')
       .valueChanges.pipe(distinctUntilChanged(), debounceTime(300))
       .subscribe((selectedDate) => {
-        this.projectFacade.updateQuickListDate(this.selectedProject.id, selectedDate);
+        this.quickListFacade.updateQuickListDate(this.selectedProject.id, selectedDate);
       });
 
     this.nameChangeHandler();
@@ -132,7 +134,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   quickListsDataHandler(): void {
-    combineLatest([this.projectFacade.getQuickLists$, this.projectFacade.selectedProject$])
+    combineLatest([this.quickListFacade.getQuickLists$, this.projectFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
           return quickLists !== undefined && selectedProject !== undefined;
@@ -208,7 +210,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
     payload = { ...payload, comment: `${payload.comment?.trim() || ''} ${selectedAddress}` };
 
-    this.projectFacade.submitQuickList(payload);
+    this.quickListFacade.submitQuickList(payload);
   }
 
   prepareRequisitionItems(): ProductItem[] {
@@ -235,7 +237,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   addCustomItemToQuickList(): void {
     const customItem = { ...CUSTOM_ITEM, id: new Date().getTime().toString() };
 
-    this.projectFacade.addToQuickList(this.selectedProject.id, customItem);
+    this.quickListFacade.addToQuickList(this.selectedProject.id, customItem);
   }
 
   addressChangeHandler(): void {
@@ -248,7 +250,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
         filter((address) => address && address.length > 0)
       )
       .subscribe((address) => {
-        this.projectFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
+        this.quickListFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
       });
   }
 
@@ -258,7 +260,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       ?.valueChanges.pipe(takeUntil(this.unsubscribe$), debounceTime(100), distinctUntilChanged())
       .subscribe((name) => {
         if (name?.length > 0) {
-          this.projectFacade.updateRequisitionName(this.selectedProject.id, name);
+          this.quickListFacade.updateRequisitionName(this.selectedProject.id, name);
           this.quickListName = name.trim();
         }
       });

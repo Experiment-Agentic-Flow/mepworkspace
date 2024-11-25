@@ -63,16 +63,7 @@ const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.ite
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
 const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
-const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
-const getQuickListItemCount = createSelector(getProjectsState, (state) => {
-  if (state.quickLists && state.selectedProject?.id) {
-    return state.quickLists[state.selectedProject.id]?.items?.length || 0;
-  }
-  return 0;
-});
 const getActiveMainRoute = createSelector(getProjectsState, (state) => state.activeMainRoute);
-const getActiveQuickList = createSelector(getProjectsState, (state) => state.activeQuickList);
-
 const getRequisitions = createSelector(getProjectsState, (state) => state?.requisitions);
 
 export const projectsQuery = {
@@ -103,9 +94,6 @@ export const projectsQuery = {
   getSelectedSortOrder,
   getSearchText,
   getSelectedProduct,
-  getQuickLists,
-  getQuickListItemCount,
   getActiveMainRoute,
-  getActiveQuickList,
   getRequisitions,
 };

@@ -646,6 +646,7 @@
       "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
       "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
       "@hcworkspace/sxmobile/quick-list/feature": ["libs/sxmobile/quick-list/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/quick-list/data-access": ["libs/sxmobile/quick-list/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/data-access": ["libs/sxui/job-analysis/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],

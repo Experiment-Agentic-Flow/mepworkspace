@@ -16,7 +16,7 @@ import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/fe
 
 export const quickListRoutes: Route[] = [
   {
-    path: '',
+    path: ':projectId',
     canActivate: [MepAuthenticateGuard],
     component: QuickListComponent,
     resolve: { data: QuickListProjectResolverService },
