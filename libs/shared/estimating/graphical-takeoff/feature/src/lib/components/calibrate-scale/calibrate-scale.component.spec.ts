@@ -14,10 +14,10 @@ import {
   PendingCalibration,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TranslocoConfig, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CalibrateScalePaneComponent } from './calibrate-scale.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CalibrateDrawingPaneComponent', () => {
   let component: CalibrateScalePaneComponent;
@@ -47,20 +47,34 @@ describe('CalibrateDrawingPaneComponent', () => {
       selectedEstimate$: EMPTY,
     });
 
-    translocoService = MockService(TranslocoService, {});
+    translocoService = MockService(TranslocoService, {
+      config: {
+        reRenderOnLangChange: false,
+      } as TranslocoConfig,
+      langChanges$: EMPTY,
+    });
     spyOnAllFunctions(translocoService);
     annotationsFacade = MockService(AnnotationsFacade, {});
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       getPendingCalibration$: EMPTY,
     });
-    const detailScale = { id: 'detailScale' };
     sharedGraphicalTakeoffFacade.pendingCalibration = signal({
       saveCallback: (detailScale) => {},
       cancelCallback: () => {},
     } as PendingCalibration);
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxPopupModule)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+            reRenderOnLangChange: false,
+          },
+        }),
+        MockModule(DxPopupModule),
+      ],
       declarations: [CalibrateScalePaneComponent],
       providers: [
         FormBuilder,
@@ -523,7 +537,7 @@ describe('CalibrateDrawingPaneComponent', () => {
               },
               drawingLength: 12.34,
             };
-            const updateSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');;
+            const updateSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
             component.onCalibrateComplete();
 
             expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
@@ -551,8 +565,8 @@ describe('CalibrateDrawingPaneComponent', () => {
               drawingLength: 12.34,
               screenLength: 12.34,
             };
-            component.calculatedScale = scale
-            component.currentScale = scale
+            component.calculatedScale = scale;
+            component.currentScale = scale;
             const updateSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
             component.onCalibrateComplete();
 
