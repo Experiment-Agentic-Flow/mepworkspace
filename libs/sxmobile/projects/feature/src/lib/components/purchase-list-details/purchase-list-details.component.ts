@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
