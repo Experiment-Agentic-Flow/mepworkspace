@@ -163,7 +163,6 @@ describe('DrawingGridComponent', () => {
       exportDrawings() {
         return Promise.resolve();
       },
-      featureBatchDrawingVersioning$: of(false),
     });
     spyOnAllFunctions(stateService);
     (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
@@ -1558,18 +1557,7 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Version Drawings button', () => {
-      it('should not display the button when the feature flag is not present', () => {
-        createComponent();
-
-        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'versionDrawingsMenuButton'
-        );
-
-        expect(versionDrawingsButton).toBeFalsy();
-      });
-
-      it('should display the button when the feature flag is true', () => {
-        stateService.featureBatchDrawingVersioning$ = of(true);
+      it('should display the button', () => {
         createComponent();
 
         const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
@@ -1580,7 +1568,6 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Version Drawings modal when clicked', () => {
-        stateService.featureBatchDrawingVersioning$ = of(true);
         createComponent();
 
         component.drawings = [{ id: '1' } as GridRowDrawing, { id: '2' } as GridRowDrawing];
