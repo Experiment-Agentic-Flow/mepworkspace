@@ -25,7 +25,7 @@ export class SplitWindowDeleteOrchestratorEffects {
       map((action) => {
         const deleteItem = {
           estimateLineItemId: action.payload.estimateLineItemId,
-          annotationGroupId: action.payload.annotationGroupId,
+          annotationGroupIdList: [action.payload.annotationGroupId],
           estimateId: action.payload.estimateId,
         };
         return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem });

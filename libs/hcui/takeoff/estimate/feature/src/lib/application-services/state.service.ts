@@ -65,7 +65,7 @@ export abstract class StateService {
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    annotationGroupIdList: string[];
     estimateId: string;
   });
   abstract isTypicalsEnabled$: Observable<boolean>;

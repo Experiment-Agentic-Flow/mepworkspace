@@ -3,6 +3,6 @@ import { createActionGroup, props } from '@ngrx/store';
 export const SharedGraphicalTakeoffCommands = createActionGroup({
   source: 'SharedGraphicalTakeoff API',
   events: {
-    'Restore Annotation Group In Canvas': props<{ groupId: string }>(),
+    'Restore Annotation Group In Canvas': props<{ groupId: string[] }>(),
   },
 });

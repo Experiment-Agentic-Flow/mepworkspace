@@ -65,7 +65,7 @@ export const broadcastStartDeleteTakeoff = createAction(
 
 export const broadcastDeleteTakeoffFailed = createAction(
   '[Split Window Drawing Broadcast] Delete Takeoff Failed',
-  (payload: { annotationGroupId: string }) => ({ payload })
+  (payload: { annotationGroupId: string[] }) => ({ payload })
 );
 
 export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
