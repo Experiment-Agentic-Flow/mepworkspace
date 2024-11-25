@@ -45,7 +45,7 @@ export class CurateSearchComponent implements OnInit {
       this.materialTypes = data.materialTypes?.sort(sortByName);
     });
     this.isLicPerpetualAndOutOfSubs = await this.curateSearchFacade.isLicPerpetualAndOutOfSubs();
-    this.releaseVersion = await this.curateSearchFacade.getReleaseVersion();
+    this.releaseVersion = this.curateSearchFacade.getLocalStorage(GlobalConstants.RELEASE_VERSION);
   }
 
   onValueChanged(e: any, collection: any[], d: string) {

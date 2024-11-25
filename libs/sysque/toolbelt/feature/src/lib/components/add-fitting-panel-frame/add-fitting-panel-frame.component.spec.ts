@@ -74,7 +74,6 @@ describe('AddFittingPanelFrameComponent', () => {
   let mockCategoryScopeFacade = {
     isTooltipOn: jest.fn().mockReturnValue(of(false)),
     isLicPerpetualAndOutOfSubs: jest.fn().mockReturnValue(Promise.resolve(true)),
-    getReleaseVersion: jest.fn().mockReturnValue(Promise.resolve('11.4.1')),
     windowKey: {
       next: jest.fn(),
     },

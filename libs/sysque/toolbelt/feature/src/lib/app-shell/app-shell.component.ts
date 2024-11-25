@@ -148,7 +148,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.closed$.complete();
   }
 
-  public ngOnInit(): void {
+  public async ngOnInit(): Promise<void> {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();
@@ -159,6 +159,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
 
     this.initializeSubscriptions();
+
+    const releaseVersion = await this.facade.getReleaseVersion();
+    this.facade.updateLocalStorage(GlobalConstants.RELEASE_VERSION, releaseVersion);
   }
 
   public shouldDisplayPopup(): boolean {

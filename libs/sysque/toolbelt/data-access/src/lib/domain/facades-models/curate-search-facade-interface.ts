@@ -12,7 +12,7 @@ export interface ICurateSearchFacade{
     updateSelectorForResult():void;
     isLicPerpetualAndOutOfSubs(): Promise<boolean>;
     showRequestNewContent(): void;
-    getReleaseVersion(): Promise<string>;
+    getLocalStorage(key: string): any;
 }
 
 export const CURATE_SEARCH_FACADE_TOKEN = new InjectionToken<ICurateSearchFacade>('CURATE_SEARCH_FACADE_TOKEN');

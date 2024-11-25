@@ -249,7 +249,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     
     this.isLicPerpetualAndOutOfSubs = await this.categoryFacade.isLicPerpetualAndOutOfSubs();
-    this.releaseVersion = await this.categoryFacade.getReleaseVersion();
+    this.releaseVersion = this.categoryFacade.getLocalStorage(GlobalConstants.RELEASE_VERSION);
 
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {

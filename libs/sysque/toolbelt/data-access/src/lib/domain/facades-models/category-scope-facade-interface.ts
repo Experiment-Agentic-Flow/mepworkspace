@@ -43,7 +43,6 @@ export interface ICategoryScopeFacade {
   saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void;
   showReportIssue(fittingId: string): void;
   isLicPerpetualAndOutOfSubs(): Promise<boolean>;
-  getReleaseVersion(): Promise<string>;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
