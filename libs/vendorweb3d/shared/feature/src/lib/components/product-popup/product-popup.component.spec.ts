@@ -226,6 +226,28 @@ describe('ProductPopupComponent', () => {
 
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith([component.productFilesList[0]]);
     });
+
+    it('should initiate file download', () => {
+      const acceptedGuestTerms$ = new Subject<boolean>();
+      guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+      component.hasExtendedAccess = false;
+      component.initiateFileDownload();
+      acceptedGuestTerms$.next(false);
+      expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
+      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
+    });
+  
+    it('should initiate file download and call hideRoutePopupResolver', () => {
+      component.hasExtendedAccess = true;
+      const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+      const acceptedGuestTerms$ = new Subject<boolean>();
+      guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
+  
+      component.initiateFileDownload();
+      acceptedGuestTerms$.next(false);
+  
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   describe('Download Notifications', () => {
@@ -268,27 +290,7 @@ describe('ProductPopupComponent', () => {
     });
   });
 
-  it('should initiate file download', () => {
-    const acceptedGuestTerms$ = new Subject<boolean>();
-    guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
-    component.hasExtendedAccess = false;
-    component.initiateFileDownload();
-    acceptedGuestTerms$.next(false);
-    expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
-    expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
-  });
 
-  it('should initiate file download and call hideRoutePopupResolver', () => {
-    component.hasExtendedAccess = true;
-    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
-    const acceptedGuestTerms$ = new Subject<boolean>();
-    guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
-
-    component.initiateFileDownload();
-    acceptedGuestTerms$.next(false);
-
-    expect(spy).toHaveBeenCalled();
-  });
 
   it('should call switchPopup and setData with correct parameters', () => {
     component['switchPopups']();
@@ -353,5 +355,13 @@ describe('ProductPopupComponent', () => {
     guestTermsService.guestTermsPopupType.next(PopupType.Product);
 
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
+  });
+
+  it('should update showToastNotification to false', () => {
+    component.showToastNotification = true;
+
+    component.showToastNotificationChange(false);
+
+    expect(component.showToastNotification).toBe(false);
   });
 });
