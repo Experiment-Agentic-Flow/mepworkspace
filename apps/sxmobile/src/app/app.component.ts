@@ -5,7 +5,8 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { DeviceWidth, ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
+import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { filter, map, mergeMap } from 'rxjs/operators';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -72,19 +73,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   keepSearchValueOnRefresh() {
-    combineLatest([this.keepSearchValue$, this.viewInit$, this.projectsFacade.searchText$]).pipe(
-      takeUntil(this.unsubscribe$)
-    ).subscribe(([keepSearchValue, viewInit, searchText]) => {
-      if (keepSearchValue && viewInit && searchText) {
-        this.searchText = searchText;
-        setTimeout(() => {
-          if (this.searchInput) {
-            this.searchBoxVisible = true;
-            this.searchInput.nativeElement.value = searchText;
-          }
-        }, 1000);
-      }
-    });
+    combineLatest([this.keepSearchValue$, this.viewInit$, this.projectsFacade.searchText$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([keepSearchValue, viewInit, searchText]) => {
+        if (keepSearchValue && viewInit && searchText) {
+          this.searchText = searchText;
+          setTimeout(() => {
+            if (this.searchInput) {
+              this.searchBoxVisible = true;
+              this.searchInput.nativeElement.value = searchText;
+            }
+          }, 1000);
+        }
+      });
   }
 
   searchIconClick() {
