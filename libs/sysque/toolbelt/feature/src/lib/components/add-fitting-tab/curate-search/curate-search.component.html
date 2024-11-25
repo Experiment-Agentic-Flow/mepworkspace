@@ -71,7 +71,7 @@
     </button>
   </div>
 
-  <div class="button-container">
+  <div *ngIf="releaseVersion !== '11.4'" class="button-container">
     <button
       [ngClass]="{
         'button-enable': !isLicPerpetualAndOutOfSubs,

@@ -217,7 +217,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable', '11.4');
     expect(result).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
@@ -280,7 +280,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -342,7 +342,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -404,7 +404,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -466,7 +466,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable', '11.4');
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
@@ -1262,5 +1262,17 @@ describe('CategoryScopeFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
     expect(result).toBeTruthy();
+  });
+
+  it('should call sendRequestAsync with GlobalConstants.GetReleaseVersion', async () => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve('1.0.0'));
+
+    // Act
+    const result = await facade.getReleaseVersion();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetReleaseVersion);
+    expect(result).toBe('1.0.0');
   });
 });

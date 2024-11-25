@@ -29,8 +29,9 @@ export class CurateSearchComponent implements OnInit {
   decodedImage: string | ArrayBuffer | null = null;
   public isLicPerpetualAndOutOfSubs: boolean;
   public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
+  public releaseVersion: string;
 
-  constructor( @Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
+  constructor(@Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
 
   public async ngOnInit(): Promise<void> {
     this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions(); 
@@ -44,6 +45,7 @@ export class CurateSearchComponent implements OnInit {
       this.materialTypes = data.materialTypes?.sort(sortByName);
     });
     this.isLicPerpetualAndOutOfSubs = await this.curateSearchFacade.isLicPerpetualAndOutOfSubs();
+    this.releaseVersion = await this.curateSearchFacade.getReleaseVersion();
   }
 
   onValueChanged(e: any, collection: any[], d: string) {

@@ -611,6 +611,7 @@ export class GlobalConstants {
   public static ShowReportIssue = 'ShowReportIssue';
   public static IsLicPerpetualAndOutOfSubs = 'IsLicPerpetualAndOutOfSubs';
   public static ShowRequestNewContent = 'ShowRequestNewContent';
+  public static GetReleaseVersion = 'GetReleaseVersion';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

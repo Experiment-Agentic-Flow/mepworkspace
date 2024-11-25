@@ -77,6 +77,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public imageLabel: IImageLabel;
   public isDrawing = false;
   public isLicPerpetualAndOutOfSubs: boolean;
+  public releaseVersion: string;
   public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
 
   // this one can be any,
@@ -248,6 +249,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     
     this.isLicPerpetualAndOutOfSubs = await this.categoryFacade.isLicPerpetualAndOutOfSubs();
+    this.releaseVersion = await this.categoryFacade.getReleaseVersion();
 
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {
@@ -277,7 +279,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.defaultCategory,
       this.windowName,
       this.selectedCategory,
-      gaugeVariable
+      gaugeVariable,
+      this.releaseVersion
     );
     this.isMenuUpdated = true;
   }
