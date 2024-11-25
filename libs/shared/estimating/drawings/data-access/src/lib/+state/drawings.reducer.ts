@@ -202,16 +202,9 @@ const reducer = createReducer(
   on(convertDrawingError, (state, action) => {
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
-    let convertedDrawing;
     
-    if (action.convertId === null) {
-      // don't know which file was converted so just remove the first one
-      convertedDrawing = updatedConvertingList.shift();
-    } else {
-      convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
-      updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
-    }
-
+    const convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
+    updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: false });
 
     return {
