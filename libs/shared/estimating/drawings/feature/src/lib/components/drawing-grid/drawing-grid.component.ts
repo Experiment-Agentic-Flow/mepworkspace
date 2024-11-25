@@ -297,7 +297,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.drawingsConvertedCount = convertedDrawings.length;
       if (this.totalDrawingsBeingConverted > 0 && this.drawingsConvertedCount === this.totalDrawingsBeingConverted) {
         const drawingsSuccesfullyConvertedCount = convertedDrawings.filter((d) => d.completedSuccessfully).length;
-        const drawingsFailedConversionCount = convertedDrawings.filter((d) => d.completedSuccessfully).length;
+        const drawingsFailedConversionCount = convertedDrawings.filter((d) => !d.completedSuccessfully).length;
         if (drawingsSuccesfullyConvertedCount === this.totalDrawingsBeingConverted) {
           this.toastService.success(
             `${drawingsSuccesfullyConvertedCount} ${this.translocoService.translate('drawingsFeature.drawings.drawingsSuccessfullyConverted')}`);

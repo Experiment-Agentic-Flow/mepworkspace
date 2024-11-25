@@ -162,10 +162,22 @@ const reducer = createReducer(
       },
     ],
   })),
-  on(saveDocumentToConvertError, beginConversionError, (state, action) => ({
-    ...state,
-    convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId),
-  })),
+  on(saveDocumentToConvertError,beginConversionError, (state, action) => {
+    let updatedConvertingList = [...state.convertingList];
+    let updatedDrawingsConverted = [...state.drawingsConverted];
+    let convertedDrawing;
+    
+    convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.drawingId);
+    updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.drawingId);
+
+    updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: false });
+
+    return {
+      ...state,
+      convertingList: updatedConvertingList,
+      drawingsConverted: updatedDrawingsConverted,
+    };
+  }),
   on(convertDrawingSuccess, (state, action) => {
     let updatedConvertingList = [...state.convertingList];
     let updatedDrawingsConverted = [...state.drawingsConverted];
@@ -179,7 +191,7 @@ const reducer = createReducer(
       updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     }
 
-    updatedDrawingsConverted.push({ name: convertedDrawing.name, completedSuccessfully: true });
+    updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: true });
 
     return {
       ...state,
@@ -200,7 +212,7 @@ const reducer = createReducer(
       updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     }
 
-    updatedDrawingsConverted.push({ name: convertedDrawing.name, completedSuccessfully: false });
+    updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: false });
 
     return {
       ...state,
