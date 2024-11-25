@@ -1,8 +1,8 @@
 import { createReducer, on } from '@ngrx/store';
 import { QuantityUom } from '@hcworkspace/sxmobile/projects/model';
-import * as projectsActions from './quick-list.actions';
+import * as quickListActions from './quick-list.actions';
 
-export const QUICK_LIST_FEATURE_KEY = 'quick-list';
+export const QUICK_LIST_FEATURE_KEY = 'quickList';
 
 export interface SxmobileQuickListState {
   quickLists: {};
@@ -21,15 +21,15 @@ export const initialState: SxmobileQuickListState = {
 export const quickListReducer = createReducer(
   initialState,
 
-  on(projectsActions.setActiveQuickList, (state, action) => ({
+  on(quickListActions.setActiveQuickList, (state, action) => ({
     ...state,
     activeQuickList: action.activeQuickList,
   })),
-  on(projectsActions.resetActiveQuickList, (state) => ({
+  on(quickListActions.resetActiveQuickList, (state) => ({
     ...state,
     activeQuickList: initialState.activeQuickList,
   })),
-  on(projectsActions.addToQuickList, (state, { projectId, productItem }) => {
+  on(quickListActions.addToQuickList, (state, { projectId, productItem }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
 
@@ -50,7 +50,7 @@ export const quickListReducer = createReducer(
       },
     };
   }),
-  on(projectsActions.removeFromQuickList, (state, { projectId, productId }) => {
+  on(quickListActions.removeFromQuickList, (state, { projectId, productId }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
     const index = existingList.findIndex((item) => item.id === productId);
@@ -79,7 +79,7 @@ export const quickListReducer = createReducer(
     };
   }),
 
-  on(projectsActions.changeProductQuantity, (state, { projectId, productId, quantity }) => {
+  on(quickListActions.changeProductQuantity, (state, { projectId, productId, quantity }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
     const index = existingList.findIndex((item) => item.id === productId);
@@ -103,7 +103,7 @@ export const quickListReducer = createReducer(
     };
   }),
 
-  on(projectsActions.addQuickListItemComment, (state, { projectId, productItem, comment }) => {
+  on(quickListActions.addQuickListItemComment, (state, { projectId, productItem, comment }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
     const index = existingList.findIndex((item) => item.id === productItem.id);
@@ -127,7 +127,7 @@ export const quickListReducer = createReducer(
     };
   }),
 
-  on(projectsActions.updateQuickListComment, (state, { projectId, comment }) => {
+  on(quickListActions.updateQuickListComment, (state, { projectId, comment }) => {
     const updatedQuickLists = state.quickLists;
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
 
@@ -147,7 +147,7 @@ export const quickListReducer = createReducer(
     };
   }),
 
-  on(projectsActions.updateQuickListDate, (state, { projectId, date }) => {
+  on(quickListActions.updateQuickListDate, (state, { projectId, date }) => {
     const updatedQuickLists = state.quickLists || {};
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
 
@@ -167,7 +167,7 @@ export const quickListReducer = createReducer(
     };
   }),
 
-  on(projectsActions.updateQuickListDeliveryAddress, (state, { projectId, address }) => {
+  on(quickListActions.updateQuickListDeliveryAddress, (state, { projectId, address }) => {
     const updatedQuickLists = state.quickLists || {};
 
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
@@ -188,7 +188,7 @@ export const quickListReducer = createReducer(
     };
   }),
 
-  on(projectsActions.submitQuickListSuccess, (state, { projectId }) => {
+  on(quickListActions.submitQuickListSuccess, (state, { projectId }) => {
     const updatedQuickLists = { ...state.quickLists };
 
     delete updatedQuickLists[projectId];
@@ -198,7 +198,7 @@ export const quickListReducer = createReducer(
       quickLists: updatedQuickLists,
     };
   }),
-  on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
+  on(quickListActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
     const updatedQuickLists = state.quickLists;
     const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
     const index = existingList.findIndex((item) => item.id === productItem.id);
@@ -221,7 +221,7 @@ export const quickListReducer = createReducer(
       },
     };
   }),
-  on(projectsActions.updateRequisitionName, (state, { projectId, name }) => {
+  on(quickListActions.updateRequisitionName, (state, { projectId, name }) => {
     const updatedQuickLists = state.quickLists || {};
 
     let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];

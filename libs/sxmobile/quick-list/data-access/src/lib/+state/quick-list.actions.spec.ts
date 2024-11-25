@@ -13,7 +13,7 @@ describe('Quick List Actions', () => {
 
   it('should return submitQuickList action', () => {
     expect(QuickListActions.submitQuickList({ requisitionPayload: mockRequisitionPayload }).type).toBe(
-      '[Projects] Submit Quick List'
+      '[Quick List] Submit Quick List'
     );
   });
 });
