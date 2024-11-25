@@ -101,8 +101,6 @@ export abstract class DrawingsApi {
 
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 
-  abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix): void;
-
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean): void;
 
   abstract replaceDrawingOverlay(overlay: DrawingOverlay): void;

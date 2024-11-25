@@ -10,8 +10,6 @@ import {
   clearSelectedDrawingIds,
   convertDrawingError,
   convertDrawingSuccess,
-  createDrawingVersion,
-  createDrawingVersionError,
   createDrawingVersionSuccess,
   deleteDrawingOverlaySuccess,
   deleteDrawingSuccess,
@@ -381,18 +379,9 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(createDrawingVersion, (state) => ({
-    ...state,
-    isDrawingSwapComplete: false,
-    isDrawingSwapError: false,
-  })),
   on(createDrawingVersionSuccess, (state) => ({
     ...state,
     isDrawingSwapComplete: true,
-  })),
-  on(createDrawingVersionError, (state) => ({
-    ...state,
-    isDrawingSwapError: true,
   })),
   on(editDrawingName, (state, action) => ({
     ...state,
