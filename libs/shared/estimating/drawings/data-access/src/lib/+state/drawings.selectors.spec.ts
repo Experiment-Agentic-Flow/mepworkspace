@@ -80,8 +80,6 @@ describe('Drawings Selectors', () => {
         calibratedDrawingScale: createScales('vici'),
         scales: [createScales('veni', 5), createScales('vidi', 50)],
         selectedDrawingIds: [],
-        isDrawingSwapComplete: false,
-        isDrawingSwapError: false,
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
@@ -568,18 +566,6 @@ describe('Drawings Selectors', () => {
   it('should return the busy status', () => {
     storeState.drawings.busy = true;
     const result = drawingsQuery.getBusy(storeState);
-    expect(result).toBe(true);
-  });
-
-  it('should return the drawing swap completion status', () => {
-    storeState.drawings.isDrawingSwapComplete = true;
-    const result = drawingsQuery.getIsDrawingSwapComplete(storeState);
-    expect(result).toBe(true);
-  });
-
-  it('should return the drawing swap error status', () => {
-    storeState.drawings.isDrawingSwapError = true;
-    const result = drawingsQuery.getIsDrawingSwapError(storeState);
     expect(result).toBe(true);
   });
 
