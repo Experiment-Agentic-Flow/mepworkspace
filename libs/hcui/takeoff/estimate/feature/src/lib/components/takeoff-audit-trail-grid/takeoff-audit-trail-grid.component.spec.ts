@@ -1105,6 +1105,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
   describe('delete audit trail item button', () => {
     [     
       {
+        tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Typical },
+          { id: '2', catalog: Catalog.Assemblies },
+        ],
+        isMultipleDelete: false,
+      },
+      {
         tooltip: 'estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip',
         selectedRowsData: [],
         isMultipleDelete: true,
