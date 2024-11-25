@@ -67,6 +67,55 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloading$ = this.fileDownloadService.downloading;
   }
 
+  closePopup(): void {
+    this.popupService.switchPopup(false, PopupType.Product);
+    this.popupService.setData(null);
+  }
+
+  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+    if (!this.hasExtendedAccess) {
+      this.promptUserToAuthenticate();
+      return;
+    }
+    this.selectedFileId = selectedFileId;
+    this.setupToastConfig(ActionType.AddToDownload);
+    this.displayToastNotification();
+    this.downloadFilesFacade.addDownloads(this.getFilesToDownload());
+  }
+
+  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
+    this.selectedFileId = selectedFileId;
+    this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
+      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
+        this.guestTermsService.setTermsPopupType(PopupType.Product);
+        this.popupService.switchPopup(true, PopupType.Guest);
+      } else {
+        this.hideRoutePopupResolver(this.hideRoutePopup);
+      }
+    });
+  }
+
+  hideRoutePopupResolver(hidePopup: boolean): void {
+    if (!hidePopup) {
+      this.showRouteFolderPopup();
+    } else {
+      this.startFileDownload();
+    }
+  }
+
+  openDownloadList(): void {
+    this.switchPopups();
+  }
+
+  openDownloadHistory(): void {
+    this.switchPopups();
+    this.fileDownloadService.openHistoryTab.next(true);
+  }
+
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
+  }
+
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -112,22 +161,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     }));
   }
 
-  closePopup(): void {
-    this.popupService.switchPopup(false, PopupType.Product);
-    this.popupService.setData(null);
-  }
-
-  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
-    if (!this.hasExtendedAccess) {
-      this.promptUserToAuthenticate();
-      return;
-    }
-    this.selectedFileId = selectedFileId;
-    this.setupToastConfig(ActionType.AddToDownload);
-    this.displayToastNotification();
-    this.downloadFilesFacade.addDownloads(this.getFilesToDownload());
-  }
-
   private promptUserToAuthenticate(): void {
     this.popupService.switchPopup(true, PopupType.SignIn);
   }
@@ -142,41 +175,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     );
   }
 
-  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
-    this.selectedFileId = selectedFileId;
-    this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
-      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
-        this.guestTermsService.setTermsPopupType(PopupType.Product);
-        this.popupService.switchPopup(true, PopupType.Guest);
-      } else {
-        this.hideRoutePopupResolver(this.hideRoutePopup);
-      }
-    });
-  }
-
-  hideRoutePopupResolver(hidePopup: boolean): void {
-    if (!hidePopup) {
-      this.showRouteFolderPopup();
-    } else {
-      this.startFileDownload();
-    }
-  }
-
   private showRouteFolderPopup(): void {
     this.popupService.switchPopup(true, PopupType.RouteFolder);
   }
 
   private startFileDownload(): void {
     this.fileDownloadService.downloadFilesInit.next(true);
-  }
-
-  openDownloadList(): void {
-    this.switchPopups();
-  }
-
-  openDownloadHistory(): void {
-    this.switchPopups();
-    this.fileDownloadService.openHistoryTab.next(true);
   }
 
   private switchPopups(): void {
@@ -197,10 +201,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private displayToastNotification(): void {
     this.showToastNotification = true;
-    /* istanbul ignore next */
-    setTimeout(() => {
-      this.showToastNotification = false;
-    }, 6000);
   }
 
   private initializeDownloadProcess(): void {
