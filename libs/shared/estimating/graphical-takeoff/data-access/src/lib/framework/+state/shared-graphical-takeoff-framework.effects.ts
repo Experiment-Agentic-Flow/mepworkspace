@@ -3,14 +3,11 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import {
-  ActiveCanvas,
-  SharedGraphicalTakeoffActions,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { firstValueFrom, tap } from 'rxjs';
 import { map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
+import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
@@ -18,6 +15,7 @@ import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
+import ActiveCanvas from './active-canvas';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
