@@ -1263,16 +1263,4 @@ describe('CategoryScopeFacade', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
     expect(result).toBeTruthy();
   });
-
-  it('should call sendRequestAsync with GlobalConstants.GetReleaseVersion', async () => {
-    // Arrange
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve('1.0.0'));
-
-    // Act
-    const result = await facade.getReleaseVersion();
-
-    // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetReleaseVersion);
-    expect(result).toBe('1.0.0');
-  });
 });

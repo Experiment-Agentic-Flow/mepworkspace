@@ -71,7 +71,8 @@ describe('AppShellComponent', () => {
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
     getExistingFittings: jest.fn(),
-    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error))
+    updateGenericFittings: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error)),
+    getReleaseVersion: jest.fn().mockReturnValue(Promise.resolve('11.0.0')),
   };
 
   const item1: Item = {

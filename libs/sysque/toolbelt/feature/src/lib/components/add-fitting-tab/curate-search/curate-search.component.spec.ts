@@ -35,7 +35,7 @@ describe('CurateSearchComponent', () => {
   facade.notifySearchFor = jest.fn();
   facade.showRequestNewContent = jest.fn();
   facade.isLicPerpetualAndOutOfSubs = jest.fn().mockReturnValue(true);
-  facade.getReleaseVersion = jest.fn().mockReturnValue(Promise.resolve('11.4.1'));
+  facade.getLocalStorage = jest.fn().mockReturnValue('test');
   let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     getStorage: jest.fn()
   });

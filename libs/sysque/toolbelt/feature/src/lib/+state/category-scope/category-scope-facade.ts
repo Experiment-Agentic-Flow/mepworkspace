@@ -30,7 +30,6 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
 import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater/right-click-menu-updater';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
-import { StringLiteral } from 'typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -268,9 +267,5 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
   public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
-  }
-
-  public getReleaseVersion(): Promise<string> {
-    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetReleaseVersion);
   }
 }

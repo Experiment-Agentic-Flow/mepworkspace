@@ -20,13 +20,15 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { GlobalConstants } from '../../constants/global-constants';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchFacade implements ICurateSearchFacade {
   constructor(
     private store: Store,
     @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
-    private backendService: BackendService
+    private backendService: BackendService,
+    private localStorageService: LocalStorageService
   ) {}
 
   notifySearchFor(curateSearchVm: CurateSearchVm, unitType: string) {
@@ -51,7 +53,7 @@ export class CurateSearchFacade implements ICurateSearchFacade {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowRequestNewContent);
   }
 
-  public getReleaseVersion(): Promise<string> {
-    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetReleaseVersion);
+  public getLocalStorage(key: string): any {
+    return this.localStorageService.getStorage(key);
   }
 }
