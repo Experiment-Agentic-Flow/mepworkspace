@@ -129,7 +129,7 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
                 deleteErrorInformation: {
                   errorMessage: deleteErrorInformation.errorMessage,
-                  annotationGroupId: deleteErrorInformation.annotationGroupId,
+                  annotationGroupId: [deleteErrorInformation.annotationGroupId],
                 },
               });
             })
@@ -248,10 +248,10 @@ export class TakeoffOrchestratorEffects {
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       map(([action, annotationGroups]) => {
         let estimateLineItemIdsToDelete = [action.deleteItem.estimateLineItemId];
-        const annotationGroupId = action.deleteItem.annotationGroupId;
+        const annotationGroupId = action.deleteItem.annotationGroupIdList;
         if (annotationGroupId != null) {
           const annotationGroup = annotationGroups?.find((annotationGroup) => {
-            return annotationGroup.id === annotationGroupId;
+            return annotationGroupId.includes(annotationGroup.id);
           }) as AnnotationGroup<TakeoffAnnotation>;
 
           //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
@@ -262,7 +262,7 @@ export class TakeoffOrchestratorEffects {
         return TakeoffOrchestratorActions.deleteTakeoff({
           deleteItem: {
             estimateLineItemIdList: estimateLineItemIdsToDelete,
-            annotationGroupId: annotationGroupId,
+            annotationGroupIdList: annotationGroupId,
             estimateId: action.deleteItem.estimateId,
           },
         });
@@ -281,7 +281,7 @@ export class TakeoffOrchestratorEffects {
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupId: action.deleteItem.annotationGroupId },
+                deleteErrorInformation: { errorMessage: error, annotationGroupId: action.deleteItem.annotationGroupIdList },
               })
             );
           })

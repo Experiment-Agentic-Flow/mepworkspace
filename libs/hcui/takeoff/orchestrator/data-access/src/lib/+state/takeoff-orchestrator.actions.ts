@@ -67,12 +67,12 @@ export const unlinkLineItemAnnotationCompleted = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
-  props<{ deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
+  props<{ deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string } }>()
 );
 
 export const deleteTakeoff = createAction(
   '[TakeoffOrchestrator] Delete Takeoff',
-  props<{ deleteItem: { estimateLineItemIdList: string[]; annotationGroupId: string; estimateId: string } }>()
+  props<{ deleteItem: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
 );
 
 export const deleteTakeoffSuccess = createAction(
@@ -82,7 +82,7 @@ export const deleteTakeoffSuccess = createAction(
 
 export const deleteTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Failed',
-  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupId?: string } }>()
+  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupId?: string[] } }>()
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');

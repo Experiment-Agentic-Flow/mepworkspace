@@ -76,8 +76,8 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;    
   }
 
-  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
-    return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string }) {
+      return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 
   notifyActiveAnnotationsUpdated() {
