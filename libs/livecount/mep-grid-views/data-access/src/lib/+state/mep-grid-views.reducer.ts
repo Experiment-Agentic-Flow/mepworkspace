@@ -8,9 +8,10 @@ export const MEP_GRID_VIEWS_FEATURE_KEY = 'mepGridViews';
 export interface ViewsState {
   createViewPopupVisible: boolean;
   views: View[];
-  selectedView: View;
+  selectedViewId: string;
   gridViewUpdated: boolean;
   isApplicationSettingsGroupExists: boolean;
+  defaultView?: View;
 }
 
 export interface MepGridViewsPartialState {
@@ -20,9 +21,9 @@ export interface MepGridViewsPartialState {
 export const initialMepGridViewsState: ViewsState = {
   createViewPopupVisible: false,
   views: [],
-  selectedView: null,
+  selectedViewId: '',
   gridViewUpdated: false,
-  isApplicationSettingsGroupExists: undefined
+  isApplicationSettingsGroupExists: undefined,
 };
 
 const reducer = createReducer(
@@ -39,10 +40,10 @@ const reducer = createReducer(
     ...state,
     views: action.views,
   })),
-  on(MepGridViewsActions.saveMepGridViewSuccess, (state, action) => ({
+  on(MepGridViewsActions.saveMepGridViewSuccess, (state , action) => ({
     ...state,
     views: [...state.views, action.view],
-    selectedView: action.view,
+    selectedViewId: action.view.id,
   })),
   on(MepGridViewsActions.updateMepGridView, (state, _) => ({
     ...state,
@@ -56,13 +57,13 @@ const reducer = createReducer(
     return {
       ...state,
       views,
-      selectedView: action.view,
+      selectedViewId: action.view.id,
       gridViewUpdated: true,
     };
   }),
   on(MepGridViewsActions.setSelectedView, (state, action) => ({
     ...state,
-    selectedView: action.view,
+    selectedViewId: action.view.id,
   })),
   on(MepGridViewsActions.checkIsApplicationSettingsGroupExists, (state, action) => ({
     ...state,
@@ -81,9 +82,16 @@ const reducer = createReducer(
     return {
       ...state,
       views,
-      selectedView: views[0]
+      selectedViewId: state.defaultView?.id ?? views[0]?.id
     };
-  })
+  }),
+  on(MepGridViewsActions.setDefaultView, (state, { defaultView } ) => ({
+    ...state,
+    defaultView: {
+      ...state.defaultView,
+      ...defaultView
+    }
+  }))
 );
 
 export function mepGridViewsReducer(state: ViewsState | undefined, action: Action) {
