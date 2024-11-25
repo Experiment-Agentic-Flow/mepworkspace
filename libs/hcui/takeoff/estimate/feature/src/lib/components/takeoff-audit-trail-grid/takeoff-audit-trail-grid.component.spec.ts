@@ -1103,23 +1103,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('delete audit trail item button', () => {
-    [
-      {
-        tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
-        selectedRowsData: [
-          { id: '1', catalog: Catalog.Typical },
-          { id: '2', catalog: Catalog.Assemblies },
-        ],
-        isMultipleDelete: false,
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
-        selectedRowsData: [
-          { id: '1', catalog: Catalog.ItemLibrary },
-          { id: '2', catalog: Catalog.Typical },
-        ],
-        isMultipleDelete: false,
-      },
+    [     
       {
         tooltip: 'estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip',
         selectedRowsData: [],
@@ -1132,10 +1116,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of delete item(s) button if button is disabled `, () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
         const stateService = TestBed.inject(StateService);
         stateService.isMultipleDeleteEnabled$ = of(testcase.isMultipleDelete);
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
         component.isAlive = true;
         fixture.detectChanges();
 

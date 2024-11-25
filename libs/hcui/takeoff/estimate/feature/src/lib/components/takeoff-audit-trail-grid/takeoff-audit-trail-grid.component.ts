@@ -409,8 +409,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !this.isMultipleDeleteEnabled && rows.length != 1 || this.isMultipleDeleteEnabled && rows.length > 0)),
-        tooltipText$: this.selectedRows
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
+        tooltipText$: this.selectedRows               
           .asObservable()
           .pipe(
             map((rows) =>{
@@ -419,7 +419,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                   ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
                   : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
               } else {
-                rows.length == 1
+                return rows.length == 1
                   ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
                   : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip')
               }
