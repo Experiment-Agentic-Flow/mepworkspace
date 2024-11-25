@@ -273,7 +273,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        visible: this.isTypicalsEnabled && this.isTypicalsGraphicalTakeoffEnabled,
+        visible:
+          (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) || (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
       },
       {
         ...defaultCustomButtonToolbarItem,
