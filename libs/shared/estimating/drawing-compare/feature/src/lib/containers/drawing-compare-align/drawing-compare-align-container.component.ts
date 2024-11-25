@@ -67,7 +67,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     private dialogService: MepDialogService,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
