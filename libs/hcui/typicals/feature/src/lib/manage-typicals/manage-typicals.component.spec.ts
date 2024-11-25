@@ -561,18 +561,34 @@ describe('ManageTypicalsComponent', () => {
   });
 
   describe('onWbsTagListUpdated', () => {
-    it('should remove the wbs with quantity 0', () => {
+    it('should remove the wbs with quantity 0 if is create typicals', () => {
       const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 0 };
       const wbsTags: WbsTagForTypical[] = [
         { id: '245', name: 'tag1', quantity: 8 },
         { id: '123', name: 'tag2', quantity: 0 },
       ];
+      component.isEditTypicals = false;
       component.wbsTags = wbsTags;
       component.onWbsTagListUpdated(wbsTag);
 
       component.ngOnInit();
 
       expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }]);
+    });
+
+    it('should not remove the wbs with quantity 0 if is edit typicals', () => {
+      const wbsTag: WbsTagForTypical = { id: '123', name: 'tag2', quantity: 0 };
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 0 },
+      ];
+      component.isEditTypicals = true;
+      component.wbsTags = wbsTags;
+      component.onWbsTagListUpdated(wbsTag);
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([{ id: '245', name: 'tag1', quantity: 8 }, { id: '123', name: 'tag2', quantity: 0 }]);
     });
 
     it('should add the wbs tag in the list if it does not exist', () => {

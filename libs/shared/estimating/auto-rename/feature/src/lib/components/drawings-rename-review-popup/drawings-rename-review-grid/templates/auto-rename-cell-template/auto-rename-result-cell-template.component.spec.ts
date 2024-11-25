@@ -36,6 +36,7 @@ describe('AutoRenameResultWrapperComponent', () => {
   let fixture: ComponentFixture<WrapperComponent>;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         DxDataGridModule,
@@ -88,7 +89,7 @@ describe('AutoRenameResultWrapperComponent', () => {
       '.dx-template-wrapper div'
     ) as HTMLDivElement;
 
-    expect(extractedDrawingName.innerText).toEqual('extracted-drawing-name-1');
+    expect(extractedDrawingName.textContent).toEqual('extracted-drawing-name-1');
   }));
 
   it('should show name not detected image when extracted drawing image empty', fakeAsync(() => {
@@ -118,7 +119,7 @@ describe('ContractorActionsTemplateComponent', () => {
     const component = fixture.componentInstance;
     const cell = {
       component: {
-        editCell: jasmine.createSpy('editCell'),
+        editCell: jest.fn().mockName('editCell'),
       },
       rowIndex: 0,
       column: {

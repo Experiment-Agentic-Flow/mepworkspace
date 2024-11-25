@@ -1,5 +1,3 @@
-@Ignore
-#This feature file is tagged with "ignore" due to the bugs HON-29772 and HON-29792.
 Feature: DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
 
 Delete item from audit trail grid in Primary Application Window

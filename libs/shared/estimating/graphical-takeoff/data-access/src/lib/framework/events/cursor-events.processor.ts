@@ -12,6 +12,9 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextProcessor } from './context.processor';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import Utilities from '../core/utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -21,8 +24,10 @@ export class CursorEventsProcessor {
   private lastCanvasMouseEvent: MouseEvent;
 
   constructor(
+    private autocountApi: AutocountApi,
     private contextProcessor: ContextProcessor,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private utilities: Utilities
   ) {}
 
   onContextMenu(e: MouseEvent) {
@@ -55,8 +60,16 @@ export class CursorEventsProcessor {
       baseFill: target.selected === true ? REVIEW_COLOR.fillRed : REVIEW_COLOR.fillGreen,
     });
     target.selected = !target.selected;
+    this.utilities.setObjectSpecialStyle(target);
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback, { target });
+    const matchSelections: MatchSelection[] = [
+      {
+        searchId: target.searchId,
+        className: target.className,
+        selected: target.selected,
+      },
+    ];
+    this.autocountApi.updateSelectedMatches(matchSelections);
   }
 
   onMouseUp(e: MouseEvent) {
