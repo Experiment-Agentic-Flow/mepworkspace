@@ -50,4 +50,8 @@ export class CurateSearchFacade implements ICurateSearchFacade {
   public showRequestNewContent(): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowRequestNewContent);
   }
+
+  public getReleaseVersion(): Promise<string> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetReleaseVersion);
+  }
 }
