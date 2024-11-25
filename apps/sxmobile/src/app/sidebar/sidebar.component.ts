@@ -5,6 +5,7 @@ import { DOCUMENT } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
 
 @Component({
   selector: 'mep-sidebar',
@@ -46,6 +47,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     private renderer: Renderer2,
     public router: Router,
     public projectsFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade,
     @Inject(DOCUMENT) private document: Document
   ) {
     this.documentClickListener = this.renderer.listen('document', 'click', (event: MouseEvent) => {
@@ -65,7 +67,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
       this.changeActiveProject(next, false);
     });
-    this.projectsFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+    this.quickListFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
       this.changeActiveQuickList(next, false);
     });
   }
@@ -96,7 +98,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   changeActiveProject(project: ProcurementProject, updateState = true) {
     this.activeProject = project;
     if (updateState) {
-      this.projectsFacade.resetActiveQuickList();
+      this.quickListFacade.resetActiveQuickList();
       this.projectsFacade.setSelectedProject(project);
       this.router.navigate([`projects/${project.id}`]);
     }
@@ -105,8 +107,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
   changeActiveQuickList(projectId: string, updateState = true) {
     this.activeQuickList = projectId;
     if (updateState) {
-      this.projectsFacade.setActiveQuickList(projectId);
-      this.router.navigate([`projects/${projectId}/quick-list`]);
+      this.quickListFacade.setActiveQuickList(projectId);
+      this.router.navigate([`quick-list/${projectId}`]);
       this.hideSidebar();
     }
   }

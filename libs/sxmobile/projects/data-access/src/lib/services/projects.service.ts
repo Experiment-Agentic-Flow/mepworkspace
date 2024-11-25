@@ -1,7 +1,6 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
-  CreateRequisitionRequest,
   IndustryType,
   ListSearchRequest,
   Paginated,
@@ -103,10 +102,6 @@ export class SxmobileProjectsService {
     return this.httpClient.get<ProcurementProject>(`${this.baseUri}/projects/${projectId}`, {
       observe: 'response',
     });
-  }
-
-  submitRequisition(body: CreateRequisitionRequest) {
-    return this.httpClient.post(`${this.baseUri}/requisitions`, body, { observe: 'response' });
   }
 
   getRequisitions(

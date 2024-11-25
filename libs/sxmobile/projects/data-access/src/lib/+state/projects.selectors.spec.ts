@@ -90,13 +90,11 @@ describe('Projects Selectors', () => {
         selectedProject: mockProjects[0],
         selectedList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
-        quickLists: {},
         products: mockProductsResponse,
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
         activeMainRoute: null,
-        activeQuickList: null,
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       },
     };
@@ -114,14 +112,12 @@ describe('Projects Selectors', () => {
         selectedProject: undefined,
         selectedList: undefined,
         selectedProduct: mockProductItem,
-        quickLists: {},
         products: undefined,
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
         activeMainRoute: null,
-        activeQuickList: null,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -255,50 +251,6 @@ describe('Projects Selectors', () => {
   it('getSelectedPresetListsIndustry should return the Selected Preset Lists Industry', () => {
     const result = projectsQuery.getSelectedPresetListsIndustry(storeState);
     expect(result).toEqual(IndustryType.E);
-  });
-
-  it('getQuickLists should return the Quick Lists', () => {
-    const result = projectsQuery.getQuickLists(storeState);
-    expect(result).toEqual({});
-  });
-
-  it('getQuickListItemCount should return the Quick List Item Count', () => {
-    const quickLists = {
-      '1': {
-        items: MOCK_PURCHASE_LIST_ITEMS,
-      },
-    };
-    const state = {
-      projects: {
-        ...storeState.projects,
-        quickLists,
-      },
-    };
-    const result = projectsQuery.getQuickListItemCount(state);
-    expect(result).toEqual(5);
-  });
-
-  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when quickLists is empty', () => {
-    const quickLists = {};
-    const state = {
-      projects: {
-        ...storeState.projects,
-        quickLists,
-      },
-    };
-    const result = projectsQuery.getQuickListItemCount(state);
-    expect(result).toEqual(0);
-  });
-
-  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when selectedProject is not defined', () => {
-    const state = {
-      projects: {
-        ...storeState.projects,
-        selectedProject: undefined,
-      },
-    };
-    const result = projectsQuery.getQuickListItemCount(state);
-    expect(result).toEqual(0);
   });
 
   describe('getActiveCommodity', () => {

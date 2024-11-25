@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { combineLatest, map, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES, Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES } from '../../assets/constants/product-info.contstans';
+import { Urls } from '../../assets/constants/project.constants';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   PresetList,
@@ -13,6 +14,7 @@ import {
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter } from 'rxjs/operators';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
 
 @Component({
   selector: 'mep-product-details',
@@ -32,6 +34,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
+    // TODO Create hierarchy store in future and get rid of this declaration
+    private quickListFacade: SxmobileQuickListFacade,
     private fb: FormBuilder,
     private toastService: MepToastService
   ) {}
@@ -61,7 +65,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   handleProductsAddedToQuickList() {
     this.showSpinner = true;
-    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+    // TODO Create hierarchy store in future and use only shared or project store
+    combineLatest([this.quickListFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
           return quickLists !== undefined && selectedProject !== undefined;
@@ -117,13 +122,15 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   addToQuickList() {
     this.addedToQuickList = true;
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.selectedProduct);
+    // TODO Create hierarchy store in future and use only shared or project store
+    this.quickListFacade.addToQuickList(this.selectedProject?.id, this.selectedProduct);
     this.toastService.success('Product was added to the Quick List successfully', null, 750);
   }
 
   removeFromQuickList() {
     this.addedToQuickList = false;
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.selectedProduct.id);
+    // TODO Create hierarchy store in future and use only shared or project store
+    this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.selectedProduct.id);
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
 
@@ -145,7 +152,8 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   }
 
   handleCounterChange(quantity: number, product: ProductItem) {
-    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
+    // TODO Create hierarchy store in future and use only shared or project store
+    this.quickListFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
 
   initForm(): void {
