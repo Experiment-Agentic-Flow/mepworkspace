@@ -41,7 +41,6 @@ import { QuickListItemComponent } from './components/quick-list-item/quick-list-
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { QuickListProjectResolverService } from './services/quick-list-project-resolver.service';
-import { RequsitionsComponent } from './containers/requsitions/requsitions.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -131,7 +130,6 @@ export const projectRoutes: Route[] = [
     QuickListItemComponent,
     ProductsGridComponent,
     ProductTileComponent,
-    RequsitionsComponent,
   ],
   exports: [
     ProjectsComponent,

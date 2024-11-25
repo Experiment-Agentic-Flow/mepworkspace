@@ -10,13 +10,10 @@ import {
   PresetList,
   ProcurementProject,
   PurchaseList,
-  RequisitionDetails,
-  RequisitionStatuses,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
-import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -93,9 +90,6 @@ describe('ProjectsEffects', () => {
         return of([]);
       },
       getProjectById() {
-        return of([]);
-      },
-      getRequisitions() {
         return of([]);
       },
     };
@@ -337,80 +331,6 @@ describe('ProjectsEffects', () => {
 
       expect(service.getProjectById).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectByIdFailure({ errorMessage: 'error' }));
-    });
-  });
-
-  describe('loadRequisitions$', () => {
-    it('should fetch requisitions for the user and dispatch loadRequisitionsSuccess', () => {
-      jest
-        .spyOn(service, 'getRequisitions')
-        .mockReturnValue(of({ body: { items: mockRequisitions } } as HttpResponse<Paginated<RequisitionDetails>>));
-      let result;
-      effects.loadRequisitions$.subscribe((action) => (result = action));
-
-      actions$.next(
-        ProjectsActions.loadRequisitions({ pageNumber: 1, pageSize: 1, status: RequisitionStatuses.Submitted })
-      );
-
-      expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        ProjectsActions.loadRequisitionsSuccess({
-          requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
-        })
-      );
-    });
-
-    it('should return 204(NoContent) response and dispatch loadRequisitionsSuccess action', () => {
-      const response = {
-        status: 204,
-        statusText: 'NoContent',
-        ok: false,
-        type: HttpEventType.Response,
-      };
-
-      const mockedRequisitions = {
-        items: [],
-        itemCount: 0,
-        totalPages: 0,
-        totalItems: 0,
-        pageNumber: 1,
-        pageSize: 25,
-      } as Paginated<RequisitionDetails>;
-
-      jest
-        .spyOn(service, 'getRequisitions')
-        .mockReturnValue(of(response as HttpResponse<Paginated<RequisitionDetails>>));
-
-      let result;
-      effects.loadRequisitions$.subscribe((action) => (result = action));
-
-      actions$.next(
-        ProjectsActions.loadRequisitions({
-          pageNumber: 1,
-          pageSize: 1,
-          status: RequisitionStatuses.Submitted,
-        })
-      );
-
-      expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadRequisitionsSuccess({ requisitions: mockedRequisitions }));
-    });
-
-    it('should dispatch loadRequisitionsFailure action when error is thrown from getRequisitions on the service ', () => {
-      jest.spyOn(service, 'getRequisitions').mockReturnValue(throwError('error'));
-      let result;
-      effects.loadRequisitions$.subscribe((action) => (result = action));
-
-      actions$.next(
-        ProjectsActions.loadRequisitions({
-          pageNumber: 1,
-          pageSize: 1,
-          status: RequisitionStatuses.Submitted,
-        })
-      );
-
-      expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadRequisitionsFailure({ errorMessage: 'error' }));
     });
   });
 });
