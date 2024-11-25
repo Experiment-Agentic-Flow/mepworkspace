@@ -118,12 +118,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private router: Router,
     private viewContainerRef: ViewContainerRef
   ) {
-    combineLatest([this.stateService.isTypicalsEnabled$, this.stateService.isTypicalsGraphicalTakeoffEnabled$])
-      .pipe(take(1))
-      .subscribe(([isTypicalsEnabled, isTypicalsGraphicalTakeoffEnabled]) => {
-        this.isTypicalsEnabled = isTypicalsEnabled;
-        this.isTypicalsGraphicalTakeoffEnabled = isTypicalsGraphicalTakeoffEnabled;
-      });
+    this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isTypicalsEnabled = enabled;
+    });
+
+    this.stateService.isTypicalsGraphicalTakeoffEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isTypicalsGraphicalTakeoffEnabled = enabled;
+    });
 
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -274,7 +275,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         visible:
-          (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) || (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
+          (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
       },
       {
         ...defaultCustomButtonToolbarItem,
