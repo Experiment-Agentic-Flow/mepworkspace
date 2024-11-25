@@ -83,7 +83,7 @@
     },
     "gridColumns":{
       "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
-      "netPriceGreater": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
+      "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
       "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben"
     }
   }
