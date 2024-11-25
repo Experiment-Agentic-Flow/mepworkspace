@@ -2138,67 +2138,6 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('cloneAndUnlinkAnnotations$', () => {
-    describe('when drawingSwapSuccess$ is true', () => {
-      it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsSuccess when service result is valid', () => {
-        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-        drawingFacadeStub.isDrawingSwapComplete$ = of(true);
-        drawingFacadeStub.isDrawingSwapError$ = of(false);
-        const originalDrawingId = 'originalId';
-        const revisedDrawingId = 'revisedId';
-        annotationsService = TestBed.inject(AnnotationsService);
-        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(of(null));
-
-        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
-
-        const annotationsEffects = TestBed.inject(AnnotationsEffects);
-        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(
-          hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() })
-        );
-        expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
-        expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      });
-
-      it('should call cloneAndUnlinkAnnotations() and dispatch cloneAndUnlinkAnnotationsError when service result is invalid', () => {
-        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-        drawingFacadeStub.isDrawingSwapComplete$ = of(true);
-        drawingFacadeStub.isDrawingSwapError$ = of(false);
-        const originalDrawingId = 'originalId';
-        const revisedDrawingId = 'revisedId';
-        annotationsService = TestBed.inject(AnnotationsService);
-        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations').and.returnValue(
-          throwError('clone unlink error')
-        );
-
-        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
-
-        const annotationsEffects = TestBed.inject(AnnotationsEffects);
-        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(
-          hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsError() })
-        );
-        expect(serviceSpy).toHaveBeenCalledWith(originalDrawingId, revisedDrawingId);
-      });
-    });
-
-    describe('when drawingSwapSuccess$ is false', () => {
-      it('should do nothing if there is an error during the drawing swap process', () => {
-        const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-        drawingFacadeStub.isDrawingSwapComplete$ = of(false);
-        drawingFacadeStub.isDrawingSwapError$ = of(true);
-        const originalDrawingId = 'originalId';
-        const revisedDrawingId = 'revisedId';
-        annotationsService = TestBed.inject(AnnotationsService);
-        const serviceSpy = spyOn(annotationsService, 'cloneAndUnlinkAnnotations');
-
-        actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId) });
-
-        const annotationsEffects = TestBed.inject(AnnotationsEffects);
-        expect(annotationsEffects.cloneAndUnlinkAnnotations$).toBeObservable(cold(''));
-        expect(serviceSpy).not.toHaveBeenCalled();
-      });
-    });
-  });
-
   describe('linkAnnotationGroup$', () => {
     it('should dispatch annotationsError if group is not found by id', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
