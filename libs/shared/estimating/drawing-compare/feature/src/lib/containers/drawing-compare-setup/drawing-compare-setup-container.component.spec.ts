@@ -66,6 +66,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       providers: [
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -359,8 +360,8 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
   describe('showDrawingCompareDrawingListDialog()', () => {
     it('should update the list of drawings with correct values for hasAnnotations', () => {
+      estimatesApi.selectedEstimateId$ = of('est1');
       createComponent();
-      component.selectedEstimateId = 'est1';
       drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
       jest.spyOn(drawingsApi, 'getDrawingsWithAnnotations');
 
