@@ -1,12 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuickListItemComponent } from './quick-list-item.component';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { By } from '@angular/platform-browser';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
 
 describe('QuickListItemComponent', () => {
   let component: QuickListItemComponent;
@@ -22,13 +21,11 @@ describe('QuickListItemComponent', () => {
     },
   ];
 
-  const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
-    selectedProject$: EMPTY,
-    allUserProjectsItems$: EMPTY,
-    getQuickLists$: EMPTY,
+  const quickListFacadeStub = MockService(SxmobileQuickListFacade, {
     changeProductQuantity: jest.fn(),
-    addQuickListItemComment: jest.fn(),
     removeFromQuickList: jest.fn(),
+    addQuickListItemComment: jest.fn(),
+    updateCustomQuickListItemName: jest.fn(),
   });
 
   const toastService: MepToastService = <any>{
@@ -42,8 +39,8 @@ describe('QuickListItemComponent', () => {
       providers: [
         { provide: MepToastService, useFactory: () => toastService },
         {
-          provide: SxmobileProjectsFacade,
-          useFactory: () => projectsFacadeStub,
+          provide: SxmobileQuickListFacade,
+          useFactory: () => quickListFacadeStub,
         },
       ],
     }).compileComponents();
@@ -79,8 +76,8 @@ describe('QuickListItemComponent', () => {
 
   it('should handle handleCounterChange', () => {
     const component = fixture.componentInstance;
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const changeProductAmountSpy = jest.spyOn(projectsFacade, 'changeProductQuantity');
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const changeProductAmountSpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
     component.selectedProject = mockProjects[0];
     component.productItem = { id: '2', productName: 'prodName' };
     component.handleCounterChange(2);
@@ -90,8 +87,8 @@ describe('QuickListItemComponent', () => {
 
   it('should handle removeFromQuickList', () => {
     const component = fixture.componentInstance;
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const removeFromQuickListSpy = jest.spyOn(projectsFacade, 'removeFromQuickList');
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const removeFromQuickListSpy = jest.spyOn(quickListFacade, 'removeFromQuickList');
     const toastService = TestBed.inject(MepToastService);
     jest.spyOn(toastService, 'success');
 
@@ -128,8 +125,8 @@ describe('QuickListItemComponent', () => {
   });
 
   it('should call addQuickListItemComment when comment is set and productItem has a comment', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const addQuickListItemCommentSpy = jest.spyOn(quickListFacade, 'addQuickListItemComment');
 
     component.productItem = { comment: 'Existing comment', id: '5' } as ProductItem;
     component.comment = 'Test comment';
@@ -147,8 +144,8 @@ describe('QuickListItemComponent', () => {
   });
 
   it('should not call addQuickListItemComment when comment is empty', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const addQuickListItemCommentSpy = jest.spyOn(projectsFacade, 'addQuickListItemComment');
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const addQuickListItemCommentSpy = jest.spyOn(quickListFacade, 'addQuickListItemComment');
 
     component.selectedProject = mockProjects[0];
     component.productItem = { id: '2', comment: 'test' };
@@ -270,38 +267,38 @@ describe('QuickListItemComponent', () => {
 
     it('should revert to productItem.productName if productName is empty and isNameInEditMode is true', () => {
       const component = fixture.componentInstance;
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
       jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(true);
-      jest.spyOn(projectsFacade, 'updateCustomQuickListItemName');
+      jest.spyOn(quickListFacade, 'updateCustomQuickListItemName');
       component.productName = '';
       component.productItem = { productName: 'OriginalName', isCustom: true, id: '1' } as ProductItem;
 
       component.onCustomNameFocusOut();
 
       expect(component.productName).toBe('OriginalName');
-      expect(projectsFacade.updateCustomQuickListItemName).toHaveBeenCalled();
+      expect(quickListFacade.updateCustomQuickListItemName).toHaveBeenCalled();
     });
 
     it('should call removeFromQuickList if productName is empty and isNameInEditMode is false', () => {
       const component = fixture.componentInstance;
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
       jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(false);
-      jest.spyOn(projectsFacadeStub, 'removeFromQuickList');
-      jest.spyOn(projectsFacadeStub, 'updateCustomQuickListItemName');
+      jest.spyOn(quickListFacade, 'removeFromQuickList');
+      jest.spyOn(quickListFacade, 'updateCustomQuickListItemName');
       component.productName = '';
       component.productItem = { id: '123' } as ProductItem;
       component.selectedProject = mockProjects[0];
 
       component.onCustomNameFocusOut();
 
-      expect(projectsFacade.removeFromQuickList).toHaveBeenCalledWith(mockProjects[0]?.id, '123');
+      expect(quickListFacade.removeFromQuickList).toHaveBeenCalledWith(mockProjects[0]?.id, '123');
     });
 
     it('should call updateCustomQuickListItemName if productName is not empty', () => {
       const component = fixture.componentInstance;
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
 
       jest.spyOn(component, 'isNameInEditMode', 'get').mockReturnValue(false);
       jest.spyOn(projectsFacade, 'removeFromQuickList');

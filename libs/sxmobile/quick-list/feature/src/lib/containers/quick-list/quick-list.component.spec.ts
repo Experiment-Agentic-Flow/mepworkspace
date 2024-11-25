@@ -8,6 +8,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/c
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -54,9 +55,19 @@ describe('QuickListComponent', () => {
     const formBuilder: FormBuilder = new FormBuilder();
     const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
       selectedProject$: EMPTY,
-      getQuickLists$: EMPTY,
+    });
+
+    const quickListFacadeStub = MockService(SxmobileQuickListFacade, {
       isSubmitRequisitionSuccess$: EMPTY,
       isSubmitRequisitionFailure$: EMPTY,
+      updateQuickListComment: jest.fn(),
+      updateQuickListDate: jest.fn(),
+      submitQuickList: jest.fn(),
+      addToQuickList: jest.fn(),
+      updateQuickListDeliveryAddress: jest.fn(),
+      updateRequisitionName: jest.fn(),
+      resetActiveQuickList: jest.fn(),
+      getQuickLists$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -68,6 +79,10 @@ describe('QuickListComponent', () => {
         {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
+        },
+        {
+          provide: SxmobileQuickListFacade,
+          useFactory: () => quickListFacadeStub,
         },
       ],
     }).compileComponents();
@@ -119,10 +134,12 @@ describe('QuickListComponent', () => {
 
     describe('quick list actions', () => {
       let projectsFacade: SxmobileProjectsFacade;
+      let quickListFacade: SxmobileQuickListFacade;
       let mockQuickList;
 
       beforeEach(() => {
         projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+        quickListFacade = TestBed.inject(SxmobileQuickListFacade);
         mockQuickList = {
           [mockProjectId]: [{ id: 'p1', name: 'Product 1', comment: 'Project 1 comment', date: '2024-09-08' }],
         };
@@ -130,24 +147,25 @@ describe('QuickListComponent', () => {
 
       it('should handle case where quickList have an entries for the selected project', () => {
         const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+        const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
         projectsFacade.selectedProject$ = of(mockProjects[0]);
-        projectsFacade.getQuickLists$ = of(mockQuickList);
+        quickListFacade.getQuickLists$ = of(mockQuickList);
 
         component.ngOnInit();
 
-        projectsFacade.getQuickLists$.subscribe((quickList) => {
+        quickListFacade.getQuickLists$.subscribe((quickList) => {
           expect(component.quickList).toEqual(quickList);
         });
       });
 
       it('should handle case where quickList has an entry for the selected project', () => {
         projectsFacade.selectedProject$ = of(mockProjects[0]);
-        projectsFacade.getQuickLists$ = of(mockQuickList);
+        quickListFacade.getQuickLists$ = of(mockQuickList);
 
         component.ngOnInit();
 
-        projectsFacade.getQuickLists$.subscribe((quickList) => {
+        quickListFacade.getQuickLists$.subscribe((quickList) => {
           expect(component.quickList).toEqual(mockQuickList['1'].items);
           expect(component.form.get('comment').value).toBe(mockQuickList['1'].comment);
           expect(component.form.get('needByDate').value).toEqual(
@@ -158,11 +176,11 @@ describe('QuickListComponent', () => {
 
       it('should handle case where quickList does not have an entry for the selected project', () => {
         projectsFacade.selectedProject$ = of(mockProjects[0]);
-        projectsFacade.getQuickLists$ = of({});
+        quickListFacade.getQuickLists$ = of({});
 
         component.ngOnInit();
 
-        projectsFacade.getQuickLists$.subscribe(() => {
+        quickListFacade.getQuickLists$.subscribe(() => {
           expect(component.quickList).toEqual([]);
           expect(component.form.get('comment').value).toBeNull();
           expect(component.form.get('needByDate').value).toBeNull();
@@ -182,11 +200,11 @@ describe('QuickListComponent', () => {
         component.form.get('needByDate')?.setValue(new Date('2024-09-09').setHours(0, 0, 0, 0));
 
         projectsFacade.selectedProject$ = of(selectedProject);
-        projectsFacade.getQuickLists$ = of(quickListWithDateMismatch);
+        quickListFacade.getQuickLists$ = of(quickListWithDateMismatch);
 
         component.ngOnInit();
 
-        projectsFacade.getQuickLists$.subscribe(() => {
+        quickListFacade.getQuickLists$.subscribe(() => {
           expect(component.quickList).toEqual(quickListWithDateMismatch[selectedProject.id].items);
 
           expect(component.form.get('comment').value).toBe(quickListWithDateMismatch[selectedProject.id].comment);
@@ -251,11 +269,10 @@ describe('QuickListComponent', () => {
 
   describe('initForm', () => {
     let component: QuickListComponent;
-
-    let projectsFacade: SxmobileProjectsFacade;
+    let quickListFacade: SxmobileQuickListFacade;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      quickListFacade = TestBed.inject(SxmobileQuickListFacade);
       component = TestBed.createComponent(QuickListComponent).componentInstance;
       component.today = new Date().setHours(0, 0, 0, 0);
       component.selectedProject = mockProjects[0];
@@ -269,7 +286,7 @@ describe('QuickListComponent', () => {
     });
 
     it('should call updateQuickListComment when comment value changes', fakeAsync(() => {
-      const spy = jest.spyOn(projectsFacade, 'updateQuickListComment');
+      const spy = jest.spyOn(quickListFacade, 'updateQuickListComment');
 
       component.form.get('comment').setValue('New Comment');
       tick(300);
@@ -278,7 +295,7 @@ describe('QuickListComponent', () => {
     }));
 
     it('should call updateQuickListDate when needByDate value changes', fakeAsync(() => {
-      const spy = jest.spyOn(projectsFacade, 'updateQuickListDate');
+      const spy = jest.spyOn(quickListFacade, 'updateQuickListDate');
 
       component.form.get('needByDate').setValue(new Date('2024-09-10').setHours(0, 0, 0, 0));
       tick(300);
@@ -300,28 +317,28 @@ describe('QuickListComponent', () => {
   });
 
   it('should set showSpinner to true when isSubmitRequisitionSuccess$ emits', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
-    projectsFacade.isSubmitRequisitionSuccess$ = of(true) as any;
+    quickListFacade.isSubmitRequisitionSuccess$ = of(true) as any;
     component.ngOnInit();
 
     expect(component.showSpinner).toBeFalsy();
   });
 
   it('should set showSpinner to true when isSubmitRequisitionFailure$ emits', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
-    projectsFacade.isSubmitRequisitionFailure$ = of(true) as any;
+    quickListFacade.isSubmitRequisitionFailure$ = of(true) as any;
     component.ngOnInit();
 
     expect(component.showSpinner).toBeFalsy();
   });
 
   describe('onFormSubmit', () => {
-    let projectsFacade: SxmobileProjectsFacade;
+    let quickListFacade: SxmobileQuickListFacade;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      quickListFacade = TestBed.inject(SxmobileQuickListFacade);
     });
 
     it('should show spinner when form is submitted', () => {
@@ -344,12 +361,12 @@ describe('QuickListComponent', () => {
       component.selectedProject = { id: 'p1' } as any;
 
       jest.spyOn(component, 'prepareRequisitionItems').mockReturnValue([{ id: 'item1' }]);
-      jest.spyOn(projectsFacade, 'submitQuickList');
+      jest.spyOn(quickListFacade, 'submitQuickList');
 
       component.onFormSubmit();
 
       expect(component.prepareRequisitionItems).toHaveBeenCalled();
-      expect(projectsFacade.submitQuickList).toHaveBeenCalledWith(
+      expect(quickListFacade.submitQuickList).toHaveBeenCalledWith(
         expect.objectContaining({
           projectId: 'p1',
           requisitionName: expect.any(String),
@@ -368,11 +385,11 @@ describe('QuickListComponent', () => {
       component.selectedProject = { id: 'p1' } as any;
 
       jest.spyOn(component, 'prepareRequisitionItems').mockReturnValue([{ id: 'item1' }]);
-      jest.spyOn(projectsFacade, 'submitQuickList');
+      jest.spyOn(quickListFacade, 'submitQuickList');
 
       component.onFormSubmit();
 
-      expect(projectsFacade.submitQuickList).toHaveBeenCalledWith(
+      expect(quickListFacade.submitQuickList).toHaveBeenCalledWith(
         expect.objectContaining({
           comment: 'Urgent request test address',
         })
@@ -531,10 +548,10 @@ describe('QuickListComponent', () => {
   });
 
   describe('nameChangeHandler', () => {
-    let projectsFacade: SxmobileProjectsFacade;
+    let quickListFacade: SxmobileQuickListFacade;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
       component.form = new FormGroup({
         name: new FormControl(''),
@@ -542,7 +559,7 @@ describe('QuickListComponent', () => {
 
       component.selectedProject = { id: '1' } as any;
 
-      jest.spyOn(projectsFacade, 'updateRequisitionName');
+      jest.spyOn(quickListFacade, 'updateRequisitionName');
 
       jest.useFakeTimers();
     });
@@ -554,7 +571,7 @@ describe('QuickListComponent', () => {
 
       jest.advanceTimersByTime(100);
 
-      expect(projectsFacade.updateRequisitionName).toHaveBeenCalledWith('1', 'NewName');
+      expect(quickListFacade.updateRequisitionName).toHaveBeenCalledWith('1', 'NewName');
       expect(component.quickListName).toBe('NewName');
     });
 
@@ -564,10 +581,10 @@ describe('QuickListComponent', () => {
       component.form.get('name')?.setValue('NewName');
 
       jest.advanceTimersByTime(50);
-      expect(projectsFacade.updateRequisitionName).not.toHaveBeenCalled();
+      expect(quickListFacade.updateRequisitionName).not.toHaveBeenCalled();
 
       jest.advanceTimersByTime(50);
-      expect(projectsFacade.updateRequisitionName).toHaveBeenCalledWith('1', 'NewName');
+      expect(quickListFacade.updateRequisitionName).toHaveBeenCalledWith('1', 'NewName');
     });
 
     it('should not call updateRequisitionName if the value has not changed (distinctUntilChanged)', () => {
@@ -579,7 +596,7 @@ describe('QuickListComponent', () => {
       component.form.get('name')?.setValue('SameName');
       jest.advanceTimersByTime(100);
 
-      expect(projectsFacade.updateRequisitionName).toHaveBeenCalledTimes(1);
+      expect(quickListFacade.updateRequisitionName).toHaveBeenCalledTimes(1);
     });
 
     it('should set isNameEditing to false and return if quickListName is empty or contains only whitespace', () => {
@@ -599,13 +616,13 @@ describe('QuickListComponent', () => {
   });
 
   describe('addCustomItemToQuickList', () => {
-    let projectsFacade: SxmobileProjectsFacade;
+    let quickListFacade: SxmobileQuickListFacade;
 
     beforeEach(() => {
-      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      quickListFacade = TestBed.inject(SxmobileQuickListFacade);
       component.selectedProject = { id: '1' } as any;
 
-      jest.spyOn(projectsFacade, 'addToQuickList');
+      jest.spyOn(quickListFacade, 'addToQuickList');
     });
 
     it('should add a custom item to the quick list with a generated id', () => {
@@ -616,7 +633,7 @@ describe('QuickListComponent', () => {
 
       component.addCustomItemToQuickList();
 
-      expect(projectsFacade.addToQuickList).toHaveBeenCalledWith('1', customItem);
+      expect(quickListFacade.addToQuickList).toHaveBeenCalledWith('1', customItem);
 
       jest.useRealTimers();
     });
