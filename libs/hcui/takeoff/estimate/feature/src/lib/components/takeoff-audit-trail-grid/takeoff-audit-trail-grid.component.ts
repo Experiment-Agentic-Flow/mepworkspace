@@ -91,7 +91,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
-  private readonly featureMultipleDuplicateAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_MultipleDuplicateAuditTrail);
+  private readonly isMultipleDuplicateInAuditTrailEnable = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_MultipleDuplicateAuditTrail
+  );
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -156,7 +158,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
 
-    if (this.isTypicalsEnabled) {
+    if (this.isTypicalsEnabled || this.isMultipleDuplicateInAuditTrailEnable()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -404,7 +406,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.featureMultipleDuplicateAuditTrail() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
+          this.isMultipleDuplicateInAuditTrailEnable() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -552,21 +554,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    runInInjectionContext(this.injector, () => {effect(() => {
-      if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
-      const selectedItems = this.selectedItemsSignalService.getSelectedItems();
-      const idsToSelect = selectedItems.map((item) => item.id);
-      const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-      const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
-      // if we have a typical selected, we don't want to deselect it or select another row
-      if (!typicalAlreadySelected) {
-        if (idsToSelect.length == 0) {
-          this.mepGrid.dxGrid.instance.deselectAll();
-        } else {
-          this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
+          const selectedItems = this.selectedItemsSignalService.getSelectedItems();
+          const idsToSelect = selectedItems.map((item) => item.id);
+          const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+          const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
+          // if we have a typical selected, we don't want to deselect it or select another row
+          if (!typicalAlreadySelected) {
+            if (idsToSelect.length == 0) {
+              this.mepGrid.dxGrid.instance.deselectAll();
+            } else {
+              this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+            }
+          }
         }
-      }
-    }});
+      });
     });
   }
 
@@ -853,7 +857,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private duplicateMultipleItems() {
-    this.isMultipleDuplicateItemsPopUpVisible.emit(true)
+    this.isMultipleDuplicateItemsPopUpVisible.emit(true);
   }
 
   ngOnDestroy() {
