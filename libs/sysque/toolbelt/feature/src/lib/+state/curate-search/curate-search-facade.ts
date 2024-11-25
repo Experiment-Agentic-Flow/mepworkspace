@@ -1,6 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { ResultInformation } from '../../models/result-information';
 import { Inject, Injectable } from '@angular/core';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import {
@@ -15,12 +18,15 @@ import {
   ADD_FITTING_TAB_FACADE_TOKEN,
   IAddFittingTabFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({ providedIn: 'root' })
 export class CurateSearchFacade implements ICurateSearchFacade {
   constructor(
     private store: Store,
-    @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade
+    @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
+    private backendService: BackendService
   ) {}
 
   notifySearchFor(curateSearchVm: CurateSearchVm, unitType: string) {
@@ -35,5 +41,13 @@ export class CurateSearchFacade implements ICurateSearchFacade {
 
   updateSelectorForResult() {
     this.addFittingTabFacade.notifySelectorChange.next('treeView');
+  }
+
+  public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
+  }
+  
+  public showRequestNewContent(): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowRequestNewContent);
   }
 }

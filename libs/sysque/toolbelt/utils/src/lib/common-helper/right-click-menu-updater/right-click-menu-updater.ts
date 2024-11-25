@@ -100,6 +100,7 @@ export class RightClickMenuUpdater {
     this.dockableTakeOffAndTakeOffCutIn(item);
 
     if (!item.isSysQueConnectOn) {
+      this.menuItems.push({ text: 'Report Issue' })
       if (!this.excludedShapes.includes(item.shape)) {
         this.dockableForOtherShapes(item);
       } else {

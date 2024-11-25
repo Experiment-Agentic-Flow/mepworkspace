@@ -27,10 +27,12 @@ export class CurateSearchComponent implements OnInit {
   isSearchButtonDisabled: boolean = true;
   showClearButton = true;
   decodedImage: string | ArrayBuffer | null = null;
+  public isLicPerpetualAndOutOfSubs: boolean;
+  public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
 
   constructor( @Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
 
-  ngOnInit(): void {
+  public async ngOnInit(): Promise<void> {
     this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions(); 
     this.curateSearchOptionsSub = this.curateSearchOptions$.subscribe((data) => {
       const sortByName = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
@@ -41,6 +43,7 @@ export class CurateSearchComponent implements OnInit {
       this.subProductTypes = data.subProductTypes?.sort(sortByName);
       this.materialTypes = data.materialTypes?.sort(sortByName);
     });
+    this.isLicPerpetualAndOutOfSubs = await this.curateSearchFacade.isLicPerpetualAndOutOfSubs();
   }
 
   onValueChanged(e: any, collection: any[], d: string) {
@@ -69,6 +72,10 @@ export class CurateSearchComponent implements OnInit {
   onSearchClick() {
     const state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.curateSearchFacade.notifySearchFor(this.curateSearchVm, state.systemList[0].unitType);
+  }
+
+  public onRequestNewContent() {
+    this.curateSearchFacade.showRequestNewContent();
   }
 
   setSearchButtonVisibility() {

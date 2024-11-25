@@ -19,12 +19,12 @@
     flex: 1 0 0;
     border-radius: 4px;
     border: 1px solid var(--light-elevation-accent-control-border, rgba(255, 255, 255, 0.08));
-    background: #005FB8;
+    background: #005fb8;
     height: 40px;
   }
 
   .search-button ::content {
-    color: var(--light-fill-color-text-on-accent-primary, #FFF);
+    color: var(--light-fill-color-text-on-accent-primary, #fff);
     text-align: center;
     font-feature-settings: 'rclt' off;
     font-size: 14px;
@@ -37,10 +37,10 @@
     border-radius: 3px;
     border: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
     color: var(--light-fill-color-text-disabled, rgba(0, 0, 0, 0.36));
-    background: var(--light-fill-color-control-disabled, rgba(249, 249, 249, 0.30));
+    background: var(--light-fill-color-control-disabled, rgba(249, 249, 249, 0.3));
   }
 
-  .search-container {
+  .button-container {
     display: flex;
     flex-direction: row;
     align-items: flex-end;
@@ -48,82 +48,81 @@
   }
 
   ::ng-deep .dx-placeholder {
-    color: rgba(0, 0, 0, 0.90);
+    color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
-    word-wrap: break-word
+    word-wrap: break-word;
   }
 
   .dx-widget {
     color: white !important;
     font-size: 14px;
-    font-family:  $primary-font !important;
+    font-family: $primary-font !important;
     font-weight: 400 !important;
     line-height: 20px !important;
     word-wrap: break-word !important;
-
   }
 
   ::ng-deep .dx-overlay-wrapper input,
   .dx-overlay-wrapper textarea {
-    color: rgba(0, 0, 0, 0.90) !important;
+    color: rgba(0, 0, 0, 0.9) !important;
     font-size: 14px;
-    font-family:  $primary-font !important;
+    font-family: $primary-font !important;
     font-weight: 400 !important;
     line-height: 20px !important;
     word-wrap: break-word !important;
   }
 
   ng-deep .dx-texteditor-input-container {
-    color: rgba(0, 0, 0, 0.90);
+    color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
-    word-wrap: break-word
+    word-wrap: break-word;
   }
 
   .dx-texteditor-input {
-    color: rgba(0, 0, 0, 0.90);
+    color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
-    word-wrap: break-word
+    word-wrap: break-word;
   }
 
   .modus-tabs {
-    color: rgba(0, 0, 0, 0.90);
+    color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
-    word-wrap: break-word
+    word-wrap: break-word;
   }
 
   .modus-text-input .input-container input.has-left-icon {
     padding-left: 0px;
-    color: rgba(0, 0, 0, 0.90);
+    color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word;
   }
 
   .has-left-icon {
-    color: rgba(0, 0, 0, 0.90);
+    color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
-    font-family:  $primary-font !important;
+    font-family: $primary-font !important;
     font-weight: 400;
     line-height: 20px;
-    word-wrap: break-word
+    word-wrap: break-word;
   }
 
   .add-font {
-    color: rgba(0, 0, 0, 0.90) !important;
+    color: rgba(0, 0, 0, 0.9) !important;
     font-size: 14px !important;
     font-family: $primary-font !important;
     font-weight: 400 !important;
@@ -131,11 +130,13 @@
     word-wrap: break-word !important;
   }
 
-  .search-button-disable {
-    background: rgba(249, 249, 249, 0.30) !important;
-}
+  //#region Buttons
 
-.search-button-enable {
+  .button-disable {
+    background: rgba(249, 249, 249, 0.3) !important;
+  }
+
+  .button-enable {
     margin-left: auto;
     margin-top: 15px;
     width: 50%;
@@ -144,7 +145,7 @@
     padding-bottom: 6px;
     padding-left: 11px;
     padding-right: 11px;
-    background: #005FB8;
+    background: #005fb8;
     color: white;
     border-radius: 5px;
     flex-direction: column;
@@ -152,23 +153,24 @@
     align-items: center;
     display: inline-flex;
     outline: 0 !important;
-    border-color: #F9F9F94D !important;
+    border-color: #f9f9f94d !important;
     border-width: thin;
-}
+  }
 
-.search-label-disable {
+  .label-disable {
     color: rgba(0, 0, 0, 0.36) !important;
-}
+  }
 
-.search-label-enable {
+  .label-enable {
     text-align: center;
     color: white;
     font-size: 14px;
-    font-family:  $primary-font;
+    font-family: $primary-font;
     font-weight: 400;
     line-height: 20px;
     word-wrap: break-word;
     border: unset;
-}
+  }
 
+  //#endregion
 }

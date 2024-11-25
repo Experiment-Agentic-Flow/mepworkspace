@@ -13,18 +13,28 @@ import {
 } from './curate-search-actions';
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { selectCreateSearchOptions } from './curate-search-selector';
+import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('CurateSearchFacade', () => {
   let store: MockStore;
   let facade: CurateSearchFacade;
   let addFittingTabFacade = { notifySelectorChange: { next: jest.fn().mockReturnValue('treeView') } };
+  let backendService: any;
 
   beforeEach(() => {
+    backendService = {
+      messageHandler: {
+        sendRequestAsync: jest.fn(),
+      },
+    };
+
     TestBed.configureTestingModule({
       providers: [
         CurateSearchFacade,
         provideMockStore(),
         { provide: ADD_FITTING_TAB_FACADE_TOKEN, useValue: addFittingTabFacade },
+        { provide: BackendService, useValue: backendService },
       ],
     });
 
@@ -59,6 +69,29 @@ describe('CurateSearchFacade', () => {
       const nextSpy = jest.spyOn(addFittingTabFacade.notifySelectorChange, 'next');
       facade.updateSelectorForResult();
       expect(nextSpy).toHaveBeenCalledWith('treeView');
+    });
+
+    it('should call sendRequestAsync with GlobalConstants.IsLicPerpetualAndOutOfSubs', async () => {
+      // Arrange
+      const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+
+      // Act
+      const result = await facade.isLicPerpetualAndOutOfSubs();
+
+      // Assert
+      expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
+      expect(result).toBeTruthy();
+    });
+
+    it('should call sendRequestAsync with GlobalConstants.ShowRequestNewContent', () => {
+      // Arrange
+      const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+
+      // Act
+      facade.showRequestNewContent();
+
+      // Assert
+      expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowRequestNewContent);
     });
   });
 });
