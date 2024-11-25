@@ -84,6 +84,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
+  isTypicalsGraphicalTakeoffEnabled: boolean;
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -119,6 +120,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
+    });
+
+    this.stateService.isTypicalsGraphicalTakeoffEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isTypicalsGraphicalTakeoffEnabled = enabled;
     });
 
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -269,7 +274,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        visible: this.isTypicalsEnabled && !this.hasGraphicalTakeoff,
+        visible:
+          (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -545,21 +552,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    runInInjectionContext(this.injector, () => {effect(() => {
-      if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
-      const selectedItems = this.selectedItemsSignalService.getSelectedItems();
-      const idsToSelect = selectedItems.map((item) => item.id);
-      const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
-      const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
-      // if we have a typical selected, we don't want to deselect it or select another row
-      if (!typicalAlreadySelected) {
-        if (idsToSelect.length == 0) {
-          this.mepGrid.dxGrid.instance.deselectAll();
-        } else {
-          this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
+          const selectedItems = this.selectedItemsSignalService.getSelectedItems();
+          const idsToSelect = selectedItems.map((item) => item.id);
+          const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
+          const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
+          // if we have a typical selected, we don't want to deselect it or select another row
+          if (!typicalAlreadySelected) {
+            if (idsToSelect.length == 0) {
+              this.mepGrid.dxGrid.instance.deselectAll();
+            } else {
+              this.mepGrid.dxGrid.instance.selectRows(idsToSelect, false);
+            }
+          }
         }
-      }
-    }});
+      });
     });
   }
 
