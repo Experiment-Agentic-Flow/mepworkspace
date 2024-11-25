@@ -45,6 +45,7 @@ import { VersionDrawingsProgressDialogComponent } from '../version-drawings-prog
 import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
+import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -200,7 +201,8 @@ describe('DrawingGridComponent', () => {
         MockComponent(VersionDrawingsProgressDialogComponent),
         MockComponent(VersionDrawingsFailuresDialogComponent),
         MockComponent(SnackbarComponent),
-        MockComponent(DrawingsConvertedProgressComponent)
+        MockComponent(DrawingsConvertedProgressComponent),
+        MockComponent(DrawingConversionSummaryComponent)
       ],
 
       providers: [
@@ -1488,13 +1490,13 @@ describe('DrawingGridComponent', () => {
       });
     });
 
-    describe('drawings successfully converted text', () => {
+    describe('drawing conversion summary', () => {
       it('should appear as the first item on the toolbar', () => {
         createComponent();
 
         const firstItem = component.gridOptions.toolbarOptions.items[0];
 
-        expect(firstItem.id).toEqual('drawings-successfully-converted-text');
+        expect(firstItem.id).toEqual('drawing-conversion-summary');
       });
     });
 
@@ -1901,7 +1903,7 @@ describe('DrawingGridComponent', () => {
       expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
-    it('should hide the converted progress toolbar item when finished but not show a success toast if all drawings didnt complete successfully', () => {
+    it('should hide the converted progress toolbar item when finished and show an error success toast if all drawings didnt complete successfully', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
      
       drawingFacade.drawingsConverted$ = of([
@@ -1924,7 +1926,7 @@ describe('DrawingGridComponent', () => {
       component.ngOnInit();
 
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(toastService.success).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith("1 drawingsFeature.drawings.drawingsFailedConversion");
     });
 
     it('should hide the converted progress toolbar item when finished and show a success toast if all completed successfully ', () => {
