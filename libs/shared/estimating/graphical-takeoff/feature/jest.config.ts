@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../../../jest.config-builder';
 export default jestConfigBuilder('shared/estimating/graphical-takeoff/feature', {
   coverageThreshold: {
     global: {
-      statements: 97,
-      branches: 95,
-      functions: 97,
-      lines: 97,
+      statements: 98,
+      branches: 96,
+      functions: 98,
+      lines: 98,
     },
   },
 });
