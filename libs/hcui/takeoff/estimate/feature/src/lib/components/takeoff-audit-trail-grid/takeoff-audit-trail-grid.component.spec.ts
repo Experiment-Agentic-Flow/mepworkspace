@@ -1651,10 +1651,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
-    it('should be visible while isTypicalsEnabled is enabled and isTypicalsGraphicalTakeoffEnabled is true', () => {
+    it('should be visible while isTypicalsEnabled is enabled and hasGraphicalTakeoff is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
-      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1668,13 +1667,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toEqual(true);
     });
 
-    it('should NOT be visible while isTypicalsEnabled is false and isTypicalsGraphicalTakeoffEnabled is false', () => {
+    it('should be visible while isTypicalsGraphicalTakeoffEnabled is enabled and hasGraphicalTakeoff is true', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(false);
-      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(false);
+      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.hasGraphicalTakeoff = true;
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      const isVisible = item.visible;
+
+      expect(isVisible).toEqual(true);
+    });
+
+    it('should NOT be visible while isTypicalsEnabled is true and hasGraphicalTakeoff is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = true;
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      const isVisible = item.visible;
+
+      expect(isVisible).toEqual(false);
+    });
+
+    it('should NOT be visible while isTypicalsGraphicalTakeoffEnabled is false and hasGraphicalTakeoff is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(false);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = false;
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
