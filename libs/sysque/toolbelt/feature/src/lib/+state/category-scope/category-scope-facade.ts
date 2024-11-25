@@ -260,4 +260,12 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   public saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
   }
+
+  public showReportIssue(fittingId: string): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, fittingId);
+  }
+
+  public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
+  }
 }

@@ -4,7 +4,7 @@
 
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -73,6 +73,8 @@ describe('CategoryScopeComponent', () => {
     updateManageDestStateFittingListProperty: jest.fn(),
     saveNewFittingsOrder: jest.fn(),
     isTooltipOn: jest.fn().mockReturnValue(of(true)),
+    showReportIssue: jest.fn(),
+    isLicPerpetualAndOutOfSubs: jest.fn().mockReturnValue(Promise.resolve(true)),
     windowKey: {
       next: jest.fn(),
     },
@@ -260,6 +262,7 @@ describe('CategoryScopeComponent', () => {
         MockModule(SysqueProgressBarModule),
         MockModule(SysqueContextMenuModule),
         MockModule(SysqueGaugeTakeOffServiceModule),
+        MockModule(DxTooltipModule)
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -727,7 +730,7 @@ describe('CategoryScopeComponent', () => {
     expect(contextMenu2.visible).toBe(false);
   });
 
-  it('should close all other context menus on context menu showing', () => {
+  it('should close all other context menus on context menu showing', async () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
     const item: Item = {
@@ -780,10 +783,11 @@ describe('CategoryScopeComponent', () => {
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
+    jest.spyOn(facade, 'isLicPerpetualAndOutOfSubs').mockReturnValue(Promise.resolve(true));
 
     component.contextMenus = contextMenus;
 
-    component.onContextMenuShowing({ component: contextMenu1 }, item);
+    await component.onContextMenuShowing({ component: contextMenu1 }, item);
 
     expect(contextMenu1.visible).toBe(true);
     expect(contextMenu2.visible).toBe(false);
@@ -909,7 +913,7 @@ describe('CategoryScopeComponent', () => {
     expect(component.hoveredItemIndex).toBeNull();
   });
 
-  it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {
+  it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', async () => {
     component.key = 'sp';
     component.isMenuUpdated = false;
     const item: Item = {
@@ -960,7 +964,8 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
-    component.updateMenuItems(item);
+    
+    await component.updateMenuItems(item);
 
     expect(component.defaultItems).toEqual(
       expect.arrayContaining([
@@ -970,7 +975,7 @@ describe('CategoryScopeComponent', () => {
     );
   });
 
-  it('should add "Copy" to defaultItems for key AddFittings', () => {
+  it('should add "Copy" to defaultItems for key AddFittings', async () => {
     component.key = 'adf';
     component.isMenuUpdated = false;
     const item: Item = {
@@ -1021,12 +1026,13 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
-    component.updateMenuItems(item);
+    
+    await component.updateMenuItems(item);
 
     expect(component.defaultItems).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
-  it('should add "Copy" and "Duplicate" to defaultItems for key ManageMode', () => {
+  it('should add "Copy" and "Duplicate" to defaultItems for key ManageMode', async () => {
     component.key = 'src';
     component.isMenuUpdated = false;
     const item: Item = {
@@ -1077,7 +1083,8 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
-    component.updateMenuItems(item);
+    
+    await component.updateMenuItems(item);
 
     expect(component.defaultItems).toEqual(
       expect.arrayContaining([
@@ -1087,12 +1094,12 @@ describe('CategoryScopeComponent', () => {
     );
   });
 
-  it('should not add any value', () => {
+  it('should not add any value', async () => {
     component.defaultItems = [];
     component.isMenuUpdated = true;
     const item: Item = null;
 
-    component.updateMenuItems(item);
+    await component.updateMenuItems(item);
 
     expect(component.defaultItems.length).toBe(0);
   });
@@ -1480,6 +1487,30 @@ it('should handle "remove default"', () => {
     component.onContextMenuItemClick(event, famInfoItem, index);
 
     expect(famInfoItem.isFromDuplicate).toEqual(false);
+  });
+
+  it('should handle Report Issue', () => {
+    // Arrange
+    const event = { itemData: { text: GlobalConstants.ReportIssue }};
+    const index = 0;
+    const dockedState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      isSysQueConnectOn: false,
+    }; 
+    component.fittingList = [famInfoItem];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    jest.spyOn(component.categoryFacade, 'showReportIssue');
+    jest.spyOn(component.categoryFacade, 'getLocalStorage').mockReturnValue(dockedState);
+
+    // Act
+    component.onContextMenuItemClick(event, famInfoItem, index);
+
+    // Assert
+    expect(component.categoryFacade.showReportIssue).toHaveBeenCalledWith(famInfoItem.id);
   });
 
   //#region manage mode styling tests
@@ -1906,5 +1937,16 @@ it('should remove the item from itemIdList and update copyPasteService when canc
 
     // Assert
     expect(component.isTooltipOn).toBeFalsy();
+  });
+
+  it('should get if report issue is disabled', () => {
+    // Arrange
+    component.isLicPerpetualAndOutOfSubs = true;
+
+    // Act
+    const result = component.isReportIssueDisabled(GlobalConstants.ReportIssue);
+
+    // Assert
+    expect(result).toBeTruthy();
   });
 });

@@ -130,7 +130,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Take Off", "Take Off-Cut In" to menu for Dockable', () => {
+  it('should add "Copy", "Take Off", "Take Off-Cut In", "Report Issue" to menu for Dockable', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -185,6 +185,7 @@ describe('MenuUpdater', () => {
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Report Issue' }),
         expect.objectContaining({ text: 'Take Off' }),
         expect.objectContaining({ text: 'Take Off-Cut In' })
       ])
@@ -244,7 +245,10 @@ describe('MenuUpdater', () => {
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
 
     expect(menuUpdater.menuItems).toEqual(
-      expect.arrayContaining([expect.objectContaining({ text: 'Enable' }), expect.objectContaining({ text: 'Delete' })])
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Enable' }), 
+        expect.objectContaining({ text: 'Delete' })
+      ])
     );
   });
 

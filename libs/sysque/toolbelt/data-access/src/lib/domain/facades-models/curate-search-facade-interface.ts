@@ -10,6 +10,8 @@ export interface ICurateSearchFacade{
     notifySearchFor(curateSearchVm: CurateSearchVm, unitType: string): unknown;
     getCreateSearchOptions():Observable<any>;
     updateSelectorForResult():void;
+    isLicPerpetualAndOutOfSubs(): Promise<boolean>;
+    showRequestNewContent(): void;
 }
 
 export const CURATE_SEARCH_FACADE_TOKEN = new InjectionToken<ICurateSearchFacade>('CURATE_SEARCH_FACADE_TOKEN');

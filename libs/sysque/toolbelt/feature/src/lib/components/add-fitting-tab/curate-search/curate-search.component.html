@@ -59,15 +59,46 @@
     [ngClass]="{ 'add-font': true }"
   >
   </modus-text-input>
-  <div class="search-container">
+  <div class="button-container">
     <div style="width: 60%"></div>
 
     <button
-      [ngClass]="{ 'search-button-enable': true, 'search-button-disable': isSearchButtonDisabled }"
+      [ngClass]="{ 'button-enable': true, 'button-disable': isSearchButtonDisabled }"
       [disabled]="isSearchButtonDisabled"
       (click)="onSearchClick()"
     >
-      <div [ngClass]="{ 'search-label-enable': true, 'search-label-disable': isSearchButtonDisabled }">Search</div>
+      <div [ngClass]="{ 'label-enable': true, 'label-disable': isSearchButtonDisabled }">Search</div>
     </button>
+  </div>
+
+  <div class="button-container">
+    <button
+      [ngClass]="{
+        'button-enable': !isLicPerpetualAndOutOfSubs,
+        'button-disable': isLicPerpetualAndOutOfSubs,
+      }"
+      id="request-new-content"
+      [disabled]="isLicPerpetualAndOutOfSubs"
+      (click)="onRequestNewContent()"
+    >
+      <div
+        [ngClass]="{
+          'label-enable': !isLicPerpetualAndOutOfSubs,
+          'label-disable': isLicPerpetualAndOutOfSubs,
+        }"
+      >
+        Request New Content
+      </div>
+    </button>
+    <dx-tooltip
+      *ngIf="isLicPerpetualAndOutOfSubs"
+      target="#request-new-content"
+      position="top"
+      showEvent="mouseenter"
+      hideEvent="mouseleave"
+      [hideOnOutsideClick]="true"
+    >
+      <div>{{ reporIssueTooltip }}</div>
+    </dx-tooltip>
   </div>
 </div>

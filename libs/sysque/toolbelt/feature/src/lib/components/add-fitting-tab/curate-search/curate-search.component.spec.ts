@@ -17,6 +17,7 @@ import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/co
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
+import { DxTooltipModule } from 'devextreme-angular';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -32,6 +33,8 @@ describe('CurateSearchComponent', () => {
   facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
   facade.notifySearchFor = jest.fn();
+  facade.showRequestNewContent = jest.fn();
+  facade.isLicPerpetualAndOutOfSubs = jest.fn().mockReturnValue(true);
   let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     getStorage: jest.fn()
   });
@@ -39,7 +42,7 @@ describe('CurateSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CurateSearchComponent],
-      imports: [CommonModule, MockModule(SysqueSelectBoxModule)],
+      imports: [CommonModule, MockModule(SysqueSelectBoxModule), MockModule(DxTooltipModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
@@ -104,6 +107,17 @@ describe('CurateSearchComponent', () => {
     };
     jest.spyOn(mockLocalStorageService, 'getStorage').mockReturnValue(mockState);
     component.onSearchClick();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set curateSearchOptions on component initialization', () => {
+    // Arrange
+    const spy = jest.spyOn(component.curateSearchFacade, 'showRequestNewContent');
+
+    // Act
+    component.onRequestNewContent();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
   });
 });

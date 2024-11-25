@@ -1233,10 +1233,34 @@ describe('CategoryScopeFacade', () => {
     const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
 
     // Act
-    const result =- await firstValueFrom(facade.isTooltipOn());
+    const result = await firstValueFrom(facade.isTooltipOn());
 
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.IsTooltipOn);
+    expect(result).toBeTruthy();
+  });
+
+  it('should call backendService.messageHandler.sendRequestAsync with "ShowReportIssue"', () => {
+    // Arrange
+    const fittingId = '344';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+
+    // Act
+    facade.showReportIssue(fittingId);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, fittingId);
+  });
+
+  it('should call backendService to get IsLicPerpetualAndOutOfSubs', async () => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+
+    // Act
+    const result = await facade.isLicPerpetualAndOutOfSubs();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
     expect(result).toBeTruthy();
   });
 });
