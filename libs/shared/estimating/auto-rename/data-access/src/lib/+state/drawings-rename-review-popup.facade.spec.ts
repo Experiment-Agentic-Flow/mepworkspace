@@ -10,6 +10,8 @@ import { DrawingsRenameReviewPopupFacade } from './drawings-rename-review-popup.
 describe('DrawingsRenameReviewPopupFacade', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    jest.clearAllMocks();
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [DrawingsRenameReviewPopupFacade, provideMockStore({}), provideMockActions(() => actions$)],
@@ -95,7 +97,7 @@ describe('DrawingsRenameReviewPopupFacade', () => {
   describe('cancelled', () => {
     it('should dispatch the drawings rename review cancelled action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
       subject.cancelled();
@@ -107,7 +109,7 @@ describe('DrawingsRenameReviewPopupFacade', () => {
   describe('continueClicked', () => {
     it('should dispatch the drawings rename review continue clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
       subject.continueClicked();
@@ -119,7 +121,7 @@ describe('DrawingsRenameReviewPopupFacade', () => {
   describe('renameDrawingsSelected', () => {
     it('should dispatch the rename drawings selected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
       subject.renameDrawingsSelected([
@@ -147,7 +149,7 @@ describe('DrawingsRenameReviewPopupFacade', () => {
   describe('drawingNameOverwritten', () => {
     it('should dispatch the drawing name overwritten action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(DrawingsRenameReviewPopupFacade);
       subject.drawingNameOverwritten(
