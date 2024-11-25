@@ -239,7 +239,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isTypicalsEnabled).toBeTruthy();
   });
 
-  it('should set isTypicalsEnabled to false when typicals feature enabled', () => {
+  it('should set isTypicalsEnabled to false when typicals feature is not enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
@@ -260,7 +260,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isTypicalsGraphicalTakeoffEnabled).toBeTruthy();
   });
 
-  it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature enabled', () => {
+  it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature is not enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
