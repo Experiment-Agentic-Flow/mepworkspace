@@ -37,4 +37,5 @@ export abstract class StateService {
   abstract checkApplicationSettingsGroupExists();
   abstract setIsGridUpdated(isUpdated: boolean);
   abstract getAllDocumentNames();
+  abstract setDefaultView(defaultView: View);
 }
