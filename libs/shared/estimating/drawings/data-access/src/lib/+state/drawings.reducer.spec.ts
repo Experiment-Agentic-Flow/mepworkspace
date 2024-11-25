@@ -16,9 +16,6 @@ import {
   convertDrawingError,
   convertDrawingSuccess,
   convertDrawings,
-  createDrawingVersion,
-  createDrawingVersionError,
-  createDrawingVersionSuccess,
   deleteDrawingOverlaySuccess,
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
@@ -1162,50 +1159,6 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.drawingsList).toBe(initialState.drawingsList);
-    });
-  });
-
-  describe('createDrawingVersionSuccess', () => {
-    it('should set isDrawingSwapComplete to be true', () => {
-      const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: false };
-      const action = createDrawingVersionSuccess({
-        activeVersionId: 'a',
-        inactiveVersionId: 'b',
-      });
-
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDrawingSwapComplete).toBe(true);
-    });
-  });
-
-  describe('createDrawingVersionError', () => {
-    it('should set isDrawingSwapError to be true', () => {
-      const state: DrawingsState = <DrawingsState>{ isDrawingSwapError: false };
-      const action = createDrawingVersionError();
-
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDrawingSwapError).toBe(true);
-    });
-  });
-
-  describe('createDrawingVersion', () => {
-    it('should set isDrawingSwapComplete and isDrawingSwapError to false', () => {
-      const originalDrawingId = 'originalId';
-      const revisedDrawingId = 'revisedId';
-      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = createDrawingVersion({
-        originalDrawingId,
-        revisedDrawingId,
-        revisedDrawingMatrix: transformMatrix,
-      });
-
-      const result: DrawingsState = drawingsReducer(state, action);
-
-      expect(result.isDrawingSwapComplete).toBe(false);
-      expect(result.isDrawingSwapError).toBe(false);
     });
   });
 

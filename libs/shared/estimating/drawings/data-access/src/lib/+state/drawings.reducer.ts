@@ -10,7 +10,6 @@ import {
   clearSelectedDrawingIds,
   convertDrawingError,
   convertDrawingSuccess,
-  createDrawingVersionSuccess,
   deleteDrawingOverlaySuccess,
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
@@ -86,8 +85,6 @@ export interface DrawingsState {
 
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   idsOfDrawingsWithAnnotations: string[];
-  isDrawingSwapComplete: boolean;
-  isDrawingSwapError: boolean;
   isLoadDrawingsWithAnnotationsSuccess: boolean;
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
   drawingsListFilterText: string;
@@ -113,8 +110,6 @@ export const initialState: DrawingsState = {
   busy: false,
 
   idsOfDrawingsWithAnnotations: [],
-  isDrawingSwapComplete: false,
-  isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
   activeSort: { sortBy: 'name', sortOrder: 'asc' },
   drawingsListFilterText: '',
@@ -379,10 +374,6 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(createDrawingVersionSuccess, (state) => ({
-    ...state,
-    isDrawingSwapComplete: true,
-  })),
   on(editDrawingName, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName),

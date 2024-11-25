@@ -128,9 +128,6 @@ export class DrawingsFacade {
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 
-  isDrawingSwapComplete$ = this.store.select(drawingsQuery.getIsDrawingSwapComplete);
-  isDrawingSwapError$ = this.store.select(drawingsQuery.getIsDrawingSwapError);
-
   isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
 
   activeSort$ = this.store.select(drawingsQuery.getActiveSort);
