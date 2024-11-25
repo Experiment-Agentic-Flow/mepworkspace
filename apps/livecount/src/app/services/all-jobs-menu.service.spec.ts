@@ -28,7 +28,7 @@ describe('AllJobsMenuService', () => {
     livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
       enableTrimbleConnectProjects$: EMPTY,
     });
-    
+
     authenticateApi = MockService(AuthenticateApi, {
       hasIdToken$: EMPTY,
     });
@@ -49,47 +49,59 @@ describe('AllJobsMenuService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initialize allJobsMenu$ with an empty array when feature flag is false', () => {
+  it('should initialize allJobsMenu$ with an empty array when feature flag is false', (done) => {
     const subject = TestBed.inject(AllJobsMenuService);
 
-    subject.allJobsMenu$.subscribe((menu) => {
-      expect(menu).toEqual([]);
-    });
+    setTimeout(() => {
+      subject.allJobsMenu$.subscribe((menu) => {
+        expect(menu).toEqual([]);
+        done();
+      });
+    }, 0);
   });
 
-  it('should return allJobs when FF is true and comes from browser app with connect license', () => {
+  it('should return allJobs when FF is true and comes from browser app with connect license', (done) => {
     featureFlagsApi.getFlagStatus = () => signal(true);
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
     authenticateApi.hasIdToken$ = of(true);
-    
+
     const subject = TestBed.inject(AllJobsMenuService);
 
-    subject.allJobsMenu$.subscribe((menu) => {
-      expect(menu[0].id).toBe('menuAllJobs');
-    });
+    setTimeout(() => {
+      subject.allJobsMenu$.subscribe((menu) => {
+        expect(menu[0].id).toBe('menuAllJobs');
+        done();
+      });
+    }, 0);
   });
 
-  it('should return an empty array when FF is true and comes from browser app but with no connect license', () => {    
+  it('should return an empty array when FF is true and comes from browser app but with no connect license', (done) => {
     featureFlagsApi.getFlagStatus = () => signal(true);
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(false);
     authenticateApi.hasIdToken$ = of(true);
 
     const subject = TestBed.inject(AllJobsMenuService);
 
-    subject.allJobsMenu$.subscribe((menu) => {
-      expect(menu).toEqual([]);
-    });
+    setTimeout(() => {
+      subject.allJobsMenu$.subscribe((menu) => {
+        expect(menu).toEqual([]);
+        done();
+      });
+    }, 0);
   });
 
-  it('should return an empty array when FF is true but does not come from browser app with connect license', () => {
+  it('should return an empty array when FF is true but does not come from browser app with connect license', (done) => {
     featureFlagsApi.getFlagStatus = () => signal(true);
     livecountConnectLicenseService.enableTrimbleConnectProjects$ = of(true);
     authenticateApi.hasIdToken$ = of(false);
-    
+
     const subject = TestBed.inject(AllJobsMenuService);
-    
-    subject.allJobsMenu$.subscribe((menu) => {
-      expect(menu).toEqual([]);
-    });
+
+    setTimeout(() => {
+      subject.allJobsMenu$.subscribe((menu) => {
+        expect(menu).toEqual([]);
+        done();
+      });
+    }, 0);
   });
 });
