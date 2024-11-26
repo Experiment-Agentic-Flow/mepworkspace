@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { PreviousRouteService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { cloneDeep } from 'lodash';
@@ -22,10 +23,11 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
 
   constructor(
     private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
   ) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
+    
     this.customerFacade.allCustomer$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -61,6 +63,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   onCompanySelectionFormSubmit(e) {
+   
     if (this.previousCustomer != null && this.previousCustomer.accountId === this.selectedCustomer.accountId) {
       this.licenseFacade.license$.pipe(takeUntil(this.unsubscribe$)).subscribe((license) => {
         if (license == null) {
