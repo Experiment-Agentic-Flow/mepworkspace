@@ -127,7 +127,8 @@ export const environment = {
       manufacturerSegmentation: '388acf4a-bd33-4b3e-88f0-31733c9e4957',
       qbr: '7d3c8e6f-586d-40c1-b776-a15c61fa1131',
       sellerMap: 'be4f9a92-acdf-42d1-be69-c29195d7d744',
-      contractorPrioritization: 'eb76e353-19e1-4b05-b6a7-ef3c5c2c2f58'
+      contractorPrioritization: 'eb76e353-19e1-4b05-b6a7-ef3c5c2c2f58',
+      sxQuoteAndOrderSupport: 'cf95a459-32e8-4a39-8020-5671b19cf6fd'
     }
   }
 };

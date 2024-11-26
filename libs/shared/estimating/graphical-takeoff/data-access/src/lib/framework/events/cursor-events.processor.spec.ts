@@ -4,7 +4,8 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
-  MiscFabricGroupType
+  FabricReviewCircle,
+  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -15,18 +16,26 @@ import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import Utilities from '../core/utilities';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
 
+  let autocountApi: AutocountApi;
   let contextProcessor: ContextProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let utilities: Utilities;
 
   let mouseEvent: MouseEvent;
   let windowEvent: MouseEvent;
   let target;
 
   beforeEach(() => {
+    autocountApi = MockService(AutocountApi, {
+      updateSelectedMatches: jest.fn(),
+    });
+
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
 
@@ -36,6 +45,9 @@ describe('CursorEventsProcessor', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     windowEvent = {
       which: 2,
@@ -57,8 +69,10 @@ describe('CursorEventsProcessor', () => {
 
     subject = TestBed.configureTestingModule({
       providers: [
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: ContextProcessor, useValue: contextProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: Utilities, useValue: utilities },
       ],
     }).inject(CursorEventsProcessor);
   });
@@ -160,26 +174,28 @@ describe('CursorEventsProcessor', () => {
     });
 
     [false, true].forEach((selected) => {
-      it('should invoke updateAnnotationReviewCallback with select status changed', () => {
+      it(`should update match selection from ${selected} to ${!selected}`, () => {
         mouseEvent = {
           button: MOUSE_EVENT_BUTTON.left,
         } as MouseEvent;
 
-        const target: any = {
+        const target = {
+          searchId: 'test-search-id',
+          className: 'match1',
           selected: selected,
           groupType: MiscFabricGroupType.reviewCircle,
-          set() {},
-        };
+          set: jest.fn() as any,
+        } as FabricReviewCircle;
 
         subject.onMouseDown(mouseEvent, target);
 
-        target.selected = !selected;
-        const args = {
-          name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
-          type: 'notify',
-          data: { target },
-        };
-        expect(CallbackInvoker.invoke as jest.Mock).toHaveBeenCalledWith(args);
+        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith([
+          {
+            searchId: 'test-search-id',
+            className: 'match1',
+            selected: !selected,
+          },
+        ]);
       });
     });
 
@@ -322,7 +338,7 @@ describe('CursorEventsProcessor', () => {
   describe('getMostRecentPointer()', () => {
     it('should return fabric pointer from window.event if available', () => {
       jest.spyOn(window, 'event', 'get').mockReturnValue(windowEvent);
-      jest.spyOn(ActiveCanvas.canvas,'getPointer').mockImplementation((e) => ({
+      jest.spyOn(ActiveCanvas.canvas, 'getPointer').mockImplementation((e) => ({
         x: 1000 + (e as MouseEvent).offsetX,
         y: 2000 + (e as MouseEvent).offsetY,
       }));

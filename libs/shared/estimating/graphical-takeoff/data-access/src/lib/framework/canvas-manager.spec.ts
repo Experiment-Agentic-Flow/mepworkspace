@@ -3220,22 +3220,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateAnnotationReviewStyle', () => {
-    it('should setObjectSpecialStyle', () => {
-      const annotation: any = {};
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationReviewStyle(annotation);
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
-    });
-
-    it('should requestRenderAll', () => {
-      const annotation: any = {};
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationReviewStyle(annotation);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-  });
-
   describe('updateObjectAdderElevationValue', () => {
     let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
