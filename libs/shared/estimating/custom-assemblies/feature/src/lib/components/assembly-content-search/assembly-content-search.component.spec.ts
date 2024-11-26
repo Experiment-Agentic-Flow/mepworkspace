@@ -426,7 +426,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 3,
         laborQuantity: 5,
-        measureType: MeasureType.Length,
+        measureType: 'length', 
         modelSources: ['buildingData'],
       },
     };
@@ -456,7 +456,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 0,
         laborQuantity: 5,
-        measureType: MeasureType.Count,
+        measureType: 'count',
         modelSources: ['buildingData'],
       },
     };
@@ -502,7 +502,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 7,
         laborQuantity: 0,
-        measureType: MeasureType.Count,
+        measureType: 'count',
         modelSources: ['buildingData'],
       },
     };
@@ -516,7 +516,7 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 7,
         laborQuantity: 0,
-        measureType: MeasureType.Length,
+        measureType: 'length',
         modelSources: ['buildingData'],
       },
     };

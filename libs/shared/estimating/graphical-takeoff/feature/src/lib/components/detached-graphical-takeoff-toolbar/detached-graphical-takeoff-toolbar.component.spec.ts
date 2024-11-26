@@ -1,18 +1,18 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
+import { signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
@@ -22,11 +22,30 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let toolsService: ToolsService;
 
   beforeEach(async () => {
-    drawingCompareApi = MockService(DrawingCompareApi);
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      get drawingCompareMode() {
+        return signal(false);
+      },
+    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool$() {
         return EMPTY;
+      },
+      get polarMode() {
+        return signal(false);
+      },
+      get isCrossHairEnabled() {
+        return signal(false);
+      },
+      get pointText() {
+        return signal(false);
+      },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
+      get canvasTool() {
+        return signal({} as CanvasTool);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -36,6 +55,8 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
     (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'modeToolId' } as CanvasCommand]);
+    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([{ id: 'drawingToolId' } as CanvasCommand]);
+    (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -44,6 +65,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
+            reRenderOnLangChange: false,
           },
         }),
       ],

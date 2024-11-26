@@ -4,7 +4,7 @@ import { ModelGridConfig } from './configuration/model-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
@@ -141,13 +141,12 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    let updatedModel = event.oldData;
-    if (updatePropertyName === 'name') {
-      updatedModel.name = event.newData[updatePropertyName];
-    } else if (updatePropertyName === 'status') {
-      updatedModel.status = event.newData[updatePropertyName];
-    }
-    this.modelsFacade.updateModel(updatedModel);
+    let updateModelRequest: Update3DModelRequest = {
+      id: event.key,
+      fieldName: updatePropertyName,
+      updatedValue: event.newData[updatePropertyName],
+    };
+    this.modelsFacade.updateModel(updateModelRequest);
   };
 
   //Emits when the header checkbox's value is changed.

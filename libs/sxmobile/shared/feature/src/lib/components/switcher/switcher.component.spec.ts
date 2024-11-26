@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SwitcherComponent } from './switcher.component';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, Renderer2 } from '@angular/core';
-import { DistributorIndustry } from "@hcworkspace/shared/content/distributor/management/model";
+import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('SwitcherComponent', () => {
   let component: SwitcherComponent;
@@ -14,10 +14,7 @@ describe('SwitcherComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SwitcherComponent],
-      providers: [
-        Renderer2,
-        { provide: ElementRef, useValue: mockElementRef },
-      ],
+      providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
@@ -71,7 +68,7 @@ describe('SwitcherComponent', () => {
     expect(component.fullButtonSize).toBe(false);
   });
 
-  [true, false].forEach(next => {
+  [true, false].forEach((next) => {
     it('should update fullButtonSize based on screen size check', () => {
       component.checkForScreenSize = next;
 
@@ -92,7 +89,7 @@ describe('SwitcherComponent', () => {
       activeBtn: DistributorIndustry.P,
       expected: DistributorIndustry.E,
     },
-  ].forEach(next => {
+  ].forEach((next) => {
     it('should set activeBtn correctly and toggle dropdown on handleValueChanges', () => {
       component.toggleDropdown();
       component.activeBtn = next.activeBtn;
@@ -150,7 +147,6 @@ describe('SwitcherComponent', () => {
   });
 
   describe('Click outside', () => {
-
     it('should call onClickOutside when a document click occurs outside the component', () => {
       jest.spyOn(component, 'onClickOutside');
       component.dropdownOpen = true;
