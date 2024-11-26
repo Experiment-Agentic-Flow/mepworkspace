@@ -13,12 +13,14 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { By } from '@angular/platform-browser';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { signal } from '@angular/core';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 
 describe('DrawingCompareSetupContainerComponent ', () => {
   let component: DrawingCompareSetupContainerComponent ;
   let drawingCompareFacade: DrawingCompareFacade;
   let drawingsApi: DrawingsApi;
+  let estimatesApi: EstimatesApi;
   let fixture: ComponentFixture<DrawingCompareSetupContainerComponent>;
 
   beforeEach(async () => {
@@ -30,6 +32,10 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       get drawingCompareMode() {
         return signal(false);
       },
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId$: EMPTY,
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -60,6 +66,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       providers: [
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -87,6 +94,18 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     createComponent();
 
     expect(component.allActiveAndInactiveDrawings).toEqual(drawings);
+  });
+
+  it('should subscribe to selectedEstimateId$', () => {
+    const drawing = {
+      id: '1',
+      name: 'Drawing 1',
+      status: StatusType.NewVersion
+    } as Drawing;
+    estimatesApi.selectedEstimateId$ = of("1234");
+    createComponent();
+
+    expect(component.selectedEstimateId).toEqual("1234");
   });
 
   it('should subscribe to selectedDrawing$', () => {
@@ -341,8 +360,8 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
   describe('showDrawingCompareDrawingListDialog()', () => {
     it('should update the list of drawings with correct values for hasAnnotations', () => {
+      estimatesApi.selectedEstimateId$ = of('est1');
       createComponent();
-      component.selectedEstimateId = 'est1';
       drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
       jest.spyOn(drawingsApi, 'getDrawingsWithAnnotations');
 

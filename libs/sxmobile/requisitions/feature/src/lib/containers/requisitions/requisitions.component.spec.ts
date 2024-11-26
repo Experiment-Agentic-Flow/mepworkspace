@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RequsitionsComponent } from './requsitions.component';
+import { RequisitionsComponent } from './requisitions.component';
 import { MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { RequisitionStatuses } from '@hcworkspace/sxmobile/projects/model';
+import { SxmobileRequisitionsFacade } from "@hcworkspace/sxmobile/requisitions/data-access";
+import { RequisitionStatuses } from "@hcworkspace/sxmobile/requisitions/model";
+import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -14,19 +15,27 @@ class MepSpinnerDirectiveStub {
 }
 
 describe('RequsitionsComponent', () => {
-  let component: RequsitionsComponent;
-  let fixture: ComponentFixture<RequsitionsComponent>;
+  let component: RequisitionsComponent;
+  let fixture: ComponentFixture<RequisitionsComponent>;
 
   beforeEach(async () => {
-    const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+    const requisitionsFacadeStub = MockService(SxmobileRequisitionsFacade, {
       getRequisitionItems$: EMPTY,
       isRequisitionsLoadSuccess$: EMPTY,
       isRequisitionsLoadFailure$: EMPTY,
     });
 
+    const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+      setActiveMainRoute: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
-      declarations: [RequsitionsComponent, MepSpinnerDirectiveStub],
+      declarations: [RequisitionsComponent, MepSpinnerDirectiveStub],
       providers: [
+        {
+          provide: SxmobileRequisitionsFacade,
+          useFactory: () => requisitionsFacadeStub,
+        },
         {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
@@ -35,7 +44,7 @@ describe('RequsitionsComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RequsitionsComponent);
+    fixture = TestBed.createComponent(RequisitionsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -96,18 +105,18 @@ describe('RequsitionsComponent', () => {
 
   describe('onInit block', () => {
     it('should set showSpinner to true when isRequisitionsLoadSuccess$ emits', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const facade = TestBed.inject(SxmobileRequisitionsFacade);
 
-      projectsFacade.isRequisitionsLoadSuccess$ = of(true) as any;
+      facade.isRequisitionsLoadSuccess$ = of(true) as any;
       component.ngOnInit();
 
       expect(component.showSpinner).toBeFalsy();
     });
 
     it('should set showSpinner to true when isRequisitionsLoadFailure$ emits', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const facade = TestBed.inject(SxmobileRequisitionsFacade);
 
-      projectsFacade.isRequisitionsLoadFailure$ = of(true) as any;
+      facade.isRequisitionsLoadFailure$ = of(true) as any;
       component.ngOnInit();
 
       expect(component.showSpinner).toBeFalsy();
