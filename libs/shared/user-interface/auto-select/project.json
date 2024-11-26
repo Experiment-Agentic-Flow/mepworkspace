@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/auto-select/src/test.ts",
         "tsConfig": "libs/shared/user-interface/auto-select/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/auto-select/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/auto-select/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-auto-select"]
     }

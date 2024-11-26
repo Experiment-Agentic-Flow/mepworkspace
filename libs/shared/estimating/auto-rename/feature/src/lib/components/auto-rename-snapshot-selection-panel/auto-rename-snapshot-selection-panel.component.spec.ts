@@ -13,6 +13,8 @@ import { AutoRenameSnapshotSelectionPanelComponent } from './auto-rename-snapsho
 
 describe('AutoRenameSnapshotSelectionPanelComponent', () => {
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const autoRenameSnapshotSelectionPanelFacadeStub = MockService(AutoRenameSnapshotSelectionPanelFacade, {
       drawingNameSnapshotImageUrl$: EMPTY,
       isOpen$: EMPTY,
@@ -113,7 +115,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     });
 
     it('should cancel auto rename process when panel close button is clicked', () => {
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'cancelClicked');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'cancelClicked');
 
       snapshotSelectionSidePanel.close.emit();
 
@@ -153,7 +155,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     it('should emit event when drawing name preview panel is selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotAreaSelected');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotAreaSelected');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
 
@@ -168,7 +170,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     it('should emit event when drawing name preview panel edit selection is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotEditSelectionClicked');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotEditSelectionClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
 
@@ -213,7 +215,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     it('should emit event when sheet number preview panel is selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotAreaSelected');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotAreaSelected');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
 
@@ -228,7 +230,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     it('should emit event when sheet number preview panel edit selection is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotEditSelectionClicked');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotEditSelectionClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
 
@@ -245,7 +247,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     it('should cancel auto rename process when cancel button is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'cancelClicked');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'cancelClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
 
@@ -259,7 +261,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     it('should continue auto rename process with selected snapshot when continue button is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      spyOn(autoRenameSnapshotSelectionPanelFacade, 'continueClicked');
+      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'continueClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
 

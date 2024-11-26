@@ -1,5 +1,8 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
+using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
+using MEP.automation.drawingUpload.Pages;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -8,20 +11,35 @@ namespace liveCount_e2e.Steps.JobsSteps
   [Binding]
   public class DeleteJobFeatureSteps
   {
-    private JobsHelper _jobsHelper;
-    private JobsPage _jobsPage;
     private DeleteJobPopUpPage _deleteJobPopUpPage;
+    private DrawingsPage _drawingsPage;
+    private JobsPage _jobsPage;
+    private Spinners _spinners;
 
     public DeleteJobFeatureSteps
       (
       JobsPage jobsPage,
-      JobsHelper jobsHelper,
-      DeleteJobPopUpPage deleteJobPopUpPage
+      DeleteJobPopUpPage deleteJobPopUpPage,
+      Spinners spinners,
+      DrawingsPage drawingsPage
       )
     {
-      _jobsHelper = jobsHelper;
       _jobsPage = jobsPage;
       _deleteJobPopUpPage = deleteJobPopUpPage;
+      _spinners = spinners;
+      _drawingsPage = drawingsPage;
+    }
+
+    [Then(@"the job is present in list")]
+    public void ThenTheJobIsPresentInList()
+    {
+      Assert.True(_jobsPage.IsFirstJobDisplayed());
+    }
+
+    [Then(@"the jobs table is not present")]
+    public void ThenTheJobsTableIsNotPresent()
+    {
+      Assert.True(_jobsPage.NoJobsCardDisplayed());
     }
 
     [Then(@"the user cancels the deletion of the job")]
@@ -32,24 +50,16 @@ namespace liveCount_e2e.Steps.JobsSteps
       _deleteJobPopUpPage.ClickCancelJobDelete();
     }
 
-    [Then(@"the job is present in list")]
-    public void ThenTheJobIsPresentInList()
-    {
-      Assert.True(_jobsPage.IsFirstJobDisplayed());
-    }
-
     [Then(@"the user completes the deletion of the job")]
     public void ThenTheUserCompletesTheDeletionOfTheJob()
     {
+      _spinners.WaitForBigBlueSpinnerToBeVisible();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _drawingsPage.WaitForVisibilityOfAddDrawingsButton();
+      _jobsPage.ClickAllJobsButton();
       _jobsPage.ClickFirstJobDisplayed();
       _jobsPage.ClickDeleteJobButton();
       _deleteJobPopUpPage.ClickConfirmJobDelete();
-    }
-
-    [Then(@"the jobs table is not present")]
-    public void ThenTheJobsTableIsNotPresent()
-    {
-      Assert.True(_jobsPage.NoJobsCardDisplayed());
     }
   }
 }

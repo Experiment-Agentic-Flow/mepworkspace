@@ -4,7 +4,7 @@ import {
   DistributionBoardDetailsComponent,
   DistributionBoardEarthingComponent,
   DistributionBoardLoadingMethodComponent,
-  DistributionBoardProtectionComponent
+  DistributionBoardIncomerProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent } from '@hcworkspace/electricaldomain/protectivedevice/feature';
 import { SupplyComponent, SupplyProtectionComponent } from '@hcworkspace/electricaldomain/supply/feature';
@@ -104,8 +104,8 @@ export const appRoutes: Route[] = [
       { path: "boardloadingmethod/", redirectTo: "boardloadingmethod", pathMatch: 'prefix' },
       { path: "earthing", component: DistributionBoardEarthingComponent },
       { path: "earthing/", redirectTo: "earthing", pathMatch: 'prefix' },
-      { path: "protection", component: DistributionBoardProtectionComponent },
-      { path: "protection/", redirectTo: "protection", pathMatch: 'prefix' },
+      { path: "incomerprotection", component: DistributionBoardIncomerProtectionComponent },
+      { path: "incomerprotection/", redirectTo: "incomerprotection", pathMatch: 'prefix' },
       { path: "", redirectTo: "details", pathMatch: 'full' },
       { path: "**", redirectTo: "details", pathMatch: 'full' },
     ],

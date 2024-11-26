@@ -31,6 +31,8 @@ describe('AutoRenameEffects', () => {
   let actions$: ReplaySubject<Action>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
     actions$ = new ReplaySubject(1);
     const autoRenameDrawingImageServiceStub = MockService(AutoRenameDrawingImageService);
     const autoRenameServiceStub = MockService(AutoRenameService);
@@ -88,9 +90,13 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, 'sheet-number-shapshot-image-url');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .withArgs([coordinates], 'image-url-1')
-        .and.resolveTo(['croppedSnapshotUrl']);
+      jest
+        .spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
+        .mockImplementation((_coordinates, url) => {
+          if (url === 'image-url-1') {
+            return Promise.resolve(['croppedSnapshotUrl']);
+          }
+        });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.drawingNameSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -115,9 +121,13 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, '');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .withArgs([coordinates], 'image-url-1')
-        .and.resolveTo(['croppedSnapshotUrl']);
+      jest
+        .spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
+        .mockImplementation((_coordinates, url) => {
+          if (url === 'image-url-1') {
+            return Promise.resolve(['croppedSnapshotUrl']);
+          }
+        });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.drawingNameSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -143,9 +153,11 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotImageUrl, '');
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .withArgs([coordinates], 'image-url-1')
-        .and.rejectWith('error');
+      jest.spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs').mockImplementation((coords, url) => {
+        if (JSON.stringify(coords) === JSON.stringify([coordinates]) && url === 'image-url-1') {
+          return Promise.reject('error');
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.drawingNameSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -174,10 +186,8 @@ describe('AutoRenameEffects', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{}] as DrawingImage[]);
       const batchService = TestBed.inject(BatchService);
-      spyOn(batchService, 'splitAndDispatchRequests')
-        .withArgs(jasmine.anything(), undefined, jasmine.anything())
-        .and.callThrough();
-      spyOn(store, 'dispatch').and.callThrough();
+      jest.spyOn(batchService, 'splitAndDispatchRequests');
+      jest.spyOn(store, 'dispatch');
 
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
@@ -194,9 +204,7 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotCoordinates, {} as PatternSearchArea);
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'imageTextExtraction')
-        .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
-        .and.returnValue(of({} as ImageTextExtractionResponse));
+      jest.spyOn(autoRenameService, 'imageTextExtraction').mockReturnValue(of({} as ImageTextExtractionResponse));
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.imageTextExtraction$.subscribe((action) => emits.push(action));
@@ -216,9 +224,9 @@ describe('AutoRenameEffects', () => {
           store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
 
           const autoRenameService = TestBed.inject(AutoRenameService);
-          spyOn(autoRenameService, 'imageTextExtraction')
-            .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
-            .and.returnValue(of({} as ImageTextExtractionResponse).pipe(delay(500)));
+          jest
+            .spyOn(autoRenameService, 'imageTextExtraction')
+            .mockReturnValue(of({} as ImageTextExtractionResponse).pipe(delay(500)));
           const effect = TestBed.inject(AutoRenameEffects);
           const emits = [];
           effect.imageTextExtraction$.subscribe((action) => emits.push(action));
@@ -237,9 +245,7 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getDrawingNameSnapshotCoordinates, {} as PatternSearchArea);
       store.overrideSelector(AutoRenameSelectors.getSheetNumberSnapshotCoordinates, {} as PatternSearchArea);
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'imageTextExtraction')
-        .withArgs([{} as DrawingImage], {} as PatternSearchArea, {} as PatternSearchArea)
-        .and.returnValue(throwError('error'));
+      jest.spyOn(autoRenameService, 'imageTextExtraction').mockReturnValue(throwError('error'));
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.imageTextExtraction$.subscribe((action) => emits.push(action));
@@ -255,9 +261,7 @@ describe('AutoRenameEffects', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getSelectedRenameDrawings, [{} as DrawingRename]);
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'renameDrawings')
-        .withArgs([{} as DrawingRename])
-        .and.returnValue(of(true));
+      jest.spyOn(autoRenameService, 'renameDrawings').mockReturnValue(of(true));
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.renameDrawings$.subscribe((action) => emits.push(action));
@@ -271,9 +275,7 @@ describe('AutoRenameEffects', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getSelectedRenameDrawings, [{} as DrawingRename]);
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'renameDrawings')
-        .withArgs([{} as DrawingRename])
-        .and.returnValue(of(false));
+      jest.spyOn(autoRenameService, 'renameDrawings').mockReturnValue(of(false));
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.renameDrawings$.subscribe((action) => emits.push(action));
@@ -287,9 +289,7 @@ describe('AutoRenameEffects', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getSelectedRenameDrawings, [{} as DrawingRename]);
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'renameDrawings')
-        .withArgs([{} as DrawingRename])
-        .and.returnValue(throwError('error'));
+      jest.spyOn(autoRenameService, 'renameDrawings').mockReturnValue(throwError('error'));
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.renameDrawings$.subscribe((action) => emits.push(action));
@@ -305,9 +305,7 @@ describe('AutoRenameEffects', () => {
           const store = TestBed.inject(MockStore);
           store.overrideSelector(AutoRenameSelectors.getSelectedRenameDrawings, [{} as DrawingRename]);
           const autoRenameService = TestBed.inject(AutoRenameService);
-          spyOn(autoRenameService, 'renameDrawings')
-            .withArgs([{} as DrawingRename])
-            .and.returnValue(of(true).pipe(delay(500)));
+          jest.spyOn(autoRenameService, 'renameDrawings').mockReturnValue(of(true).pipe(delay(500)));
           const effect = TestBed.inject(AutoRenameEffects);
           const emits = [];
           effect.renameDrawings$.subscribe((action) => emits.push(action));
@@ -333,9 +331,14 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getActiveSnapshotMode, SnapshotMode.SheetNumber);
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .withArgs([coordinates], 'image-url-1')
-        .and.resolveTo(['croppedSnapshotUrl']);
+      jest
+        .spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
+        .mockResolvedValueOnce(['croppedSnapshotUrl'])
+        .mockImplementation((_coordinates, url) => {
+          if (url === 'image-url-1') {
+            return Promise.resolve(['croppedSnapshotUrl']);
+          }
+        });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.sheetNumberSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -358,9 +361,11 @@ describe('AutoRenameEffects', () => {
       store.overrideSelector(AutoRenameSelectors.getActiveSnapshotMode, SnapshotMode.SheetNumber);
       const coordinates = {} as PatternSearchArea;
       const autoRenameDrawingImageService = TestBed.inject(AutoRenameDrawingImageService);
-      spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs')
-        .withArgs([coordinates], 'image-url-1')
-        .and.rejectWith('error');
+      jest.spyOn(autoRenameDrawingImageService, 'getCroppedImageDataURLs').mockImplementation((coords, url) => {
+        if (JSON.stringify(coords) === JSON.stringify([coordinates]) && url === 'image-url-1') {
+          return Promise.reject('error');
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.sheetNumberSnapshotCrop$.subscribe((action) => emits.push(action));
@@ -405,11 +410,11 @@ describe('AutoRenameEffects', () => {
 
     it('should retry to verify image extraction status again when image text extraction status is processing', fakeAsync(() => {
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'verifyImageTextExtractionStatus')
-        .withArgs('id-1')
-        .and.returnValue(
-          of({ status: ImageTextExtractionStatus.FINISHED, id: 'id-1', data: [{} as ExtractedImageText] })
-        );
+      jest.spyOn(autoRenameService, 'verifyImageTextExtractionStatus').mockImplementation((id) => {
+        if (id === 'id-1') {
+          return of({ status: ImageTextExtractionStatus.FINISHED, id: 'id-1', data: [{} as ExtractedImageText] });
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.verifyImageTextExtractionStatus$.subscribe((action) => emits.push(action));
@@ -430,7 +435,7 @@ describe('AutoRenameEffects', () => {
 
     it('should cancel request verify image text extraction status and should not verify image text extraction status again', fakeAsync(() => {
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'verifyImageTextExtractionStatus');
+      jest.spyOn(autoRenameService, 'verifyImageTextExtractionStatus');
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.verifyImageTextExtractionStatus$.subscribe((action) => emits.push(action));
@@ -449,13 +454,15 @@ describe('AutoRenameEffects', () => {
 
     it('should cancel retry request for verify image text extraction status', fakeAsync(() => {
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'verifyImageTextExtractionStatus')
-        .withArgs('id-1')
-        .and.returnValue(
-          of({ status: ImageTextExtractionStatus.FINISHED, id: 'id-1', data: [{} as ExtractedImageText] }).pipe(
-            delay(500)
-          )
-        );
+      jest.spyOn(autoRenameService, 'verifyImageTextExtractionStatus').mockImplementation((id) => {
+        if (id === 'id-1') {
+          return of({
+            status: ImageTextExtractionStatus.PROCESSING,
+            id: 'id-1',
+            data: [{} as ExtractedImageText],
+          }).pipe(delay(500));
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.verifyImageTextExtractionStatus$.subscribe((action) => emits.push(action));
@@ -474,7 +481,11 @@ describe('AutoRenameEffects', () => {
 
     it('should dispatch failure action when retry image extraction status got failed', fakeAsync(() => {
       const autoRenameService = TestBed.inject(AutoRenameService);
-      spyOn(autoRenameService, 'verifyImageTextExtractionStatus').withArgs('id-1').and.returnValue(throwError('error'));
+      jest.spyOn(autoRenameService, 'verifyImageTextExtractionStatus').mockImplementationOnce((id) => {
+        if (id === 'id-1') {
+          return throwError('error');
+        }
+      });
       const effect = TestBed.inject(AutoRenameEffects);
       const emits = [];
       effect.verifyImageTextExtractionStatus$.subscribe((action) => emits.push(action));
@@ -493,7 +504,7 @@ describe('AutoRenameEffects', () => {
   describe('drawingsSelectionContinueFinished$', () => {
     it('should dispatch image Text Extraction Finished action', () => {
       const nameFormatterService = TestBed.inject(NameFormatterService);
-      spyOn(nameFormatterService, 'formatOCRDrawingsResults').and.returnValue([{} as AutoRenameResult]);
+      jest.spyOn(nameFormatterService, 'formatOCRDrawingsResults').mockReturnValue([{} as AutoRenameResult]);
       const store = TestBed.inject(MockStore);
       store.overrideSelector(AutoRenameSelectors.getExtractedDrawings, [{} as ExtractedImageText]);
       const effect = TestBed.inject(AutoRenameEffects);

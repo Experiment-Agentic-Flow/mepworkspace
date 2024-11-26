@@ -1,4 +1,4 @@
-import { Directive, Input, WritableSignal } from '@angular/core';
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -6,13 +6,12 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -72,8 +71,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
-  
-  let selectedItemSignalService: SelectedItemsSignalService;
+
   let estimateTakeoffFacade: EstimateTakeoffFacade;
 
   beforeEach(() => {
@@ -119,6 +117,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       isAnnotationGroupUpdated$: of(false),
       deleteLineItem() {},
       isTypicalsEnabled$: of(false),
+      isTypicalsGraphicalTakeoffEnabled$: of(false),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -150,10 +149,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
     estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
-
-    selectedItemSignalService = MockService(SelectedItemsSignalService);
-    selectedItemSignalService.setSelectedItems = jest.fn();
-    selectedItemSignalService.getSelectedItems = jest.fn();
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -199,8 +194,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
-        { provide: SelectedItemsSignalService, useValue: selectedItemSignalService },
-        { provide: Router, useFactory: () => router },        
+        { provide: Router, useFactory: () => router },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -213,7 +207,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       })
       .compileComponents();
   });
-
 
   function initComponent() {
     fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -246,7 +239,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isTypicalsEnabled).toBeTruthy();
   });
 
-  it('should set isTypicalsEnabled to false when typicals feature enabled', () => {
+  it('should set isTypicalsEnabled to false when typicals feature is not enabled', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
@@ -255,6 +248,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
     component.ngOnInit();
 
     expect(component.isTypicalsEnabled).toBeFalsy();
+  });
+
+  it('should set isTypicalsGraphicalTakeoffEnabled to true when TypicalsGraphicalTakeoff feature enabled', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeTruthy();
+  });
+
+  it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature is not enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(false);
+
+    component.ngOnInit();
+
+    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeFalsy();
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
@@ -863,7 +877,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       window.dispatchEvent(new Event('resize'));
 
       expect(noDataSpan.innerHTML).not.toContain('class="nodatatext-content"');
-    })
+    });
   });
 
   it('should show the corect numers of rows based on datasource', async () => {
@@ -1653,12 +1667,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toEqual(true);
     });
 
+    it('should be visible while isTypicalsGraphicalTakeoffEnabled is enabled and hasGraphicalTakeoff is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.hasGraphicalTakeoff = true;
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      const isVisible = item.visible;
+
+      expect(isVisible).toEqual(true);
+    });
+
     it('should NOT be visible while isTypicalsEnabled is true and hasGraphicalTakeoff is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = true;
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      const isVisible = item.visible;
+
+      expect(isVisible).toEqual(false);
+    });
+
+    it('should NOT be visible while isTypicalsGraphicalTakeoffEnabled is false and hasGraphicalTakeoff is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(false);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = false;
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
@@ -1710,8 +1754,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
-      const selectedItemSignalService = TestBed.inject(SelectedItemsSignalService);
-      selectedItemSignalService.setSelectedItems = jest.fn();
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      selectedItemsSignalService.setSelectedItems = jest.fn();
 
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
@@ -1724,8 +1768,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.openCreateTypicalsDialog();
 
-      expect(selectedItemSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
-      expect(selectedItemSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -3530,11 +3574,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(preventDefaultSpy).not.toHaveBeenCalled();
   });
 
-  it('should select the rows that contain the items that are in selectedItemsSignal', () => {
+  it('should select the rows that contain the items that are return by getSelectedItems from typicalsApi', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
     initComponent();
     const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+    selectedItemsSignalService.setSelectedItems = jest.fn();
     const mockEstimateLineItemsIds = ['id1', 'id2'];
     const mockSelectedItems = [{ id: 'id1' } as EstimateLineItem, { id: 'id2' } as EstimateLineItem];
 
@@ -3554,10 +3599,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(mockEstimateLineItemsIds, false);
   });
 
-  it('should deselect all the rows when there are no items selected in selectedItemsSignal', () => {
+  it('should deselect all the rows when there are no items selected in selectedItems from typicalsApi', () => {
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
     initComponent();
+    const typicalsApi = TestBed.inject(TypicalsApi);
+    typicalsApi.getTypicalDefinition = jest.fn();
     const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
 
     component.mepGrid.dxGrid = <any>{

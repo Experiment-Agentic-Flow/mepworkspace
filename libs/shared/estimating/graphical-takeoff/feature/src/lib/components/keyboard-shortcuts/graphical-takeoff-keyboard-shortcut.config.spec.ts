@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let autocountApi: AutocountApi;
@@ -20,14 +21,14 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
-      drawPrimarySearch: jasmine.createSpy('autocountApi.drawPrimarySearch'),
+      drawPrimarySearch: jest.fn(),
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      selectPreviousDrawing: jasmine.createSpy('drawingApi.selectPreviousDrawing'),
-      selectNextDrawing: jasmine.createSpy('drawingApi.selectNextDrawing'),
-      selectPreviouslySelectedDrawing: jasmine.createSpy('drawingApi.selectPreviouslySelectedDrawing'),
-      selectNextSelectedDrawing: jasmine.createSpy('drawingApi.selectNextSelectedDrawing'),
+      selectPreviousDrawing: jest.fn(),
+      selectNextDrawing: jest.fn(),
+      selectPreviouslySelectedDrawing: jest.fn(),
+      selectNextSelectedDrawing: jest.fn(),
     });
 
     stateService = MockService(StateService, {
@@ -35,13 +36,13 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     });
 
     translocoService = MockService(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key: string) => key as any);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolHotkeyService = MockService(ToolHotkeyService);
-    spyOn(toolHotkeyService, 'buildHotkeyBindingFromMultipleBindings').and.callFake((bindings: string[]) =>
+    jest.spyOn(toolHotkeyService, 'buildHotkeyBindingFromMultipleBindings').mockImplementation((bindings: string[]) =>
       bindings.join(' + ')
     );
 
@@ -324,18 +325,18 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       const keyboardShortcutConfig = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
 
       const shortcut1: KeyboardShortcutData = {
-        callback: jasmine.createSpy('shortcut1.callback'),
+        callback: jest.fn(),
         combo$: of('Ctrl+shortcut1'),
         description: 'shortcut1',
       };
       const shortcut2: KeyboardShortcutData = {
-        callback: jasmine.createSpy('shortcut2.callback'),
+        callback: jest.fn(),
         combo$: of('Shift+shortcut2'),
         description: 'shortcut2',
       };
 
       const shortcut3: KeyboardShortcutData = {
-        callback: jasmine.createSpy('shortcut3.callback'),
+        callback: jest.fn(),
         combo$: of('Alt+shortcut3'),
         description: 'shortcut3',
       };

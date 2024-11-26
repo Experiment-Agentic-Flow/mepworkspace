@@ -8,7 +8,7 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TypicalsFacade, SelectedItemsSignalService } from '@hcworkspace/hcui/typicals/data-access';
+import { TypicalsFacade, HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -17,6 +17,7 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
 import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { cloneDeep, isEqual } from 'lodash';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'manage-typicals',
@@ -35,6 +36,7 @@ import { cloneDeep, isEqual } from 'lodash';
     NgxTrimDirectiveModule,
     TypicalItemsGridComponent,
     WorkBreakdownQuantityGridComponent,
+    HcuiTypicalsDataAccessModule
   ],
   providers: [
     {
@@ -88,7 +90,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     private typicalsFacade: TypicalsFacade,
     private estimatesApi: EstimatesApi,
     private wbsApi: HcuiWbsApi,
-    private selectedItemsSignalService: SelectedItemsSignalService
+    private estimatesTakeoffApi: EstimateTakeoffApi
   ) {
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
@@ -138,7 +140,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         .subscribe((typicalDefinition) => {
           this.typicalDefinition = cloneDeep(typicalDefinition);
           this.selectedEstimateLineItems = this.typicalDefinition.items;
-          this.selectedItemsSignalService.setSelectedItems(this.typicalDefinition.items);
+          this.estimatesTakeoffApi.setSelectedItems(this.typicalDefinition.items);
           this.estimateLineItemIds = this.typicalDefinition.items.map((item) => item.id);
           this.manageTypicalsForm.get('typicalsName').setValue(this.typicalDefinition.typicalHeaderName);
           this.wbsTags = cloneDeep(this.typicalDefinition.tags);
@@ -149,7 +151,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
         });
     } else {
-      this.selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
+      this.selectedEstimateLineItems = this.estimatesTakeoffApi.getSelectedItems();
       this.estimateLineItemIds = this.selectedEstimateLineItems.map((item) => item.id);
       this.showTypicalPopUp = true;
     }
@@ -260,7 +262,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     const index = this.wbsTags.findIndex((item) => item.id === wbsTag.id);
     if (index === -1) {
       this.wbsTags.push(wbsTag);
-    } else if (wbsTag.quantity === 0) {
+    } else if (!this.isEditTypicals && wbsTag.quantity === 0) {
       this.wbsTags.splice(index, 1);
     } else {
       this.wbsTags[index] = wbsTag;
@@ -269,7 +271,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemIds: string[]): void {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
-    this.selectedItemsSignalService.deleteSelectedItems(estimateLineItemIds);
+    this.estimatesTakeoffApi.deleteSelectedItems(estimateLineItemIds);
   }
 
   ngOnDestroy(): void {
