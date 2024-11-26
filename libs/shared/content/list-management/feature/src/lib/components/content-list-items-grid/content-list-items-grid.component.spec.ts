@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListItemFacade,
-  ContentListManagementFacade,
+  ContextFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
@@ -55,8 +55,8 @@ describe('ContentListItemsGridComponent', () => {
       region: signal('US' as Region),
     });
 
-    const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      isShowSanitizedContent: signal(false),
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -106,8 +106,8 @@ describe('ContentListItemsGridComponent', () => {
           useValue: MockService(RegionService),
         },
         {
-          provide: ContentListManagementFacade,
-          useFactory: () => contentListManagementFacade,
+          provide: ContextFacade,
+          useFactory: () => contextFacade,
         },
       ],
     })
@@ -384,8 +384,8 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     it('should disable add item when sanitization filter is applied', () => {
-      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.isShowSanitizedContent = signal(true);
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
       initializeComponent(false, {
         isAddItemEnabled: signal(true),
       });
@@ -467,8 +467,8 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       it('should disable create item when sanitization filter is applied', () => {
-        const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-        contentListManagementFacade.isShowSanitizedContent = signal(true);
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
         initializeComponent(false, {
           isAddItemEnabled: signal(true),
         });

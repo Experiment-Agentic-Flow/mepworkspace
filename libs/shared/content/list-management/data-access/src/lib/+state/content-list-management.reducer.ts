@@ -2,6 +2,7 @@ import { Action, ActionReducer, INIT, combineReducers, createFeatureSelector } f
 import { ContentListItemState, contentListItemReducer } from './list-item/content-list-item.reducer';
 import { ContentListState, contentListReducer } from './list/content-list.reducer';
 import * as ContentListManagementActions from './content-list-management.actions';
+import { contextReducer, ContextState } from './context/context.reducer';
 
 export const CONTENT_LIST_MANAGEMENT_FEATURE_KEY = 'contentListManagement';
 export const getContentListManagementState = createFeatureSelector<ContentListManagementState>(
@@ -15,20 +16,13 @@ export interface ContentListManagementPartialState {
 export interface ContentListManagementState {
   list: ContentListState;
   listItems: ContentListItemState;
-  showSanitizedContent: boolean;
+  context: ContextState;
 }
 
 export const contentListManagementReducer = combineReducers<ContentListManagementState>({
   list: contentListReducer,
   listItems: contentListItemReducer,
-  showSanitizedContent: (state = false, action: Action) => {
-    switch (action.type) {
-      case ContentListManagementActions.showSanitizedContent.type:
-        return true;
-      default:
-        return state;
-    }
-  },
+  context: contextReducer,
 });
 
 const clearStateActionTypes = [ContentListManagementActions.clearState.type] as string[];

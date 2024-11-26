@@ -2,14 +2,14 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { ContentListFacade, ContentListItemFacade, ContentListManagementFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ContentListItemFacade, ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { featureScopeName } from '../../transloco.scope';
-import { CUSTOM_ELEMENTS_SCHEMA, input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -29,8 +29,8 @@ describe('ContentListTreeComponent', () => {
     jest.resetAllMocks();
 
     contentListFacade = MockService(ContentListFacade);
-    const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      isShowSanitizedContent: signal(false),
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
     });
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
@@ -91,8 +91,8 @@ describe('ContentListTreeComponent', () => {
           useValue: contentListItemFacade,
         },
         {
-          provide: ContentListManagementFacade,
-          useFactory: () => contentListManagementFacade,
+          provide: ContextFacade,
+          useFactory: () => contextFacade,
         }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -245,8 +245,8 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should disable import items when sanitization filter is applied', () => {
-          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.isShowSanitizedContent = signal(true);
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
           initComponent();
 
           const importItemsButton = queryImportItemsButton();
@@ -286,8 +286,8 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should disable sanitization warning icon when sanitization filter is applied', () => {
-          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.isShowSanitizedContent = signal(true);
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
           initComponent();
 
           const notificationButton = queryNotificationButton();
@@ -319,8 +319,8 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when sanitization filter is applied', () => {
-          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.isShowSanitizedContent = signal(true);
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -430,8 +430,8 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when sanitization fitler is applied', () => {
-          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.isShowSanitizedContent = signal(true);
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
           initComponent();
 
           const editButton = queryEditToolbarItem();
@@ -484,8 +484,8 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when sanitization filter is applied', () => {
-          const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-          contentListManagementFacade.isShowSanitizedContent = signal(true);
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -775,8 +775,8 @@ describe('ContentListTreeComponent', () => {
       jest.spyOn(contentListFacade, 'listMoved');
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
-      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.isShowSanitizedContent = signal(true);
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
       initComponent();
       const componentStub = {
         getVisibleRows() {

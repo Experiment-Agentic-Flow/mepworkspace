@@ -2,20 +2,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemsNotificationCardComponent } from './items-notification-card.component';
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { MockService } from 'ng-mocks';
-import { ContentListManagementFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
 describe('ItemsNotificationCardComponent', () => {
   let component: ItemsNotificationCardComponent;
   let fixture: ComponentFixture<ItemsNotificationCardComponent>;
 
   beforeEach(() => {
-    const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      showSanitizedContentSignal: signal(false),
-    });
+    const contextFacade = MockService(ContextFacade);
     TestBed.configureTestingModule({
       declarations: [ItemsNotificationCardComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [{ provide: ContentListManagementFacade, useFactory: () => contentListManagementFacade }],
+      providers: [{ provide: ContextFacade, useFactory: () => contextFacade }],
     }).compileComponents();
   });
 
@@ -43,13 +41,13 @@ describe('ItemsNotificationCardComponent', () => {
 
   describe('View Sanitized Item', () => {
     it('should send an action when sanitization filter is applied', () => {
-      const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      jest.spyOn(contentListManagementFacade, 'showSanitizedContent');
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'showSanitizedContent');
       initializeComponent();
       
       component.onViewSanitizedItemsClicked();
 
-      expect(contentListManagementFacade.showSanitizedContent).toHaveBeenCalled();
+      expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
     });
   });
 });

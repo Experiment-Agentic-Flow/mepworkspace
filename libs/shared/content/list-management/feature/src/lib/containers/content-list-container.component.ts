@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angu
 import {
   ContentListFacade,
   ContentListManagementFacade,
+  ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
@@ -23,7 +24,8 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   constructor(
     private scopeService: ScopeService,
     private contentListFacade: ContentListFacade,
-    private contentListManagementFacade: ContentListManagementFacade
+    private contentListManagementFacade: ContentListManagementFacade,
+    private contextFacade: ContextFacade
   ) {}
 
   ngOnInit() {
@@ -56,7 +58,7 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
 
-    if (this.contentListManagementFacade.isShowSanitizedContent()) {
+    if (this.contextFacade.isSanitizedContentShown()) {
       this.contentListManagementFacade.clearState();
     }
   }
