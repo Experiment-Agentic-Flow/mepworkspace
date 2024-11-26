@@ -8,45 +8,44 @@ import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { MockService } from 'ng-mocks';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('FinallaborcalculatorComponent', () => {
   let component: FinallaborcalculatorComponent;
   let fixture: ComponentFixture<FinallaborcalculatorComponent>;
+  let closeoutStateServiceStub: CloseoutStateService;
 
-  const featureToggleData: any = {
-    TruEst_UKLicense: false
-  };
-
-  const stateServiceStub = {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    }
-  };
+  const featureToggleData = {
+    TruEst_UKLicense: false,
+  } as FeatureToggleData;
 
   @Component({ template: '', selector: 'mep-finallabordetail' })
   class FinallabordetailMockComponent {
     @Input() currencySymbol$: Observable<string>;
-    @Input() isV2Estimate:boolean;
+    @Input() isV2Estimate: boolean;
   }
 
   beforeEach(waitForAsync(() => {
+    closeoutStateServiceStub = MockService(CloseoutStateService);
+    closeoutStateServiceStub.featureFlagData$ = of(featureToggleData);
+
     TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, 
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule,
+        FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule 
+        TranslocoLocaleModule,
       ],
       declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
-      providers: [
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
-      ]
+      providers: [provideTranslocoLocale(), { provide: CloseoutStateService, useValue: closeoutStateServiceStub }],
     }).compileComponents();
   }));
 
@@ -59,7 +58,7 @@ describe('FinallaborcalculatorComponent', () => {
       total: 0,
       directLaborTotalCost: 0,
       breakdownFactoringTotalCost: 0,
-      indirectLaborTotalCost: 0
+      indirectLaborTotalCost: 0,
     };
 
     fixture = TestBed.createComponent(FinallaborcalculatorComponent);
@@ -73,7 +72,7 @@ describe('FinallaborcalculatorComponent', () => {
   });
 
   it('should emit with onDataChange call', () => {
-    spyOn(component.laborChanged, 'emit');
+    jest.spyOn(component.laborChanged, 'emit');
     component.onDataChange({});
     expect(component.laborChanged.emit).toHaveBeenCalled();
   });
@@ -90,7 +89,7 @@ describe('FinallaborcalculatorComponent', () => {
       indirectLaborTotalCost: 1.1,
     };
 
-    spyOn(component.laborChanged, 'emit');
+    jest.spyOn(component.laborChanged, 'emit');
 
     component._laborPricingModel = expectedLaborPricingModel;
     component.onDataChange({});
@@ -116,7 +115,7 @@ describe('FinallaborcalculatorComponent', () => {
     expect(component.featureFlagData$).toBeDefined;
 
     const emits = [];
-    component.featureFlagData$.subscribe(data => {
+    component.featureFlagData$.subscribe((data) => {
       emits.push(data);
     });
 
@@ -130,7 +129,7 @@ describe('FinallaborcalculatorComponent', () => {
     expect(overheadBox).toBeDefined();
   });
 
-  it('should not update tax/overhead/markup from input change if already defined', () =>{
+  it('should not update tax/overhead/markup from input change if already defined', () => {
     var temp: LaborPricingModel = {
       subtotal: 0,
       tax: 1,
@@ -139,16 +138,16 @@ describe('FinallaborcalculatorComponent', () => {
       total: 0,
       directLaborTotalCost: 0,
       breakdownFactoringTotalCost: 0,
-      indirectLaborTotalCost: 0
+      indirectLaborTotalCost: 0,
     };
     component.laborPricingModel = temp;
     expect(component.laborPricingModel.tax).toBe(0);
 
-    temp.overhead = .5;
+    temp.overhead = 0.5;
     component.laborPricingModel = temp;
     expect(component.laborPricingModel.overhead).toBe(0);
 
-    temp.markup = .25;
+    temp.markup = 0.25;
     component.laborPricingModel = temp;
     expect(component.laborPricingModel.markup).toBe(0);
   });
