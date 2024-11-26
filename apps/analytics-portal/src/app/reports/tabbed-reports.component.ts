@@ -509,6 +509,15 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         tooltip: 'Click to go to Contractor Prioritization',
         dormant: null,
       },
+      {
+        title: 'SX Quote/Order Support',
+        name: 'sxQuoteAndOrderSupport',
+        disabled: null,
+        report: null,
+        element: null,
+        tooltip: 'Click to go to SX Quote/Order Support',
+        dormant: null,
+      }
     ];
   }
 
