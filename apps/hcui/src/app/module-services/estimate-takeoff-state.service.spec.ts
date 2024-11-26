@@ -950,14 +950,14 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return isMultipleDeleteEnabled$ from LicenseFacade', () => {
+  it('should return isTypicalsGraphicalTakeoffEnabled$ from LicenseFacade', () => {
     const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevTypicals$ = of(true);
+    featureFlagsApi.featureDevTypicalsGraphicalTakeoff$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
-    subject.isMultipleDeleteEnabled$.subscribe((result) => emit.push(result));
+    subject.isTypicalsGraphicalTakeoffEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });
