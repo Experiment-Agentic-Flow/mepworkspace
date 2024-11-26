@@ -35,7 +35,7 @@ export class AccessGuard  {
         } else {
           if (!isSelectedCustomer) {
             console.log('previous url', this.previousRouteService.previousUrl);
-            return this.buildTree('customers?previousUrl=' + this.previousRouteService.previousUrl);
+            return this.buildTree('customers?url=' + this.previousRouteService.currentUrl);
           }
           if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
