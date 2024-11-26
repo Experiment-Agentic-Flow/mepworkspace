@@ -318,4 +318,16 @@ describe('ConnectViewerComponent', () => {
       );
     });
   })
+
+  describe('accessToken$', () => {
+    it('should set connectToken and call setTokens on wsApi whenever accessToken$ emits a value', async () => {
+      const token = 'test-token';
+      stateService.accessToken$ = of(token);
+  
+      component.ngOnInit();
+  
+      expect(component.connectToken).toBe(token);
+      expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: token });
+    });
+  });
 });
