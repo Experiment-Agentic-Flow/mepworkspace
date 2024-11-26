@@ -38,7 +38,7 @@ export class SelectModelPropertiesColumnDefinition {
       allowSorting: false,
       allowEditing: false,
       allowSearch: true,
-      width: '45%',
+      width: '35%',
     });
   }
 
@@ -50,7 +50,7 @@ export class SelectModelPropertiesColumnDefinition {
       allowSorting: false,
       allowEditing: false,
       allowSearch: true,
-      width: '45%',
+      width: '35%',
     });
   }
 

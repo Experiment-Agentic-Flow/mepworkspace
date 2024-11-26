@@ -7,7 +7,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -312,25 +312,15 @@ describe('ModelGridComponent', () => {
         modelProperties: [],
         versionId: '1',
       };
-      const mockEvent = <any>{ newData: { name: 'Edited Name' }, oldData: model };
+      const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updatedModel = {
+      let updateRequest: Update3DModelRequest = {
         id: '1',
-        name: 'Edited Name',
-        status: '1',
-        createdDate: '',
-        estimateId: '1',
-        thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
+        fieldName: 'name',
+        updatedValue: 'Edited Name',
       };
-      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updateRequest);
     });
 
     it('should update status on editing', () => {
@@ -354,25 +344,15 @@ describe('ModelGridComponent', () => {
         modelProperties: [],
         versionId: '1',
       };
-      const mockEvent = <any>{ newData: { status: '2' }, oldData: model };
+      const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updatedModel = {
+      let updateRequest: Update3DModelRequest = {
         id: '1',
-        name: 'Name',
-        status: '2',
-        createdDate: '',
-        estimateId: '1',
-        thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
+        fieldName: 'status',
+        updatedValue: '2',
       };
-      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updateRequest);
     });
   });
 
