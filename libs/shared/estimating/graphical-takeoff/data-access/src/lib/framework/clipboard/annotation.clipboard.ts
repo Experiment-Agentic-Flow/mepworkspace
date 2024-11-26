@@ -1,21 +1,21 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  AnnotationObjectStyler,
-  CanvasManager,
-  Connection,
-  CursorEventsProcessor,
-  Decoration,
-  ObjectFactory,
-  ObjectUtils,
-  PasteManager,
-  SharedGraphicalTakeoffFacade,
-  WorkspaceUtil,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { groupBy, sortBy } from 'lodash';
+import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { AnnotationObjectStyler } from '../core/annotation.object.styler';
+import Connection from '../core/connection';
+import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
+import { ObjectFactory } from '../core/object-factory';
+import { PasteManager } from '../core/paste-manager';
+import Selector from '../core/selector';
+import { ObjectUtils } from '../core/utilities.object';
+import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { ClipboardRulesService } from './clipboard.rules.service';
 
 @Injectable({
@@ -29,10 +29,10 @@ export class AnnotationClipboard {
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private canvasManager: CanvasManager,
     private connection: Connection,
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private dataSerializer: DataSerializer,
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private pasteManager: PasteManager,
@@ -42,7 +42,7 @@ export class AnnotationClipboard {
   ) {}
 
   copy() {
-    let activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
+    let activeObject = ActiveCanvas.canvas.getActiveObject();
 
     if (!activeObject) {
       return;
@@ -69,7 +69,7 @@ export class AnnotationClipboard {
   }
 
   canCopy() {
-    const activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
+    const activeObject = ActiveCanvas.canvas.getActiveObject();
     if (!activeObject) {
       return false;
     }
@@ -106,7 +106,7 @@ export class AnnotationClipboard {
   }
 
   private _paste(coords: { x: number; y: number }) {
-    const canvas = this.canvasManager.getActiveCanvas();
+    const canvas = ActiveCanvas.canvas;
 
     // clone again, so you can do multiple copies
     this._clipboard.clone((clonedObj) => {
@@ -198,7 +198,7 @@ export class AnnotationClipboard {
       this._groupIdCache.clear();
       this._idsCache.clear();
 
-      this.canvasManager.saveObjects(clonedObjects, { isNew: true });
+      this.dataSerializer.saveObjects(clonedObjects, { isNew: true });
     });
   }
 
@@ -261,14 +261,14 @@ export class AnnotationClipboard {
         }
         case AnnotationGroupType.arrow:
         case AnnotationGroupType.dimension: {
-          const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+          const entireGroup = Selector.getObjectGroup(firstObject.groupId);
           const clonedObjs = this._cloneObjects(entireGroup);
           temp = clonedObjs;
           break;
         }
         case AnnotationGroupType.lengthTakeoff:
         case AnnotationGroupType.lineHighlighter: {
-          const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+          const entireGroup = Selector.getObjectGroup(firstObject.groupId);
           const filteredObjects = entireGroup.filter((a) => {
             const ordinal = 'ordinal' in a ? a.ordinal : undefined;
             return firstObject.ordinal <= ordinal && ordinal <= lastObject.ordinal;
@@ -295,7 +295,7 @@ export class AnnotationClipboard {
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.dimension: {
-        this.canvasManager.bindConnectedObjects(clonedObjects);
+        this.connection.bindConnectedObjects(clonedObjects);
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
         break;
       }
