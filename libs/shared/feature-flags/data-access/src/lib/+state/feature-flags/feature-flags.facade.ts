@@ -46,9 +46,6 @@ export class FeatureFlagsFacade {
   featureDevTypicalsGraphicalTakeoff$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_TypicalsGraphicalTakeoff ?? false)
   );
-  featureMultipleDuplicateAuditTrail$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_MultipleDuplicateAuditTrail ?? false)
-  );
 
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) {}
 }
