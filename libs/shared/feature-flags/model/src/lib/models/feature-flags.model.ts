@@ -105,6 +105,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Calculations_State_Machine: boolean;
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_DEV_Typicals: boolean;
+  TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
@@ -166,6 +167,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Calculations_State_Machine: false,
   TruEst_DEV_TopazUserPricing: false,
   TruEst_DEV_Typicals: false,
+  TruEst_DEV_TypicalsGraphicalTakeoff: false,
   LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_MultipleDuplicateAuditTrail: false,

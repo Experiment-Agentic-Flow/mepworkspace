@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { CounterButtonComponent } from './counter-button.component';
 
 describe('CounterButtonComponent', () => {
@@ -10,6 +11,7 @@ describe('CounterButtonComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [CounterButtonComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      imports: [FormsModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CounterButtonComponent);
