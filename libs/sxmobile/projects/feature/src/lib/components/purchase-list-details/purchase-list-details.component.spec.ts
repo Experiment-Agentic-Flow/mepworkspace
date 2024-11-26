@@ -469,4 +469,36 @@ describe('PurchaseListDetailsComponent', () => {
     });
     expect(component.pageNumber).toBe(2);
   });
+
+  describe('subscribeToProducts', () => {
+    const mockProductsGrid = {
+      items: null,
+      initGrid: jest.fn(),
+    };
+
+    beforeEach(() => {
+      component.productsGrid = mockProductsGrid as any;
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.allProducts$ = of({
+        items: [{ id: 1, name: 'Product 1' }, { id: 2, name: 'Product 2' }],
+        totalItems: 2,
+      } as any);
+    });
+
+    it('should update productsGrid and items when subscribeToProducts is called', () => {
+      component.subscribeToProducts();
+
+      expect(component.productsGrid.items).toEqual([
+        { id: 1, name: 'Product 1' },
+        { id: 2, name: 'Product 2' },
+      ]);
+      expect(component.productsGrid.initGrid).toHaveBeenCalled();
+
+      expect(component.totalResultCount).toBe(2);
+      expect(component['items']).toEqual([
+        { id: 1, name: 'Product 1' },
+        { id: 2, name: 'Product 2' },
+      ]);
+    });
+  });
 });
