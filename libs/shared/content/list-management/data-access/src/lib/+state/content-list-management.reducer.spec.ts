@@ -7,6 +7,7 @@ import {
 import { cloneDeep } from 'lodash';
 import { initialState as initialContentListState } from './list/content-list.reducer';
 import { initialState as initialContentListItemState } from './list-item/content-list-item.reducer';
+import { initialState as initialContextState } from './context/context.reducer';
 
 describe('ContentListManagement Reducer', () => {
   let initialState: ContentListManagementState;
@@ -15,7 +16,7 @@ describe('ContentListManagement Reducer', () => {
     initialState = {
       list: { ...initialContentListState },
       listItems: { ...initialContentListItemState },
-      showSanitizedContent: false,
+      context: { ...initialContextState },
     };
   });
 
@@ -38,15 +39,6 @@ describe('ContentListManagement Reducer', () => {
       const reducedState = reducer(populatedState, { type: 'action' });
 
       expect(reducedState).toEqual(populatedState);
-    });
-  });
-
-  describe('Show sanitized content', () => {
-    it('should set showSanitizedContent to true', () => {
-      const action = ContentListManagementActions.showSanitizedContent();
-      const reducedState = contentListManagementReducer(initialState, action);
-
-      expect(reducedState.showSanitizedContent).toEqual(true);
     });
   });
 });

@@ -16,7 +16,7 @@ import {
 import {
   ContentListFacade,
   ContentListItemFacade,
-  ContentListManagementFacade,
+  ContextFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
@@ -78,7 +78,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private tooltipProvider: TooltipProvider,
     private applicationSettingsApi: ApplicationSettingsApi,
     private regionService: RegionService,
-    private contentListManagementFacade: ContentListManagementFacade
+    private contextFacade: ContextFacade
   ) {
     this.operationToastService.toastOnOperationFailure({
       created: {
@@ -258,7 +258,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         id: 'addContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         isDisabled: computed(
-          () => this.isReadonlyContentList() || this.contentListManagementFacade.isShowSanitizedContent()
+          () => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()
         ),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
@@ -267,7 +267,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       getPrimaryToolbarItem({
         id: 'createContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
-        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList() || this.contentListManagementFacade.isShowSanitizedContent()),
+        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()),
         isVisible: this.listItemOptions.isCreateItemEnabled,
         tooltip: computed(() =>
           this.tooltipProvider.getCreateItemTooltip(this.isReadonlyContentList, this.mepGridApi?.isNewRowActive())

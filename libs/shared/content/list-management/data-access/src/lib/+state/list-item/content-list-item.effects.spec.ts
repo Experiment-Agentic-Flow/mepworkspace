@@ -8,7 +8,7 @@ import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import * as ContentListSelectors from '../list/content-list.selectors';
 import * as ContentListItemSelectors from './content-list-item.selectors';
-import * as ContentListManagementSelectors from '../content-list-management.selectors';
+import * as ContextSelectors from '../context/context.selectors';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
@@ -115,7 +115,7 @@ describe('ContentListItemEffects', () => {
       const selectedListId = 'selected-list-id';
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getSelectedList, { id: selectedListId } as any);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
@@ -131,7 +131,7 @@ describe('ContentListItemEffects', () => {
 
     it('should set sanitized content changed when item is updated and sanitization filter is applied', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, true);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
@@ -148,7 +148,7 @@ describe('ContentListItemEffects', () => {
 
     it('should dispatch a failure action when the item failed to be updated', () => { 
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(throwError(() => 'failed'));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -164,7 +164,7 @@ describe('ContentListItemEffects', () => {
 
     it('should dispatch a success action with the id of the item that was successfully updated', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'updateItem').mockReturnValue(of({} as any));
       const subject = TestBed.inject(ContentListItemEffects);
@@ -314,7 +314,7 @@ describe('ContentListItemEffects', () => {
     it('should set sanitized content changed when item is deleted and sanitization filter is applied', () => {
       const selectedListId = 'selected-list-id';
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, true);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
 
       const listManagementService = TestBed.inject(ContentListManagementService);
       jest.spyOn(listManagementService, 'deleteItem').mockReturnValue(of(true));
@@ -333,7 +333,7 @@ describe('ContentListItemEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
 
       const contentListManagementServiceResponse = cold('a', { a: true });
       const serviceSpy = jest.spyOn(serviceStub, 'deleteItem').mockReturnValue(contentListManagementServiceResponse);
@@ -356,7 +356,7 @@ describe('ContentListItemEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -383,7 +383,7 @@ describe('ContentListItemEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, false);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
 
       const contentListManagementServiceResponse = cold('a', { a: [{ id: '1', listId: '1234' }] });
       const serviceSpy = jest.spyOn(serviceStub, 'loadListItems').mockReturnValue(contentListManagementServiceResponse);
@@ -407,7 +407,7 @@ describe('ContentListItemEffects', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListManagementSelectors.getShowSanitizedContent, true);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, true);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,

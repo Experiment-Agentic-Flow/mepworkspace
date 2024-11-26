@@ -1,5 +1,5 @@
 import * as ContentListActions from './content-list.actions';
-import * as ContentListManagementActions from '../content-list-management.actions';
+import * as ContextActions from '../context/context.actions';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListState } from './content-list.reducer';
 import { contentListReducer } from './content-list.reducer';
@@ -696,7 +696,7 @@ describe('ContentList Reducer', () => {
     it('should reset expandable list ids', () => {
       const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
 
-      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
       expect(newState.expandedListIds).toEqual([]);
     });
 
@@ -706,28 +706,28 @@ describe('ContentList Reducer', () => {
         contentListTreeStatesByCategory: { list1: { selectedListId: 'id1', expandedListIds: ['id2'] } },
       });
 
-      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
       expect(newState.contentListTreeStatesByCategory).toEqual({});
     });
 
     it('should reset existing lists', () => {
       const state = Object.freeze({ ...initialState, lists: [{} as ContentList] });
 
-      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
       expect(newState.lists).toEqual([]);
     });
 
     it('should reset lists not loaded', () => {
       const state = Object.freeze({ ...initialState, listsLoaded: true });
 
-      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
       expect(newState.listsLoaded).toBeFalsy();
     });
 
     it('should show spinner', () => {
       const state = Object.freeze({ ...initialState, isSpinnerVisible: false });
 
-      const newState = contentListReducer(state, ContentListManagementActions.showSanitizedContent());
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
       expect(newState.isSpinnerVisible).toBeTruthy();
     });
   });

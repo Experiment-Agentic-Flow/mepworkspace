@@ -19,20 +19,6 @@ describe('ContentListManagementFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('showSanitizedContent', () => {
-    it('should dispatch an showSanitizedContent action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ContentListManagementFacade);
-
-      // Act
-      subject.showSanitizedContent();
-
-      // Assert
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListManagementActions.showSanitizedContent());
-    });
-  });
-
   describe('clearState', () => {
     it('should dispatch an clearState action', () => {
       const storeMock = TestBed.inject(MockStore);

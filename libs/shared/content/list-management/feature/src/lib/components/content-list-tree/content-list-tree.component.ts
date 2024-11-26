@@ -17,7 +17,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ContentListFacade,
   ContentListItemFacade,
-  ContentListManagementFacade,
+  ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -80,7 +80,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private translocoService: TranslocoService,
     private contentListFacade: ContentListFacade,
     private contentListItemFacade: ContentListItemFacade,
-    private contentListManagementFacade: ContentListManagementFacade
+    private contextFacade: ContextFacade
   ) {
     this.onAdd = this.onAdd.bind(this);
 
@@ -235,7 +235,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         return;
       }
 
-      if (this.contentListManagementFacade.isShowSanitizedContent()) {
+      if (this.contextFacade.isSanitizedContentShown()) {
         e.cancel = true;
         return;
       }
@@ -275,7 +275,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         location: 'before',
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)),
-        isDisabled: this.contentListManagementFacade.isShowSanitizedContent,
+        isDisabled: this.contextFacade.isSanitizedContentShown,
         isVisible: this.isImportEnabled,
         templateCssClass: 'ticons ticons-content_export',
         itemClicked: () => this.importItemsClicked.emit(),
@@ -287,7 +287,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
         isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
-        isDisabled: this.contentListManagementFacade.isShowSanitizedContent,
+        isDisabled: this.contextFacade.isSanitizedContentShown,
         templateCssClass: 'ticons ticons-warning',
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,
@@ -300,7 +300,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
             !this.isListSelected() ||
             this.isListReadOnly() ||
             this.isListManagementDisabledSignal() ||
-            this.contentListManagementFacade.isShowSanitizedContent()
+            this.contextFacade.isSanitizedContentShown()
         ),
         tooltip: this.getDeleteTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
@@ -315,7 +315,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
             !this.isListSelected() ||
             this.isListReadOnly() ||
             this.isListManagementDisabledSignal() ||
-            this.contentListManagementFacade.isShowSanitizedContent()
+            this.contextFacade.isSanitizedContentShown()
         ),
         tooltip: this.getEditTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
@@ -330,7 +330,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           () =>
             this.isListReadOnly() ||
             this.isListManagementDisabledSignal() ||
-            this.contentListManagementFacade.isShowSanitizedContent()
+            this.contextFacade.isSanitizedContentShown()
         ),
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
         itemClicked: (action: MEPToolbarItem) => {

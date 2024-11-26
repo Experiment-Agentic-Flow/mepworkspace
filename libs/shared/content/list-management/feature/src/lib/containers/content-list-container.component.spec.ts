@@ -3,6 +3,7 @@ import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListManagementFacade,
+  ContextFacade,
   ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
@@ -22,9 +23,10 @@ describe('ContentListContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     const scopeService = MockService(ScopeService);
     const contentListFacade = MockService(ContentListFacade);
-    const contentListManagementFacade = MockService(ContentListManagementFacade, {
-      isShowSanitizedContent: signal(false),
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
     });
+    const contentListManagementFacade = MockService(ContentListManagementFacade);
     TestBed.configureTestingModule({
       imports: [MockModule(AngularSplitModule)],
       declarations: [
@@ -36,6 +38,7 @@ describe('ContentListContainerComponent', () => {
       providers: [
         { provide: ScopeService, useFactory: () => scopeService },
         { provide: ContentListFacade, useFactory: () => contentListFacade },
+        { provide: ContextFacade, useFactory: () => contextFacade },
         { provide: ContentListManagementFacade, useFactory: () => contentListManagementFacade },
       ],
     }).compileComponents();
@@ -272,7 +275,8 @@ describe('ContentListContainerComponent', () => {
   describe('Clear State', () => {
     it('should emit clear state action when component destroyed if sanitization filter is applied', () => {
       const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.isShowSanitizedContent = signal(true);
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
       jest.spyOn(contentListManagementFacade, 'clearState');
       setupFixture();
       fixture.detectChanges();
@@ -284,7 +288,8 @@ describe('ContentListContainerComponent', () => {
 
     it('should not emit clear state action when component destroyed if sanitization filter is not applied', () => {
       const contentListManagementFacade = TestBed.inject(ContentListManagementFacade);
-      contentListManagementFacade.isShowSanitizedContent = signal(false);
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(false);
       jest.spyOn(contentListManagementFacade, 'clearState');
       setupFixture();
       fixture.detectChanges();

@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
-import * as ContentListManagementActions from '../content-list-management.actions';
-import * as ContentListManagementSelectors from '../content-list-management.selectors';
+import * as ContextActions from '../context/context.actions';
+import * as ContextSelectors from '../context/context.selectors';
 import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
@@ -25,11 +25,11 @@ export class ContentListEffects {
         this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
         this.store.select(ContentListSelectors.getCategories),
         this.store.select(ContentListSelectors.getExpandedListIds),
-        this.store.select(ContentListManagementSelectors.getShowSanitizedContent)
+        this.store.select(ContextSelectors.getIsSanitizedContentShown)
       ),
-      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds, showSanitizedContent]) => {
+      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds, isSanitizedContentShown]) => {
         const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(this.contentListManagementService.loadLists(categories, undefined, showSanitizedContent));
+        loadListsCalls.push(this.contentListManagementService.loadLists(categories, undefined, isSanitizedContentShown));
         //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
         const expandedLists =
           expandedListIds?.length > 0
@@ -37,7 +37,7 @@ export class ContentListEffects {
             : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
         if (expandedLists) {
           expandedLists.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, showSanitizedContent))
+            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, isSanitizedContentShown))
           );
         }
         return forkJoin(loadListsCalls);
@@ -55,7 +55,7 @@ export class ContentListEffects {
 
   showSanitizedList$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListManagementActions.showSanitizedContent),
+      ofType(ContextActions.showSanitizedContent),
       withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
       switchMap(([_, categories]) => this.selectFirstSanitizedList(categories, undefined))
     )
@@ -108,12 +108,12 @@ export class ContentListEffects {
       ofType(ContentListActions.listExpanded),
       withLatestFrom(
         this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContentListManagementSelectors.getShowSanitizedContent)
+        this.store.select(ContextSelectors.getIsSanitizedContentShown)
       ),
-      switchMap(([action, categories, showSanitizedContent]) =>
+      switchMap(([action, categories, isSanitizedContentShown]) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.loadLists(categories, action.listId, showSanitizedContent).pipe(
+          this.contentListManagementService.loadLists(categories, action.listId, isSanitizedContentShown).pipe(
             map((lists) => {
               return ContentListActions.listsLoadedSuccess({
                 loadedLists: lists,
