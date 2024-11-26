@@ -205,3 +205,11 @@ sysque-app-shell {
 body :not(body) {
   scrollbar-color: #00000072 transparent !important;
 }
+
+sysque-system-operations {
+  sysque-context-menu {
+    .context-menu {
+      transform: translate(-22px, 15px);
+    }
+  }
+}
