@@ -4,10 +4,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;

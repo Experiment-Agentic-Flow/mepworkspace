@@ -1,20 +1,12 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import {
-  PresetList,
-  ProcurementProject,
-  ProductItem,
-  ProductTileType,
-  PurchaseList,
-  VirtualProduct,
-} from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, ProductTileType, PurchaseList, VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
-
-// TODO Create hierarchy store in future and use only shared or project store
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
   selector: 'mep-product-tile',
@@ -38,7 +30,6 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    // TODO Create hierarchy store in future and get rid of this declaration
     private quickListFacade: SxmobileQuickListFacade,
     private router: Router,
     private toastService: MepToastService
@@ -64,7 +55,6 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   handleProductsAddedToQuickList() {
-    // TODO Create hierarchy store in future and use only shared or project store
     combineLatest([this.quickListFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
@@ -81,13 +71,11 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   addToQuickList(productItem) {
-    // TODO Create hierarchy store in future and use only shared or project store
     this.quickListFacade.addToQuickList(this.selectedProject?.id, productItem);
     this.toastService.success('Product was added to the Quick List successfully', null, 750);
   }
 
   removeFromQuickList(productItem) {
-    // TODO Create hierarchy store in future and use only shared or project store
     this.quickListFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
@@ -106,7 +94,6 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   handleCounterChange(quantity: number, product: ProductItem) {
-    // TODO Create hierarchy store in future and use only shared or project store
     this.quickListFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
 

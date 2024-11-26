@@ -8,11 +8,11 @@ import * as ProjectsActions from './projects.actions';
 import {
   Paginated,
   PresetList,
-  ProcurementProject,
   PurchaseList,
   RequisitionDetails,
   RequisitionStatuses,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';

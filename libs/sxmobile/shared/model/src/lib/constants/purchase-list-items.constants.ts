@@ -1,4 +1,4 @@
-import { ProductItem, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 
 export const MOCK_PURCHASE_LIST_ITEMS: ProductItem[] = [
   {

@@ -12,7 +12,7 @@ import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigati
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxmobile/projects/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
-import { QUICK_LIST_FEATURE_KEY } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { QUICK_LIST_FEATURE_KEY } from '@hcworkspace/sxmobile/shared/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

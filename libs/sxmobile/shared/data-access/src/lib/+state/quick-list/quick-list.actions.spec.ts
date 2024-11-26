@@ -1,6 +1,5 @@
 import * as QuickListActions from './quick-list.actions';
-import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { CreateRequisitionRequest, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Quick List Actions', () => {
   const mockRequisitionPayload: CreateRequisitionRequest = {

@@ -1,20 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
 import {
-  ProcurementProject,
   ProductTilePosition,
   ProductTileType,
   PurchaseList,
-  QuantityUom,
   VirtualProduct,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { EMPTY, of } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 const MOCK_ITEM: VirtualProduct = {
   data: {

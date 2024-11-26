@@ -5,10 +5,10 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { EMPTY, of } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
-import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {

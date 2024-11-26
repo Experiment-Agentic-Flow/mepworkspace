@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuickListItemComponent } from './quick-list-item.component';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { By } from '@angular/platform-browser';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 describe('QuickListItemComponent', () => {
   let component: QuickListItemComponent;

@@ -3,11 +3,11 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { SxmobileQuickListEffects } from './quick-list.effects';
 import { SxmobileQuickListFacade } from './quick-list.facade';
-import { SxmobileQuickListService } from '../services/quick-list.service';
+import { SxmobileQuickListService } from '../../services/quick-list.service';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { MockService } from 'ng-mocks';
 import * as QuickListActions from './quick-list.actions';
-import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/projects/model';
+import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 import { HttpResponse } from '@angular/common/http';
 
 const REQUISITION_MOCK: CreateRequisitionRequest = {

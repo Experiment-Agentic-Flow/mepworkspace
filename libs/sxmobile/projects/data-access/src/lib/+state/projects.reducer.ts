@@ -8,13 +8,12 @@ import {
   Paginated,
   PaginatedProducts,
   PresetList,
-  ProcurementProject,
-  ProductItem,
   PurchaseList,
   RequisitionDetails,
   SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import * as projectsActions from './projects.actions';
 import { isEqual } from 'lodash';
 

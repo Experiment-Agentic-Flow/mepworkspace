@@ -1,5 +1,5 @@
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { QuantityUom } from '@hcworkspace/sxmobile/projects/model';
+import { QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { CounterConfig } from './counter-config';
 
 @Component({

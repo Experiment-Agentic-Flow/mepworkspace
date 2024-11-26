@@ -36,7 +36,7 @@ import { ProductsGridComponent } from './components/product-grid/products-grid.c
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { RequsitionsComponent } from './containers/requsitions/requsitions.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
-import { SxmobileQuickListDataAccessModule } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
 
 export const projectRoutes: Route[] = [
   {
@@ -100,8 +100,7 @@ export const projectRoutes: Route[] = [
     NgSelectModule,
     DxDateBoxModule,
     SxmobileSharedFeatureModule,
-    // TODO Create hierarchy store in future and get rid of this declaration
-    SxmobileQuickListDataAccessModule,
+    SxmobileSharedDataAccessModule,
   ],
   declarations: [
     ProjectsComponent,
