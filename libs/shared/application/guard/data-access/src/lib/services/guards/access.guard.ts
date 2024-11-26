@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router, UrlTree } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, PreviousRouteService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -17,7 +17,8 @@ export class AccessGuard  {
     private termsOfServiceFacade: TermsOfServiceFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private router: Router
+    private router: Router,
+    private previousRouteService: PreviousRouteService
   ) {}
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
@@ -33,7 +34,8 @@ export class AccessGuard  {
           return of(true);
         } else {
           if (!isSelectedCustomer) {
-            return this.buildTree('customers');
+            console.log('previous url', this.previousRouteService.previousUrl);
+            return this.buildTree('customers?previousUrl=' + this.previousRouteService.previousUrl);
           }
           if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
