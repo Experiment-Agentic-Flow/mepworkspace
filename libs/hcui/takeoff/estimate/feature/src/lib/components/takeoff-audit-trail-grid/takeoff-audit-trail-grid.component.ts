@@ -87,8 +87,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
-  isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_MultipleDeleteAuditTrail);
-  isTypicalsGraphicalTakeoffEnabled: boolean;
+  isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_MultipleDeleteAuditTrail
+  );
+  isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
+  );
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -121,14 +125,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
     private viewContainerRef: ViewContainerRef,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
-    });
-
-    this.stateService.isTypicalsGraphicalTakeoffEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isTypicalsGraphicalTakeoffEnabled = enabled;
     });
 
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -281,7 +281,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           ),
         visible:
           (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
-          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
+          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -416,22 +416,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0 || (rows.length > 1 && !this.isMultipleDeleteEnabled()))),
-        tooltipText$: this.selectedRows               
+        disableItem$: this.selectedRows
           .asObservable()
-          .pipe(
-            map((rows) =>{
-              if (this.isMultipleDeleteEnabled()) {
-                return rows.length > 0
-                  ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
-                  : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
-              } else {
-                return rows.length == 1
-                  ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
-                  : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip')
-              }
-            })
-          ),
+          .pipe(map((rows) => rows.length <= 0 || (rows.length > 1 && !this.isMultipleDeleteEnabled()))),
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            if (this.isMultipleDeleteEnabled()) {
+              return rows.length > 0
+                ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
+            } else {
+              return rows.length == 1
+                ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip');
+            }
+          })
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedRow();
         },

@@ -204,7 +204,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
 
     this.isTypicalsEnabled$ = this.featureFlagsApi.featureDevTypicals$;
-    this.isTypicalsGraphicalTakeoffEnabled$ = this.featureFlagsApi.featureDevTypicalsGraphicalTakeoff$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
