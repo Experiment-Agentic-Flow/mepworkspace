@@ -9,7 +9,7 @@ import {
   Output,
   Renderer2,
 } from '@angular/core';
-import { DeviceWidth } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-switcher',
