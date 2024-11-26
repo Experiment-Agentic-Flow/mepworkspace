@@ -29,7 +29,6 @@ export abstract class FeatureFlagsApi {
   featureMultipleDuplicateAuditTrail$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
-  featureDevTypicalsGraphicalTakeoff$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys
