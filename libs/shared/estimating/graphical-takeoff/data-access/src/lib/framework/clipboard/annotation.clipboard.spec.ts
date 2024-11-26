@@ -7,46 +7,45 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import {
-  AnnotationObjectStyler,
-  CanvasManager,
-  Connection,
-  CursorEventsProcessor,
-  Decoration,
-  ObjectFactory,
-  ObjectUtils,
-  PasteManager,
-  SharedGraphicalTakeoffFacade,
-  WorkspaceUtil,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
-import FabricCanvasMock from '../../../../../data-access/test/mocks/fabric-canvas-mock';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import FabricCanvasMock from '../../../../../data-access/test/mocks/fabric-canvas-mock';
+import { AnnotationObjectStyler } from '../core/annotation.object.styler';
+import Connection from '../core/connection';
+import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
+import { ObjectFactory } from '../core/object-factory';
+import { PasteManager } from '../core/paste-manager';
+import Selector from '../core/selector';
+import { ObjectUtils } from '../core/utilities.object';
+import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { AnnotationClipboard } from './annotation.clipboard';
 import { ClipboardRulesService } from './clipboard.rules.service';
 import { RuleResultFactory } from './rule-result';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard;
-  let annotationObjectStyler: AnnotationObjectStyler;
-  let fabricCanvasMock: fabric.Canvas;
-  let ruleResultFactory: RuleResultFactory;
-  let canvasManager: CanvasManager;
-  let connection: Connection;
-  let pasteManager: PasteManager;
-  let decoration: Decoration;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let clipboardRulesService: ClipboardRulesService;
-  let toastService: ToastService;
-
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationObjectStyler: AnnotationObjectStyler;
+  let clipboardRulesService: ClipboardRulesService;
+  let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let dataSerializer: DataSerializer;
+  let decoration: Decoration;
+  let fabricCanvasMock: fabric.MepCanvas;
   let objectFactory: ObjectFactory;
+  let pasteManager: PasteManager;
+  let ruleResultFactory: RuleResultFactory;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toastService: ToastService;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -56,15 +55,15 @@ describe('AnnotationClipboard', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
-    canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
-
     clipboardRulesService = MockService(ClipboardRulesService);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
     cursorEventsProcessor = MockService(CursorEventsProcessor);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -111,10 +110,10 @@ describe('AnnotationClipboard', () => {
       providers: [
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: CanvasManager, useValue: canvasManager },
         { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: DataSerializer, useValue: dataSerializer },
         { provide: Decoration, useValue: decoration },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PasteManager, useValue: pasteManager },
@@ -161,6 +160,8 @@ describe('AnnotationClipboard', () => {
       },
       CanvasManager: {
         getLastCanvasPointer: { x: 100, y: 200 },
+      },
+      Selector: {
         getObjectsByGroupId: [],
       },
       objectFactory: {
@@ -223,10 +224,9 @@ describe('AnnotationClipboard', () => {
       .spyOn(clipboardRulesService, 'scaleAllowsObjectsPasted')
       .mockImplementation(() => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted);
 
-    (canvasManager.getActiveCanvas as jest.Mock).mockImplementation(() => fabricCanvasMock);
-    (canvasManager.getObjectsByGroupId as jest.Mock).mockImplementation(
-      () => spyResult.CanvasManager.getObjectsByGroupId
-    );
+    ActiveCanvas.canvas = fabricCanvasMock;
+
+    jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => spyResult.Selector.getObjectsByGroupId);
 
     jest
       .spyOn(cursorEventsProcessor, 'getLastCanvasPointer')
@@ -403,12 +403,12 @@ describe('AnnotationClipboard', () => {
         spyResult.activeObject = dimensionLine[0]; // amorphousVertex
 
         spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
-        spyResult.CanvasManager.getObjectsByGroupId = dimensionLine;
+        spyResult.Selector.getObjectsByGroupId = dimensionLine;
 
         annotationClipboard.copy();
 
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(canvasManager.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+        expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
 
         const clipboard = annotationClipboard.getClipboard();
         expect(clipboard.type).toEqual('group');
@@ -478,12 +478,12 @@ describe('AnnotationClipboard', () => {
         spyResult.activeObject = arrow[0];
 
         spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
-        spyResult.CanvasManager.getObjectsByGroupId = arrow;
+        spyResult.Selector.getObjectsByGroupId = arrow;
 
         annotationClipboard.copy();
 
         expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
-        expect(canvasManager.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+        expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
 
         const clipboard = annotationClipboard.getClipboard();
         expect(clipboard.type).toEqual('group');
@@ -562,12 +562,12 @@ describe('AnnotationClipboard', () => {
         highlighterLine[indexSecondCircle],
         highlighterLine[highlighterLine.length - 3],
       ];
-      spyResult.CanvasManager.getObjectsByGroupId = highlighterLine;
+      spyResult.Selector.getObjectsByGroupId = highlighterLine;
 
       annotationClipboard.copy();
 
       expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
-      expect(canvasManager.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith(groupId);
 
       const clipboard = annotationClipboard.getClipboard();
       expect(clipboard.type).toEqual('group');
@@ -620,7 +620,6 @@ describe('AnnotationClipboard', () => {
       annotationClipboard.paste();
 
       expect(clipboardRulesService.isValidScale).not.toHaveBeenCalled();
-      expect(canvasManager.getActiveCanvas).not.toHaveBeenCalled();
       expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
       expect(clipboardRulesService.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
       expect(objectFactory.getActiveProperties).not.toHaveBeenCalled();
@@ -646,7 +645,7 @@ describe('AnnotationClipboard', () => {
       expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
     });
 
     it('should fire the "object:moving" and "object:modified" events on canvas on copy annotation', () => {
@@ -685,7 +684,7 @@ describe('AnnotationClipboard', () => {
       expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
     });
 
     it('should set coords for originX === "left" and originY === "top"', () => {
@@ -771,7 +770,7 @@ describe('AnnotationClipboard', () => {
       callback();
 
       expect(pasteManager.queuePasteExecution).toHaveBeenCalledWith(callback, 'annotation');
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
     });
 
     describe('permissions', () => {
@@ -906,7 +905,7 @@ describe('AnnotationClipboard', () => {
         spyResult.activeObject = startAmorphousVertex;
 
         spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(dimensionLine);
-        spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(dimensionLine);
+        spyResult.Selector.getObjectsByGroupId = cloneDeep(dimensionLine);
 
         annotationClipboard.copy();
 
@@ -925,11 +924,11 @@ describe('AnnotationClipboard', () => {
         const clipboardObjects = clipboard.getObjects();
         expect(clipboardObjects.length).toEqual(3);
 
-        expect(canvasManager.saveObjects).toHaveBeenCalled();
-        const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
-          (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
+          (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
         ][0];
-        expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+        expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
         expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
 
         expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
@@ -1012,7 +1011,7 @@ describe('AnnotationClipboard', () => {
           expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
           expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
-          expect(canvasManager.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
         });
       });
     });
@@ -1099,7 +1098,7 @@ describe('AnnotationClipboard', () => {
 
       spyResult.activeObject = cloneDeep(highlighterLine);
       spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(highlighterLine);
-      spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(highlighterLine);
+      spyResult.Selector.getObjectsByGroupId = cloneDeep(highlighterLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -1117,11 +1116,11 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
-        (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
+        (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
       ][0];
-      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
 
@@ -1215,7 +1214,7 @@ describe('AnnotationClipboard', () => {
 
       spyResult.activeObject = cloneDeep(connectedLine);
       spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(connectedLine);
-      spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(connectedLine);
+      spyResult.Selector.getObjectsByGroupId = cloneDeep(connectedLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -1233,11 +1232,11 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
-        (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
+        (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
       ][0];
-      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
 
@@ -1310,7 +1309,7 @@ describe('AnnotationClipboard', () => {
 
       spyResult.activeObject = cloneDeep(arrowLine);
       spyResult.ObjectUtils.getObjectsOfObject = cloneDeep(arrowLine);
-      spyResult.CanvasManager.getObjectsByGroupId = cloneDeep(arrowLine);
+      spyResult.Selector.getObjectsByGroupId = cloneDeep(arrowLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -1328,11 +1327,11 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
-      const savedObjects = (canvasManager.saveObjects as jest.Mock).mock.calls[
-        (canvasManager.saveObjects as jest.Mock).mock.calls.length - 1
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      const savedObjects = (dataSerializer.saveObjects as jest.Mock).mock.calls[
+        (dataSerializer.saveObjects as jest.Mock).mock.calls.length - 1
       ][0];
-      expect(canvasManager.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
       expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
 
