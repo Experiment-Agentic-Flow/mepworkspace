@@ -93,6 +93,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
+  private readonly featureMultipleDuplicateAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_MultipleDuplicateAuditTrail);
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -104,6 +106,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
@@ -121,7 +124,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
     private viewContainerRef: ViewContainerRef,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
@@ -409,7 +412,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.duplicateSelectedRow();
+          this.featureMultipleDuplicateAuditTrail() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -863,6 +866,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // key === 65 => the "A" key
       event.preventDefault();
     }
+  }
+
+  private duplicateMultipleItems() {
+    this.isMultipleDuplicateItemsPopUpVisible.emit(true)
   }
 
   ngOnDestroy() {
