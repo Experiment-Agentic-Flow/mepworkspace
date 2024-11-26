@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { MockService } from 'ng-mocks';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
@@ -38,17 +39,6 @@ describe('DirectlaborComponent', () => {
     breakdownStarted: false,
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: true,
-    },
-    getActiveLang() {},
-    langChanges$: of(),
-  };
-
   @Component({ template: '', selector: 'mep-blendedrate' })
   class BlendedRateMockComponent {
     @Input() currencySymbol$;
@@ -61,16 +51,13 @@ describe('DirectlaborComponent', () => {
     @Input() currencySymbol$;
     @Input() getValidValue: (newValue: any) => number;
   }
-
-  closeoutFacadeStub = <any>{
-    labor$: of(dummyPayload),
-  };
-
-  mockAptrinsic = <any>{
-    aptrinsicTrack(event, params) {},
-  };
-
   beforeEach(waitForAsync(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.labor$ = of(dummyPayload);
+
+    mockAptrinsic = MockService(AptrinsicService);
+    mockAptrinsic.aptrinsicTrack = jest.fn();
+
     TestBed.configureTestingModule({
       imports: [
         CommonModule,
@@ -80,16 +67,15 @@ describe('DirectlaborComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        })
+            defaultLang: 'en',
+          },
+        }),
       ],
       declarations: [DirectlaborComponent, BlendedRateMockComponent, CrewRateMockComponent],
 
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: AptrinsicService, useFactory: () => mockAptrinsic },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: AptrinsicService, useValue: mockAptrinsic },
       ],
     }).compileComponents();
   }));
@@ -105,25 +91,25 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should emit with switchLaborRate', () => {
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => {});
+    jest.spyOn(mockAptrinsic, 'aptrinsicTrack').mockImplementation(() => {});
     component.laborModel = dummyPayload;
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.switchLaborRate({ value: 1 });
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
   it('should still emit with switchLaborRate if value is not 1', () => {
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => {});
+    jest.spyOn(mockAptrinsic, 'aptrinsicTrack').mockImplementation(() => {});
     component.laborModel = dummyPayload;
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.switchLaborRate({ value: -1 });
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
   it('should emit with onSaveLabor', () => {
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.onSaveLabor(dummyPayload);
     expect(component.saveLabor.emit).toHaveBeenCalled();
@@ -183,13 +169,14 @@ describe('DirectlaborComponent', () => {
 
   it('should translate the type options', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'translate');
+    const translationSpy = jest.spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(DirectlaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(translationSpy).toHaveBeenCalledTimes(2);
+    expect(translationSpy).toHaveBeenCalledWith('closeout.laborTab.averageCrewRate');
+    expect(translationSpy).toHaveBeenCalledWith('closeout.laborTab.calculatedCrewRate');
   });
 
   describe('onGetValidValue()', () => {
