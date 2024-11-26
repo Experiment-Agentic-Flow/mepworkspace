@@ -1,7 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallaborComponent } from './finallabor.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, Input } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -19,7 +17,6 @@ describe('FinallaborComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
       declarations: [ FinallaborComponent, FinallaborcalculatorMockComponent ]
     })
     .compileComponents();
@@ -36,7 +33,7 @@ describe('FinallaborComponent', () => {
   });
 
   it('should emit on onLaborChanged', () => {
-    let laborSpy = spyOn(component.laborChanged, 'emit');
+    let laborSpy = jest.spyOn(component.laborChanged, 'emit');
     component.onLaborChanged(null);
     expect(laborSpy).toHaveBeenCalledWith(null);
   });
