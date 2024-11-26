@@ -3,20 +3,20 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuickListActions from './quick-list.actions';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { SxmobileQuickListService } from '../../services/quick-list.service';
+import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
 
 @Injectable()
 export class SxmobileQuickListEffects {
   constructor(
     protected actions$: Actions,
-    protected quickListService: SxmobileQuickListService
+    protected requisitionService: SxmobileRequisitionsService
   ) {}
 
   submitRequisition$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuickListActions.submitQuickList),
       switchMap(({ requisitionPayload }) => {
-        return this.quickListService.submitRequisition(requisitionPayload).pipe(
+        return this.requisitionService.submitRequisition(requisitionPayload).pipe(
           map(() => {
             return QuickListActions.submitQuickListSuccess({ projectId: requisitionPayload.projectId });
           }),

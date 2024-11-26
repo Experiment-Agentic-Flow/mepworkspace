@@ -7,12 +7,10 @@ import {
   PaginatedProducts,
   PresetList,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { RequisitionDetails } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -145,26 +143,3 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
-
-export const loadRequisitions = createAction(
-  '[Projects] Load Requisitions',
-  props<{
-    pageNumber: number;
-    pageSize: number;
-    status: RequisitionStatuses;
-  }>()
-);
-
-export const loadRequisitionsSuccess = createAction(
-  '[Projects] Load Requisitions Success',
-  props<{ requisitions: Paginated<RequisitionDetails> }>()
-);
-
-export const loadRequisitionsFailure = createAction(
-  '[Projects] Load Requisitions Failure',
-  props<{
-    errorMessage: any;
-  }>()
-);
-
-export const resetRequisitions = createAction('[Projects] Reset Requisitions');

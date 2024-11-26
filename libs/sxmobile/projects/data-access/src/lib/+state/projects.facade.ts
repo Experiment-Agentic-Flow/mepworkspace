@@ -10,7 +10,6 @@ import {
   IndustryType,
   PresetList,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
@@ -43,7 +42,6 @@ export class SxmobileProjectsFacade {
   selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
   getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
-  getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
   searchText$ = this.store.select(projectsQuery.getSearchText);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
@@ -56,9 +54,6 @@ export class SxmobileProjectsFacade {
   isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsSuccess));
   isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
   isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
-
-  isRequisitionsLoadSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsSuccess));
-  isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsFailure));
   navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
 
   constructor(
@@ -160,9 +155,5 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
-  }
-
-  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }

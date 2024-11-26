@@ -7,8 +7,6 @@ import {
   PresetList,
   Property,
   PurchaseList,
-  RequisitionDetails,
-  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
@@ -102,21 +100,5 @@ export class SxmobileProjectsService {
     return this.httpClient.get<ProcurementProject>(`${this.baseUri}/projects/${projectId}`, {
       observe: 'response',
     });
-  }
-
-  getRequisitions(
-    pageNumber: number,
-    pageSize: number,
-    status: RequisitionStatuses
-  ): Observable<HttpResponse<Paginated<RequisitionDetails>>> {
-    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), status };
-    const searchParams = new URLSearchParams(paramsObj);
-
-    return this.httpClient.get<Paginated<RequisitionDetails>>(
-      `${this.baseUri}/requisitions?${searchParams.toString()}`,
-      {
-        observe: 'response',
-      }
-    );
   }
 }

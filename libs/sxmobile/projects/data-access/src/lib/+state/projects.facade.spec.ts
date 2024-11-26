@@ -10,7 +10,6 @@ import {
   FacetsItem,
   IndustryType,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
@@ -271,22 +270,6 @@ describe('ProjectsFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.changeSelectedIndustry({ selectedPresetListsIndustry: IndustryType.P })
-      );
-    });
-  });
-
-  describe('loadRequisitions', () => {
-    it('should dispatch a loadRequisitions action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
-      projectsFacade.loadRequisitions(RequisitionStatuses.Rejected, 1, 1);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.loadRequisitions({
-          status: RequisitionStatuses.Rejected,
-          pageSize: 1,
-          pageNumber: 1,
-        })
       );
     });
   });

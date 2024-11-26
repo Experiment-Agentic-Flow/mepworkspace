@@ -34,7 +34,6 @@ import { ProductDetailsComponent } from './components/product-details/product-de
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
-import { RequsitionsComponent } from './containers/requsitions/requsitions.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
 
@@ -112,7 +111,6 @@ export const projectRoutes: Route[] = [
     ProductDetailsComponent,
     ProductsGridComponent,
     ProductTileComponent,
-    RequsitionsComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [

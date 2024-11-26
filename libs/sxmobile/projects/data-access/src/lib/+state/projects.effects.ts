@@ -5,8 +5,12 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, PresetList, PurchaseList, RequisitionDetails } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
+import {
+  SxmobileRequisitionsService
+} from "@hcworkspace/sxmobile/requisitions/data-access";
 
 const mockProjectsResponse = {
   items: [],
@@ -58,7 +62,8 @@ export class SxmobileProjectsEffects {
   constructor(
     protected actions$: Actions,
     protected projectsFacade: SxmobileProjectsFacade,
-    protected projectsService: SxmobileProjectsService
+    protected projectsService: SxmobileProjectsService,
+    protected requisitionsService: SxmobileRequisitionsService,
   ) {}
 
   loadProjects$ = createEffect(() =>
@@ -191,33 +196,6 @@ export class SxmobileProjectsEffects {
           catchError((error) => {
             return of(
               ProjectsActions.loadProjectByIdFailure({
-                errorMessage: error,
-              })
-            );
-          })
-        );
-      })
-    )
-  );
-
-  loadRequisitions$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.loadRequisitions),
-      concatMap((action) => {
-        return this.projectsService.getRequisitions(action.pageNumber, action.pageSize, action.status).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return ProjectsActions.loadRequisitionsSuccess({
-                requisitions: {
-                  ...emptyRequisitionResponse,
-                },
-              });
-            }
-            return ProjectsActions.loadRequisitionsSuccess({ requisitions: response.body });
-          }),
-          catchError((error) => {
-            return of(
-              ProjectsActions.loadRequisitionsFailure({
                 errorMessage: error,
               })
             );
