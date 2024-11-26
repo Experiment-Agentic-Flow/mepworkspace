@@ -73,7 +73,6 @@ describe('AddFittingPanelFrameComponent', () => {
   };
   let mockCategoryScopeFacade = {
     isTooltipOn: jest.fn().mockReturnValue(of(false)),
-    isLicPerpetualAndOutOfSubs: jest.fn().mockReturnValue(Promise.resolve(true)),
     windowKey: {
       next: jest.fn(),
     },
@@ -288,7 +287,9 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicPerpetualAndOutOfSubs: false
     };
     component.categoryMenuItems = [{}, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -323,7 +324,9 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicPerpetualAndOutOfSubs: false
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -355,7 +358,9 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicPerpetualAndOutOfSubs: false
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];

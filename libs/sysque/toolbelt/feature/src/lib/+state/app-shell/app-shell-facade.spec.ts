@@ -301,4 +301,16 @@ describe('AppShellFacade', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetReleaseVersion);
     expect(result).toBe('1.0.0');
   });
+
+  it('should call backendService to get IsLicPerpetualAndOutOfSubs', async () => {
+    // Arrange
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+
+    // Act
+    const result = await facade.isLicPerpetualAndOutOfSubs();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
+    expect(result).toBeTruthy();
+  });
 });

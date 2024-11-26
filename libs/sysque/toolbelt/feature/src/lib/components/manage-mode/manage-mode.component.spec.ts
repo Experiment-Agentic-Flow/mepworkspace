@@ -99,7 +99,9 @@ describe('ManageModeComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicPerpetualAndOutOfSubs: false
   };
 
   const destState: SysqueElectricalState = {
@@ -124,7 +126,9 @@ describe('ManageModeComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicPerpetualAndOutOfSubs: false
   };
 
   beforeEach(async () => {

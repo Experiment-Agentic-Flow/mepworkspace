@@ -156,7 +156,9 @@ describe('HangerSpecificationFamilyInformation', () => {
       wirefillSpec: '',
       panelName: '',
       systemList: [],
-      fittingList: []
+      fittingList: [],
+      releaseVersion: '',
+      isLicPerpetualAndOutOfSubs: false
     };
     jest.spyOn(addFamilyInformationFacadeMock, 'getLocalStorageData').mockReturnValue(dockedState);
     acrylicSurfaceService = {

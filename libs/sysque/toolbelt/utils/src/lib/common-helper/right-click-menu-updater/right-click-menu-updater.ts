@@ -103,13 +103,13 @@ export class RightClickMenuUpdater {
     this.dockableTakeOffAndTakeOffCutIn(item);
 
     if (!item.isSysQueConnectOn) {
-      if(this.releaseVersion !== '11.4') {
-        this.menuItems.push({ text: 'Report Issue' })
-      }
       if (!this.excludedShapes.includes(item.shape)) {
         this.dockableForOtherShapes(item);
       } else {
         this.dockableForSelectedShapes(item, defaultCategory, selectedCategory);
+      }
+      if(this.releaseVersion !== '11.4') {
+        this.menuItems.push({ text: 'Report Issue' })
       }
     }
   }

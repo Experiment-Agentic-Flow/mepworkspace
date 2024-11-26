@@ -28,4 +28,6 @@ export class SysqueElectricalState {
   projectAndPanelName: string[] = [];
   wirefillSpec: string = '';
   panelName: string = '';
+  releaseVersion: string = '';
+  isLicPerpetualAndOutOfSubs: boolean = false;
 }

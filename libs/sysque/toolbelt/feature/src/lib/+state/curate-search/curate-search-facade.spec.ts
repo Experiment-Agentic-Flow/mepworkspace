@@ -74,18 +74,6 @@ describe('CurateSearchFacade', () => {
       expect(nextSpy).toHaveBeenCalledWith('treeView');
     });
 
-    it('should call sendRequestAsync with GlobalConstants.IsLicPerpetualAndOutOfSubs', async () => {
-      // Arrange
-      const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
-
-      // Act
-      const result = await facade.isLicPerpetualAndOutOfSubs();
-
-      // Assert
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
-      expect(result).toBeTruthy();
-    });
-
     it('should call sendRequestAsync with GlobalConstants.ShowRequestNewContent', () => {
       // Arrange
       const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
