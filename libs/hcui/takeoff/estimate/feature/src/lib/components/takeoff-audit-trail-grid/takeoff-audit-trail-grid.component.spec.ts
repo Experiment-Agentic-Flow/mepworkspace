@@ -73,7 +73,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
 
-
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
@@ -259,24 +258,29 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isTypicalsGraphicalTakeoffEnabled to true when TypicalsGraphicalTakeoff feature enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+        return signal(true);
+      }
+    });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 
-    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeTruthy();
+    expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeTruthy();
   });
 
   it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature is not enabled', () => {
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+        return signal(false);
+      }
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(false);
 
-    component.ngOnInit();
-
-    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeFalsy();
+    expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeFalsy();
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
@@ -323,9 +327,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isLineItemAttachmentsEnabled).toBeFalsy();
   });
 
-  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => { 
+  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === "TruEst_MultipleDeleteAuditTrail") {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
     });
@@ -338,7 +342,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   it('should set isMultipleDeleteEnabled to false when multiple delete feature are not enabled', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === "TruEst_MultipleDeleteAuditTrail") {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
       }
     });
@@ -684,7 +688,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       stateService.isTypicalsEnabled$ = of(false);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;      
+      const component = fixture.componentInstance;
 
       component.dataSource = new DataSource({
         store: {
@@ -1137,7 +1141,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('delete audit trail item button', () => {
-    [     
+    [
       {
         tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
         selectedRowsData: [
@@ -1159,7 +1163,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of delete item(s) button if button is disabled `, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === "TruEst_MultipleDeleteAuditTrail") {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
             return signal(testcase.isMultipleDelete);
           }
         });
@@ -1232,7 +1236,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of delete item(s) button if button is enabled `, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === "TruEst_MultipleDeleteAuditTrail") {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
             return signal(testcase.isMultipleDelete);
           }
         });
@@ -1748,8 +1752,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be visible while isTypicalsGraphicalTakeoffEnabled is enabled and hasGraphicalTakeoff is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+          return signal(true);
+        }
+      });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
