@@ -29,7 +29,7 @@ namespace hcui_e2e.Helpers.Typicals
 
     public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData,string wbsTag)
     {
-      SelectItemsAndClickTypicalIcon(noofLineItems);
+      SelectItemsAndOpenCreateTypicalDialog(noofLineItems);
       _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
       _typicalsPage.SelectWBSCategory("Area");
       _typicalsPage.WaitForWbsGridToBeVisible();
@@ -43,12 +43,19 @@ namespace hcui_e2e.Helpers.Typicals
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 
-    public void SelectItemsAndClickTypicalIcon(int noofLineItems)
+    public void SelectItemsAndOpenCreateTypicalDialog(int noofLineItems)
     {
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _typicalsPage.ClickTypicalIcon();
       _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
       _typicalsPage.ClickCreateTypicalButton();
+    }
+
+    public void SelectTypicalAndOpenEditTypicalDialog(int lineItemIndex)
+    {
+      _auditTrailPage.ClickOnLineItem(lineItemIndex);
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
     }
 
     public void DeleteItemFromTypicalItemsGrid(int indexToDelete)
@@ -93,10 +100,9 @@ namespace hcui_e2e.Helpers.Typicals
 
       if (scrollRequired)
       {
-        _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
-        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+        _typicalsPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
+        _typicalsPage.MoveSummaryScrollbarToRight(xyCoords);
       }
-
       if (estimateLineItemData.MeasureType == "Count Based")
       {
         Assert.Equal(estimateLineItemData.Count, _typicalsPage.ReturnTextForCount(lineItemRowindex));
@@ -128,6 +134,11 @@ namespace hcui_e2e.Helpers.Typicals
       Assert.Equal(estimateLineItemData.TotalLabor, _typicalsPage.ReturnTextForTotalLaborHrs(lineItemRowindex));
       Assert.Equal(estimateLineItemData.Origin, _typicalsPage.ReturnTextForOrigin(lineItemRowindex));
       Assert.Equal(estimateLineItemData.Source, _typicalsPage.ReturnTextForSource(lineItemRowindex));
+      if (scrollRequired)
+      {
+        _typicalsPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
+        _typicalsPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
     }
   }
 }
