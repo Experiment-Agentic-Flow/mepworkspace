@@ -10,7 +10,6 @@ export interface ICurateSearchFacade{
     notifySearchFor(curateSearchVm: CurateSearchVm, unitType: string): unknown;
     getCreateSearchOptions():Observable<any>;
     updateSelectorForResult():void;
-    isLicPerpetualAndOutOfSubs(): Promise<boolean>;
     showRequestNewContent(): void;
     getLocalStorage(key: string): any;
 }

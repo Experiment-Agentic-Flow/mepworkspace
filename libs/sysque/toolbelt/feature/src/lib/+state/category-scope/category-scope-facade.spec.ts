@@ -108,7 +108,9 @@ describe('CategoryScopeFacade', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicPerpetualAndOutOfSubs: false
   };
 
   beforeEach(() => {
@@ -1027,7 +1029,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
       const item: Item = { id: '1' } as Item;
       fittingList.id = '1';
@@ -1049,7 +1053,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
@@ -1079,7 +1085,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
@@ -1110,7 +1118,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1142,7 +1152,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1173,7 +1185,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
@@ -1203,7 +1217,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicPerpetualAndOutOfSubs: false
       };
 
       jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(mockDockedState);
@@ -1250,17 +1266,5 @@ describe('CategoryScopeFacade', () => {
 
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, fittingId);
-  });
-
-  it('should call backendService to get IsLicPerpetualAndOutOfSubs', async () => {
-    // Arrange
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
-
-    // Act
-    const result = await facade.isLicPerpetualAndOutOfSubs();
-
-    // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.IsLicPerpetualAndOutOfSubs);
-    expect(result).toBeTruthy();
   });
 });

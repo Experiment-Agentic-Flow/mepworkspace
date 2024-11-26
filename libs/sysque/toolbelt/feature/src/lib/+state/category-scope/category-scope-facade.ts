@@ -264,8 +264,4 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   public showReportIssue(fittingId: string): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, fittingId);
   }
-
-  public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
-    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
-  }
 }

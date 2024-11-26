@@ -44,10 +44,6 @@ export class CurateSearchFacade implements ICurateSearchFacade {
   updateSelectorForResult() {
     this.addFittingTabFacade.notifySelectorChange.next('treeView');
   }
-
-  public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
-    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
-  }
   
   public showRequestNewContent(): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowRequestNewContent);

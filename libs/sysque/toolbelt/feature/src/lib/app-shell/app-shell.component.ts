@@ -37,6 +37,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -161,7 +162,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.initializeSubscriptions();
 
     const releaseVersion = await this.facade.getReleaseVersion();
-    this.facade.updateLocalStorage(GlobalConstants.RELEASE_VERSION, releaseVersion);
+    const isLicPerpetualAndOutOfSubs = await this.facade.isLicPerpetualAndOutOfSubs();
+    let state: SysqueElectricalState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    state.releaseVersion = releaseVersion;
+    state.isLicPerpetualAndOutOfSubs = isLicPerpetualAndOutOfSubs;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
   public shouldDisplayPopup(): boolean {

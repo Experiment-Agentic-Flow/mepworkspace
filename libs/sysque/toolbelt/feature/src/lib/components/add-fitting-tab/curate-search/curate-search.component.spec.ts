@@ -17,7 +17,7 @@ import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/co
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
-import { DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -34,7 +34,6 @@ describe('CurateSearchComponent', () => {
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
   facade.notifySearchFor = jest.fn();
   facade.showRequestNewContent = jest.fn();
-  facade.isLicPerpetualAndOutOfSubs = jest.fn().mockReturnValue(true);
   facade.getLocalStorage = jest.fn().mockReturnValue('test');
   let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     getStorage: jest.fn()
@@ -43,7 +42,7 @@ describe('CurateSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CurateSearchComponent],
-      imports: [CommonModule, MockModule(SysqueSelectBoxModule), MockModule(DxTooltipModule)],
+      imports: [CommonModule, MockModule(SysqueSelectBoxModule), MockModule(DxTooltipModule), MockModule(DxButtonModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({

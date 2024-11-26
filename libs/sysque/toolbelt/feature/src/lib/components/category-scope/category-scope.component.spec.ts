@@ -74,7 +74,6 @@ describe('CategoryScopeComponent', () => {
     saveNewFittingsOrder: jest.fn(),
     isTooltipOn: jest.fn().mockReturnValue(of(true)),
     showReportIssue: jest.fn(),
-    isLicPerpetualAndOutOfSubs: jest.fn().mockReturnValue(Promise.resolve(true)),
     windowKey: {
       next: jest.fn(),
     },
@@ -783,7 +782,6 @@ describe('CategoryScopeComponent', () => {
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
-    jest.spyOn(facade, 'isLicPerpetualAndOutOfSubs').mockReturnValue(Promise.resolve(true));
 
     component.contextMenus = contextMenus;
 

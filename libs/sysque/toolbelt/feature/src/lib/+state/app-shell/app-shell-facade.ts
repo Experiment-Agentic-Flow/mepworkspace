@@ -142,4 +142,8 @@ export class AppShellFacade implements IAppShellFacade {
   public getReleaseVersion(): Promise<string> {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetReleaseVersion);
   }
+
+  public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
+    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
+  }
 }
