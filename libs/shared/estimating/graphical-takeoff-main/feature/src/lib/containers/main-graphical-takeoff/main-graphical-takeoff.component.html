@@ -17,7 +17,6 @@
       [availableScales]="scales$ | async"
       [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || (isIsometricDrawingWithAnnotation$ | async)"
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
-      [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
       (toolSelected)="onToolSelected($event)"
       (scaleChanged)="onScaleChanged($event)"
       [isDebugToolsEnabled]="isDebugToolsPanelOpen"

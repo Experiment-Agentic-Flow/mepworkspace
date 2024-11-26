@@ -45,7 +45,7 @@ describe('SelectModelPropertiesColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           cssClass: 'read-only-cell',
-          width: '45%',
+          width: '35%',
         },
       },
       {
@@ -55,7 +55,7 @@ describe('SelectModelPropertiesColumnDefinition', () => {
           alignment: 'left',
           allowSorting: false,
           cssClass: 'read-only-cell',
-          width: '45%',
+          width: '35%',
         },
       },
     ];
