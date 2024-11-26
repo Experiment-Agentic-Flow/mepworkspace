@@ -35,6 +35,8 @@
   "disabledTypicalsButtonTooltip": "To create or add to a typical, select only items and assemblies on the Audit Trail",
   "deleteButtonTooltip": "Delete item",
   "disabledDeleteButtonTooltip": "To delete an item, select one row",
+  "deleteMultipleButtonTooltip": "Delete Item(s)",
+  "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
   "grid": {

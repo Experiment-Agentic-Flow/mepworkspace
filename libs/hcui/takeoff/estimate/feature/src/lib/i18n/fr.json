@@ -35,6 +35,8 @@
   "disabledTypicalsButtonTooltip": "Pour créer ou ajouter un typique, ne sélectionnez que les articles et les assemblages de la liste d'articles",
   "deleteButtonTooltip": "Supprimer le article",
   "disabledDeleteButtonTooltip": "Pour supprimer un article, sélectionnez une ligne",
+  "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
+  "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Saisie",
   "grid": {
