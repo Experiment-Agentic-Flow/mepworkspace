@@ -14,11 +14,15 @@ import {
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
+import {
+  SxmobileRequisitionsService
+} from "@hcworkspace/sxmobile/requisitions/data-access";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileProjectsEffects;
   let service: SxmobileProjectsService;
+  let requisitionsService: SxmobileRequisitionsService;
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -94,6 +98,15 @@ describe('ProjectsEffects', () => {
       },
     };
 
+    const requisitionsServiceStub: SxmobileRequisitionsService = <any>{
+      submitRequisition() {
+        return of([]);
+      },
+      getRequisitions() {
+        return of([]);
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -101,12 +114,14 @@ describe('ProjectsEffects', () => {
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
+        { provide: SxmobileRequisitionsService, useFactory: () => requisitionsServiceStub },
         provideMockActions(() => actions$),
       ],
     });
 
     effects = TestBed.inject(SxmobileProjectsEffects);
     service = TestBed.inject(SxmobileProjectsService);
+    requisitionsService = TestBed.inject(SxmobileRequisitionsService);
   });
 
   it('should be created', () => {

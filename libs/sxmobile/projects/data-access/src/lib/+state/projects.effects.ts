@@ -15,7 +15,7 @@ import {
 import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
 import {
   SxmobileRequisitionsService
-} from "../../../../../requisitions/data-access/src/lib/services/requisitions.service";
+} from "@hcworkspace/sxmobile/requisitions/data-access";
 
 const mockProjectsResponse = {
   items: [],
