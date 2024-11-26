@@ -4,7 +4,7 @@ import { SxmobileProjectsService } from './projects.service';
 import { MockModule } from 'ng-mocks';
 import { SxmobileProjectsDataAccessModule } from '../sxmobile-projects-data-access.module';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
-import { IndustryType, Property, RequisitionStatuses, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, Property, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { HttpResponse } from '@angular/common/http';
 
@@ -200,19 +200,5 @@ describe('ProjectsService', () => {
 
       req.flush({});
     });
-  });
-
-  it('should get requisitions', () => {
-    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
-
-    subject.getRequisitions(1, 1, RequisitionStatuses.Submitted).subscribe();
-
-    const request = httpTestingController.expectOne(
-      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted`
-    );
-    expect(request.request.method).toEqual('GET');
   });
 });

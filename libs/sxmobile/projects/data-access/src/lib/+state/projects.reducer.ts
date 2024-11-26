@@ -9,7 +9,6 @@ import {
   PaginatedProducts,
   PresetList,
   PurchaseList,
-  RequisitionDetails,
   SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
@@ -48,7 +47,6 @@ export interface SxmobileProjectsState {
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
   activeMainRoute: string;
-  requisitions: Paginated<RequisitionDetails>;
 }
 
 export interface ProjectsPartialState {
@@ -100,14 +98,6 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
-  },
-  requisitions: {
-    items: [],
-    itemCount: null,
-    totalPages: null,
-    totalItems: null,
-    pageNumber: null,
-    pageSize: null,
   },
   activeMainRoute: null,
 };
@@ -333,15 +323,5 @@ export const projectsReducer = createReducer(
       facets: initialState.facets,
     },
     facets: initialState.facets,
-  })),
-
-  on(projectsActions.loadRequisitionsSuccess, (state, action) => {
-    return {
-      ...state,
-      requisitions: {
-        ...action.requisitions,
-        items: action.requisitions.items ?? [],
-      },
-    };
-  })
+  }))
 );

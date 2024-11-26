@@ -64,7 +64,7 @@ const getSelectedProject = createSelector(getProjectsState, (state) => state?.se
 const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
 const getActiveMainRoute = createSelector(getProjectsState, (state) => state.activeMainRoute);
-const getRequisitions = createSelector(getProjectsState, (state) => state?.requisitions);
+
 
 export const projectsQuery = {
   getAllProjects,
@@ -94,6 +94,5 @@ export const projectsQuery = {
   getSelectedSortOrder,
   getSearchText,
   getSelectedProduct,
-  getActiveMainRoute,
-  getRequisitions,
+  getActiveMainRoute
 };

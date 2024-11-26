@@ -3,7 +3,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { SxmobileQuickListEffects } from './quick-list.effects';
 import { SxmobileQuickListFacade } from './quick-list.facade';
-import { SxmobileQuickListService } from '../../services/quick-list.service';
+import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { MockService } from 'ng-mocks';
 import * as QuickListActions from './quick-list.actions';
@@ -21,13 +21,13 @@ const RESPONSE_MOCK = new HttpResponse<any>({ status: 200, statusText: 'Ok' });
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileQuickListEffects;
-  let service: SxmobileQuickListService;
+  let service: SxmobileRequisitionsService;
 
   beforeEach(() => {
     const projectsFacadeStub = MockService(SxmobileQuickListFacade, {});
     actions$ = new ReplaySubject(1);
 
-    const serviceStub: SxmobileQuickListService = <any>{
+    const serviceStub: SxmobileRequisitionsService = <any>{
       submitRequisition() {
         return of({});
       },
@@ -39,13 +39,13 @@ describe('ProjectsEffects', () => {
         SxmobileQuickListEffects,
         { provide: SxmobileQuickListFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
-        { provide: SxmobileQuickListService, useFactory: () => serviceStub },
+        { provide: SxmobileRequisitionsService, useFactory: () => serviceStub },
         provideMockActions(() => actions$),
       ],
     });
 
     effects = TestBed.inject(SxmobileQuickListEffects);
-    service = TestBed.inject(SxmobileQuickListService);
+    service = TestBed.inject(SxmobileRequisitionsService);
   });
 
   it('should be created', () => {
