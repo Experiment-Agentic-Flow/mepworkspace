@@ -40,6 +40,9 @@ describe('TakeoffAuditTrailComponent', () => {
     get isTypicalsEnabled$() {
       return of(false);
     },
+    get isMultipleDeleteEnabled$() {
+      return of(false);
+    },
   };
 
   const typicalsApiStub: TypicalsApi = {
@@ -53,7 +56,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return of(false);
     },
     getTypicalDefinition() {},
-    resetTypical() {},    
+    resetTypical() {},
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{
