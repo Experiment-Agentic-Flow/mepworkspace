@@ -273,6 +273,7 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'applyOverlayImageOptions').mockReturnValue(undefined);
     jest.spyOn(ActiveCanvas, 'resetTransform');
     jest.spyOn(ActiveCanvas, 'invertTransformMatrix');
+    jest.spyOn(ActiveCanvas, 'dispose').mockImplementation();
     jest.spyOn(ActiveCanvas, 'disposeFilterBackend');
 
     CallbackInvoker.invoke = () => {};
@@ -1462,10 +1463,7 @@ describe('CanvasManager', () => {
     it('should dispose of canvases', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.teardown();
-
-      expect(ActiveCanvas.backgroundCanvas.dispose).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.dispose).toHaveBeenCalled();
-      expect(ActiveCanvas.foregroundCanvas.dispose).toHaveBeenCalled();
+      expect(ActiveCanvas.dispose).toHaveBeenCalled();
     });
 
     it('should reset initialized canvas manager on ActiveCanvasService', () => {
@@ -3222,22 +3220,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateAnnotationReviewStyle', () => {
-    it('should setObjectSpecialStyle', () => {
-      const annotation: any = {};
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationReviewStyle(annotation);
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
-    });
-
-    it('should requestRenderAll', () => {
-      const annotation: any = {};
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationReviewStyle(annotation);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-  });
-
   describe('updateObjectAdderElevationValue', () => {
     let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
@@ -3535,7 +3517,7 @@ describe('CanvasManager', () => {
         .mockReturnValueOnce(Promise.resolve(<any>originalImg))
         .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
-        expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
+      expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
 
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(revisedImg);
       expect(textureSpy).toHaveBeenCalledWith(5200);
@@ -3744,7 +3726,7 @@ describe('CanvasManager', () => {
         .mockReturnValueOnce(Promise.resolve(<any>originalImg))
         .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
-        expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
+      expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(true);
 
       expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
@@ -4203,31 +4185,6 @@ describe('CanvasManager', () => {
       canvasManager.nextOnDrawingCompare();
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
-    });
-  });
-
-  describe('getBackgroundCanvasTopLeft()', () => {
-    it('should return (0, 0) left and top if background canvas has not background image', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const leftTop = canvasManager.getBackgroundCanvasTopLeft();
-      expect(leftTop).toEqual({ left: 0, top: 0 });
-    });
-
-    it('should return calculated left and top of background image', () => {
-      const fabricImage: fabric.Image = {
-        left: 10,
-        top: 5,
-        height: 50,
-        width: 30,
-        scaleX: 1.25,
-        scaleY: 1.25,
-      } as fabric.Image;
-
-      ActiveCanvas.backgroundCanvas.backgroundImage = fabricImage;
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      const leftTop = canvasManager.getBackgroundCanvasTopLeft();
-      expect(leftTop).toEqual({ left: 8.75, top: 26.25 });
     });
   });
 

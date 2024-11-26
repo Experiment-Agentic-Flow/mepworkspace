@@ -230,6 +230,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void WaitForInvisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsInvisible(_byAiScaleDetectionSpinner);
 
+    public void WaitForVisibilityOfAddDrawingsButton() => WaitHelper.WaitUntilElementIsVisible(_byAddDrawingsButton);
+
     public void WaitForVisibilityOfAiScaleDetectionSpinner() => WaitHelper.WaitUntilElementIsVisible(_byAiScaleDetectionSpinner);
 
     #endregion Methods

@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import * as DrawingCompareActions from '../+state/drawing-compare.actions';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
+import * as DrawingCompareSelectors from '../+state/drawing-compare.selectors';
 
 /**
  * `DrawingCompareApiService`
@@ -13,7 +16,8 @@ import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
   providedIn: 'root',
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
-  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$;
+
+  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$; //TODO: Remove since it does not need to be public HON-29716
 
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
 

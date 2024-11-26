@@ -17,8 +17,10 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffCommands,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -30,7 +32,7 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, from, NEVER, Observable, of } from 'rxjs';
 import { CanvasManager } from '../framework/canvas-manager';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 

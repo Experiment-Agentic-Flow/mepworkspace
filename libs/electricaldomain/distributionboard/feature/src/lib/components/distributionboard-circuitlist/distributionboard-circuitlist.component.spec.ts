@@ -1,19 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DeviceCombinationEntityByLocationId, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { MockService } from 'ng-mocks';
 import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DeviceNamePart, DistributionboardCircuitlistComponent } from './distributionboard-circuitlist.component';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 
 describe('DistributionboardCircuitlistComponent', () => {
   let component: DistributionboardCircuitlistComponent;
   let fixture: ComponentFixture<DistributionboardCircuitlistComponent>;
   const dbFacadeStub = MockService(DistributionBoardFacade);
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
+  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
@@ -33,6 +35,8 @@ describe('DistributionboardCircuitlistComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardCircuitlistComponent);
+    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -41,15 +45,21 @@ describe('DistributionboardCircuitlistComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should ngOnInit -> handleNavigationAction', () => {
+  it('should ngOnInit -> getBulkCombinationOptions', () => {
     const projectId = 'projectId';
     const dbId = 'dbId';
 
     component.projectId = projectId;
     component.dbId = dbId;
 
-    component.ngOnInit()
-    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledWith(projectId, dbId);
+    (protectivedeviceFacadeStub.getBulkCombinationOptions as jasmine.Spy).calls.reset();
+    navigationService.getBulkCombinationOptionsHasBeenCalled = true;
+    component.ngOnInit();
+    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).not.toHaveBeenCalled();
+
+    navigationService.getBulkCombinationOptionsHasBeenCalled = false;
+    component.ngOnInit();
+    expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledOnceWith(projectId, dbId, navigationService.action);
   });
 
   it('should showCircuits', () => {
@@ -390,5 +400,28 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       expect(result).toEqual(expected);
     });
+  });
+
+  it('getPhaseDisplayName', () => {
+    let circuit = { isThreePhase: true, specificPhase: null } as Circuit;
+    let result = component.getPhaseDisplayName(circuit);
+    expect(result).toBe("L123");
+
+    circuit.isThreePhase = false;
+    circuit.specificPhase = SpecificPhase.SingleA;
+    result = component.getPhaseDisplayName(circuit);
+    expect(result).toBe("L1");
+
+    circuit.specificPhase = SpecificPhase.SingleB;
+    result = component.getPhaseDisplayName(circuit);
+    expect(result).toBe("L2");
+
+    circuit.specificPhase = SpecificPhase.SingleC;
+    result = component.getPhaseDisplayName(circuit);
+    expect(result).toBe("L3");
+
+    circuit.specificPhase = undefined;
+    result = component.getPhaseDisplayName(circuit);
+    expect(result).toBe("");
   });
 });

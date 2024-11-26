@@ -8,11 +8,15 @@ import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
   let fixture: ComponentFixture<SearchBarComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [SearchBarComponent],
       imports: [
@@ -43,7 +47,7 @@ describe('SearchBarComponent', () => {
 
   describe('search', () => {
     it('should emit the entered search term when the user clicks the search icon button', () => {
-      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      const searchTermChangeSpy = jest.spyOn(component.searchTermChange, 'emit');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = 'sample search item';
       searchInput.dispatchEvent(new Event('input'));
@@ -54,7 +58,7 @@ describe('SearchBarComponent', () => {
     });
 
     it('should emit the entered search term when the user clicks the search button', () => {
-      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      const searchTermChangeSpy = jest.spyOn(component.searchTermChange, 'emit');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = 'sample search item';
       searchInput.dispatchEvent(new Event('input'));
@@ -66,9 +70,9 @@ describe('SearchBarComponent', () => {
 
     it('should show search term required validation toast', () => {
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('searchTermRequired');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('searchTermRequired');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = '   ';
       searchInput.dispatchEvent(new Event('input'));
@@ -80,9 +84,9 @@ describe('SearchBarComponent', () => {
 
     it('should show minimum search term length validation toast', () => {
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('minSearchTermLength');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('minSearchTermLength');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = 'pi';
       searchInput.dispatchEvent(new Event('input'));
@@ -94,9 +98,9 @@ describe('SearchBarComponent', () => {
 
     it('should show minimum search term configuration length validation toast', () => {
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('minSearchTermLength');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('minSearchTermLength');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = 'pipe';
       searchInput.dispatchEvent(new Event('input'));
@@ -111,7 +115,7 @@ describe('SearchBarComponent', () => {
     });
 
     it('should emit the entered search term when the user presses the enter key from the search input', () => {
-      const searchTermChangeSpy = spyOn(component.searchTermChange, 'emit');
+      const searchTermChangeSpy = jest.spyOn(component.searchTermChange, 'emit');
       const debugElement = fixture.debugElement.query(By.css('#contentSearchInput'));
       const searchInput: HTMLInputElement = debugElement.nativeElement;
       searchInput.value = 'sample search item';
@@ -182,7 +186,7 @@ describe('SearchBarComponent', () => {
     });
 
     it('should emit the search term was cleared', () => {
-      const clearSearchSpy = spyOn(component.clearSearch, 'emit');
+      const clearSearchSpy = jest.spyOn(component.clearSearch, 'emit');
       const searchInput: HTMLInputElement = fixture.debugElement.query(By.css('#contentSearchInput')).nativeElement;
       searchInput.value = 'sample search item';
       searchInput.dispatchEvent(new Event('input'));
@@ -225,7 +229,7 @@ describe('SearchBarComponent', () => {
       ];
       fixture.detectChanges();
 
-      const contentSourceChangeSpy = spyOn(component.searchProviderChanged, 'emit');
+      const contentSourceChangeSpy = jest.spyOn(component.searchProviderChanged, 'emit');
       const contentSourcesDropdown = fixture.debugElement.query(By.css('#content-sources'));
 
       contentSourcesDropdown.triggerEventHandler('change', '2');

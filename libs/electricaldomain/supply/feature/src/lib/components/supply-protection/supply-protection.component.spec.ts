@@ -107,7 +107,7 @@ describe('SupplyProtectionComponent', () => {
   });
 
   it('should saveSupplyProtection', () => {
-    const saveSupplyProtection = jest.spyOn(protectivedeviceFacadeStub, 'applyCombinationChanges');
+    const applyCombinationChanges = jest.spyOn(protectivedeviceFacadeStub, 'applyCombinationChanges');
     const projectId = 'projectId';
     const supplyId = 'supplyId';
     const locationId = 'locationId';
@@ -117,6 +117,6 @@ describe('SupplyProtectionComponent', () => {
     component.locationId = locationId;
 
     component.saveSupplyProtection();
-    expect(saveSupplyProtection).toHaveBeenCalledWith(projectId, supplyId, locationId);
+    expect(applyCombinationChanges).toHaveBeenCalledWith(projectId, supplyId, locationId);
   });
 });

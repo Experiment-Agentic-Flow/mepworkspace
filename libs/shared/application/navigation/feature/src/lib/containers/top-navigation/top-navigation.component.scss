@@ -21,10 +21,10 @@
   align-items: center;
 }
 
-.center-side-navigation{
+.center-side-navigation {
   color: $col_trimble_brand_neutral_gray;
   font-size: 15px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 #logo {
@@ -53,7 +53,7 @@
     border: none;
     background: transparent;
 
-    &:focus{
+    &:focus {
       outline: none;
     }
   }

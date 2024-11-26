@@ -25,12 +25,8 @@ export enum CANVAS_CALLBACK_NAME {
   resetViewportCallback = 'resetViewportCallback',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
-  saveLegendPositionCallBack = 'saveLegendPositionCallBack',
-  sortLegendCallBack = 'sortLegendCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
-  updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
-  toggleLegend = 'toggleLegend',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
@@ -39,5 +35,4 @@ export enum CANVAS_CALLBACK_TYPE {
   notify = 'notify',
   keyboard = 'keyboard',
   other = 'other',
-  legend = 'legend',
 }

@@ -12,10 +12,8 @@ Scenario: Create new LC job with undefined name
 
 Scenario: Create new LC job
   Given the estimator for <regionIndustry> has logged in
-  And the estimator deletes all existing jobs
   When the estimator creates a new <unitOfMeasure> job
-  Then the created job is present in jobs list
-  And the created date is defined
+  Then the estimator validates the job was created by the name
 
     Examples: 
     | regionIndustry     | unitOfMeasure                |

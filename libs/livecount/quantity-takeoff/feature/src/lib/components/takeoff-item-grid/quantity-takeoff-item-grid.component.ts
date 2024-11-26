@@ -30,7 +30,7 @@ import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
@@ -39,6 +39,7 @@ import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -99,7 +100,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private sessionStorage: SessionStorageService,
   ) {}
 
   ngOnInit(): void {
@@ -224,6 +226,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
+        this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
         this.updateGridState();
       });
 
@@ -313,7 +316,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          if ((this.selectedView?.isDefaultView && this.areColumnOptionsLoaded) || !this.isGridLoaded) {
+          if (this.selectedView?.isDefaultView && (this.areColumnOptionsLoaded || !this.isGridLoaded)) {
             this.setUpColumns();
             this.areColumnOptionsLoaded = false;
           }

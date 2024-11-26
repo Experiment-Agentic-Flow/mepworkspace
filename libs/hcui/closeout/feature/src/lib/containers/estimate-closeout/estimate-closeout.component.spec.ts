@@ -12,7 +12,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MockDirective, MockService } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
@@ -58,9 +58,9 @@ describe('EstimateCloseoutComponent', () => {
     },
   };
 
-  const featureFlagsApiStub = <FeatureFlagsApi>{
-    featureFlagData$: of({}),
-  };
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
 
   const closeoutStateService = <any>{
     get selectedEstimateId$() {
@@ -405,20 +405,18 @@ describe('EstimateCloseoutComponent', () => {
     [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
       it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        featureFlagsApi.featureFlagData$ = of({
-          TruEst_DEV_QuotationbyAreaReport: hasQuotationbyAreaReportEnabled,
-        } as FeatureFlagsData.FeatureToggleData);
+        spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(hasQuotationbyAreaReportEnabled));
 
         const fixture = TestBed.createComponent(EstimateCloseoutComponent);
         const subject = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(subject.hasQuotationbyAreaReportEnabled).toEqual(hasQuotationbyAreaReportEnabled);
+        expect(subject.hasQuotationbyAreaReportEnabled()).toEqual(hasQuotationbyAreaReportEnabled);
       });
     });
   });
 
-  it('should navigate to /reports and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
+  it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
     const router = TestBed.inject(Router);
     const closeoutFacade = TestBed.inject(CloseoutFacade);
     const model = { id: '1', footerProjectTotal: 10} as FinalPricingPayloadModel;
@@ -433,7 +431,7 @@ describe('EstimateCloseoutComponent', () => {
 
     subject.generateQuotation();
 
-    expect(routerSpy).toHaveBeenCalledWith('/reports');
+    expect(routerSpy).toHaveBeenCalledWith('/quotation');
     expect(reportsApiSpy).toHaveBeenCalledWith(10);
   });
 });
