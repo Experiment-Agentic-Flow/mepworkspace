@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
@@ -11,9 +13,6 @@ import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import { ContextProcessor } from './context.processor';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import Utilities from '../core/utilities';
 
 @Injectable({
@@ -25,21 +24,9 @@ export class CursorEventsProcessor {
 
   constructor(
     private autocountApi: AutocountApi,
-    private contextProcessor: ContextProcessor,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {}
-
-  onContextMenu(e: MouseEvent) {
-    const pointer = new fabric.Point(e.offsetX, e.offsetY);
-    const contextInfo = this.contextProcessor.buildContextInfo(pointer);
-
-    if (contextInfo) {
-      contextInfo.canvasClickPoint = ActiveCanvas.canvas.getPointer(e);
-    }
-
-    return contextInfo;
-  }
 
   onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
