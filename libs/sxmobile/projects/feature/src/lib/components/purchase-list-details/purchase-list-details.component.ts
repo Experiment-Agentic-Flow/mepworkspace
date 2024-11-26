@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { DeviceWidth } from '../../assets/constants/device-width.constants';
-import { Urls } from '../../assets/constants/project.constants';
+import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -9,13 +9,14 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
-  ProcurementProject, ProductItem,
+  ProcurementProject,
+  ProductItem,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
-import { ToggleConfigItem } from '../toggle-button/toggle-config-item';
+import { ToggleConfigItem } from '@hcworkspace/sxmobile/shared/feature';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
@@ -159,26 +160,30 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.materialDropdown = dropdownButtons[0];
       this.sizeDropdown = dropdownButtons[1];
     });
-    this.projectsFacade.searchText$.pipe(
-      filter(searchText => searchText !== undefined && searchText !== null),
-      takeUntil(this.unsubscribe$)
-    ).subscribe(searchText => {
-      this.searchText = searchText;
-      if (this.productsGrid) {
-        this.updateFacets = {
-          updateCommodity: true,
-          updateMaterial: true,
-          updateSize: true,
-        };
-        this.loadProducts();
-      }
-    });
+    this.projectsFacade.searchText$
+      .pipe(
+        filter((searchText) => searchText !== undefined && searchText !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((searchText) => {
+        this.searchText = searchText;
+        if (this.productsGrid) {
+          this.updateFacets = {
+            updateCommodity: true,
+            updateMaterial: true,
+            updateSize: true,
+          };
+          this.loadProducts();
+        }
+      });
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
-    this.projectsFacade.getActiveCommodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: string[]) => {
-      this.activeCommodity = !!commodityFilters?.length;
-    });
+    this.projectsFacade.getActiveCommodity$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((commodityFilters: string[]) => {
+        this.activeCommodity = !!commodityFilters?.length;
+      });
     this.subscribeToProducts();
     this.subscribeOnScrollAndResize();
   }
@@ -332,16 +337,18 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   subscribeOnScrollAndResize() {
-    combineLatest([this.scrollEnd$, this.resize$]).pipe(
-      filter(([scrollEnd, resize]) => scrollEnd && resize),
-      takeUntil(this.unsubscribe$)
-    ).subscribe(([scrollEnd, resize]) => {
-      if (scrollEnd && resize) {
-        this.scrollEnd$.next(false);
-        this.resize$.next(false);
-        this.recalculateGrid();
-      }
-    });
+    combineLatest([this.scrollEnd$, this.resize$])
+      .pipe(
+        filter(([scrollEnd, resize]) => scrollEnd && resize),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([scrollEnd, resize]) => {
+        if (scrollEnd && resize) {
+          this.scrollEnd$.next(false);
+          this.resize$.next(false);
+          this.recalculateGrid();
+        }
+      });
   }
 
   onScrollEnd() {
