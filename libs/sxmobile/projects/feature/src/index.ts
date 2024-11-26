@@ -5,4 +5,3 @@ export * from './lib/assets/constants/purchase-list-items.constants';
 export * from './lib/assets/constants/purchase-list-dropdown-buttons.contants';
 export * from './lib/assets/constants/product-info.contstans';
 export * from './lib/services/projects.service';
-export * from './lib/assets/constants/device-width.constants';

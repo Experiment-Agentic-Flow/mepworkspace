@@ -88,6 +88,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureRecommendedTakeoff$ = this.featureFlagsApi.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
+  isTypicalsGraphicalTakeoffEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -203,6 +204,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
 
     this.isTypicalsEnabled$ = this.featureFlagsApi.featureDevTypicals$;
+    this.isTypicalsGraphicalTakeoffEnabled$ = this.featureFlagsApi.featureDevTypicalsGraphicalTakeoff$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
