@@ -5,14 +5,8 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import {
-  Paginated,
-  PresetList,
-  ProcurementProject,
-  ProductItem,
-  PurchaseList,
-  RequisitionDetails,
-} from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, PurchaseList, RequisitionDetails } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 
 const mockProjectsResponse = {
   items: [],

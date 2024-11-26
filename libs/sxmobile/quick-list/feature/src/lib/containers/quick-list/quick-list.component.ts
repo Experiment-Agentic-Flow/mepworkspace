@@ -3,13 +3,13 @@ import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
-import { CreateRequisitionRequest, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { CreateRequisitionRequest, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/projects/feature';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
   selector: 'mep-quick-list',

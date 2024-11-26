@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -11,7 +11,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { filter, map, mergeMap } from 'rxjs/operators';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 validateDevExtremeLicense();
 

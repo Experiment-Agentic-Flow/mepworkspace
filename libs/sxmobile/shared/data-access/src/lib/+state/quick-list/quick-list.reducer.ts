@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import { QuantityUom } from '@hcworkspace/sxmobile/projects/model';
+import { QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import * as quickListActions from './quick-list.actions';
 
 export const QUICK_LIST_FEATURE_KEY = 'quickList';

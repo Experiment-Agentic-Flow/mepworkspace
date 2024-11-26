@@ -9,13 +9,12 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
-  ProcurementProject,
-  ProductItem,
   PurchaseList,
   RequisitionStatuses,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
 
 @Injectable()

@@ -1,8 +1,7 @@
 import { initialState, quickListReducer, SxmobileQuickListState } from './quick-list.reducer';
 import { Action } from '@ngrx/store';
 import * as QuickListActions from './quick-list.actions';
-import { QuantityUom } from '@hcworkspace/sxmobile/projects/model';
-import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { QuantityUom, CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Quick List Reducer', () => {
   const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];

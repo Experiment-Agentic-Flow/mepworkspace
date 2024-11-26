@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { CreateRequisitionRequest, ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 
 export const setActiveQuickList = createAction('[Quick List] setActiveQuickList', props<{ activeQuickList: string }>());
 export const resetActiveQuickList = createAction('[Quick List] resetActiveQuickList');

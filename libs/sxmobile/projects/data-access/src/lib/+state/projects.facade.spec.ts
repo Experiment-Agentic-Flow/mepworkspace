@@ -7,15 +7,13 @@ import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
 import {
-  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
-  ProcurementProject,
   PurchaseList,
   RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -51,14 +49,6 @@ describe('ProjectsFacade', () => {
       description: 'A collection of office supplies including pens, notepads, and staplers.',
     },
   ];
-
-  const mockRequisitionPayload: CreateRequisitionRequest = {
-    projectId: '1',
-    requisitionName: 'test requisition name',
-    items: MOCK_PURCHASE_LIST_ITEMS,
-    needByDate: new Date().toISOString(),
-    comment: 'test comment',
-  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);

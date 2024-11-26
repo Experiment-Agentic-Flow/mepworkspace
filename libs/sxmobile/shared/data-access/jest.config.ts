@@ -1,7 +1,7 @@
 import jestConfigBuilder from '../../../../jest.config-builder';
 
 const config = {
-  ...jestConfigBuilder('sxmobile/quick-list/data-access'),
+  ...jestConfigBuilder('sxmobile/shared/data-access'),
   coverageThreshold: {
     global: {
       branches: 85,

@@ -4,13 +4,12 @@ import {
   IndustryType,
   Paginated,
   PresetList,
-  ProcurementProject,
   Property,
   PurchaseList,
   RequisitionDetails,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
 import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 

@@ -4,8 +4,7 @@ import { SxmobileQuickListService } from './quick-list.service';
 import { MockModule } from 'ng-mocks';
 import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
-import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { CreateRequisitionRequest, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsService', () => {
   let httpMock: HttpTestingController;

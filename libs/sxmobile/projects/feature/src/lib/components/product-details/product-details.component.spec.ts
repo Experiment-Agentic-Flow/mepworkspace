@@ -4,12 +4,13 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { BehaviorSubject, EMPTY, of, skip } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ProcurementProject, PurchaseList, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/quick-list/data-access';
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -123,12 +124,13 @@ describe('PurchaseListItemDetailsComponent', () => {
   describe('OnInit block', () => {
     it('should set spinner to false on allUserProjectsItems$ patch', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
-
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+      const mockQuickLists = { '1': { items: mockQuickList } };
+      quickListFacade.getQuickLists$ = of(mockQuickLists);
+      projectsFacade.selectedProject$ = of({ id: '1' } as ProcurementProject);
+      projectsFacade.allUserProjectsItems$ = of({} as ProcurementProject[], mockProjects as ProcurementProject[]);
       component.ngOnInit();
-      projectsFacade.allUserProjectsItems$.pipe(skip(1)).subscribe(() => {
-        expect(component.showSpinner).toEqual(false);
-      });
+      expect(component.showSpinner).toEqual(false);
     });
 
     it('should set breadcrumbs on init', () => {
@@ -231,6 +233,13 @@ describe('PurchaseListItemDetailsComponent', () => {
         uom: component.selectedProduct.quantityUom,
         step: 1,
       });
+    });
+
+    it('should return counter as 1 value', () => {
+      jest.spyOn(component, 'findProductInQuickList').mockReturnValue(null);
+      component.selectedProduct = { id: '1', productName: 'Product A' };
+      const result = component.getCounterConfig(mockProduct);
+      expect(result).toEqual({ counter: 1, uom: QuantityUom.EA, step: 1 });
     });
   });
 

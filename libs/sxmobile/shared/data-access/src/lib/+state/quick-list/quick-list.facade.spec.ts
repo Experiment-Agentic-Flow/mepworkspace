@@ -6,43 +6,12 @@ import { SxmobileQuickListFacade } from './quick-list.facade';
 import { QuickListPartialState } from './quick-list.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as QuickListActions from './quick-list.actions';
-import { CreateRequisitionRequest, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { CreateRequisitionRequest, CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<QuickListPartialState>;
   let quickListFacade: SxmobileQuickListFacade;
-
-  const mockProjects: ProcurementProject[] = [
-    {
-      id: '1',
-      projectName: 'Westminster Building',
-      managerName: 'Tom Green',
-      formattedAddress: '123 A St. Beverly Hills, CA 90210',
-      createdAt: new Date('01 July 2001').toDateString(),
-      startDate: new Date('17 July 2001').toDateString(),
-    },
-    {
-      id: '2',
-      projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
-      formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
-      createdAt: new Date('01 July 2001').toDateString(),
-      startDate: new Date('17 July 2001').toDateString(),
-    },
-  ];
-
-  const mockPurchaseLists: PurchaseList[] = [
-    {
-      id: '1',
-      name: 'Office Supplies',
-      updatedAt: '2024-07-25T10:00:00Z',
-      ownerName: 'Alice Johnson',
-      itemCount: 15,
-      description: 'A collection of office supplies including pens, notepads, and staplers.',
-    },
-  ];
 
   const mockRequisitionPayload: CreateRequisitionRequest = {
     projectId: '1',

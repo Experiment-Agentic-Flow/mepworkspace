@@ -1,7 +1,7 @@
 {
-  "name": "sxmobile-quick-list-data-access",
+  "name": "sxmobile-shared-data-access",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/sxmobile/quick-list/data-access/src",
+  "sourceRoot": "libs/sxmobile/shared/data-access/src",
   "prefix": "mep",
   "tags": ["scope:sxmobile", "type:data-access"],
   "projectType": "library",
@@ -15,18 +15,18 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/sxmobile/quick-list/data-access/**/*.ts",
-          "libs/sxmobile/quick-list/data-access/**/*.html"
+          "libs/sxmobile/shared/data-access/**/*.ts",
+          "libs/sxmobile/shared/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sxmobile/quick-list/data-access/jest.config.ts",
-        "tsConfig": "libs/sxmobile/quick-list/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/sxmobile/shared/data-access/jest.config.ts",
+        "tsConfig": "libs/sxmobile/shared/data-access/tsconfig.spec.json"
       },
-      "outputs": ["{workspaceRoot}/testreports/sxmobile-quick-list-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-shared-data-access"]
     }
   }
 }

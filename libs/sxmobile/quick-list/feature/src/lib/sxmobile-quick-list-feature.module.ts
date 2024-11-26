@@ -12,7 +12,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDateBoxModule } from 'devextreme-angular';
-import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/feature';
+import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
 
 export const quickListRoutes: Route[] = [
   {
@@ -35,8 +35,7 @@ export const quickListRoutes: Route[] = [
     ReactiveFormsModule,
     NgSelectModule,
     DxDateBoxModule,
-    // TODO remove when move CounterButtonComponent to shared lib
-    SxmobileProjectsFeatureModule,
+    SxmobileSharedDataAccessModule,
   ],
   declarations: [QuickListComponent, QuickListItemComponent],
   exports: [],

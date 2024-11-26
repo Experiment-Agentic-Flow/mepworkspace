@@ -1,6 +1,6 @@
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
