@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, PreviousRouteService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -37,7 +37,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
-    private logRocketService: LogRocketService
+    private logRocketService: LogRocketService,
+    private previousRouteService: PreviousRouteService
   ) {
     let isSidebarExpanded = false;
 

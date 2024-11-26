@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   updateApplicationForWbs,
   updateApplicationForWbsSuccess,
@@ -10,6 +10,7 @@ import {
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
+  PreviousRouteService,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
@@ -32,7 +33,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
@@ -73,7 +74,8 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private previousRouteService: PreviousRouteService 
   ) {}
 
   userAccessError$ = createEffect(
@@ -210,7 +212,14 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        this.router.navigate(['all-estimates']);
+        if(this.previousRouteService.previousUrl.includes("create-estimate")) {
+          this.router.navigate([this.previousRouteService.previousUrl]);
+        }
+        else{
+          this.router.navigate(['all-estimates']);
+        }
+
+   
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
