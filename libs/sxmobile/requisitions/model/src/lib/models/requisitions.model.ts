@@ -1,4 +1,4 @@
-import { ProductItem } from './product-item.model';
+import { ProductItem } from "@hcworkspace/sxmobile/projects/model";
 
 export interface CreateRequisitionRequest {
   projectId: string;
