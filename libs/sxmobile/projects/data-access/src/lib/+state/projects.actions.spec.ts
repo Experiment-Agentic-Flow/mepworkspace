@@ -1,12 +1,12 @@
 import * as ProjectsActions from './projects.actions';
 import {
-  CreateRequisitionRequest,
   Paginated,
   PresetList,
   ProcurementProject,
   PurchaseList,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { CreateRequisitionRequest } from "@hcworkspace/sxmobile/requisitions/model";
 
 describe('Projects Actions', () => {
   const mockRequisitionPayload: CreateRequisitionRequest = {
