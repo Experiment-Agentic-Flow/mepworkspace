@@ -165,7 +165,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         allowSelectAll: true,
         showCheckBoxesMode: 'none',
       });
+    }
 
+    if (this.isTypicalsEnabled) {
       this.gridOptions.stateStoring = {
         customSave: (state) => {
           delete state.selectedRowKeys; // Exclude selectedRowKeys from being saved
@@ -393,18 +395,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'duplicate',
-        disableItem$: this.selectedRows
-          .asObservable()
-          .pipe(map((rows) => rows.length != 1 || rows.every((row) => row.catalog === Catalog.Typical))),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)
-                ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.DisabledDuplicateButtonTooltip')
-            )
-          ),
+        disableItem$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            const selectionAllowDuplicate =
+              rows.length === 1 || (rows.length > 1 && this.isMultipleDuplicateInAuditTrailEnable());
+            const allRowsAreTypical = rows.every((row) => row.catalog === Catalog.Typical);
+            return !selectionAllowDuplicate || allRowsAreTypical;
+          })
+        ),
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            const selectionAllowDuplicate =
+              rows.length === 1 || (rows.length > 1 && this.isMultipleDuplicateInAuditTrailEnable());
+            const allRowsAreTypical = rows.every((row) => row.catalog === Catalog.Typical);
+            return !selectionAllowDuplicate || allRowsAreTypical
+              ? this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip')
+              : this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
+          })
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.isMultipleDuplicateInAuditTrailEnable() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
