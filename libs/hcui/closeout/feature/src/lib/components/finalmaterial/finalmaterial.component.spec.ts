@@ -31,7 +31,7 @@ describe('FinalmaterialComponent', () => {
   });
 
   it('should emit on onMaterialChanged', () => {
-    let materialSpy = spyOn(component.materialChanged, 'emit');
+    let materialSpy = jest.spyOn(component.materialChanged, 'emit');
     component.onMaterialChanged(null);
     expect(materialSpy).toHaveBeenCalledWith(null);
   });
