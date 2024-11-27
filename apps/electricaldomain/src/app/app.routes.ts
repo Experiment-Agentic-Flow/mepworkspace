@@ -2,7 +2,6 @@ import { Route } from '@angular/router';
 import {
   DistributionBoardComponent,
   DistributionBoardDetailsComponent,
-  DistributionBoardEarthingComponent,
   DistributionBoardLoadingMethodComponent,
   DistributionBoardIncomerProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
@@ -11,7 +10,6 @@ import { SupplyComponent, SupplyProtectionComponent } from '@hcworkspace/electri
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
-import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
 import { CableProtectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-protection/cable-protection.component';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
 import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
@@ -101,8 +99,6 @@ export const appRoutes: Route[] = [
       { path: "details", component: DistributionBoardDetailsComponent },
       { path: "boardloadingmethod", component: DistributionBoardLoadingMethodComponent },
       { path: "boardloadingmethod/", redirectTo: "boardloadingmethod", pathMatch: 'prefix' },
-      { path: "earthing", component: DistributionBoardEarthingComponent },
-      { path: "earthing/", redirectTo: "earthing", pathMatch: 'prefix' },
       { path: "incomerprotection", component: DistributionBoardIncomerProtectionComponent },
       { path: "incomerprotection/", redirectTo: "incomerprotection", pathMatch: 'prefix' },
       { path: "", redirectTo: "details", pathMatch: 'full' },
