@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { PasteManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { distinctUntilChanged } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { ImageAnnotationProcessor } from '../../application-services/image-annotation.processor';
 import { StateService } from '../../application-services/state.service';
+import { PasteManager } from '../core/paste-manager';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';

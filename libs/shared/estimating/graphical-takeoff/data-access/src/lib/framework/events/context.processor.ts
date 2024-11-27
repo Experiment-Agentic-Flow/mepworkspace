@@ -8,6 +8,8 @@ import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import { ClipboardRulesService } from '../clipboard/clipboard.rules.service';
 import Selector from '../core/selector';
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
@@ -19,6 +21,8 @@ export class ContextProcessor {
   private readonly currentAnnotationGroup = toSignal(this.annotationsApi.currentAnnotation$);
 
   constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private clipboardRulesService: ClipboardRulesService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsApi: AnnotationsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
@@ -257,18 +261,26 @@ export class ContextProcessor {
   canCopy(contextInfo: ContextInfo) {
     const { activeRun, isLinkToEstimatingStep, selectedObject } = contextInfo;
 
-    return (
+    const visible =
       !activeRun &&
       !isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      selectedObject.groupType !== AnnotationGroupType.linkedView
-    );
+      this.clipboardRulesService.groupTypeAllowsCopy(selectedObject).passed;
+
+    const disabled = !this.annotationClipboard.canCopy();
+
+    return { visible, disabled };
   }
 
   canPaste(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 
-    return !contextInfo.activeRun && !contextInfo.isLinkToEstimatingStep && !Boolean(selectedObject);
+    return (
+      !contextInfo.activeRun &&
+      !contextInfo.isLinkToEstimatingStep &&
+      !Boolean(selectedObject) &&
+      this.annotationClipboard.canPaste()
+    );
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {

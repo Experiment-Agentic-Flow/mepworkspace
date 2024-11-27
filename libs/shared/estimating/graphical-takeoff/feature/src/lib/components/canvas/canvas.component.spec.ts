@@ -31,7 +31,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
 
@@ -39,7 +38,6 @@ describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -66,9 +64,6 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
-    annotationClipboard = MockService(AnnotationClipboard);
-    spyOnAllFunctions(annotationClipboard);
-
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
@@ -120,7 +115,6 @@ describe('CanvasComponent', () => {
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -547,16 +541,6 @@ describe('CanvasComponent', () => {
     expect(component.dataChangedEvent.emit).toHaveBeenCalled();
   });
 
-  it('should emit input callbacks from the canvas with an inputRequiredEvent', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.input,
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      data: '',
-    };
-    createComponent().callbackDelegate(callback);
-    expect(component.inputRequiredEvent.emit).toHaveBeenCalled();
-  });
-
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
@@ -767,32 +751,6 @@ describe('CanvasComponent', () => {
     createComponent().processCommand(mockModeCommand);
 
     expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalled();
-  });
-
-  it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      data: '',
-    };
-
-    createComponent().callbackDelegate(callback);
-
-    expect(annotationClipboard.copy).toHaveBeenCalledWith();
-    expect(annotationClipboard.paste).not.toHaveBeenCalled();
-  });
-
-  it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
-      data: '',
-    };
-
-    createComponent().callbackDelegate(callback);
-
-    expect(annotationClipboard.paste).toHaveBeenCalledWith();
-    expect(annotationClipboard.copy).not.toHaveBeenCalled();
   });
 
   describe('foreground canvas status', () => {

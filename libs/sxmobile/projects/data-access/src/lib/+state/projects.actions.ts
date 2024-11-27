@@ -1,7 +1,6 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
-  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
   Paginated,
@@ -10,11 +9,10 @@ import {
   ProcurementProject,
   ProductItem,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
-import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
+import { CreateRequisitionRequest } from "@hcworkspace/sxmobile/requisitions/model";
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -215,26 +213,3 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
-
-export const loadRequisitions = createAction(
-  '[Projects] Load Requisitions',
-  props<{
-    pageNumber: number;
-    pageSize: number;
-    status: RequisitionStatuses;
-  }>()
-);
-
-export const loadRequisitionsSuccess = createAction(
-  '[Projects] Load Requisitions Success',
-  props<{ requisitions: Paginated<RequisitionDetails> }>()
-);
-
-export const loadRequisitionsFailure = createAction(
-  '[Projects] Load Requisitions Failure',
-  props<{
-    errorMessage: any;
-  }>()
-);
-
-export const resetRequisitions = createAction('[Projects] Reset Requisitions');
