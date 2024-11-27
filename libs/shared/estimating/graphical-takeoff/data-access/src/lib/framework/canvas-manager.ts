@@ -50,7 +50,6 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveRun from './+state/active-run';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
@@ -1463,10 +1462,6 @@ export class CanvasManager {
 
   toggleCrosshair(showCrosshair: boolean) {
     this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(showCrosshair);
-  }
-
-  getCurrentRun() {
-    return ActiveRun.run;
   }
 
   endRun(continueRun: boolean) {
