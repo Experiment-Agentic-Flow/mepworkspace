@@ -61,6 +61,9 @@
     "selectContextMenu": {
       "all": "All"
     },
+    "addModelTemplate": {
+      "title":"Template"
+    },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"
   },

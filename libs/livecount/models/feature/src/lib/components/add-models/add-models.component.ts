@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild, OnInit } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
@@ -9,13 +9,14 @@ import { MapQuantitiesComponent } from './map-quantities/map-quantities.componen
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
 })
-export class AddModelsComponent {
+export class AddModelsComponent implements OnInit{
   @Output() close = new EventEmitter();
   @ViewChild(SelectModelPropertiesGridComponent) private propertiesSelectionComponent: SelectModelPropertiesGridComponent;
   @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
@@ -37,9 +38,11 @@ export class AddModelsComponent {
   mappedQuantities: QuantityMappingDetail[] = [];
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
+  isAddModelTemplate: boolean = false;
   constructor(
     private modelsFacade: ModelsFacade,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -48,6 +51,12 @@ export class AddModelsComponent {
       )
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+      });
+  }
+
+  ngOnInit(): void {
+      this.featureFlagsApi.featureFlagData$.subscribe((featureFlagData) => {
+        this.isAddModelTemplate = featureFlagData?.LC_AddModelTemplate;
       });
   }
 

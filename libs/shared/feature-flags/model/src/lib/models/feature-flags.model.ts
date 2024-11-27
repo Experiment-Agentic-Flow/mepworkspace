@@ -50,6 +50,7 @@ export interface IFeatureToggle {
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
+  LC_AddModelTemplate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -115,6 +116,7 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
+  LC_AddModelTemplate: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -180,4 +182,5 @@ export const initialFeatureData: FeatureToggleData = {
   LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_MultipleDuplicateAuditTrail: false,
+  LC_AddModelTemplate: false,
 };
