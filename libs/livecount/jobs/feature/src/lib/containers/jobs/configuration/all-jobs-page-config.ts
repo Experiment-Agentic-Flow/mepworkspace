@@ -18,17 +18,16 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 export class AllJobsPageConfig implements JobsPageConfig {
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly projectsApi = inject(ProjectsApi);
-  gridOptions: MEPGridOptions;
-  showAllJobs: boolean;
-  storageKey: string;
-  constructor(private columnDefinitions: EstimateGridColumnDefinition) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),
-    });
-    this.showAllJobs = true;
-    this.storageKey = 'all-jobs-user-state';
-  }
+  readonly gridOptions = createGridOptions({
+    columns: this.getGridColumns(),
+    toolbarOptions: createToolbarOptions(),
+  });
+  readonly showAllJobs = true;
+  readonly refreshEstimatesInfo = false;
+  readonly storageKey = 'all-jobs-user-state';
+
+  constructor(private columnDefinitions: EstimateGridColumnDefinition) {}
+
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     return estimates;
   }
@@ -43,7 +42,7 @@ export class AllJobsPageConfig implements JobsPageConfig {
       component: ProjectNameCellTemplateComponent,
     };
 
-      this.allowReorderingResizingAndSorting(projectName);
+    this.allowReorderingResizingAndSorting(projectName);
 
     const createdBy = this.columnDefinitions.createdBy;
     this.allowReorderingResizingAndSorting(createdBy);
