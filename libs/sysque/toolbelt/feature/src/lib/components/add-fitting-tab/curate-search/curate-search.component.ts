@@ -8,6 +8,7 @@ import { Observable, Subscription } from 'rxjs';
 import { CURATE_SEARCH_FACADE_TOKEN ,ICurateSearchFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-curate-search',
@@ -27,9 +28,12 @@ export class CurateSearchComponent implements OnInit {
   isSearchButtonDisabled: boolean = true;
   showClearButton = true;
   decodedImage: string | ArrayBuffer | null = null;
-  public isLicPerpetualAndOutOfSubs: boolean;
+  public isLicenseValid: boolean;
   public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
   public releaseVersion: string;
+
+  private excludedVersion = '11.4';
+  private state: SysqueElectricalState;
 
   constructor(@Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
 
@@ -44,9 +48,10 @@ export class CurateSearchComponent implements OnInit {
       this.subProductTypes = data.subProductTypes?.sort(sortByName);
       this.materialTypes = data.materialTypes?.sort(sortByName);
     });
-    const state = this.curateSearchFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.isLicPerpetualAndOutOfSubs = state.isLicPerpetualAndOutOfSubs;
-    this.releaseVersion = state.releaseVersion;
+    
+    this.state = this.curateSearchFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.isLicenseValid = this.state.isLicenseValid;
+    this.releaseVersion = this.state.releaseVersion;
   }
 
   onValueChanged(e: any, collection: any[], d: string) {
@@ -79,6 +84,10 @@ export class CurateSearchComponent implements OnInit {
 
   public onRequestNewContent() {
     this.curateSearchFacade.showRequestNewContent();
+  }
+
+  public isReleaseVersionValid(): boolean {
+    return this.releaseVersion && this.releaseVersion !== this.excludedVersion;
   }
 
   setSearchButtonVisibility() {

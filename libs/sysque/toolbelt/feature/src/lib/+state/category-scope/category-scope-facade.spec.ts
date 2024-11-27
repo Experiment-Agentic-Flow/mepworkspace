@@ -110,7 +110,7 @@ describe('CategoryScopeFacade', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicPerpetualAndOutOfSubs: false
+    isLicenseValid: false
   };
 
   beforeEach(() => {
@@ -1031,7 +1031,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
       const item: Item = { id: '1' } as Item;
       fittingList.id = '1';
@@ -1055,7 +1055,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
@@ -1087,7 +1087,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
@@ -1120,7 +1120,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1154,7 +1154,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1187,7 +1187,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
@@ -1219,7 +1219,7 @@ describe('CategoryScopeFacade', () => {
         wirefillSpec: '',
         panelName: '',
         releaseVersion: '',
-        isLicPerpetualAndOutOfSubs: false
+        isLicenseValid: false
       };
 
       jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(mockDockedState);

@@ -160,13 +160,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
 
     this.initializeSubscriptions();
-
-    const releaseVersion = await this.facade.getReleaseVersion();
-    const isLicPerpetualAndOutOfSubs = await this.facade.isLicPerpetualAndOutOfSubs();
-    let state: SysqueElectricalState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    state.releaseVersion = releaseVersion;
-    state.isLicPerpetualAndOutOfSubs = isLicPerpetualAndOutOfSubs;
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
   public shouldDisplayPopup(): boolean {

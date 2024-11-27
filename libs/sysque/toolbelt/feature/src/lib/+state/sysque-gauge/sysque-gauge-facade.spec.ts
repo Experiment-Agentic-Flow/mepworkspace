@@ -54,7 +54,7 @@ describe('SysQueGaugeFacade', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicPerpetualAndOutOfSubs: false
+    isLicenseValid: false
   };
   beforeEach(() => {
     localStorageService.getStorage = jest.fn().mockReturnValue(state);
@@ -111,7 +111,7 @@ describe('SysQueGaugeFacade', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedState);
     const result = facade.getSystemState();
@@ -178,7 +178,7 @@ describe('SysQueGaugeFacade', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     jest.spyOn(systemStateManager, 'setDockedState');

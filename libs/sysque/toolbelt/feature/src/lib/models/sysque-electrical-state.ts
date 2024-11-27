@@ -29,5 +29,5 @@ export class SysqueElectricalState {
   wirefillSpec: string = '';
   panelName: string = '';
   releaseVersion: string = '';
-  isLicPerpetualAndOutOfSubs: boolean = false;
+  isLicenseValid: boolean = false;
 }

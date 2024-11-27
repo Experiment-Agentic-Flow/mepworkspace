@@ -161,7 +161,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicPerpetualAndOutOfSubs: false
+    isLicenseValid: false
   };
   const sourceState: SysqueElectricalState = {
     selectedSystem: 'System2',
@@ -187,7 +187,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicPerpetualAndOutOfSubs: false
+    isLicenseValid: false
   };
   let cdr = {
     detectChanges: jest.fn(),
@@ -423,7 +423,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     const sourceState: SysqueElectricalState = {
@@ -462,7 +462,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     component.IsCopyCategory = false;
@@ -526,7 +526,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     const sState: SysqueElectricalState = {
       selectedSystem: 'System2',
@@ -558,7 +558,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     component.IsCopyCategory = false;
     jest.spyOn(component, 'getSelectedItemsDetails');
@@ -802,7 +802,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     // Act
@@ -838,7 +838,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     // Act
@@ -885,7 +885,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
@@ -922,7 +922,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);

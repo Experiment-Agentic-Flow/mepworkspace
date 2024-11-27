@@ -25,8 +25,6 @@ export interface IAppShellFacade {
   updateGenericFittings(): Observable<DownloadFamiliesReturnCodes>;
   checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes>;
   getLocalStorage(key: string): any;
-  getReleaseVersion(): Promise<string>;
-  isLicPerpetualAndOutOfSubs(): Promise<boolean>;
 }
 
 export const APP_SHELL_FACADE_TOKEN = new InjectionToken<IAppShellFacade>('APP_SHELL_FACADE_TOKEN');

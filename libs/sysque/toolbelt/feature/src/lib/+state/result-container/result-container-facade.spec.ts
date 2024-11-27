@@ -176,7 +176,7 @@ describe('ResultContainerFacade', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     jest.spyOn(stateManager, 'getAddFittingModeState').mockReturnValue(expectedState);
 
