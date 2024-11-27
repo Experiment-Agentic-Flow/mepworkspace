@@ -2,12 +2,15 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { SubquotelistComponent } from './subquotelist.component';
-import { of, Observable } from 'rxjs';
+import { of, Observable, NEVER } from 'rxjs';
 import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
-class SubContractorMock implements SubContractor{
-  id: string;     name: string;
+class SubContractorMock implements SubContractor {
+  id: string;
+  name: string;
   subtotal: number;
   tax: number;
   markup: number;
@@ -16,50 +19,39 @@ class SubContractorMock implements SubContractor{
   subContractors: SubContractor[];
   total: number;
   deleted: boolean;
-  using:boolean;
+  using: boolean;
   lumpSum: number;
   active: boolean;
 }
 
 @Component({ template: '', selector: 'mep-subquote' })
-  class SubquoteMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() subContractor: SubContractor;
-    @Input() isEditing: boolean;
-    @Input() index: number;
-  }
+class SubquoteMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() subContractor: SubContractor;
+  @Input() isEditing: boolean;
+  @Input() index: number;
+}
 
 describe('SubquotelistComponent', () => {
   let component: SubquotelistComponent;
   let fixture: ComponentFixture<SubquotelistComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-
-
-  closeoutFacadeStub = <any> {
-    subGroups$: of(),
-    updateSub() {},
-    updateQuote() {},
-    updateQuoteUsingLineItemData() {}
-  }
-
-  const dummyEstimate = <any>{
-    version: 1,
-  };
-
-  let estimateFacadeStub: HcuiEstimatesFacade;
-  estimateFacadeStub = <any>{
-    selectedEstimate$: of(dummyEstimate),
-  };
+  let estimatesFacadeStub: HcuiEstimatesFacade;
 
   beforeEach(waitForAsync(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    spyOnAllFunctions(closeoutFacadeStub);
+
+    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = NEVER;
+
     TestBed.configureTestingModule({
-      declarations: [ SubquotelistComponent, SubquoteMockComponent ],
+      declarations: [SubquotelistComponent, SubquoteMockComponent],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub }
-      ]
-    })
-    .compileComponents();
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -77,11 +69,10 @@ describe('SubquotelistComponent', () => {
     { estimateVersion: 2, expectedResponse: true },
   ].forEach((testCase) => {
     it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
       const testEstimate = <any>{
         version: testCase.estimateVersion,
       };
-      estimateFacade.selectedEstimate$ = of(testEstimate);
+      estimatesFacadeStub.selectedEstimate$ = of(testEstimate);
 
       const fixture = TestBed.createComponent(SubquotelistComponent);
       const component = fixture.componentInstance;
@@ -92,15 +83,14 @@ describe('SubquotelistComponent', () => {
   });
 
   it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-    estimateFacade.selectedEstimate$ = of(undefined);
+    estimatesFacadeStub.selectedEstimate$ = of(undefined);
 
     const fixture = TestBed.createComponent(SubquotelistComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.isV2Estimate).toEqual(false);
-  })
+  });
 
   it('should call beginEdit', () => {
     const subContractorModel = new SubContractorMock();
@@ -133,7 +123,6 @@ describe('SubquotelistComponent', () => {
     component.currentlyEditingSubContractor = subModel;
     component.originalSubContractorName = 'original name';
 
-    spyOn(closeoutFacadeStub, 'updateQuote');
     component.acceptEdit(subModel);
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractor).toBeNull();
@@ -150,7 +139,6 @@ describe('SubquotelistComponent', () => {
     component.currentlyEditingSubContractor = subModel;
     component.originalSubContractorName = 'original name';
 
-    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
     component.acceptEdit(subModel);
     expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractor).toBeNull();
@@ -158,7 +146,7 @@ describe('SubquotelistComponent', () => {
 
   it('should return correct value with isEditing', () => {
     const subModel = new SubContractorMock();
-    subModel.id = "1";
+    subModel.id = '1';
 
     expect(component.isEditing(subModel)).toBeFalsy();
     component.currentlyEditingSubContractor = subModel;
@@ -173,13 +161,13 @@ describe('SubquotelistComponent', () => {
     component.currentlyEditingSubContractor = subContractorGroupModel;
 
     const keyUpEnter = new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' });
-    spyOn(component, 'acceptEdit');
+    jest.spyOn(component, 'acceptEdit');
     document.dispatchEvent(keyUpEnter);
     expect(component.acceptEdit).toHaveBeenCalled();
 
     //component.currentlyEditingSubContractorGroup = subContractorGroupModel;
     const keyUpEscape = new KeyboardEvent('keyup', { bubbles: true, key: 'Escape' });
-    spyOn(component, 'cancelEdit');
+    jest.spyOn(component, 'cancelEdit');
     document.dispatchEvent(keyUpEscape);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
@@ -196,7 +184,7 @@ describe('SubquotelistComponent', () => {
     testEl.value = 'true';
 
     // Test with good value
-    spyOn(component, 'acceptEdit');
+    jest.spyOn(component, 'acceptEdit');
     component.handleMouseup(testEl);
     expect(component.acceptEdit).toHaveBeenCalled();
 
@@ -205,7 +193,7 @@ describe('SubquotelistComponent', () => {
     component.currentlyEditingSubContractor = subGroupModelBad;
 
     // Test with bad value
-    spyOn(component, 'cancelEdit');
+    jest.spyOn(component, 'cancelEdit');
     component.handleMouseup(testEl);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
@@ -215,7 +203,6 @@ describe('SubquotelistComponent', () => {
     subContractorModel.deleted = false;
     component.isV2Estimate = false;
 
-    spyOn(closeoutFacadeStub, 'updateQuote');
     component.deleteSubContractor(subContractorModel);
     expect(subContractorModel.deleted).toBeTruthy();
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
@@ -226,7 +213,6 @@ describe('SubquotelistComponent', () => {
     subContractorModel.deleted = false;
     component.isV2Estimate = true;
 
-    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
     component.deleteSubContractor(subContractorModel);
     expect(subContractorModel.deleted).toBeTruthy();
     expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
@@ -237,7 +223,6 @@ describe('SubquotelistComponent', () => {
     subContractorModel.active = false;
     component.isV2Estimate = false;
 
-    spyOn(closeoutFacadeStub, 'updateQuote');
     component.onUseQuote(subContractorModel, 1);
     expect(subContractorModel.active).toBeTruthy();
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
@@ -248,23 +233,19 @@ describe('SubquotelistComponent', () => {
     subContractorModel.active = false;
     component.isV2Estimate = true;
 
-    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
     component.onUseQuote(subContractorModel, 1);
     expect(subContractorModel.active).toBeTruthy();
     expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
   });
 
   it('onUpdateQuote() should call closeoutFacade.updateQuote() for v1 estimates', () => {
-    spyOn(closeoutFacadeStub, 'updateQuote');
     component.isV2Estimate = false;
 
     component.onUpdateQuote(null, 42);
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
   });
 
-
   it('onUpdateQuote() should call closeoutFacade.updateQuoteUsingLineItemData()', () => {
-    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
     component.isV2Estimate = true;
 
     component.onUpdateQuote(null, 42);
