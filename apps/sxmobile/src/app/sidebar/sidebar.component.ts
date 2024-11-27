@@ -39,7 +39,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private activeMainRoute: string;
   private documentClickListener: () => void;
   private unsubscribe$ = new Subject<void>();
-  private firstLoad: boolean = true;
 
   constructor(
     private navigationFacade: NavigationFacade,
@@ -56,10 +55,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscribeOnProjectsItems();
     this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
-      if (this.firstLoad) {
-        this.projectsExpanded = next === this.mainRoutes[0].id;
-        this.firstLoad = false;
-      }
+      this.projectsExpanded = next === this.mainRoutes[0].id;
       this.activeMainRoute = next;
     });
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
