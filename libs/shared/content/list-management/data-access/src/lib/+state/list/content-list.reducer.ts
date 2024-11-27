@@ -100,7 +100,7 @@ export const contentListReducer = createReducer<ContentListState>(
       isSpinnerVisible: false,
     };
   }),
-  on(ContentListActions.listsLoadedFailure, (state) => ({
+  on(ContentListActions.listsLoadedFailure, ContentListActions.sanitizedListsLoadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
@@ -215,11 +215,27 @@ export const contentListReducer = createReducer<ContentListState>(
     listsLoaded: false,
     isSpinnerVisible: true,
   })),
-  on(ContentListActions.selectFirstSanitizedList, (state, action) => ({
-    ...state,
-    expandedListIds: [...state.expandedListIds, action.listId],
-    isSpinnerVisible: true,
-  }))
+  on(ContentListActions.sanitizedListsLoadedSuccess, (state, action) => {
+    let expandedListIds = [...state.expandedListIds];
+    let selectedList = undefined;
+    let isSpinnerVisible = false;
+
+    if (action.loadedLists[0].hasChildren) {
+      expandedListIds = [...state.expandedListIds, action.loadedLists[0].id];
+      isSpinnerVisible = true;
+    } else {
+      selectedList = action.loadedLists[0];
+    }
+
+    return {
+      ...state,
+      lists: [...state.lists, ...action.loadedLists],
+      listsLoaded: true,
+      isSpinnerVisible,
+      expandedListIds,
+      selectedList,
+    };
+  })
 );
 
 export function getDescendants(lists: ContentList[], listId: string) {

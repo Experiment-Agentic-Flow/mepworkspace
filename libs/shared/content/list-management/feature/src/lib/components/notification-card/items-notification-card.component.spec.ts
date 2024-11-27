@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemsNotificationCardComponent } from './items-notification-card.component';
-import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
@@ -13,7 +13,12 @@ describe('ItemsNotificationCardComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ItemsNotificationCardComponent],
       schemas: [NO_ERRORS_SCHEMA],
-      providers: [{ provide: ContextFacade, useFactory: () => contextFacade }],
+      providers: [
+        {
+          provide: ContextFacade,
+          useFactory: () => contextFacade,
+        },
+      ],
     }).compileComponents();
   });
 
@@ -41,13 +46,12 @@ describe('ItemsNotificationCardComponent', () => {
 
   describe('View Sanitized Item', () => {
     it('should send an action when sanitization filter is applied', () => {
-      const contextFacade = TestBed.inject(ContextFacade);
-      jest.spyOn(contextFacade, 'showSanitizedContent');
       initializeComponent();
-      
+      jest.spyOn(component.viewSanitizedItemsClicked, 'emit');
+
       component.onViewSanitizedItemsClicked();
 
-      expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
+      expect(component.viewSanitizedItemsClicked.emit).toHaveBeenCalled();
     });
   });
 });

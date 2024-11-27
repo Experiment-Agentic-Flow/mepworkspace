@@ -1476,4 +1476,16 @@ describe('ContentListTreeComponent', () => {
       expect(result).toEqual(0);
     });
   });
+
+  describe('View Sanitized Item', () => {
+    it('should send an action when sanitization filter is applied', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'showSanitizedContent');
+      initComponent();
+      
+      component.onViewSanitizedItemsClicked();
+
+      expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
+    });
+  });
 });
