@@ -82,5 +82,5 @@
 </div>
 
 <ng-template #notificationsTemplate>
-  <mep-items-notification-card [numberOfSanitizedItems]="sanitizedItemsCount"></mep-items-notification-card>
+  <mep-items-notification-card [numberOfSanitizedItems]="sanitizedItemsCount" (viewSanitizedItemsClicked)="onViewSanitizedItemsClicked()"></mep-items-notification-card>
 </ng-template>

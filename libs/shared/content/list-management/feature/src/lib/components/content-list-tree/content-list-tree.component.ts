@@ -268,6 +268,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     return rowData.isSeeded ? 0 : rowData.description;
   }
 
+  onViewSanitizedItemsClicked() {
+    this.contextFacade.showSanitizedContent();
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
       getDefaultCustomButtonToolbarItem({

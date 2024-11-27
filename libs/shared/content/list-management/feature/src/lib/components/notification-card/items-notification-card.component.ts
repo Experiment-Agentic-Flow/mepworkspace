@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, EventEmitter, input, Output } from '@angular/core';
 import { ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
@@ -8,6 +8,7 @@ import { ContextFacade } from '@hcworkspace/shared/content/list-management/data-
 })
 export class ItemsNotificationCardComponent {
   numberOfSanitizedItems = input(0);
+  @Output() viewSanitizedItemsClicked = new EventEmitter<void>();
 
   constructor(private contextFacade: ContextFacade) {}
 
@@ -16,6 +17,6 @@ export class ItemsNotificationCardComponent {
   }
 
   onViewSanitizedItemsClicked() {
-    this.contextFacade.showSanitizedContent();
+    this.viewSanitizedItemsClicked.emit();
   }
 }

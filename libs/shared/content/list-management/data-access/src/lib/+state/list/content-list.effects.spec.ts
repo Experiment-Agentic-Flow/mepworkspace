@@ -614,7 +614,7 @@ describe('ContentListEffects', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getCategories, ['category1', 'category2']);
     });
-    
+
     it('should load sanitized list', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
@@ -628,45 +628,10 @@ describe('ContentListEffects', () => {
 
       actions$.next(ContextActions.showSanitizedContent());
 
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedSuccess({ loadedLists: [listResponse] }));
+      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [listResponse] }));
     });
 
-    it('should select first sanitized list if list has children', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-        hasChildren: true,
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.showSanitizedList$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContextActions.showSanitizedContent());
-
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedSuccess({ loadedLists: [listResponse] }));
-      expect(emits[1]).toEqual(ContentListActions.selectFirstSanitizedList({ listId: '1234' }));
-    });
-
-    it('should load items of first sanitized list if list has not any children', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.showSanitizedList$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContextActions.showSanitizedContent());
-
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedSuccess({ loadedLists: [listResponse] }));
-      expect(emits[1]).toEqual(ContentListActions.listSelected({ selectedList: listResponse }));
-    });
-
-    it('should send failure action when load sanitized list got failed', () => {
+    it('should emit failure action when loading sanitization lists got failed', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       jest.spyOn(serviceStub, 'loadLists').mockReturnValue(throwError(() => new Error('error')));
@@ -675,62 +640,62 @@ describe('ContentListEffects', () => {
 
       actions$.next(ContextActions.showSanitizedContent());
 
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedFailure());
+      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedFailure());
     });
   });
 
-  describe('selectFirstSanitizedList$', () => {
+  describe('sanitizedListsLoadedSuccess$', () => {
     beforeEach(() => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getCategories, ['category1', 'category2']);
     });
 
-    it('should load sanitized list', () => {
+    it('should emit success action when loading sanitization lists got success', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const listResponse = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
+      const emits = [];
+      subject.sanitizedListsLoadedSuccess$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        ContentListActions.sanitizedListsLoadedSuccess({
+          loadedLists: [
+            {
+              id: '1234',
+              description: 'test1',
+              hasChildren: true,
+            } as ContentList,
+          ],
+        })
+      );
+
+      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [listResponse] }));
+    });
+
+    it('should emit failure action when loading sanitization lists got failed', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       jest.spyOn(serviceStub, 'loadLists').mockReturnValue(throwError(() => new Error('error')));
       const emits = [];
-      subject.selectFirstSanitizedList$.subscribe((action) => emits.push(action));
+      subject.sanitizedListsLoadedSuccess$.subscribe((action) => emits.push(action));
 
-      actions$.next(ContentListActions.selectFirstSanitizedList({ listId: 'id1' }));
+      actions$.next(
+        ContentListActions.sanitizedListsLoadedSuccess({
+          loadedLists: [
+            {
+              id: '1234',
+              description: 'test1',
+              hasChildren: true,
+            } as ContentList,
+          ],
+        })
+      );
 
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedFailure());
-    });
-
-    it('should select first sanitized list if list has children', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-        hasChildren: true,
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.selectFirstSanitizedList$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContentListActions.selectFirstSanitizedList({ listId: 'id1' }));
-
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedSuccess({ loadedLists: [listResponse] }));
-      expect(emits[1]).toEqual(ContentListActions.selectFirstSanitizedList({ listId: '1234' }));
-    });
-
-    it('should load items of first sanitized list if list has not any children', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.selectFirstSanitizedList$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContentListActions.selectFirstSanitizedList({ listId: 'id1' }));
-
-      expect(emits[0]).toEqual(ContentListActions.listsLoadedSuccess({ loadedLists: [listResponse] }));
-      expect(emits[1]).toEqual(ContentListActions.listSelected({ selectedList: listResponse }));
+      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedFailure());
     });
   });
 });

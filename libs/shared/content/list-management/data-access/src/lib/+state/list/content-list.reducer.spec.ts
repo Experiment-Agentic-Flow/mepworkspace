@@ -732,19 +732,78 @@ describe('ContentList Reducer', () => {
     });
   });
 
-  describe('selectFirstSanitizedList', () => {
-    it('should add listId as expanded with existing expandedListIds', () => {
-      const state = Object.freeze({ ...initialState, expandedListIds: ['id1'] });
+  describe('sanitizedListsLoadedSuccess', () => {
+    it('should append sanitized lists with existing sanitized lists', () => {
+      const state = Object.freeze({
+        ...initialState,
+        lists: [
+          {
+            id: 'id1',
+          } as ContentList,
+        ],
+      });
 
-      const newState = contentListReducer(state, ContentListActions.selectFirstSanitizedList({ listId: 'id2' }));
-      expect(newState.expandedListIds).toEqual(['id1', 'id2']);
+      const newState = contentListReducer(
+        state,
+        ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [{ id: 'id2' } as ContentList] })
+      );
+      expect(newState.lists).toEqual([{ id: 'id1' } as ContentList, { id: 'id2' } as ContentList]);
     });
 
-    it('should show spinner', () => {
-      const state = Object.freeze({ ...initialState, isSpinnerVisible: false });
+    it('should set lists loaded as true', () => {
+      const state = Object.freeze({ ...initialState, listsLoaded: false });
 
-      const newState = contentListReducer(state, ContentListActions.selectFirstSanitizedList({ listId: 'id2' }));
+      const newState = contentListReducer(
+        state,
+        ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [{ id: 'id2' } as ContentList] })
+      );
+      expect(newState.listsLoaded).toBeTruthy();
+    });
+
+    it('should show spinner when first list of loaded lists has children', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = contentListReducer(
+        state,
+        ContentListActions.sanitizedListsLoadedSuccess({
+          loadedLists: [{ id: 'id2', hasChildren: true } as ContentList],
+        })
+      );
       expect(newState.isSpinnerVisible).toBeTruthy();
+    });
+
+    it('should not show spinner when first list of loaded lists has not children', () => {
+      const state = Object.freeze({ ...initialState, isSpinnerVisible: true });
+
+      const newState = contentListReducer(
+        state,
+        ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [{ id: 'id2' } as ContentList] })
+      );
+      expect(newState.isSpinnerVisible).toBeFalsy();
+    });
+
+    it('should expand first list of loaded lists when first list has children', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: [] });
+
+      const newState = contentListReducer(
+        state,
+        ContentListActions.sanitizedListsLoadedSuccess({
+          loadedLists: [{ id: 'id2', hasChildren: true } as ContentList],
+        })
+      );
+      expect(newState.expandedListIds).toEqual(['id2']);
+    });
+
+    it('should select first list of loaded lists when first list has not children', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: [] });
+
+      const newState = contentListReducer(
+        state,
+        ContentListActions.sanitizedListsLoadedSuccess({
+          loadedLists: [{ id: 'id2' } as ContentList],
+        })
+      );
+      expect(newState.selectedList).toEqual({ id: 'id2' } as ContentList);
     });
   });
 });
