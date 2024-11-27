@@ -173,9 +173,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         allowSelectAll: true,
         showCheckBoxesMode: 'none',
       });
-    }
-
-    if (this.isTypicalsEnabled) {
+        
       this.gridOptions.stateStoring = {
         customSave: (state) => {
           delete state.selectedRowKeys; // Exclude selectedRowKeys from being saved
@@ -183,6 +181,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
       };
     }
+    
     this.gridOptions.selection.showRowSelector = true;
 
     this.gridOptions.onContentReady = (event) => {
