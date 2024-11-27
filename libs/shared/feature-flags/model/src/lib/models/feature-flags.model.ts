@@ -46,7 +46,6 @@ export interface IFeatureToggle {
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
-  TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
@@ -107,7 +106,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
-  TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
   TruEst_LC_RealignDrawings: boolean;
@@ -171,7 +169,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,
   TruEst_Calculations_State_Machine: false,
-  TruEst_DEV_TopazUserPricing: false,
   TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false,
   TruEst_LC_RealignDrawings: false,

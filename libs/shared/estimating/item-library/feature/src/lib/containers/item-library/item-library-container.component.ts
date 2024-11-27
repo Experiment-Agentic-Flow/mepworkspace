@@ -5,10 +5,9 @@ import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estima
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, take } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
-import { StateService } from '../../application-services/state.service';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeName } from '../../transloco.scope';
@@ -22,13 +21,14 @@ import { featureScopeName } from '../../transloco.scope';
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
   isImportItemsPopupVisible = false;
-  activeToolbarItem: ItemLibraryToolbarOptions;
+  activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   showBusy: Signal<boolean>;
   private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
-  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
+  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_MigrateLegacyItems
+  );
 
   constructor(
-    private stateService: StateService,
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
     private importItemsFacade: ImportItemsFacade,
     private featureFlagsApi: FeatureFlagsApi,
@@ -43,16 +43,9 @@ export class ItemLibraryContainerComponent {
         isCreateItemEnabled: signal(true),
         isAddItemEnabled: signal(false),
         columnOptions: this.isUkLicense()
-            ? this.itemLibraryGridColumnDefinition.getUKColumns()
-            : this.itemLibraryGridColumnDefinition.getNAColumns(),
-        },
+          ? this.itemLibraryGridColumnDefinition.getUKColumns()
+          : this.itemLibraryGridColumnDefinition.getNAColumns(),
       },
-    );
-
-    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
-      this.activeToolbarItem = featureTopazUserPricing
-        ? ItemLibraryToolbarOptions.TrimbleLibrary
-        : ItemLibraryToolbarOptions.CustomLibrary;
     });
 
     this.showBusy = toSignal(

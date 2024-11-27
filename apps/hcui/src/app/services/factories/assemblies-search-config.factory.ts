@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -17,23 +16,17 @@ export class AssembliesSearchConfigFactory {
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {}
 
   getSearchConfigs() {
-    this.contentProvidersConfigs$ = combineLatest([
-      this.featureFlagsApi.isUkLicenseFlag$,
-      this.featureFlagsApi.featureTopazUserPricing$,
-    ]).pipe(
+    this.contentProvidersConfigs$ = combineLatest([this.featureFlagsApi.isUkLicenseFlag$]).pipe(
       take(1),
-      switchMap(([isUKLicense, isFeatureTopazUserPricing]) => {
+      switchMap(([isUKLicense]) => {
         const configs$: Observable<ContentSearchProviderConfig>[] = [];
 
-        const factory = isFeatureTopazUserPricing
-          ? this.trimbleLibrarySearchConfigFactory
-          : this.topazComponentSearchConfigFactory;
+        const factory = this.trimbleLibrarySearchConfigFactory;
 
         configs$.push(
           factory.getSearchConfig(

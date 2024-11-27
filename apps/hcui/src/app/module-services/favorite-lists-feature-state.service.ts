@@ -59,14 +59,11 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.featureFlagsApi.isUkLicenseFlag$,
       this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
       this.applicationSettingsFacade.applicationSettings$,
-      this.featureFlagsApi.featureTopazUserPricing$,
     ]).pipe(
-      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled, settings, featureTopazUserPricing]) => {
+      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled, settings]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
 
-        const factory = featureTopazUserPricing
-          ? this.trimbleLibrarySearchConfigFactory
-          : this.topazComponentSearchConfigFactory;
+        const factory = this.trimbleLibrarySearchConfigFactory;
 
         if (isUKLicense) {
           configs.push(
