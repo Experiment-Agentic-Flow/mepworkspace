@@ -159,14 +159,14 @@ namespace hcui_e2e.Hooks
     [AfterScenario]
     public void CleanupItemLibraryTradeService()
     {
-      _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
       var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
 
       if (myContent == "Item Library-Trade Service")
       {
+        _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
         _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
       }
-    }    
+    }
 
     //[AfterTestRun]
     //public static void AfterTestRun(WebDriverManager webDriverManager)
