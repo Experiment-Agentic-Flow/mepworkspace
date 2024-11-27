@@ -1,8 +1,7 @@
-
-import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { computed, Injectable, Signal } from '@angular/core';
 import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `FeatureFlagsApiService`
@@ -15,7 +14,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   providedIn: 'root',
 })
 export class FeatureFlagsApiService implements FeatureFlagsApi {
-
   featureFlagData$ = this.featureFlagsFacade.featureFlagData$;
   isUkLicenseFlag$ = this.featureFlagsFacade.isUkLicenseFlag$;
   isEmsV4$ = this.featureFlagsFacade.isEmsV4$;
@@ -29,25 +27,24 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureLMP$ = this.featureFlagsFacade.featureLMP$;
 
   featureAutomaticFittings$ = this.featureFlagsFacade.featureAutomaticFittings$;
-  featureProcurement$ = this.featureFlagsFacade.featureProcurement$;
   featureImproveFavorites$ = this.featureFlagsFacade.featureImproveFavorites$;
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
-  featureTruEstDevTopazPriceUpdateMock$ =  this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
-  featureMigrateLegacyItems$ = this.featureFlagsFacade.featureMigrateLegacyItems$;
+  featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
   featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
   featureBatchDrawingVersioning$ = this.featureFlagsFacade.featureBatchDrawingVersioning$;
   featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
+  featureDevTypicalsGraphicalTakeoff$ = this.featureFlagsFacade.featureDevTypicalsGraphicalTakeoff$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 
-  getFeatureFlagStatus(featureFlagName: string): Observable<boolean> {
-    return this.featureFlagsFacade.featureFlagData$.pipe(
-      map((data) => data[featureFlagName])
-    );
+  featureFlagData = toSignal(this.featureFlagData$);
+
+  getFlagStatus(featureFlagName: string): Signal<boolean> {
+    return computed(() => this.featureFlagData()[featureFlagName]);
   }
 }

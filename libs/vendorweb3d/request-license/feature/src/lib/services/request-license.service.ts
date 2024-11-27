@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';
 import { RequestLicense } from '@hcworkspace/vendorweb3d/request-license/model';
 

@@ -55,9 +55,7 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
-import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
-import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
@@ -106,8 +104,6 @@ export class CanvasManager {
     })
   );
 
-  private pasteInProgress = false;
-  private copyInProgress = false;
   private nextView: { a: number; tx: number; ty: number };
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
@@ -118,10 +114,8 @@ export class CanvasManager {
   constructor(
     fabricExtensionsService: FabricExtensionsService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private annotationMergeProcessor: AnnotationMergeProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectLoader: AnnotationObjectLoader,
-    private annotationSplitProcessor: AnnotationSplitProcessor,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -158,12 +152,15 @@ export class CanvasManager {
       }
     });
 
-    effect(() => {
-      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
-      if (toolActive) {
-        this.clearSelection();
-      }
-    });
+    effect(
+      () => {
+        const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+        if (toolActive) {
+          this.clearSelection();
+        }
+      },
+      { allowSignalWrites: true /** may update annotation state to clear selected items */ }
+    );
 
     effect(() => {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
@@ -373,9 +370,7 @@ export class CanvasManager {
     this.canvasBackgroundManager.reset();
     this.activeOverlayColorSubject$.next(null);
 
-    ActiveCanvas.backgroundCanvas?.dispose();
-    ActiveCanvas.canvas?.dispose();
-    ActiveCanvas.foregroundCanvas?.dispose();
+    ActiveCanvas.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
   }
@@ -679,7 +674,7 @@ export class CanvasManager {
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.annotationsLoaded();
+    this.sharedGraphicalTakeoffFacade.annotationsLoaded(annotations);
   }
 
   private getActiveObjectIds(): string[] {
@@ -828,11 +823,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.selection = this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.select;
-  }
-
-  updateAnnotationReviewStyle(annotation: any) {
-    this.utilities.setObjectSpecialStyle(annotation);
-    ActiveCanvas.canvas.requestRenderAll();
   }
 
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
@@ -1027,7 +1017,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1081,7 +1071,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectGroup.length = 0;
   }
@@ -1163,7 +1153,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1209,7 +1199,7 @@ export class CanvasManager {
 
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
-      this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
       this.bindObjectDecorations();
     }
   }
@@ -1235,7 +1225,7 @@ export class CanvasManager {
   private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1631,7 +1621,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) {
-      this.saveObjects(resultsToSave, { isNew: true });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true });
     }
 
     resultsToSave.length = 0;
@@ -1730,18 +1720,6 @@ export class CanvasManager {
     return counts;
   }
 
-  getObjectsByGroupId(groupId: any) {
-    return Selector.getObjectGroup(groupId);
-  }
-
-  getActiveCanvas(): fabric.MepCanvas {
-    return ActiveCanvas.canvas;
-  }
-
-  saveObjects(objectsToSave: any[], options: CanvasDataSaveOptions) {
-    this.dataSerializer.saveObjects(objectsToSave, options);
-  }
-
   updateLockAndSaveGroups(groupsToLock: FabricObjectWith<'groupId'>[][], locked: boolean) {
     const saveObjects: AnnotationGroupSaveData[] = [];
 
@@ -1776,48 +1754,8 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
-  copy() {
-    if (this.copyInProgress) {
-      return;
-    }
-
-    this.copyInProgress = true;
-
-    CallbackInvoker.invokeKeyboard(CANVAS_CALLBACK_NAME.copyAnnotationsCallback);
-
-    window.setTimeout(() => {
-      this.copyInProgress = false;
-    }, 500);
-  }
-
-  paste() {
-    if (this.pasteInProgress) {
-      return;
-    }
-
-    this.pasteInProgress = true;
-
-    CallbackInvoker.invokeKeyboard(CANVAS_CALLBACK_NAME.pasteAnnotationsCallback);
-
-    window.setTimeout(() => {
-      this.pasteInProgress = false;
-    }, 500);
-  }
-
   getViewportTransform() {
     return ActiveCanvas.canvas.viewportTransform;
-  }
-
-  getBackgroundCanvasTopLeft(): { left: number; top: number } {
-    const result = { left: 0, top: 0 };
-    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    if (image) {
-      result.left = (image.width / 2) * image.scaleX - image.left;
-      result.top = (image.height / 2) * image.scaleY - image.top;
-    }
-
-    return result;
   }
 
   hideImage(isOverlayImage: boolean) {

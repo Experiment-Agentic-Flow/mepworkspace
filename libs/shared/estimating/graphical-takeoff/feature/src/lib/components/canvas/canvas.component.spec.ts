@@ -1,8 +1,8 @@
-import { Component, Input, signal, SimpleChange } from '@angular/core';
+import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
   PointTexts,
@@ -26,12 +26,11 @@ import {
   TOOL_TYPE,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { LegendProcessor } from '../../services/legend.processor';
 import { CanvasComponent } from './canvas.component';
 import { IntervalUtils } from './interval-utils';
 
@@ -39,10 +38,8 @@ describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let drawingCompareApi: DrawingCompareApi;
-  let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
@@ -67,9 +64,6 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
-    annotationClipboard = MockService(AnnotationClipboard);
-    spyOnAllFunctions(annotationClipboard);
-
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
@@ -78,11 +72,8 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(canvasManager);
 
     drawingCompareApi = MockService(DrawingCompareApi, {
-      setDrawingCompareMode: jasmine.createSpy(),
+      setDrawingCompareMode: jest.fn(),
     });
-
-    legendProcessor = MockService(LegendProcessor);
-    spyOnAllFunctions(legendProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       takeoffEditingDisabled$: EMPTY,
@@ -123,10 +114,8 @@ describe('CanvasComponent', () => {
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
-        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: IntervalUtils, useValue: intervalUtils },
       ],
@@ -151,14 +140,14 @@ describe('CanvasComponent', () => {
     component.activeAnnotations = [];
     component.canvasLayoutElement = {} as HTMLElement;
 
-    setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
-    calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
-    spyOn(component.dataChangedEvent, 'emit');
-    spyOn(component.inputRequiredEvent, 'emit');
-    spyOn(component.notificationEvent, 'emit');
-    spyOn(component.canvasResized, 'emit');
-    spyOn(component, 'processCommand').and.callThrough();
-    spyOn(window.console, 'log');
+    setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort');
+    calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
+    jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.inputRequiredEvent, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.canvasResized, 'emit').mockImplementation(() => {});
+    jest.spyOn(component, 'processCommand');
+    jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
     fixture.detectChanges();
     tick();
@@ -172,7 +161,9 @@ describe('CanvasComponent', () => {
     tick();
     expect(canvasManager.init).toHaveBeenCalled();
 
-    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
+    const options = (canvasManager.init as jest.Mock).mock.calls[
+      (canvasManager.init as jest.Mock).mock.calls.length - 1
+    ][0];
 
     expect(options.polarCountEnabled).toEqual(false);
   }));
@@ -198,7 +189,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should handle activeDrawing changes and load drawing', () => {
-      (sharedGraphicalTakeoffFacade.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenViewportIsSet as jest.Mock).mockImplementation((callback) => {
         callback();
       });
 
@@ -209,7 +200,7 @@ describe('CanvasComponent', () => {
         name: 'MockSVGDrawing',
         imagePath: '../assets/testDrawings/testPlan.svg',
       } as Drawing;
-      spyOn(component, 'calculateCanvasSize');
+      jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
 
       component.ngOnChanges({
         activeDrawing: new SimpleChange(null, component.activeDrawing, true),
@@ -227,7 +218,7 @@ describe('CanvasComponent', () => {
         name: 'MockSVGDrawing',
         imagePath: '../assets/testDrawings/testPlan.svg',
       } as Drawing;
-      spyOn(component, 'calculateCanvasSize');
+      jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
 
       component.ngOnChanges({
         activeDrawing: new SimpleChange(null, component.activeDrawing, true),
@@ -239,7 +230,7 @@ describe('CanvasComponent', () => {
 
     describe('activeAnnotations', () => {
       it('should handle changes (even if first change)', fakeAsync(() => {
-        (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
           callback();
         });
         component.activeDrawing = { id: 'test-drawing' } as Drawing;
@@ -254,19 +245,15 @@ describe('CanvasComponent', () => {
         fixture.detectChanges();
 
         expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
-        expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
-          { id: 'test-drawing' } as Drawing,
-          [{ id: 'test-aid', order: 1 }] as UngroupedAnnotation[]
-        );
       }));
 
       [true, false].forEach((hideAnnotations) => {
         it(`should ${
           hideAnnotations ? 'hide' : 'show'
         } annotations if sharedGraphicalTakeoffFacade.areAnnotationsHidden='${hideAnnotations}'`, fakeAsync(() => {
-          spyOnProperty(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').and.returnValue(signal(hideAnnotations));
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').mockImplementation(signal(hideAnnotations));
 
-          (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+          (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
             callback();
           });
           component.activeDrawing = { id: 'test-drawing' } as Drawing;
@@ -292,7 +279,7 @@ describe('CanvasComponent', () => {
     });
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
@@ -308,7 +295,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
-      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+      (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
@@ -350,9 +337,9 @@ describe('CanvasComponent', () => {
 
       expect(canvasManager.init).toHaveBeenCalled();
 
-      const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0] as Parameters<
-        CanvasManager['init']
-      >[0];
+      const options = (canvasManager.init as jest.Mock).mock.calls[
+        (canvasManager.init as jest.Mock).mock.calls.length - 1
+      ][0] as Parameters<CanvasManager['init']>[0];
       expect(options.canvasId).toBe('annotationCanvas');
       expect(options.activeUserId).toBe('test-user-id');
       expect(options.detached).toBe(false);
@@ -377,9 +364,9 @@ describe('CanvasComponent', () => {
 
       expect(canvasManager.init).toHaveBeenCalled();
 
-      const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0] as Parameters<
-        CanvasManager['init']
-      >[0];
+      const options = (canvasManager.init as jest.Mock).mock.calls[
+        (canvasManager.init as jest.Mock).mock.calls.length - 1
+      ][0] as Parameters<CanvasManager['init']>[0];
       expect(options.canvasId).toBe('annotationCanvas');
       expect(options.activeUserId).toBe('');
       expect(options.detached).toBe(false);
@@ -470,7 +457,7 @@ describe('CanvasComponent', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     const masterContainerStub = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 };
-    spyOn(document, 'getElementById').and.returnValue(masterContainerStub as HTMLElement);
+    jest.spyOn(document, 'getElementById').mockReturnValue(masterContainerStub as HTMLElement);
 
     component.ngAfterViewInit();
     tick();
@@ -538,16 +525,6 @@ describe('CanvasComponent', () => {
     expect(component.dataChangedEvent.emit).toHaveBeenCalled();
   });
 
-  it('should emit input callbacks from the canvas with an inputRequiredEvent', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.input,
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(component.inputRequiredEvent.emit).toHaveBeenCalled();
-  });
-
   it('should emit notify callbacks from the canvas with a notificationEvent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
@@ -556,43 +533,6 @@ describe('CanvasComponent', () => {
     };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-  });
-
-  it('should save legend position on drawingLoadedCallback', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-      data: {
-        top: -120,
-        left: -100,
-        angle: 0,
-        scaleX: 2,
-        scaleY: 1.5,
-      },
-    };
-    component.callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(legendProcessor.saveLegendPosition).toHaveBeenCalledWith(
-      {
-        top: -120,
-        left: -100,
-        angle: 0,
-        scaleX: 2,
-        scaleY: 1.5,
-      } as LegendPosition,
-      { id: '1', name: 'MockSVGDrawing', imagePath: '../assets/testDrawings/testPlan.svg' } as Drawing
-    );
-  });
-
-  it('should log to console if callback is not handled', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-
-    expect(window.console.log).toHaveBeenCalled();
   });
 
   it('should set the viewport on resetViewportCallback', () => {
@@ -615,35 +555,6 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
 
     expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should call legend sort', () => {
-    component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-    component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
-
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-      data: { columnHeaderId: 'columnHeaderId' },
-    };
-    component.callbackDelegate(callback);
-    expect(legendProcessor.sortLegend).toHaveBeenCalledWith(
-      'columnHeaderId' as string,
-      {
-        id: 'test-drawing-id',
-      } as Drawing,
-      [{ id: 'test-annotation-id' }] as UngroupedAnnotation[]
-    );
-  });
-
-  it('should call toggle legend', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name: CANVAS_CALLBACK_NAME.toggleLegend,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(legendProcessor.toggleLegend).toHaveBeenCalled();
   });
 
   it('should process a mode command', () => {
@@ -760,8 +671,7 @@ describe('CanvasComponent', () => {
   });
 
   describe('process toggleLegend command', () => {
-    it('should toggle legend with active drawing and annotation objects', () => {
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
+    it('should toggle legend', () => {
       component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
       component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
 
@@ -770,39 +680,7 @@ describe('CanvasComponent', () => {
         command: COMMAND.toggleLegend,
       } as CanvasCommand);
 
-      expect(legendProcessor.toggleLegend).toHaveBeenCalledWith(
-        true,
-        {
-          id: 'test-drawing-id',
-        } as Drawing,
-        [{ id: 'test-annotation-id' }] as UngroupedAnnotation[]
-      );
-    });
-
-    it('should toggle legend off if legend is already active', () => {
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
-
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleLegend,
-      } as CanvasCommand);
-
-      expect(legendProcessor.toggleLegend).toHaveBeenCalled();
-      const enable = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[0];
-      expect(enable).toBe(false);
-    });
-
-    it('should toggle legend with missing annotations', () => {
-      component.activeAnnotations = undefined; // missing annotations
-
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleLegend,
-      } as CanvasCommand);
-
-      expect(legendProcessor.toggleLegend).toHaveBeenCalled();
-      const annotationsArg = (legendProcessor.toggleLegend as jasmine.Spy).calls.mostRecent().args[2];
-      expect(annotationsArg).toBeFalsy();
+      expect(sharedGraphicalTakeoffFacade.toggleLegend).toHaveBeenCalled();
     });
   });
 
@@ -886,32 +764,6 @@ describe('CanvasComponent', () => {
     expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalled();
   });
 
-  it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      data: '',
-    };
-
-    component.callbackDelegate(callback);
-
-    expect(annotationClipboard.copy).toHaveBeenCalledWith();
-    expect(annotationClipboard.paste).not.toHaveBeenCalled();
-  });
-
-  it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
-      data: '',
-    };
-
-    component.callbackDelegate(callback);
-
-    expect(annotationClipboard.paste).toHaveBeenCalledWith();
-    expect(annotationClipboard.copy).not.toHaveBeenCalled();
-  });
-
   describe('foreground canvas status', () => {
     it('should enable and disable the foreground canvas as the signal changes value', () => {
       expect(component.foregroundCanvasVisible()).toBe(false);
@@ -950,13 +802,13 @@ describe('CanvasComponent', () => {
 
   describe('captureLogRocketCanvas', () => {
     function getIntervalUntilDestroyedCallback(): () => void {
-      const intervalUntilDestroyedSpy = intervalUtils.intervalUntilDestroyed as jasmine.Spy;
-      const callbackArg = intervalUntilDestroyedSpy.calls.mostRecent().args[0];
+      const intervalUntilDestroyedSpy = intervalUtils.intervalUntilDestroyed as jest.Mock;
+      const callbackArg = intervalUntilDestroyedSpy.mock.calls[intervalUntilDestroyedSpy.mock.calls.length - 1][0];
       return callbackArg;
     }
 
     it('should call capture canvas for LogRocket every second', () => {
-      expect(intervalUtils.intervalUntilDestroyed).toHaveBeenCalledWith(jasmine.anything(), 1000);
+      expect(intervalUtils.intervalUntilDestroyed).toHaveBeenCalledWith(expect.anything(), 1000);
     });
 
     it('should create and draw on combined canvas and set imageToCapture src ', () => {
@@ -965,8 +817,8 @@ describe('CanvasComponent', () => {
       component.annotationCanvasElementRef = { nativeElement: document.createElement('canvas') };
       component.foregroundCanvasElementRef = { nativeElement: document.createElement('canvas') };
 
-      const canvasSpy = spyOn(document, 'createElement').and.callThrough();
-      const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
+      const canvasSpy = jest.spyOn(document, 'createElement').mockClear();
+      const drawImageSpy = jest.spyOn<any, any>(CanvasRenderingContext2D.prototype, 'drawImage').mockClear();
 
       const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
       captureLogRocketCanvas();
@@ -976,7 +828,7 @@ describe('CanvasComponent', () => {
 
       // Check that the src of the image is set
       expect(component.canvasContainerElementRef.nativeElement.style.backgroundImage).toContain(
-        'url("data:image/png;base64'
+        'url(data:image/png;base64'
       );
     });
 
@@ -984,8 +836,8 @@ describe('CanvasComponent', () => {
       // Mock the canvas elements and their nativeElement properties
       component.backgroundCanvasElementRef = undefined;
 
-      const canvasSpy = spyOn(document, 'createElement').and.callThrough();
-      const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
+      const canvasSpy = jest.spyOn(document, 'createElement').mockClear();
+      const drawImageSpy = jest.spyOn<any, any>(CanvasRenderingContext2D.prototype, 'drawImage').mockClear();
 
       const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
       captureLogRocketCanvas();

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { TreeNode, TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { TreeNode, TreeViewNode } from '@hcworkspace/vendorweb3d/search/model';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -13,8 +13,6 @@ export class SearchService {
   loadTreeData(): void {
     this.searchFacade.loadTreeData();
   }
-
-  loadSchedule(path: string): void {}
 
   transformNodes(nodes: TreeNode[], parentId: string | null): TreeViewNode[] {
     return nodes.map((node, index) => ({

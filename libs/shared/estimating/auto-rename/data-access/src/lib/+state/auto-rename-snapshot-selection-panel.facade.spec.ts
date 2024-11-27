@@ -11,6 +11,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [AutoRenameSnapshotSelectionPanelFacade, provideMockStore({}), provideMockActions(() => actions$)],
@@ -93,7 +94,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('continueClicked', () => {
     it('should dispatch the snapshot selection panel continue clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.continueClicked();
@@ -105,7 +106,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('cancelClicked', () => {
     it('should dispatch the snapshot selection panel cancel clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.cancelClicked();
@@ -117,7 +118,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('drawingNameSnapshotAreaSelected', () => {
     it('should dispatch the drawing name snapshot area selected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.drawingNameSnapshotAreaSelected();
@@ -129,7 +130,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('drawingNameSnapshotEditSelectionClicked', () => {
     it('should dispatch the drawing name snapshot edit selection clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.drawingNameSnapshotEditSelectionClicked();
@@ -141,7 +142,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('sheetNumberSnapshotAreaSelected', () => {
     it('should dispatch the sheet number snapshot area selected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.sheetNumberSnapshotAreaSelected();
@@ -153,7 +154,7 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
   describe('sheetNumberSnapshotEditSelectionClicked', () => {
     it('should dispatch the sheet number snapshot edit selection clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
       subject.sheetNumberSnapshotEditSelectionClicked();

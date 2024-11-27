@@ -1,6 +1,10 @@
 {
   "projectsText": "Projets",
   "noProjectText": "Offres sans projet",
-  "allEstimatesText":"Toutes les offres",
-  "notInvitedToProjectText":"Pas invité au projet"
+  "allEstimatesText": "Toutes les offres",
+  "notInvitedToProjectText": "Pas invité au projet",
+  "quotation": {
+    "finalPricing": "Prix Final",
+    "quotationByArea": "Devis par zone"
+  }
 }

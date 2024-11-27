@@ -1,4 +1,8 @@
-import { ApplicationSettings, DiscriminatorIndustry, RegionalSettings } from '@hcworkspace/shared/application-settings/model';
+import {
+  ApplicationSettings,
+  DiscriminatorIndustry,
+  RegionalSettings,
+} from '@hcworkspace/shared/application-settings/model';
 import { applicationSettingsQuery } from './application-settings.selectors';
 
 describe('ApplicationSettings Selectors', () => {
@@ -11,7 +15,7 @@ describe('ApplicationSettings Selectors', () => {
     tenant: '9999',
     regionSettings: <RegionalSettings>{},
     isEditMode: false,
-    selectedIndustries: [] as DiscriminatorIndustry[]
+    selectedIndustries: [] as DiscriminatorIndustry[],
   };
 
   beforeEach(() => {

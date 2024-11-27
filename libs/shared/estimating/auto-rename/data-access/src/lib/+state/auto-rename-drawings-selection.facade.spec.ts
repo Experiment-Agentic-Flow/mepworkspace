@@ -9,6 +9,7 @@ import { AutoRenameDrawingsSelectionFacade } from './auto-rename-drawings-select
 
 describe('AutoRenameDrawingsSelectionFacade', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [AutoRenameDrawingsSelectionFacade, provideMockStore({})],
     });
@@ -47,7 +48,7 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
   describe('cancelClicked', () => {
     it('should dispatch the drawings selection cancel clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       subject.cancelClicked();
@@ -60,7 +61,7 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
     it('should dispatch the drawings selection continue clicked action', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(AutoRenameSelectors.getSelectedDrawingImages, [{} as DrawingImage]);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       subject.continueClicked();
@@ -72,7 +73,7 @@ describe('AutoRenameDrawingsSelectionFacade', () => {
   describe('drawingImagesSelected', () => {
     it('should dispatch the drawing images selected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       subject.drawingImagesSelected([{} as DrawingImage]);

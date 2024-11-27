@@ -31,6 +31,9 @@ describe('LogRocketService', () => {
     });
     service = TestBed.inject(LogRocketService);
   });
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
@@ -51,8 +54,9 @@ describe('LogRocketService', () => {
 
     const service: LogRocketService = TestBed.inject(LogRocketService);
     service.logRocketKey = 'nrtgow/truest';
-    const initSpy = spyOn(LogRocket, 'init').and.callThrough();
-    const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
+    const initSpy = jest.spyOn(LogRocket, 'init').mockImplementation(() => {});
+    const identifySpy = jest.spyOn(LogRocket, 'identify').mockImplementation(() => {});
+
     service.initLogRocket();
 
     expect(initSpy).toHaveBeenCalled();
@@ -74,8 +78,9 @@ describe('LogRocketService', () => {
 
     const service: LogRocketService = TestBed.inject(LogRocketService);
 
-    const initSpy = spyOn(LogRocket, 'init').and.callThrough();
-    const identifySpy = spyOn(LogRocket, 'identify').and.callThrough();
+    const initSpy = jest.spyOn(LogRocket, 'init').mockImplementation(() => {});
+    const identifySpy = jest.spyOn(LogRocket, 'identify').mockImplementation(() => {});
+
     service.initLogRocket();
 
     expect(initSpy).not.toHaveBeenCalled();
@@ -86,7 +91,7 @@ describe('LogRocketService', () => {
     it('should return null  when requestSanitizer is called with excluded urls', () => {
       const service: LogRocketService = TestBed.inject(LogRocketService);
       const request = { url: url };
-      
+
       const result = service.requestSanitizer(request);
 
       expect(result).toEqual(null);
