@@ -66,6 +66,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SidebarComponent } from "./sidebar/sidebar.component";
 import { SxmobileRequisitionsDataAccessModule } from "@hcworkspace/sxmobile/requisitions/data-access";
 import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisitions/feature";
+import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
 
 @NgModule({
   declarations: [
@@ -113,6 +114,7 @@ import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisi
     SxmobileProjectsFeatureModule,
     SxmobileRequisitionsDataAccessModule,
     SxmobileRequisitionsFeatureModule,
+    SxmobileQuickListFeatureModule,
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,

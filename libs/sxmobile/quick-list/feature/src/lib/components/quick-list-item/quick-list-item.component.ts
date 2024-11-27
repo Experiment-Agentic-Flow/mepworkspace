@@ -1,8 +1,8 @@
 import { AfterViewChecked, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
-import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
   selector: 'mep-quick-list-item',
@@ -46,7 +46,7 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   }
 
   constructor(
-    private projectsFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade,
     private toastService: MepToastService
   ) {}
 
@@ -70,11 +70,11 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   }
 
   handleCounterChange(quantity: number) {
-    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
+    this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
   }
 
   removeFromQuickList() {
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
+    this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
 
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
@@ -89,13 +89,13 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
 
   onFocusOut(): void {
     if (!this.comment?.length && this.productItem?.comment?.length) {
-      this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, '');
+      this.quickListFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, '');
       this.isEditing = !this.isEditing;
 
       return;
     }
 
-    this.projectsFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
+    this.quickListFacade.addQuickListItemComment(this.selectedProject?.id, this.productItem, this.comment);
     this.isEditing = !this.isEditing;
   }
 
@@ -129,9 +129,9 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
     }
 
     if (!this.productName?.trim().length) {
-      this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
+      this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
     } else {
-      this.projectsFacade.updateCustomQuickListItemName(this.selectedProject?.id, this.productItem, this.productName);
+      this.quickListFacade.updateCustomQuickListItemName(this.selectedProject?.id, this.productItem, this.productName);
     }
   }
 
