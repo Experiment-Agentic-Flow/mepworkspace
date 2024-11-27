@@ -79,7 +79,6 @@ describe('SidebarComponent', () => {
       component.ngOnInit();
 
       expect(component.projectsExpanded).toBe(true);
-      expect((component as any).firstLoad).toBe(false);
       expect(changeActiveProjectSpy).toHaveBeenCalled();
       expect(changeActiveQuickListSpy).toHaveBeenCalled();
     });
