@@ -9,14 +9,12 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
-  ProcurementProject,
-  ProductItem,
   PurchaseList,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { CreateRequisitionRequest } from "@hcworkspace/sxmobile/requisitions/model";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -43,10 +41,7 @@ export class SxmobileProjectsFacade {
   selectedPresetListsIndustry$ = this.store.select(projectsQuery.getSelectedPresetListsIndustry);
   selectedSortOrder$ = this.store.select(projectsQuery.getSelectedSortOrder);
   selectedProduct$ = this.store.select(projectsQuery.getSelectedProduct);
-  getQuickLists$ = this.store.select(projectsQuery.getQuickLists);
-  getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
   getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
-  getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
   searchText$ = this.store.select(projectsQuery.getSearchText);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
@@ -59,8 +54,6 @@ export class SxmobileProjectsFacade {
   isLoadProductsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadProductsSuccess));
   isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
   isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
-  isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
-  isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
   navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
 
   constructor(
@@ -112,14 +105,6 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setActiveMainRoute({ activeMainRoute }));
   }
 
-  setActiveQuickList(activeQuickList: string): void {
-    this.store.dispatch(ProjectsActions.setActiveQuickList({ activeQuickList }));
-  }
-
-  resetActiveQuickList(): void {
-    this.store.dispatch(ProjectsActions.resetActiveQuickList());
-  }
-
   setSelectedProduct(product: ProductItem): void {
     this.store.dispatch(ProjectsActions.setSelectedProduct({ product }));
   }
@@ -156,52 +141,12 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
   }
 
-  addToQuickList(projectId: string, productItem: ProductItem) {
-    this.store.dispatch(ProjectsActions.addToQuickList({ projectId, productItem }));
-  }
-
-  removeFromQuickList(projectId: string, productId: string) {
-    this.store.dispatch(ProjectsActions.removeFromQuickList({ projectId, productId }));
-  }
-
-  changeProductQuantity(projectId: string, productId: string, quantity: number) {
-    this.store.dispatch(ProjectsActions.changeProductQuantity({ projectId, productId, quantity }));
-  }
-
-  addQuickListItemComment(projectId: string, productItem: ProductItem, comment: string) {
-    this.store.dispatch(ProjectsActions.addQuickListItemComment({ projectId, productItem, comment }));
-  }
-
-  updateQuickListComment(projectId: string, comment: string) {
-    this.store.dispatch(ProjectsActions.updateQuickListComment({ projectId, comment }));
-  }
-
-  updateQuickListDate(projectId: string, date: number) {
-    this.store.dispatch(ProjectsActions.updateQuickListDate({ projectId, date }));
-  }
-
-  updateQuickListDeliveryAddress(projectId: string, address: string) {
-    this.store.dispatch(ProjectsActions.updateQuickListDeliveryAddress({ projectId, address }));
-  }
-
-  submitQuickList(requisitionPayload: CreateRequisitionRequest) {
-    this.store.dispatch(ProjectsActions.submitQuickList({ requisitionPayload }));
-  }
-
   refreshProducts() {
     this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
   loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number, updateFacets: UpdateFacets) {
     this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber, updateFacets }));
-  }
-
-  updateCustomQuickListItemName(projectId: string, productItem: ProductItem, name: string) {
-    this.store.dispatch(ProjectsActions.updateCustomQuickListItemName({ projectId, productItem, name }));
-  }
-
-  updateRequisitionName(projectId: string, name: string) {
-    this.store.dispatch(ProjectsActions.updateRequisitionName({ projectId, name }));
   }
 
   getProjectById(projectId: string) {

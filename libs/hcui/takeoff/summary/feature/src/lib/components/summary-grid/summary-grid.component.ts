@@ -786,7 +786,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
             attachments: sendQuoteModel.attachments,
             customerName: customer.accountName,
             isSplitPriceLabourUnitEnabled: true,
-            dueDate: estimate.dueDate,
             estimateId: estimate.id,
             estimateLineItemIds: itemIds,
             estimateName: estimate.name,

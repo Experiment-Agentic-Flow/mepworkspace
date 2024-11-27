@@ -76,6 +76,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public itemName = '';
   public imageLabel: IImageLabel;
   public isDrawing = false;
+  public isLicenseValid: boolean;
+  public releaseVersion: string;
+  public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
+
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
   public showTooltip: boolean = true;
@@ -207,6 +211,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.selectedTakeOffItem = null;
   }
 
+  public isReportIssueDisabled(itemName: string): boolean {
+    return itemName.toLocaleLowerCase() === GlobalConstants.ReportIssue && !this.isLicenseValid;
+  }
+
   public getImageLabel(item: Item): IImageLabel {
     this.imageLabel = { label: '', hasDescription: true };
     switch (item.imageDescriptionType) {
@@ -235,10 +243,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     return this.imageLabel;
   }
 
-  public updateMenuItems(item: Item): void {
+  public async updateMenuItems(item: Item): Promise<void> {
     if (this.isMenuUpdated || !item) {
       return;
     }
+    
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.isLicenseValid = this.dockedState.isLicenseValid;
+    this.releaseVersion = this.dockedState.releaseVersion;
+
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {
         this.windowName = GlobalConstants.ManageMode;
@@ -267,7 +280,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.defaultCategory,
       this.windowName,
       this.selectedCategory,
-      gaugeVariable
+      gaugeVariable,
+      this.releaseVersion
     );
     this.isMenuUpdated = true;
   }
@@ -347,6 +361,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
             : GlobalConstants.TakeOffByLength + '(mm)';
         this.selectedTakeOffItem = item;
         this.showTakeOffDialog = true;
+        break;
+      }
+      case GlobalConstants.ReportIssue: {
+        this.categoryFacade.showReportIssue(item.id);
         break;
       }
     }

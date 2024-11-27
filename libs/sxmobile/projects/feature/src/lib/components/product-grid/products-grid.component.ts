@@ -1,11 +1,11 @@
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
-  ProductItem,
   ProductListConfig,
   ProductTilePosition,
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
 
 @Component({

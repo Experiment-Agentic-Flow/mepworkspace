@@ -1,4 +1,4 @@
-import { ProductItem } from "@hcworkspace/sxmobile/projects/model";
+import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
 
 export interface VirtualProduct {
   data: ProductItem;
