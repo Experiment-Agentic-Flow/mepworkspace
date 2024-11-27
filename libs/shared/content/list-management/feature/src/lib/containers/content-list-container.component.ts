@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, signal } from '@angular/core';
 import {
   ContentListFacade,
   ContentListManagementFacade,
@@ -18,6 +18,7 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   isAddListItemOpened = false;
   isEditingItem = false;
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   private unsubscribe$ = new Subject<void>();
 
@@ -41,6 +42,8 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
     this.options.refresh?.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.contentListFacade.loadLists(this.options.categories);
     });
+
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   onAddListItemClicked() {

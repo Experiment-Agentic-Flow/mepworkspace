@@ -113,6 +113,19 @@ describe('ContentListContainerComponent', () => {
       expect(contentListTreeComponent.categories).toEqual(['category1', 'category2']);
     });
 
+    it('should disable list management while showing sanitized items', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      setupFixture();
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const contentListTreeComponent = listTreeQuery();
+      expect(contentListTreeComponent.isListManagementDisabled).toEqual(true);
+    });
+
     it('should disable list management while items are being modified', () => {
       setupFixture();
 

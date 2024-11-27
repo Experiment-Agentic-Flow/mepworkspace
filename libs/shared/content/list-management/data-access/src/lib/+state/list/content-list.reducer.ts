@@ -213,6 +213,7 @@ export const contentListReducer = createReducer<ContentListState>(
     contentListTreeStatesByCategory: {},
     lists: [],
     listsLoaded: false,
+    selectedList: undefined,
     isSpinnerVisible: true,
   })),
   on(ContentListActions.sanitizedListsLoadedSuccess, (state, action) => {
