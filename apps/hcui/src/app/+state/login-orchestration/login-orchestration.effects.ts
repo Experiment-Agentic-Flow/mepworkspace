@@ -213,7 +213,7 @@ export class LoginOrchestrationEffects {
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
         if(this.previousRouteService.previousUrl.includes("create-estimate")) {
-          this.router.navigate([this.previousRouteService.previousUrl]);
+          this.router.navigateByUrl(this.previousRouteService.previousUrl);
         }
         else{
           this.router.navigate(['all-estimates']);

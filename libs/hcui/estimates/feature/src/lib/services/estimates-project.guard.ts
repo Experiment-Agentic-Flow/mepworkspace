@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, of } from 'rxjs';
-import { switchMap, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
+import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+
 
 @Injectable()
 export class EstimatesProjectGuard {
@@ -17,7 +18,16 @@ export class EstimatesProjectGuard {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.stateService.allUserProjects$.pipe(
+
+    this.stateService.isProjectsLoaded$.pipe(take(1))
+    .subscribe(isLoaded => {
+      if (!isLoaded) {
+        this.stateService.loadCustomerProjects();
+      }
+    });
+
+    return combineLatest([this.stateService.allUserProjects$, this.stateService.isProjectsLoaded$]).pipe(
+      filter(([allProjects, isLoaded]) => isLoaded),
       withLatestFrom(
         this.stateService.selectedProject$,
       ),
@@ -28,7 +38,7 @@ export class EstimatesProjectGuard {
           return of(true);
         }
 
-        const canActivateRoute = allProjects.some(project => project.id === projectId) || selectedProject.access === 'NO_ACCESS';
+        const canActivateRoute = allProjects[0].some(project => project.id === projectId) || selectedProject.access === 'NO_ACCESS';
 
         return canActivateRoute ? of(true) : this.buildTree('');
       }));
