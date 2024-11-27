@@ -63,10 +63,6 @@ describe('AssembliesEffects', () => {
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.trackingAssemblyItems$ = EMPTY;
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureTopazUserPricing$: of(false),
-    });
-
     trimbleContentExplorerApi = MockService(TrimbleContentExplorerApi, {
       updateDiscoveryItemsWithCustomProperties(discountItems, laborUnits) {
         return Promise.resolve(
@@ -110,7 +106,6 @@ describe('AssembliesEffects', () => {
           useValue: customAssembliesApi,
         },
         { provide: TrimbleContentExplorerApi, useValue: trimbleContentExplorerApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -713,8 +708,7 @@ describe('AssembliesEffects', () => {
       });
     });
 
-    it('should call updateDiscoveryItemsWithCustomProperties when featureTopazUserPricing is true', () => {
-      featureFlagsApi.featureTopazUserPricing$ = of(true);
+    it('should call updateDiscoveryItemsWithCustomProperties', () => {
       const discoveryItemsResponse = [
         {
           componentId: '1',
@@ -778,56 +772,6 @@ describe('AssembliesEffects', () => {
 
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
         expect(updateDiscoveryItemsWithCustomPropertiesSpy).toBeCalledWith([discoveryItem], LaborUnits.TrimbleLabor);
-      });
-    });
-
-    it('should not call updateDiscoveryItemsWithCustomProperties when featureTopazUserPricing is false', () => {
-      featureFlagsApi.featureTopazUserPricing$ = of(false);
-      const discoveryItemsResponse = [
-        {
-          componentId: '1',
-          product: {
-            name: 'Stud (Wedge) Anchor - Plated Steel',
-            manufacturerName: 'Powers Fasteners',
-            class: 'Anchors',
-            line: 'Plated Steel Anchors',
-            type: 'Wedge Anchor',
-          },
-          componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: MeasureType.Count, material: 'Steel' },
-          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as DiscoveryReference,
-          componentGroup: 'Hardware',
-        },
-      ] as DiscoveryItemResponse[];
-
-      const discoveryItem = {
-        id: '1',
-      } as DiscoveryItem;
-      jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue(discoveryItem);
-
-      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(discoveryItemsResponse));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
-      const updateDiscoveryItemsWithCustomPropertiesSpy = jest
-        .spyOn(trimbleContentExplorerApi, 'updateDiscoveryItemsWithCustomProperties')
-        .mockResolvedValue(Promise.resolve([discoveryItem]));
-
-      actions$ = hot('-a-|', {
-        a: AssembliesActions.searchForItems({
-          assemblyItems: [
-            {
-              id: '1',
-              calculationBase: CalculationBaseType.Count,
-              sourceId: '1',
-              source: ItemSourceType.Topaz,
-            } as AssemblyItemUi,
-          ],
-        }),
-      });
-
-      const effect = TestBed.inject(AssembliesEffects);
-
-      expect(effect.searchForItems$).toSatisfyOnFlush(() => {
-        expect(updateDiscoveryItemsWithCustomPropertiesSpy).not.toHaveBeenCalled();
       });
     });
   });

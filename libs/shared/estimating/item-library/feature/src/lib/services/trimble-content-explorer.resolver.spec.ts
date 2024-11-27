@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot } from '@angular/router';
-import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 
-import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
 
 describe('trimbleContentExplorerResolverServiceResolver', () => {
   let actions$: Observable<any>;
@@ -44,15 +44,8 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
     expect(executeResolver).toBeTruthy();
   });
 
-  it('should return true if the user has no featureTopazUserPricing', () => {
-    const expected$ = cold('(a|)', { a: true });
-
-    expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
-  });
-
-  it('should return true if the user has featureTopazUserPricing and listId is already loaded', () => {
+  it('should return true if listId is already loaded', () => {
     trimbleContentExplorerFacade.listId$ = of('id');
-    featureFlagsApi.getFlagStatus = () => signal(true);
 
     const expected$ = cold('(a|)', { a: true });
 
