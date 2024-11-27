@@ -1939,7 +1939,7 @@ describe('SummaryGridComponent', () => {
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [{ catalog: Catalog.ItemLibrary, id: [1, 2], componentProperties: { upc: 'upc-1' } }],
           });
-         
+
 
           // Act
           getPricesToolbarItem.itemClicked({});
@@ -2200,7 +2200,6 @@ describe('SummaryGridComponent', () => {
                 attachments: [],
                 customerName: 'Account Name',
                 isSplitPriceLabourUnitEnabled: true,
-                dueDate: new Date(1970, 1, 1),
                 estimateId: 'estimate-id-1',
                 estimateLineItemIds: ['1', '2'],
                 estimateName: 'estimate-name-1',
@@ -2260,7 +2259,6 @@ describe('SummaryGridComponent', () => {
                 attachments: [],
                 customerName: 'Account Name',
                 isSplitPriceLabourUnitEnabled: true,
-                dueDate: new Date(1970, 1, 1),
                 estimateId: 'estimate-id-1',
                 estimateLineItemIds: ['1', '2'],
                 estimateName: 'estimate-name-1',

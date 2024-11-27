@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
@@ -28,8 +28,7 @@ describe('PriceSettingsComponent', () => {
 
     const stateServiceStub = MockService(StateService, {
       startingBreadcrumb$: of([]),
-      isAlternatesVisible$: of(false),
-      priceResultsRoute: 'pricing-results'
+      priceResultsRoute: 'pricing-results',
     });
 
     const routes: Routes = [
@@ -50,9 +49,10 @@ describe('PriceSettingsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)
+        RouterTestingModule.withRoutes(routes),
+        MockModule(DxTooltipModule),
       ],
       declarations: [
         PriceSettingsComponent,
@@ -93,7 +93,7 @@ describe('PriceSettingsComponent', () => {
     expect(panelTitle.textContent).toContain('translated-title');
   });
 
-  it('should have a translated alternates title if isAlternatesVisible is true', () => {
+  it('should have a translated alternates title', () => {
     const translocoService = TestBed.inject(TranslocoService);
 
     translocoService.translate = jasmine
@@ -101,9 +101,6 @@ describe('PriceSettingsComponent', () => {
       .and.returnValue('')
       .withArgs('distributorPricing.priceSettingsPage.alternates', undefined, 'en')
       .and.returnValue('translated-title');
-
-    const stateService = TestBed.inject(StateService);
-    stateService.isAlternatesVisible$ = of(true);
 
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
@@ -118,10 +115,7 @@ describe('PriceSettingsComponent', () => {
     expect(alternatesTitle.textContent).toContain('translated-title');
   });
 
-  it('should have alternates container and toggle button on if isAlternatesVisible is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAlternatesVisible$ = of(true);
-
+  it('should have alternates container and toggle button on', () => {
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -135,8 +129,6 @@ describe('PriceSettingsComponent', () => {
 
   describe('onSwitchValueClick', () => {
     it(`should call the method onSwitchValueClick`, () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isAlternatesVisible$ = of(true);
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -206,12 +198,10 @@ describe('PriceSettingsComponent', () => {
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], false);
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], true);
     });
 
     it('should publish distributor with accepting alternates when get prices button clicked', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isAlternatesVisible$ = of(true);
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
       const fixture = TestBed.createComponent(PriceSettingsComponent);

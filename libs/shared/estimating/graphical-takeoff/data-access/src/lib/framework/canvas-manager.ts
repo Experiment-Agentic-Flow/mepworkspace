@@ -104,8 +104,6 @@ export class CanvasManager {
     })
   );
 
-  private pasteInProgress = false;
-  private copyInProgress = false;
   private nextView: { a: number; tx: number; ty: number };
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
@@ -1019,7 +1017,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1073,7 +1071,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectGroup.length = 0;
   }
@@ -1155,7 +1153,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1201,7 +1199,7 @@ export class CanvasManager {
 
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
-      this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
       this.bindObjectDecorations();
     }
   }
@@ -1227,7 +1225,7 @@ export class CanvasManager {
   private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1623,7 +1621,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) {
-      this.saveObjects(resultsToSave, { isNew: true });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true });
     }
 
     resultsToSave.length = 0;
@@ -1722,18 +1720,6 @@ export class CanvasManager {
     return counts;
   }
 
-  getObjectsByGroupId(groupId: any) {
-    return Selector.getObjectGroup(groupId);
-  }
-
-  getActiveCanvas(): fabric.MepCanvas {
-    return ActiveCanvas.canvas;
-  }
-
-  saveObjects(objectsToSave: any[], options: CanvasDataSaveOptions) {
-    this.dataSerializer.saveObjects(objectsToSave, options);
-  }
-
   updateLockAndSaveGroups(groupsToLock: FabricObjectWith<'groupId'>[][], locked: boolean) {
     const saveObjects: AnnotationGroupSaveData[] = [];
 
@@ -1766,34 +1752,6 @@ export class CanvasManager {
 
   toggleDebugTools() {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
-  }
-
-  copy() {
-    if (this.copyInProgress) {
-      return;
-    }
-
-    this.copyInProgress = true;
-
-    CallbackInvoker.invokeKeyboard(CANVAS_CALLBACK_NAME.copyAnnotationsCallback);
-
-    window.setTimeout(() => {
-      this.copyInProgress = false;
-    }, 500);
-  }
-
-  paste() {
-    if (this.pasteInProgress) {
-      return;
-    }
-
-    this.pasteInProgress = true;
-
-    CallbackInvoker.invokeKeyboard(CANVAS_CALLBACK_NAME.pasteAnnotationsCallback);
-
-    window.setTimeout(() => {
-      this.pasteInProgress = false;
-    }, 500);
   }
 
   getViewportTransform() {

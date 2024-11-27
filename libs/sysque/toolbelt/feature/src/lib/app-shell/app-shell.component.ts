@@ -37,6 +37,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -148,7 +149,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.closed$.complete();
   }
 
-  public ngOnInit(): void {
+  public async ngOnInit(): Promise<void> {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();

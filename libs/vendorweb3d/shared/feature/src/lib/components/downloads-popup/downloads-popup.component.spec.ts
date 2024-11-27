@@ -445,4 +445,13 @@ describe('DownloadsPopupComponent', () => {
       expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
     });
   });
+
+  
+  it('should update showToastNotification to false', () => {
+    component.showToastNotification = true;
+
+    component.showToastNotificationChange(false);
+    
+    expect(component.showToastNotification).toBe(false);
+  });
 });

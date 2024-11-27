@@ -48,6 +48,7 @@ import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.ser
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { ContainmentTypes } from '@hcworkspace/sysque/shared/ui';
+import { SystemOperationsService } from '../system-operations/system-operations.service';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -63,12 +64,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   @Input() showRootPath: boolean;
   public isPanelSystem = false;
   public system: string = '';
-  public menuItems: any[] = [
-    { label: GlobalConstants.CreateSystem, disabled: false },
-    { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-    { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
-  ];
-  public isContextMenuVisible: boolean = this.system != '';
   public tooltipItems: TooltipItem[] = [];
   public selectedCategory: string;
   public dockedState = new SysqueElectricalState();
@@ -144,7 +139,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     public copyPasteService: SysQueCopyPasteService,
     public proccessingService: ProcessingService,
     private cd: ChangeDetectorRef,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    private acrylicSurfaceService: AcrylicSurfaceService,
+    private systemOperationsService: SystemOperationsService
   ) {}
 
   public ngOnInit(): void {
@@ -217,7 +213,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.showApplyBtn = true;
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
 
-    this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.checkIfUnreferencedFamilies();
 
@@ -455,11 +450,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     ).isClearance;
   }
 
-  private updateMenuItems(): void {
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
-  }
-
   private retrieveCategories(selectedSystem: string): void {
     this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$ = this.facade.selectCategories();
@@ -580,7 +570,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     this.updateFittingsList();
   }
-
+  // to be removed
   public handleContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.facade.updateLocalStorage(GlobalConstants.ACRYLIC_SURFACE, true);
@@ -642,17 +632,20 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventCreateSystem();
+          this.systemOperationsService.createSystem(this.stateSystemInfo$, this.dockedState);
+          this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventDeleteSystem();
+          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState);
+          this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.storageEventRenameSystem();
+          this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState);
+          this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
@@ -751,70 +744,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     } else {
       this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, true);
     }
-  }
-
-  /**
-   * Handle the events for Create System
-   */
-  private storageEventCreateSystem(): void {
-    this.stateSystemInfo$ = of(this.dockedState.systemList);
-
-    // Select the newly created system
-    this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
-
-    this.cd.detectChanges();
-  }
-
-  /**
-   * Handle the events for Rename System
-   */
-  private storageEventRenameSystem(): void {
-    let systemsList: SystemInfo[] = [];
-    this.stateSystemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response;
-    });
-    this.stateSystemInfo$ = of(this.dockedState.systemList);
-
-    // Select the renamed system
-    for (let index = 0; index < systemsList.length; index++) {
-      if (systemsList[index].name !== this.dockedState.systemList[index].name) {
-        this.dockedState.selectedSystem = this.dockedState.systemList[index].name;
-        break;
-      }
-    }
-
-    this.cd.detectChanges();
-  }
-
-  /**
-   * Handle the events for Delete System
-   */
-  private storageEventDeleteSystem(): void {
-    let systemsList: SystemInfo[] = [];
-    this.stateSystemInfo$.pipe(take(1)).subscribe((response) => {
-      systemsList = response;
-    });
-    this.stateSystemInfo$ = of(this.dockedState.systemList);
-
-    // Select the first system in the list if the deleted system was the first one
-    // Otherwise, select the system that was before the deleted one
-    if (systemsList[0].name !== this.dockedState.systemList[0].name) {
-      this.dockedState.selectedSystem = this.dockedState.systemList[0].name;
-    } else if (
-      systemsList[systemsList.length - 1].name !==
-      this.dockedState.systemList[this.dockedState.systemList.length - 1].name
-    ) {
-      this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
-    } else {
-      for (let index = 1; index < systemsList.length; index++) {
-        if (systemsList[index].name !== this.dockedState.systemList[index].name) {
-          this.dockedState.selectedSystem = this.dockedState.systemList[index - 1].name;
-          break;
-        }
-      }
-    }
-
-    this.cd.detectChanges();
   }
 
   /**

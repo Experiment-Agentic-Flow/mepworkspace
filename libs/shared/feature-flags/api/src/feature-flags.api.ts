@@ -5,7 +5,6 @@ import { Signal } from '@angular/core';
  * `FeatureFlagsApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class FeatureFlagsApi {
-
   featureFlagData$: Observable<FeatureToggleData>;
   isUkLicenseFlag$: Observable<boolean>;
   isEmsV4$: Observable<boolean>;
@@ -26,9 +25,9 @@ export abstract class FeatureFlagsApi {
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
   featureBatchDrawingVersioning$: Observable<boolean>;
-  featureMultipleDuplicateAuditTrail$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
+  featureDevTypicalsGraphicalTakeoff$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys

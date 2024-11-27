@@ -8,18 +8,18 @@ import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-defini
 
 @Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
-  gridOptions: MEPGridOptions;
-  showAllJobs: boolean;
-  storageKey: string;
+  readonly gridOptions = createGridOptions({
+    columns: this.getGridColumns(),
+    toolbarOptions: createToolbarOptions(),
+  });
+  readonly showAllJobs = false;
+  readonly refreshEstimatesInfo = true;
+  readonly storageKey = 'jobs-user-state';
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition,private statusColumnDefinitions: JobsPageStatusColumnDefinition) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),
-    });
-    this.showAllJobs = false;
-    this.storageKey = 'jobs-user-state';
-  }
+  constructor(
+    private columnDefinitions: EstimateGridColumnDefinition,
+    private statusColumnDefinitions: JobsPageStatusColumnDefinition
+  ) {}
 
   private getGridColumns() {
     const nameColumnDefinition = { ...this.columnDefinitions.name };
@@ -54,8 +54,8 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
 }
 
 export enum EstimationStatusTypes {
-  None = "None",
-  InProgress = "InProgress",
-  ReadyForEstimating = "ReadyForEstimating",
-  Completed = "Completed"
+  None = 'None',
+  InProgress = 'InProgress',
+  ReadyForEstimating = 'ReadyForEstimating',
+  Completed = 'Completed',
 }
