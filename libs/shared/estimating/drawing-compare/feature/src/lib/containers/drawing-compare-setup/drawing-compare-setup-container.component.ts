@@ -7,6 +7,7 @@ import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-sn
 import { filter, take } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@ngneat/transloco';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-drawing-compare-setup-container',
@@ -38,7 +39,8 @@ export class DrawingCompareSetupContainerComponent {
   constructor(
     private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi
   ) {
     this.activeDrawing$.pipe(takeUntilDestroyed())
     .subscribe((activeDrawing) => {
@@ -51,6 +53,11 @@ export class DrawingCompareSetupContainerComponent {
     this.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed())
     .subscribe((allActiveAndInactiveDrawings) => {
       this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
+    });
+
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed())
+    .subscribe((selectedEstimateId) => {
+      this.selectedEstimateId = selectedEstimateId;
     });
   }
 

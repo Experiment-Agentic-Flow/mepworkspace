@@ -2738,44 +2738,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('updateAnnotationReviewCallback', () => {
-    it('should updateAnnotationReviewStyle', () => {
-      const target: any = {
-        searchId: '_searchId_',
-        className: '_className_',
-        selectId: '_selectId_',
-      };
-
-      createComponent().onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
-        data: { target },
-      } as CanvasCallback);
-
-      expect(canvasManager.updateAnnotationReviewStyle).toHaveBeenCalledWith(target);
-    });
-
-    it('should updateSelectedMatches', () => {
-      const target: any = {
-        searchId: 'search-Id1',
-        className: 'match1',
-        selected: false,
-      };
-      const selectedMatches: MatchSelection[] = [
-        {
-          searchId: 'search-Id1',
-          className: 'match1',
-          selected: false,
-        },
-      ];
-      createComponent().onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
-        data: { target },
-      } as CanvasCallback);
-
-      expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
-    });
-  });
-
   describe('isIsometricDrawingWithAnnotation$', () => {
     it('should only be true if the selected drawing has iso scale and there are annotations', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([{ annotations: [{}] }] as AnnotationGroup[]);

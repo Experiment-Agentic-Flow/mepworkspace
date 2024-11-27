@@ -935,9 +935,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
         break;
-      case CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback:
-        this.updateAnnotationReview(event.data.target);
-        break;
       case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
@@ -980,19 +977,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       }
     }
-  }
-
-  private updateAnnotationReview(annotation: any) {
-    this.canvasManager.updateAnnotationReviewStyle(annotation);
-    const matchSelections: MatchSelection[] = [
-      {
-        searchId: annotation.searchId,
-        className: annotation.className,
-        selected: annotation.selected,
-      },
-    ];
-
-    this.autocountApi.updateSelectedMatches(matchSelections);
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
