@@ -7,15 +7,14 @@ import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
 import {
-  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
   ProcurementProject,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { CreateRequisitionRequest } from "@hcworkspace/sxmobile/requisitions/model";
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -423,22 +422,6 @@ describe('ProjectsFacade', () => {
         ProjectsActions.updateQuickListDeliveryAddress({
           projectId: 'projectId',
           address: mockAddress,
-        })
-      );
-    });
-  });
-
-  describe('loadRequisitions', () => {
-    it('should dispatch a loadRequisitions action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
-      projectsFacade.loadRequisitions(RequisitionStatuses.Rejected, 1, 1);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.loadRequisitions({
-          status: RequisitionStatuses.Rejected,
-          pageSize: 1,
-          pageNumber: 1,
         })
       );
     });

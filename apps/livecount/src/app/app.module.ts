@@ -175,11 +175,12 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { NavigationService } from './services/navigation.service';
+import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
 
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent, ApierrorComponent],
   imports: [
     AppEndpointModule,
     CommonModule,

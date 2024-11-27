@@ -2,19 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  ActiveCanvas,
-  AnnotationObjectLoader,
-  CanvasManager,
-  Connection,
-  Decoration,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
+import ActiveCanvas from '../+state/active-canvas';
+import { CanvasManager } from '../canvas-manager';
 import { LegendProcessor } from '../legend/legend.processor';
+import { AnnotationObjectLoader } from './annotation-object.loader';
+import Connection from './connection';
+import Decoration from './decoration';
 import { ExportProcessor, libs } from './export.processor';
 
 describe('ExportProcessor', () => {
@@ -588,9 +586,9 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-          if (imageUrl === 'revised-drawing-path') {
-            image = overlayImage;
-          }
+        if (imageUrl === 'revised-drawing-path') {
+          image = overlayImage;
+        }
 
         callback(image);
         return image;
@@ -624,13 +622,13 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-          if (imageUrl === 'revised-drawing-path') {
-            image = overlayImage;
-          }
+        if (imageUrl === 'revised-drawing-path') {
+          image = overlayImage;
+        }
 
-          callback(image);
-          return image as fabric.Image;
-        });
+        callback(image);
+        return image as fabric.Image;
+      });
 
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
@@ -661,13 +659,13 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-          if (imageUrl === 'revised-drawing-path') {
-            image = overlayImage;
-          }
+        if (imageUrl === 'revised-drawing-path') {
+          image = overlayImage;
+        }
 
-          callback(image);
-          return image as fabric.Image;
-        });
+        callback(image);
+        return image as fabric.Image;
+      });
 
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
@@ -705,9 +703,9 @@ describe('ExportProcessor', () => {
           image = backgroundImage;
         }
 
-          if (imageUrl === 'revised-drawing-path') {
-            image = overlayImage;
-          }
+        if (imageUrl === 'revised-drawing-path') {
+          image = overlayImage;
+        }
 
         callback(image);
         return image;
