@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -11,6 +11,7 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { filter, map, mergeMap } from 'rxjs/operators';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 validateDevExtremeLicense();
 
@@ -44,13 +45,14 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     public navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade,
     private projectsService: ProjectsService,
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade
   ) {}
 
   get isQuickListRoute(): boolean {
-    return this.router.url === `/projects/${this.selectedProjectId}/quick-list`;
+    return this.router.url === `/quick-list/${this.selectedProjectId}`;
   }
 
   get searchPlaceholder() {
@@ -96,8 +98,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   quickListIconClick() {
-    this.projectsFacade.setActiveQuickList(this.selectedProjectId);
-    this.router.navigate([`/projects/${this.selectedProjectId}/quick-list`]);
+    this.quickListFacade.setActiveQuickList(this.selectedProjectId);
+    this.router.navigate([`/quick-list/${this.selectedProjectId}`]);
   }
 
   private subscribeOnProjectId() {
@@ -162,9 +164,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private subscribeOnQuickListItemCount() {
-    this.projectsFacade.getQuickListItemCount$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemCount) => {
-      this.itemCount = itemCount;
-    });
+    combineLatest([this.projectsFacade.selectedProject$, this.quickListFacade.getQuickLists$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedProject, quickLists]) => {
+        if (quickLists && selectedProject?.id) {
+          this.itemCount = quickLists[selectedProject.id]?.items?.length || 0;
+        }
+      });
   }
 
   @HostListener('window:resize', ['$event'])
@@ -190,8 +196,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       this.projectsFacade.setSelectedProject(this.getProjectById(e.value));
       this.router.navigate([`/projects/${e.value}`]);
     } else {
-      this.projectsFacade.setActiveQuickList(e.value);
-      this.router.navigate([`/projects/${e.value}/quick-list`]);
+      this.quickListFacade.setActiveQuickList(e.value);
+      this.router.navigate([`/quick-list/${e.value}`]);
     }
   }
 
