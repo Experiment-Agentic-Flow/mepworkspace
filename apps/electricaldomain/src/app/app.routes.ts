@@ -65,7 +65,6 @@ export const appRoutes: Route[] = [
     //loadChildren: () => import('libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component').then((m) => m.CableComponent),
     component: CableComponent,
     children: [
-      { path: "overview", component: CableOverviewComponent },
       { path: "details", component: CableDetailsComponent },
       { path: "details/", redirectTo: "details", pathMatch: 'prefix' },
       { path: "grouping", component: CableGroupingComponent },
@@ -74,8 +73,8 @@ export const appRoutes: Route[] = [
       { path: "connection/", redirectTo: "connection", pathMatch: 'prefix' },
       { path: "protection", component: CableProtectionComponent },
       { path: "protection/", redirectTo: "protection", pathMatch: 'prefix' },
-      { path: "", redirectTo: "overview", pathMatch: 'full' },
-      { path: "**", redirectTo: "overview", pathMatch: 'full' },
+      { path: "", redirectTo: "details", pathMatch: 'full' },
+      { path: "**", redirectTo: "details", pathMatch: 'full' },
     ],
     canActivate: [DesktopAccessTokenGuard]
   },
