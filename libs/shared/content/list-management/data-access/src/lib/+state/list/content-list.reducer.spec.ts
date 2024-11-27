@@ -730,6 +730,13 @@ describe('ContentList Reducer', () => {
       const newState = contentListReducer(state, ContextActions.showSanitizedContent());
       expect(newState.isSpinnerVisible).toBeTruthy();
     });
+
+    it('should reset selected list', () => {
+      const state = Object.freeze({ ...initialState, selectedList: {} as ContentList });
+
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
+      expect(newState.selectedList).toBeUndefined();
+    });
   });
 
   describe('sanitizedListsLoadedSuccess', () => {

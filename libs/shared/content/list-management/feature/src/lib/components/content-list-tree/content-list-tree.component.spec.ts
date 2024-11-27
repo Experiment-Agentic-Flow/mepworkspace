@@ -2,7 +2,11 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { ContentListFacade, ContentListItemFacade, ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import {
+  ContentListFacade,
+  ContentListItemFacade,
+  ContextFacade,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
@@ -29,9 +33,7 @@ describe('ContentListTreeComponent', () => {
     jest.resetAllMocks();
 
     contentListFacade = MockService(ContentListFacade);
-    const contextFacade = MockService(ContextFacade, {
-      isSanitizedContentShown: signal(false),
-    });
+    const contextFacade = MockService(ContextFacade);
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
     contentListFacade.selectedList$ = new Subject<ContentList>();
@@ -93,7 +95,7 @@ describe('ContentListTreeComponent', () => {
         {
           provide: ContextFacade,
           useFactory: () => contextFacade,
-        }
+        },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -244,13 +246,13 @@ describe('ContentListTreeComponent', () => {
           expect(component.importItemsClicked.emit).toHaveBeenCalled();
         });
 
-        it('should disable import items when sanitization filter is applied', () => {
-          const contextFacade = TestBed.inject(ContextFacade);
-          contextFacade.isSanitizedContentShown = signal(true);
+        it('should be disabled when list management is disabled', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initComponent();
+          
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
           const importItemsButton = queryImportItemsButton();
-
           expect(importItemsButton.isDisabled()).toBeTruthy();
         });
       });
@@ -284,16 +286,6 @@ describe('ContentListTreeComponent', () => {
 
           expect(notificationButton.tooltip()).toEqual('listManagement.contentListsTree.toolbar.sanitizedItems');
         });
-
-        it('should disable sanitization warning icon when sanitization filter is applied', () => {
-          const contextFacade = TestBed.inject(ContextFacade);
-          contextFacade.isSanitizedContentShown = signal(true);
-          initComponent();
-
-          const notificationButton = queryNotificationButton();
-
-          expect(notificationButton.isDisabled()).toBeTruthy();
-        });
       });
 
       describe('Delete button', () => {
@@ -318,13 +310,13 @@ describe('ContentListTreeComponent', () => {
           expect(deleteButton.isDisabled()).toBeTruthy();
         });
 
-        it('should be disabled when sanitization filter is applied', () => {
-          const contextFacade = TestBed.inject(ContextFacade);
-          contextFacade.isSanitizedContentShown = signal(true);
+        it('should be disabled when list management is disabled', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initComponent();
+          
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
           const deleteButton = queryDeleteToolbarItem();
-
           expect(deleteButton.isDisabled()).toBeTruthy();
         });
 
@@ -429,13 +421,13 @@ describe('ContentListTreeComponent', () => {
           expect(editButton.isDisabled()).toBeTruthy();
         });
 
-        it('should be disabled when sanitization fitler is applied', () => {
-          const contextFacade = TestBed.inject(ContextFacade);
-          contextFacade.isSanitizedContentShown = signal(true);
+        it('should be disabled when list management is disabled', () => {
+          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initComponent();
+          
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
           const editButton = queryEditToolbarItem();
-
           expect(editButton.isDisabled()).toBeTruthy();
         });
 
@@ -476,16 +468,6 @@ describe('ContentListTreeComponent', () => {
 
         it('should be disabled when seeded list is selected', () => {
           contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-          initComponent();
-
-          const addButton = queryAddToolbarItem();
-
-          expect(addButton.isDisabled()).toBeTruthy();
-        });
-
-        it('should be disabled when sanitization filter is applied', () => {
-          const contextFacade = TestBed.inject(ContextFacade);
-          contextFacade.isSanitizedContentShown = signal(true);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -771,13 +753,12 @@ describe('ContentListTreeComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`);
     });
 
-    it('should not allow to drag when sanitization filter is applied', () => {
+    it('should not allow to drag when list management is disabled', () => {
       jest.spyOn(contentListFacade, 'listMoved');
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
-      const contextFacade = TestBed.inject(ContextFacade);
-      contextFacade.isSanitizedContentShown = signal(true);
       initComponent();
+      component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
       const componentStub = {
         getVisibleRows() {
           return [
@@ -1482,7 +1463,7 @@ describe('ContentListTreeComponent', () => {
       const contextFacade = TestBed.inject(ContextFacade);
       jest.spyOn(contextFacade, 'showSanitizedContent');
       initComponent();
-      
+
       component.onViewSanitizedItemsClicked();
 
       expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
