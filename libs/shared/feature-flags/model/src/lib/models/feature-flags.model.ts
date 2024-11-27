@@ -86,7 +86,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  SX_DEV_Alternates: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
@@ -108,6 +107,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Calculations_State_Machine: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
+  TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   TruEst_LC_RealignDrawings: boolean;
   LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
@@ -149,7 +149,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_LaborRate: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
-  SX_DEV_Alternates: false,
   TruEst_HCUI_ClearLocalStorage: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
@@ -171,6 +170,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Calculations_State_Machine: false,
   TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false,
+  TruEst_DEV_TypicalsGraphicalTakeoff: false,
   TruEst_LC_RealignDrawings: false,
   LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,

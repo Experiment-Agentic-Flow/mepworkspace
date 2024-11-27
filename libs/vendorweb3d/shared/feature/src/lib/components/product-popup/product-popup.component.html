@@ -25,6 +25,7 @@
       <mep-toast
         *ngIf="showToastNotification"
         [toastConfig]="toastConfig"
+        (showToastNotificationChange)="showToastNotificationChange($event)"
         (reviewList)="openDownloadList()"
         (reviewHistory)="openDownloadHistory()"
       >
