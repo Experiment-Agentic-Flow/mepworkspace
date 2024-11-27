@@ -74,6 +74,8 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       this.toastService.success('Request was submitted successfully.', null, 1000);
 
       this.showSpinner = false;
+
+      this.router.navigate([`/requisitions`]);
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
