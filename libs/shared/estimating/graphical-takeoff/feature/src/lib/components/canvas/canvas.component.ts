@@ -39,7 +39,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { IntervalUtils } from './interval-utils';
 
 @Component({
@@ -89,7 +88,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private canvasMaxZoomLevel: number;
 
   constructor(
-    private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
     private drawingCompareApi: DrawingCompareApi,
@@ -384,15 +382,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
             this.setCanvasViewPort();
-          }
-          break;
-        case CANVAS_CALLBACK_TYPE.keyboard:
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.copyAnnotationsCallback) {
-            this.annotationClipboard.copy();
-          }
-
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
-            this.annotationClipboard.paste();
           }
           break;
         default:

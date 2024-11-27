@@ -73,8 +73,6 @@ const getQuickListItemCount = createSelector(getProjectsState, (state) => {
 const getActiveMainRoute = createSelector(getProjectsState, (state) => state.activeMainRoute);
 const getActiveQuickList = createSelector(getProjectsState, (state) => state.activeQuickList);
 
-const getRequisitions = createSelector(getProjectsState, (state) => state?.requisitions);
-
 export const projectsQuery = {
   getAllProjects,
   getAllProjectsItems,
@@ -107,5 +105,4 @@ export const projectsQuery = {
   getQuickListItemCount,
   getActiveMainRoute,
   getActiveQuickList,
-  getRequisitions,
 };

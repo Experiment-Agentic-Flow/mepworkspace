@@ -148,5 +148,10 @@
     "message": "This is an older assembly and it cannot be edited after initial takeoff.\n\nTry recreating this Assembly through the assemblies takeoff panel and update as desired.",
     "okButton": "Ok, I Understand"
   },
-  "nextSummary": "Next: Summary"
+  "nextSummary": "Next: Summary",
+  "multipleDuplicateItemsPopUp": {
+    "title": "Duplicate",
+    "duplicateItems": "Duplicate",
+    "cancel": "Cancel"
+  }
 }

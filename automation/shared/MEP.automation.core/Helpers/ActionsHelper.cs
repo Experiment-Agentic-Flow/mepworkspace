@@ -583,5 +583,12 @@ namespace MEP.automation.core.Helpers
         }
       }
     }
+    public void MoveScrollbarToLeft(By locator, int[] coords)
+    {
+      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
+      _actions.Reset();
+      _actions.MoveToElement(_scrollbar, coords[2], coords[3]).ClickAndHold()
+        .MoveToElement(_scrollbar, coords[0], coords[1]).Release().Perform();
+    }
   }
 }

@@ -23,6 +23,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../takeoff-flags';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -201,7 +202,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         { provide: Router, useFactory: () => router },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -1416,6 +1417,30 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.duplicateSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
+    });
+
+    describe('TruEst_MultipleDuplicateAuditTrail', () => {
+      it('should emit isMultipleDuplicateItemsPopUpVisible', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === FeatureFlags.TruEst_MultipleDuplicateAuditTrail) {
+            return signal(true);
+          }
+        });
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        
+        const stateService = TestBed.inject(StateService);
+        stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+        fixture.detectChanges();
+
+        component.isMultipleDuplicateItemsPopUpVisible.emit = jest.fn();
+
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+        item.itemClicked(undefined);
+        fixture.detectChanges();
+
+        expect(component.isMultipleDuplicateItemsPopUpVisible.emit).toHaveBeenCalledWith(true);
+      });
     });
   });
 
