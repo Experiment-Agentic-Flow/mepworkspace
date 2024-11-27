@@ -11,12 +11,6 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  ActiveCanvas,
-  CanvasManager,
-  SharedGraphicalTakeoffActions,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -24,17 +18,23 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
+import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { CanvasManager } from '../canvas-manager';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
+import ActiveCanvas from './active-canvas';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
   let effects: SharedGraphicalTakeoffFrameworkEffects;
   let annotationsApi: AnnotationsApi;
+  let annotationClipboard: AnnotationClipboard;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
@@ -55,8 +55,12 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       getDrawingIdsByTakeoffIds: jest.fn().mockName('annotationsApi.getDrawingIdsByTakeoffIds'),
     });
 
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
+
     annotationSelectionManager = MockService(AnnotationSelectionManager);
     spyOnAllFunctions(annotationSelectionManager);
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
@@ -95,6 +99,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -297,7 +302,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.copy$).toSatisfyOnFlush(() => {
-        expect(canvasManager.copy).toHaveBeenCalled();
+        expect(annotationClipboard.copy).toHaveBeenCalled();
       });
     });
   });
@@ -310,7 +315,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.paste$).toSatisfyOnFlush(() => {
-        expect(canvasManager.paste).toHaveBeenCalled();
+        expect(annotationClipboard.paste).toHaveBeenCalled();
       });
     });
   });

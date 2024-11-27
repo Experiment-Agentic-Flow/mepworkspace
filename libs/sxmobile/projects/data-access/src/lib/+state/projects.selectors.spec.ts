@@ -7,12 +7,10 @@ import {
   ProcurementProject,
   Property,
   PurchaseList,
-  RequisitionDetails,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
-import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -97,7 +95,6 @@ describe('Projects Selectors', () => {
         searchText: '',
         activeMainRoute: null,
         activeQuickList: null,
-        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       },
     };
   });
@@ -119,7 +116,6 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
-        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
         activeMainRoute: null,
         activeQuickList: null,
       };

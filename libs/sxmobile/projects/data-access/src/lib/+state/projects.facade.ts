@@ -6,18 +6,17 @@ import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
-  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
   PresetList,
   ProcurementProject,
   ProductItem,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { CreateRequisitionRequest } from "@hcworkspace/sxmobile/requisitions/model";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -48,7 +47,6 @@ export class SxmobileProjectsFacade {
   getQuickListItemCount$ = this.store.select(projectsQuery.getQuickListItemCount);
   getActiveMainRoute$ = this.store.select(projectsQuery.getActiveMainRoute);
   getActiveQuickList$ = this.store.select(projectsQuery.getActiveQuickList);
-  getRequisitionItems$ = this.store.select(projectsQuery.getRequisitions);
   searchText$ = this.store.select(projectsQuery.getSearchText);
 
   isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
@@ -63,9 +61,6 @@ export class SxmobileProjectsFacade {
   isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
   isSubmitRequisitionSuccess$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListSuccess));
   isSubmitRequisitionFailure$ = this.actions$.pipe(ofType(ProjectsActions.submitQuickListFailure));
-
-  isRequisitionsLoadSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsSuccess));
-  isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadRequisitionsFailure));
   navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
 
   constructor(
@@ -215,9 +210,5 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
-  }
-
-  loadRequisitions(status: RequisitionStatuses, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.loadRequisitions({ status, pageNumber, pageSize }));
   }
 }

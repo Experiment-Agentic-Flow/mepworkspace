@@ -16,7 +16,7 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { projectRoutes } from '@hcworkspace/sxmobile/projects/feature';
-import { RequsitionsComponent } from '../../../../libs/sxmobile/projects/feature/src/lib/containers/requsitions/requsitions.component';
+import { requisitionsRoutes } from "@hcworkspace/sxmobile/requisitions/feature";
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -134,8 +134,8 @@ const routes: Routes = [
   },
   {
     path: 'requisitions',
+    children: [...requisitionsRoutes],
     canActivate: [MepAuthenticateGuard],
-    component: RequsitionsComponent,
     pathMatch: 'full',
   },
 ];
