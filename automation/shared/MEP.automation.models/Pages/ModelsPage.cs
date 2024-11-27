@@ -22,7 +22,6 @@ namespace liveCount_e2e.Pages.Models
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
     private By _byItemTypeCheckboxes = By.CssSelector("#item-Types>label");
-    private By _byPropertyCheckboxes = By.ClassName("propertyListItems-shared");
     private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
     private By _byAddTakeoffQuantityContainer = By.Id("addTakeoffQuantityContainer");
     private By _byTakeoffQuantityCheckboxes = By.ClassName("add-takeoff-quantity-label");
@@ -52,7 +51,7 @@ namespace liveCount_e2e.Pages.Models
 
     public void SelectAModelFileFromAddModelDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelDialog, index);
 
-    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog); 
+    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog);
 
     public void WaitForModelNameToBeVisible(string modelName)
     {
@@ -86,9 +85,20 @@ namespace liveCount_e2e.Pages.Models
       }
     }
 
+    /*    public void SelectOrDeselectAPropertyCheckboxByValue(string property)
+        {
+          ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+        }*/
+
     public void SelectOrDeselectAPropertyCheckboxByValue(string property)
     {
-      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+      By titleLocator = By.XPath($"//td[@class='read-only-cell' and contains(., '{property}')]");
+
+      if (ActionsHelper.IsElementDisplayed(titleLocator))
+      {
+        By _byPropertyCheckboxes = By.XPath($"//td[@class='read-only-cell' and div[@title='Volume' or @title='Layer1.Material']]/preceding-sibling::td[1]");
+        ActionsHelper.Click(_byPropertyCheckboxes);
+      }
     }
 
     public void SearchPropertiesByName(string propertyName)

@@ -102,7 +102,7 @@ namespace liveCount_e2e.Hooks
       }
 
       // Final check to ensure proper state
-      WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
+     // WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
 
       Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
     }

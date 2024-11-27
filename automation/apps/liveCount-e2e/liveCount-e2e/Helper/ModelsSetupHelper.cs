@@ -101,9 +101,9 @@ namespace liveCount_e2e.Helper
       _modelsPage.ClickAddModelContinueButton();
 
       //Select the TOI Builder
-
-      string material = _modelProperties.modelProperties[1];
-      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { material });
+      string layer = "Layer1.Material";
+      layer = _modelProperties.modelProperties[1];
+      _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { layer });
 
       _modelsPage.ClickAddModelContinueButton();
 
@@ -131,7 +131,7 @@ namespace liveCount_e2e.Helper
         _projectHelper.OpenProject(ProjectName);
 
         //Delete all Jobs
-        _jobsHelper.DeleteAllJobs();
+        _jobsHelper.DeleteAllJobsFromProject();
 
         // Create a job
         var unitOfMeasure = "Imperial (feet, inches)";
