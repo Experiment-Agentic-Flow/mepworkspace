@@ -3,15 +3,12 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AutoCountTakeoffAnnotationTool,
-  CANVAS_CALLBACK_NAME,
   FabricAutoCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { last, sortBy } from 'lodash';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -90,11 +87,9 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     }
 
     this.objectsToSave.push(point);
-    ActiveRun.run = this.objectsToSave;
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
     this.canvas.requestRenderAll();
   }

@@ -16,7 +16,6 @@ export enum CANVAS_CALLBACK_NAME {
   displayTooltipCallBack = 'displayTooltipCallBack',
   changeDrawingCallBack = 'changeDrawingCallBack',
   endRunCallBack = 'endRunCallBack',
-  getCurrentRunCallBack = 'getCurrentRunCallBack',
   linkedViewPointPlaced = 'linkedViewPointPlaced',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',

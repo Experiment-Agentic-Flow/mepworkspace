@@ -6,9 +6,14 @@ import {
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationSerializer,
+  SerializedAnnotationObject,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -30,10 +35,15 @@ import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.sel
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
+  private readonly selectedSubJob = toSignal(this.estimatesApi.selectedSubJob$);
+  private readonly selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
+
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
     private readonly annotationsApi: AnnotationsApi,
+    private readonly annotationSerializer: AnnotationSerializer,
+    private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
 
@@ -450,5 +460,20 @@ export class SharedGraphicalTakeoffFacade {
 
   calculateCanvasViewPort() {
     this.store.dispatch(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
+  }
+
+  setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {
+    if (!serializedAnnotationObjects || serializedAnnotationObjects.length === 0) {
+      this.annotationsApi.resetCurrentAnnotationGroup();
+      return;
+    }
+
+    const annotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      serializedAnnotationObjects,
+      this.loadedDrawingId(),
+      this.selectedEstimate()?.id,
+      this.selectedSubJob()?.id
+    );
+    this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
   }
 }

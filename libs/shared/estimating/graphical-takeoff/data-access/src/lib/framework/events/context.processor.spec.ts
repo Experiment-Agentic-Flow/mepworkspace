@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -11,9 +12,9 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
@@ -24,9 +25,17 @@ describe('ContextProcessor', () => {
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let annotationsApi: AnnotationsApi;
+
+  let currentAnnotationSubject: BehaviorSubject<AnnotationGroup | null>;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+
+    currentAnnotationSubject = new BehaviorSubject(null);
+    annotationsApi = MockService(AnnotationsApi, {
+      currentAnnotation$: currentAnnotationSubject.asObservable(),
+    });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -49,6 +58,7 @@ describe('ContextProcessor', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
@@ -78,12 +88,10 @@ describe('ContextProcessor', () => {
       beforeEach(() => {
         // ensure context info is populated
         ActiveMode.isPanning = false;
-        ActiveRun.run.length = 0;
       });
 
       describe('activeRun', () => {
         it('should be false if there is no active run', () => {
-          ActiveRun.run = [];
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -91,9 +99,8 @@ describe('ContextProcessor', () => {
           expect(contextInfo.activeRun).toBe(false);
         });
 
-        it('should be true is ActiveRun.run includes 1 object', () => {
-          // note: I don't know if this actually possible - inProgress to be false while run contains objects
-          ActiveRun.run = [{}];
+        it('should be true if current run annotation includes 1 object', () => {
+          currentAnnotationSubject.next({ annotations: [{}] } as AnnotationGroup);
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -102,7 +109,6 @@ describe('ContextProcessor', () => {
         });
 
         it('should be true if a canvas tool is active', () => {
-          ActiveRun.run = [];
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
@@ -114,7 +120,6 @@ describe('ContextProcessor', () => {
         });
 
         it('should be true if multi page run is in progress', () => {
-          ActiveRun.run = [];
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(true);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
