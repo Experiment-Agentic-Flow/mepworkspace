@@ -1488,16 +1488,26 @@ describe('DrawingGridComponent', () => {
       });
     });
 
-    describe('drawingsBeingConvertedStatus', () => {
+    describe('drawings successfully converted text', () => {
       it('should appear as the first item on the toolbar', () => {
         createComponent();
 
         const firstItem = component.gridOptions.toolbarOptions.items[0];
 
-        expect(firstItem.id).toEqual('drawings-being-converted-status');
+        expect(firstItem.id).toEqual('drawings-successfully-converted-text');
       });
     });
 
+    describe('drawingsBeingConvertedStatus', () => {
+      it('should appear as the second item on the toolbar', () => {
+        createComponent();
+
+        const secondItem = component.gridOptions.toolbarOptions.items[1];
+
+        expect(secondItem.id).toEqual('drawings-being-converted-status');
+      });
+    });
+   
     describe('Delete button', () => {
       it('should disable the button when no drawings are selected', () => {
         createComponent();
@@ -1846,31 +1856,137 @@ describe('DrawingGridComponent', () => {
       expect(hasTheSameReference).toEqual(false);
     });
 
-    it('should set the drawingsConvertedCount ', () => {
+    it('should set the drawingsConvertedCount but not hide the convertyed progress if not finished', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.drawingsConverted$ = of(10);
+      drawingFacade.drawingsConverted$ = of([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: true,
+        },
+        {
+          name: 'drawing-2',
+          completedSuccessfully: true,
+        }
+      ]);
   
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
+      component.totalDrawingsBeingConverted = 5;
+      component.showConvertedDrawingsProgress = true;
+      component.showDrawingsSuccesfullyConvertedResults = false;
 
       component.ngOnInit();
 
-      expect(component.drawingsConvertedCount).toEqual(10);
+      expect(component.drawingsConvertedCount).toEqual(2);
+      expect(component.showConvertedDrawingsProgress).toBeTrue();
+      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
     });
 
-    it('should set the totalDrawingsBeingConverted count ', () => {
+    it('should set the drawingsConvertedCount but not hide the converted progress if total drawings being converted is 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.drawingsConverted$ = of([]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 5;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = true;
+      component.showDrawingsSuccesfullyConvertedResults = false;
+
+      component.ngOnInit();
+
+      expect(component.drawingsConvertedCount).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeTrue();
+      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
+    });
+
+    it('should hide the converted progress toolbar item when finished but not show a success toast if all drawings didnt complete successfully', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+     
+      drawingFacade.drawingsConverted$ = of([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: true,
+        },
+        {
+          name: 'drawing-2',
+          completedSuccessfully: false,
+        }
+      ]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 0;
+      component.totalDrawingsBeingConverted = 2;
+      component.showConvertedDrawingsProgress  = true;
+
+      component.ngOnInit();
+
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(toastService.success).not.toHaveBeenCalled();
+    });
+
+    it('should hide the converted progress toolbar item when finished and show a success toast if all completed successfully ', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+     
+      drawingFacade.drawingsConverted$ = of([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: true,
+        },
+        {
+          name: 'drawing-2',
+          completedSuccessfully: true,
+        }
+      ]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 0;
+      component.totalDrawingsBeingConverted = 2;
+      component.showConvertedDrawingsProgress  = true;
+
+      component.ngOnInit();
+
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(toastService.success).toHaveBeenCalledWith("2 drawingsFeature.drawings.drawingsSuccessfullyConverted");
+    });
+
+    it('should set the totalDrawingsBeingConverted count and show the converted progress if total drawings > 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.totalDrawingsToConvert$ = of(20);
   
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingsSuccesfullyConvertedResults = true;
 
       component.ngOnInit();
 
       expect(component.totalDrawingsBeingConverted).toEqual(20);
+      expect(component.showConvertedDrawingsProgress).toBeTrue();
+      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
     });
+
+    it('should set the totalDrawingsBeingConverted count and hide the converted progress if total drawings = 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 5;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingsSuccesfullyConvertedResults = true;
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
+    });
+
 
 
     it('should set hasPendingAIDetection = true if there are automated searches in pending', () => {
