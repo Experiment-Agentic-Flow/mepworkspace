@@ -1314,25 +1314,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     [
       {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
       },
       {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Assemblies },
         ],
       },
       {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Typical },
         ],
       },
       {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
+        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [],
       },
     ].forEach((testcase) => {
