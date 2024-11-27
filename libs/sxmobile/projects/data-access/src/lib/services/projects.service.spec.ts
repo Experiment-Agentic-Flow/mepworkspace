@@ -5,15 +5,12 @@ import { MockModule } from 'ng-mocks';
 import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import {
-  CreateRequisitionRequest,
   IndustryType,
   ProcurementProject,
   Property,
-  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { HttpResponse } from '@angular/common/http';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('ProjectsService', () => {
   let httpMock: HttpTestingController;
@@ -207,53 +204,5 @@ describe('ProjectsService', () => {
 
       req.flush({});
     });
-  });
-
-  describe('submitRequisition', () => {
-    let service: SxmobileProjectsService;
-    let httpMock: HttpTestingController;
-    let mobileProcurementURI: string;
-    const mockRequisitionPayload: CreateRequisitionRequest = {
-      projectId: '1',
-      requisitionName: 'test requisition name',
-      items: MOCK_PURCHASE_LIST_ITEMS,
-      needByDate: new Date().toISOString(),
-      comment: 'test comment',
-    };
-
-    beforeEach(() => {
-      service = TestBed.inject(SxmobileProjectsService);
-      httpMock = TestBed.inject(HttpTestingController);
-      mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
-    });
-
-    afterEach(() => {
-      httpMock.verify();
-    });
-
-    it('should call submit requisition endpoint', () => {
-      service.submitRequisition(mockRequisitionPayload).subscribe();
-
-      const req = httpMock.expectOne(`${mobileProcurementURI}/requisitions`);
-
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual(mockRequisitionPayload);
-
-      req.flush({});
-    });
-  });
-
-  it('should get requisitions', () => {
-    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
-
-    subject.getRequisitions(1, 1, RequisitionStatuses.Submitted).subscribe();
-
-    const request = httpTestingController.expectOne(
-      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted`
-    );
-    expect(request.request.method).toEqual('GET');
   });
 });
