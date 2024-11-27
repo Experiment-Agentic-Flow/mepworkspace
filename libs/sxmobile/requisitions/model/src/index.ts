@@ -1,4 +1,3 @@
-export * from './lib/models/requisitions.model';
 export * from './lib/models/requisition-details.model';
 export * from './lib/models/paginated.model';
 
