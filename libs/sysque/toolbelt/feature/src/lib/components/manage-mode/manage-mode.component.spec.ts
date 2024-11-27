@@ -101,7 +101,7 @@ describe('ManageModeComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicPerpetualAndOutOfSubs: false
+    isLicenseValid: false
   };
 
   const destState: SysqueElectricalState = {
@@ -128,7 +128,7 @@ describe('ManageModeComponent', () => {
     wirefillSpec: '',
     panelName: '',
     releaseVersion: '',
-    isLicPerpetualAndOutOfSubs: false
+    isLicenseValid: false
   };
 
   beforeEach(async () => {

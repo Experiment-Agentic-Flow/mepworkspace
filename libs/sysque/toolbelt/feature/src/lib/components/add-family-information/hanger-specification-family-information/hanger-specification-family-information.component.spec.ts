@@ -158,7 +158,7 @@ describe('HangerSpecificationFamilyInformation', () => {
       systemList: [],
       fittingList: [],
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
     jest.spyOn(addFamilyInformationFacadeMock, 'getLocalStorageData').mockReturnValue(dockedState);
     acrylicSurfaceService = {

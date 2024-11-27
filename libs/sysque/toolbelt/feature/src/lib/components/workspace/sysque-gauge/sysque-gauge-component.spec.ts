@@ -206,7 +206,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
@@ -275,7 +275,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.UNION;
@@ -347,7 +347,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.UNION;
@@ -419,7 +419,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = 'LadderCableTrayElbow';
@@ -491,7 +491,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -563,7 +563,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -635,7 +635,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.LadderCableTray;
@@ -707,7 +707,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -779,7 +779,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -851,7 +851,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.Conduit;
@@ -923,7 +923,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = GlobalConstants.MultiPort;
@@ -996,7 +996,7 @@ describe('SysqueGaugeComponent', () => {
       wirefillSpec: '',
       panelName: '',
       releaseVersion: '',
-      isLicPerpetualAndOutOfSubs: false
+      isLicenseValid: false
     };
 
     fittingItem1.fittingType = 'LadderCableTrayElbow';

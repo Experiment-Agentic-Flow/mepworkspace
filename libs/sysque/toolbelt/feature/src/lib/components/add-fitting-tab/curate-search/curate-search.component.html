@@ -73,17 +73,17 @@
     </div>
   </div>
 
-  <div *ngIf="releaseVersion !== '11.4'" class="request-container">
+  <div *ngIf="isReleaseVersionValid()" class="request-container">
     <dx-button
       class="request-button-enable"
-      [disabled]="isLicPerpetualAndOutOfSubs"
+      [disabled]="!isLicenseValid"
       text="Request New Content"
       (click)="onRequestNewContent()"
     >
     </dx-button>
 
     <dx-tooltip
-      *ngIf="isLicPerpetualAndOutOfSubs"
+      *ngIf="!isLicenseValid"
       target="#request-new-content"
       position="top"
       showEvent="mouseenter"

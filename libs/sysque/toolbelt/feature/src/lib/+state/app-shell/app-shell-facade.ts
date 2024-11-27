@@ -138,12 +138,4 @@ export class AppShellFacade implements IAppShellFacade {
   public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
   }
-
-  public getReleaseVersion(): Promise<string> {
-    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetReleaseVersion);
-  }
-
-  public isLicPerpetualAndOutOfSubs(): Promise<boolean> {
-    return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsLicPerpetualAndOutOfSubs);
-  }
 }

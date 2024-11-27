@@ -76,7 +76,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public itemName = '';
   public imageLabel: IImageLabel;
   public isDrawing = false;
-  public isLicPerpetualAndOutOfSubs: boolean;
+  public isLicenseValid: boolean;
   public releaseVersion: string;
   public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
 
@@ -212,7 +212,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public isReportIssueDisabled(itemName: string): boolean {
-    return itemName.toLocaleLowerCase() === GlobalConstants.ReportIssue && this.isLicPerpetualAndOutOfSubs;
+    return itemName.toLocaleLowerCase() === GlobalConstants.ReportIssue && !this.isLicenseValid;
   }
 
   public getImageLabel(item: Item): IImageLabel {
@@ -248,9 +248,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     
-    const state = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.isLicPerpetualAndOutOfSubs = state.isLicPerpetualAndOutOfSubs;
-    this.releaseVersion = state.releaseVersion;
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.isLicenseValid = this.dockedState.isLicenseValid;
+    this.releaseVersion = this.dockedState.releaseVersion;
 
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {

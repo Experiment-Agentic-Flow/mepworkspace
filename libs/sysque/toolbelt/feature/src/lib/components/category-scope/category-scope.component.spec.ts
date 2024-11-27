@@ -1939,7 +1939,7 @@ it('should remove the item from itemIdList and update copyPasteService when canc
 
   it('should get if report issue is disabled', () => {
     // Arrange
-    component.isLicPerpetualAndOutOfSubs = true;
+    component.isLicenseValid = false;
 
     // Act
     const result = component.isReportIssueDisabled(GlobalConstants.ReportIssue);

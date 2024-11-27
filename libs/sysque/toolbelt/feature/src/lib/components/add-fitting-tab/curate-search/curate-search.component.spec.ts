@@ -120,4 +120,15 @@ describe('CurateSearchComponent', () => {
     // Assert
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should return true if release version is valid', () => {
+    // Arrange
+    component.releaseVersion = '11.4.1';
+
+    // Act
+    const result = component.isReleaseVersionValid();
+
+    // Assert
+    expect(result).toBeTruthy();
+  });
 });
