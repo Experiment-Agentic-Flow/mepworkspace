@@ -51,7 +51,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../estimate-flags';
+import { FeatureFlags } from '../../../../../takeoff-flags';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -87,6 +87,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
+  isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_MultipleDeleteAuditTrail
+  );
+  isTypicalsGraphicalTakeoffEnabled: boolean;
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -130,6 +134,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.isTypicalsEnabled = enabled;
     });
 
+    this.stateService.isTypicalsGraphicalTakeoffEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isTypicalsGraphicalTakeoffEnabled = enabled;
+    });
+
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
@@ -158,7 +166,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
 
-    if (this.isTypicalsEnabled || this.isMultipleDuplicateInAuditTrailEnable()) {
+    if (this.isTypicalsEnabled || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnable()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -280,7 +288,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        visible: this.isTypicalsEnabled && !this.hasGraphicalTakeoff,
+        visible:
+          (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -421,16 +431,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length != 1)),
-        tooltipText$: this.selectedRows
+        disableItem$: this.selectedRows
           .asObservable()
-          .pipe(
-            map((rows) =>
-              rows.length == 1
+          .pipe(map((rows) => rows.length <= 0 || (rows.length > 1 && !this.isMultipleDeleteEnabled()))),
+        tooltipText$: this.selectedRows.asObservable().pipe(
+          map((rows) => {
+            if (this.isMultipleDeleteEnabled()) {
+              return rows.length > 0
+                ? this.translocoService.translate('estimateTakeoffFeature.deleteMultipleButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip');
+            } else {
+              return rows.length == 1
                 ? this.translocoService.translate('estimateTakeoffFeature.deleteButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip')
-            )
-          ),
+                : this.translocoService.translate('estimateTakeoffFeature.disabledDeleteButtonTooltip');
+            }
+          })
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedRow();
         },

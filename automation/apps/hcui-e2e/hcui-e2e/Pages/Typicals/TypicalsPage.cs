@@ -44,6 +44,11 @@ namespace hcui_e2e.Pages.Typicals
     private By _byWbsGrid = By.Id("typicalWbsGrid");
     public By _byQuantityInputBox = By.CssSelector(".dx-bordered-bottom-view .dx-texteditor-input");
     public By _byExistingTypicals = By.CssSelector(".dx-list-items .typicalItem");
+    public By _byEditTypicalIcon = By.Id("editAssemblyOrTypical");
+    private By _byItemsGrid = By.Id("typicalItemsGrid");
+    private By _byScrollBar = By.CssSelector(".dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
+    private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
+
     #endregion By locators
 
     #region methods
@@ -98,6 +103,12 @@ namespace hcui_e2e.Pages.Typicals
       ActionsHelper.MoveToElement(_byExistingTypicals);
       ActionsHelper.ClickOnListOfElements(_byExistingTypicals, typicalName);
     }
+    public void ClickEditTypicalIcon() => ActionsHelper.Click(_byEditTypicalIcon);
+    public void WaitForItemsGridToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byItemsGrid, maxWaitMs);
+    public void ClickScrollBar(int index) => ActionsHelper.Click(_byScrollBar, index: index);
+    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
+    public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
+
     #endregion methods
   }
 }
