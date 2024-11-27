@@ -12,12 +12,15 @@ import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-proper
 import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
   let modelsFacade: ModelsFacade;
   let estimatesApiStub = MockService(EstimatesApi);
+  let featureFlagsApi: FeatureFlagsApi;
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
@@ -25,6 +28,10 @@ describe(AddModelsComponent.name, () => {
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade);
     spyOnAllFunctions(modelsFacade);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      featureFlagData$: of({ LC_AddModelTemplate: false } as FeatureToggleData),
+    });
 
     await TestBed.configureTestingModule({
       declarations: [AddModelsComponent, MockComponent(DxPopupComponent), MockComponent(DxScrollViewComponent)],
@@ -41,6 +48,7 @@ describe(AddModelsComponent.name, () => {
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -94,6 +102,21 @@ describe(AddModelsComponent.name, () => {
       expect(modelsFacade.addModel).not.toHaveBeenCalled();
     }));
   });
+
+  describe('ngOnInit', () => {
+    it('should display the add Model Template if LC_AddModelTemplate flag is present', () => {
+       featureFlagsApi.featureFlagData$ = of({ LC_AddModelTemplate:true } as FeatureToggleData);
+       createComponent();
+
+       expect(component.isAddModelTemplate).toBeTrue();
+    })
+
+    it('should not display the add Model Template if LC_AddModelTemplate flag is not present', () => {
+      createComponent();
+
+      expect(component.isAddModelTemplate).toBeFalsy();
+   })
+  })
 
   it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
     createComponent();

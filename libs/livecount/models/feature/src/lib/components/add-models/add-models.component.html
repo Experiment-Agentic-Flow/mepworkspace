@@ -36,6 +36,11 @@
       <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.TOIBuilder }"><span
           class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span>
     </div>
+    <div class="add-model-template-dropdown" *ngIf="isAddModelTemplate">
+      <label class="template-title">{{ t('newModelList.addModelTemplate.title') }}</label>
+      <ng-select [(ngModel)]="selectedTemplate" disabled>
+      </ng-select>
+    </div>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
       <mep-select-model-item-types (close)="emitClose()"
         (continue)="continueToAddProperties($event)"></mep-select-model-item-types>
