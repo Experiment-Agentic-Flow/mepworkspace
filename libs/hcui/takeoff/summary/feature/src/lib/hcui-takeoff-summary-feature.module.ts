@@ -53,6 +53,7 @@ import { SharedUserInterfaceMepItemInfoModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
+import {SharedUserInterfaceMepNotificationCardModule} from '@hcworkspace/shared/user-interface/mep-notification-card';
 
 export const summaryRoutes: Route[] = [
   {
@@ -136,6 +137,7 @@ export const summaryRoutes: Route[] = [
     SharedUserInterfaceMepItemInfoModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepProgressDialogModule,
+    SharedUserInterfaceMepNotificationCardModule,
     DxFileUploaderModule,
   ],
   declarations: [

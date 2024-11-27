@@ -69,7 +69,7 @@ describe('TakeoffSearchComponent', () => {
       };
 
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      const takeoffClickedSpy = spyOn(fixture.componentInstance.takeoffClicked, 'emit');
+      const takeoffClickedSpy = jest.spyOn(fixture.componentInstance.takeoffClicked, 'emit');
 
       fixture.componentInstance.onContentSearchReady(options as any);
 

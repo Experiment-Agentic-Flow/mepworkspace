@@ -25,6 +25,7 @@ import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CanvasCallbackHandler', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;
@@ -82,7 +83,7 @@ describe('CanvasCallbackHandler', () => {
           data: { takeoffId: 'test-takeoffId', groupId: 'test-groupId' },
         } as CanvasCallback;
 
-        const deleteLinkedAnnotationGroupCallback = jasmine.createSpy('deleteLinkedAnnotationGroupCallback');
+        const deleteLinkedAnnotationGroupCallback = jest.fn();
         canvasCallbackHandler.handleNotifyCallback(event, {
           deleteLinkedAnnotationGroupCallback,
         });
@@ -123,7 +124,7 @@ describe('CanvasCallbackHandler', () => {
             reason: 'cannotDeleteMultiDrawingLink',
           };
 
-          const cannotDeleteMultiDrawingLinkCallback = jasmine.createSpy('cannotDeleteMultiDrawingLinkCallback');
+          const cannotDeleteMultiDrawingLinkCallback = jest.fn();
           canvasCallbackHandler.handleNotifyCallback(
             { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
             {
@@ -149,7 +150,7 @@ describe('CanvasCallbackHandler', () => {
               reason,
             };
 
-            const deleteLinkedAnnotationGroupCallback = jasmine.createSpy('deleteLinkedAnnotationGroupCallback');
+            const deleteLinkedAnnotationGroupCallback = jest.fn();
             canvasCallbackHandler.handleNotifyCallback(
               { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
               { deleteLinkedAnnotationGroupCallback }
@@ -169,7 +170,7 @@ describe('CanvasCallbackHandler', () => {
             reason: 'cannotDeleteMultiDrawingLink',
           };
 
-          const cannotDeleteMultiDrawingLinkCallback = jasmine.createSpy('cannotDeleteMultiDrawingLinkCallback');
+          const cannotDeleteMultiDrawingLinkCallback = jest.fn();
           canvasCallbackHandler.handleNotifyCallback(
             { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
             {
@@ -191,10 +192,10 @@ describe('CanvasCallbackHandler', () => {
     let endRunCallBack;
     let dataHandlerOptions: DataHandlerOptions;
     beforeEach(() => {
-      saveNewIsometricCallback = jasmine.createSpy('saveNewIsometricCallback');
-      saveLinkedAnnotationGroupsCallBack = jasmine.createSpy('saveLinkedAnnotationGroupsCallBack');
-      updateLinkedAnnotationsCallback = jasmine.createSpy('updateLinkedAnnotationsCallback');
-      endRunCallBack = jasmine.createSpy('endRunCallBack');
+      saveNewIsometricCallback = jest.fn();
+      saveLinkedAnnotationGroupsCallBack = jest.fn();
+      updateLinkedAnnotationsCallback = jest.fn();
+      endRunCallBack = jest.fn();
 
       dataHandlerOptions = {
         saveNewIsometricCallback,
@@ -273,7 +274,7 @@ describe('CanvasCallbackHandler', () => {
               data,
             };
 
-            const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+            const spySaveAnnotationObjects = jest.spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
             canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
 
             expect(saveNewIsometricCallback).toHaveBeenCalledWith({
@@ -317,7 +318,7 @@ describe('CanvasCallbackHandler', () => {
               data: eventData,
             };
 
-            const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+            const spySaveAnnotationObjects = jest.spyOn(canvasCallbackHandler, 'saveAnnotationObjects').mockImplementation();
 
             canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, 'testId');
 
@@ -338,7 +339,7 @@ describe('CanvasCallbackHandler', () => {
 
       beforeEach(() => {
         takeoffId = null;
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.callFake((annotation) => {
+        (annotationObjectInfo.isLinked as jest.Mock).mockImplementation((annotation) => {
           return annotation.takeoffId ? true : false;
         });
       });
@@ -391,10 +392,7 @@ describe('CanvasCallbackHandler', () => {
           order: 2,
         } as AnnotationGroup;
 
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValues(
-          annotationGroup1,
-          annotationGroup2
-        );
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValueOnce(annotationGroup1).mockReturnValueOnce(annotationGroup2);
 
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
           annotationGroup1,
@@ -476,7 +474,7 @@ describe('CanvasCallbackHandler', () => {
           (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
           (stateService.selectedEstimateId$ as Subject<string>).next('b2');
 
-          (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
+          (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValue({
             ...existingGroup,
             annotations: mockCanvasObjects,
           });
@@ -570,10 +568,7 @@ describe('CanvasCallbackHandler', () => {
             user: { id: 'asdf1', name: 'pirithous' },
           } as AnnotationGroup;
 
-          (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValues(
-            result1,
-            result2
-          );
+          (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValueOnce(result1).mockReturnValueOnce(result2);
 
           canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'c3');
 
@@ -640,9 +635,9 @@ describe('CanvasCallbackHandler', () => {
     let endRunCallBack;
     let dataHandlerOptions: DataHandlerOptions;
     beforeEach(() => {
-      saveLinkedAnnotationGroupsCallBack = jasmine.createSpy('saveLinkedAnnotationGroupsCallBack');
-      updateLinkedAnnotationsCallback = jasmine.createSpy('updateLinkedAnnotationsCallback');
-      endRunCallBack = jasmine.createSpy('endRunCallBack');
+      saveLinkedAnnotationGroupsCallBack = jest.fn();
+      updateLinkedAnnotationsCallback = jest.fn();
+      endRunCallBack = jest.fn();
 
       dataHandlerOptions = {
         saveLinkedAnnotationGroupsCallBack,
@@ -667,7 +662,7 @@ describe('CanvasCallbackHandler', () => {
 
       beforeEach(() => {
         takeoffId = null;
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(false);
       });
 
       it('should call updateLinkedViewAnnotation from annotationsFacade if the annotation group type is "linkedView"', () => {
@@ -705,7 +700,7 @@ describe('CanvasCallbackHandler', () => {
         (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([]);
 
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValue(annotationGroup);
 
         canvasCallbackHandler.saveAnnotationObjects(
           mockCanvasObjects,
@@ -760,7 +755,7 @@ describe('CanvasCallbackHandler', () => {
         (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([]);
 
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValue(annotationGroup);
 
         canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, dataHandlerOptions, 'c3');
 
@@ -785,7 +780,7 @@ describe('CanvasCallbackHandler', () => {
       beforeEach(() => {
         takeoffId = 'test-takeoff-id';
         groupType = AnnotationGroupType.lengthTakeoff;
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+        (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
       });
 
       it('should NOT save as non-takeoff', () => {
@@ -804,7 +799,7 @@ describe('CanvasCallbackHandler', () => {
           order: 1,
         } as AnnotationGroup;
 
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValue(annotationGroup);
 
         (stateService.selectedEstimateId$ as Subject<string>).next('b2');
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
@@ -833,7 +828,7 @@ describe('CanvasCallbackHandler', () => {
           order: 1,
         } as AnnotationGroup;
 
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValue(annotationGroup);
 
         (stateService.selectedEstimateId$ as Subject<string>).next('b2');
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
@@ -867,7 +862,7 @@ describe('CanvasCallbackHandler', () => {
             order: 1,
           } as AnnotationGroup;
 
-          (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+          (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jest.Mock).mockReturnValue(annotationGroup);
 
           (stateService.selectedEstimateId$ as Subject<string>).next('b2');
           (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);

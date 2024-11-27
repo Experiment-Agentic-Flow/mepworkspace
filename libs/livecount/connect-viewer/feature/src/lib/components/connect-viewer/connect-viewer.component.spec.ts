@@ -5,7 +5,6 @@ import { EmbedAPI, UIAPI, ViewerAPI, WorkspaceAPI } from 'trimble-connect-worksp
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
@@ -14,7 +13,7 @@ describe('ConnectViewerComponent', () => {
   let fixture: ComponentFixture<ConnectViewerComponent>;
   let stateService: ConnectViewerStateService;
   let trimbleWorkspaceAPI: WorkspaceAPI;
-  let workspaceAPIConnectSpy: jasmine.Spy;
+  let workspaceAPIConnectSpy: jest.SpyInstance;
   let quantityTakeoffApiStub = MockService(QuantityTakeoffApi, {
     objects3DToHighlight$: of({
       referenceId: undefined,
@@ -27,64 +26,62 @@ describe('ConnectViewerComponent', () => {
     };
 
     const embedAPI: EmbedAPI = {
-      setTokens: jasmine.createSpy('TrimbleWorkspaceAPI.embed.setTokens').and.returnValue(Promise.resolve(true)),
-      initFileExplorer: jasmine
-        .createSpy('TrimbleWorkspaceAPI.embed.initFileExplorer')
-        .and.returnValue(Promise.resolve(true)),
-      initProjectList: jasmine.createSpy('TrimbleWorkspaceAPI.embed.initProjectList'),
-      configFileExplorer: jasmine
-        .createSpy('TrimbleWorkspaceAPI.embed.configFileExplorer')
-        .and.returnValue(Promise.resolve(true)),
-      init3DViewer: jasmine.createSpy('TrimbleWorkspaceAPI.embed.init3DViewer').and.returnValue(Promise.resolve(true)),
+      setTokens: jest.fn().mockName('TrimbleWorkspaceAPI.embed.setTokens').mockReturnValue(Promise.resolve(true)),
+      initFileExplorer: jest.fn().mockName('TrimbleWorkspaceAPI.embed.initFileExplorer')
+        .mockReturnValue(Promise.resolve(true)),
+      initProjectList: jest.fn().mockName('TrimbleWorkspaceAPI.embed.initProjectList'),
+      configFileExplorer: jest.fn().mockName('TrimbleWorkspaceAPI.embed.configFileExplorer')
+        .mockReturnValue(Promise.resolve(true)),
+      init3DViewer: jest.fn().mockName('TrimbleWorkspaceAPI.embed.init3DViewer').mockReturnValue(Promise.resolve(true)),
     };
 
     const uiAPI: UIAPI = {
-      getUI: jasmine.createSpy('TrimbleWorkspaceAPI.ui.getUI'),
-      setUI: jasmine.createSpy('TrimbleWorkspaceAPI.ui.setUI'),
-      setMenu: jasmine.createSpy('TrimbleWorkspaceAPI.ui.setMenu'),
-      setActiveMenuItem: jasmine.createSpy('TrimbleWorkspaceAPI.ui.setActiveMenuItem'),
+      getUI: jest.fn().mockName('TrimbleWorkspaceAPI.ui.getUI'),
+      setUI: jest.fn().mockName('TrimbleWorkspaceAPI.ui.setUI'),
+      setMenu: jest.fn().mockName('TrimbleWorkspaceAPI.ui.setMenu'),
+      setActiveMenuItem: jest.fn().mockName('TrimbleWorkspaceAPI.ui.setActiveMenuItem'),
     };
 
     const viewerAPI: ViewerAPI = {
-      setSelection: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setSelection'),
-      activateTool: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.activateTool'),
-      addIcon: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.addIcon'),
-      addSectionPlane: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.addSectionPlane'),
-      addTrimbimModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.addTrimbimModel'),
-      convertToObjectRuntimeIds: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.convertToObjectRuntimeIds'),
-      convertToObjectIds: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.convertToObjectIds'),
-      getCamera: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getCamera'),
-      getColoredObjects: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getColoredObjects'),
-      getIcon: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getIcon'),
-      getLayers: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getLayers'),
-      getLoadedModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getLoadedModel'),
-      getModels: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getModels'),
-      getObjectProperties: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getObjectProperties'),
-      getObjects: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getObjects'),
-      getPresentation: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getPresentation'),
-      getSectionPlanes: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSectionPlanes'),
-      getSelection: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSelection'),
-      getSnapshot: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSnapshot'),
-      getTrimbimModels: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getTrimbimModels'),
-      placeModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.placeModel'),
-      removeIcon: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.removeIcon'),
-      removeSectionPlanes: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.removeSectionPlanes'),
-      removeTrimbimModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.removeTrimbimModel'),
-      reset: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.reset'),
-      setCamera: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setCamera'),
-      setObjectState: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setObjectState'),
-      setOpacity: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setOpacity'),
-      setAccessTokens: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setAccessTokens'),
-      setLayersVisibility: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setLayersVisibility'),
-      toggleModel: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.toggleModel'),
-      toggleModelVersion: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.toggleModelVersion'),
-      getSettings: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.getSettings'),
-      setSettings: jasmine.createSpy('TrimbleWorkspaceAPI.viewer.setSettings'),
+      setSelection: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setSelection'),
+      activateTool: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.activateTool'),
+      addIcon: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.addIcon'),
+      addSectionPlane: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.addSectionPlane'),
+      addTrimbimModel: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.addTrimbimModel'),
+      convertToObjectRuntimeIds: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.convertToObjectRuntimeIds'),
+      convertToObjectIds: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.convertToObjectIds'),
+      getCamera: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getCamera'),
+      getColoredObjects: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getColoredObjects'),
+      getIcon: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getIcon'),
+      getLayers: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getLayers'),
+      getLoadedModel: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getLoadedModel'),
+      getModels: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getModels'),
+      getObjectProperties: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getObjectProperties'),
+      getObjects: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getObjects'),
+      getPresentation: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getPresentation'),
+      getSectionPlanes: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getSectionPlanes'),
+      getSelection: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getSelection'),
+      getSnapshot: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getSnapshot'),
+      getTrimbimModels: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getTrimbimModels'),
+      placeModel: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.placeModel'),
+      removeIcon: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.removeIcon'),
+      removeSectionPlanes: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.removeSectionPlanes'),
+      removeTrimbimModel: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.removeTrimbimModel'),
+      reset: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.reset'),
+      setCamera: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setCamera'),
+      setObjectState: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setObjectState'),
+      setOpacity: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setOpacity'),
+      setAccessTokens: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setAccessTokens'),
+      setLayersVisibility: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setLayersVisibility'),
+      toggleModel: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.toggleModel'),
+      toggleModelVersion: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.toggleModelVersion'),
+      getSettings: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.getSettings'),
+      setSettings: jest.fn().mockName('TrimbleWorkspaceAPI.viewer.setSettings'),
     };
 
     trimbleWorkspaceAPI = { embed: embedAPI, ui: uiAPI, viewer: viewerAPI } as WorkspaceAPI;
 
-    workspaceAPIConnectSpy = spyOn(workspaceAPI, 'connect').and.callFake(() => {
+    workspaceAPIConnectSpy = jest.spyOn(workspaceAPI, 'connect').mockImplementation(() => {
       return Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI);
     });
 
@@ -95,8 +92,7 @@ describe('ConnectViewerComponent', () => {
       allModels$: of([]),
       selectedEstimateId$: of('estimateId'),
     });
-
-    spyOnAllFunctions(stateService);
+    
     await TestBed.configureTestingModule({
       declarations: [ConnectViewerComponent],
       providers: [
@@ -155,7 +151,6 @@ describe('ConnectViewerComponent', () => {
       },
     ]);
     fixture.detectChanges();
-    createComponent();
     tick();
     expect(workspaceAPI.connect).toHaveBeenCalled();
     expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
@@ -169,14 +164,14 @@ describe('ConnectViewerComponent', () => {
   it('should process Trimble WorkspaceAPI event callback', () => {
     createComponent(false);
     fixture.detectChanges();
-    const connectArgs = workspaceAPIConnectSpy.calls.mostRecent().args;
+    const connectArgs = workspaceAPIConnectSpy.mock.lastCall;
     connectArgs[1]();
     expect(workspaceAPI.connect).toHaveBeenCalled();
   });
   it('should return early if objects3DToHighlight is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
-    component.connectViewer = jasmine.createSpy('connectViewer');
+    component.connectViewer = jest.fn().mockName('connectViewer');
     quantityTakeoffApiStub.objects3DToHighlight$ = undefined;
 
     // Act
@@ -191,7 +186,7 @@ describe('ConnectViewerComponent', () => {
   it('should call setSelection with correct parameters when referenceId is not null', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
-    component.connectViewer = jasmine.createSpy('connectViewer');
+    component.connectViewer = jest.fn().mockName('connectViewer');
     quantityTakeoffApiStub.objects3DToHighlight$ = of({
       referenceId: 'reference-id',
       modelIndices: [1, 2, 3],
@@ -219,7 +214,7 @@ describe('ConnectViewerComponent', () => {
   it('should call setSelection with modelId if referenceId is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
-    component.connectViewer = jasmine.createSpy('connectViewer');
+    component.connectViewer = jest.fn().mockName('connectViewer');
     stateService.allModels$ = of([
       {
         id: 'modelId',
@@ -263,7 +258,7 @@ describe('ConnectViewerComponent', () => {
   it('should call setSelection with empty array if modelIndices is undefined', fakeAsync(() => {
     // Arrange
     component.wsApi = trimbleWorkspaceAPI;
-    component.connectViewer = jasmine.createSpy('connectViewer');
+    component.connectViewer = jest.fn().mockName('connectViewer');
     quantityTakeoffApiStub.objects3DToHighlight$ = of({
       referenceId: 'reference-id',
       modelIndices: undefined,
@@ -287,4 +282,40 @@ describe('ConnectViewerComponent', () => {
     );
     expect(component.connectViewer).not.toHaveBeenCalled();
   }));
+
+  describe('highlight3DElement', () => {
+    const mock = jest.fn();
+    beforeEach(() => {
+      createComponent();
+      component.wsApi = trimbleWorkspaceAPI;
+      (trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).mockReturnValue(Promise.resolve());
+    });
+
+    it('should set the highlight parameters from objects3DToHighlight, if the value for objects3DToHighlight is not undefined', async () => {
+      expect.hasAssertions();
+      const expectedReferenceId = 'RefId';
+      component.objects3DToHighlight = { referenceId: expectedReferenceId, modelIndices: [ 1, 2] };
+
+      await component.highlight3DElement();
+
+      expect(trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).toHaveBeenCalledWith(
+        { modelObjectIds: [{ modelId: expectedReferenceId, objectRuntimeIds: [1, 2] }] },
+        'set'
+      );
+    });
+
+    it('should use the default highlight parameters, if value is objects3DToHighlight undefined', async () => {
+      expect.hasAssertions();
+      const modelId = 'modelId';
+      component.modelId = modelId;
+      component.objects3DToHighlight = undefined;
+
+      await component.highlight3DElement();
+
+      expect(trimbleWorkspaceAPI.viewer.setSelection as jest.Mock).toHaveBeenCalledWith(
+        { modelObjectIds: [{ modelId, objectRuntimeIds: [] }] },
+        'set'
+      );
+    });
+  })
 });

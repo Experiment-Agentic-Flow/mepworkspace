@@ -11,12 +11,12 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
-import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
@@ -29,7 +29,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
-  let legendProcessor: LegendProcessor;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
@@ -59,23 +58,26 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       scaleType: ScaleType.Imperial,
     };
 
-    drawingCompareApi = MockService(DrawingCompareApi);
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      get drawingCompareMode() {
+        return signal(false);
+      },
+    });
 
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       activeDrawingScale$: new BehaviorSubject(null),
     });
 
-    legendProcessor = MockService(LegendProcessor);
-    spyOnAllFunctions(legendProcessor);
-
     scalesService = MockService(ScalesService, {
       selectedScale$: of(scale),
     });
 
     stateService = MockService(StateService, {
-      setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
-      setActiveStyle: jasmine.createSpy('stateService.setActiveStyle'),
+      setActiveLayer: jest.fn(),
+      setActiveStyle: jest.fn(),
+      enableAreaTool$: of(false),
+      enableAutoCountTool$: of(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -87,20 +89,35 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       get canvasTool$() {
         return of(undefined);
       },
+      get polarMode() {
+        return signal(false);
+      },
+      get isCrossHairEnabled() {
+        return signal(false);
+      },
+      get pointText() {
+        return signal(false);
+      },
+      get areAnnotationsHidden() {
+        return signal(false);
+      },
+      get canvasTool() {
+        return signal({} as CanvasTool);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
-    (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
-    (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
-    (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([{ id: 'drawing-tool' } as CanvasCommand]);
-    (toolsService.getDebugTools as jasmine.Spy).and.returnValue([{ id: 'debug-tool' } as CanvasCommand]);
+    (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
+    (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
+    (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'mode-tool' } as CanvasCommand]);
+    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([{ id: 'drawing-tool' } as CanvasCommand]);
+    (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
       rectangularWorkspace: {
-        onClick: jasmine.createSpy('rectangularWorkspace.onClick'),
+        onClick: jest.fn(),
         isActive$: of(false),
         isDisabled$: of(false),
         tooltipText$: of('rectangularWorkspace'),
@@ -108,12 +125,48 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         dataTestId: 'canvasRectangleWorkspace',
       } as ToolbarButtonData,
       polygonWorkspace: {
-        onClick: jasmine.createSpy('polygonWorkspace.onClick'),
+        onClick: jest.fn(),
         isActive$: of(false),
         isDisabled$: of(false),
         tooltipText$: of('polygonWorkspace'),
         icon$: of({ svgSrc: 'polygon-workspace.svg' }),
         dataTestId: 'canvasPolygonWorkspace',
+      } as ToolbarButtonData,
+
+      lengthTakeoff: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('lengthTakeoff'),
+        icon$: of({ svgSrc: 'length.svg' }),
+        dataTestId: 'canvasToolLength',
+      } as ToolbarButtonData,
+
+      manualCountTakeoff: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('manualCountTakeoff'),
+        icon$: of({ svgSrc: 'manual-count.svg' }),
+        dataTestId: 'canvasToolManualCount',
+      } as ToolbarButtonData,
+
+      areaTakeoff: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('areaTakeoff'),
+        icon$: of({ svgSrc: 'area.svg' }),
+        dataTestId: 'canvasToolArea',
+      } as ToolbarButtonData,
+
+      autoCount: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('autoCount'),
+        icon$: of({ svgSrc: 'auto-count.svg' }),
+        dataTestId: 'canvasToolAutoCount',
       } as ToolbarButtonData,
     });
 
@@ -130,12 +183,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       providers: [
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -173,7 +225,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     renameContext$.next('none');
 
     const renameDrawingTool = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
-    (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([renameDrawingTool]);
+    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([renameDrawingTool]);
 
     createComponent();
 
@@ -195,7 +247,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
     createComponent();
-    const toolsSelectedSpy = spyOn(component.toolSelected, 'emit');
+    const toolsSelectedSpy = jest.spyOn(component.toolSelected, 'emit');
     component.onToolSelected(null);
     fixture.detectChanges();
 
@@ -206,7 +258,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       activeDrawing: { scale: {} } as Drawing,
     });
-    const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
+    const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
     component.onScaleChanged(null);
     fixture.detectChanges();
 
@@ -229,7 +281,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       isScaleSelectorDisabled: false,
     });
-    const scaleSpy = spyOn(component.scaleSelector, 'open');
+    const scaleSpy = jest.spyOn(component.scaleSelector, 'open');
     component.openScaleSelector();
     fixture.detectChanges();
 
@@ -240,7 +292,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     createComponent({
       isScaleSelectorDisabled: true,
     });
-    const open = spyOn(component.scaleSelector, 'open');
+    const open = jest.spyOn(component.scaleSelector, 'open');
 
     component.openScaleSelector();
 
@@ -248,13 +300,15 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('openStyleSelector should open StyleSelector', () => {
-    const styleSelectorComponent = jasmine.createSpyObj('StyleSelectorComponent', ['openStyleSelector']);
+    const styleSelectorComponent = {
+      openStyleSelector: jest.fn(),
+    };
 
     const openStyleSelectorSubject = new Subject<any>();
     sharedGraphicalTakeoffFacade.openStyleSelector$ = openStyleSelectorSubject.asObservable();
 
     createComponent();
-    component.styleSelector = styleSelectorComponent;
+    component.styleSelector = styleSelectorComponent as any;
 
     openStyleSelectorSubject.next({});
 
@@ -262,13 +316,15 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   it('openLayerSelector should open LayerSelector', () => {
-    const layerSelectorComponent = jasmine.createSpyObj('LayerSelectorComponent', ['openLayerSelector']);
+    const layerSelectorComponent = {
+      openLayerSelector: jest.fn(),
+    };
 
     const openLayerSelectorSubject = new Subject<any>();
     sharedGraphicalTakeoffFacade.openLayerSelector$ = openLayerSelectorSubject.asObservable();
 
     createComponent();
-    component.layerSelector = layerSelectorComponent;
+    component.layerSelector = layerSelectorComponent as any;
 
     openLayerSelectorSubject.next({});
 
@@ -318,10 +374,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         command: COMMAND.drawingCompare,
       } as CanvasCommand;
       const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
-      (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([drawingCompareTool, otherTool]);
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').and.returnValue(
-        signal(takeoffEditingDisabled)
-      );
+      (toolsService.getDrawingTools as jest.Mock).mockReturnValue([drawingCompareTool, otherTool]);
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
+        .mockImplementation(signal(takeoffEditingDisabled));
 
       createComponent();
 
@@ -335,11 +391,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     it('should set legend tool state based on whether legend is active for the selected drawing', () => {
       const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
       const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
-      (toolsService.getModeTools as jasmine.Spy).and.returnValue([legendTool, differentTool]);
+      (toolsService.getModeTools as jest.Mock).mockReturnValue([legendTool, differentTool]);
 
       createComponent();
-
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
 
       // initial value should not affect a different tool
       expect(differentTool.state).toBe(false);
@@ -347,27 +401,23 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       // a value should not affect a different tool
       fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id0' } as Drawing);
       fixture.detectChanges();
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id0' } as Drawing);
       expect(differentTool.state).toBe(false);
 
       component.modeTools.push(legendTool);
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1' } as Drawing);
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1', legend: { active: false } } as Drawing);
       fixture.detectChanges();
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
       expect(legendTool.state).toBe(false);
       expect(differentTool.state).toBe(false);
 
-      (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2' } as Drawing);
+      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2', legend: { active: true } } as Drawing);
       fixture.detectChanges();
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
       expect(legendTool.state).toBe(true);
       expect(differentTool.state).toBe(false);
     });
 
     it('should disable dimension tool if drawing scale is isometric', () => {
       const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([dimensionTool]);
+      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
 
       createComponent({
         activeDrawing: { scale: { scaleType: ScaleType.NoScale } } as Drawing,
@@ -378,7 +428,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     it('should disable dimension tool if drawing scale is not set', () => {
       const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([dimensionTool]);
+      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
 
       createComponent({
         activeDrawing: {} as Drawing,
@@ -389,7 +439,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     it('should enable dimension tool if drawing scale is not isometric', () => {
       const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jasmine.Spy).and.returnValue([dimensionTool]);
+      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
 
       createComponent({
         activeDrawing: { scale: { scaleType: ScaleType.Imperial } } as Drawing,
@@ -400,23 +450,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   [true, false].forEach((testCase) => {
-    it(`should change state = ${testCase} of toggleAutoCountResults tool when isAutoCountResultsEnabled = ${testCase}`, () => {
-      const toggleAutoCountTool = { command: COMMAND.toggleAutoCountResults } as CanvasCommand;
-      (toolsService.getTakeoffTools as jasmine.Spy).and.returnValue([toggleAutoCountTool]);
-
-      createComponent();
-
-      fixture.componentRef.setInput('isAutoCountResultsEnabled', testCase);
-      fixture.detectChanges();
-
-      expect(toggleAutoCountTool.state).toEqual(testCase);
-    });
-  });
-
-  [true, false].forEach((testCase) => {
     it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
       const debugTool = { command: COMMAND.toggleDebugTools } as CanvasCommand;
-      (toolsService.getDebugTools as jasmine.Spy).and.returnValue([debugTool]);
+      (toolsService.getDebugTools as jest.Mock).mockReturnValue([debugTool]);
 
       createComponent();
 
@@ -424,6 +460,54 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       fixture.detectChanges();
 
       expect(debugTool.state).toEqual(testCase);
+    });
+  });
+
+  describe('takeoffButtonsDataSource', () => {
+    it('should add areaTakeoff button to the beginning of the dataSource if enableAreaTool is true', () => {
+      stateService.enableAreaTool$ = of(true);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.areaTakeoff,
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should add autoCount button to the end of the dataSource if enableAutoCountTool is true', () => {
+      stateService.enableAutoCountTool$ = of(true);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+        toolbarButtonsConfig.autoCount,
+      ]);
+    });
+
+    it('should not add areaTakeoff button to the beginning of the dataSource if enableAreaTool is false', () => {
+      stateService.enableAreaTool$ = of(false);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
+      stateService.enableAutoCountTool$ = of(false);
+
+      createComponent();
+
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
     });
   });
 });

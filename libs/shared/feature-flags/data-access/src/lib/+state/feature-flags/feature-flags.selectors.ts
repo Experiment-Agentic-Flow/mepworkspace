@@ -6,7 +6,7 @@ const getFeatureFlagsState = createFeatureSelector<FeatureFlagsPartialState, Fea
 
 const getFlagsLoaded = createSelector(getFeatureFlagsState, (state: FeatureFlagsState) => state.flagsLoaded);
 
-const getFlagsByGroupLoaded = createSelector(getFeatureFlagsState, (state: FeatureFlagsState) => state.flagsLoaded);
+const getFlagsByGroupLoaded = createSelector(getFeatureFlagsState, (state: FeatureFlagsState) => state.flagsByGroupLoaded);
 
 const getFlagsData = createSelector(
   getFlagsLoaded,

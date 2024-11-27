@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, Signal } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -7,6 +7,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
+import { FeatureFlags } from '../../../../../drawings-flags';
 
 @Component({
   selector: 'mep-automate-search-category',
@@ -26,6 +27,7 @@ export class AutomateSearchCategoryComponent {
   @Output() onClose = new EventEmitter<void>();
 
   areCheckedCategories = false;
+  private readonly automateTakeoffSwitchesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffSwitches)
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -33,18 +35,15 @@ export class AutomateSearchCategoryComponent {
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService
   ) {
-    this.featureFlagsApi
-      .getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')
-      .pipe(take(1))
-      .subscribe((TruEst_LC_2DCanvas_AutomateTakeoffSwitches) => {
-        if (TruEst_LC_2DCanvas_AutomateTakeoffSwitches) {
-          this.AICategories.push({
-            id: AutocountAICategory.SwitchRecognition,
-            name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.switchRecognition`),
-            checked: true,
-          });
-        }
+    
+    if (this.automateTakeoffSwitchesEnabled()) {
+      this.AICategories.push({
+        id: AutocountAICategory.SwitchRecognition,
+        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.switchRecognition`),
+        checked: true,
       });
+    }
+      
     this.setCheckedCategories();
   }
 

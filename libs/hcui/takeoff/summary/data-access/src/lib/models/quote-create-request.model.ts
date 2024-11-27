@@ -15,8 +15,6 @@ export interface QuoteCreateRequestModel {
 
   suppliers: QuoteSupplierModel[];
 
-  dueDate?: Date;
-
   fromAddress?: string;
   fromName?: string;
 

@@ -27,7 +27,7 @@
             <!-- The below is a workaround to allow for test automation -->
             <ng-option [value]="customer" *ngFor="let customer of customers">
               <span id="{{ customer.accountId }}">
-                {{ customer.accountName }} | {{ customer.productName ?? customer.sku }}
+                {{ customer.accountName }} | {{ customer.productName || customer.sku }}
               </span>
             </ng-option>
           </ng-select>

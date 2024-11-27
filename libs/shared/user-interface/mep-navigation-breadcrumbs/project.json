@@ -15,11 +15,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/user-interface/mep-navigation-breadcrumbs/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-navigation-breadcrumbs/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-navigation-breadcrumbs"]
     }

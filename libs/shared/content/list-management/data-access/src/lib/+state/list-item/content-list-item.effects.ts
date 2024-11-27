@@ -7,6 +7,7 @@ import * as ContentListSelectors from '../../+state/list/content-list.selectors'
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
+import * as ListsActions from '../list/content-list.actions';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -15,7 +16,7 @@ export class ContentListItemEffects {
     private store: Store,
     private contentListManagementService: ContentListManagementService,
     private itemResolverProvider: ListItemResolverProvider
-  ) { }
+  ) {}
 
   itemCreated$ = createEffect(() =>
     this.actions$.pipe(
@@ -89,10 +90,10 @@ export class ContentListItemEffects {
       switchMap((action) =>
         this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
           map(() => {
-            return ListItemActions.itemDeletedSuccess({itemId: action.itemId});
+            return ListItemActions.itemDeletedSuccess({ itemId: action.itemId });
           }),
           catchError(() => {
-            return of(ListItemActions.itemDeletedFailure({itemId: action.itemId}));
+            return of(ListItemActions.itemDeletedFailure({ itemId: action.itemId }));
           })
         )
       )
@@ -113,6 +114,22 @@ export class ContentListItemEffects {
           })
         )
       )
+    )
+  );
+
+  sanitizedItemsCount$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListsActions.loadLists),
+      switchMap(() => {
+        return this.contentListManagementService.sanitizedItemsCount().pipe(
+          map((count: number) => {
+            return ListItemActions.sanitizedItemsCountSuccess({ sanitizedCount: count });
+          }),
+          catchError(() => {
+            return of(ListItemActions.sanitizedItemsCountFailure());
+          })
+        );
+      })
     )
   );
 }

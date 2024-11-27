@@ -6,7 +6,8 @@
   >
     <button *ngIf="cell.data.showLinkButton" id="linkDrawingButton" class="btn btn-primary-text-only" type="button"
       [title]="t('batchDrawingVersioning.linkButtonTooltip')"
-      (click)="linkDrawingsClicked(cell.data)">
+      (click)="cell.clicked = true; linkDrawingsClicked(cell.data);"
+      [disabled]="cell.clicked">
       {{ t('batchDrawingVersioning.linkButton') }}
     </button>
   </div>

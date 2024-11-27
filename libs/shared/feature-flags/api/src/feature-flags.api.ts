@@ -1,10 +1,10 @@
 import { Observable } from 'rxjs';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Signal } from '@angular/core';
 /**
  * `FeatureFlagsApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class FeatureFlagsApi {
-
   featureFlagData$: Observable<FeatureToggleData>;
   isUkLicenseFlag$: Observable<boolean>;
   isEmsV4$: Observable<boolean>;
@@ -18,21 +18,20 @@ export abstract class FeatureFlagsApi {
   featureLMP$: Observable<boolean>;
 
   featureAutomaticFittings$: Observable<boolean>;
-  featureProcurement$: Observable<boolean>;
   featureImproveFavorites$: Observable<boolean>;
   featureHvacIndustry$: Observable<boolean>;
   featureHvacDynamicForms$: Observable<boolean>;
   featureDevRecommendedTakeoff$: Observable<boolean>;
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
-  featureMigrateLegacyItems$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
   featureBatchDrawingVersioning$: Observable<boolean>;
   featureTopazUserPricing$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
+  featureDevTypicalsGraphicalTakeoff$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys
    */
-  abstract getFeatureFlagStatus(featureFlagName: string): Observable<boolean>;
+  abstract getFlagStatus(featureFlagName: string): Signal<boolean>;
 }

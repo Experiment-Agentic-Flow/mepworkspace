@@ -611,6 +611,9 @@
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
       ],
+      "@hcworkspace/shared/user-interface/mep-notification-card": [
+        "libs/shared/user-interface/mep-notification-card/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-progress-dialog": [
         "libs/shared/user-interface/mep-progress-dialog/src/index.ts"
       ],
@@ -638,10 +641,18 @@
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
+      "@hcworkspace/sxmobile/shared/data-access": ["libs/sxmobile/shared/data-access/src/index.ts"],
+      "@hcworkspace/sxmobile/shared/feature": ["libs/sxmobile/shared/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/shared/model": ["libs/sxmobile/shared/model/src/index.ts"],
       "@hcworkspace/sxmobile/projects/data-access": ["libs/sxmobile/projects/data-access/src/index.ts"],
       "@hcworkspace/sxmobile/projects/feature": ["libs/sxmobile/projects/feature/src/index.ts"],
       "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
       "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
+      "@hcworkspace/sxmobile/requisitions/data-access": ["libs/sxmobile/requisitions/data-access/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/feature": ["libs/sxmobile/requisitions/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/model": ["libs/sxmobile/requisitions/model/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/tokens": ["libs/sxmobile/requisitions/tokens.ts"],
+      "@hcworkspace/sxmobile/quick-list/feature": ["libs/sxmobile/quick-list/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/data-access": ["libs/sxui/job-analysis/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],
@@ -698,10 +709,10 @@
       "@hcworkspace/vendorweb3d/search/data-access": ["libs/vendorweb3d/search/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/feature": ["libs/vendorweb3d/search/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/search/model": ["libs/vendorweb3d/search/model/src/index.ts"],
-      "@hcworkspace/vendorweb3d/search/tokens": ["libs/vendorweb3d/shared/tokens.ts"],
       "@hcworkspace/vendorweb3d/shared/data-access": ["libs/vendorweb3d/shared/data-access/src/index.ts"],
       "@hcworkspace/vendorweb3d/shared/feature": ["libs/vendorweb3d/shared/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/shared/model": ["libs/vendorweb3d/shared/model/src/index.ts"],
+      "@hcworkspace/vendorweb3d/shared/tokens": ["libs/vendorweb3d/shared/tokens.ts"],
       "@hcworkspace/vendorweb3d/support/feature": ["libs/vendorweb3d/support/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/support/model": ["libs/vendorweb3d/support/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
