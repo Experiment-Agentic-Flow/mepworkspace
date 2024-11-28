@@ -203,7 +203,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   activeCommand: CanvasCommand = null;
-  activeCanvasToolName: string;
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
@@ -255,7 +254,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
-  adderElevationMode = '';
+  adderElevationMode: '' | 'Elevation' | 'Adder' = '';
   adderOrElevationValue? = 0;
   canvasSettingsAdderValue = 0;
   isAddersAndElevationsEnabled = false;
@@ -385,13 +384,32 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
+
     effect(() => {
       const active = this.sharedGraphicalTakeoffApi.mergeMode();
       this.snackbarService.toggleAnnotationMerge(active);
     });
+
     effect(() => {
       const active = this.sharedGraphicalTakeoffApi.splitMode();
       this.snackbarService.toggleAnnotationSplit(active);
+    });
+
+    effect(() => {
+      const canvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
+      if (
+        canvasToolName === AnnotationGroupType.lengthTakeoff &&
+        this.adderElevationMode === 'Elevation' &&
+        this.adderOrElevationValue !== null &&
+        this.adderOrElevationValue !== 0
+      ) {
+        this.adderElevationPane?.enableCommitButton();
+      }
+
+      if (canvasToolName !== AnnotationGroupType.lengthTakeoff) {
+        this.toggleAdderElevationPane(false);
+        this.toggleAdderMode(false);
+      }
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
@@ -554,28 +572,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.canvasSettingsAdderValue = currentAdderOrElevationValue;
         }
         this.setDefaultAddersValue();
-      });
-
-    this.sharedGraphicalTakeoffApi.canvasTool$
-      .pipe(
-        filter((activeCanvasTool) => !!activeCanvasTool),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((activeCanvasTool) => {
-        this.activeCanvasToolName = activeCanvasTool.name;
-        if (
-          this.activeCanvasToolName == 'connectedLine' &&
-          this.adderElevationMode === 'Elevation' &&
-          this.adderOrElevationValue !== null &&
-          this.adderOrElevationValue !== 0
-        ) {
-          this.adderElevationPane?.enableCommitButton();
-        }
-
-        if (this.activeCanvasToolName !== 'connectedLine') {
-          this.toggleAdderElevationPane(false);
-          this.toggleAdderMode(false);
-        }
       });
 
     this.handleSymbolPointToolCancelled();
