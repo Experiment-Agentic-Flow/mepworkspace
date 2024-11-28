@@ -110,17 +110,18 @@ describe('EstimateCloseoutLaborComponent', () => {
     it('should log any errors in aptrinsicHandleLaborChange', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
       const component = fixture.componentInstance;
+      const errorText = 'error!';
       const iterateSpy = jest.spyOn(component, 'iterate').mockImplementation(() => {
-        throw new Error('error!');
+        throw new Error(errorText);
       });
-      const consoleSpy = jest.spyOn(console, 'error');
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       fixture.detectChanges();
 
       component.aptrinsicHandleLaborChange({} as LaborPayloadModel);
 
-      expect(iterateSpy).toThrow('error!');
+      expect(iterateSpy).toThrow(errorText);
       expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
-      expect(consoleSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('handle labor failure ' + new Error(errorText));
     });
 
     it('bothPopulated should remain false if labor.blended.fringe !== 0', () => {
