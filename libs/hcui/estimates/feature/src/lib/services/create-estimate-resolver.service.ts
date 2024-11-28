@@ -11,7 +11,10 @@ import { ActivatedRouteSnapshot } from '@angular/router';
   providedIn: 'root',
 })
 export class CreateEstimateResolverService  {
-  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
+  constructor(
+    private actions$: Actions, 
+    private projectsFacade: ProjectsFacade, 
+    private stateService: StateService) {}
 
   resolve(route: ActivatedRouteSnapshot) {
     const projectId = route.params.projectId;
@@ -31,6 +34,6 @@ export class CreateEstimateResolverService  {
         this.projectsFacade.selectProject(projectId);
       });
 
-      return this.actions$.pipe(ofType(ProjectsActions.selectProject), mapTo(true));
+      return this.projectsFacade.selectedProject$.pipe(take(1));
   }
 }
