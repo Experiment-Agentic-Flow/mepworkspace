@@ -16,7 +16,7 @@
   "assemblyQuantityMessage": "Quantity cannot be 0",
   "changeNotSavedMessage": "Changes could not be saved",
   "duplicateButtonTooltip": "Duplicate",
-  "disabledDuplicateButtonTooltip": "To duplicate an item, select one row",
+  "disabledDuplicateButtonTooltip": "To duplicate, select a row",
   "attachmentsButtonTooltip": "Attachments",
   "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
   "enabledReplaceButtonTooltip": "Replace item",
