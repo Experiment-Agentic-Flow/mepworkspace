@@ -57,19 +57,20 @@ namespace liveCount_e2e
       ActualValueReturnedFromItemQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 0);
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
       _takeoffItemDataProvided.Count = Count;
-      ActualValueReturnedFromElementQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 3);
-      _takeoffManagerTablePage.EditTakeoffElementCount(_takeoffItemDataProvided.Count, 2);
+      ActualValueReturnedFromElementQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 4);
+      _takeoffManagerTablePage.EditTakeoffElementCount(_takeoffItemDataProvided.Count, 3);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    [Then(@"the aggregated value should update at the Takeoff Item level")]
     [Then(@"the aggregated value should update at the Takeoff Item level, displaying both an undo icon and an asterisk symbol \(\*\)")]
     public void ThenTheAggregatedValueShouldUpdateAtTheTakeoffItemLevelDisplayingBothAnUndoIconAndAnAsteriskSymbol()
     {
       decimal DecimalActualTakeoffItemCountCell = Math.Round(decimal.Parse(ActualValueReturnedFromItemQtyCell), 2);
       decimal DecimalActualTakeoffElementCountCell = Math.Round(decimal.Parse(ActualValueReturnedFromElementQtyCell), 2);
       _waitHelper.PowerNap("xlarge");
-      EditedValueReturnedFromElementQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 3);
+      EditedValueReturnedFromElementQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 4);
 
       if (EditedValueReturnedFromElementQtyCell == "undo\r\n*\r\n4.00") // Check if the string starts with "undo\r\n"
       {
@@ -89,6 +90,7 @@ namespace liveCount_e2e
       decimal DecimalEditedTakeoffElementCountCell = Math.Round(decimal.Parse(cleanedInput), 2);
 
       Assert.Equal((DecimalActualTakeoffItemCountCell + DecimalEditedTakeoffElementCountCell - DecimalActualTakeoffElementCountCell).ToString(), _takeoffManagerTablePage.ReturnTakeoffItemQuantityCountCell());
+      Assert.Contains("undo\r\n*\r\n4.00", EditedValueReturnedFromElementQtyCell.ToString());
     }
   }
 }
