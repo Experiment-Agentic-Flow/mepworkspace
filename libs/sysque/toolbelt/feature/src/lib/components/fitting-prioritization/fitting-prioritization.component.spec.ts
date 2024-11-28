@@ -97,7 +97,9 @@ describe('FittingPrioritizationComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     const systems: SystemInfo[] = [
       {

@@ -44,8 +44,5 @@ export class SharedContentPricingStateService extends StateService {
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
-
-    //SX_DEV_Alternates - Feature Flag also used in sxui so isAlternatesVisible$ is set to true instead of removing it
-    this.isAlternatesVisible$ = of(true);
   }
 }
