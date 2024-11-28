@@ -89,7 +89,7 @@ export class HcuiEstimateGridComponent implements OnInit {
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
         withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
-        filter(([, loaded, selectedProjectId]) => !!selectedProjectId && loaded),
+        filter(([, loaded, selectedProjectId]) => !!selectedProjectId && (loaded || this.autoCreateEstimateMode)),
         takeUntilDestroyed()
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
@@ -98,10 +98,11 @@ export class HcuiEstimateGridComponent implements OnInit {
         if (this.autoCreateEstimateMode) {
           this.validateAutoCreateEstimate(this.autoCreateEstimateQueryParams.estimateId, allEstimates);
         }
-
-        this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
-        allEstimates = allEstimates.filter((item) => item.projectId === this.projectId);
-        this.allEstimates = allEstimates;
+        else{
+          this.hideCreateEstimateButton = this.projectId === NO_PROJECT;
+          allEstimates = allEstimates.filter((item) => item.projectId === this.projectId);
+          this.allEstimates = allEstimates;
+        }
 
         if (this.autoCreateEstimateMode) {
           this.onCreateEstimate();
