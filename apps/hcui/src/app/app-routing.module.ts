@@ -227,6 +227,8 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
+      ProjectsResolverService, 
+      AllEstimatesResolverService,
       selectedProject: CreateEstimateResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,

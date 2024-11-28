@@ -12,7 +12,6 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 })
 export class CreateEstimateResolverService  {
   constructor(
-    private actions$: Actions, 
     private projectsFacade: ProjectsFacade, 
     private stateService: StateService) {}
 
@@ -27,13 +26,13 @@ export class CreateEstimateResolverService  {
       }
     });
     
-    combineLatest([this.stateService.allUserProjects$,this.stateService.isProjectsLoaded$]).pipe(
-      filter(([allProjects, isLoaded]) => isLoaded),
+    this.stateService.isProjectsLoaded$.pipe(
+      filter((isLoaded) => isLoaded),
       take(1))
-      .subscribe(([allProjects,isLoaded]) => {
+      .subscribe(() => {
         this.projectsFacade.selectProject(projectId);
-      });
+    });
 
-      return this.projectsFacade.selectedProject$.pipe(take(1));
+    return this.projectsFacade.selectedProject$.pipe(take(1));
   }
 }
