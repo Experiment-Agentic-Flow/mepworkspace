@@ -18,11 +18,12 @@ import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('AssemblyLibrarySearchService', () => {
   let featureFlagApi: FeatureFlagsApi;
   featureFlagApi = MockService(FeatureFlagsApi);
-  featureFlagApi.getFeatureFlagStatus = () => of(false);
+  featureFlagApi.getFlagStatus = () => signal(false);
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -336,7 +337,7 @@ describe('AssemblyLibrarySearchService', () => {
     it(`should call getAssemblyItems and return an assembly, then use the list of components to call the topaz service to get the component details
      and map this to the expected output  `, () => {
       const searchService = TestBed.inject(DiscoverySearchService);
-      spyOn(searchService, 'getMultipleItemsDetails').and.returnValue(
+      jest.spyOn(searchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
             componentId: 'comp1',
@@ -456,7 +457,7 @@ describe('AssemblyLibrarySearchService', () => {
         ] as DiscoveryItemResponse[])
       );
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      spyOn(subject, 'getAssemblyItems').and.returnValue(
+      jest.spyOn(subject, 'getAssemblyItems').mockReturnValue(
         of({
           items: [
             {
@@ -490,7 +491,7 @@ describe('AssemblyLibrarySearchService', () => {
           ],
         } as any)
       );
-      spyOn(subject, 'getAssemblyDetail').and.returnValue(
+      jest.spyOn(subject, 'getAssemblyDetail').mockReturnValue(
         of({
           id: '12345',
           description: 'assembly 1',
@@ -684,8 +685,8 @@ describe('AssemblyLibrarySearchService', () => {
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output`, () => {
       const topazSearchService = TestBed.inject(DiscoverySearchService);
-      featureFlagApi.getFeatureFlagStatus = () => of(false);
-      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
+      featureFlagApi.getFlagStatus = () => signal(false);
+      jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
             componentId: 'comp1',
@@ -747,7 +748,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
         ],
       } as ContentListItemsByIdsResponse;
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(coontentListItemsByIds));
+      jest.spyOn(contentSearchService, 'getItemsByIds').mockReturnValue(of(coontentListItemsByIds));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -828,7 +829,7 @@ describe('AssemblyLibrarySearchService', () => {
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and no contentList items`, () => {
       const topazSearchService = TestBed.inject(DiscoverySearchService);
-      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
+      jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
             componentId: 'comp1',
@@ -863,7 +864,7 @@ describe('AssemblyLibrarySearchService', () => {
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
 
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(undefined));
+      jest.spyOn(contentSearchService, 'getItemsByIds').mockReturnValue(of(undefined));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -918,9 +919,9 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and no topaz items`, () => {
-      featureFlagApi.getFeatureFlagStatus = () => of(true);
+      featureFlagApi.getFlagStatus = () => signal(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
-      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(of(undefined));
+      jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(of(undefined));
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
       const coontentListItemsByIds: ContentListItemsByIdsResponse = {
@@ -953,7 +954,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
         ],
       } as ContentListItemsByIdsResponse;
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(coontentListItemsByIds));
+      jest.spyOn(contentSearchService, 'getItemsByIds').mockReturnValue(of(coontentListItemsByIds));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -1013,9 +1014,9 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and requestedcount is equal with missing count `, () => {
-      featureFlagApi.getFeatureFlagStatus = () => of(true);
+      featureFlagApi.getFlagStatus = () => signal(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
-      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
+      jest.spyOn(topazSearchService, 'getMultipleItemsDetails').mockReturnValue(
         of([
           {
             componentId: 'comp1',
@@ -1057,7 +1058,7 @@ describe('AssemblyLibrarySearchService', () => {
         requestedCount: 1,
         items: [],
       } as ContentListItemsByIdsResponse;
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(coontentListItemsByIds));
+      jest.spyOn(contentSearchService, 'getItemsByIds').mockReturnValue(of(coontentListItemsByIds));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [

@@ -4,7 +4,7 @@ import { of, ReplaySubject, throwError } from 'rxjs';
 import { Vendorweb3dHomePageEffects } from './homepage.effects';
 import { Vendorweb3dHomePageFacade } from './homepage.facade';
 import { HomePageService } from '../services/homepage.service';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { categoriesMockData } from '@hcworkspace/vendorweb3d/homepage/model';
 import * as HomePageActions from './homepage.actions';
 

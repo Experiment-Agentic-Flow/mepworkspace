@@ -40,6 +40,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   selectedEstimateId = null;
   isAnnotationLinkClicked = false;
   userId: string;
+  isMultipleDuplicateItemsPopUpVisible = false;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
@@ -85,8 +86,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         });
     }
 
-    combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.isTypicalSuccessfullyCreated$,
-      this.typicalsApi.isTypicalSuccessfullyUpdated$
+    combineLatest([
+      this.stateService.isTypicalsEnabled$,
+      this.typicalsApi.isTypicalSuccessfullyCreated$,
+      this.typicalsApi.isTypicalSuccessfullyUpdated$,
     ])
       .pipe(
         takeWhile(() => this.alive),
@@ -94,17 +97,19 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       )
       .subscribe(([_, isTypicalCreated, isTypicalUpdated]) => {
         if (isTypicalCreated || isTypicalUpdated) {
+          this.typicalsApi.resetTypical();
           this.refreshAuditTrail();
         }
       });
 
-      combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.itemsSuccesfullyAddedToTypical$])
+    combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.itemsSuccesfullyAddedToTypical$])
       .pipe(
         takeWhile(() => this.alive),
         filter(([isTypicalsFeatureEnabled, _]) => isTypicalsFeatureEnabled)
       )
       .subscribe(([_, itemsAddedToTypical]) => {
         if (itemsAddedToTypical) {
+          this.typicalsApi.resetTypical();
           this.refreshAuditTrail();
         }
       });
@@ -122,6 +127,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
     this.duplicateItem = cloneDeep(item);
     this.isDuplicateTakeoffPanelOpen = true;
+  }
+
+  onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
+    this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
 
   onAuditTrailGridEditRowClicked(item: EstimateLineItem) {

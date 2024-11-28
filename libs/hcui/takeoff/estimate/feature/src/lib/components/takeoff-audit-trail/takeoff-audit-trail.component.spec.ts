@@ -14,6 +14,7 @@ import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/esti
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { TakeoffMultipleDuplicateItemsComponent } from '../takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -36,9 +37,12 @@ describe('TakeoffAuditTrailComponent', () => {
     get userId$() {
       return EMPTY;
     },
-    get isTypicalsEnabled$(){
+    get isTypicalsEnabled$() {
       return of(false);
-    }
+    },
+    get isMultipleDeleteEnabled$() {
+      return of(false);
+    },
   };
 
   const typicalsApiStub: TypicalsApi = {
@@ -51,13 +55,14 @@ describe('TakeoffAuditTrailComponent', () => {
     get isTypicalSuccessfullyUpdated$() {
       return of(false);
     },
-    getTypicalDefinition(){}
+    getTypicalDefinition() {},
+    resetTypical() {},
   };
 
-  const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi> {
-    disconnectTakeoffHub(estimateId, userId) { },
-    createTakeoffHubConnection(estimateId, userId) { },
-  }
+  const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{
+    disconnectTakeoffHub(estimateId, userId) {},
+    createTakeoffHubConnection(estimateId, userId) {},
+  };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
     getDataSourceConfiguration() {},
@@ -70,8 +75,8 @@ describe('TakeoffAuditTrailComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -82,6 +87,7 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(TakeoffAuditTrailAttachmentsComponent),
         MockComponent(EditAssemblyPanelComponent),
+        MockComponent(TakeoffMultipleDuplicateItemsComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
@@ -341,6 +347,36 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
     });
+
+    describe('TruEst_MultipleDuplicateAuditTrail', () => {
+      it('should display multiple duplicate items pop up when isMultipleDuplicateItemsPopUpVisible is true', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.isMultipleDuplicateItemsPopUpVisible = true;
+
+        fixture.detectChanges();
+
+        const multipleDuplicateItemsPopUp = fixture.debugElement
+          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
+          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+
+        expect(multipleDuplicateItemsPopUp.visible).toBeTruthy();
+      });
+
+      it('should not display multiple duplicate items pop up when isMultipleDuplicateItemsPopUpVisible is false', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.isMultipleDuplicateItemsPopUpVisible = false;
+
+        fixture.detectChanges();
+
+        const multipleDuplicateItemsPopUp = fixture.debugElement
+          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
+          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+
+        expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
+      });
+    });
   });
 
   describe('Replace takeoff', () => {
@@ -469,7 +505,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
   });
 
-
   it('should call createTakeoffHubConnection with the selectedEstimateId and userId when is not a graphical takeoff', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
@@ -490,7 +525,7 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it(`should not call createTakeoffHubConnection hasGraphicalTakeoff is true`, () => {
-    jest.clearAllMocks()
+    jest.clearAllMocks();
     const stateService: StateService = TestBed.inject(StateService);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
@@ -545,12 +580,13 @@ describe('TakeoffAuditTrailComponent', () => {
     });
   });
 
-  it('should refresh audit trail grid when typicalsFeature is ON and typical was successfully created', () => {
+  it('should refresh audit trail grid and reset typical when typicalsFeature is ON and typical was successfully created', () => {
     const stateService: StateService = TestBed.inject(StateService);
     jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'isTypicalSuccessfullyCreated$', 'get').mockReturnValue(of(true));
+    jest.spyOn(typicalsApi, 'resetTypical');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -560,14 +596,16 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(refreshGridSpy).toHaveBeenCalled();
+    expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 
-  it('should refresh audit trail grid when typicalsFeature is ON and items were successfully added to a typical', () => {
+  it('should refresh audit trail grid and reset typical when typicalsFeature is ON and items were successfully added to a typical', () => {
     const stateService: StateService = TestBed.inject(StateService);
     jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'itemsSuccesfullyAddedToTypical$', 'get').mockReturnValue(of(true));
+    jest.spyOn(typicalsApi, 'resetTypical');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -577,14 +615,16 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(refreshGridSpy).toHaveBeenCalled();
+    expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 
-  it('should refresh audit trail grid when typicalsFeature is ON and typical was successfully updated', () => {
+  it('should refresh audit trail grid and reset typical when typicalsFeature is ON and typical was successfully updated', () => {
     const stateService: StateService = TestBed.inject(StateService);
     jest.spyOn(stateService, 'isTypicalsEnabled$', 'get').mockReturnValue(of(true));
 
     const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
     jest.spyOn(typicalsApi, 'isTypicalSuccessfullyUpdated$', 'get').mockReturnValue(of(true));
+    jest.spyOn(typicalsApi, 'resetTypical');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -594,5 +634,6 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(refreshGridSpy).toHaveBeenCalled();
+    expect(typicalsApi.resetTypical).toHaveBeenCalled();
   });
 });

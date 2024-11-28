@@ -21,6 +21,7 @@
     "close": "Close",
     "delete": "Delete",
     "continue": "Continue",
+    "goBack": "Back",    
     "applyFields": "Apply Fields",
     "deleteModel":{
       "deleteModelAndTakeoffItems": "Delete Model and Takeoff Items",
@@ -34,7 +35,12 @@
       "title": "Select Properties",
       "description": "Select the properties available from the previously selected item types to use in your takeoff. These properties will also be used to define your takeoff items. A maximum of <b>40 properties</b> can be selected.",
       "search": "Search",
-      "numberOfPropertiesSelected": "properties selected"
+      "numberOfPropertiesSelected": "properties selected",
+      "listHeaders": {
+        "name": "Name",
+        "propertySet": "Property Set",
+        "type": "Type"
+      }
     },
     "mapQuantities": {
       "title": "Map Quantities",

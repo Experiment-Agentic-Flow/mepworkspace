@@ -7,8 +7,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('HomePageHeaderComponent', () => {
   let component: HomePageHeaderComponent;
@@ -16,7 +16,7 @@ describe('HomePageHeaderComponent', () => {
   let popupControlService: PopupControlService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
-  let searchFacade: Vendorweb3dSearchFacade;
+  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
   let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
@@ -32,7 +32,7 @@ describe('HomePageHeaderComponent', () => {
       licenseCheckedOut$: of(true),
     };
 
-    const searchFacadeMock = MockService(Vendorweb3dSearchFacade, {
+    const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
       downloadsList$: of([]),
     });
 
@@ -46,7 +46,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeMock },
         { provide: Router, useValue: routerMock },
-        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -57,7 +57,7 @@ describe('HomePageHeaderComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     router = TestBed.inject(Router);
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
+    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });

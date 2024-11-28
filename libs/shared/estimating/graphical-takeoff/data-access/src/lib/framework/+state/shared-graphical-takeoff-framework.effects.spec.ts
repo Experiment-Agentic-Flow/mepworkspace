@@ -1,41 +1,44 @@
 import { signal } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationGroupType,
   CountTakeoffAnnotation,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  CanvasManager,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
+import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { CanvasManager } from '../canvas-manager';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
-import { ActiveCanvasService } from './active.canvas.service';
+import { LegendProcessor } from '../legend/legend.processor';
+import ActiveCanvas from './active-canvas';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
   let effects: SharedGraphicalTakeoffFrameworkEffects;
   let annotationsApi: AnnotationsApi;
+  let annotationClipboard: AnnotationClipboard;
   let annotationSelectionManager: AnnotationSelectionManager;
   let canvasManager: CanvasManager;
-  let activeCanvasService: ActiveCanvasService;
   let drawingsApi: DrawingsApi;
+  let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
@@ -49,20 +52,17 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get annotationGroups$() {
         return EMPTY;
       },
-      getDrawingIdsByTakeoffIds: jasmine.createSpy('annotationsApi.getDrawingIdsByTakeoffIds'),
+      getDrawingIdsByTakeoffIds: jest.fn().mockName('annotationsApi.getDrawingIdsByTakeoffIds'),
     });
+
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
 
     annotationSelectionManager = MockService(AnnotationSelectionManager);
     spyOnAllFunctions(annotationSelectionManager);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-
-    activeCanvasService = MockService(ActiveCanvasService, {
-      get areAnyAnnotationsLoaded$() {
-        return EMPTY;
-      },
-    });
 
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
@@ -71,12 +71,24 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get allActiveDrawings$() {
         return EMPTY;
       },
-      selectDrawing: jasmine.createSpy('drawingsApi.selectDrawing'),
+      selectDrawing: jest.fn().mockName('drawingsApi.selectDrawing'),
     });
+
+    legendProcessor = MockService(LegendProcessor);
+    spyOnAllFunctions(legendProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
         return signal(undefined);
+      },
+      get annotationsLoaded$() {
+        return EMPTY;
+      },
+      get loadedDrawing() {
+        return signal(undefined);
+      },
+      get loadedAnnotations() {
+        return signal([]);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -86,11 +98,12 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         SharedGraphicalTakeoffFrameworkEffects,
         provideMockActions(() => actions$),
         provideMockStore(),
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationSelectionManager, useValue: annotationSelectionManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
@@ -102,101 +115,135 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     UncountUtils.isUncountedIsActive = false;
   });
 
-  it('should be created', () => {
-    effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-    expect(effects).toBeTruthy();
+  describe('constructor', () => {
+    it('should refresh legend when drawing or annotations loaded', async () => {
+      const loadedDrawing = signal(undefined as Drawing);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawing').mockImplementation(loadedDrawing);
+      const loadedAnnotations = signal([] as UngroupedAnnotation[]);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedAnnotations').mockImplementation(loadedAnnotations);
+      const canvas = { isDrawingMode: false } as fabric.MepCanvas;
+      ActiveCanvas.canvas = canvas;
+
+      TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      await Promise.resolve();
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(undefined, [], canvas);
+
+      loadedDrawing.set({ id: 'test-drawing-id' } as Drawing);
+      await Promise.resolve();
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing-id' } as Drawing, [], canvas);
+
+      loadedAnnotations.set([{ id: 'test-annotation-id' } as UngroupedAnnotation]);
+      await Promise.resolve();
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
+        { id: 'test-drawing-id' } as Drawing,
+        [{ id: 'test-annotation-id' }],
+        canvas
+      );
+    });
   });
 
   describe('selectAnnotationsByTakeoffIds$', () => {
+    beforeAll(() => {
+      jest.useFakeTimers();
+    });
+
+    afterAll(() => {
+      jest.useRealTimers();
+    });
+
     describe('when annotations exist on the current drawing', () => {
-      it('should select annotations by takeoff ids on canvas', fakeAsync(() => {
+      it('should select annotations by takeoff ids on canvas', () => {
         const takeoffIds = ['1', '2'];
         actions$ = hot('-a', {
           a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal: false }),
         });
 
-        spyOnProperty(annotationsApi, 'annotationGroups$', 'get').and.returnValue(
-          of([{ estimateLineItemId: '1' } as AnnotationGroup, { estimateLineItemId: '2' } as AnnotationGroup])
-        );
+        jest
+          .spyOn(annotationsApi, 'annotationGroups$', 'get')
+          .mockReturnValue(
+            of([{ estimateLineItemId: '1' } as AnnotationGroup, { estimateLineItemId: '2' } as AnnotationGroup])
+          );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-        effects.selectAnnotationsByTakeoffIds$.subscribe();
 
-        getTestScheduler().flush();
-
-        tick();
-
-        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledOnceWith(takeoffIds, false);
-      }));
+        expect(effects.selectAnnotationsByTakeoffIds$).toSatisfyOnFlush(async () => {
+          await jest.runAllTimersAsync();
+          expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(
+            takeoffIds,
+            false
+          );
+        });
+      });
     });
 
     describe("when annotations doesn't exist on the current drawing", () => {
       beforeEach(() => {
-        spyOnProperty(annotationsApi, 'annotationGroups$', 'get').and.returnValue(of([]));
+        jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(of([]));
       });
-
-      it('should NOT select annotations by takeoff ids on canvas if returned drawingIds are not from current job', fakeAsync(() => {
+      it('should NOT select annotations by takeoff ids on canvas if returned drawingIds are not from current job', () => {
         actions$ = hot('-a', {
           a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
         });
 
-        (annotationsApi.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawingId-from different-job']);
-        spyOnProperty(drawingsApi, 'allActiveDrawings$', 'get').and.returnValue(of([{ id: 'drawingId' } as Drawing]));
-        spyOnProperty(activeCanvasService, 'areAnyAnnotationsLoaded$', 'get').and.returnValue(of(true));
+        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockResolvedValue(['drawingId-from different-job']);
+        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
+        );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-        effects.selectAnnotationsByTakeoffIds$.subscribe();
 
-        getTestScheduler().flush();
-
-        tick();
-
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['1', '2']);
-        expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
-        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
-      }));
+        expect(effects.selectAnnotationsByTakeoffIds$).toSatisfyOnFlush(async () => {
+          await jest.runAllTimersAsync();
+          expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(['1', '2']);
+          expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+          expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        });
+      });
 
       it('should not select annotations by takeoff ids on canvas if annotations are not loaded on canvas', fakeAsync(() => {
         actions$ = hot('-a', {
           a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
         });
 
-        (annotationsApi.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawingId']);
-        spyOnProperty(drawingsApi, 'allActiveDrawings$', 'get').and.returnValue(of([{ id: 'drawingId' } as Drawing]));
-        spyOnProperty(activeCanvasService, 'areAnyAnnotationsLoaded$', 'get').and.returnValue(of(false));
+        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
+        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(EMPTY);
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-        effects.selectAnnotationsByTakeoffIds$.subscribe();
 
-        getTestScheduler().flush();
-
-        tick();
-
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['1', '2']);
-        expect(drawingsApi.selectDrawing).toHaveBeenCalledOnceWith('drawingId');
-        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        expect(effects.selectAnnotationsByTakeoffIds$).toSatisfyOnFlush(async () => {
+          await jest.runAllTimersAsync();
+          expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(['1', '2']);
+          expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('drawingId');
+          expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        });
       }));
 
-      it('should select annotations by takeoff ids on canvas', fakeAsync(() => {
+      it('should select annotations by takeoff ids on canvas', () => {
         actions$ = hot('-a', {
           a: SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false }),
         });
 
-        (annotationsApi.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawingId']);
-        spyOnProperty(drawingsApi, 'allActiveDrawings$', 'get').and.returnValue(of([{ id: 'drawingId' } as Drawing]));
-        spyOnProperty(activeCanvasService, 'areAnyAnnotationsLoaded$', 'get').and.returnValue(of(true));
+        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
+        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
+          of({
+            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
+          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
+        );
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-        effects.selectAnnotationsByTakeoffIds$.subscribe();
 
-        getTestScheduler().flush();
-
-        tick();
-
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['1', '2']);
-        expect(drawingsApi.selectDrawing).toHaveBeenCalledOnceWith('drawingId');
-        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['1', '2'], false);
-      }));
+        expect(effects.selectAnnotationsByTakeoffIds$).toSatisfyOnFlush(async () => {
+          await jest.runAllTimersAsync();
+          expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(['1', '2']);
+          expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('drawingId');
+          expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['1', '2'], false);
+        });
+      });
     });
   });
 
@@ -207,11 +254,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.selectAnnotationsByGroupIds$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(annotationSelectionManager.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['1', '2'], false);
+      expect(effects.selectAnnotationsByGroupIds$).toSatisfyOnFlush(() => {
+        expect(annotationSelectionManager.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['1', '2'], false);
+      });
     });
   });
 
@@ -227,11 +272,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.drawSearchResults$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+      expect(effects.drawSearchResults$).toSatisfyOnFlush(() => {
+        expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+      });
     });
   });
 
@@ -242,11 +285,11 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }),
       });
-      canvasManager.getExistingCounts = jasmine.createSpy().and.returnValue(counts);
+      canvasManager.getExistingCounts = jest.fn().mockReturnValue(counts);
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
 
       expect(effects.getExistingCounts$).toBeObservable(
-        hot('-a', { a: SharedGraphicalTakeoffActions.getExistingCountsResults({ counts }) })
+        hot('-a', { a: SharedGraphicalTakeoffActions.successfullyCalculatedExistingCounts({ counts }) })
       );
     });
   });
@@ -258,11 +301,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.copy$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.copy).toHaveBeenCalled();
+      expect(effects.copy$).toSatisfyOnFlush(() => {
+        expect(annotationClipboard.copy).toHaveBeenCalled();
+      });
     });
   });
 
@@ -273,11 +314,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.paste$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.paste).toHaveBeenCalled();
+      expect(effects.paste$).toSatisfyOnFlush(() => {
+        expect(annotationClipboard.paste).toHaveBeenCalled();
+      });
     });
   });
 
@@ -288,11 +327,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.undoInRun$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.undoInRun).toHaveBeenCalled();
+      expect(effects.undoInRun$).toSatisfyOnFlush(() => {
+        expect(canvasManager.undoInRun).toHaveBeenCalled();
+      });
     });
   });
 
@@ -304,11 +341,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.cancelRun$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(isExternal);
+      expect(effects.cancelRun$).toSatisfyOnFlush(() => {
+        expect(canvasManager.cancelRun).toHaveBeenCalledWith(isExternal);
+      });
     });
   });
 
@@ -321,11 +356,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.uncountAnnotation$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(UncountUtils.isUncountedIsActive).toBeTrue();
+      expect(effects.uncountAnnotation$).toSatisfyOnFlush(() => {
+        expect(UncountUtils.isUncountedIsActive).toBeTrue();
+      });
     });
   });
 
@@ -338,11 +371,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.disconnect$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(DisconnectUtils.isDisconnectIsActive).toBeTrue();
+      expect(effects.disconnect$).toSatisfyOnFlush(() => {
+        expect(DisconnectUtils.isDisconnectIsActive).toBeTrue();
+      });
     });
   });
 
@@ -355,11 +386,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.togglePolarOverride$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(PolarUtils.override).toBeTrue();
+      expect(effects.togglePolarOverride$).toSatisfyOnFlush(() => {
+        expect(PolarUtils.override).toBeTrue();
+      });
     });
   });
 
@@ -369,18 +398,16 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
 
-      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
         of({
           scaleType: ScaleType.NoScale,
         } as Scale)
       );
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.toggleAddersAndElevations$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
+        expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+      });
     });
 
     it('should not call canvasManager.toggleAddersAndElevations if the active tool is not length takeoff', () => {
@@ -388,22 +415,18 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
 
-      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
         of({
           scaleType: ScaleType.Imperial,
         } as Scale)
       );
 
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.arrow })
-      );
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({ name: AnnotationGroupType.arrow });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.toggleAddersAndElevations$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
+        expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+      });
     });
 
     it('should call canvasManager.toggleAddersAndElevations if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
@@ -411,22 +434,20 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
 
-      spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
+      jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
         of({
           scaleType: ScaleType.Imperial,
         } as Scale)
       );
 
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(
-        signal({ name: AnnotationGroupType.lengthTakeoff })
-      );
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockReturnValue({ name: AnnotationGroupType.lengthTakeoff });
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      effects.toggleAddersAndElevations$.subscribe();
-
-      getTestScheduler().flush();
-
-      expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+      expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
+        expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+      });
     });
   });
 });

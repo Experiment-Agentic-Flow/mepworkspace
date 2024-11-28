@@ -16,6 +16,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { RotateElementDirection } from '../models/rotate-element-direction';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 export class DockableReceiveController {
   constructor(
@@ -298,6 +299,25 @@ export class DockableReceiveController {
   }
 
   public NoSystemSelected(): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.NO_SYSTEM_SELECTED, true);
+  }
+
+  public SystemNameDoesNotExist(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST, true);
+  }
+
+  public FeatureMayNotWorkWithSelection(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION, true);
+  }
+
+  public SelectConduitCableTrayFitting(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING, true);
+  }
+
+  public ReleaseVersionAndIsLicenseValid(releaseVersion: string, isLicenseValid: boolean): void {
+    let state: SysqueElectricalState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    state.releaseVersion = releaseVersion;
+    state.isLicenseValid = isLicenseValid;
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 }

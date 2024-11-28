@@ -10,16 +10,17 @@ import {
   Output,
   SimpleChanges,
   ViewChild,
+  computed,
 } from '@angular/core';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
   PolarSettings,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import {
-  ActiveCanvasService,
   AnnotationReverter,
   CanvasManager,
   SharedGraphicalTakeoffFacade,
@@ -32,13 +33,12 @@ import {
   CanvasCommand,
   MODES,
   TOOL_TYPE,
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
-import { LegendProcessor } from '../../services/legend.processor';
 import { IntervalUtils } from './interval-utils';
 
 @Component({
@@ -57,7 +57,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
-  @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() canvasCommand: CanvasCommand;
 
@@ -71,7 +70,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @ViewChild('annotationCanvas') annotationCanvasElementRef: ElementRef;
   @ViewChild('foregroundCanvas') foregroundCanvasElementRef: ElementRef;
 
-  foregroundCanvasVisible: boolean;
+  readonly foregroundCanvasVisible = computed(() => {
+    const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+    return Boolean(tool && tool.name !== scaleCalibrationToolName);
+  });
 
   resizeId = null;
   currentViewport: { width: number; height: number };
@@ -86,13 +88,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private canvasMaxZoomLevel: number;
 
   constructor(
-    private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
-    private legendProcessor: LegendProcessor,
+    private drawingCompareApi: DrawingCompareApi,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     intervalUtils: IntervalUtils
   ) {
@@ -149,11 +149,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.bindObjectDecorations();
       });
 
-      this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
+      this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((status) => {
         this.isCrosshairEnabled = status;
       });
 
-      combineLatest([this.activeCanvasService.takeoffInProgress$, this.activeCanvasService.takeoffEditingDisabled$])
+      combineLatest([
+        this.sharedGraphicalTakeoffFacade.takeoffInProgress$,
+        this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
+      ])
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe(() => {
           if (this.detachedMode) {
@@ -255,17 +258,16 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
 
     if (changes.activeDrawing) {
-      this.activeCanvasService.whenViewportIsSet(() => {
+      this.sharedGraphicalTakeoffFacade.whenViewportIsSet(() => {
         this.canvasManager.loadDrawing({ ...this.activeDrawing });
       });
     }
 
     if (changes.activeAnnotations) {
-      this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+      this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
-        this.refreshLegend();
 
-        if (this.activeCanvasService.hideAnnotations) {
+        if (this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
           this.canvasManager.hideAnnotations();
         }
       });
@@ -301,20 +303,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case TOOL_TYPE.custom:
           if (command.command === COMMAND.drawingCompare) {
-            if (command.commandArgs !== undefined) {
-              this.isInDrawingCompareMode = command.commandArgs;
-            } else {
-              this.isInDrawingCompareMode = !command.state;
-            }
-            this.canvasManager.setDrawingCompareMode(this.isInDrawingCompareMode);
-            if (!this.isInDrawingCompareMode) {
-              const callbackEvent: CanvasCallback = {
-                name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
-                type: CANVAS_CALLBACK_TYPE.notify,
-                data: undefined,
-              };
-              this.notificationEvent.emit(callbackEvent);
-            }
+            const active = !command.state;
+            this.drawingCompareApi.setDrawingCompareMode(active);
           }
 
           break;
@@ -360,7 +350,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
         break;
       case COMMAND.toggleLegend:
-        this.toggleLegend();
+        this.sharedGraphicalTakeoffFacade.toggleLegend();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -374,20 +364,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     } else {
       this.canvasManager.showAnnotations();
     }
-    this.activeCanvasService.toggleAnnotations(state);
-  }
-
-  private toggleLegend() {
-    const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
-    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations);
-  }
-
-  private refreshLegend() {
-    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations);
-  }
-
-  private saveLegendPosition(legendPosition: LegendPosition) {
-    this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
   // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
@@ -404,41 +380,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
 
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
-            this.setCanvasViewPort();
-          }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
             this.setCanvasViewPort();
-          }
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
-            this.saveLegendPosition(callbackEvent.data);
-          }
-          break;
-        case CANVAS_CALLBACK_TYPE.keyboard:
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.copyAnnotationsCallback) {
-            this.annotationClipboard.copy();
-          }
-
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
-            this.annotationClipboard.paste();
-          }
-          break;
-        case CANVAS_CALLBACK_TYPE.switchCanvas:
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.foregroundCanvasCallback) {
-            this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
-          }
-          break;
-        case CANVAS_CALLBACK_TYPE.legend:
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.toggleLegend) {
-            this.toggleLegend();
-          }
-
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.sortLegendCallBack) {
-            this.legendProcessor.sortLegend(
-              callbackEvent.data.columnHeaderId,
-              this.activeDrawing,
-              this.activeAnnotations
-            );
           }
           break;
         default:

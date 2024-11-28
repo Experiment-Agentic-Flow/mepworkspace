@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/livecount/connect-viewer/feature/src/test.ts",
         "tsConfig": "libs/livecount/connect-viewer/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/connect-viewer/feature/karma.conf.js"
+        "jestConfig": "libs/livecount/connect-viewer/feature/jest.conf.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-connect-viewer-feature"]
     }

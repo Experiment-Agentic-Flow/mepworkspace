@@ -1,17 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { MockService } from "ng-mocks";
-import { EMPTY, of, Subject } from "rxjs";
-import {
-  FacetsItem,
-  IndustryType,
-  PurchaseList,
-  SortOrder,
-} from "@hcworkspace/sxmobile/projects/model";
-import { ProductsGridComponent } from "../product-grid/products-grid.component";
-import { DeviceWidth, PURCHASE_LIST_DROPDOWN_BUTTONS } from "@hcworkspace/sxmobile/projects/feature";
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { FacetsItem, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { ProductsGridComponent } from '../product-grid/products-grid.component';
+import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '@hcworkspace/sxmobile/projects/feature';
+import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -36,10 +32,12 @@ describe('PurchaseListDetailsComponent', () => {
     isRefreshProductsTriggered$: EMPTY,
     searchText$: EMPTY,
     isProductsSearchTriggered$: new Subject<boolean>(),
+    navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
     selectedSortOrder$: EMPTY,
     allProducts$: EMPTY,
     allProductsItems$: EMPTY,
     allProductsTotalPages$: EMPTY,
+    getActiveCommodity$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     setCommodityActive: jest.fn(),
@@ -68,9 +66,7 @@ describe('PurchaseListDetailsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub, ProductsGridComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }
-      ]
+      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListDetailsComponent);
@@ -135,7 +131,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should handleIndustryChange', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
+    const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry');
     component.handleIndustryChange(IndustryType.E);
     expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(IndustryType.E);
   });
@@ -217,7 +213,7 @@ describe('PurchaseListDetailsComponent', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const length = 5;
 
-    projectsFacade.getProductsItemsLength$ = of(length)
+    projectsFacade.getProductsItemsLength$ = of(length);
     component.ngOnInit();
     tick();
 
@@ -293,7 +289,6 @@ describe('PurchaseListDetailsComponent', () => {
 
     expect((component as any).selectedSortOrder).toEqual(sortOrder);
   }));
-
 
   it('should call changeSelectedSortOrder and loadProducts when sortDirectionChanged is called', () => {
     const sortOrder: SortOrder = SortOrder.ASC;
@@ -382,6 +377,16 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component['productsGrid'].mobileView).toBe(true);
   });
 
+  it('should configure grid for card view when inner width is higher than 767', () => {
+    const width = 768;
+    Object.defineProperty(window, 'innerWidth', { value: width, writable: true });
+
+    component.setProductsGridConfig();
+
+    expect(component['productsGrid'].config.itemHeight).toEqual(336);
+    expect(component['productsGrid'].config.itemWidth).toEqual(235);
+  });
+
   it('should configure grid for card view on desktop', () => {
     const desktopWidth = 1200;
     Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
@@ -408,5 +413,92 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component['productsGrid'].columns).toEqual(1);
     expect(component['productsGrid'].cardImageWrapperHeight).toEqual(0);
     expect(component['productsGrid'].mobileView).toBe(false);
+  });
+
+  it('should reset scrollEnd$ and resize$ and call recalculateGrid when both emit true', () => {
+    const recalculateGridSpy = jest.spyOn(component, 'recalculateGrid');
+
+    component['scrollEnd$'].next(true);
+    component['resize$'].next(true);
+
+    component.subscribeOnScrollAndResize();
+
+    component['scrollEnd$'].next(true);
+    component['resize$'].next(true);
+
+    expect(recalculateGridSpy).toHaveBeenCalled();
+  });
+
+  it('should not call recalculateGrid if one subject emits false', () => {
+    const recalculateGridSpy = jest.spyOn(component, 'recalculateGrid');
+
+    component['scrollEnd$'].next(false);
+    component['resize$'].next(true);
+
+    component.subscribeOnScrollAndResize();
+
+    component['scrollEnd$'].next(false);
+    component['resize$'].next(true);
+
+    expect(recalculateGridSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not load products if pageNumber >= totalPages', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const loadProductsSpy = jest.spyOn(projectsFacade, 'loadProducts');
+
+    component.pageNumber = 5;
+    component.totalPages = 5;
+
+    component.onLoadNextProducts();
+
+    expect(loadProductsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should update facets and increment pageNumber when loading next products', () => {
+    component.pageNumber = 1;
+    component.totalPages = 5;
+    component.searchText = 'test';
+
+    component.onLoadNextProducts();
+
+    expect(component.updateFacets).toEqual({
+      updateCommodity: false,
+      updateMaterial: false,
+      updateSize: false,
+    });
+    expect(component.pageNumber).toBe(2);
+  });
+
+  describe('subscribeToProducts', () => {
+    const mockProductsGrid = {
+      items: null,
+      initGrid: jest.fn(),
+    };
+
+    beforeEach(() => {
+      component.productsGrid = mockProductsGrid as any;
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.allProducts$ = of({
+        items: [{ id: 1, name: 'Product 1' }, { id: 2, name: 'Product 2' }],
+        totalItems: 2,
+      } as any);
+    });
+
+    it('should update productsGrid and items when subscribeToProducts is called', () => {
+      component.subscribeToProducts();
+
+      expect(component.productsGrid.items).toEqual([
+        { id: 1, name: 'Product 1' },
+        { id: 2, name: 'Product 2' },
+      ]);
+      expect(component.productsGrid.initGrid).toHaveBeenCalled();
+
+      expect(component.totalResultCount).toBe(2);
+      expect(component['items']).toEqual([
+        { id: 1, name: 'Product 1' },
+        { id: 2, name: 'Product 2' },
+      ]);
+    });
   });
 });

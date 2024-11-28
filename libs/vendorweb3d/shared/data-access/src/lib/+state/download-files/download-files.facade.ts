@@ -1,0 +1,56 @@
+import { Injectable } from '@angular/core';
+import { Actions } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+import * as DownloadFilesActions from './download-files.actions';
+import * as fromDownloadFiles from './download-files.reducer';
+import { downloadFilesQuery } from './download-files.selectors';
+import { FileDownloadParams, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+
+@Injectable()
+export class Vendorweb3dDownloadFilesFacade {
+  downloadsList$ = this.store.select(downloadFilesQuery.getDownloadsList);
+  downloadHistoryList$ = this.store.select(downloadFilesQuery.getDownloadHistoryList);
+  downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
+  downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
+
+  constructor(
+    protected store: Store<fromDownloadFiles.DownloadFilesPartialState>,
+    protected actions$: Actions
+  ) {}
+
+  addDownloads(productFiles: ProductDetailsFile[]): void {
+    this.store.dispatch(DownloadFilesActions.addDownloads({ productFiles }));
+  }
+
+  removeDownload(productFileId: string): void {
+    this.store.dispatch(DownloadFilesActions.removeDownload({ productFileId }));
+  }
+
+  clearDownloadsList(): void {
+    this.store.dispatch(DownloadFilesActions.clearDownloadsList());
+  }
+
+  loadDownloadHistory(pageSize: number, pageNumber: number): void {
+    this.store.dispatch(DownloadFilesActions.loadDownloadHistory({ pageSize, pageNumber }));
+  }
+
+  clearDownloadsHistory(): void {
+    this.store.dispatch(DownloadFilesActions.clearDownloadsHistory());
+  }
+
+  downloadFiles(files: FileDownloadParams[]): void {
+    this.store.dispatch(DownloadFilesActions.downloadFiles({ params: files }));
+  }
+
+  clearDownloadFiles(): void {
+    this.store.dispatch(DownloadFilesActions.clearDownloadFiles());
+  }
+
+  downloadCSV(): void {
+    this.store.dispatch(DownloadFilesActions.downloadCSV());
+  }
+
+  clearDownloadCSV(): void {
+    this.store.dispatch(DownloadFilesActions.clearDownloadCSV());
+  }
+}

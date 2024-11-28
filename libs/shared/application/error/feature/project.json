@@ -15,13 +15,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/application/error/feature/src/test.ts",
         "tsConfig": "libs/shared/application/error/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/application/error/feature/karma.conf.js"
+        "jestConfig": "libs/shared/application/error/feature/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-application-error-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-application-error-feature"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

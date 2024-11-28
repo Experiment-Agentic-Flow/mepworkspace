@@ -1,29 +1,41 @@
 import { inject, Injectable } from '@angular/core';
+import { EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, Observable, of, switchMap, timer, withLatestFrom } from 'rxjs';
 import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
+import { RefreshTokenFailureAction, RefreshTokenSuccessAction, ReportsActions } from './reports.actions';
 import { ReportsFacade } from './reports.facade';
-import { RefreshTokenFailureAction, RefreshTokenSuccessAction } from './reports.actions';
-import { EmbedToken } from '@hcworkspace/hcui/shared/reports/model';
-import { ReportsActions } from './reports.actions';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class ReportsEffects {
   private actions$ = inject(Actions);
   private reportsService = inject(ReportsService);
   private reportsFacade = inject(ReportsFacade);
+  private toastService = inject(MepToastService);
+  private translocoService = inject(TranslocoService);
 
   createQuotationReport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ReportsActions.createQuotationReport),
       switchMap((action) =>
-        this.reportsService.createReport(action.estimateId, action.userEstimateId, action.estimateName).pipe(
-          map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
-          catchError((error) => {
-            return of(ReportsActions.createQuotationReportFailure({ error }));
-          })
-        )
+        this.reportsService
+          .createReport(
+            action.estimateId,
+            action.userEstimateId,
+            action.estimateName,
+            action.projectTotal,
+            action.currency
+          )
+          .pipe(
+            map((quotationId) => ReportsActions.createQuotationReportSuccess({ quotationId })),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('quotation.createReportFailure'));
+              return of(ReportsActions.createQuotationReportFailure({ error }));
+            })
+          )
       )
     )
   );

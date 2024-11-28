@@ -19,6 +19,7 @@ import { AnnotationsService } from '../services/annotations.service';
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
+  readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
   readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
@@ -50,11 +51,27 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationBaseFilters(baseFilters);
   }
 
+  deleteAnnotationGroupById(groupId: string): void {
+    this.annotationsFacade.deleteAnnotationGroupById(groupId);
+  }
+
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {
     this.annotationsFacade.setOrderAndSaveAnnotationGroups(groupIds, orderDirection);
   }
 
+  resetCurrentAnnotationGroup(): void {
+    this.annotationsFacade.resetCurrentAnnotationGroup();
+  }
+
   getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
     return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
+  }
+
+  clearSelectedAnnotations(): void {
+    this.annotationsFacade.clearSelectedAnnotations();
+  }
+
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
+    this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 }

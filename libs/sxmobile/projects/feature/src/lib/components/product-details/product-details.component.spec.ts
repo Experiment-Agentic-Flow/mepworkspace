@@ -2,13 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of, skip } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, skip } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { MOCK_PURCHASE_LIST_ITEMS } from '../../assets/constants/purchase-list-items.constants';
+import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ProcurementProject, PurchaseList, QuantityUom } from '@hcworkspace/sxmobile/projects/model';
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -81,6 +83,14 @@ describe('PurchaseListItemDetailsComponent', () => {
       setSelectedProduct: jest.fn,
       allUserProjectsItems$: EMPTY,
       selectedProduct$: of(MOCK_PURCHASE_LIST_ITEMS[0]),
+      navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
+    });
+
+    const quickListFacadeStub = MockService(SxmobileQuickListFacade, {
+      getQuickLists$: of(mockQuickList),
+      addToQuickList: jest.fn(),
+      removeFromQuickList: jest.fn(),
+      changeProductQuantity: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -93,6 +103,7 @@ describe('PurchaseListItemDetailsComponent', () => {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
         },
+        { provide: SxmobileQuickListFacade, useFactory: () => quickListFacadeStub },
       ],
     }).compileComponents();
 
@@ -113,12 +124,13 @@ describe('PurchaseListItemDetailsComponent', () => {
   describe('OnInit block', () => {
     it('should set spinner to false on allUserProjectsItems$ patch', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
-
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+      const mockQuickLists = { '1': { items: mockQuickList } };
+      quickListFacade.getQuickLists$ = of(mockQuickLists);
+      projectsFacade.selectedProject$ = of({ id: '1' } as ProcurementProject);
+      projectsFacade.allUserProjectsItems$ = of({} as ProcurementProject[], mockProjects as ProcurementProject[]);
       component.ngOnInit();
-      projectsFacade.allUserProjectsItems$.pipe(skip(1)).subscribe(() => {
-        expect(component.showSpinner).toEqual(false);
-      });
+      expect(component.showSpinner).toEqual(false);
     });
 
     it('should set breadcrumbs on init', () => {
@@ -176,9 +188,10 @@ describe('PurchaseListItemDetailsComponent', () => {
   describe('handleProductsAddedToQuickList', () => {
     it('should show spinner and update quickList when quick lists and project are available', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
       const mockQuickLists = { '1': { items: mockQuickList } };
 
-      projectsFacade.getQuickLists$ = of(mockQuickLists);
+      quickListFacade.getQuickLists$ = of(mockQuickLists);
       projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
 
       component.handleProductsAddedToQuickList();
@@ -190,8 +203,9 @@ describe('PurchaseListItemDetailsComponent', () => {
 
     it('should show spinner and return empty array when no items in quick list', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
-      projectsFacade.getQuickLists$ = of([]);
+      quickListFacade.getQuickLists$ = of([]);
       projectsFacade.selectedProject$ = of(mockSelectProject as ProcurementProject);
 
       component.handleProductsAddedToQuickList();
@@ -220,12 +234,19 @@ describe('PurchaseListItemDetailsComponent', () => {
         step: 1,
       });
     });
+
+    it('should return counter as 1 value', () => {
+      jest.spyOn(component, 'findProductInQuickList').mockReturnValue(null);
+      component.selectedProduct = { id: '1', productName: 'Product A' };
+      const result = component.getCounterConfig(mockProduct);
+      expect(result).toEqual({ counter: 1, uom: QuantityUom.EA, step: 1 });
+    });
   });
 
   describe('handleCounterChange', () => {
     it('should call changeProductQuantity with correct arguments', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      const changeProductQuantitySpy = jest.spyOn(projectsFacade, 'changeProductQuantity');
+      const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+      const changeProductQuantitySpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
       const quantity = 4;
       component.selectedProject = { id: '123' } as ProcurementProject;
 

@@ -85,6 +85,7 @@ describe('AnnotationsEffects', () => {
       currentAnnotation$: of(<AnnotationGroup>{}),
       selectedAnnotationGroup$: of(),
       pendingAnnotationGroupsById$: of({}),
+      annotationGroups$: of([]),
     });
 
     annotationsService = MockService(AnnotationsService);
@@ -2796,7 +2797,7 @@ describe('AnnotationsEffects', () => {
 
     it('should update the annotation filter categories', () => {
       const annotationGroups = [] as AnnotationGroup[];
-      annotationsFacade.annotationGroupsBySubJob$ = of(annotationGroups);
+      annotationsFacade.filterableAnnotationGroups$ = of(annotationGroups);
 
       annotationEffects = TestBed.inject(AnnotationsEffects);
       annotationEffects.ngrxOnInitEffects();

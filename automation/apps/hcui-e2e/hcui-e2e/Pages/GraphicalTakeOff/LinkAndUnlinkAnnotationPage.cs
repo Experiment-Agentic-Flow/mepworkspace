@@ -14,8 +14,8 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     #region By Locator
 
     private By _byCancelLinkAnnotation = By.Id("snackbarCancelButton");
-    private By _byCanvasToolCountIcon = By.Id("canvasToolManualCount");
-    private By _byCanvasToolLengthIcon = By.Id("canvasToolLength");
+    private By _byCanvasToolCountIcon = By.CssSelector("[data-test-id = \"canvasToolManualCount\"]");
+    private By _byCanvasToolLengthIcon = By.CssSelector("[data-test-id = \"canvasLengthTakeoff\"]");
     private By _byGreenLinkedBadge = By.CssSelector(".annotation-badge.linked-item");
     private By _byLinkAnnotationFromCanvas = By.Id("snackbarOkButton");
     private By _byLinkAnnotationIcon = By.Id("annotationIcon");
@@ -29,7 +29,9 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     #region Methods
 
     public string ReturnTextFromTotalValue(int index) => ActionsHelper.ReturnText(_byTotalValue, index);
+
     public void ClickCancelLinkAnnotationButton() => ActionsHelper.Click(_byCancelLinkAnnotation);
+
     public void ClickCanvasToolCountIcon() => ActionsHelper.Click(_byCanvasToolCountIcon);
 
     public void ClickCanvasToolLengthIcon() => ActionsHelper.Click(_byCanvasToolLengthIcon);
@@ -39,6 +41,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void ClickLinkButton() => ActionsHelper.Click(_byLinkAnnotationFromCanvas);
 
     public void ClickUnlinkAnnotation() => ActionsHelper.Click(_byUnlinkItemFromAnnotationIcon);
+
     public void IsCancelLinkAnnotationButtonEnabled() => ActionsHelper.IsElementEnabled(_byCancelLinkAnnotation);
 
     public void IsLinkButtonEnabled() => ActionsHelper.IsElementEnabled(_byLinkAnnotationFromCanvas);

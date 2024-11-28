@@ -1,24 +1,27 @@
+import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy } from '@angular/core';
-import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoService } from '@ngneat/transloco';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
+import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { CommonModule } from '@angular/common';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-reports',
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [],
-  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule],
+  imports: [CommonModule, PowerBIEmbedModule, HcuiSharedReportsDataAccessModule, SharedUserInterfaceMepSpinnerModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
+  private language;
+  private currencySymbol;
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -34,20 +37,33 @@ export class ReportsComponent implements OnDestroy {
     pbi.factories.routerFactory
   );
 
+  isSpinnerVisible = true;
   constructor(
     private reportFacade: ReportsFacade,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private translocoService: TranslocoService
   ) {
+    this.language = this.translocoService.getActiveLang();
     this.estimatesApi.selectedEstimate$
       .pipe(
-        filter((selectedEstimate) => !!selectedEstimate),
+        withLatestFrom(this.reportFacade.closeoutFinalPrice$),
+        filter(([selectedEstimate, _]) => !!selectedEstimate),
         take(1)
       )
-      .subscribe((selectedEstimate) => {
+      .subscribe(([selectedEstimate, closeoutFinalPrice]) => {
+        this.currencySymbol = Intl.NumberFormat(this.language, {
+          style: 'currency',
+          currency: selectedEstimate.currency.toString(),
+          currencyDisplay: 'narrowSymbol',
+        })
+          .formatToParts()
+          .find((part) => part.type === 'currency').value;
         this.reportFacade.createQuotationReport(
           selectedEstimate.id,
           selectedEstimate.estimateid,
-          selectedEstimate.name
+          selectedEstimate.name,
+          closeoutFinalPrice,
+          this.currencySymbol
         );
       });
 
@@ -58,20 +74,20 @@ export class ReportsComponent implements OnDestroy {
         take(1)
       )
       .subscribe(([response, quotationId]) => {
-        console.log('response token', response.embedToken.token);
-        console.log('response expiration', response.embedToken.expiration);
+        this.isSpinnerVisible = false;
         this.reportConfiguration = {
           ...this.reportConfiguration,
           accessToken: response.embedToken.token,
           id: response.id,
           embedUrl: response.embedUrl,
-          parameterValues: [{ name: 'QuotationId', value: quotationId }],
+          parameterValues: [
+            { name: 'QuotationId', value: quotationId },
+            { name: 'Language', value: this.language },
+          ],
         };
       });
 
     this.reportFacade.refreshTokenSuccess$.pipe(takeUntilDestroyed()).subscribe((response) => {
-      console.log('response after refresh token', response.embedToken.token);
-      console.log('response after refresh expiration', response.embedToken.expiration);
       this.reportConfiguration = {
         ...this.reportConfiguration,
         accessToken: response.embedToken.token,
@@ -82,6 +98,11 @@ export class ReportsComponent implements OnDestroy {
         this.powerBi.reset(reportContainer);
         this.powerBi.embed(reportContainer, this.reportConfiguration);
       }
+    });
+
+    this.reportFacade.createQuotationReportFailure$.pipe(takeUntilDestroyed()).subscribe((response) => {
+      console.error('Error creating report:', response.error);
+      this.isSpinnerVisible = false;
     });
   }
 
