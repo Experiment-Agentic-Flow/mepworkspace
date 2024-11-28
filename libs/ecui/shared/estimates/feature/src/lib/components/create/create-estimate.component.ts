@@ -17,7 +17,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/autoComplete/search-providers';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
-import { MepAuthenticateFacade, PreviousRouteService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export class EstimateValidator {
   static validateNameKey(name: TextInputLogic, maxLength: number): boolean {
@@ -96,8 +96,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     private readonly translation: TranslocoService,
     private unitRepository: UnitRepository,
     private readonly estimatesFacade: EstimatesFacade,
-    private readonly projectService: ProjectService,
-    private readonly previousRouteService: PreviousRouteService
+    private readonly projectService: ProjectService
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
@@ -116,7 +115,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   private userName: string;
 
   ngOnInit() {
-    console.log('previous url', this.previousRouteService.previousUrl);
     this.unitLogic.value = this.unitRepository.getBaseAreaUnit();
     //check for loaded flag first and then fetch the estimates list
     //while checking the estimates list directly, if it is not loaded then it will return [], which leads to bug MEPTW-2723
