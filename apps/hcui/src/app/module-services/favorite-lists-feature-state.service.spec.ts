@@ -149,7 +149,7 @@ describe('FavoriteListsFeatureStateService', () => {
   });
 
   describe('getSearchConfigs$', () => {
-    it('should provide Trimble Library, Item Library and Assembly configuration for UK when the license is UK and featureTopazUserPricing is true', () => {
+    it('should provide Trimble Library, Item Library and Assembly configuration for UK when the license is UK', () => {
       const expectedConfigs = [trimbleLibrarySearchConfig, assembliesConfig, itemLibraryConfig];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
@@ -168,7 +168,7 @@ describe('FavoriteListsFeatureStateService', () => {
       expect(actualConfigs).toEqual(expectedConfigs);
     });
 
-    it('should provide Trimble Library, Item Library and Assembly configuration for NA when the license is not UK and featureTopazUserPricing is true', () => {
+    it('should provide Trimble Library, Item Library and Assembly configuration for NA when the license is not UK', () => {
       const expectedConfigs = [trimbleLibrarySearchConfig, assembliesConfig, itemLibraryConfig];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
