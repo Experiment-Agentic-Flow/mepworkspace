@@ -1,16 +1,16 @@
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import cloneDeep from 'lodash/cloneDeep';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Subject, combineLatest } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { combineLatest } from 'rxjs';
 import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
@@ -22,7 +22,7 @@ export class HcuiEstimateGridComponent implements OnInit {
 
   private readonly destroy: DestroyRef = inject(DestroyRef);
   gridOptions: MEPGridOptions;
-  allEstimates: EstimateInfo[] = []; 
+  allEstimates: EstimateInfo[] = [];
 
   hideCreateEstimateButton = true;
   hideEditEstimateButton = true;
@@ -33,7 +33,6 @@ export class HcuiEstimateGridComponent implements OnInit {
   projectId: string;
 
   isManageEstimatePopUpVisible: boolean;
-  isDuplicateEstimatePopUpVisible: boolean;
 
   autoCreateEstimateQueryParams: {
     estimateId: string;
@@ -89,13 +88,11 @@ export class HcuiEstimateGridComponent implements OnInit {
 
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
-        withLatestFrom(
-          this.stateService.selectedProjectId$,
-        ),
-        filter(([, selectedProjectId]) => !!selectedProjectId),
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
+        filter(([, loaded, selectedProjectId]) => !!selectedProjectId && loaded),
         takeUntilDestroyed()
       )
-      .subscribe(([allEstimates, projectId]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
 
         if (this.autoCreateEstimateMode) {
@@ -126,7 +123,6 @@ export class HcuiEstimateGridComponent implements OnInit {
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
     combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
-
       .pipe(
         filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
