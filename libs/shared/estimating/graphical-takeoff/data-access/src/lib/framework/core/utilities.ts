@@ -169,13 +169,15 @@ export default class Utilities implements OnDestroy {
       }
       case AnnotationType.linkedView: {
         object.lockRotation = true;
-        object.lockScalingX = true;
-        object.lockScalingY = true;
+        object.lockScalingX = Boolean(object.locked);
+        object.lockScalingY = Boolean(object.locked);
         object.hasRotatingPoint = false;
-        object.hasControls = object.hasBorders = false;
+        object.hasControls = object.hasBorders = !Boolean(object.locked);;
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
-
+        
+        object.height = 25;
+        object.width = 25;
         break;
       }
       case AnnotationType.path: {

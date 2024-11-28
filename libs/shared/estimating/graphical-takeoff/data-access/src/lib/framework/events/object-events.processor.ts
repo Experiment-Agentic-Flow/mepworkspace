@@ -413,6 +413,11 @@ export class ObjectEventsProcessor {
       }
     }
 
+    if(AnnotationGroupType.linkedView.includes(object.groupType)) {
+      object.height = 25;
+      object.width = 25;
+    }
+
     this.checkForLegendSort(e);
   }
 
