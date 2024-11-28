@@ -200,7 +200,7 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSelectedProject, (state, { project }) => {
     return {
       ...state,
-      selectedProject: project ? { ...state?.selectedProject, ...project } : null,
+      selectedProject: project === null ? null : { ...state?.selectedProject, ...project },
     };
   }),
   on(projectsActions.resetSelectedProject, (state) => ({
