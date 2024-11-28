@@ -23,6 +23,16 @@ describe('SubaddquoteComponent', () => {
     groups: [],
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacadeStub);
@@ -32,6 +42,7 @@ describe('SubaddquoteComponent', () => {
     estimateFacadeStub.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
+      declarations: [SubaddquoteComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -44,8 +55,8 @@ describe('SubaddquoteComponent', () => {
         DevextremeTestDoublesModule
       ],
       providers: [
-        SubaddquoteComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
       ],
     }).compileComponents();
@@ -95,11 +106,10 @@ describe('SubaddquoteComponent', () => {
       { estimateVersion: 2, expectedResponse: true },
     ].forEach((testCase) => {
       it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
         const testEstimate = {
           version: testCase.estimateVersion,
         } as Estimate;
-        estimateFacade.selectedEstimate$ = of(testEstimate);
+        estimateFacadeStub.selectedEstimate$ = of(testEstimate);
 
         const fixture = TestBed.createComponent(SubaddquoteComponent);
         const component = fixture.componentInstance;
@@ -110,8 +120,7 @@ describe('SubaddquoteComponent', () => {
     });
 
     it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(undefined);
+      estimateFacadeStub.selectedEstimate$ = of(undefined);
 
       const fixture = TestBed.createComponent(SubaddquoteComponent);
       const component = fixture.componentInstance;

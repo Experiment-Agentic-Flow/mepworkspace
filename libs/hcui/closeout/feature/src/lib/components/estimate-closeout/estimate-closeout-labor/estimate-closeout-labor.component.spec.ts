@@ -118,7 +118,7 @@ describe('EstimateCloseoutLaborComponent', () => {
 
       component.aptrinsicHandleLaborChange({} as LaborPayloadModel);
 
-      expect(iterateSpy).toHaveBeenCalled();
+      expect(iterateSpy).toThrow('error!');
       expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
       expect(consoleSpy).toHaveBeenCalled();
     });

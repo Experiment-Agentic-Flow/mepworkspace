@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
 import { GeneralExpensePricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { MockService } from 'ng-mocks';
@@ -19,6 +21,16 @@ describe('FinalgeneralexpenseComponent', () => {
     closeoutFacadeStub.setCloseoutNavModel = jest.fn();
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
       declarations: [FinalgeneralexpenseComponent],
       providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub }],
     }).compileComponents();

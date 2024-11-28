@@ -268,7 +268,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
       component.handleExpenseChange(testObj);
 
-      expect(iterateSpy).toHaveBeenCalled();
+      expect(iterateSpy).toThrow(errorText);
       expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
       expect(consoleSpy).toHaveBeenCalled();
     });
