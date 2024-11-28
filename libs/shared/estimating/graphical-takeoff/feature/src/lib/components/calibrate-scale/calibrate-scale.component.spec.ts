@@ -1,9 +1,6 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
-
-import { signal } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -16,6 +13,8 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoConfig, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CalibrateScalePaneComponent } from './calibrate-scale.component';
 

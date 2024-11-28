@@ -79,11 +79,11 @@
     "Price": "1.23",
     "DiscountMultiplier": "1.000",
     "NetPrice": "1.23",
-    "Labor": "1.230",
+    "Labor": "1.111",
     "PriceUnit": "1.23",
     "LaborUnit": "1.23",
     "TotalPrice": "2.00",
-    "TotalLabor": "2.000",
+    "TotalLabor": "1.807",
     "Notification": "",
     "Material": "Material123"
   },

@@ -10,7 +10,7 @@ describe('Distributor Pricing Reducer', () => {
       pricingRequestId: undefined,
       selectedDistributors: [],
       isApplyingPrices: false,
-      displayAlternatesItems: false
+      displayAlternatesItems: true,
     };
   });
 
@@ -108,12 +108,11 @@ describe('Distributor Pricing Reducer', () => {
     });
   });
 
-
   describe('displayAlternatesItems', () => {
     it('should set displayAlternatesItems', () => {
       const newState = distributorPricingReducer(
         { ...initialState, displayAlternatesItems: false },
-        DistributorPricingActions.displayAlternatesItems({displayItems: true})
+        DistributorPricingActions.displayAlternatesItems({ displayItems: true })
       );
 
       expect(newState.displayAlternatesItems).toBeTruthy();
