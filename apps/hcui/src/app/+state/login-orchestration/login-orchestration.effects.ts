@@ -75,7 +75,8 @@ export class LoginOrchestrationEffects {
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
     private featureFlagsApi: FeatureFlagsApi,
-    private previousRouteService: PreviousRouteService 
+    private previousRouteService: PreviousRouteService,
+    private activatedRoute: ActivatedRoute 
   ) {}
 
   userAccessError$ = createEffect(
@@ -212,8 +213,9 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
+        const previousUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
         if(this.previousRouteService.previousUrl.includes("create-estimate")) {
-          this.router.navigateByUrl(this.previousRouteService.previousUrl);
+          this.router.navigateByUrl(previousUrl);
         }
         else{
           this.router.navigate(['all-estimates']);
