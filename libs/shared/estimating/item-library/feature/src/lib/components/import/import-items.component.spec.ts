@@ -63,7 +63,6 @@ describe('ImportItemsComponent', () => {
   });
 
   it('ngOnChanges- on isPopupVisible changed', () => {
-    initComponent();
     component.invalidFileFormat = true;
     component.ngOnChanges({ isPopupVisible: new SimpleChange(true, false, false) });
     expect(component.invalidFileFormat).toBeFalsy();
