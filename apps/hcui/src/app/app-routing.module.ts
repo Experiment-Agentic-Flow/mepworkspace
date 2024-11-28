@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
+  CreateEstimateResolverService,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -226,6 +227,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
+      CreateEstimateResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
