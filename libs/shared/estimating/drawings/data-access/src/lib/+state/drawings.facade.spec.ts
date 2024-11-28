@@ -158,13 +158,33 @@ describe('DrawingsFacade', () => {
   describe('drawingsConverted$', () => {
     it('should provide the number of drawings converted', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsConverted, 5);
+      store.overrideSelector(drawingsQuery.getDrawingsConverted, [
+        {
+          name: 'drawing-1',
+          completedSuccessfully: false,
+        },
+        {
+          name: 'drawing-id-7',
+          completedSuccessfully: false,
+        }
+
+      ]);
 
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
       subject.drawingsConverted$.subscribe((total) => emits.push(total));
-      expect(emits[0]).toEqual(5);
+      expect(emits[0]).toEqual([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: false,
+        },
+        {
+          name: 'drawing-id-7',
+          completedSuccessfully: false,
+        }
+
+      ]);
     });
   });
 
