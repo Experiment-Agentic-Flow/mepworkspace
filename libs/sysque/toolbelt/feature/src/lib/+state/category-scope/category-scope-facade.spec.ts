@@ -1269,6 +1269,6 @@ describe('CategoryScopeFacade', () => {
     facade.showReportIssue(fittingId);
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, fittingId);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, [fittingId]);
   });
 });
