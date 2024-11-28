@@ -1,0 +1,15 @@
+<div class="container" *transloco="let t; read: 'drawingsFeature'">
+  <div class="circular-progress" [style.background]="currentProgressStyle()">
+    <div class="image-container"><img src="assets/estimation/images/conversion_path.png" /></div>
+  </div>
+  <div *transloco="let t; read: 'drawingsFeature'">
+    <div class="converted-text">
+      {{
+        t('drawings.drawingsConvertedProgressText',{
+          drawingsConverted: drawingsUploaded(), 
+          totalDrawingToConvert: drawingsToUpload()
+        })
+      }}
+    </div>
+  </div>
+</div>

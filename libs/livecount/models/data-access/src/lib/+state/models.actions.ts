@@ -1,4 +1,4 @@
-import { AddModelDetails, Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -28,8 +28,11 @@ export const addModelSuccess = createAction(
   props<{ isSuccess: boolean; model: AddModelDetails }>()
 );
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
-export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ model: Model3D }>());
-export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());
+export const updateModel = createAction(
+  ModelsActionTypes.updateModel,
+  props<{ update3DModelRequest: Update3DModelRequest }>()
+);
+export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ update3DModelRequest: Update3DModelRequest }>());
 export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);

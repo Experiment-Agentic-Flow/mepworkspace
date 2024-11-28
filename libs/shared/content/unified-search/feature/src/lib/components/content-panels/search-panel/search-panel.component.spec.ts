@@ -22,6 +22,8 @@ describe('SearchPanelComponent', () => {
     } as ISearchPanelComponent;
   };
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const componentCreatorServiceStub = MockService(ComponentCreatorService, {
       loadComponent() {
         return EMPTY;
@@ -62,12 +64,12 @@ describe('SearchPanelComponent', () => {
     const searchProviderService = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
     searchProviderService.selectedSearchProvider$ = of(<any>{ id: '1' });
     const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-    componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(EMPTY);
+    componentCreatorService.loadComponent = jest.fn().mockName('loadComponent').mockReturnValue(EMPTY);
 
     component.ngOnInit();
 
     expect(componentCreatorService.loadComponent).toHaveBeenCalledWith(
-      jasmine.any(ContentHostDirective),
+      expect.any(ContentHostDirective),
       '1',
       'searchBar'
     );
@@ -125,7 +127,7 @@ describe('SearchPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+      searchFacade.updateSearchTerm = jest.fn().mockName('updateSearchTerm');
 
       const mockComponent = getMockSearchComponent();
 
@@ -141,7 +143,7 @@ describe('SearchPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       searchProviderFacade.searchProviders$ = of(<any>[{ id: '1' }, { id: '2' }]);
-      spyOn(searchProviderFacade, 'selectSearchProvider');
+      jest.spyOn(searchProviderFacade, 'selectSearchProvider');
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
       const mockComponent = getMockSearchComponent();
@@ -159,7 +161,7 @@ describe('SearchPanelComponent', () => {
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1' });
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+      searchFacade.updateSearchTerm = jest.fn().mockName('updateSearchTerm');
 
       const mockComponent = getMockSearchComponent();
 
@@ -179,10 +181,10 @@ describe('SearchPanelComponent', () => {
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
       const mockComponent = getMockSearchComponent();
-      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(mockComponent));
+      componentCreatorService.loadComponent = jest.fn().mockName('loadComponent').mockReturnValue(of(mockComponent));
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+      searchFacade.updateSearchTerm = jest.fn().mockName('updateSearchTerm');
 
       const testFixture = TestBed.createComponent(SearchPanelComponent);
       component = testFixture.componentInstance;
@@ -201,10 +203,10 @@ describe('SearchPanelComponent', () => {
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
       const searchFacade = TestBed.inject(SearchFacade) as SearchFacade;
-      searchFacade.updateSearchTerm = jasmine.createSpy('updateSearchTerm');
+      searchFacade.updateSearchTerm = jest.fn().mockName('updateSearchTerm');
 
       const mockComponent = getMockSearchComponent();
-      componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(mockComponent));
+      componentCreatorService.loadComponent = jest.fn().mockName('loadComponent').mockReturnValue(of(mockComponent));
 
       const testFixture = TestBed.createComponent(SearchPanelComponent);
       component = testFixture.componentInstance;

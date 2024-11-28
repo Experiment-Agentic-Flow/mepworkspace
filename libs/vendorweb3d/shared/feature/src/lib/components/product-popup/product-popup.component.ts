@@ -9,11 +9,13 @@ import {
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  Vendorweb3dDownloadFilesFacade,
+  Vendorweb3dGuestTermsFacade,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 @Component({
@@ -48,7 +50,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   constructor(
     private popupService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private authenticateFacade: MepAuthenticateFacade,
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
@@ -63,6 +65,55 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.downloading$ = this.fileDownloadService.downloading;
+  }
+
+  closePopup(): void {
+    this.popupService.switchPopup(false, PopupType.Product);
+    this.popupService.setData(null);
+  }
+
+  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+    if (!this.hasExtendedAccess) {
+      this.promptUserToAuthenticate();
+      return;
+    }
+    this.selectedFileId = selectedFileId;
+    this.setupToastConfig(ActionType.AddToDownload);
+    this.displayToastNotification();
+    this.downloadFilesFacade.addDownloads(this.getFilesToDownload());
+  }
+
+  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
+    this.selectedFileId = selectedFileId;
+    this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
+      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
+        this.guestTermsService.setTermsPopupType(PopupType.Product);
+        this.popupService.switchPopup(true, PopupType.Guest);
+      } else {
+        this.hideRoutePopupResolver(this.hideRoutePopup);
+      }
+    });
+  }
+
+  hideRoutePopupResolver(hidePopup: boolean): void {
+    if (!hidePopup) {
+      this.showRouteFolderPopup();
+    } else {
+      this.startFileDownload();
+    }
+  }
+
+  openDownloadList(): void {
+    this.switchPopups();
+  }
+
+  openDownloadHistory(): void {
+    this.switchPopups();
+    this.fileDownloadService.openHistoryTab.next(true);
+  }
+
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
   }
 
   private checkUserAccess(): void {
@@ -110,22 +161,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     }));
   }
 
-  closePopup(): void {
-    this.popupService.switchPopup(false, PopupType.Product);
-    this.popupService.setData(null);
-  }
-
-  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
-    if (!this.hasExtendedAccess) {
-      this.promptUserToAuthenticate();
-      return;
-    }
-    this.selectedFileId = selectedFileId;
-    this.setupToastConfig(ActionType.AddToDownload);
-    this.displayToastNotification();
-    this.searchFacade.addDownloads(this.getFilesToDownload());
-  }
-
   private promptUserToAuthenticate(): void {
     this.popupService.switchPopup(true, PopupType.SignIn);
   }
@@ -140,41 +175,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     );
   }
 
-  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
-    this.selectedFileId = selectedFileId;
-    this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
-      if (!acceptedGuestTerms && !this.hasExtendedAccess) {
-        this.guestTermsService.setTermsPopupType(PopupType.Product);
-        this.popupService.switchPopup(true, PopupType.Guest);
-      } else {
-        this.hideRoutePopupResolver(this.hideRoutePopup);
-      }
-    });
-  }
-
-  hideRoutePopupResolver(hidePopup: boolean): void {
-    if (!hidePopup) {
-      this.showRouteFolderPopup();
-    } else {
-      this.startFileDownload();
-    }
-  }
-
   private showRouteFolderPopup(): void {
     this.popupService.switchPopup(true, PopupType.RouteFolder);
   }
 
   private startFileDownload(): void {
     this.fileDownloadService.downloadFilesInit.next(true);
-  }
-
-  openDownloadList(): void {
-    this.switchPopups();
-  }
-
-  openDownloadHistory(): void {
-    this.switchPopups();
-    this.fileDownloadService.openHistoryTab.next(true);
   }
 
   private switchPopups(): void {
@@ -195,9 +201,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private displayToastNotification(): void {
     this.showToastNotification = true;
-    setTimeout(() => {
-      this.showToastNotification = false;
-    }, 6000);
   }
 
   private initializeDownloadProcess(): void {
