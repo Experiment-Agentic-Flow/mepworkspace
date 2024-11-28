@@ -172,7 +172,6 @@ export class ItemLibraryGridColumnDefinition {
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 99999.0,
           message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.maxRangeError`)}`,
         }),
       ],
