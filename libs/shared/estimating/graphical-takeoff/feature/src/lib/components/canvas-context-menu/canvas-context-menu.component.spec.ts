@@ -1,17 +1,18 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  ActiveCanvasService,
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
+  AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
+  ContextEventsProcessor,
   ContextInfo,
   ContextProcessor,
-  CursorEventsProcessor,
   KeyboardEventsHandler,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -21,11 +22,11 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
 describe('CanvasContextMenuComponent', () => {
@@ -34,19 +35,18 @@ describe('CanvasContextMenuComponent', () => {
 
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
-  let activeCanvasService: ActiveCanvasService;
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
-  let annotationsApi: AnnotationsApi;
-  let annotationClipboard: AnnotationClipboard;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationMergeProcessor: AnnotationMergeProcessor;
+  let annotationsApi: AnnotationsApi;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let canvasManager: CanvasManager;
+  let contextEventsProcessor: ContextEventsProcessor;
   let contextProcessor: ContextProcessor;
-  let cursorProcessor: CursorEventsProcessor;
-  let keyboardEventsHandler: KeyboardEventsHandler;
-  let stateService: StateService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let drawingsApi: DrawingsApi;
+  let keyboardEventsHandler: KeyboardEventsHandler;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
     stateService = {
@@ -54,21 +54,15 @@ describe('CanvasContextMenuComponent', () => {
       enableAddersElevation$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableMultiPageRuns$: of(true),
-      linkAnnotationGroup: jasmine.createSpy('stateService.linkAnnotationGroup') as any,
+      linkAnnotationGroup: jest.fn() as any,
     } as StateService;
-
-    activeCanvasService = MockService(ActiveCanvasService);
-    spyOnAllFunctions(activeCanvasService);
 
     annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
     spyOnAllFunctions(annotationAddPointProcessor);
 
     annotationsApi = MockService(AnnotationsApi, {
-      setOrderAndSaveAnnotationGroups: jasmine.createSpy('annotationsApi.setOrderAndSaveAnnotationGroups'),
+      setOrderAndSaveAnnotationGroups: jest.fn(),
     });
-
-    annotationClipboard = MockService(AnnotationClipboard);
-    spyOnAllFunctions(annotationClipboard);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
@@ -76,11 +70,12 @@ describe('CanvasContextMenuComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    contextEventsProcessor = MockService(ContextEventsProcessor);
+    spyOnAllFunctions(contextEventsProcessor);
+
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
-
-    cursorProcessor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorProcessor);
+    jest.spyOn(contextProcessor, 'canCopy').mockReturnValue({ visible: false, disabled: false });
 
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
@@ -88,8 +83,13 @@ describe('CanvasContextMenuComponent', () => {
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      takeoffInProgress: signal(undefined),
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    annotationMergeProcessor = MockService(AnnotationMergeProcessor);
+    spyOnAllFunctions(annotationMergeProcessor);
 
     drawingsApi = MockService(DrawingsApi, {
       get activeDrawingScale$() {
@@ -114,15 +114,14 @@ describe('CanvasContextMenuComponent', () => {
         }),
       ],
       providers: [
-        { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
-        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: ContextEventsProcessor, useValue: contextEventsProcessor },
         { provide: ContextProcessor, useValue: contextProcessor },
-        { provide: CursorEventsProcessor, useValue: cursorProcessor },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -148,7 +147,7 @@ describe('CanvasContextMenuComponent', () => {
     it('should show nothing if e is falsy', () => {
       createComponent().onShowing(null);
 
-      expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
+      expect(contextEventsProcessor.onContextMenu).not.toHaveBeenCalled();
     });
 
     let e;
@@ -159,7 +158,7 @@ describe('CanvasContextMenuComponent', () => {
     it('should show nothing if jQEvent is falsy', () => {
       createComponent().onShowing(e);
 
-      expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
+      expect(contextEventsProcessor.onContextMenu).not.toHaveBeenCalled();
       expect(e.cancel).not.toBe(true);
     });
 
@@ -171,7 +170,7 @@ describe('CanvasContextMenuComponent', () => {
       it('should show nothing if contextInfo is falsy', () => {
         createComponent().onShowing(e);
 
-        expect(cursorProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
+        expect(contextEventsProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
         expect(component.items.length).toBe(0);
       });
 
@@ -179,13 +178,13 @@ describe('CanvasContextMenuComponent', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
           contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
-          (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
+          (contextEventsProcessor.onContextMenu as any).mockReturnValue(contextInfo);
         });
 
         describe('undoInRunMenuItem', () => {
           it('should show undo item if run supports undo and not disabled', () => {
-            (contextProcessor.canUndoInRun as any).and.returnValue(true);
-            (contextProcessor.undoDisabled as any).and.returnValue(false);
+            (contextProcessor.canUndoInRun as any).mockReturnValue(true);
+            (contextProcessor.undoDisabled as any).mockReturnValue(false);
 
             createComponent().onShowing(e);
 
@@ -199,8 +198,8 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should disable undo when run supports undo but undo has been disabled', () => {
-            (contextProcessor.canUndoInRun as any).and.returnValue(true);
-            (contextProcessor.undoDisabled as any).and.returnValue(true);
+            (contextProcessor.canUndoInRun as any).mockReturnValue(true);
+            (contextProcessor.undoDisabled as any).mockReturnValue(true);
 
             createComponent().onShowing(e);
 
@@ -211,8 +210,8 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should not show undo item if run does not support undo', () => {
-            (contextProcessor.canUndoInRun as any).and.returnValue(false);
-            (contextProcessor.undoDisabled as any).and.returnValue(false);
+            (contextProcessor.canUndoInRun as any).mockReturnValue(false);
+            (contextProcessor.undoDisabled as any).mockReturnValue(false);
 
             createComponent().onShowing(e);
 
@@ -224,8 +223,8 @@ describe('CanvasContextMenuComponent', () => {
 
         describe('nextInDrawingCompareMenuItem', () => {
           it('should show next item if run supports next and not disabled', () => {
-            (contextProcessor.canNextInDrawingCompare as any).and.returnValue(true);
-            (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(false);
+            (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(true);
+            (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
 
             createComponent().onShowing(e);
 
@@ -239,8 +238,8 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should disable next when run supports next but next has been disabled', () => {
-            (contextProcessor.canNextInDrawingCompare as any).and.returnValue(true);
-            (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(true);
+            (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(true);
+            (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(true);
 
             createComponent().onShowing(e);
 
@@ -251,8 +250,8 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should not show next item if run does not support undo', () => {
-            (contextProcessor.canNextInDrawingCompare as any).and.returnValue(false);
-            (contextProcessor.nextDisabledInDrawingCompare as any).and.returnValue(false);
+            (contextProcessor.canNextInDrawingCompare as any).mockReturnValue(false);
+            (contextProcessor.nextDisabledInDrawingCompare as any).mockReturnValue(false);
 
             createComponent().onShowing(e);
 
@@ -263,7 +262,7 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         it('should show commit item if run can be ended', () => {
-          (contextProcessor.canEndRun as any).and.returnValue(true);
+          (contextProcessor.canEndRun as any).mockReturnValue(true);
 
           createComponent().onShowing(e);
 
@@ -276,7 +275,7 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         it('should show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is true', () => {
-          (contextProcessor.canMultiPageRun as any).and.returnValue(true);
+          (contextProcessor.canMultiPageRun as any).mockReturnValue(true);
           stateService.enableMultiPageRuns$ = of(true);
 
           createComponent().onShowing(e);
@@ -288,7 +287,7 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         it('should not show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is false', () => {
-          (contextProcessor.canMultiPageRun as any).and.returnValue(true);
+          (contextProcessor.canMultiPageRun as any).mockReturnValue(true);
           stateService.enableMultiPageRuns$ = of(false);
 
           createComponent().onShowing(e);
@@ -300,7 +299,7 @@ describe('CanvasContextMenuComponent', () => {
         describe('AddersAndElevations', () => {
           describe('Adders (vertical length is type Adder)', () => {
             it('should show enable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
 
               createComponent();
               component.adderElevationPaneOpen = false;
@@ -315,7 +314,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should not show adders item if canToggleAddersAndElevations is false', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -326,7 +325,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
               stateService.enableAddersElevation$ = of(false);
 
               createComponent().onShowing(e);
@@ -338,7 +337,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
 
               createComponent();
               component.adderElevationPaneOpen = true;
@@ -361,7 +360,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show enable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
 
               component.adderElevationPaneOpen = false;
               component.onShowing(e);
@@ -375,7 +374,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is false', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(false);
 
               component.onShowing(e);
 
@@ -386,7 +385,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
               component['isAddersAndElevationsEnabled'] = false;
 
               component.onShowing(e);
@@ -398,7 +397,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
-              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
 
               component.adderElevationPaneOpen = true;
               component.onShowing(e);
@@ -415,9 +414,9 @@ describe('CanvasContextMenuComponent', () => {
 
         describe('activeDrawingScale$', () => {
           it('should return isIsometric as true when scale type is NoScale ', () => {
-            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
-              of({ scaleType: ScaleType.NoScale } as Scale)
-            );
+            jest
+              .spyOn(drawingsApi, 'activeDrawingScale$', 'get')
+              .mockReturnValue(of({ scaleType: ScaleType.NoScale } as Scale));
 
             createComponent();
 
@@ -425,16 +424,16 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should return isIsometric as false when scale type is not NoScale', () => {
-            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(
-              of({ scaleType: ScaleType.Imperial } as Scale)
-            );
+            jest
+              .spyOn(drawingsApi, 'activeDrawingScale$', 'get')
+              .mockReturnValue(of({ scaleType: ScaleType.Imperial } as Scale));
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();
           });
 
           it('should return isIsometric as false when scale is undefined', () => {
-            spyOnProperty(drawingsApi, 'activeDrawingScale$', 'get').and.returnValue(of(undefined));
+            jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(of(undefined));
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();
@@ -442,7 +441,7 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         it('should show cancel item if run can be canceled', () => {
-          (contextProcessor.canCancelRun as any).and.returnValue(true);
+          (contextProcessor.canCancelRun as any).mockReturnValue(true);
 
           createComponent().onShowing(e);
 
@@ -455,19 +454,18 @@ describe('CanvasContextMenuComponent', () => {
         });
 
         it('should not show Copy item if is not selected object ', () => {
-          (contextProcessor.canCopy as any).and.returnValue(false);
+          (contextProcessor.canCopy as any).mockReturnValue(false);
 
           createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'copyMenuItem');
           expect(item).toBeUndefined();
 
-          expect(annotationClipboard.copy).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffFacade.copy).not.toHaveBeenCalled();
         });
 
         it('should show Paste item if is not selected object and exist clipboard', () => {
-          (contextProcessor.canPaste as any).and.returnValue(true);
-          (annotationClipboard.canPaste as any).and.returnValue(true);
+          (contextProcessor.canPaste as any).mockReturnValue(true);
 
           createComponent().onShowing(e);
 
@@ -476,19 +474,18 @@ describe('CanvasContextMenuComponent', () => {
           expect(item.text).toBe('canvas.contextMenu.paste');
 
           item.callback();
-          expect(annotationClipboard.paste).toHaveBeenCalledWith();
+          expect(sharedGraphicalTakeoffFacade.paste).toHaveBeenCalledWith();
         });
 
         it('should not show the "Paste" item if not exist clipboard', () => {
-          (contextProcessor.canPaste as any).and.returnValue(true);
-          (annotationClipboard.canPaste as any).and.returnValue(false);
+          (contextProcessor.canPaste as any).mockReturnValue(false);
 
           createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeUndefined();
 
-          expect(annotationClipboard.paste).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffFacade.paste).not.toHaveBeenCalled();
         });
 
         describe('selectedObject', () => {
@@ -500,7 +497,7 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Bring Forward and Backwards', () => {
             it('should show bring to front item if z order can be changed', () => {
-              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+              (contextProcessor.canChangeZOrder as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -509,7 +506,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.bringToFront');
 
               item.callback();
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
+              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
                 [selectedObject.groupId],
                 'front'
               );
@@ -517,7 +514,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show bring forward item if z order can be changed', () => {
-              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+              (contextProcessor.canChangeZOrder as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -527,7 +524,7 @@ describe('CanvasContextMenuComponent', () => {
 
               item.callback();
 
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
+              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
                 [selectedObject.groupId],
                 'forward'
               );
@@ -535,7 +532,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show send backward item if z order can be changed', () => {
-              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+              (contextProcessor.canChangeZOrder as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -544,7 +541,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.sendBackward');
 
               item.callback();
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
+              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
                 [selectedObject.groupId],
                 'backward'
               );
@@ -552,7 +549,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show send to back item if z order can be changed', () => {
-              (contextProcessor.canChangeZOrder as any).and.returnValue(true);
+              (contextProcessor.canChangeZOrder as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -561,7 +558,7 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.sendToBack');
 
               item.callback();
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
+              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledExactlyOnceWith(
                 [selectedObject.groupId],
                 'back'
               );
@@ -581,7 +578,7 @@ describe('CanvasContextMenuComponent', () => {
               ] as ContextInfo['groups'];
               contextInfo.groups = groups;
 
-              (contextProcessor.canToggleLock as any).and.returnValue(true);
+              (contextProcessor.canToggleLock as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -600,7 +597,7 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Add to Run', () => {
             it('should show the "Add to Run" item if the selected object support add to run', () => {
-              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
+              (contextProcessor.canAddToRun as jest.Mock).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -613,7 +610,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should NOT display the "Add to Run" if the selected object doesn\'t support add to run', () => {
-              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(false);
+              (contextProcessor.canAddToRun as jest.Mock).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -627,7 +624,7 @@ describe('CanvasContextMenuComponent', () => {
               contextInfo.selectedObject.groupId = 'test-group-id';
               contextInfo.selectedObject.id = 'test-id';
               contextInfo.selectedObject.counted = false;
-              (contextProcessor.canToggleIncludeInCount as any).and.returnValue(true);
+              (contextProcessor.canToggleIncludeInCount as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -647,7 +644,7 @@ describe('CanvasContextMenuComponent', () => {
               contextInfo.selectedObject.groupId = 'test-group-id';
               contextInfo.selectedObject.id = 'test-id';
               contextInfo.selectedObject.counted = true;
-              (contextProcessor.canToggleIncludeInCount as any).and.returnValue(true);
+              (contextProcessor.canToggleIncludeInCount as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -668,7 +665,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Add Point" item if the selected object supports add point', () => {
               selectedObject.groupType = 'groupType';
               selectedObject.groupId = 'test-group-Id';
-              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
+              (contextProcessor.canAddPointToLine as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -678,7 +675,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
-              (contextProcessor.canAddPointToLine as any).and.returnValue(false);
+              (contextProcessor.canAddPointToLine as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -690,7 +687,7 @@ describe('CanvasContextMenuComponent', () => {
               const group = [{ id: 'test' }] as FabricLengthTakeoffAnnotation[];
               contextInfo.canvasClickPoint = point;
               contextInfo.groups = [group];
-              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
+              (contextProcessor.canAddPointToLine as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -709,7 +706,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should show the "Split" item if the selected object supports split', () => {
               selectedObject.groupType = 'groupType';
               selectedObject.groupId = 'test-group-Id';
-              (contextProcessor.canSplit as any).and.returnValue(true);
+              (contextProcessor.canSplit as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -719,7 +716,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
-              (contextProcessor.canSplit as any).and.returnValue(false);
+              (contextProcessor.canSplit as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -729,14 +726,14 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Split" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-              (contextProcessor.canSplit as any).and.returnValue(true);
+              (contextProcessor.canSplit as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
               expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
             });
             it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem when split is chosen', () => {
-              (contextProcessor.canSplit as any).and.returnValue(true);
+              (contextProcessor.canSplit as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -755,7 +752,7 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Merge Annotations', () => {
             it('should show the "Merge" item if the selected object supports merge', () => {
-              (contextProcessor.canMerge as any).and.returnValue(true);
+              (contextProcessor.canMerge as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -765,7 +762,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
-              (contextProcessor.canMerge as any).and.returnValue(false);
+              (contextProcessor.canMerge as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -775,7 +772,7 @@ describe('CanvasContextMenuComponent', () => {
             it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-              (contextProcessor.canMerge as any).and.returnValue(true);
+              (contextProcessor.canMerge as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -783,19 +780,20 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should call activateMergeMode when merge is chosen', () => {
-              (contextProcessor.canMerge as any).and.returnValue(true);
+              contextInfo.selectedObject = { groupId: 'test-group-id' };
+              (contextProcessor.canMerge as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               item.callback();
 
-              expect(canvasManager.activateMergeMode).toHaveBeenCalledWith(contextInfo);
+              expect(annotationMergeProcessor.startMerge).toHaveBeenCalledWith(contextInfo.selectedObject);
             });
           });
 
           describe('Delete', () => {
             it('should not show the "Delete" item if the activeRun is in progress', () => {
-              (contextProcessor.canDelete as any).and.returnValue(false);
+              (contextProcessor.canDelete as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -806,7 +804,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show the "Delete" item if the activeRun is not in progress', () => {
-              (contextProcessor.canDelete as any).and.returnValue(true);
+              (contextProcessor.canDelete as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -822,8 +820,10 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Copy', () => {
             it('should show the "Copy" item if the selected object can be copy', () => {
-              (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
-              (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(true);
+              jest.spyOn(contextProcessor, 'canCopy').mockReturnValue({
+                visible: true,
+                disabled: false,
+              });
 
               createComponent().onShowing(e);
 
@@ -832,16 +832,16 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.disabled).toBeFalsy();
               expect(item.text).toBe('canvas.contextMenu.copy');
 
-              expect(annotationClipboard.canCopy).toHaveBeenCalled();
-
               item.callback();
-              expect(annotationClipboard.copy).toHaveBeenCalledWith();
+              expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalledWith();
             });
 
             it('should show disabled "Copy" item if selected object can\'t copy', () => {
-              (contextProcessor.canAddToRun as jasmine.Spy).and.returnValue(true);
-              (contextProcessor.canCopy as jasmine.Spy).and.returnValue(true);
-              (annotationClipboard.canCopy as jasmine.Spy).and.returnValue(false);
+              (contextProcessor.canAddToRun as jest.Mock).mockReturnValue(true);
+              jest.spyOn(contextProcessor, 'canCopy').mockReturnValue({
+                visible: true,
+                disabled: true,
+              });
 
               createComponent().onShowing(e);
 
@@ -851,10 +851,8 @@ describe('CanvasContextMenuComponent', () => {
               expect(copyItem.cssStyle).toBeFalsy();
               expect(copyItem.text).toBe('canvas.contextMenu.copy');
 
-              expect(annotationClipboard.canCopy).toHaveBeenCalled();
-
               copyItem.callback();
-              expect(annotationClipboard.copy).toHaveBeenCalledWith();
+              expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalledWith();
 
               const addToRunItem = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(addToRunItem).toBeDefined();
@@ -865,20 +863,20 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Paste', () => {
             it('should not show the "Paste" item if is selected object', () => {
-              (contextProcessor.canPaste as any).and.returnValue(false);
+              (contextProcessor.canPaste as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
               const item = component.items.find((x) => x.id === 'pasteMenuItem');
               expect(item).toBeUndefined();
 
-              expect(annotationClipboard.paste).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.paste).not.toHaveBeenCalled();
             });
           });
 
           describe('Link to Estimating', () => {
             it('should not show the "Link to Estimating" item if cannot link', () => {
-              (contextProcessor.canLinkToEstimating as any).and.returnValue(false);
+              (contextProcessor.canLinkToEstimating as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -887,9 +885,9 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show the "Link to Estimating" item if can link', () => {
-              (contextProcessor.canLinkToEstimating as any).and.returnValue(true);
+              (contextProcessor.canLinkToEstimating as any).mockReturnValue(true);
               contextInfo.selectedObject = { groupId: 'test-group-id' };
-              spyOnProperty(activeCanvasService, 'takeoffInProgress', 'get').and.returnValue({
+              sharedGraphicalTakeoffFacade.takeoffInProgress = signal({
                 takeoffId: 'test-takeoff-id',
               } as TakeoffInProgress);
 
@@ -906,7 +904,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should not show the "Cancel" item if cannot cancel link step', () => {
-              (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(false);
+              (contextProcessor.canCancelLinkToEstimating as any).mockReturnValue(false);
 
               createComponent().onShowing(e);
 
@@ -915,7 +913,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should show the "Cancel" item if cannot cancel link step', () => {
-              (contextProcessor.canCancelLinkToEstimating as any).and.returnValue(true);
+              (contextProcessor.canCancelLinkToEstimating as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
 
@@ -935,7 +933,7 @@ describe('CanvasContextMenuComponent', () => {
 
   describe('onItemClick()', () => {
     it('should call the item callback', () => {
-      const callback = jasmine.createSpy('callback');
+      const callback = jest.fn();
       createComponent().onItemClick({
         itemData: {
           id: '',

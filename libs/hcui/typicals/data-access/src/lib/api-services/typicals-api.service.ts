@@ -14,7 +14,9 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class TypicalsApiService implements TypicalsApi {
-  constructor(private typicalsFacade: TypicalsFacade) {
+  constructor(
+    private typicalsFacade: TypicalsFacade
+  ) {
     this.isTypicalSuccessfullyCreated$ = this.typicalsFacade.isTypicalSuccessfullyCreated$;
     this.itemsSuccesfullyAddedToTypical$ = this.typicalsFacade.itemsSuccesfullyAddedToTypical$;
     this.isTypicalSuccessfullyUpdated$ = this.typicalsFacade.isTypicalSuccessfullyUpdated$;
@@ -26,4 +28,9 @@ export class TypicalsApiService implements TypicalsApi {
   getTypicalDefinition(estimateId: string, id: string) {
     this.typicalsFacade.getTypicalDefinition(estimateId, id);
   }
+
+  resetTypical() {
+    this.typicalsFacade.resetTypical();
+  }
+
 }

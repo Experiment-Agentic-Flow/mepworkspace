@@ -108,7 +108,9 @@ describe('CategoryScopeFacade', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
   };
 
   beforeEach(() => {
@@ -217,7 +219,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable', '11.4');
     expect(result).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
@@ -280,7 +282,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -342,7 +344,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -404,7 +406,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -466,7 +468,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable', '11.4');
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
@@ -1027,7 +1029,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
       const item: Item = { id: '1' } as Item;
       fittingList.id = '1';
@@ -1049,7 +1053,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
@@ -1079,7 +1085,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
@@ -1110,7 +1118,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1142,7 +1152,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1173,7 +1185,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
@@ -1203,7 +1217,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(mockDockedState);
@@ -1233,10 +1249,22 @@ describe('CategoryScopeFacade', () => {
     const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
 
     // Act
-    const result =- await firstValueFrom(facade.isTooltipOn());
+    const result = await firstValueFrom(facade.isTooltipOn());
 
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.IsTooltipOn);
     expect(result).toBeTruthy();
+  });
+
+  it('should call backendService.messageHandler.sendRequestAsync with "ShowReportIssue"', () => {
+    // Arrange
+    const fittingId = '344';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+
+    // Act
+    facade.showReportIssue(fittingId);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, fittingId);
   });
 });

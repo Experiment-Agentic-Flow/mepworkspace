@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/legacy/util/src/test.ts",
         "tsConfig": "libs/shared/legacy/util/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/legacy/util/karma.conf.js"
+        "jestConfig": "libs/shared/legacy/util/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-util"]
     }

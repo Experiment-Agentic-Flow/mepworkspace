@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { NotificationCardComponent } from '@hcworkspace/hcui/shared/ui';
+import { NotificationCardComponent } from '@hcworkspace/shared/user-interface/mep-notification-card';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';

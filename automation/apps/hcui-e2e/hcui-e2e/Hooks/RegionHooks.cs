@@ -75,6 +75,10 @@ namespace hcui_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
+
+        // Commenting this method to check the CICD Build issue
+        // webDriverManager.SetupNetworkLogging();
+
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -149,6 +153,18 @@ namespace hcui_e2e.Hooks
         _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
         _commonHelper.SelectMenuFromMyContent("Item Library");
         _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      }
+    }
+
+    [AfterScenario]
+    public void CleanupItemLibraryTradeService()
+    {
+      var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
+
+      if (myContent == "Item Library-Trade Service")
+      {
+        _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+        _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
       }
     }
 

@@ -7,9 +7,16 @@ import {
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import * as EstimateActions from './estimates.actions';
 import { cloneDeep } from 'lodash';
+import * as EstimateActions from './estimates.actions';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
+
+/**
+ *  see: https://github.com/btroncone/ngrx-store-localstorage?tab=readme-ov-file#target-depth-configuration
+ */
+export const ESTIMATES_LOCAL_STORAGE_SYNC_KEYS = {
+  [ESTIMATES_FEATURE_KEY]: ['selectedEstimate', 'selectedSubJob', 'loaded'],
+};
 
 export interface EstimatesState {
   allEstimatesInfo: EstimateInfo[];
@@ -18,7 +25,6 @@ export interface EstimatesState {
   selectedEstimateLoaded: boolean;
   error?: any;
   selectedPhysicalDrawingId?: string;
-  estimatesNavigationList: { [estimateId: string]: string };
   isSpinnerVisible: boolean;
   isActionResultSuccessfull: boolean;
   selectedSubJob?: SubJob;
@@ -41,7 +47,6 @@ export const initialState: EstimatesState = {
   loaded: false,
   selectedEstimateLoaded: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {},
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
   selectedSubJob: null,
@@ -70,12 +75,12 @@ const estimatesReducer = createReducer(
     ...state,
     allEstimatesInfo: action.estimates,
     loaded: true,
-    isSpinnerVisible: false
+    isSpinnerVisible: false,
   })),
 
   on(EstimateActions.loadAllEstimatesInfoFailure, (state) => ({
     ...state,
-    isSpinnerVisible: false
+    isSpinnerVisible: false,
   })),
   on(EstimateActions.selectEstimate, (state) => ({
     ...state,

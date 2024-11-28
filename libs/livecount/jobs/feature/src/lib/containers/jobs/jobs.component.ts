@@ -57,7 +57,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   constructor(
     private jobsPageConfig: JobsPageConfig,
     private stateService: StateService,
-    public estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi,
     private authenticateApi: AuthenticateApi,
     private projectsApi: ProjectsApi,
     private translocoService: TranslocoService,
@@ -72,9 +72,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    this.stateService.featureFlagData$.pipe(
-      takeUntilDestroyed(this.destroy)
-    ).subscribe((featureFlagData) => {
+    this.stateService.featureFlagData$.pipe(takeUntilDestroyed(this.destroy)).subscribe((featureFlagData) => {
       if (featureFlagData.LC_AllJobsPage) {
         this.jobsPageConfig.resetSelectedData();
       }
@@ -100,15 +98,19 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
+    if (this.jobsPageConfig.refreshEstimatesInfo) {
+      this.estimatesApi.loadAllEstimatesInfo(null);
+    }
+
+    this.isOnEditJob$.subscribe((isOnEdit) => (this.isOnManageEstimate = isOnEdit));
 
     combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
       .pipe(
         filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe(([estimate, isEditJobClicked]) => {
+      .subscribe(([estimate, _]) => {
         this.selectedEstimate = { ...estimate };
-        this.isOnManageEstimate = isEditJobClicked;
         this.isCreateJobPopUpVisible = true;
       });
 
@@ -119,6 +121,10 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
           this.isSelectedEstimateProjectDeleted = true;
         }
       });
+  }
+
+  get isDataLoaded(): boolean {
+    return this.estimatesApi.loaded();
   }
 
   onCreateEstimate() {

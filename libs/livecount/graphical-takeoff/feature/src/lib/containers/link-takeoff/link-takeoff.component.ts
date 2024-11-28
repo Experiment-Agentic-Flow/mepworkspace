@@ -19,7 +19,7 @@ export class LinkTakeoffComponent {
       try {
         return this.annotationObjectInfo.canBeLinkedWithEstimating(
           group?.annotations[0],
-          this.graphicalTakeoffApi.takeoffInProgress?.annotationGroupType
+          this.graphicalTakeoffApi.takeoffInProgress()?.annotationGroupType
         );
       } catch {
         return false;
@@ -35,7 +35,7 @@ export class LinkTakeoffComponent {
   ) {}
 
   cancel() {
-    const takeoffInProgress = { ...this.graphicalTakeoffApi.takeoffInProgress };
+    const takeoffInProgress = { ...this.graphicalTakeoffApi.takeoffInProgress() };
 
     if (takeoffInProgress.isLinkToEstimatingStep) {
       this.canvasManager.cancelLinkToEstimatingStep();
@@ -45,7 +45,7 @@ export class LinkTakeoffComponent {
   }
 
   goToLinkToEstimatingStep() {
-    const takeoffInProgress = { ...this.graphicalTakeoffApi.takeoffInProgress };
+    const takeoffInProgress = { ...this.graphicalTakeoffApi.takeoffInProgress() };
     takeoffInProgress.isLinkToEstimatingStep = true;
 
     this.canvasManager.cancelRun(true);
@@ -58,7 +58,7 @@ export class LinkTakeoffComponent {
       // clearing selection immediately so the button is no longer active while annotations are saving
       this.canvasManager.clearSelection();
 
-      const { takeoffId } = this.graphicalTakeoffApi.takeoffInProgress;
+      const { takeoffId } = this.graphicalTakeoffApi.takeoffInProgress();
       this.annotationsFacade.linkAnnotationGroup(group.id, takeoffId);
     });
   }

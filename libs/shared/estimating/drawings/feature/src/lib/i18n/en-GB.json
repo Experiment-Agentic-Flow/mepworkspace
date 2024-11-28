@@ -19,7 +19,11 @@
     "noScaleSet": "No Scale Set",
     "scaleDetected": "Scale was automatically detected",
     "scaleNotDetected": "Scale could not be detected automatically",
-    "calibrateDrawing": "Calibrate Drawing"
+    "calibrateDrawing": "Calibrate Drawing",
+    "drawingsConvertedProgressText": "{{drawingsConverted}} of {{totalDrawingToConvert}} converted",
+    "drawingsText": "Drawings",
+    "drawingsConverted": "drawings converted",
+    "drawingsSuccessfullyConverted": "drawings successfully converted."
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -84,6 +88,7 @@
     "description": "Some of your drawings failed the versioning process. You can retry the failed versions here.",
     "retryFailedVersions": "Retry Failed Versions",
     "failures": "Failures",
+    "successes": "Successes",
     "close": "Close",
     "drawingVersioningSuccess": "{{totalDrawings}} drawings have been successfully versioned and annotations copied.",
     "progressDialogText": "Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...",

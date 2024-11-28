@@ -8,6 +8,7 @@ import * as TypicalsActions from './typicals.actions';
 import { TypicalsEffects } from './typicals.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { cold, hot } from 'jasmine-marbles';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
@@ -157,7 +158,7 @@ describe('TypicalsEffects', () => {
   });
 
   describe('editTypicals$', () => {
-    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok', () => {
+    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit', () => {
       actions$ = of(TypicalsActions.editTypical);
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
@@ -173,7 +174,7 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
     });
 
-    it('should call editTypical() method and not dispatch any action when service result is not Ok', () => {
+    it('should call editTypical() method and dispatch typicalError action when service result is not Ok on edit', () => {
       actions$ = of(TypicalsActions.editTypical);
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
@@ -186,7 +187,22 @@ describe('TypicalsEffects', () => {
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(2);
-      expect(resultData[0]).toEqual(undefined);
+      expect(resultData[0]).toEqual(TypicalsActions.typicalError());
+    });
+
+    it('editTypical should return a failure action on error', () => {
+      const action = TypicalsActions.editTypical({ typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' } });
+      const error = new Error('Error');
+      const outcome = TypicalsActions.typicalError();
+      const expected = cold('b', { b: outcome });
+
+      actions$ = hot('a', { a: action });
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      typicalsServiceStub.editTypical = jest.fn(() => cold('#', {}, error));
+
+      effects = TestBed.inject(TypicalsEffects);
+
+      expect(effects.editTypical$).toBeObservable(expected);
     });
   });
 

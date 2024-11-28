@@ -6,8 +6,9 @@ import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import { ClipboardRulesService } from '../clipboard/clipboard.rules.service';
 import Selector from '../core/selector';
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
@@ -17,7 +18,8 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 })
 export class ContextProcessor {
   constructor(
-    private activeCanvasService: ActiveCanvasService,
+    private annotationClipboard: AnnotationClipboard,
+    private clipboardRulesService: ClipboardRulesService,
     private annotationObjectInfo: AnnotationObjectInfo,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
@@ -27,13 +29,10 @@ export class ContextProcessor {
       return null;
     }
 
-    const canvas = ActiveCanvas.canvas;
-
     const runLength = ActiveRun.run.length;
+    const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     const activeRun = Boolean(
-      runLength > 0 ||
-        this.sharedGraphicalTakeoffFacade.canvasTool() ||
-        this.activeCanvasService.isMultiPageRunInProgress
+      runLength > 0 || canvasTool || this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
 
     const objects = [];
@@ -41,7 +40,7 @@ export class ContextProcessor {
     let selectedObject;
 
     if (!activeRun) {
-      selectedObject = this.findSelectionObj(pointer, canvas);
+      selectedObject = this.findSelectionObj(pointer, ActiveCanvas.canvas);
       if (selectedObject) {
         if (!this.objectAllowsContextMenu(selectedObject)) {
           return null;
@@ -57,17 +56,19 @@ export class ContextProcessor {
       }
     }
 
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
+
     return {
       objects,
       groups,
       selectedObject,
       activeRun,
       runLength,
-      runType: this.sharedGraphicalTakeoffFacade.canvasTool()?.name,
-      estimatingGroupType: this.activeCanvasService.takeoffInProgress?.annotationGroupType,
-      isLinkToEstimatingStep: Boolean(this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep),
+      runType: canvasTool?.name,
+      estimatingGroupType: takeoffInProgress?.annotationGroupType,
+      isLinkToEstimatingStep: Boolean(takeoffInProgress?.isLinkToEstimatingStep),
       canvasClickPoint: null,
-      canDrawTakeoffInProgress: Boolean(this.activeCanvasService.takeoffInProgress?.canDraw),
+      canDrawTakeoffInProgress: Boolean(takeoffInProgress?.canDraw),
     };
   }
 
@@ -257,18 +258,26 @@ export class ContextProcessor {
   canCopy(contextInfo: ContextInfo) {
     const { activeRun, isLinkToEstimatingStep, selectedObject } = contextInfo;
 
-    return (
+    const visible =
       !activeRun &&
       !isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      selectedObject.groupType !== AnnotationGroupType.linkedView
-    );
+      this.clipboardRulesService.groupTypeAllowsCopy(selectedObject).passed;
+
+    const disabled = !this.annotationClipboard.canCopy();
+
+    return { visible, disabled };
   }
 
   canPaste(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 
-    return !contextInfo.activeRun && !contextInfo.isLinkToEstimatingStep && !Boolean(selectedObject);
+    return (
+      !contextInfo.activeRun &&
+      !contextInfo.isLinkToEstimatingStep &&
+      !Boolean(selectedObject) &&
+      this.annotationClipboard.canPaste()
+    );
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {

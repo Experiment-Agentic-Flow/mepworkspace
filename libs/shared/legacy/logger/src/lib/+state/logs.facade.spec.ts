@@ -5,7 +5,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { LoggerService } from '../services/logger.service';
 import { LoadLogs } from './logs.actions';
-import { using } from 'jasmine-test-cases';
 
 describe('LogsFacade', () => {
   const initialState: LogsState = {
@@ -43,26 +42,28 @@ describe('LogsFacade', () => {
     const loggerService = TestBed.inject(LoggerService);
     const logsFacade = new LogsFacade(store, loggerService);
 
-    const dispatchSpy = spyOn(store, 'dispatch');
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     logsFacade.loadUserLogs();
     expect(dispatchSpy).toHaveBeenCalledWith(new LoadLogs());
   });
 
-  using.cases([undefined], ['info']).it('should call logger service to save the log', (type) => {
-    const store = TestBed.inject(Store);
-    const loggerService = TestBed.inject(LoggerService);
-    const saveLogSpy = spyOn(loggerService, 'saveLog');
-    const logsFacade = new LogsFacade(store, loggerService);
+  [undefined, 'info'].forEach((type) => {
+    it('should call logger service to save the log', () => {
+      const store = TestBed.inject(Store);
+      const loggerService = TestBed.inject(LoggerService);
+      const saveLogSpy = jest.spyOn(loggerService, 'saveLog');
+      const logsFacade = new LogsFacade(store, loggerService);
 
-    logsFacade.saveLog('message', type);
+      logsFacade.saveLog('message', type);
 
-    expect(saveLogSpy).toHaveBeenCalledWith('info', 'message');
+      expect(saveLogSpy).toHaveBeenCalledWith('info', 'message');
+    });
   });
 
   it('should call logger service to save the log with success', () => {
     const store = TestBed.inject(Store);
     const loggerService = TestBed.inject(LoggerService);
-    const saveShowMessageSpy = spyOn(loggerService, 'saveShowMessage');
+    const saveShowMessageSpy = jest.spyOn(loggerService, 'saveShowMessage');
     const logsFacade = new LogsFacade(store, loggerService);
 
     logsFacade.saveLogSuccess('message', 'type');

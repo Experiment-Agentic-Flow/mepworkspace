@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/projects/feature/src/test.ts",
         "tsConfig": "libs/hcui/projects/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/projects/feature/karma.conf.js"
+        "jestConfig": "libs/hcui/projects/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-projects-feature"]
     }

@@ -1,0 +1,29 @@
+{
+  "name": "sxmobile-requisitions-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/sxmobile/requisitions/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:sxmobile", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxmobile/requisitions/feature/**/*.ts", "libs/sxmobile/requisitions/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sxmobile/requisitions/feature/jest.config.ts",
+        "tsConfig": "libs/sxmobile/requisitions/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-requisitions-feature"]
+    }
+  }
+}

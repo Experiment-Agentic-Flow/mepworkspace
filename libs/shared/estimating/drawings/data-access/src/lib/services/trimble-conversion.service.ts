@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
 import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
@@ -12,6 +13,7 @@ export class TrimbleConversionService {
   constructor(
     @Inject(CONVERSION_BASE_URI) private conversionBaseUri,
     private httpClient: HttpClient,
+    private pdfLoader: PdfLoader,
     private stateService: StateService
   ) {}
 
@@ -54,6 +56,7 @@ export class TrimbleConversionService {
           outputFormat: 'svg;png',
           dpi: PNG_CONVERSION_DPI,
           userId,
+          supportsPageReviews: this.pdfLoader.isSupported, // TrimbleConversionPageReviewer requires PdfLoader
         };
         return this.httpClient.post(`${this.conversionBaseUri}/convert/begin`, data);
       })
@@ -64,5 +67,15 @@ export class TrimbleConversionService {
     return this.httpClient.put(uploadUrl, blob, {
       headers: { skipIntercept: 'true' },
     });
+  }
+
+  getPagesToReview(count: number) {
+    return this.httpClient.get<{ id: string; pdfDownloadUrl: string; pngUploadUrl: string }[]>(
+      `${this.conversionBaseUri}/page-reviews?done=false&count=${count}`
+    );
+  }
+
+  setPageReviewToDone(pageId: string) {
+    return this.httpClient.patch<unknown>(`${this.conversionBaseUri}/page-reviews/${pageId}`, { done: true });
   }
 }

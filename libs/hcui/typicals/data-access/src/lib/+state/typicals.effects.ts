@@ -64,8 +64,12 @@ export class TypicalsEffects {
             if (result) {
               return TypicalsActions.editTypicalSuccess({ response: result });
             } else {
-              return;
+              return TypicalsActions.typicalError();
             }
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
           })
         );
       })

@@ -1,6 +1,12 @@
 import { fabric } from 'fabric';
 import Constants from '../../src/lib/framework/config/constants';
 
+describe('keep jest happy', () => {
+  it('it does not like spec files with no tests', () => {
+    expect(new CanvasMocks()).toBeDefined();
+  });
+});
+
 export default class CanvasMocks {
   private static currentCanvas;
   private static eventOptions = {

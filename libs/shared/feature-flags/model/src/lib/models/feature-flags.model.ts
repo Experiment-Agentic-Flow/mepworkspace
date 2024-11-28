@@ -17,7 +17,6 @@ export interface IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_CX_Procurement: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -49,6 +48,7 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
+  TruEst_MultipleDuplicateAuditTrail: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -71,7 +71,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
@@ -86,7 +85,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  SX_DEV_Alternates: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
@@ -109,9 +107,11 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
+  TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   TruEst_LC_RealignDrawings: boolean;
   LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
+  TruEst_MultipleDuplicateAuditTrail: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -134,7 +134,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_LC_MultiPageRuns: false,
-  TruEst_CX_Procurement: false,
   LC_DebugTools: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
@@ -149,7 +148,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_LaborRate: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
-  SX_DEV_Alternates: false,
   TruEst_HCUI_ClearLocalStorage: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
@@ -172,7 +170,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazUserPricing: false,
   TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false,
+  TruEst_DEV_TypicalsGraphicalTakeoff: false,
   TruEst_LC_RealignDrawings: false,
   LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,
+  TruEst_MultipleDuplicateAuditTrail: false,
 };

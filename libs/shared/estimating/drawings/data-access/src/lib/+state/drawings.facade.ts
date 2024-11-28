@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -9,9 +9,12 @@ import {
   DrawingsSelectionOptions,
   Legend,
   RenameDrawingContext,
+  RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
@@ -57,18 +60,25 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  convertDrawings,
+  resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlags } from '../../../../drawings-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
+
+  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
     private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService
+    private trimbleConversionService: TrimbleConversionService,
+    private estimatesApi: EstimatesApi,
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -140,6 +150,10 @@ export class DrawingsFacade {
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
+  totalDrawingsToConvert$ = this.store.select(drawingsQuery.getTotalDrawingsToConvert);
+
+  drawingsConverted$ = this.store.select(drawingsQuery.getDrawingsConverted);
+
   activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
     drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
   );
@@ -153,19 +167,29 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
+    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
+    
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
-      const runScaleDetection = await firstValueFrom(
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')
-      );
+      const runScaleDetection = await firstValueFrom(this.estimatesApi.selectedEstimate$.pipe(
+        map((estimate) => {
+          if (!this.runScaleDetectionFlag()) {
+            return RunScaleDetectionOption.No;
+          }
+
+          return estimate?.measurementSystem === MeasurementSystem.MetricScale
+            ? RunScaleDetectionOption.YesMetric
+            : RunScaleDetectionOption.YesImperial;
+        })
+      ));
 
       this.saveDocumentToConvert(fileName, {
         estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
         scaleId: NOT_SET_SCALE_ID,
-        runScaleDetection,
+        runScaleDetectionOption: runScaleDetection,
       });
     });
   }
@@ -335,5 +359,9 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
+  }
+
+  resetConvertDrawings(){
+    this.store.dispatch(resetConvertDrawings());
   }
 }

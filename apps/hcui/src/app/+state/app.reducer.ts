@@ -10,7 +10,9 @@ import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-la
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ESTIMATES_LOCAL_STORAGE_SYNC_KEYS } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/shared/legacy/ipaddress';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
@@ -23,7 +25,6 @@ import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
-import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -48,11 +49,10 @@ export class Storage implements Action {
   constructor(readonly payload: string) {}
 }
 
-const keys = [
+const commonKeys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
   MCAA_FEATURE_KEY,
   APPLICATION_SETTINGS_FEATURE_KEY,
-  ESTIMATES_FEATURE_KEY,
   DRAWINGS_FEATURE_KEY,
   CUSTOMER_FEATURE_KEY,
   LICENSE_FEATURE_KEY,
@@ -67,16 +67,24 @@ const keys = [
   STYLES_FEATURE_KEY,
   PROJECTS_FEATURE_KEY,
   LAYERS_FEATURE_KEY,
-  FEATURE_FLAGS_FEATURE_KEY
+  FEATURE_FLAGS_FEATURE_KEY,
 ];
+
+const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY];
+const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    if (action.type === STORAGE && keys.includes(action.payload)) {
+    if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, false);
-      return { ...state, ...rehydratedState };
+
+      const nextState = { ...state };
+      Object.keys(rehydratedState).forEach((key) => {
+        nextState[key] = { ...state[key], ...rehydratedState[key] };
+      });
+      return nextState;
     }
 
     // Current issue with ngrx-store-localstorage means that state values are overitten from rehydrated state when reducer updates are actioned.
@@ -88,10 +96,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     }
 
     return localStorageSync({
-      keys,
+      keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }
@@ -100,7 +108,7 @@ export function clearState(reducer) {
   return function (state, action) {
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN_FF) {
       if (action.isClearLocalStorageEnabled) {
-        keys.forEach((key) => (state[key] = undefined));
+        featureKeys.forEach((key) => (state[key] = undefined));
       } else {
         state = undefined;
       }

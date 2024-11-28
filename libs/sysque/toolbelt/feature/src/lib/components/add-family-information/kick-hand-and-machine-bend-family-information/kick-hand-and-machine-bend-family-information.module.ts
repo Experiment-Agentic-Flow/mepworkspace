@@ -14,7 +14,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { KickHandAndMachineBendFamilyInformation } from './kick-hand-and-machine-bend-family-information.component';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
-
 const routes: Routes = [{ path: 'dialog/kick-hand-and-machine-bend-family-information-dialog', component: KickHandAndMachineBendFamilyInformation }];
 
 @NgModule({

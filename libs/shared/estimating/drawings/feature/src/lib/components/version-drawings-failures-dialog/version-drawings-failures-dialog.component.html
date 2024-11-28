@@ -19,14 +19,24 @@
           <div id="results-modal-description">{{ t('batchDrawingVersioning.description') }}</div>
         </div>
         <div id="results-section">
+          <div id="success-section">
+            <div id="success-header">
+              <i class="ticons ticons-check_circle check-icon"></i>
+              <div id="failures-text" >{{ t('batchDrawingVersioning.successes') }}</div>
+              <div id="total-successes">{{ drawingVersioningResults.totalSuccesses }}</div>
+            </div>
+          </div>
+
           <div id="failures-section" >
             <div id="failures-header">
               <i class="ticons ticons-cancel cancel-icon"></i>
               <div id="failures-text" >{{ t('batchDrawingVersioning.failures') }}</div>
-              <div id="total-failures">{{ failures.length }}</div>
+              <div id="total-failures">{{ drawingVersioningResults.failures.length }}</div>
             </div>
             <div id="failure-details">
-              <div id="failed-drawing-{{item.originalDrawingId}}" class="failed-drawing-name" *ngFor="let item of failures">{{ item.originalDrawingName}}</div>
+              <div id="failed-drawing-{{item.originalDrawingId}}" class="failed-drawing-name" *ngFor="let item of drawingVersioningResults.failures">
+                {{ item.originalDrawingName}}
+              </div>
             </div>
           </div>
         </div>
@@ -34,14 +44,13 @@
           <button id="results-modal-close-button" class="theme-button-outline button-radius" (click)="onCloseClicked($event)">
             {{ t('batchDrawingVersioning.close') }}
           </button>
-          <!--Retry button is out of scope for first iteration-->
-          <!-- <button
+          <button
             id="retry-failed-button"
             class="theme-button-primary btn-primary button-radius"
-            (click)="retryFailedVersions()"
+            (click)="onRetryClicked()"
           >
             {{ t('batchDrawingVersioning.retryFailedVersions') }}
-          </button> -->
+          </button>
         </div>
       </div>
     </div>

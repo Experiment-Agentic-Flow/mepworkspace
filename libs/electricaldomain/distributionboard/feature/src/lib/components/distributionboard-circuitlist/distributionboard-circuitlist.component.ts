@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
@@ -24,7 +25,8 @@ export class DistributionboardCircuitlistComponent implements OnInit {
   circuits$: Observable<Circuit[] | undefined>;
   deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
 
-  constructor(distributionBoardFacade: DistributionBoardFacade, private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute) {
+  constructor(distributionBoardFacade: DistributionBoardFacade, private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
+    private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.circuits$ = distributionBoardFacade.circuits$;
     this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
 
@@ -33,7 +35,9 @@ export class DistributionboardCircuitlistComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.protectivedeviceFacade.getBulkCombinationOptions(this.projectId, this.dbId);
+    if (!this.navigationService.getBulkCombinationOptionsHasBeenCalled) {
+      this.protectivedeviceFacade.getBulkCombinationOptions(this.projectId, this.dbId, this.navigationService.action);
+    }
   }
 
   showCircuits(circuits: Circuit[] | undefined, deviceByLocationId: DeviceCombinationEntityByLocationId | undefined): boolean {
@@ -77,6 +81,23 @@ export class DistributionboardCircuitlistComponent implements OnInit {
     }
 
     return devicesName;
+  }
+
+  getPhaseDisplayName(circuit: Circuit): string {
+    if (circuit.isThreePhase) {
+      return "L123";
+    }
+
+    switch (circuit.specificPhase) {
+      case SpecificPhase.SingleA:
+        return "L1";
+      case SpecificPhase.SingleB:
+        return "L2";
+      case SpecificPhase.SingleC:
+        return "L3";
+      default:
+        return "";
+    }
   }
 }
 

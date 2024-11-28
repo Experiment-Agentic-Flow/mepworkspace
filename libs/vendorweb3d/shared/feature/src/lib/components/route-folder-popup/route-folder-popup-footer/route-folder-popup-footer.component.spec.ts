@@ -8,14 +8,14 @@ import { FormBuilder } from '@angular/forms';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
   let fixture: ComponentFixture<RouteFolderPopupFooterComponent>;
   let popupControlService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
-  let searchFacadeMock: Partial<Vendorweb3dSearchFacade>;
+  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
 
   beforeEach(async () => {
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -33,7 +33,7 @@ describe('RouteFolderPopupFooterComponent', () => {
         FormBuilder,
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: downloadFilesService, useValue: mockFileDownloadService },
-        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeMock },
+        { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

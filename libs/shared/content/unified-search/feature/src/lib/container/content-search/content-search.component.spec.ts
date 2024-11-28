@@ -35,6 +35,8 @@ describe('ContentSearchComponent', () => {
   let fixture: ComponentFixture<ContentSearchComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const eventPublisherServiceStub = {
       publishEvent() {},
       completeEventStreams() {},
@@ -67,13 +69,14 @@ describe('ContentSearchComponent', () => {
     const resultFilterEffectsStub = MockService(ResultFilterEffects);
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [
@@ -88,7 +91,7 @@ describe('ContentSearchComponent', () => {
         MockComponent(AppliedResultFilterPanelComponent),
         MockDirective(SpinnerDirective),
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA]
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     TestBed.overrideProvider(ContentSearchService, { useFactory: () => contentSearchServiceStub });
@@ -119,7 +122,7 @@ describe('ContentSearchComponent', () => {
     const searchEffects = TestBed.inject(SearchEffects);
     const filterEffects = TestBed.inject(SearchFilterEffects);
     const resultFilterEffects = TestBed.inject(ResultFilterEffects);
-    scopeService.addFeatureScope = jasmine.createSpy('addFeatureScope');
+    scopeService.addFeatureScope = jest.fn().mockName('addFeatureScope');
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     testFixture.detectChanges();
 
@@ -128,7 +131,7 @@ describe('ContentSearchComponent', () => {
 
   it('should register the configured search providers including any default selected provider', () => {
     const contentSearchService = TestBed.inject(ContentSearchService);
-    contentSearchService.addSearchProviders = jasmine.createSpy('addSearchProviders');
+    contentSearchService.addSearchProviders = jest.fn().mockName('addSearchProviders');
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -156,7 +159,7 @@ describe('ContentSearchComponent', () => {
 
   describe('ngOninit', () => {
     it('should set the currentSliderWidth from local storage', () => {
-      spyOn(localStorage, 'getItem').and.returnValue('500');
+      jest.spyOn(Storage.prototype, 'getItem').mockReturnValue('500');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       component.currentSliderWidth = '100';
@@ -165,11 +168,11 @@ describe('ContentSearchComponent', () => {
       component.ngOnInit();
 
       expect(component.currentSliderWidth).toEqual('500');
-      expect(localStorage.getItem).toHaveBeenCalledWith('mep-content-search-slider-width');
+      expect(Storage.prototype.getItem).toHaveBeenCalledWith('mep-content-search-slider-width');
     });
 
     it('should set the currentSliderWidth to the default if not set in local storage', () => {
-      spyOn(localStorage, 'getItem').and.returnValue(null);
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(null);
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
@@ -399,7 +402,7 @@ describe('ContentSearchComponent', () => {
 
     it('should publish an event with the selected search result item', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.publishEvent = jasmine.createSpy('publishEvent');
+      eventService.publishEvent = jest.fn().mockName('publishEvent');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
@@ -425,7 +428,7 @@ describe('ContentSearchComponent', () => {
   describe('onAddItem', () => {
     it('should publish an event when click takeoff', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.publishEvent = jasmine.createSpy('publishEvent');
+      eventService.publishEvent = jest.fn().mockName('publishEvent');
 
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
@@ -452,7 +455,7 @@ describe('ContentSearchComponent', () => {
 
     it('should publish an event when item has been double clicked', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.publishEvent = jasmine.createSpy('publishEvent');
+      eventService.publishEvent = jest.fn().mockName('publishEvent');
 
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
@@ -479,7 +482,7 @@ describe('ContentSearchComponent', () => {
   describe('onCreateItem', () => {
     it('should publish an event reporting the search result item that was selected to be created', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-      eventService.publishEvent = jasmine.createSpy('publishEvent');
+      eventService.publishEvent = jest.fn().mockName('publishEvent');
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       testFixture.detectChanges();
@@ -498,7 +501,7 @@ describe('ContentSearchComponent', () => {
 
   it('should publish an event when item has been double clicked', () => {
     const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
-    eventService.publishEvent = jasmine.createSpy('publishEvent');
+    eventService.publishEvent = jest.fn().mockName('publishEvent');
 
     const searchFacade = TestBed.inject(SearchFacade);
     searchFacade.selectedSearchResults$ = of(<any>[{}]);
@@ -553,7 +556,7 @@ describe('ContentSearchComponent', () => {
 
   describe('onDragEnd', () => {
     it('should set the currentSliderWidth and save the new size to local storage', () => {
-      spyOn(localStorage, 'setItem');
+      jest.spyOn(Storage.prototype, 'setItem')
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
       component.currentSliderWidth = '100';
@@ -562,7 +565,7 @@ describe('ContentSearchComponent', () => {
       component.onDragEnd(<any>{ sizes: [500] });
 
       expect(component.currentSliderWidth).toEqual('500');
-      expect(localStorage.setItem).toHaveBeenCalledWith('mep-content-search-slider-width', '500');
+      expect(Storage.prototype.setItem).toHaveBeenCalledWith('mep-content-search-slider-width', '500');
     });
   });
 });

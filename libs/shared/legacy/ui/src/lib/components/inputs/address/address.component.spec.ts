@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormBuilder, FormGroupDirective } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective } from 'ng-mocks';
@@ -16,25 +16,21 @@ describe('AddressComponent', () => {
     @Input() currentCountry;
   }
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [AddressComponent, CountrySelectStubComponent, MockDirective(FormGroupDirective)],
-        imports: [TranslocoTestingModule.forRoot({
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [AddressComponent, CountrySelectStubComponent, MockDirective(FormGroupDirective)],
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
-        ],
-        providers: [
-          FormBuilder,
-          { provide: FormBuilder, useFactory: () => formBuilder },
-        ],
-      }).compileComponents();
-    })
-  );
+          },
+        }),
+      ],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddressComponent);
@@ -232,7 +228,7 @@ describe('AddressComponent', () => {
       component.form = new FormBuilder().group({
         country: 'country',
       });
-      const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+      const spyCountryChanged = jest.spyOn(component.selectedCountryChange, 'emit');
       component.onSelectedCountryChanged(country);
 
       tick();

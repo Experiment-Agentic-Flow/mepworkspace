@@ -16,7 +16,10 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject<void>();
 
-  constructor(private scopeService: ScopeService, private contentListFacade: ContentListFacade) {}
+  constructor(
+    private scopeService: ScopeService,
+    private contentListFacade: ContentListFacade
+  ) {}
 
   ngOnInit() {
     if (!this.options) {

@@ -50,7 +50,7 @@ export class LoginEffects {
     this.actions$.pipe(
       ofType(FeatureFlagsActions.loadFeatureFlagsFailure, applicationSettingsFailure),
       switchMap(() => [updateApplicationSettingsLoading({ isApplicationSettingsPending: false })]),
-      tap(() => this.router.navigate(['apiError']))
+      tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
     )
   );
 
@@ -118,7 +118,7 @@ export class LoginEffects {
       this.actions$.pipe(
         ofType(OrchestrationActions.navigateToHome),
         tap(() =>
-          this.allJobsPageFlag() && this.isStandaloneBrowserApp() ? this.navigateToHome() : this.navigateToJobs()
+          this.allJobsPageFlag() && this.isStandaloneBrowserApp() ? this.navigateToAllJobs() : this.navigateToJobs()
         )
       ),
     { dispatch: false }
@@ -165,15 +165,11 @@ export class LoginEffects {
     this.router.navigate([ROUTE_PATHS.JOBS]);
   }
 
-  private navigateToHome() {
-    this.router.navigate(['']);
+  private navigateToAllJobs() {
+    this.router.navigate([ROUTE_PATHS.ALL_JOBS]);
   }
 
   private navigateToRegion() {
     this.router.navigate([ROUTE_PATHS.REGION]);
-  }
-
-  private navigateToApiError() {
-    this.router.navigate([ROUTE_PATHS.API_ERROR]);
   }
 }

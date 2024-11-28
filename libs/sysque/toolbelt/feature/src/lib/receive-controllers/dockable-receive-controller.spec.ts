@@ -17,6 +17,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { RotateElementDirection } from '../models/rotate-element-direction';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -71,6 +72,7 @@ describe('DockableReceiveController', () => {
 
     localStorageService = {
       updateDispatchLocalStorage: jest.fn(),
+      getStorage: jest.fn()
     } as unknown as jest.Mocked<LocalStorageService>;
 
     controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
@@ -526,6 +528,74 @@ describe('DockableReceiveController', () => {
     controller.NoSystemSelected();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.NO_SYSTEM_SELECTED, 'true');
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.NO_SYSTEM_SELECTED, true);
+  });
+
+  it('should update the status for system does not exist in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.SystemNameDoesNotExist();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST, true);
+  });
+
+  it('should update the status for feature does not work with selection in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.FeatureMayNotWorkWithSelection();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION, true);
+  });
+
+  it('should update the status for select conduit/cable tray/fitting in local storage', () => {
+    // Arrange
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.SelectConduitCableTrayFitting();
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING, true);
+  });
+
+  it('should update the releaseVersion and isLicenseValid for state in local storage', () => {
+    // Arrange
+    let state: SysqueElectricalState = {
+      releaseVersion: '11.4',
+      isLicenseValid: false,
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: '',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+      panelName: ''
+    };
+    const spy1 = jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
+    const spy2 = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.ReleaseVersionAndIsLicenseValid('11.4.1', true);
+
+    // Assert
+    expect(spy1).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(spy2).toHaveBeenCalled();
   });
 });

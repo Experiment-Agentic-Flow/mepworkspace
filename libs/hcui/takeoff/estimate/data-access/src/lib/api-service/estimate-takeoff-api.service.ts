@@ -4,6 +4,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 
 /**
  * `EstimateTakeoffApiService`
@@ -20,14 +21,22 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
     lineItemType: AnnotationGroupType;
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
-  readonly selectedItems$: Observable<EstimateLineItem[]>;
 
-  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
+  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private selectedItemsSignalService: SelectedItemsSignalService) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
-    this.selectedItems$ = this.estimateTakeoffFacade.selectedItems$;
   }
+  
+  getSelectedItems(): EstimateLineItem[] {
+    return this.selectedItemsSignalService.getSelectedItems();
+  }
+
   setSelectedItems(items: EstimateLineItem[]): void {
-    this.estimateTakeoffFacade.setSelectedItems(items);
+    this.selectedItemsSignalService.setSelectedItems(items);
+  }
+
+  deleteSelectedItems(deleteItemIds: string[]): void {
+    this.selectedItemsSignalService.deleteSelectedItems(deleteItemIds);
   }
 }
