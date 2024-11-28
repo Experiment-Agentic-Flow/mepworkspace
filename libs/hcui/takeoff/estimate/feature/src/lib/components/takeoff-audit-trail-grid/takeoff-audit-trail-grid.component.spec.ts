@@ -74,7 +74,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let component: TakeoffAuditTrailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
 
-
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
@@ -324,9 +323,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isLineItemAttachmentsEnabled).toBeFalsy();
   });
 
-  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => { 
+  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === "TruEst_MultipleDeleteAuditTrail") {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
     });
@@ -339,7 +338,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   it('should set isMultipleDeleteEnabled to false when multiple delete feature are not enabled', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === "TruEst_MultipleDeleteAuditTrail") {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
       }
     });
@@ -653,39 +652,64 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
     });
 
-    it('should allow selection on multiple rows when isTypicalsEnabled is true', () => {
+    [
+      { isTypicalsEnabled: true, isMultipleDeleteEnabled: false, isMultipleDuplicateInAuditTrailEnable: false },
+      { isTypicalsEnabled: false, isMultipleDeleteEnabled: true, isMultipleDuplicateInAuditTrailEnable: false },
+      { isTypicalsEnabled: false, isMultipleDeleteEnabled: false, isMultipleDuplicateInAuditTrailEnable: true },
+    ].forEach((testCase) => {
+      it(`should allow selection on multiple rows when isTypicalsEnabled is ${testCase.isTypicalsEnabled} 
+        and isMultipleDeleteEnabled is ${testCase.isMultipleDeleteEnabled} 
+        and isMultipleDuplicateInAuditTrailEnable is ${testCase.isMultipleDuplicateInAuditTrailEnable}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isTypicalsEnabled$ = of(testCase.isTypicalsEnabled);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(testCase.isMultipleDeleteEnabled);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testCase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: [
+              <any>{ sizes: '1', quantity: 10 },
+              <any>{ sizes: '1', quantity: 20 },
+              <any>{ sizes: '2', quantity: 10 },
+            ],
+          },
+        });
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+        expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
+        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
+      });
+    });
+
+    it('should not allow selection on multiple rows when isTypicalsEnabled and feature flags for multiple delete and multiple duplicate are false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true);
+      stateService.isTypicalsEnabled$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+          return signal(false);
+        }
+        if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+          return signal(false);
+        }
+      });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
-      expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
-      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
-      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
-    });
-
-    it('should not allow selection on multiple rows when isTypicalsEnabled is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;      
 
       component.dataSource = new DataSource({
         store: {
@@ -1138,7 +1162,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('delete audit trail item button', () => {
-    [     
+    [
       {
         tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
         selectedRowsData: [
@@ -1160,8 +1184,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of delete item(s) button if button is disabled `, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === "TruEst_MultipleDeleteAuditTrail") {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
             return signal(testcase.isMultipleDelete);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(false);
           }
         });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1233,8 +1260,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of delete item(s) button if button is enabled `, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === "TruEst_MultipleDeleteAuditTrail") {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
             return signal(testcase.isMultipleDelete);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(false);
           }
         });
 
@@ -1289,13 +1319,35 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isMultipleDuplicateInAuditTrailEnable: false,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Assemblies },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDuplicateInAuditTrailEnable: true,
       },
     ].forEach((testcase) => {
-      it('should provide a translated tooltip of duplicate button when enabled', () => {
+      it(`should enable duplicate button and provide specific translated tooltip when 
+          number of rows are ${testcase.selectedRowsData.length}           
+          and feature flag TruEst_MultipleDeleteAuditTrail is ${testcase.isMultipleDuplicateInAuditTrailEnable}
+          and not all selected rows are typicals`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(false);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
+
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.isAlive = true;
@@ -1315,7 +1367,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     [
       {
         tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Typical },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDuplicateInAuditTrailEnable: true,
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
@@ -1323,6 +1379,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Assemblies },
         ],
+        isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
@@ -1330,13 +1387,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Typical },
         ],
+        isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [],
+        isMultipleDuplicateInAuditTrailEnable: false,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
+        selectedRowsData: [],
+        isMultipleDuplicateInAuditTrailEnable: true,
       },
     ].forEach((testcase) => {
-      it('should provide a translated tooltip of duplicate button when disabled', () => {
+      it(`should disable duplicate button and provide specific translated tooltip when 
+          number of rows are ${testcase.selectedRowsData.length}           
+          and feature flag TruEst_MultipleDeleteAuditTrail is ${testcase.isMultipleDuplicateInAuditTrailEnable}
+          or all selected rows are typicals`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(false);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.isAlive = true;
@@ -1424,7 +1499,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
-        
+
         const stateService = TestBed.inject(StateService);
         stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
         fixture.detectChanges();
