@@ -38,7 +38,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 })
 export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(false);
-  sendSX20BomHidden$ = new BehaviorSubject(false);
   updatePricesHidden$ = new BehaviorSubject(false);
   isGridEmpty$ = new BehaviorSubject(true);
   cannotDeactivate = false;
@@ -53,7 +52,6 @@ export class SummaryComponent implements CanComponentDeactivate {
   private featureTruEstDevTopazPriceUpdateMock = false;
   private featureCalculationsStateMachine = false;
   private manufacturerPriceUpdateId: string;
-  private readonly cxProcurementStatus: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_CX_Procurement)
   private readonly featureSX10Procurement: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_SX10NA)
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
@@ -81,7 +79,6 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.estimateName = selectedEstimate.name;
           //HON-29251 - SX1.0 FF
           this.setSendBomButtonState(selectedEstimateRegion, this.featureSX10Procurement());
-          this.setSX20SendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, this.cxProcurementStatus());
 
           this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }
@@ -144,23 +141,6 @@ export class SummaryComponent implements CanComponentDeactivate {
     }
   }
 
-  private setSX20SendBomButtonState(
-    selectedEstimateIndustry: DiscriminatorIndustry,
-    selectedEstimateRegion: Discriminator,
-    cxProcurementStatus: boolean
-  ) {
-    if (
-      (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
-      selectedEstimateIndustry === DiscriminatorIndustry.Electrical &&
-      cxProcurementStatus === true
-    ) {
-      // HON-29251 - SX1.0 FF - If both SX1.0 and SX2.0 buttons are visible hide the latter
-      this.sendSX20BomHidden$.next(!this.sendBomHidden$.value);
-    } else {
-      this.sendSX20BomHidden$.next(true);
-    }
-  }
-
   private setUpdatePricesButtonState(
     selectedEstimateIndustry: DiscriminatorIndustry,
     selectedEstimateRegion: Discriminator
@@ -191,25 +171,6 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
         hideItem$: this.sendBomHidden$,
-        disableItem$: this.isGridEmpty$,
-        tooltipText$: this.isGridEmpty$.asObservable().pipe(
-          map((isGridEmpty) => {
-            return this.translocoService.translate(
-              isGridEmpty === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
-            );
-          })
-        ),
-      }),
-      createToolbarItem({
-        ...defaultCustomButtonToolbarItem,
-        id: 'sendBomSX20ButtonToolbarItem',
-        itemClicked: () => {
-          this.onSendToSX20BomButtonClicked();
-        },
-        iconOnly: false,
-        text: this.translocoService.translate('summaryFeature.sendBomText'),
-        templateCssClass: 'theme-button-secondary btn-sm',
-        hideItem$: this.sendSX20BomHidden$,
         disableItem$: this.isGridEmpty$,
         tooltipText$: this.isGridEmpty$.asObservable().pipe(
           map((isGridEmpty) => {
