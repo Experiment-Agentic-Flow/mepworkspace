@@ -11,7 +11,7 @@ import {
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -22,8 +22,8 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, startWith, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { filter, first, map, startWith, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -40,6 +40,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { updateItemType } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -62,7 +63,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private unsubscribe$ = new Subject<void>();
   private isColumnFilterActive = false;
   takeoffItems: DataSource;
-  hasAnnotation: boolean;
+  hasQuantityTakeoffIds: boolean;
   selectedView: View;
   defaultView: View = {
     id: Guid.create().toString(),
@@ -164,16 +165,22 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
     });
 
-    this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
+    combineLatest([
+      this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$,
+      this.quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$,
+    ])
       .pipe(
-        filter((annotationtakeoffids) => annotationtakeoffids != undefined),
+        filter(([isTakeoffItemDeleted, quantityTakeoffIds]) => isTakeoffItemDeleted === true && quantityTakeoffIds != undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((annotationtakeoffids) => {
-        this.hasAnnotation = annotationtakeoffids.length > 0;
-        if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
+      .subscribe(([isTakeoffItemDeleted, quantityTakeoffIds]) => {
+        this.hasQuantityTakeoffIds = quantityTakeoffIds.length > 0;
+        if (this.hasQuantityTakeoffIds) {
+          this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
+        }
         this.takeoffItems.reload().then(() => {
-          if (!this.hasAnnotation) {
+          if (!this.hasQuantityTakeoffIds) {
+            this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
             this.toastService.success(
               this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
             );
@@ -182,26 +189,36 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         });
       });
 
-    this.stateService.isAnnotationGroupDeleted$
+    combineLatest([
+      this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$,
+      this.stateService.isAnnotationGroupDeleted$,
+    ])
       .pipe(
-        filter((deleted) => deleted),
+        filter(([isTakeoffItemDeleted, isAnnotationGroupDeleted]) => isAnnotationGroupDeleted === true),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        if (this.hasAnnotation) {
+      .subscribe(([isTakeoffItemDeleted, isAnnotationGroupDeleted]) => {
+        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+        if (isTakeoffItemDeleted && this.hasQuantityTakeoffIds) {
           this.toastService.success(
             this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
           );
         }
       });
 
-    this.stateService.isAnnotationGroupDeletionFailed$
+    combineLatest([
+      this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$,
+      this.stateService.isAnnotationGroupDeletionFailed$,
+    ])
       .pipe(
-        filter((error) => error),
+        filter(
+          ([isTakeoffItemDeleted, isAnnotationGroupDeletionFailed]) => isAnnotationGroupDeletionFailed === true
+        ),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        if (this.hasAnnotation) {
+      .subscribe(([isTakeoffItemDeleted, isAnnotationGroupDeletionFailed]) => {
+        this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+        if (isTakeoffItemDeleted && this.hasQuantityTakeoffIds) {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
         }
       });
@@ -324,7 +341,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
           //on grid setup, all collumns are not available so do this after populating columns
           this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
-          this.hasAnnotation = false;
+          this.hasQuantityTakeoffIds = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
@@ -374,13 +391,32 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.setUpToolbarOptions();
+  }
+
+  onRowUpdating(e) {
+    if (e.newData && 'itemType' in e.newData) {
+      const updateItemTypeRequest: UpdateItemType = {
+        estimateId: e.oldData.estimateId,
+        itemId: e.key,
+        proposedItemTypeChange: e.newData.itemType,
+      };
+      this.quantityTakeoffManagerFacade.updateItemType(updateItemTypeRequest);
+    }
   }
 
   onRowUpdated(e) {
     if (e.data && 'itemType' in e.data) {
       this.mepGrid.dxGrid.instance.closeEditCell();
+      this.quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$
+        .pipe(first(), takeUntil(this.unsubscribe$))
+        .subscribe((quantityTakeoffIds) => {
+          if (quantityTakeoffIds?.length > 0) {
+            this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
+          }
+        });
     }
   }
 

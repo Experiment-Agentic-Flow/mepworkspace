@@ -11,6 +11,7 @@ import {
   DxProgressBarModule,
   DxSelectBoxModule,
   DxTemplateModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { CategoryScopeComponent } from './category-scope.component';
 import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip';
@@ -19,6 +20,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
 import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service';
+
 @NgModule({
   declarations: [CategoryScopeComponent],
   imports: [
@@ -34,7 +36,8 @@ import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service
     SysqueAlertModule,
     SysqueProgressBarModule,
     SysqueContextMenuModule,
-    SysqueGaugeTakeOffServiceModule
+    SysqueGaugeTakeOffServiceModule,
+    DxTooltipModule
   ],
   exports: [CategoryScopeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
