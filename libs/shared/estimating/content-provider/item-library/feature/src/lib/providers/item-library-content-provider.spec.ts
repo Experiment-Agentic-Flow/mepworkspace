@@ -9,6 +9,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LaborHelperService } from '../utils/labor-helper.service';
+import { signal } from '@angular/core';
 
 describe('Item Library Content Provider', () => {
   const componentMapper = MockService(ComponentPropertyMapper);
@@ -25,7 +26,7 @@ describe('Item Library Content Provider', () => {
     } as Estimate);
 
     featureFlagApi = MockService(FeatureFlagsApi);
-    featureFlagApi.getFeatureFlagStatus = () => of(false);
+    featureFlagApi.getFlagStatus = () => signal(false);
     TestBed.configureTestingModule({
       providers: [
         ItemLibraryContentProvider,
@@ -233,7 +234,7 @@ describe('Item Library Content Provider', () => {
 
       it('should return trimble labor value as default when estimate is not selected', () => {
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-        featureFlagApi.getFeatureFlagStatus = () => of(true);
+        featureFlagApi.getFlagStatus = () => signal(true);
         estimatesApi.selectedEstimate$ = of(undefined);
         jest
           .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
@@ -353,7 +354,7 @@ describe('Item Library Content Provider', () => {
         it(`should set price origin to ${
           featureMigrateLegacyItems ? 'CompanyDefined' : 'Undefined'
         } when Migrate Legacy Items feature flag is ${featureMigrateLegacyItems ? 'enabled' : 'disabled'}`, () => {
-          featureFlagApi.getFeatureFlagStatus = () => of(featureMigrateLegacyItems);
+          featureFlagApi.getFlagStatus = () => signal(featureMigrateLegacyItems);
           const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
           jest.spyOn(componentPropsMapper, 'mapLibraryItemToComponent').mockReturnValue(undefined);
           const searchService = TestBed.inject(ContentListManagementService);

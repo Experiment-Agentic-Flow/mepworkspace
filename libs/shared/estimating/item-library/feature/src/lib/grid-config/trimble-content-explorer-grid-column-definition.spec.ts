@@ -32,7 +32,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
 
   it('should provide columns with correct data fields', () => {
     const columns = subject.getColumns();
-    const expectedDataFields = ['discountMultiplier', 'netPrice', 'customLabor', 'laborUnit'];
+    const expectedDataFields = ['discountMultiplier', 'netPrice', 'customLabor', 'laborQuantity'];
     const actualDataFields = columns.map((c) => c.dataField);
 
     expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
@@ -132,7 +132,6 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
         expect.objectContaining({
           validationRules: [
             {
-              max: 99999.0,
               min: 0.0,
               message: 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceGreater',
               type: 'range',
@@ -213,7 +212,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
   });
 
   describe('LaborUnit', () => {
-    const descriptionField = 'laborUnit';
+    const descriptionField = 'laborQuantity';
 
     it('should have a translated caption', () => {
       const column = getColumnForTest(descriptionField);

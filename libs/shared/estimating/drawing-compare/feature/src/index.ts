@@ -7,6 +7,7 @@ export * from './lib/components/compare-drawing-side-panel/compare-drawing-side-
 export * from './lib/components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 export * from './lib/components/compare-drawings-list/compare-drawings-list.component';
 export * from './lib/services/saved-overlays.service';
-export * from './lib/containers/compare-drawings/compare-drawings.component';
+export * from './lib/containers/drawing-compare-align/drawing-compare-align-container.component';
+export * from './lib/containers/drawing-compare-setup/drawing-compare-setup-container.component';
 
 

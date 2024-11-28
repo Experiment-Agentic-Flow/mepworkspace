@@ -1,9 +1,11 @@
 using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.Steps.TakeOffSteps;
@@ -35,13 +37,14 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private string _scenarioRegionIndustry;
     private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
     private List<EstimateLineItemData> EstimateItemsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
-    private List<EstimateLineItemData> WbsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"));
     private WaitHelper _waitHelper;
     private CommonHelper _commonHelper;
     private WBSPage _wbsPage;
     private EstimateWBSHelper _estimateWbsHelper;
-    private EditAuditTrail_Steps _editAuditTrail_Steps;
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper)
+    private NavigationMenuPage _navigationMenuPage;
+    private AuditTrailHelper _auditTrailHelper;
+    string wbsAreaTag;
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -54,31 +57,50 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _commonHelper= commonHelper;
       _wbsPage = wbsPage;
       _estimateWbsHelper = estimateWbsHelper;
-      _editAuditTrail_Steps = editAuditTrail_Steps;
+      _navigationMenuPage = navigationMenuPage;
+      _auditTrailHelper = auditTrailHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      wbsAreaTag = _commonHelper.GenerateRandomValue();
     }
 
-    [Given(@"the estimator creates a typical")]
-    [When(@"the estimator creates a typical")]
-    public void WhenTheEstimatorCreatesATypical()
+    [When(@"the estimator select items and open create typical dialog")]
+    public void WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog()
     {
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[0]);
+      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(2);
     }
 
-    [Then(@"created typical should be displayed in audit trail grid")]
-    public void ThenCreatedTypicalShouldBeDisplayedInAuditTrailGrid()
+    [Given(@"the estimator creates typical with name")]
+    public void GivenTheEstimatorCreatesTypicalWithName()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[0], 0);
+      WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog();
+      _typicalsHelper.CreateTypicalOnlyWithName(typicalsDataList[0]);
     }
 
-    [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
-    public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
+    [When(@"the estimator select a typical and open edit typical dialog")]
+    public void WhenTheEstimatorSelectATypicalAndOpenEditTypicalDialog()
     {
-      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _typicalsHelper.SelectTypicalAndOpenEditTypicalDialog(0);
+    }
+
+    [Then(@"selected items should be displayed correctly in create typical items grid")]
+    public void ThenSelectedItemsShouldBeDisplayedCorrectlyInCreateTypicalItemsGrid()
+    {
+      _waitHelper.PowerNap("large");
+      _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[0], 0);
+      _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[1], 1);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"selected items should be displayed correctly in edit typical items grid")]
+    public void ThenSelectedItemsShouldBeDisplayedCorrectlyInEditTypicalItemsGrid()
+    {
+      _waitHelper.PowerNap("large");
+      _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[1], 0);
+      _typicalsHelper.AssertHelper_TypicalItemGrid(_scenarioRegionIndustry, EstimateItemsDataList[0], 1);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -88,7 +110,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.DeleteItemFromTypicalItemsGrid(2, 0);
+      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(2);
+      _typicalsHelper.DeleteItemFromTypicalItemsGrid(0);
     }
 
     [Then(@"deleted item should not be displayed in typical item grid")]
@@ -100,11 +123,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
-    [When(@"the estimator deletes an item from typical item grid and creats typical")]
-    public void WhenTheEstimatorDeletesAnItemFromTypicalItemGridAndCreatsTypical()
+
+    [When(@"the estimator deletes an item from typical item grid and creates typical")]
+    public void WhenTheEstimatorDeletesAnItemFromTypicalItemGridAndCreatesTypical()
     {
       WhenTheEstimatorDeletesAnItemFromTypicalItemGrid();
-      _typicalsHelper.EnterTypicalNameAndSave(typicalsDataList[0]);
+      _typicalsHelper.CreateTypicalOnlyWithName(typicalsDataList[0]);
     }
 
     [Then(@"deleted item should be displayed in audit trail grid")]
@@ -114,41 +138,60 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the estimator opens the typical dialog")]
-    public void WhenTheEstimatorOpensTheTypicalDialog()
+    [Given(@"the estimator adds company wbs tag and creates an estimate with items in full screen")]
+    public void GivenTheEstimatorAddsCompanyWbsTagAndCreatesAnEstimateWithItemsInFullScreen()
+    {
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag(wbsAreaTag, 0);
+      _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
+    }
+
+    [Given(@"the estimator creates a typical")]
+    [When(@"the estimator creates a typical")]
+    public void WhenTheEstimatorCreatesATypical()
     {
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.SelectItemsAndClickTypicalIcon(2);
+      _typicalsHelper.CreateTypical(2, typicalsDataList[0], wbsAreaTag);
     }
 
-    [When(@"the estimator deletes a typical")]
-    public void WhenTheEstimatorDeletesATypical()
+    [Given(@"the estimator creates an estimate,items and typical in full screen")]
+    public void GivenTheEstimatorCreatesAnEstimateItemsAndTypicalInFullScreen()
     {
-      _editAuditTrail_Steps.WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon();
+      GivenTheEstimatorCreatesAnEstimateWithWbsTagAndItemsInFullScreen();
+      WhenTheEstimatorCreatesATypical();
     }
 
-    [Then(@"company wbs tag should be listed in the workbreakdown dropdown")]
-    public void ThenCompanyWbsTagShouldBeListedInTheWorkbreakdownDropdown()
+    [Given(@"the estimator creates an estimate with wbs tag and items in full screen")]
+    public void GivenTheEstimatorCreatesAnEstimateWithWbsTagAndItemsInFullScreen()
     {
-      _waitHelper.PowerNap("large");
-      _typicalsPage.SelectWBSCategory("Area");
-      bool value = _typicalsPage.IsWBSTagDisplayed(WbsDataList[2].Area);
-      Assert.True(value);
+      _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      _estimateWbsHelper.AddWBSTag(wbsAreaTag, 0);
+      _navigationMenuPage.ClickTakeoffLink();
+    }
+
+    [Then(@"created typical should be displayed in audit trail grid")]
+    public void ThenCreatedTypicalShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[0], 0);
+    }
+
+    [Then(@"items added to typicals with quantity for company wbs tag doesn't exist in Audit Trail grid")]
+    public void ThenItemsAddedToTypicalsWithQuantityForCompanyWbsTagDoesntExistInAuditTrailGrid()
+    {
+      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
       _commonHelper.SelectMenuFromMyContent("Work Breakdown");
       _wbsPage.ClickAreaCategory();
-      _estimateWbsHelper.DeleteWBSTag(WbsDataList[2].Area);
+      _estimateWbsHelper.DeleteWBSTag(wbsAreaTag);
     }
 
-    [Then(@"estimate wbs tag should be listed in the workbreakdown dropdown")]
-    public void ThenEstimateWbsTagShouldBeListedInTheWorkbreakdownDropdown()
+    [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
+    public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
     {
-      _waitHelper.PowerNap("large");
-      _typicalsPage.SelectWBSCategory("Area");
-      bool value = _typicalsPage.IsWBSTagDisplayed(WbsDataList[3].Area);
-      Assert.True(value);
+      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
     }
 
@@ -170,12 +213,18 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[1], 0);
     }
 
+    [When(@"the estimator deletes a typical")]
+    public void WhenTheEstimatorDeletesATypical()
+    {
+      _auditTrailHelper.ClickAuditTrailAndWait();
+      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+    }
+
     [Then(@"deleted typical should not be displayed in audit trail grid")]
     public void ThenDeletedTypicalShouldNotBeDisplayedInAuditTrailGrid()
     {
-      _editAuditTrail_Steps.ThenTheItemIsDeletedFromAuditTrail();
+      Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
       _projectHelper.DeleteAllProjects();
     }
-
   }
 }

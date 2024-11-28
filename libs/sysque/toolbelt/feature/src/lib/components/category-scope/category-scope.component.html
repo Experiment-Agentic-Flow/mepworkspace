@@ -23,8 +23,8 @@
 
   <div
     [ngStyle]="{
-      'width': '-webkit-fill-available',
-      'height': (addFittingMode || manageMode) ? '55vh' : 'unset'
+      width: '-webkit-fill-available',
+      height: addFittingMode || manageMode ? '55vh' : 'unset',
     }"
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
@@ -38,7 +38,7 @@
         'mds-btn-img': getImageLabel(item).hasDescription,
         'mds-btn-img-none': !imageLabel.hasDescription,
         'disabled-mode': item.isDisabled,
-        'gauge-fitting': !showTakeOffDialog
+        'gauge-fitting': !showTakeOffDialog,
       }"
       [style.border]="item.isDefault && !item.isDisabled ? '2px solid #005FB8' : 'none'"
       (click)="onItemClick(item)"
@@ -52,7 +52,7 @@
         [ngClass]="{
           'mds-btn': imageLabel.hasDescription,
           'mds-btn-none': !imageLabel.hasDescription,
-          disabled: item.isDisabled
+          disabled: item.isDisabled,
         }"
         id="modus-button-{{ key }}-{{ i }}"
         (mouseenter)="tooltipMouseEnter(i)"
@@ -74,12 +74,11 @@
             (mouseleave)="tooltipContainerMouseLeave()"
           ></sysque-tooltip>
         </ng-container>
-      
       </div>
 
       <div *ngIf="imageLabel.hasDescription" class="image-label">{{ imageLabel.label }}</div>
-      
-      <dx-context-menu 
+
+      <dx-context-menu
         class="context-menu"
         [dataSource]="defaultItems"
         target="#target-button-{{ key }}-{{ i }}"
@@ -87,11 +86,26 @@
         (onShown)="updateMenuItems(item)"
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >
-        <div *dxTemplate="let e of 'item'">
-          <div class="sysque-item-container">
+        <div *dxTemplate="let e of 'item'; let itemIndex = index">
+          <div [ngClass]="{ 
+            'sysque-item-container': !isReportIssueDisabled(e.text),
+            'disabled-menu-item': isReportIssueDisabled(e.text) 
+            }">
             <div></div>
             <div>
-              {{ e.text }}
+              <span id="report-issue-item-{{itemIndex}}">
+                <dx-tooltip
+                  *ngIf="isReportIssueDisabled(e.text)"
+                  target="#report-issue-item-{{itemIndex}}"
+                  position="top"
+                  showEvent="mouseenter"
+                  hideEvent="mouseleave"
+                  [hideOnOutsideClick]="true"
+                >
+                  <div>{{ reporIssueTooltip }}</div>
+                </dx-tooltip>
+                {{ e.text }}
+              </span>
             </div>
             <span *ngIf="e.items" class="dx-icon-spinright menu-icon-font-size"></span>
           </div>
@@ -99,12 +113,15 @@
       </dx-context-menu>
 
       <div class="popup" (click)="$event.stopPropagation()">
-        <sysque-gauge-take-off-service (inputTakeOffLength)="getTakeOffLengthForSysQueConnect($event)"
-          (closeWindow)="closeTakeOffWindow()" *ngIf="selectedTakeOffItem === item"
-          [takeOffLengthHeader]="takeOffLengthHeader">
+        <sysque-gauge-take-off-service
+          (inputTakeOffLength)="getTakeOffLengthForSysQueConnect($event)"
+          (closeWindow)="closeTakeOffWindow()"
+          *ngIf="selectedTakeOffItem === item"
+          [takeOffLengthHeader]="takeOffLengthHeader"
+        >
         </sysque-gauge-take-off-service>
       </div>
-  
+
       <div *ngIf="isDrawing" class="loading-overlay"></div>
     </div>
   </div>

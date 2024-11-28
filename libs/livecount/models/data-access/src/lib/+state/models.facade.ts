@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -25,8 +25,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 
-  updateModel(model: Model3D) {
-    this.store.dispatch(ModelsActions.updateModel({ model }));
+  updateModel(update3DModelRequest: Update3DModelRequest) {
+    this.store.dispatch(ModelsActions.updateModel({ update3DModelRequest }));
   }
 
   selectedModel(connectFileId: string) {

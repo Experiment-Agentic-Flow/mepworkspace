@@ -2,21 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
-import {
-  selectManufacturersError,
-  selectManufacturersItems,
-  selectManufacturersLoading,
-  Vendorweb3dManufacturersFacade,
-} from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { Store } from '@ngrx/store';
+import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Observable } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
-import {
-  selectCategoriesError,
-  selectCategoriesItems,
-  selectCategoriesLoading,
-  Vendorweb3dHomePageFacade,
-} from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
@@ -51,7 +40,6 @@ export class HomePageComponent implements OnInit {
     private router: Router,
     private manufacturersFacade: Vendorweb3dManufacturersFacade,
     private homePageFacade: Vendorweb3dHomePageFacade,
-    private store: Store,
     private popupControlService: PopupControlService
   ) {}
 
@@ -61,13 +49,13 @@ export class HomePageComponent implements OnInit {
     this.manufacturersFacade.loadManufacturersData(this.manufacturersPageNum, this.manufacturersPageSize);
     this.homePageFacade.loadCategoriesData(this.categoriesPageNum, this.categoriesPageSize);
 
-    this.manufacturersItems$ = this.store.select(selectManufacturersItems);
-    this.areManufacturersLoading$ = this.store.select(selectManufacturersLoading);
-    this.manufacturersLoadingError$ = this.store.select(selectManufacturersError);
+    this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
+    this.areManufacturersLoading$ = this.manufacturersFacade.areManufacturersLoading$;
+    this.manufacturersLoadingError$ = this.manufacturersFacade.manufacturersLoadingError$;
 
-    this.categoriesItems$ = this.store.select(selectCategoriesItems);
-    this.areCategoriesLoading$ = this.store.select(selectCategoriesLoading);
-    this.categoriesLoadingError$ = this.store.select(selectCategoriesError);
+    this.categoriesItems$ = this.homePageFacade.categoriesItems$;
+    this.areCategoriesLoading$ = this.homePageFacade.areCategoriesLoading$;
+    this.categoriesLoadingError$ = this.homePageFacade.categoriesLoadingError$;
 
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;

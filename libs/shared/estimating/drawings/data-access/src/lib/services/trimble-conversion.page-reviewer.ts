@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
 import { TrimbleConversionService } from './trimble-conversion.service';
 
 @Injectable({
@@ -9,6 +10,7 @@ import { TrimbleConversionService } from './trimble-conversion.service';
 })
 export class TrimbleConversionPageReviewer {
   constructor(
+    private readonly authenticateApi: AuthenticateApi,
     private readonly httpClient: HttpClient,
     private readonly pdfRenderer: PdfRenderer,
     private readonly trimbleConversionService: TrimbleConversionService
@@ -36,6 +38,8 @@ export class TrimbleConversionPageReviewer {
 
   private async reviewNextPage() {
     this.reviewingPageSubject.next(true);
+
+    await firstValueFrom(this.authenticateApi.validAuthentication$.pipe(filter((valid) => valid)));
 
     const [review] = await firstValueFrom(this.trimbleConversionService.getPagesToReview(1));
     if (!review) {

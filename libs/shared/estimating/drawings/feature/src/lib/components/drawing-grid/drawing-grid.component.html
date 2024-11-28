@@ -200,6 +200,7 @@
 <mep-version-drawings-failures-dialog 
   [isVisible]="failuresDialogVisible"
   (closeClicked)="onCloseFailuresDialog()"
+  (retryClicked)="onRetryFailedVersions()"
   [drawingVersioningResults]="drawingVersioningResults"
 >
 </mep-version-drawings-failures-dialog>
@@ -222,6 +223,26 @@
     <mep-connect-drawings-folders-dropdown
       id="connect-drawings-folders-dropdown"
     ></mep-connect-drawings-folders-dropdown>
+  </div>
+</ng-template>
+
+<ng-template #drawingsSuccessfullyConverted >
+  <div *ngIf="showDrawingsSuccesfullyConvertedResults" id="drawings-converted-success-item">
+    <div id="success-check-box">
+      <i class="ticons ticons-check_circle check-icon"></i>
+    </div>
+    <div id="converted-drawings-success-message" *transloco="let t; read: 'drawingsFeature'">
+      {{drawingsSuccesfullyConvertedCount}} {{t('drawings.drawingsConverted')}}
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #drawingsConvertedProgress >
+  <div *ngIf="showConvertedDrawingsProgress">
+    <mep-drawings-converted-progress
+      [drawingsToUpload]="totalDrawingsBeingConverted"
+      [drawingsUploaded]="drawingsConvertedCount"
+    ></mep-drawings-converted-progress>
   </div>
 </ng-template>
 

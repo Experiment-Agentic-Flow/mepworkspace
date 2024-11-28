@@ -2,7 +2,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvas } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -14,8 +13,6 @@ describe('RecommendedItemsSearchAdapter', () => {
   let estimate: Estimate;
 
   beforeEach(async () => {
-    ActiveCanvas.canvas = <any>{ discardActiveObject: () => {} };
-
     estimate = { id: '12345' } as Estimate;
 
     const mockStateService = MockService(StateService, {
@@ -113,7 +110,6 @@ describe('RecommendedItemsSearchAdapter', () => {
     it('should select the annotation group on the canvas that matches the  selected annotation group id', () => {
       const graphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
       spyOn(graphicalTakeoffApi, 'selectAnnotationsByGroupIds');
-      spyOn(ActiveCanvas.canvas, 'discardActiveObject');
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
         of([<any>{ description: 'Test item' }])
@@ -129,13 +125,11 @@ describe('RecommendedItemsSearchAdapter', () => {
         .subscribe((results) => emits.push(results));
 
       expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['ag123456'], false);
-      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
     });
 
     it('should not select the annotation group on the canvas if selection already in progress', () => {
       const graphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
       spyOn(graphicalTakeoffApi, 'selectAnnotationsByGroupIds');
-      spyOn(ActiveCanvas.canvas, 'discardActiveObject');
       const recommendedItemsSearchService = TestBed.inject(RecommendedItemsSearchService);
       spyOn(recommendedItemsSearchService, 'getRecommendedTakeoffItems').and.returnValue(
         of([<any>{ description: 'Test item' }])
@@ -152,7 +146,6 @@ describe('RecommendedItemsSearchAdapter', () => {
         .subscribe((results) => emits.push(results));
 
       expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
     });
 
     [null, [[]]].forEach((test) => {

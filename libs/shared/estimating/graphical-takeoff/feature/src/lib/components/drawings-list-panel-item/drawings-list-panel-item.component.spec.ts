@@ -99,7 +99,7 @@ describe('DrawingsListPanelItemComponent', () => {
   describe('onOpenInDetachedWindow', () => {
     it('should emit an openInDetachedWindow event', () => {
       createComponent();
-      spyOn(component.openInDetachedWindow, 'emit');
+      jest.spyOn(component.openInDetachedWindow, 'emit').mockImplementation(() => {});
 
       component.onOpenInDetachedWindow('test');
 
@@ -110,7 +110,7 @@ describe('DrawingsListPanelItemComponent', () => {
   describe('onSetActiveDrawing', () => {
     it('should emit a setActiveDrawing event', () => {
       createComponent();
-      spyOn(component.setActiveDrawing, 'emit');
+      jest.spyOn(component.setActiveDrawing, 'emit').mockImplementation(() => {});
 
       component.onSetActiveDrawing('test_id');
 
@@ -128,7 +128,7 @@ describe('DrawingsListPanelItemComponent', () => {
       } as Drawing;
       component.drawing = drawing;
 
-      spyOn(component.drawingStatusChanged, 'emit');
+      jest.spyOn(component.drawingStatusChanged, 'emit').mockImplementation(() => {});
 
       component.onChange( {
         id: 3,

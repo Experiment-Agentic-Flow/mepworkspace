@@ -55,6 +55,11 @@ describe('ReportsComponent', () => {
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -74,7 +79,10 @@ describe('ReportsComponent', () => {
     expect(component.reportConfiguration).toEqual(expectedConfig);
   });
 
-  [{ currency: Currency.USD, result: '$' }, { currency: Currency.GBP, result: '£' }].forEach((testCase) => {
+  [
+    { currency: Currency.USD, result: '$' },
+    { currency: Currency.GBP, result: '£' },
+  ].forEach((testCase) => {
     it(`should call createQuotationReport from reports facade when selectedEstimate is set and has currency set to ${testCase.currency}`, () => {
       (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
         id: '1111',
@@ -85,7 +93,13 @@ describe('ReportsComponent', () => {
         currency: testCase.currency,
       } as Estimate);
 
-      expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith('1111', 'userEstimateId', 'test', 100, testCase.result);
+      expect(reportsFacade.createQuotationReport).toHaveBeenCalledWith(
+        '1111',
+        'userEstimateId',
+        'test',
+        100,
+        testCase.result
+      );
       expect(reportsFacade.createQuotationReport).toHaveBeenCalledTimes(1);
     });
   });
