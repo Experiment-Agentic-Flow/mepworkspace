@@ -52,7 +52,6 @@ describe('ImportItemsComponent', () => {
     fixture = TestBed.createComponent(ImportItemsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    fixture.detectChanges(); // Second change detection to ensure all effects are applied
   }
 
   const queryProgressBar = () =>
@@ -376,7 +375,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        8,
+        4,
         'itemLibrary.importItems.percentComplete',
         {
           percent: 50,
@@ -403,7 +402,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        9,
+        5,
         'itemLibrary.importItems.estimatedTimeRemaining',
         {
           estimatedTime: 200,

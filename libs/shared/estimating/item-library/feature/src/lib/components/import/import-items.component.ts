@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  effect,
   EventEmitter,
   Input,
   OnChanges,
@@ -25,7 +24,7 @@ export class ImportItemsComponent implements OnChanges {
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
-  selectedFile: UploadFile;
+  selectedFile: Signal<UploadFile>;
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
@@ -38,9 +37,7 @@ export class ImportItemsComponent implements OnChanges {
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
     );
 
-    effect(() => {
-      this.selectedFile = this.importItemFacade.selectedFile();
-    });
+    this.selectedFile = this.importItemFacade.selectedFile;
 
     this.importStatusMessageKey = computed(() =>
       this.isFileProcessing() ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading'
