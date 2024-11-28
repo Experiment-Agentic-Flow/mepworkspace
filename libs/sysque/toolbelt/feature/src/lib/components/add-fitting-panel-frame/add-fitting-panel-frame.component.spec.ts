@@ -287,7 +287,9 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     component.categoryMenuItems = [{}, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -322,7 +324,9 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
@@ -354,7 +358,9 @@ describe('AddFittingPanelFrameComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];

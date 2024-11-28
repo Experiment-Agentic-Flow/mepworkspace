@@ -86,7 +86,17 @@ describe('Drawings Selectors', () => {
         drawingsListFilterText: '',
         drawingOverlayList: [],
         drawingsRealigned: true,
-        drawingsConverted: 10,
+        drawingsConverted: [
+          {
+            name: 'drawing-1',
+            completedSuccessfully: false,
+          },
+          {
+            name: 'drawing-id-7',
+            completedSuccessfully: false,
+          }
+
+        ],
         totalDrawingsToConvert: 20,
       } as DrawingsState,
       [PROJECTS_FEATURE_KEY]: {
@@ -372,7 +382,17 @@ describe('Drawings Selectors', () => {
   it("getDrawingsConverted() should return the current 'drawingsConverted' value", () => {
     const result = drawingsQuery.getDrawingsConverted(storeState);
 
-    expect(result).toBe(10);
+    expect(result).toEqual([
+      {
+        name: 'drawing-1',
+        completedSuccessfully: false,
+      },
+      {
+        name: 'drawing-id-7',
+        completedSuccessfully: false,
+      }
+
+    ]);
   });
 
 

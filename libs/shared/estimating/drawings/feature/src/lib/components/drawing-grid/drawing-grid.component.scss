@@ -8,6 +8,30 @@
   }
 }
 
+.check-icon {
+  font-size: $font-size-22;
+  color: $col_green;
+  margin-left: 16px;
+}
+
+#drawings-converted-success-item{
+  display: flex;
+  flex-direction: row;
+  margin-right: 12px;
+  margin-top: 5px;
+}
+
+#converted-drawings-success-message{
+  font-size: $font-size-12;
+  line-height: 18px; 
+  font-weight: $font-weight-bold;
+  margin-top: 3px;
+}
+
+#success-check-box{
+  margin-right: 7px;
+}
+
 #drawings-container {
   height: 100%;
   background-color: white;

@@ -1,20 +1,16 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
 import {
-  CreateRequisitionRequest,
   FacetsItem,
   IndustryType,
   Paginated,
   PaginatedProducts,
   PresetList,
-  ProcurementProject,
-  ProductItem,
   PurchaseList,
-  RequisitionStatuses,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
-import { RequisitionDetails } from '../../../../model/src/lib/models/requisition-details.model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -43,8 +39,6 @@ export const loadProjectsFailure = createAction('[Projects] Load Projects Failur
 export const resetProjects = createAction('[Projects] Reset Projects');
 
 export const setActiveMainRoute = createAction('[Projects] setActiveMainRoute', props<{ activeMainRoute: string }>());
-export const setActiveQuickList = createAction('[Projects] setActiveQuickList', props<{ activeQuickList: string }>());
-export const resetActiveQuickList = createAction('[Projects] resetActiveQuickList');
 
 export const refreshPresetLists = createAction('[Projects] Refresh Preset Lists');
 export const refreshPurchaseLists = createAction('[Projects] Refresh Purchase Lists');
@@ -122,72 +116,6 @@ export const toggleDropdownOptions = createAction(
   props<{ active: boolean; dropdownId: string }>()
 );
 
-export const addToQuickList = createAction(
-  '[Projects] Add to quick list',
-  props<{ projectId: string; productItem: ProductItem }>()
-);
-
-export const updateCustomQuickListItemName = createAction(
-  '[Projects] Update custom item name',
-  props<{ projectId: string; productItem: ProductItem; name: string }>()
-);
-
-export const updateRequisitionName = createAction(
-  '[Projects] Update requisition name',
-  props<{ projectId: string; name: string }>()
-);
-
-export const removeFromQuickList = createAction(
-  '[Projects] Remove from quick list',
-  props<{ projectId: string; productId: string }>()
-);
-
-export const changeProductQuantity = createAction(
-  '[Projects] Change product quantity in quick list',
-  props<{ projectId: string; productId: string; quantity: number }>()
-);
-
-export const addQuickListItemComment = createAction(
-  '[Projects] Add quick list item comment',
-  props<{ projectId: string; productItem: ProductItem; comment: string }>()
-);
-
-export const updateQuickListComment = createAction(
-  '[Projects] Update quick list comment',
-  props<{ projectId: string; comment: string }>()
-);
-
-export const updateQuickListDate = createAction(
-  '[Projects] Update quick list date',
-  props<{ projectId: string; date: number }>()
-);
-
-export const updateQuickListDeliveryAddress = createAction(
-  '[Projects] Update quick list delivery address',
-  props<{ projectId: string; address: string }>()
-);
-
-export const submitQuickList = createAction(
-  '[Projects] Submit Quick List',
-  props<{
-    requisitionPayload: CreateRequisitionRequest;
-  }>()
-);
-
-export const submitQuickListSuccess = createAction(
-  '[Projects] Submit Quick List Success',
-  props<{
-    projectId: string;
-  }>()
-);
-
-export const submitQuickListFailure = createAction(
-  '[Projects] Submit Quick List Failure',
-  props<{
-    errorMessage: any;
-  }>()
-);
-
 export const loadProducts = createAction(
   '[Search] Load Products',
   props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; updateFacets: UpdateFacets }>()
@@ -215,26 +143,3 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
-
-export const loadRequisitions = createAction(
-  '[Projects] Load Requisitions',
-  props<{
-    pageNumber: number;
-    pageSize: number;
-    status: RequisitionStatuses;
-  }>()
-);
-
-export const loadRequisitionsSuccess = createAction(
-  '[Projects] Load Requisitions Success',
-  props<{ requisitions: Paginated<RequisitionDetails> }>()
-);
-
-export const loadRequisitionsFailure = createAction(
-  '[Projects] Load Requisitions Failure',
-  props<{
-    errorMessage: any;
-  }>()
-);
-
-export const resetRequisitions = createAction('[Projects] Reset Requisitions');
