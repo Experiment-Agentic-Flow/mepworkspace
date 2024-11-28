@@ -28,7 +28,7 @@ describe('EstimateCloseoutComponent', () => {
   let router: Router;
   let routerEvents: Subject<NavigationEnd>;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     closeoutFacade = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacade);
     closeoutFacade.lineItemTotalLaborAndTotalPrice$ = NEVER;
@@ -61,7 +61,7 @@ describe('EstimateCloseoutComponent', () => {
     });
     spyOnAllFunctions(router);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
@@ -290,9 +290,9 @@ describe('EstimateCloseoutComponent', () => {
 
   it('ngOnDestroy() should set alive to false', () => {
     initComponent();
-    
+
     component.ngOnDestroy();
-   
+
     expect(closeoutFacade.resetFinalPricing).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
