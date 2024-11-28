@@ -17,7 +17,6 @@ export interface IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_CX_Procurement: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -71,7 +70,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
   TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
@@ -134,7 +132,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_LC_MultiPageRuns: false,
-  TruEst_CX_Procurement: false,
   LC_DebugTools: false,
   TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
