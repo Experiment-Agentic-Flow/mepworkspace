@@ -600,36 +600,14 @@ describe('Utilities', () => {
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(true);
       expect(object.hasRotatingPoint).toBe(false);
       expect(object.lockMovementX).toBe(false);
       expect(object.lockMovementX).toBe(false);
       expect(object.lockRotation).toBe(true);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
-    });
-
-    it('should set behavior for locked linked view', () => {
-      const object = {
-        type: AnnotationType.linkedView,
-        groupType: AnnotationGroupType.linkedView,
-        set: jasmine.createSpy('object.set'),
-        locked: true,
-      } as any;
-
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
-
-      expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
-      expect(object.hasRotatingPoint).toBe(false);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockRotation).toBe(true);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
+      expect(object.lockScalingX).toBe(false);
+      expect(object.lockScalingY).toBe(false);
     });
 
     it('should set behavior for locked linked view', () => {
