@@ -32,7 +32,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
-import { map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
@@ -211,9 +211,9 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        const previousUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
-        if(previousUrl.includes("create-estimate")) {
-          this.router.navigateByUrl(previousUrl);
+        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
+        if(returnUrl?.includes("create-estimate")) {
+          this.router.navigateByUrl(returnUrl);
         }
         else{
           this.router.navigate(['all-estimates']);
