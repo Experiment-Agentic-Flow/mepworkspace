@@ -10,7 +10,6 @@ import {
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
-  PreviousRouteService,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
@@ -75,7 +74,6 @@ export class LoginOrchestrationEffects {
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
     private featureFlagsApi: FeatureFlagsApi,
-    private previousRouteService: PreviousRouteService,
     private activatedRoute: ActivatedRoute 
   ) {}
 
@@ -214,7 +212,7 @@ export class LoginOrchestrationEffects {
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
         const previousUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
-        if(this.previousRouteService.previousUrl.includes("create-estimate")) {
+        if(previousUrl.includes("create-estimate")) {
           this.router.navigateByUrl(previousUrl);
         }
         else{
