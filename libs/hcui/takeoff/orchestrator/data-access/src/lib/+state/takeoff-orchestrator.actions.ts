@@ -77,12 +77,12 @@ export const deleteTakeoff = createAction(
 
 export const deleteTakeoffSuccess = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Success',
-  props<{ deleteInformation: { success: boolean; annotationGroupId: string } }>()
+  props<{ deleteInformation: { success: boolean; annotationGroupIdList: string[] } }>()
 );
 
 export const deleteTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Delete Takeoff Failed',
-  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupId?: string[] } }>()
+  props<{ deleteErrorInformation: { errorMessage?: string; annotationGroupIdList?: string[] } }>()
 );
 
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');

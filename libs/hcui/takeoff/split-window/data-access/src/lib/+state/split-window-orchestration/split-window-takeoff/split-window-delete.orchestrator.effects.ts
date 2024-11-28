@@ -25,7 +25,7 @@ export class SplitWindowDeleteOrchestratorEffects {
       map((action) => {
         const deleteItem = {
           estimateLineItemId: action.payload.estimateLineItemId,
-          annotationGroupIdList: [action.payload.annotationGroupId],
+          annotationGroupIdList: action.payload.annotationGroupIdList,
           estimateId: action.payload.estimateId,
         };
         return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem });
@@ -40,7 +40,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
           return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-            groupId: action.payload.annotationGroupId,
+            groupId: action.payload.annotationGroupIdList,
           });
         })
       ),
@@ -53,12 +53,12 @@ export class SplitWindowDeleteOrchestratorEffects {
         ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(
-          ([action, isWindowDrawingDetached]) => action.deleteInformation.annotationGroupId && isWindowDrawingDetached
+          ([action, isWindowDrawingDetached]) => action.deleteInformation.annotationGroupIdList && isWindowDrawingDetached
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
-              annotationGroupId: action.deleteInformation.annotationGroupId,
+              annotationGroupIdList: action.deleteInformation.annotationGroupIdList,
             })
           );
         })
@@ -75,7 +75,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({
-              annotationGroupId: action.deleteErrorInformation.annotationGroupId,
+              annotationGroupIdList: action.deleteErrorInformation.annotationGroupIdList,
             })
           );
         })
