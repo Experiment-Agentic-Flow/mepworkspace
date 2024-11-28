@@ -110,7 +110,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onDeleteTakeoffSuccess$ = hub
-          .on<{ success: boolean; annotationGroupId: string }>('DeleteTakeoffCompleted')
+          .on<{ success: boolean; annotationGroupIdList: string[] }>('DeleteTakeoffCompleted')
           .pipe(
             map((deleteResultInformation) => {
               this.toastService.success(
@@ -123,13 +123,13 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onDeleteTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationGroupId: string }>('DeleteTakeoffError')
+          .on<{ errorMessage: string; annotationGroupIdList: string[] }>('DeleteTakeoffError')
           .pipe(
             map((deleteErrorInformation) => {
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
                 deleteErrorInformation: {
                   errorMessage: deleteErrorInformation.errorMessage,
-                  annotationGroupId: [deleteErrorInformation.annotationGroupId],
+                  annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
                 },
               });
             })
@@ -281,7 +281,7 @@ export class TakeoffOrchestratorEffects {
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupId: action.deleteItem.annotationGroupIdList },
+                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItem.annotationGroupIdList },
               })
             );
           })
@@ -296,7 +296,7 @@ export class TakeoffOrchestratorEffects {
       map((action) => {
         this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
         return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-          groupId: action.deleteErrorInformation.annotationGroupId,
+          groupId: action.deleteErrorInformation.annotationGroupIdList,
         });
       })
     )

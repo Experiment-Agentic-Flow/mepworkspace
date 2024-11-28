@@ -429,7 +429,7 @@ export const getMeasurementReportDataError = createAction('[Annotations] Measure
 
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
-  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+  (deletedAnnotationGroupIdList: string[]) => ({ deletedAnnotationGroupIdList })
 );
 
 export const unlinkAnnotationSuccess = createAction(
