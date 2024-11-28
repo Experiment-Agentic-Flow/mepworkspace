@@ -1,21 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
 import { cloneDeep } from 'lodash';
-import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MockService } from 'ng-mocks';
-
-@Component({ template: '', selector: 'mep-equipmenttab' })
-class EquipmentMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() currency$: Observable<string>;
-  @Input() payloadModel: EquipmentPayloadModel;
-}
+import { MockComponent, MockService } from 'ng-mocks';
+import { EquipmenttabComponent } from '../../equipmenttab/equipmenttab.component';
 
 describe('EstimateCloseoutRentalEquipmentComponent', () => {
   const rentalEquipmentModelMock: EquipmentPayloadModel = {
@@ -60,7 +53,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     estimatesFacadeStub = MockService(HcuiEstimatesFacade);
     estimatesFacadeStub.selectedEstimate$ = NEVER;
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutRentalEquipmentComponent, EquipmentMockComponent],
+      declarations: [EstimateCloseoutRentalEquipmentComponent, MockComponent(EquipmenttabComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
@@ -110,7 +103,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
   });
 
   it('should set currency symbol with what is coming from the state', () => {
-   closeoutStateServiceStub.currency$ = of('USD');
+    closeoutStateServiceStub.currency$ = of('USD');
     const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -130,7 +123,10 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
     component.onSaveEquipment(rentalEquipmentModelMock);
 
-    expect(closeoutFacadeStub.saveEquipmentUsingLineItemData).toHaveBeenCalledWith(rentalEquipmentModelMock, estimateId);
+    expect(closeoutFacadeStub.saveEquipmentUsingLineItemData).toHaveBeenCalledWith(
+      rentalEquipmentModelMock,
+      estimateId
+    );
   });
 
   it('ngOnDestroy() should set alive to false', () => {
@@ -153,7 +149,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     expect(closeoutFacadeStub.unloadEquipment).toHaveBeenCalled();
   });
 
-   describe('handleEquipmentChange', () => {
+  describe('handleEquipmentChange', () => {
     it('should set changed to false if tax === 0 and key === tax', () => {
       const state = { equipmentList: [{ tax: 0, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
@@ -161,9 +157,9 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       component.equipmentState = state;
       fixture.detectChanges();
       const testObj = { equipmentList: [{ tax: 1, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
-      
+
       component.handleEquipmentChange(testObj);
-      
+
       const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
       expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(false);
@@ -177,7 +173,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       fixture.detectChanges();
       const testObj = { equipmentList: [{ tax: 1, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].tax = 2;
-      
+
       component.handleEquipmentChange(testObj);
       const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
       expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
@@ -191,8 +187,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       component.equipmentState = state;
       fixture.detectChanges();
       const testObj = { equipmentList: [{ tax: 0, overhead: 1, markup: 0 }] } as EquipmentPayloadModel;
-      
-      
+
       component.handleEquipmentChange(testObj);
       const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
       expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
@@ -207,7 +202,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       fixture.detectChanges();
       const testObj = { equipmentList: [{ tax: 0, overhead: 1, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].overhead = 2;
-      
+
       component.handleEquipmentChange(testObj);
 
       const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
@@ -222,9 +217,9 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       component.equipmentState = state;
       fixture.detectChanges();
       const testObj = { equipmentList: [{ tax: 0, overhead: 0, markup: 1 }] } as EquipmentPayloadModel;
-      
+
       component.handleEquipmentChange(testObj);
-      
+
       const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
       expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(false);
@@ -238,9 +233,9 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       fixture.detectChanges();
       const testObj = { equipmentList: [{ tax: 0, overhead: 0, markup: 1 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].markup = 2;
-      
+
       component.handleEquipmentChange(testObj);
-      
+
       const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
       expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(true);
@@ -254,9 +249,9 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       fixture.detectChanges();
       const testObj = { equipmentList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }] } as EquipmentPayloadModel;
       component.equipmentState.equipmentList[0].delete = true;
-      
+
       component.handleEquipmentChange(testObj);
-      
+
       expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
     });
 
@@ -280,5 +275,5 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
       expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
       expect(consoleSpy).toHaveBeenCalled();
     });
-   });
+  });
 });

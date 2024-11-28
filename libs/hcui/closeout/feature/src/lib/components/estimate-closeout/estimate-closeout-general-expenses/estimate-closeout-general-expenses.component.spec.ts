@@ -1,21 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutGeneralExpensesComponent } from './estimate-closeout-general-expenses.component';
 import { cloneDeep } from 'lodash';
-import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { GetabComponent } from '../../getab/getab.component';
 
-@Component({ template: '', selector: 'mep-getab' })
-class GetabMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() payloadModel: GeneralExpensePayloadModel;
-  @Input() currency$: Observable<string>;
-}
 describe('EstimateCloseoutGeneralExpensesComponent', () => {
   const generalExpenseModelMock: GeneralExpensePayloadModel = {
     id: 'test-id',
@@ -58,7 +52,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     estimatesFacadeStub.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutGeneralExpensesComponent, GetabMockComponent],
+      declarations: [EstimateCloseoutGeneralExpensesComponent, MockComponent(GetabComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },

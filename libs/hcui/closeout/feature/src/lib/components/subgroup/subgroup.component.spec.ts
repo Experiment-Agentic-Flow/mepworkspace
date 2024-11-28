@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubgroupComponent } from './subgroup.component';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +21,7 @@ describe('SubgroupComponent', () => {
     deleted: false,
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -36,9 +36,7 @@ describe('SubgroupComponent', () => {
       ],
       declarations: [SubgroupComponent],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubgroupComponent);
     component = fixture.componentInstance;
     component.subGroup = subContractorGroup;

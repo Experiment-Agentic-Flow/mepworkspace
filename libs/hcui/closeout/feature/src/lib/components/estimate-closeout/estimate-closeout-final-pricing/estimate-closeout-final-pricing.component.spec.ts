@@ -1,25 +1,20 @@
-import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 
 import { EstimateCloseoutFinalPricingComponent } from './estimate-closeout-final-pricing.component';
-import { MockService } from 'ng-mocks';
-@Component({ template: '', selector: 'mep-finalmaster' })
-class DirectLaborMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-}
-
+import { MockComponent, MockService } from 'ng-mocks';
+import { DirectlaborComponent } from '../../directlabor/directlabor.component';
 
 describe('EstimateCloseoutFinalPricingComponent', () => {
   let closeoutStateService: CloseoutStateService;
-  
+
   beforeEach(() => {
     closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.currency$ = NEVER
+    closeoutStateService.currency$ = NEVER;
 
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutFinalPricingComponent, DirectLaborMockComponent],
+      declarations: [EstimateCloseoutFinalPricingComponent, MockComponent(DirectlaborComponent)],
       providers: [{ provide: CloseoutStateService, useValue: closeoutStateService }],
     }).compileComponents();
   });
@@ -33,7 +28,7 @@ describe('EstimateCloseoutFinalPricingComponent', () => {
 
   it('should return the currency coming from the state service', () => {
     closeoutStateService.currency$ = of('USD');
-   
+
     const fixture = TestBed.createComponent(EstimateCloseoutFinalPricingComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

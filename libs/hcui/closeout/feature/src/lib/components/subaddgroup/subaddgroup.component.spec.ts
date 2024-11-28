@@ -2,12 +2,14 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubaddgroupComponent } from './subaddgroup.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NEVER, of } from 'rxjs';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -40,18 +42,7 @@ describe('SubaddgroupComponent', () => {
     groups: [dummySubContractorGroupSingle],
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
-  
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.savingSub$ = of(false);
     closeoutFacadeStub.sub$ = NEVER;
@@ -63,18 +54,23 @@ describe('SubaddgroupComponent', () => {
     TestBed.configureTestingModule({
       declarations: [SubaddgroupComponent],
       imports: [
-        TranslocoTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        DevextremeTestDoublesModule
       ],
       providers: [
         SubaddgroupComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubaddgroupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -150,7 +146,7 @@ describe('SubaddgroupComponent', () => {
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.estimateId = '123';
       component.isV2Estimate = false;
-      
+
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
@@ -165,7 +161,7 @@ describe('SubaddgroupComponent', () => {
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.estimateId = '123';
       component.isV2Estimate = true;
-     
+
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
@@ -197,7 +193,7 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-    
+
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
@@ -212,7 +208,7 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-     
+
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
@@ -228,7 +224,7 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-     
+
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
@@ -243,7 +239,7 @@ describe('SubaddgroupComponent', () => {
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.isV2Estimate = false;
-     
+
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
@@ -254,7 +250,8 @@ describe('SubaddgroupComponent', () => {
   });
 
   it('should translate Add Group title when SubAddGroup component is created', () => {
-    const spy = jest.spyOn(translocoServiceStub, 'translate');
+    const translocoService = TestBed.inject(TranslocoService);
+    const spy = jest.spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(SubaddgroupComponent);
     component = fixture.componentInstance;

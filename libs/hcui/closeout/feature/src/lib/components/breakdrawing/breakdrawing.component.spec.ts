@@ -1,9 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import {
-  Breakdown,
-  CloseoutFacade,
-  SignedDecimalPipe,
-} from '@hcworkspace/hcui/closeout/data-access';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Breakdown, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
@@ -18,7 +14,7 @@ describe('BreakdrawingComponent', () => {
   let fixture: ComponentFixture<BreakdrawingComponent>;
   let closeoutFacadeStub: CloseoutFacade;
   let closeoutStateService: CloseoutStateService;
- 
+
   const dummyBreakdown = {
     id: '7',
     name: 'dummyBreak',
@@ -43,7 +39,8 @@ describe('BreakdrawingComponent', () => {
     totalLaborFactor: 0,
     totalLaborHours: 0,
   };
-  beforeEach(waitForAsync( () => {
+
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.breakdown$ = of(dummyPayload);
 
@@ -62,7 +59,6 @@ describe('BreakdrawingComponent', () => {
       },
     ] as Drawing[]);
 
-   
     TestBed.configureTestingModule({
       declarations: [BreakdrawingComponent, SignedDecimalPipe],
       imports: [
@@ -82,9 +78,7 @@ describe('BreakdrawingComponent', () => {
         provideTranslocoLocale(),
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(BreakdrawingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -374,8 +368,8 @@ describe('BreakdrawingComponent', () => {
     it('should map the drawings name based on drawingId and allActiveDrawings$ or set No Drawing if the drawing was removed', () => {
       closeoutStateService.allActiveDrawings$ = of(testCase.drawings);
       closeoutStateService.selectedEstimatePhysicalDrawings$ = of(testCase.physicalDrawings);
-     closeoutFacadeStub.breakdown$ = of(testCase.breakdown);
-    
+      closeoutFacadeStub.breakdown$ = of(testCase.breakdown);
+
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue('No Drawing');
 

@@ -4,10 +4,12 @@ import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcw
 import { SubaddquoteComponent } from './subaddquote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { NEVER, of } from 'rxjs';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
@@ -21,17 +23,7 @@ describe('SubaddquoteComponent', () => {
     groups: [],
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacadeStub);
     closeoutFacadeStub.sub$ = NEVER;
@@ -40,17 +32,24 @@ describe('SubaddquoteComponent', () => {
     estimateFacadeStub.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [SubaddquoteComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        DevextremeTestDoublesModule
+      ],
       providers: [
+        SubaddquoteComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: TranslocoService, useValue: translocoServiceStub },
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubaddquoteComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -177,7 +176,8 @@ describe('SubaddquoteComponent', () => {
   });
 
   it('should translate Add Quote text when SubAddQuote component is created', () => {
-    const spy = jest.spyOn(translocoServiceStub, 'translate');
+    const translocoService = TestBed.inject(TranslocoService);
+    const spy = jest.spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(SubaddquoteComponent);
     component = fixture.componentInstance;

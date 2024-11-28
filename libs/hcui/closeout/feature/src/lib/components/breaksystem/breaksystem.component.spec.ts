@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { BreaksystemComponent } from './breaksystem.component';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
@@ -15,7 +15,7 @@ describe('BreaksystemComponent', () => {
   let dummyPayload: BreakdownPayloadModel;
   let closeoutFacade: CloseoutFacade;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     dummyBreakdown = {
       id: '7',
       name: 'dummyBreak',
@@ -40,6 +40,7 @@ describe('BreaksystemComponent', () => {
       totalLaborFactor: 0,
       totalLaborHours: 0,
     };
+    
     closeoutFacade = MockService(CloseoutFacade);
     closeoutFacade.breakdown$ = of(dummyPayload);
 
@@ -58,9 +59,7 @@ describe('BreaksystemComponent', () => {
       ],
       providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }, provideTranslocoLocale()],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(BreaksystemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

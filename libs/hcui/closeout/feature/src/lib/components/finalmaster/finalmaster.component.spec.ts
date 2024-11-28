@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinalmasterComponent } from './finalmaster.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import {
@@ -9,48 +9,18 @@ import {
   SubContractorsPricingModel,
   FinalPricingPayloadModel,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable, NEVER } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { of, NEVER } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-
-@Component({ template: '', selector: 'mep-finalmaterial' })
-class FinalmaterialMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() materialPricingModel: MaterialPricingModel;
-}
-
-@Component({ template: '', selector: 'mep-finallabor' })
-class FinallaborMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() laborPricingModel: LaborPricingModel;
-  @Input() isV2Estimate: boolean;
-}
-
-@Component({ template: '', selector: 'mep-finalrentalequipment' })
-class FinalrentalequipmentMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
-  @Input() isV2Estimate: boolean;
-}
-
-@Component({ template: '', selector: 'mep-finalgeneralexpense' })
-class FinalgeneralexpenseMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() generalExpensePricingModel: GeneralExpensePricingModel;
-  @Input() isV2Estimate: boolean;
-}
-
-@Component({ template: '', selector: 'mep-finalsubcontractor' })
-class FinalsubcontractorMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorsPricingModel: SubContractorsPricingModel;
-  @Input() isV2Estimate: boolean;
-}
+import { FinalmaterialComponent } from '../finalmaterial/finalmaterial.component';
+import { FinallaborComponent } from '../finallabor/finallabor.component';
+import { FinalrentalequipmentComponent } from '../finalrentalequipment/finalrentalequipment.component';
+import { FinalgeneralexpenseComponent } from '../finalgeneralexpense/finalgeneralexpense.component';
+import { FinalsubcontractorComponent } from '../finalsubcontractor/finalsubcontractor.component';
 
 describe('FinalmasterComponent', () => {
   const dummyPayload: FinalPricingPayloadModel = {
@@ -73,7 +43,7 @@ describe('FinalmasterComponent', () => {
   let aptrinsicStub: AptrinsicService;
   let estimatesFacadeStub: HcuiEstimatesFacade;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.finalPricing$ = of(dummyPayload);
     spyOnAllFunctions(closeoutFacadeStub);
@@ -92,16 +62,14 @@ describe('FinalmasterComponent', () => {
       ],
       declarations: [
         FinalmasterComponent,
-        FinalmaterialMockComponent,
-        FinallaborMockComponent,
-        FinalrentalequipmentMockComponent,
-        FinalgeneralexpenseMockComponent,
-        FinalsubcontractorMockComponent,
+        MockComponent(FinalmaterialComponent),
+        MockComponent(FinallaborComponent),
+        MockComponent(FinalrentalequipmentComponent),
+        MockComponent(FinalgeneralexpenseComponent),
+        MockComponent(FinalsubcontractorComponent),
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(FinalmasterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

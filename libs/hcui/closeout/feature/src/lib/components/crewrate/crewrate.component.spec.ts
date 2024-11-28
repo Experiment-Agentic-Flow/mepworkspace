@@ -72,9 +72,7 @@ describe('CrewrateComponent', () => {
         TranslocoLocaleModule,
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(CrewrateComponent);
     component = fixture.componentInstance;
     component.getValidValue = () => 42;

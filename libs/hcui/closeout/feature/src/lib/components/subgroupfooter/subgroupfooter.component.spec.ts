@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubgroupfooterComponent } from './subgroupfooter.component';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -28,7 +28,7 @@ describe('SubgroupfooterComponent', () => {
     deleted: false,
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     stateServiceStub = MockService(CloseoutStateService);
     stateServiceStub.featureFlagData$ = of({
       TruEst_UKLicense: false,
@@ -50,9 +50,7 @@ describe('SubgroupfooterComponent', () => {
       declarations: [SubgroupfooterComponent],
       providers: [{ provide: CloseoutStateService, useValue: stateServiceStub }, provideTranslocoLocale()],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubgroupfooterComponent);
     component = fixture.componentInstance;
     component.subContractorGroup = subContractorGroup;

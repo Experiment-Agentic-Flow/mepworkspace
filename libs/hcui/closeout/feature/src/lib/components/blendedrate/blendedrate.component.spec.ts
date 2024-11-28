@@ -1,10 +1,9 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BlendedrateComponent } from './blendedrate.component';
 import {
   DevextremeTestDoublesModule,
   DxiColumnTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -42,10 +41,11 @@ describe('BlendedrateComponent', () => {
     breakdownStarted: false,
   };
 
-  const featureToggleData: any = {
+  const featureToggleData = {
     TruEst_UKLicense: true,
-  };
-  beforeEach(waitForAsync(() => {
+  } as FeatureToggleData;
+  
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
 
@@ -60,7 +60,6 @@ describe('BlendedrateComponent', () => {
       ],
       imports: [
         DevextremeTestDoublesModule,
-        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -71,7 +70,7 @@ describe('BlendedrateComponent', () => {
         TranslocoLocaleModule,
       ],
     }).compileComponents();
-  }));
+  });
 
   function initComponent() {
     fixture = TestBed.createComponent(BlendedrateComponent);

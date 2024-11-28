@@ -1,28 +1,18 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallaborComponent } from './finallabor.component';
-import { Component, Input } from '@angular/core';
-import { Observable } from 'rxjs';
-import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
+import { MockComponent } from 'ng-mocks';
+import { FinallaborcalculatorComponent } from '../finallaborcalculator/finallaborcalculator.component';
 
 describe('FinallaborComponent', () => {
   let component: FinallaborComponent;
   let fixture: ComponentFixture<FinallaborComponent>;
 
-  @Component({ template: '', selector: 'mep-finallaborcalculator' })
-  class FinallaborcalculatorMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() laborPricingModel: LaborPricingModel;
-    @Input() isV2Estimate:boolean;
-  }
-
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ FinallaborComponent, FinallaborcalculatorMockComponent ]
+      declarations: [ FinallaborComponent, MockComponent(FinallaborcalculatorComponent) ]
     })
     .compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(FinallaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

@@ -1,6 +1,5 @@
-import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 
 import { EstimateCloseoutLaborComponent } from './estimate-closeout-labor.component';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
@@ -12,24 +11,12 @@ import {
   LaborCrewItemModel,
   LaborPayloadModel,
   LaborRateType,
-  SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-
-@Component({ template: '', selector: 'mep-labor' })
-class LaborMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() currency$: Observable<string>;
-  @Input() subSection: string;
-  @Input() estimateVersion2: boolean;
-}
-@Component({ template: '', selector: 'mep-subgrouplist' })
-class SubgrouplistMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorGroups: SubContractorGroup[];
-}
+import { LaborComponent } from '../../labor/labor.component';
+import { SubgroupComponent } from '../../subgroup/subgroup.component';
 
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;
@@ -54,7 +41,7 @@ describe('EstimateCloseoutLaborComponent', () => {
     estimatesFacadeStub.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutLaborComponent, LaborMockComponent, SubgrouplistMockComponent],
+      declarations: [EstimateCloseoutLaborComponent, MockComponent(LaborComponent), MockComponent(SubgroupComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
@@ -62,13 +49,11 @@ describe('EstimateCloseoutLaborComponent', () => {
         { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();

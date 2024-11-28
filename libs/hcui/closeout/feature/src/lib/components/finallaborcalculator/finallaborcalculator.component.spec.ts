@@ -1,17 +1,16 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { FinallaborcalculatorComponent } from './finallaborcalculator.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable } from 'rxjs';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FinallabordetailComponent } from '../finallabordetail/finallabordetail.component';
 
 describe('FinallaborcalculatorComponent', () => {
   let component: FinallaborcalculatorComponent;
@@ -22,18 +21,24 @@ describe('FinallaborcalculatorComponent', () => {
     TruEst_UKLicense: false,
   } as FeatureToggleData;
 
-  @Component({ template: '', selector: 'mep-finallabordetail' })
-  class FinallabordetailMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() isV2Estimate: boolean;
-  }
+  const dummyLaborPricingModel: LaborPricingModel = {
+    subtotal: 0,
+    tax: 0,
+    overhead: 0,
+    markup: 0,
+    total: 0,
+    directLaborTotalCost: 0,
+    breakdownFactoringTotalCost: 0,
+    indirectLaborTotalCost: 0,
+  };
 
   beforeEach(waitForAsync(() => {
     closeoutStateServiceStub = MockService(CloseoutStateService);
     closeoutStateServiceStub.featureFlagData$ = of(featureToggleData);
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule,
+      imports: [
+        DevextremeTestDoublesModule,
         FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -44,28 +49,15 @@ describe('FinallaborcalculatorComponent', () => {
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
+      declarations: [FinallaborcalculatorComponent, MockComponent(FinallabordetailComponent)],
       providers: [provideTranslocoLocale(), { provide: CloseoutStateService, useValue: closeoutStateServiceStub }],
     }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    const dummyLaborPricingModel: LaborPricingModel = {
-      subtotal: 0,
-      tax: 0,
-      overhead: 0,
-      markup: 0,
-      total: 0,
-      directLaborTotalCost: 0,
-      breakdownFactoringTotalCost: 0,
-      indirectLaborTotalCost: 0,
-    };
 
     fixture = TestBed.createComponent(FinallaborcalculatorComponent);
     component = fixture.componentInstance;
     component.laborPricingModel = dummyLaborPricingModel;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();

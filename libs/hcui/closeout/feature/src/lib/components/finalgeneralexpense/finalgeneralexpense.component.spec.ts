@@ -8,6 +8,12 @@ describe('FinalgeneralexpenseComponent', () => {
   let fixture: ComponentFixture<FinalgeneralexpenseComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
+  const dummyGeneralExpensePricingModel: GeneralExpensePricingModel = {
+    subtotal: 0,
+    adjustment: 0,
+    total: 0,
+  };
+
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.setCloseoutNavModel = jest.fn();
@@ -16,14 +22,6 @@ describe('FinalgeneralexpenseComponent', () => {
       declarations: [FinalgeneralexpenseComponent],
       providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub }],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
-    const dummyGeneralExpensePricingModel: GeneralExpensePricingModel = {
-      subtotal: 0,
-      adjustment: 0,
-      total: 0,
-    };
 
     fixture = TestBed.createComponent(FinalgeneralexpenseComponent);
     component = fixture.componentInstance;

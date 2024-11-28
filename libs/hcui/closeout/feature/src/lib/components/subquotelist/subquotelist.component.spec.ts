@@ -1,12 +1,12 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { SubquotelistComponent } from './subquotelist.component';
-import { of, Observable, NEVER } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { of, NEVER } from 'rxjs';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SubquoteComponent } from '../subquote/subquote.component';
 
 class SubContractorMock implements SubContractor {
   id: string;
@@ -24,21 +24,13 @@ class SubContractorMock implements SubContractor {
   active: boolean;
 }
 
-@Component({ template: '', selector: 'mep-subquote' })
-class SubquoteMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractor: SubContractor;
-  @Input() isEditing: boolean;
-  @Input() index: number;
-}
-
 describe('SubquotelistComponent', () => {
   let component: SubquotelistComponent;
   let fixture: ComponentFixture<SubquotelistComponent>;
   let closeoutFacadeStub: CloseoutFacade;
   let estimatesFacadeStub: HcuiEstimatesFacade;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacadeStub);
 
@@ -46,15 +38,13 @@ describe('SubquotelistComponent', () => {
     estimatesFacadeStub.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
-      declarations: [SubquotelistComponent, SubquoteMockComponent],
+      declarations: [SubquotelistComponent, MockComponent(SubquoteComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubquotelistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
