@@ -21,7 +21,9 @@
     "scaleNotDetected": "Scale could not be detected automatically",
     "calibrateDrawing": "Calibrate Drawing",
     "drawingsConvertedProgressText": "{{drawingsConverted}} of {{totalDrawingToConvert}} converted",
-    "drawingsText": "Drawings"
+    "drawingsText": "Drawings",
+    "drawingsConverted": "drawings converted",
+    "drawingsSuccessfullyConverted": "drawings successfully converted."
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
