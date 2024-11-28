@@ -1317,17 +1317,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     [
       {
-        tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
         isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
         isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.Assemblies },
           { id: '2', catalog: Catalog.Typical },
@@ -1360,13 +1357,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
         component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.duplicateButtonTooltip');
       });
     });
 
     [
       {
-        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.Typical },
           { id: '2', catalog: Catalog.Typical },
@@ -1374,7 +1370,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         isMultipleDuplicateInAuditTrailEnable: true,
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Assemblies },
@@ -1382,7 +1377,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Typical },
@@ -1390,12 +1384,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [],
         isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledDuplicateButtonTooltip',
         selectedRowsData: [],
         isMultipleDuplicateInAuditTrailEnable: true,
       },
@@ -1424,7 +1416,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
       });
     });
 
