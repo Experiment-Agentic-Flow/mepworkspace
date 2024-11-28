@@ -1,25 +1,19 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { SubaddquoteComponent } from './subaddquote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
   let fixture: ComponentFixture<SubaddquoteComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any>{
-    sub$: of(),
-    updateSub() {},
-    saveSub() {},
-    updateQuote() {},
-    updateQuoteUsingLineItemData() {},
-    saveSubUsingLineItemData() {},
-    updateSubPayloadState() {},
-  };
+  let estimateFacadeStub: HcuiEstimatesFacade;
 
   const dummyContractPayload: NewContractPayloadModel = {
     id: null,
@@ -37,36 +31,24 @@ describe('SubaddquoteComponent', () => {
     langChanges$: of(),
   };
 
-  const dummyEstimate = <any>{
-    version: 1,
-  };
+  beforeEach(waitForAsync(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    spyOnAllFunctions(closeoutFacadeStub);
+    closeoutFacadeStub.sub$ = NEVER;
 
-  let estimateFacadeStub: HcuiEstimatesFacade;
-  estimateFacadeStub = <any>{
-    selectedEstimate$: of(dummyEstimate),
-  };
+    estimateFacadeStub = MockService(HcuiEstimatesFacade);
+    estimateFacadeStub.selectedEstimate$ = NEVER;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DevextremeTestDoublesModule, 
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-        ],
-        declarations: [SubaddquoteComponent],
-        providers: [
-            { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      declarations: [SubaddquoteComponent],
+      providers: [
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SubaddquoteComponent);
@@ -86,6 +68,7 @@ describe('SubaddquoteComponent', () => {
 
       // Act
       component.contractPayLoadModelAsync = of(dummyContractPayloadWithId);
+
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -114,9 +97,9 @@ describe('SubaddquoteComponent', () => {
     ].forEach((testCase) => {
       it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
         const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-        const testEstimate = <any>{
+        const testEstimate = {
           version: testCase.estimateVersion,
-        };
+        } as Estimate;
         estimateFacade.selectedEstimate$ = of(testEstimate);
 
         const fixture = TestBed.createComponent(SubaddquoteComponent);
@@ -157,11 +140,9 @@ describe('SubaddquoteComponent', () => {
     component.subContractorGroupModel = new SubContractorGroupListMock();
     component.subContractorGroupModel.subContractors = [];
 
-    spyOn(closeoutFacadeStub, 'saveSub');
     component.addSubContractor();
     expect(closeoutFacadeStub.saveSub).toHaveBeenCalled();
 
-    spyOn(closeoutFacadeStub, 'updateQuote');
     component.addSubContractor();
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
 
@@ -186,11 +167,9 @@ describe('SubaddquoteComponent', () => {
     component.subContractorGroupModel = new SubContractorGroupListMock();
     component.subContractorGroupModel.subContractors = [];
 
-    spyOn(closeoutFacadeStub, 'saveSubUsingLineItemData');
     component.addSubContractor();
     expect(closeoutFacadeStub.saveSubUsingLineItemData).toHaveBeenCalled();
 
-    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
     component.addSubContractor();
     expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
 
@@ -198,13 +177,13 @@ describe('SubaddquoteComponent', () => {
   });
 
   it('should translate Add Quote text when SubAddQuote component is created', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    const spy = spyOn(translocoService, 'translate');
+    const spy = jest.spyOn(translocoServiceStub, 'translate');
 
     fixture = TestBed.createComponent(SubaddquoteComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith('closeout.subcontractorsTab.addQuote');
   });
 });
