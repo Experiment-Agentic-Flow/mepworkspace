@@ -4,7 +4,7 @@ import { ConnectViewerStateService } from '../../application-services/connect-vi
 import { EmbedAPI, UIAPI, ViewerAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 
@@ -318,4 +318,32 @@ describe('ConnectViewerComponent', () => {
       );
     });
   })
+
+  describe('accessToken$', () => {
+    const accessToken$ = new Subject<string>();
+    beforeEach(() => {
+      stateService.accessToken$ = accessToken$;
+      component.ngOnInit();
+      (trimbleWorkspaceAPI.embed.setTokens as jest.Mock).mock.calls.length = 0;
+      component.wsApi = trimbleWorkspaceAPI;
+    });
+    it('should set connectToken and call setTokens on wsApi whenever accessToken$ emits a value', async () => {
+      const token = 'New Token';
+      
+      accessToken$.next(token)
+  
+      expect(component.connectToken).toBe(token);
+      expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: token });
+    });
+
+    it('should not call setTokens on wsApi when wsApi is undefined', async () => {
+      const token = 'New Token';
+      component.wsApi = undefined;
+      
+      accessToken$.next(token)
+  
+      expect(component.connectToken).toBe(token);
+      expect(trimbleWorkspaceAPI.embed.setTokens).not.toHaveBeenCalled();
+    });
+  });
 });
