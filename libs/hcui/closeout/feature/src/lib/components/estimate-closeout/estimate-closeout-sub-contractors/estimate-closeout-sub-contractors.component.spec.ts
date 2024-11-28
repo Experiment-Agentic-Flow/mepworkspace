@@ -1,17 +1,11 @@
-import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-
-@Component({ template: '', selector: 'mep-subgrouplist' })
-class SubgrouplistMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorGroups: SubContractorGroup[];
-}
+import { SubgrouplistComponent } from '../../subgrouplist/subgrouplist.component';
 
 describe('EstimateCloseoutSubContractorsComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
@@ -26,7 +20,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     closeoutStateServiceStub = MockService(CloseoutStateService);
     closeoutStateServiceStub.currency$ = NEVER;
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutSubContractorsComponent, SubgrouplistMockComponent],
+      declarations: [EstimateCloseoutSubContractorsComponent, MockComponent(SubgrouplistComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: CloseoutStateService, useValue: closeoutStateServiceStub },

@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
@@ -19,7 +19,7 @@ describe('SubquoteComponent', () => {
     active: false,
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -35,9 +35,7 @@ describe('SubquoteComponent', () => {
 
       declarations: [SubquoteComponent],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubquoteComponent);
     component = fixture.componentInstance;
     component.subContractor = subContractor;

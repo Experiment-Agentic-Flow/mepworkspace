@@ -62,6 +62,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         name: 'Work Breakdown',
       },
     ]);
+
     TestBed.configureTestingModule({
       declarations: [
         BreakWorkBreakdownStructureComponent,

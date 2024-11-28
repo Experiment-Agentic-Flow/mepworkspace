@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgrouplistComponent } from './subgrouplist.component';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -7,12 +7,13 @@ import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable, NEVER } from 'rxjs';
+import { of, NEVER } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
+import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
 
 class SubContractorGroupMock implements SubContractorGroup {
   id: string;
@@ -27,19 +28,6 @@ class SubContractorGroupMock implements SubContractorGroup {
   deleted: boolean;
 }
 
-@Component({ template: '', selector: 'mep-subquotelist' })
-class SubquotelistMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractors: SubContractor[];
-}
-
-@Component({ template: '', selector: 'mep-subgroupfooter' })
-class SubgroupfooterMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorGroup: SubContractor[];
-  @Input() index: number;
-}
-
 describe('SubgrouplistComponent', () => {
   let component: SubgrouplistComponent;
   let fixture: ComponentFixture<SubgrouplistComponent>;
@@ -47,7 +35,7 @@ describe('SubgrouplistComponent', () => {
   let estimatesFacadeStub: HcuiEstimatesFacade;
   const subContractorGroupMock = new SubContractorGroupMock();
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacadeStub);
 
@@ -62,16 +50,14 @@ describe('SubgrouplistComponent', () => {
       ],
       declarations: [
         SubgrouplistComponent,
-        SubquotelistMockComponent,
-        SubgroupfooterMockComponent,
+        MockComponent(SubquotelistComponent),
+        MockComponent(SubgroupfooterComponent),
         MockComponent(SubaddgroupComponent),
         MockComponent(SubgroupComponent),
         MockComponent(SubaddquoteComponent),
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubgrouplistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

@@ -1,22 +1,23 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectlaborComponent } from './directlabor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { of } from 'rxjs';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { CrewrateComponent } from '../crewrate/crewrate.component';
+import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
   let fixture: ComponentFixture<DirectlaborComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutFacade: CloseoutFacade;
   let mockAptrinsic: AptrinsicService;
 
   const dummyPayload: LaborPayloadModel = {
@@ -39,21 +40,9 @@ describe('DirectlaborComponent', () => {
     breakdownStarted: false,
   };
 
-  @Component({ template: '', selector: 'mep-blendedrate' })
-  class BlendedRateMockComponent {
-    @Input() currencySymbol$;
-    @Input() getValidValue: (newValue: any) => number;
-    @Input() currency$: Observable<string>;
-  }
-
-  @Component({ template: '', selector: 'mep-crewrate' })
-  class CrewRateMockComponent {
-    @Input() currencySymbol$;
-    @Input() getValidValue: (newValue: any) => number;
-  }
-  beforeEach(waitForAsync(() => {
-    closeoutFacadeStub = MockService(CloseoutFacade);
-    closeoutFacadeStub.labor$ = of(dummyPayload);
+  beforeEach(() => {
+    closeoutFacade = MockService(CloseoutFacade);
+    closeoutFacade.labor$ = of(dummyPayload);
 
     mockAptrinsic = MockService(AptrinsicService);
     mockAptrinsic.aptrinsicTrack = jest.fn();
@@ -71,16 +60,14 @@ describe('DirectlaborComponent', () => {
           },
         }),
       ],
-      declarations: [DirectlaborComponent, BlendedRateMockComponent, CrewRateMockComponent],
+      declarations: [DirectlaborComponent, MockComponent(BlendedrateComponent), MockComponent(CrewrateComponent)],
 
       providers: [
-        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: AptrinsicService, useValue: mockAptrinsic },
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(DirectlaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

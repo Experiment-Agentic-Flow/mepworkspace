@@ -82,9 +82,7 @@ describe('BreakmasterComponent', () => {
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(BreakmasterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

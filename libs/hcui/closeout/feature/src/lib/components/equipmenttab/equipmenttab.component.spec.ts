@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject, NEVER } from 'rxjs';
@@ -17,10 +17,11 @@ describe('EquipmenttabComponent', () => {
   let closeoutStateService: CloseoutStateService;
   let gridServiceStub: GridRowManagerService<EquipmentViewModel>;
 
-  beforeEach(waitForAsync(() => {
-    const featureToggleData = {
-      TruEst_UKLicense: true,
-    } as FeatureToggleData;
+  const featureToggleData = {
+    TruEst_UKLicense: true,
+  } as FeatureToggleData;
+
+  beforeEach(() => {
     closeoutFacade = MockService(CloseoutFacade);
     closeoutFacade.equipment$ = NEVER;
 
@@ -54,7 +55,7 @@ describe('EquipmenttabComponent', () => {
         provideTranslocoLocale(),
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(EquipmenttabComponent);
