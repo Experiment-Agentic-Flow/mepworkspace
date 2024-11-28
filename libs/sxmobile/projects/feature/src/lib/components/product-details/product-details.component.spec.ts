@@ -116,7 +116,6 @@ describe('PurchaseListItemDetailsComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(ProductDetailsComponent);
     const component = fixture.componentInstance;
-    component.form = new FormBuilder().group({});
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
