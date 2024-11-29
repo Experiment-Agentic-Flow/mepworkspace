@@ -40,7 +40,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
           return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-            groupId: action.payload.annotationGroupIdList,
+            groupIds: action.payload.annotationGroupIdList,
           });
         })
       ),
@@ -53,7 +53,10 @@ export class SplitWindowDeleteOrchestratorEffects {
         ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(
-          ([action, isWindowDrawingDetached]) => action.deleteInformation.annotationGroupIdList && isWindowDrawingDetached
+          ([action, isWindowDrawingDetached]) =>
+            action.deleteInformation.annotationGroupIdList &&
+            action.deleteInformation.annotationGroupIdList.length > 0 &&
+            isWindowDrawingDetached
         ),
         map(([action, _]) => {
           this.broadcastService.publish(

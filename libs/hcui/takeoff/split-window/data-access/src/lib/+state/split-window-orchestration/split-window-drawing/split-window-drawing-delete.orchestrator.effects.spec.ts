@@ -38,12 +38,12 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
     it('should call syncDeletedAnnotationGroup from AnnotationCommands', () => {
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
-          annotationGroupId: 'annotationGroupId1',
+          annotationGroupIdList: ['annotationGroupId1'],
         }),
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup('annotationGroupId1'),
+        a: AnnotationCommands.syncDeletedAnnotationGroup(['annotationGroupId1']),
       });
 
       expect(effects.broadcastDeleteTakeoffSuccess$).toSatisfyOnFlush(() => {
