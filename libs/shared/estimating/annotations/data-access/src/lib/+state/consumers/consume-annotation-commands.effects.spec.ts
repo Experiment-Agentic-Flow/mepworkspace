@@ -68,7 +68,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroup([deletedAnnotationGroupId]),
       });
 
       effects.syncDeletedAnnotationGroup$.subscribe();
