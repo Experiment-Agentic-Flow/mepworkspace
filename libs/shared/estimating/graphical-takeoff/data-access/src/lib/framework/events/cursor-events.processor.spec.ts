@@ -5,15 +5,17 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
+  FabricObject,
   FabricReviewCircle,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
+import { MOUSE_EVENT_BUTTON } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -31,7 +33,7 @@ describe('CursorEventsProcessor', () => {
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
-      updateSelectedMatches: jest.fn(),
+      updateSelectedMatches: jest.fn().mockName('updateSelectedMatches').mockImplementation(),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -60,7 +62,7 @@ describe('CursorEventsProcessor', () => {
 
     CallbackInvoker.invoke = () => {};
 
-    jest.spyOn(CallbackInvoker, 'invoke');
+    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
 
     subject = TestBed.configureTestingModule({
       providers: [
@@ -76,28 +78,13 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseDown(mouseEvent, target);
     });
 
-    it('should not invoke CallbackInvoker if is not ReviewOnDrawingInProgress', () => {
-      mouseEvent = {
-        button: MOUSE_EVENT_BUTTON.left,
-      } as MouseEvent;
-
-      const target: any = {
-        selected: true,
-        set() {},
-      };
-
-      subject.onMouseDown(mouseEvent, target);
-
-      expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
-    });
-
     [
       [MOUSE_EVENT_BUTTON.middle],
       [MOUSE_EVENT_BUTTON.right],
       [MOUSE_EVENT_BUTTON.fourth],
       [MOUSE_EVENT_BUTTON.fifth],
     ].forEach((mouseButton) => {
-      it('should not invoke CallbackInvoker for other mouse events than mouse button left', () => {
+      it('should not update selected matches for other mouse events than mouse button left', () => {
         mouseEvent = {
           button: mouseButton,
         } as any as MouseEvent;
@@ -110,11 +97,11 @@ describe('CursorEventsProcessor', () => {
 
         subject.onMouseDown(mouseEvent, target);
 
-        expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
+        expect(autocountApi.updateSelectedMatches).not.toHaveBeenCalled();
       });
     });
 
-    it('should not invoke CallbackInvoker if annotation is counted', () => {
+    it('should not update selected matches if annotations are counted', () => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
@@ -125,18 +112,18 @@ describe('CursorEventsProcessor', () => {
 
       subject.onMouseDown(mouseEvent, target);
 
-      expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
+      expect(autocountApi.updateSelectedMatches).not.toHaveBeenCalled();
     });
 
     [null, undefined].forEach((target) => {
-      it('should not invoke CallbackInvoker without annotation', () => {
+      it('should not update matches if are not selected annotations on canvas', () => {
         mouseEvent = {
           button: MOUSE_EVENT_BUTTON.left,
         } as MouseEvent;
 
         subject.onMouseDown(mouseEvent, target);
 
-        expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
+        expect(autocountApi.updateSelectedMatches).not.toHaveBeenCalled();
       });
     });
 
@@ -156,7 +143,7 @@ describe('CursorEventsProcessor', () => {
 
         subject.onMouseDown(mouseEvent, target);
 
-        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith([
+        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledExactlyOnceWith([
           {
             searchId: 'test-search-id',
             className: 'match1',
@@ -166,27 +153,49 @@ describe('CursorEventsProcessor', () => {
       });
     });
 
-    [false, true].forEach((selected) => {
-      it('should set base fill color consistent with selected status', () => {
+    [true, false].forEach((selected) => {
+      it(`should update multiple selected matches from ${selected} to ${!selected}`, () => {
         mouseEvent = {
           button: MOUSE_EVENT_BUTTON.left,
         } as MouseEvent;
 
-        const target: any = {
+        const target1 = {
+          searchId: 'test-search-id-1',
+          className: 'match1',
           selected: selected,
           groupType: MiscFabricGroupType.reviewCircle,
-          set: jest.fn().mockName('set'),
-        };
+          set: jest.fn() as any,
+        } as FabricReviewCircle;
+
+        const target2 = {
+          searchId: 'test-search-id-2',
+          className: 'match2',
+          selected: selected,
+          groupType: MiscFabricGroupType.reviewCircle,
+          set: jest.fn() as any,
+        } as FabricReviewCircle;
+
+        const target = {
+          getObjects: jest.fn().mockReturnValue([target1, target2]),
+        } as any as FabricObject;
 
         subject.onMouseDown(mouseEvent, target);
 
-        expect(target.set).toHaveBeenCalledWith(
-          selected === true ? { baseFill: REVIEW_COLOR.fillRed } : { baseFill: REVIEW_COLOR.fillGreen }
-        );
+        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledExactlyOnceWith([
+          {
+            searchId: 'test-search-id-1',
+            className: 'match1',
+            selected: !selected,
+          },
+          {
+            searchId: 'test-search-id-2',
+            className: 'match2',
+            selected: !selected,
+          },
+        ]);
       });
     });
   });
-
   describe('onMouseUp', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
       subject.onMouseUp(mouseEvent);

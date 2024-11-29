@@ -11,9 +11,10 @@ import {
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
+import { MOUSE_EVENT_BUTTON } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
+import { ObjectUtils } from '../core/utilities.object';
 
 @Injectable({
   providedIn: 'root',
@@ -35,28 +36,37 @@ export class CursorEventsProcessor {
   }
 
   private onMouseDown_handleAutoCountReview(e: MouseEvent, target: FabricObject) {
-    if (!(target && 'groupType' in target && target.groupType === MiscFabricGroupType.reviewCircle)) {
+    const targets = ObjectUtils.getObjectsOfObject(target);
+
+    if (targets.length === 0) {
       return;
     }
 
-    if (target.counted || e.button !== MOUSE_EVENT_BUTTON.left) {
-      return;
-    }
+    const areSelectedAllTargets = targets.filter((x) => !x.counted).every((t) => t.selected === true);
+    const matchSelections: MatchSelection[] = [];
 
-    target.set({
-      baseFill: target.selected === true ? REVIEW_COLOR.fillRed : REVIEW_COLOR.fillGreen,
-    });
-    target.selected = !target.selected;
-    this.utilities.setObjectSpecialStyle(target);
+    targets.forEach((target) => {
+      if (!(target && 'groupType' in target && target.groupType === MiscFabricGroupType.reviewCircle)) {
+        return;
+      }
 
-    const matchSelections: MatchSelection[] = [
-      {
+      if (target.counted || e.button !== MOUSE_EVENT_BUTTON.left) {
+        return;
+      }
+
+      target.selected = !areSelectedAllTargets;
+      this.utilities.setObjectSpecialStyle(target);
+
+      matchSelections.push({
         searchId: target.searchId,
         className: target.className,
         selected: target.selected,
-      },
-    ];
-    this.autocountApi.updateSelectedMatches(matchSelections);
+      });
+    });
+
+    if (matchSelections.length > 0) {
+      this.autocountApi.updateSelectedMatches(matchSelections);
+    }
   }
 
   onMouseUp(e: MouseEvent) {
