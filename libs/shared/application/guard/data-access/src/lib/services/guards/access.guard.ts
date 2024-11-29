@@ -33,7 +33,11 @@ export class AccessGuard implements CanActivate {
           return of(true);
         } else {
           if (!isSelectedCustomer) {
-            return this.buildTree('customers', { returnUrl: state.url } as Params);
+            if (state.url.includes('create-estimate')) {
+              return this.buildTree('customers', { returnUrl: state.url } as Params);
+            }else{
+              return this.buildTree('customers');
+            }
           }
           if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
@@ -50,7 +54,7 @@ export class AccessGuard implements CanActivate {
 
   buildTree(url: string, queryParams?: Params): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
-    tree.queryParams = queryParams;
+    tree.queryParams = queryParams ?? {};
     return of(tree);
   }
 }

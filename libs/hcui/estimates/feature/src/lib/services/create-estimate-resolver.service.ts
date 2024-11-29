@@ -6,33 +6,31 @@ import { combineLatest, merge } from 'rxjs';
 import { filter, mapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ActivatedRouteSnapshot } from '@angular/router';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CreateEstimateResolverService  {
-  constructor(
-    private projectsFacade: ProjectsFacade, 
-    private stateService: StateService) {}
+  constructor(private projectsApi: ProjectsApi) {}
 
   resolve(route: ActivatedRouteSnapshot) {
     const projectId = route.params.projectId;
-  
 
-    this.stateService.isProjectsLoaded$.pipe(take(1))
+    this.projectsApi.isProjectsLoaded$.pipe(take(1))
     .subscribe(isLoaded => {
       if (!isLoaded) {
-        this.stateService.loadCustomerProjects();        
+        this.projectsApi.loadCustomerProjects();        
       }
     });
     
-    this.stateService.isProjectsLoaded$.pipe(
+    this.projectsApi.isProjectsLoaded$.pipe(
       filter((isLoaded) => isLoaded),
       take(1))
       .subscribe(() => {
-        this.projectsFacade.selectProject(projectId);
+        this.projectsApi.selectProject(projectId);
     });
 
-    return this.projectsFacade.selectedProject$.pipe(take(1));
+    return this.projectsApi.selectedProject$.pipe(take(1));
   }
 }
