@@ -28,7 +28,7 @@ namespace liveCount_e2e.Pages.Header
 
     public void ClickCancelSignOutButton() => ActionsHelper.Click(_bySignOutPromptCancelButton);
     public void ClickConfirmSignOutButton() => ActionsHelper.Click(_bySignOutPromptSignoutButton);
-    public void ClickGoBackLink() => ActionsHelper.SafeClick(_byGoBackLink);
+    public void ClickGoBackLink() => ActionsHelper.Click(_byGoBackLink);
     public void ClickSignOutButton() => ActionsHelper.Click(_bySignOutButton);
     public void ClickUserProfile() => ActionsHelper.Click(_byUserProfileButton);
 

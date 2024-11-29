@@ -23,7 +23,9 @@
     "drawingsConvertedProgressText": "{{drawingsConverted}} van {{totalDrawingToConvert}} geconverteerd",
     "drawingsText": "tekeningen",
     "drawingsConverted": "tekeningen geconverteerd",
-    "drawingsSuccessfullyConverted": "tekeningen succesvol geconverteerd."
+    "drawingsSuccessfullyConverted": "tekeningen succesvol geconverteerd.",
+    "conversionsFailed": "conversies mislukt",
+    "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd."
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",

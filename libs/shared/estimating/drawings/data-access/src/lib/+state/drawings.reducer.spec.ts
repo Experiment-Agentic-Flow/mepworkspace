@@ -141,40 +141,70 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('saveDocumentToConvertError - should remove the drawing from the conversion list', () => {
-      const state = {
-        convertingList: [
-          <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
-          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
-        ],
-      };
+    describe('saveDocumentToConvertError', () => {
+      it(`should remove the drawing that failed to convert from the conversion list and 
+        add it to the drawings converted list and set completedSuccessfully to false`, () => {
+          const state = {
+            convertingList: [
+              <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
+              <Drawing>{ id: 'drawing-id-7', name: 'drawing-name-7', estimateId: 'estimate-id', isConverting: true },
+            ],
+            drawingsConverted: [
+            {
+              name: 'drawing-1',
+              completedSuccessfully: true,
+            }]
+          };
 
-      const result = drawingsReducer(
-        <any>state,
-        saveDocumentToConvertError({
-          error: 'err',
-          fileName: 'file-name',
-          estimateId: 'estimate-id',
-          drawingId: 'drawing-id',
-        })
-      );
-      expect(result.convertingList).toEqual([
-        <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
-      ]);
+          const result = drawingsReducer(<any>state, saveDocumentToConvertError({error: "", drawingId: 'drawing-id-7', fileName: "test", estimateId: "estimate-id"}));
+
+          expect(result.drawingsConverted).toEqual([
+            {
+              name: 'drawing-1',
+              completedSuccessfully: true,
+            },
+            {
+              name: 'drawing-name-7',
+              completedSuccessfully: false,
+            }
+          ]);
+          expect(result.convertingList).toEqual([
+            <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
+          ]);
+      });
     });
 
-    it('beginConversionError - should remove the drawing from the conversion list', () => {
-      const state = {
-        convertingList: [
-          <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
-          <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
-        ],
-      };
+    describe('beginConversionError', () => {
+      it(`should remove the drawing that failed to convert from the conversion list and 
+        add it to the drawings converted list and set completedSuccessfully to false`, () => {
+          const state = {
+            convertingList: [
+              <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
+              <Drawing>{ id: 'drawing-id-7', name: 'drawing-name-7', estimateId: 'estimate-id', isConverting: true },
+            ],
+            drawingsConverted: [
+            {
+              name: 'drawing-1',
+              completedSuccessfully: true,
+            }]
+          };
 
-      const result = drawingsReducer(<any>state, beginConversionError({ error: 'err', drawingId: 'drawing-id' }));
-      expect(result.convertingList).toEqual([
-        <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
-      ]);
+          const result = drawingsReducer(<any>state, beginConversionError({error: "", drawingId: 'drawing-id-7'}));
+
+          expect(result.drawingsConverted).toEqual([
+            {
+              name: 'drawing-1',
+              completedSuccessfully: true,
+            },
+            {
+              name: 'drawing-name-7',
+              completedSuccessfully: false,
+            }
+          ]);
+          expect(result.convertingList).toEqual([
+            <Drawing>{ id: 'drawing-id-5', name: 'drawing-5', estimateId: 'estimate-id', isConverting: true },
+          ]);
+      });
     });
 
     describe('convertDrawingSuccess', () => {
