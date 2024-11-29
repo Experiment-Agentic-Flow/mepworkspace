@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild, OnInit } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
@@ -16,7 +16,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
 })
-export class AddModelsComponent implements OnInit{
+export class AddModelsComponent {
   @Output() close = new EventEmitter();
   @ViewChild(SelectModelPropertiesGridComponent) private propertiesSelectionComponent: SelectModelPropertiesGridComponent;
   @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
@@ -38,7 +38,8 @@ export class AddModelsComponent implements OnInit{
   mappedQuantities: QuantityMappingDetail[] = [];
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
-  isAddModelTemplate: boolean = false;
+  selectedTemplate = "";
+  public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_AddModelTemplate');
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
@@ -51,12 +52,6 @@ export class AddModelsComponent implements OnInit{
       )
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
-      });
-  }
-
-  ngOnInit(): void {
-      this.featureFlagsApi.featureFlagData$.subscribe((featureFlagData) => {
-        this.isAddModelTemplate = featureFlagData?.LC_AddModelTemplate;
       });
   }
 
