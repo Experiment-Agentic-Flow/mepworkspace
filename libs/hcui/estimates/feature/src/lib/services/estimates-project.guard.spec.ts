@@ -21,7 +21,7 @@ describe('Estimates Project Guard', () => {
       get isProjectsLoaded$(){
         return of(true);
       },
-      allUserProjects$: of(undefined),
+      get allProjects$(){return of(undefined)},
       selectedProject$: of(undefined),
       loadCustomerProjects() {},
     };
@@ -48,7 +48,7 @@ describe('Estimates Project Guard', () => {
 
   it('should activate, when route params is null but projectId in selectedProject$ matches a loaded project', async () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       {
         id: 'test1',
         name: 'Test 1',
@@ -57,7 +57,7 @@ describe('Estimates Project Guard', () => {
         id: 'test2',
         name: 'Test 2',
       },
-    ]);
+    ]));
     const emits = [];
     projectsApi.selectedProject$ = of({ id: 'test1' } as ProjectResponse);
     const next: ActivatedRouteSnapshot = <any>{};
@@ -69,7 +69,7 @@ describe('Estimates Project Guard', () => {
 
   it('should activate, when projectId in parameter matches a loaded project', async () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       {
         id: 'test1',
         name: 'Test 1',
@@ -78,7 +78,8 @@ describe('Estimates Project Guard', () => {
         id: 'test2',
         name: 'Test 2',
       },
-    ]);
+    ]));
+
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       params: {
@@ -94,7 +95,7 @@ describe('Estimates Project Guard', () => {
   it('should activate, when projectId in parameter is noproject', async () => {
     const projectsApi = TestBed.inject(ProjectsApi);
     jest.spyOn(projectsApi, 'isProjectsLoaded$', 'get').mockReturnValue(of(true));
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       {
         id: 'test1',
         name: 'Test 1',
@@ -103,7 +104,7 @@ describe('Estimates Project Guard', () => {
         id: 'test2',
         name: 'Test 2',
       },
-    ]);
+    ]));
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       params: {
@@ -118,7 +119,7 @@ describe('Estimates Project Guard', () => {
 
   it('should not activate and redirect to AllEstimates, if no projectId in path or selectedProject$', () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       {
         id: 'test1',
         name: 'Test 1',
@@ -127,7 +128,7 @@ describe('Estimates Project Guard', () => {
         id: 'test2',
         name: 'Test 2',
       },
-    ]);
+    ]));
     projectsApi.selectedProject$ = of({ id: undefined } as ProjectResponse);
     const emits = [];
     const expected$ = hot('d|', { d: '' });
@@ -144,7 +145,7 @@ describe('Estimates Project Guard', () => {
 
   it('should not activate and redirect to AllEstimates, if path params and selectedProject$ do not exist', () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       {
         id: 'test1',
         name: 'Test 1',
@@ -153,7 +154,7 @@ describe('Estimates Project Guard', () => {
         id: 'test2',
         name: 'Test 2',
       },
-    ]);
+    ]));
     projectsApi.selectedProject$ = of({ id: undefined } as ProjectResponse);
     const emits = [];
     const expected$ = hot('d|', { d: '' });
@@ -168,10 +169,10 @@ describe('Estimates Project Guard', () => {
 
   it('should not activate and redirect to AllEstimates when projectId isnt found in loaded projects and selectedProject$ isnt a project without access', () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       { id: 'test1', name: 'Test 1' },
       { id: 'test2', name: 'Test 2' },
-    ]);
+    ]));
     projectsApi.selectedProject$ = of({ id: 'id1', access: 'FULL_ACCESS' } as ProjectResponse);
 
     const emits = [];
@@ -187,10 +188,10 @@ describe('Estimates Project Guard', () => {
 
   it('should activate when projectId isnt found in loaded projects and selectedProject$ is a project without access', () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       { id: 'test1', name: 'Test 1' },
       { id: 'test2', name: 'Test 2' },
-    ]);
+    ]));
     projectsApi.selectedProject$ = of({ id: 'id1', access: 'NO_ACCESS' } as ProjectResponse);
 
     const emits = [];
@@ -205,10 +206,10 @@ describe('Estimates Project Guard', () => {
 
   it("should activate when projectId matches with selectedProject$'s id and found in loaded projects", () => {
     const projectsApi = TestBed.inject(ProjectsApi);
-    projectsApi.allUserProjects$ = of(<any>[
+    jest.spyOn(projectsApi, 'allProjects$', 'get').mockReturnValue(of(<any>[
       { id: 'test1', name: 'Test 1' },
       { id: 'test2', name: 'Test 2' },
-    ]);
+    ]));
     projectsApi.selectedProject$ = of({ id: 'test2', access: 'FULL_ACCESS' } as ProjectResponse);
 
     const emits = [];

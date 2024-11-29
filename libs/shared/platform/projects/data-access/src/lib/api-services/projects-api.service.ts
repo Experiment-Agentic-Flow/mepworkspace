@@ -22,7 +22,6 @@ export class ProjectsApiService implements ProjectsApi {
   isProjectsLoaded$ = this.store.select(projectsQuery.getLoaded);
   allProjects$ = this.store.select(projectsQuery.getAllProjects);
   selectedProject$ = this.projectsFacade.selectedProject$;
-  allUserProjects$ = this.projectsFacade.allUserProjects$;
   constructor(private store: Store, private projectsFacade: ProjectsFacade) {}
 
   resetSelectedProject(): void {
