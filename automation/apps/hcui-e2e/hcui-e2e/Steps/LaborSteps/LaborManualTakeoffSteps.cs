@@ -39,10 +39,13 @@ namespace hcui_e2e.Steps.LaborSteps
     private int[] xyCoords = { 0, 0, 500, 0 };
 
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ItemLibrary.json"));
+
     private List<EstimateLineItemData> proLicenseSummaryGridData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
       (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseSummaryGridData.json"));
+
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
      (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
 
@@ -64,6 +67,7 @@ namespace hcui_e2e.Steps.LaborSteps
       _summaryPage = summaryPage;
       _spinner = spinners;
     }
+
     [When(@"the estimator creates estimate with labor one and electrical and does non graphical takeoff from Custom Item")]
     public void WhenTheEstimatorCreatesEstimateWithLaborOneAndElectricalAndDoesNonGraphicalTakeoffFromCustomItem()
     {
@@ -181,8 +185,8 @@ namespace hcui_e2e.Steps.LaborSteps
       _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[2].Source);
     }
 
-
     #region private methods
+
     private void AssertHelper_VerifyLaborValues(string actualText, string expectedText)
     {
       Assert.Equal(actualText, expectedText);
@@ -196,9 +200,9 @@ namespace hcui_e2e.Steps.LaborSteps
       Assert.Equal(actualText, expectedText);
       _addAssemblyPage.ClickClosePanel();
       _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       Assert.Equal(actualText, _summaryPage.ReturnTextForLabor(0));
     }
+
     private void CreateAssemblyFromAuditTrail()
     {
       _assembliesHelper.SearchForAssembly(proLicenseAuditTrailData[0].Source, proLicenseAuditTrailData[0].SearchString);
@@ -208,6 +212,7 @@ namespace hcui_e2e.Steps.LaborSteps
       _addAssemblyPage.WaitforAssemblyDescriptionToBeVisible();
       CommonStepsToSelectTheItem(1);
     }
+
     private void CommonStepsToSelectTheItem(int index)
     {
       _addAssemblyPage.ClickAddButton();
@@ -217,7 +222,7 @@ namespace hcui_e2e.Steps.LaborSteps
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assemblyBuilderPage.SelectItemByCustomLibraryCatalogNumber(_assemblyBuilderData.catalogNumber);
     }
-   
+
     #endregion private methods
   }
 }
