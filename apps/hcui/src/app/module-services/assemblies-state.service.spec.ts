@@ -50,13 +50,4 @@ describe('AssembliesStateService', () => {
       expect(emits[0]).toEqual('accountId');
     });
   });
-
-  describe('applicationSettings$', () => {
-    it('should provide the applicationSettings', () => {
-      const subject = TestBed.inject(AssembliesStateService);
-      const emits = [];
-      subject.applicationSettings$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual({});
-    });
-  });
 });

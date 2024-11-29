@@ -59,7 +59,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.isEUContent$ = featureFlagsApi.isEUContent$;
     this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
-    this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.companySettings$ = applicationSettingsFacade.applicationSettings$;
