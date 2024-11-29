@@ -7,7 +7,7 @@
   </div>
 
   <div class="common-contentarea" style="width:100%">
-    <mat-sidenav-container class="common-side-nav">
+    <mat-sidenav-container  class="common-side-nav-container">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
           <mat-list-item id="loadDetailsTab" routerLink="details" class="common-nav-list-item" [routerLinkActive]="['is-active']">
@@ -21,15 +21,10 @@
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
-
-    </mat-sidenav-container>
-    <mat-sidenav-container class="common-nav-content-area" style="width:100%">
-      <mat-sidenav-content opened="true" style="width:100%">
+      <mat-sidenav-content opened="true" class="common-side-nav-content">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
     </mat-sidenav-container>
-
-
   </div>
 
   <div class="common-footer">
