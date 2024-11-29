@@ -16,7 +16,6 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { ToggleConfigItem } from '@hcworkspace/sxmobile/shared/feature';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
@@ -70,7 +69,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   showSpinner: boolean;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
-  selectedIndustry: string;
+  selectedIndustry: IndustryType;
   productsLength: number;
   totalPages: number;
   pageNumber = 1;
@@ -87,11 +86,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private resize$ = new Subject<boolean>();
 
   get industryFirstBtn() {
-    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
+    return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
   }
 
   get industrySecondBtn() {
-    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
+    return this.selectedIndustry === IndustryType.P ? IndustryType.E : IndustryType.P;
   }
 
   get sortFirstBtn() {
@@ -249,7 +248,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   setIndustry() {
     this.projectsFacade.selectedPresetListsIndustry$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((industry: string) => {
+      .subscribe((industry: IndustryType) => {
         this.selectedIndustry = industry;
       });
     this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
@@ -302,7 +301,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
+  handleDropdownBtnClick(item: FacetsItem[], dropdownId: string) {
     this.updateFacets = {
       updateCommodity: false,
       updateMaterial: false,
@@ -312,14 +311,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handledDropdownToggle(isActive: boolean, dropdownId: string) {
+  handleDropdownToggle(isActive: boolean, dropdownId: string) {
     this.updateFacets = {
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
     };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
-    this.loadProducts();
   }
 
   handleToggleChange($event: string) {

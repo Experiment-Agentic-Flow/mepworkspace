@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, Renderer2, ViewChild } from '@angular/core';
 import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
@@ -7,11 +7,16 @@ import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projec
   styleUrl: './checkbox-dropdown.component.scss',
 })
 export class CheckboxDropdownComponent {
-  @Input() config: CheckboxDropdownConfig;
-  @Output() selectionChange: EventEmitter<FacetsItem> = new EventEmitter<FacetsItem>();
-  @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
   dropdownOpen = false;
   allSelected: boolean = true;
+  @Input() config: CheckboxDropdownConfig;
+  @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
+  @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @ViewChild('toggleButton') toggleButton: ElementRef;
+  @ViewChild('toggleButtonDiv') toggleButtonDiv: ElementRef;
+  @ViewChild('toggleButtonSpan') toggleButtonSpan: ElementRef;
+  @ViewChild('toggleButtonIcon') toggleButtonIcon: ElementRef;
+  @ViewChild('menu') menu: ElementRef;
 
   get chevronIcon() {
     return (
@@ -42,10 +47,39 @@ export class CheckboxDropdownComponent {
     return this.config?.items?.filter((item) => item.active);
   }
 
+  constructor(
+    private renderer: Renderer2,
+    private eRef: ElementRef
+  ) {
+    this.onClickOutside();
+  }
+
+  onClickOutside() {
+    this.renderer.listen('window', 'click', (e: Event) => {
+      if (
+        this.dropdownOpen &&
+        e.target !== this.toggleButton.nativeElement &&
+        e.target !== this.toggleButtonDiv.nativeElement &&
+        e.target !== this.toggleButtonSpan.nativeElement &&
+        e.target !== this.toggleButtonIcon.nativeElement &&
+        !this.eRef.nativeElement.contains(e.target) &&
+        !this.menu.nativeElement.contains(e.target) &&
+        [...e.target['classList']].findIndex(
+          (className) =>
+            className === 'dropdown-checkbox-icon' ||
+            className === 'checkbox-dropdown-item-text' ||
+            className === 'checkbox-dropdown-item'
+        ) === -1
+      ) {
+        this.dropdownOpen = false;
+        this.selectionChange.emit(this.config.items);
+      }
+    });
+  }
+
   handleItemClick(item) {
-    this.selectionChange.emit({
-      ...item,
-      active: !item.active,
+    this.config.items = this.config.items.map((dropdownItem) => {
+      return dropdownItem.id === item.id ? { ...dropdownItem, active: !dropdownItem.active } : dropdownItem;
     });
   }
 
