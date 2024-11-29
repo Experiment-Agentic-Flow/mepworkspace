@@ -36,9 +36,9 @@
       <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.TOIBuilder }"><span
           class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span>
     </div>
-    <div class="add-model-template-dropdown" *ngIf="isAddModelTemplate">
-      <label class="template-title">{{ t('newModelList.addModelTemplate.title') }}</label>
-      <ng-select [(ngModel)]="selectedTemplate" disabled>
+    <div class="add-model-template-dropdown" *ngIf="isTemplateFlagEnabled()">
+      <label class="template-dropdown-label">{{ t('newModelList.addModelTemplate.templateDropdownLabel') }}</label>
+      <ng-select [(ngModel)]="selectedTemplate" disabled=true>
       </ng-select>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">

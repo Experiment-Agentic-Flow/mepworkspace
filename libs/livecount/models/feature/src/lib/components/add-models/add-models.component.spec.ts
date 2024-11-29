@@ -13,7 +13,7 @@ import { MapQuantitiesComponent } from './map-quantities/map-quantities.componen
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { signal } from '@angular/core';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
@@ -30,7 +30,7 @@ describe(AddModelsComponent.name, () => {
     spyOnAllFunctions(modelsFacade);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureFlagData$: of({ LC_AddModelTemplate: false } as FeatureToggleData),
+      getFlagStatus: () => signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -103,18 +103,34 @@ describe(AddModelsComponent.name, () => {
     }));
   });
 
-  describe('ngOnInit', () => {
-    it('should display the add Model Template if LC_AddModelTemplate flag is present', () => {
-       featureFlagsApi.featureFlagData$ = of({ LC_AddModelTemplate:true } as FeatureToggleData);
-       createComponent();
+  describe('Add Model Template Dropdown', () => {
+    const isTemplateFlagEnabledSignal = signal(false);
 
-       expect(component.isAddModelTemplate).toBeTrue();
-    })
-
-    it('should not display the add Model Template if LC_AddModelTemplate flag is not present', () => {
+    beforeEach(() => {
+      featureFlagsApi.getFlagStatus = () => isTemplateFlagEnabledSignal;
       createComponent();
+      component.currentStep = AddModelSteps.PropertiesSelection;
+    });
+  
+    it('should display the template dropdown if the getFlagStatus returns true', () => {
+       isTemplateFlagEnabledSignal.set(true);
 
-      expect(component.isAddModelTemplate).toBeFalsy();
+       fixture.detectChanges();
+
+       const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
+       expect(component.isTemplateFlagEnabled()).toBeTruthy();
+       expect(templateDropdown).not.toBeNull();
+
+   })
+
+    it('should NOT display the template dropdown if the getFlagStatus returns false', () => {
+       isTemplateFlagEnabledSignal.set(false);
+       
+       fixture.detectChanges();
+
+      const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
+      expect(component.isTemplateFlagEnabled()).toBeFalsy();
+      expect(templateDropdown).toBeNull();
    })
   })
 

@@ -62,7 +62,7 @@
       "all": "Alle"
     },
     "addModelTemplate": {
-      "title":"Template"
+      "templateDropdownLabel":"Template"
     },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"

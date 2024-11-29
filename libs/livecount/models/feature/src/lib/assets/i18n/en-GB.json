@@ -62,7 +62,7 @@
       "all": "All"
     },
     "addModelTemplate": {
-      "title":"Template"
+      "templateDropdownLabel":"Template"
     },
     "addModelTakeoffItemsCompleted":"3D Takeoff completed",
     "addModelTakeoffItemsFailed":"3D Takeoff failed"

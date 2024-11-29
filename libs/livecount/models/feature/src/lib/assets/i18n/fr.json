@@ -62,7 +62,7 @@
         "all": "Tous"
       },
       "addModelTemplate": {
-      "title":"Modèle"
+      "templateDropdownLabel":"Modèle"
     },
       "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
       "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
