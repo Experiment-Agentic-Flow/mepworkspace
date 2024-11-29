@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
-import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '../../assets/constants/project.constants';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -9,13 +9,12 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
-  ProcurementProject,
-  ProductItem,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { ToggleConfigItem } from '@hcworkspace/sxmobile/shared/feature';
 import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { filter } from 'rxjs/operators';

@@ -1,5 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConvertedDrawingStatus, Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { isEqual } from 'lodash';
 import {
@@ -71,7 +71,7 @@ export const DRAWINGS_FEATURE_KEY = 'drawings';
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
   totalDrawingsToConvert: number;
-  drawingsConverted: number;
+  drawingsConverted: ConvertedDrawingStatus[];
   /**
    * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
    */
@@ -103,7 +103,7 @@ export interface DrawingsState {
 
 export const initialState: DrawingsState = {
   convertingList: [],
-  drawingsConverted: 0,
+  drawingsConverted: [],
   totalDrawingsToConvert: 0,
   drawingsList: [],
   previousSelectedIds: [],
@@ -136,7 +136,7 @@ const reducer = createReducer(
       ...state, 
       busy: false, 
       convertingList: [],
-      drawingsConverted: 0,
+      drawingsConverted: [],
       totalDrawingsToConvert: 0, 
     };
 
@@ -162,37 +162,63 @@ const reducer = createReducer(
       },
     ],
   })),
-  on(saveDocumentToConvertError, beginConversionError, (state, action) => ({
-    ...state,
-    convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId),
-  })),
   on(convertDrawingSuccess, (state, action) => {
     let updatedConvertingList = [...state.convertingList];
-
+    let updatedDrawingsConverted = [...state.drawingsConverted];
+    let convertedDrawing;
+    
     if (action.convertId === null) {
       // don't know which file was converted so just remove the first one
-      updatedConvertingList.shift();
+      convertedDrawing = updatedConvertingList.shift();
     } else {
+      convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
       updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
     }
+
+    updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: true });
 
     return {
       ...state,
       convertingList: updatedConvertingList,
-      drawingsConverted: state.drawingsConverted + 1
+      drawingsConverted: updatedDrawingsConverted,
     };
   }),
-  on(convertDrawingError, (state, action) => ({
-    ...state,
-    convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
-    drawingsConverted: state.drawingsConverted + 1
-  })),
+  on(saveDocumentToConvertError,beginConversionError, (state, action) => {
+    let updatedConvertingList = [...state.convertingList];
+    let updatedDrawingsConverted = [...state.drawingsConverted];
+    let convertedDrawing;
+    
+    convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.drawingId);
+    updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.drawingId);
+
+    updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: false });
+
+    return {
+      ...state,
+      convertingList: updatedConvertingList,
+      drawingsConverted: updatedDrawingsConverted,
+    };
+  }),
+  on(convertDrawingError, (state, action) => {
+    let updatedConvertingList = [...state.convertingList];
+    let updatedDrawingsConverted = [...state.drawingsConverted];
+    
+    const convertedDrawing = updatedConvertingList.find((drawing) => drawing.id === action.convertId);
+    updatedConvertingList = updatedConvertingList.filter((drawing) => drawing.id !== action.convertId);
+    updatedDrawingsConverted.push({ name: convertedDrawing?.name, completedSuccessfully: false });
+
+    return {
+      ...state,
+      convertingList: updatedConvertingList,
+      drawingsConverted: updatedDrawingsConverted,
+    };
+  }),
   on(convertDrawings, (state, action) => {
-    if (state.drawingsConverted === state.totalDrawingsToConvert) {
+    if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
       return {
         ...state,
         totalDrawingsToConvert: action.totalDrawingsToConvert,
-        drawingsConverted: 0,
+        drawingsConverted: [],
       };
     }
     else{
@@ -203,11 +229,11 @@ const reducer = createReducer(
     }
   }),
   on(resetConvertDrawings, (state) => {
-    if (state.drawingsConverted === state.totalDrawingsToConvert) {
+    if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
       return {
         ...state,
         totalDrawingsToConvert: 0,
-        drawingsConverted: 0,
+        drawingsConverted: [],
       }
     }
     else{
