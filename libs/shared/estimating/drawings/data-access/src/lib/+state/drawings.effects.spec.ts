@@ -720,19 +720,6 @@ describe('DrawingsEffects', () => {
       );
     });
 
-    it('should show a toast error if action is type convertDrawingError', () => {
-      actions$ = hot('a', { a: convertDrawingError(<any>{ filename: 'test' }) });
-
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.convertDrawingError$.subscribe();
-      getTestScheduler().flush();
-
-      expect(toastService.error).toHaveBeenCalled();
-    });
-
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
       (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a---|', {

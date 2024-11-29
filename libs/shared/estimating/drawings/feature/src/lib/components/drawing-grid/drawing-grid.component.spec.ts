@@ -45,6 +45,7 @@ import { VersionDrawingsProgressDialogComponent } from '../version-drawings-prog
 import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
+import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -200,7 +201,8 @@ describe('DrawingGridComponent', () => {
         MockComponent(VersionDrawingsProgressDialogComponent),
         MockComponent(VersionDrawingsFailuresDialogComponent),
         MockComponent(SnackbarComponent),
-        MockComponent(DrawingsConvertedProgressComponent)
+        MockComponent(DrawingsConvertedProgressComponent),
+        MockComponent(DrawingConversionSummaryComponent)
       ],
 
       providers: [
@@ -496,6 +498,51 @@ describe('DrawingGridComponent', () => {
       flush();
       expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalled();
     }));
+  });
+
+  describe('onRetryFailedVersions', () => {
+    it("should start a new copy annotations with the failed drawings", () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate').and.callThrough();
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      createComponent();
+      component.failuresDialogVisible = true;
+      component.isProgressDialogVisible = false;
+      component.drawingVersioningSuccessSnackbarConfig = {id: "12374" }
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',            
+            estimateId: 'est_123',     
+          }
+        ]
+      }
+     
+      component.onRetryFailedVersions();
+
+      expect(component.failuresDialogVisible).toBeFalse();
+      expect(component.isProgressDialogVisible).toBeTrue();
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([jasmine.objectContaining(
+        {
+          originalDrawingId: 'orig_123',
+          originalDrawingName: 'orig_name',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: null,
+          estimateId: 'est_123',
+          status: null
+        })
+      ])
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 1,
+        }
+      );
+      expect(component.cancellingInProgress).toBeFalse();
+    });
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
@@ -1488,13 +1535,13 @@ describe('DrawingGridComponent', () => {
       });
     });
 
-    describe('drawings successfully converted text', () => {
+    describe('drawing conversion summary', () => {
       it('should appear as the first item on the toolbar', () => {
         createComponent();
 
         const firstItem = component.gridOptions.toolbarOptions.items[0];
 
-        expect(firstItem.id).toEqual('drawings-successfully-converted-text');
+        expect(firstItem.id).toEqual('drawing-conversion-summary');
       });
     });
 
@@ -1874,13 +1921,13 @@ describe('DrawingGridComponent', () => {
       component.drawingsConvertedCount = 0;
       component.totalDrawingsBeingConverted = 5;
       component.showConvertedDrawingsProgress = true;
-      component.showDrawingsSuccesfullyConvertedResults = false;
+      component.showDrawingConversionSummary = false;
 
       component.ngOnInit();
 
       expect(component.drawingsConvertedCount).toEqual(2);
       expect(component.showConvertedDrawingsProgress).toBeTrue();
-      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
     it('should set the drawingsConvertedCount but not hide the converted progress if total drawings being converted is 0', () => {
@@ -1892,16 +1939,16 @@ describe('DrawingGridComponent', () => {
       component.drawingsConvertedCount = 5;
       component.totalDrawingsBeingConverted = 0;
       component.showConvertedDrawingsProgress = true;
-      component.showDrawingsSuccesfullyConvertedResults = false;
+      component.showDrawingConversionSummary = false;
 
       component.ngOnInit();
 
       expect(component.drawingsConvertedCount).toEqual(0);
       expect(component.showConvertedDrawingsProgress).toBeTrue();
-      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
-    it('should hide the converted progress toolbar item when finished but not show a success toast if all drawings didnt complete successfully', () => {
+    it('should hide the converted progress toolbar item when finished and show an error success toast if all drawings didnt complete successfully', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
      
       drawingFacade.drawingsConverted$ = of([
@@ -1924,7 +1971,7 @@ describe('DrawingGridComponent', () => {
       component.ngOnInit();
 
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(toastService.success).not.toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith("1 drawingsFeature.drawings.drawingsFailedConversion");
     });
 
     it('should hide the converted progress toolbar item when finished and show a success toast if all completed successfully ', () => {
@@ -1961,13 +2008,13 @@ describe('DrawingGridComponent', () => {
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 0;
       component.showConvertedDrawingsProgress = false;
-      component.showDrawingsSuccesfullyConvertedResults = true;
+      component.showDrawingConversionSummary = true;
 
       component.ngOnInit();
 
       expect(component.totalDrawingsBeingConverted).toEqual(20);
       expect(component.showConvertedDrawingsProgress).toBeTrue();
-      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
     it('should set the totalDrawingsBeingConverted count and hide the converted progress if total drawings = 0', () => {
@@ -1978,13 +2025,13 @@ describe('DrawingGridComponent', () => {
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 5;
       component.showConvertedDrawingsProgress = false;
-      component.showDrawingsSuccesfullyConvertedResults = true;
+      component.showDrawingConversionSummary = true;
 
       component.ngOnInit();
 
       expect(component.totalDrawingsBeingConverted).toEqual(0);
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(component.showDrawingsSuccesfullyConvertedResults).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
 
