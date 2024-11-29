@@ -302,7 +302,7 @@ describe('PurchaseListDetailsComponent', () => {
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
-  it('should call applyDropdownFilter and loadProducts when handledDropdownBtnClick is called', () => {
+  it('should call applyDropdownFilter and loadProducts when handleDropdownBtnClick is called', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const applyDropdownFilterSpy = jest.spyOn(projectsFacade, 'applyDropdownFilter');
     const loadProductsSpy = jest.spyOn(component, 'loadProducts');
@@ -314,7 +314,7 @@ describe('PurchaseListDetailsComponent', () => {
       active: false,
     };
 
-    component.handledDropdownBtnClick(facetsItem, 'dropdownId');
+    component.handleDropdownBtnClick(facetsItem, 'dropdownId');
 
     expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
     expect(loadProductsSpy).toHaveBeenCalled();
