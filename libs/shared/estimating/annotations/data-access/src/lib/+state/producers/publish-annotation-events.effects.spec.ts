@@ -57,7 +57,7 @@ describe('PublishAnnotationEventsEffects', () => {
 
   describe('syncDeletedAnnotationGroup$', () => {
     it('should dispatch AnnotationEvents.annotationGroupDeleted action', () => {
-      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroup('deletedAnnotationGroupId1') });
+      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroup(['deletedAnnotationGroupId1']) });
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupDeleted() });
 
