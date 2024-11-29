@@ -53,7 +53,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   ) {
     this.router.events
       .pipe(
-        filter((event: any) => event instanceof NavigationEnd || event?.url.includes("create-estimate")),
+        filter((event: any) => event instanceof NavigationEnd || event?.url?.includes("create-estimate")),
         map((event) => {
           let child = this.activatedRoute.firstChild;
           while (child) {
@@ -73,7 +73,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
           if (event.url.includes("create-estimate")) {
             const menuType = 'Projects';
-            return {...this.defaultDataConfiguration, menuType};
+            const activeMenu = ['menuEstimates'];
+
+            return {...this.defaultDataConfiguration, menuType, activeMenu};
           }
           else{
             return this.defaultDataConfiguration;

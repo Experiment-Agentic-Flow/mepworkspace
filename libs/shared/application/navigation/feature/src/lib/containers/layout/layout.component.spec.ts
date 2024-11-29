@@ -289,7 +289,7 @@ describe('LayoutComponent', () => {
       jest.spyOn(router, 'events','get').mockReturnValue(of(new NavigationEnd(1, 'test', 'test')));
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       jest.spyOn(navigationFacade, 'setMenuType').mockImplementation(() => {});
-
+     
       const fixture = TestBed.createComponent(LayoutComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -315,7 +315,7 @@ describe('LayoutComponent', () => {
       expect(navigationFacade.setMenuType).toHaveBeenCalledWith(undefined);
     });
 
-    it('should set menuType to Projects if the event url contains create-estimate', () => {
+    it('should set menuType to Projects and activeMenu to menuEstimates if the event url contains create-estimate', () => {
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       (activatedRoute as any).firstChild = undefined;
 
@@ -323,12 +323,14 @@ describe('LayoutComponent', () => {
       jest.spyOn(router, 'events','get').mockReturnValue(of(<any>{ url: '/create-estimate?ID=123456' }));
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       jest.spyOn(navigationFacade, 'setMenuType').mockImplementation(() => {});
+      jest.spyOn(navigationFacade, 'setActiveMenu').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(LayoutComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(navigationFacade.setMenuType).toHaveBeenCalledWith('Projects');
+      expect(navigationFacade.setActiveMenu).toHaveBeenCalledWith(['menuEstimates']);
     });
 
     it('should set sidebar width to 229px when it isSidebarExpanded is true', () => {
