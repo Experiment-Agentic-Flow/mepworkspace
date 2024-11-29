@@ -53,7 +53,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   ) {
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd || event instanceof GuardsCheckEnd),
+        filter((event: any) => event instanceof NavigationEnd || event?.url.includes("create-estimate")),
         map((event) => {
           let child = this.activatedRoute.firstChild;
           while (child) {

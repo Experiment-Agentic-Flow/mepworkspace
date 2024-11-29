@@ -4,12 +4,13 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 
 @Injectable()
 export class EstimatesProjectGuard {
   constructor(private router: Router,
-    private stateService: StateService,
+    private projectsApi: ProjectsApi,
   ) { }
 
   buildTree(url: string): Observable<UrlTree> {
@@ -19,17 +20,17 @@ export class EstimatesProjectGuard {
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
 
-    this.stateService.isProjectsLoaded$.pipe(take(1))
+    this.projectsApi.isProjectsLoaded$.pipe(take(1))
     .subscribe(isLoaded => {
       if (!isLoaded) {
-        this.stateService.loadCustomerProjects();
+        this.projectsApi.loadCustomerProjects();
       }
     });
 
-    return combineLatest([this.stateService.allUserProjects$, this.stateService.isProjectsLoaded$]).pipe(
+    return combineLatest([this.projectsApi.allUserProjects$, this.projectsApi.isProjectsLoaded$]).pipe(
       filter(([allProjects, isLoaded]) => isLoaded),
       withLatestFrom(
-        this.stateService.selectedProject$,
+        this.projectsApi.selectedProject$,
       ),
       switchMap(([allProjects, selectedProject]) => {
         const projectId = next.params?.projectId ?? selectedProject.id;
