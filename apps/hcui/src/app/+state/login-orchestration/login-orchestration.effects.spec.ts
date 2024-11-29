@@ -503,7 +503,7 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('sendGainSightInfo', () => {
     it(`should setup the Gainsight with customer details and set the first name and last name with values from the token
-    and set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
+    and set isElectricalUser and isMechanicalUser to true independent of the selectedIndustries`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -553,7 +553,7 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
-      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to true
       if selectedIndustries is Electrical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
@@ -590,7 +590,7 @@ describe('LoginOrchestrationEffects', () => {
             RegionNameCustom: 'region',
             BrowserLanguage: getBrowserCultureLang(),
             isElectricalUser: true,
-            isMechanicalUser: false,
+            isMechanicalUser: true,
           }),
           jasmine.objectContaining({
             id: 'accountId',
@@ -603,7 +603,7 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
-    and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
+    and set isElectricalUser to true and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -634,7 +634,7 @@ describe('LoginOrchestrationEffects', () => {
             subscriptionId: 'productSku',
             estimationmepSku:'productSku',
             RegionNameCustom: 'region',
-            isElectricalUser: false,
+            isElectricalUser: true,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),

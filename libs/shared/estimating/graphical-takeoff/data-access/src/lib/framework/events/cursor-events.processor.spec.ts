@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
@@ -14,16 +15,13 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import { ContextInfo, ContextProcessor } from './context.processor';
-import { CursorEventsProcessor } from './cursor-events.processor';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import Utilities from '../core/utilities';
+import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
 
   let autocountApi: AutocountApi;
-  let contextProcessor: ContextProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
@@ -35,9 +33,6 @@ describe('CursorEventsProcessor', () => {
     autocountApi = MockService(AutocountApi, {
       updateSelectedMatches: jest.fn(),
     });
-
-    contextProcessor = MockService(ContextProcessor);
-    spyOnAllFunctions(contextProcessor);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
@@ -70,38 +65,10 @@ describe('CursorEventsProcessor', () => {
     subject = TestBed.configureTestingModule({
       providers: [
         { provide: AutocountApi, useValue: autocountApi },
-        { provide: ContextProcessor, useValue: contextProcessor },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
       ],
     }).inject(CursorEventsProcessor);
-  });
-
-  describe('onContextMenu', () => {
-    it('should build and return context info', () => {
-      const contextInfo = {
-        activeRun: true,
-      } as ContextInfo;
-      contextProcessor.buildContextInfo = jest.fn().mockReturnValue(contextInfo);
-
-      const result = subject.onContextMenu(mouseEvent);
-
-      expect(contextProcessor.buildContextInfo).toHaveBeenCalled();
-      const pointer = jest.spyOn(contextProcessor, 'buildContextInfo').mock.lastCall[0];
-      expect(pointer.x).toBe(444);
-      expect(pointer.y).toBe(555);
-
-      expect(result).toBe(contextInfo);
-    });
-
-    it('should set the canvasClickPoint to be the ActiveCanvas pointer', () => {
-      contextProcessor.buildContextInfo = jest.fn().mockReturnValue({});
-
-      const result = subject.onContextMenu(mouseEvent);
-
-      expect(jest.spyOn(ActiveCanvas.canvas, 'getPointer').mock.calls[0]).toEqual([mouseEvent]);
-      expect(result.canvasClickPoint).toEqual(ActiveCanvas.canvas.getPointer(mouseEvent));
-    });
   });
 
   describe('onMouseDown', () => {

@@ -52,6 +52,7 @@ describe('JobsComponent', () => {
     jobsPageConfig = MockService(JobsPageConfig, {
       gridOptions: gridOptions as MEPGridOptions,
       showAllJobs: true,
+      refreshEstimatesInfo: false,
       storageKey: 'all-jobs-test',
       configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => [],
       resetSelectedData() {},
@@ -73,6 +74,7 @@ describe('JobsComponent', () => {
       clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
       selectedEstimateProjectId$: of(),
       loaded: signal<boolean>(false),
+      loadAllEstimatesInfo: jasmine.createSpy('loadAllEstimatesInfo') as any,
     });
 
     authenticateApiStub = {
@@ -150,6 +152,22 @@ describe('JobsComponent', () => {
       expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
       expect(component.gridOptions.scrolling.mode).toEqual('virtual');
       expect(component.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should reload all estimate info if jobs page is configured to refresh', () => {
+      jobsPageConfig.refreshEstimatesInfo = true;
+
+      createComponent();
+
+      expect(estimatesApi.loadAllEstimatesInfo).toHaveBeenCalledWith(null);
+    });
+
+    it('should NOT reload all estimate info if jobs page is configured NOT to refresh', () => {
+      jobsPageConfig.refreshEstimatesInfo = false;
+
+      createComponent();
+
+      expect(estimatesApi.loadAllEstimatesInfo).not.toHaveBeenCalled();
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {
@@ -441,7 +459,7 @@ describe('JobsComponent', () => {
 
   describe('loaded', () => {
     it('should show the grid if allEstimates are loaded', () => {
-      spyOn(estimatesApi, 'loaded').and.returnValue(true);      
+      spyOn(estimatesApi, 'loaded').and.returnValue(true);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
@@ -449,7 +467,7 @@ describe('JobsComponent', () => {
     });
 
     it('should NOT show the grid if allEstimates are NOT loaded', () => {
-      spyOn(estimatesApi, 'loaded').and.returnValue(false);      
+      spyOn(estimatesApi, 'loaded').and.returnValue(false);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
