@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import {
   DownloadFile,
   FileDownloadParams,
@@ -11,6 +10,7 @@ import {
 import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -30,16 +30,13 @@ export class DownloadFilesService {
   confirmReplaceAll = false;
 
   constructor(
-    private searchFacade: Vendorweb3dSearchFacade,
+    private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private popupControlService: PopupControlService
   ) {}
 
   async initDownloadFiles(files: ProductDetailsFile[]) {
     try {
-      const dirPickOpts = {
-        mode: 'readwrite',
-      };
-      const directoryHandle = await this.openDirectoryPicker(dirPickOpts);
+      const directoryHandle = await this.openDirectoryPicker();
       const fileChunks = this.chunkArray(files, 25);
 
       for (const chunk of fileChunks) {
@@ -48,12 +45,12 @@ export class DownloadFilesService {
         }
 
         const filesToDownload = this.prepareFilesToDownload(chunk);
-        this.searchFacade.clearDownloadFiles();
-        this.searchFacade.downloadFiles(filesToDownload);
+        this.downloadFilesFacade.clearDownloadFiles();
+        this.downloadFilesFacade.downloadFiles(filesToDownload);
 
         this.downloading.next(true);
         const files = await firstValueFrom(
-          this.searchFacade.downloadFiles$.pipe(
+          this.downloadFilesFacade.downloadFiles$.pipe(
             filter((files) => !!files.length),
             take(1)
           )
@@ -80,14 +77,24 @@ export class DownloadFilesService {
     return result;
   }
 
-  private async openDirectoryPicker(dirPickOpts): Promise<FileSystemDirectoryHandle> {
+  private async openDirectoryPicker(): Promise<FileSystemDirectoryHandle> {
+    const dirPickOpts = {
+      mode: 'readwrite',
+    };
     try {
-      return await (window as any).showDirectoryPicker(dirPickOpts);
-    } catch (error) {
-      if (error.name === 'AbortError') {
-        throw error;
-      } else {
+      if (!('showDirectoryPicker' in window)) {
         this.browserNotSupportError$.next();
+        throw new Error();
+      }
+
+      if (!('FileSystemWritableFileStream' in window)) {
+        this.browserNotSupportError$.next();
+        throw new Error();
+      }
+
+      return await (window as any).showDirectoryPicker(dirPickOpts);
+    } catch (error: any) {
+      if (error.name === 'AbortError') {
         throw error;
       }
     }
@@ -112,61 +119,81 @@ export class DownloadFilesService {
     );
   }
 
-  //TODO: split to small functions
-  private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle) {
+  private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle): Promise<void> {
     try {
-      this.cancelAllDownloadsWithExistingNames = false;
-      this.confirmReplaceAll = false;
+      this.resetDownloadFlags();
 
-      const downloadObservables = this.createDownloadObservables(files);
-      const results = await firstValueFrom(forkJoin(downloadObservables));
+      const results = await this.getDownloads(files);
       const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
-
-      const existingFileResults = await Promise.all(
-        fileChecks.map(async ({ path, fileName, fileType }) => {
-          const count = await this.countExistingFiles(directoryHandle, path, fileName, fileType);
-          return { fileName, exists: count > 0 };
-        })
-      );
+      const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
 
       const totalCount = existingFileResults.filter((result) => result.exists).length;
       const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
+      await this.handleExistingFiles(totalCount, firstExistingFileName);
 
-      if (totalCount > 0) {
-        const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
-
-        if (userResponse === PopupResponse.Replace) {
-          this.confirmReplaceAll = true;
-        } else if (userResponse === PopupResponse.Cancel) {
-          this.cancelAllDownloadsWithExistingNames = true;
-        }
-      }
-
-      for (const result of results) {
-        const { path, fileName, fileType, productId, imageBlob, blob } = result;
-
-        const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-
-        if (fileExists) {
-          if (this.cancelAllDownloadsWithExistingNames) {
-            continue;
-          }
-        }
-
-        try {
-          await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
-
-          if (imageBlob) {
-            await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
-          }
-
-          this.successedDownloadedFilesIds.push(productId + fileType);
-        } catch (error) {
-          this.failedDownloadedFilesIds.push(productId + fileType);
-        }
-      }
+      await this.processFileDownloads(results, directoryHandle);
     } catch (error) {
       throw error;
+    }
+  }
+
+  private resetDownloadFlags(): void {
+    this.cancelAllDownloadsWithExistingNames = false;
+    this.confirmReplaceAll = false;
+  }
+
+  private async getDownloads(files: DownloadFile[]): Promise<FileDownloadResult[]> {
+    const downloadObservables = this.createDownloadObservables(files);
+    return await firstValueFrom(forkJoin(downloadObservables));
+  }
+
+  private async checkExistingFiles(
+    directoryHandle: FileSystemDirectoryHandle,
+    fileChecks: { path: string; fileName: string; fileType: string }[]
+  ) {
+    return Promise.all(
+      fileChecks.map(async ({ path, fileName, fileType }) => {
+        const count = await this.countExistingFiles(directoryHandle, path, fileName, fileType);
+        return { fileName, exists: count > 0 };
+      })
+    );
+  }
+
+  private async handleExistingFiles(totalCount: number, firstExistingFileName: string | undefined): Promise<void> {
+    if (totalCount > 0) {
+      const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+
+      if (userResponse === PopupResponse.Replace) {
+        this.confirmReplaceAll = true;
+      } else if (userResponse === PopupResponse.Cancel) {
+        this.cancelAllDownloadsWithExistingNames = true;
+      }
+    }
+  }
+
+  private async processFileDownloads(
+    results: FileDownloadResult[],
+    directoryHandle: FileSystemDirectoryHandle
+  ): Promise<void> {
+    for (const result of results) {
+      const { path, fileName, fileType, productId, imageBlob, blob } = result;
+
+      const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
+      if (fileExists && this.cancelAllDownloadsWithExistingNames) {
+        continue;
+      }
+
+      try {
+        await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
+
+        if (imageBlob) {
+          await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
+        }
+
+        this.successedDownloadedFilesIds.push(productId + fileType);
+      } catch (error) {
+        this.failedDownloadedFilesIds.push(productId + fileType);
+      }
     }
   }
 
@@ -275,7 +302,6 @@ export class DownloadFilesService {
     fileType: string
   ): Promise<number> {
     const createdDir = await this.createFolders(path, directoryHandle);
-
     try {
       await createdDir.getFileHandle(`${fileName}.${fileType}`, { create: false });
       return 1;

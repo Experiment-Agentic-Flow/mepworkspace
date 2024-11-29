@@ -14,6 +14,8 @@ describe('FavoriteListsContainerComponent', () => {
   let fixture: ComponentFixture<FavoriteListsContainerComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const stateService = MockService(StateService, {
       componentProviders$: of([]),
       applicationSettings$: of({} as any),
@@ -78,7 +80,7 @@ describe('FavoriteListsContainerComponent', () => {
     it('should enable the add item option with search configuration', () => {
       const expectedContentSearchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'getSearchConfigs').and.returnValue(of(expectedContentSearchConfigs));
+      jest.spyOn(stateService, 'getSearchConfigs').mockReturnValue(of(expectedContentSearchConfigs));
 
       initComponent();
 

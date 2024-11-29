@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { FeatureFlagsApiService } from './feature-flags-api.service';
 import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
@@ -13,7 +12,7 @@ describe('FeatureFlagsApiService', () => {
 
   beforeEach(() => {
     featureFlagsFacade = { featureFlagData$: of({ testFeature: true }) };
-    
+
     TestBed.configureTestingModule({
       providers: [
         FeatureFlagsApiService,
@@ -36,16 +35,14 @@ describe('FeatureFlagsApiService', () => {
       ]);
     });
   });
- 
-  describe('getFeatureFlagStatus', () => {
+
+  describe('getFlagStatus', () => {
     it('should provide the feature flag from license facade', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
 
-      const emits = [];
-      subject.getFeatureFlagStatus('testFeature').subscribe(response => emits.push(response));
+      const result = subject.getFlagStatus('testFeature');
 
-      expect(emits[0]).toBe(true);
-     
+      expect(result()).toBe(true);
     });
   });
 });

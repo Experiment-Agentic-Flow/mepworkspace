@@ -51,7 +51,7 @@ describe('AddImageWithoutConnectComponent', () => {
   });
 
   it('should emit onClose event when onCancel is called', () => {
-    spyOn(component.close, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation();
 
     component.onClose();
 

@@ -5,10 +5,10 @@ import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspa
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { SelectModelPropertiesComponent } from './select-model-properties/select-model-properties.component';
 import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
+import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 
 @Component({
   selector: 'mep-add-models',
@@ -17,8 +17,7 @@ import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
-  
-  @ViewChild(SelectModelPropertiesComponent) private propertiesSelectionComponent: SelectModelPropertiesComponent;
+  @ViewChild(SelectModelPropertiesGridComponent) private propertiesSelectionComponent: SelectModelPropertiesGridComponent;
   @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
   @ViewChild(SelectToiBuilderPropertiesComponent) private toiBuilderComponent: SelectToiBuilderPropertiesComponent;
   isMetricJob: boolean = false;

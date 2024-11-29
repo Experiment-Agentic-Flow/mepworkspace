@@ -2,17 +2,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidebarComponent } from './sidebar.component';
 import { EMPTY, of } from 'rxjs';
 import { Renderer2 } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { DOCUMENT } from '@angular/common';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MockService } from 'ng-mocks';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { filter } from 'rxjs/operators';
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
   let fixture: ComponentFixture<SidebarComponent>;
   let mockProjectsFacade: jest.Mocked<SxmobileProjectsFacade>;
+  let mockQuickListFacade: jest.Mocked<SxmobileQuickListFacade>;
   let mockRenderer: jest.Mocked<Renderer2>;
   let mockDocument: Document;
 
@@ -29,6 +32,18 @@ describe('SidebarComponent', () => {
       resetActiveQuickList: jest.fn(),
     } as unknown as jest.Mocked<SxmobileProjectsFacade>;
 
+    mockQuickListFacade = {
+      setActiveMainRoute: jest.fn(),
+      resetSelectedProject: jest.fn(),
+      setSelectedProject: jest.fn(),
+      getActiveMainRoute$: of('projects'),
+      selectedProject$: of({ id: '123' }),
+      allUserProjectsItems$: of([]),
+      getActiveQuickList$: of('123'),
+      setActiveQuickList: jest.fn(),
+      resetActiveQuickList: jest.fn(),
+    } as unknown as jest.Mocked<SxmobileQuickListFacade>;
+
     const mockNavigationFacade = {
       get isSidebarExpanded$() {
         return of(true);
@@ -37,6 +52,7 @@ describe('SidebarComponent', () => {
 
     const router: Router = {
       navigate: () => {},
+      events: of(new NavigationEnd(0, 'url', '/url')).pipe(filter((event) => event instanceof NavigationEnd)),
     } as any;
 
     mockRenderer = {
@@ -55,6 +71,7 @@ describe('SidebarComponent', () => {
       declarations: [SidebarComponent],
       providers: [
         { provide: SxmobileProjectsFacade, useValue: mockProjectsFacade },
+        { provide: SxmobileQuickListFacade, useValue: mockQuickListFacade },
         { provide: NavigationFacade, useValue: mockNavigationFacade },
         { provide: Router, useFactory: () => router },
         { provide: Renderer2, useValue: mockRenderer },
@@ -79,7 +96,6 @@ describe('SidebarComponent', () => {
       component.ngOnInit();
 
       expect(component.projectsExpanded).toBe(true);
-      expect((component as any).firstLoad).toBe(false);
       expect(changeActiveProjectSpy).toHaveBeenCalled();
       expect(changeActiveQuickListSpy).toHaveBeenCalled();
     });
@@ -92,7 +108,7 @@ describe('SidebarComponent', () => {
       component.changeMainRoute('requisitions');
       expect(mockProjectsFacade.setActiveMainRoute).toHaveBeenCalledWith('requisitions');
       expect(mockProjectsFacade.resetSelectedProject).toHaveBeenCalled();
-      expect(navigateSpy).toHaveBeenCalledWith(['requisitions']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/requisitions']);
       expect(component.projectsExpanded).toBe(false);
     });
   });
@@ -125,8 +141,8 @@ describe('SidebarComponent', () => {
       const router = TestBed.inject(Router);
       const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.changeActiveQuickList('123');
-      expect(mockProjectsFacade.setActiveQuickList).toHaveBeenCalledWith('123');
-      expect(navigateSpy).toHaveBeenCalledWith(['projects/123/quick-list']);
+      expect(mockQuickListFacade.setActiveQuickList).toHaveBeenCalledWith('123');
+      expect(navigateSpy).toHaveBeenCalledWith(['quick-list/123']);
     });
   });
 

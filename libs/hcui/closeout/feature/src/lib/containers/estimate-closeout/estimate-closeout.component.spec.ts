@@ -10,6 +10,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MockDirective, MockService } from 'ng-mocks';
 import { NavigationEnd, Router } from '@angular/router';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
@@ -41,8 +42,9 @@ describe('EstimateCloseoutComponent', () => {
     });
     spyOnAllFunctions(reportsApi);
 
-    featureFlagsApi = MockService(FeatureFlagsApi);
-    featureFlagsApi.featureFlagData$ = NEVER;
+    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+      getFlagStatus: () => signal(false),
+    });
 
     aptrinsicService = MockService(AptrinsicService);
     spyOnAllFunctions(aptrinsicService);
@@ -67,7 +69,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: CloseoutFacade, useValue: closeoutFacade },
         { provide: CloseoutStateService, useValue: closeoutStateService },
         { provide: AptrinsicService, useValue: aptrinsicService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ReportsApi, useValue: reportsApi },
         { provide: Router, useValue: router },
       ],
@@ -317,25 +319,24 @@ describe('EstimateCloseoutComponent', () => {
   describe('TruEst_DEV_QuotationbyAreaReport', () => {
     [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
       it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
-        featureFlagsApi.featureFlagData$ = of({
-          TruEst_DEV_QuotationbyAreaReport: hasQuotationbyAreaReportEnabled,
-        } as FeatureFlagsData.FeatureToggleData);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(hasQuotationbyAreaReportEnabled));
 
         initComponent();
 
-        expect(component.hasQuotationbyAreaReportEnabled).toEqual(hasQuotationbyAreaReportEnabled);
+        expect(component.hasQuotationbyAreaReportEnabled()).toEqual(hasQuotationbyAreaReportEnabled);
       });
     });
   });
 
-  it('should navigate to /reports and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
+  it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
     const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
     closeoutFacade.finalPricing$ = of(model);
     initComponent();
 
     component.generateQuotation();
-
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/reports');
+    
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/quotation');
     expect(reportsApi.setCloseoutFinalPrice).toHaveBeenCalledWith(10);
   });
 });

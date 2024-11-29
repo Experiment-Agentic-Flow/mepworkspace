@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/content/provider/topaz/discovery/util/src/test.ts",
         "tsConfig": "libs/shared/content/provider/topaz/discovery/util/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/provider/topaz/discovery/util/karma.conf.js"
+        "jestConfig": "libs/shared/content/provider/topaz/discovery/util/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-provider-topaz-discovery-util"]
     }

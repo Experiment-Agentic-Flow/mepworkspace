@@ -64,7 +64,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
   };
   const buttonLabel = GlobalConstants.CreateButton;
   const data = new SystemOptions();

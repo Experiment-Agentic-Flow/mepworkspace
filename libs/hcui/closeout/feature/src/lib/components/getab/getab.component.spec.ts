@@ -67,7 +67,7 @@ describe('GetabComponent', () => {
   it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
 
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
 
@@ -82,7 +82,7 @@ describe('GetabComponent', () => {
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
 
     //Act
     fixture.detectChanges();

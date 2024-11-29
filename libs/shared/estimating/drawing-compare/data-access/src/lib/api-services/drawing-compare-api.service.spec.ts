@@ -15,6 +15,8 @@ describe('DrawingCompareApiService', () => {
       setDrawingCompareMode: jest.fn(),
     });
 
+    jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
+
     TestBed.configureTestingModule({
       providers: [
         DrawingCompareApiService,
