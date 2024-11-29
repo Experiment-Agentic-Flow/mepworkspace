@@ -95,7 +95,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
-  private readonly isMultipleDuplicateInAuditTrailEnable = this.featureFlagsApi.getFlagStatus(
+  private readonly isMultipleDuplicateInAuditTrailEnabled = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDuplicateAuditTrail
   );
 
@@ -166,7 +166,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
 
-    if (this.isTypicalsEnabled || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnable()) {
+    if (this.isTypicalsEnabled || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -406,24 +406,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            const selectionAllowDuplicate =
-              rows.length === 1 || (rows.length > 1 && this.isMultipleDuplicateInAuditTrailEnable());
-            const allRowsAreTypical = rows.every((row) => row.catalog === Catalog.Typical);
-            return !selectionAllowDuplicate || allRowsAreTypical;
+            return !this.allowDuplicate(rows);
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            const selectionAllowDuplicate =
-              rows.length === 1 || (rows.length > 1 && this.isMultipleDuplicateInAuditTrailEnable());
-            const allRowsAreTypical = rows.every((row) => row.catalog === Catalog.Typical);
-            return !selectionAllowDuplicate || allRowsAreTypical
-              ? this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip')
-              : this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
+            return this.allowDuplicate(rows)
+              ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
+              : this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.isMultipleDuplicateInAuditTrailEnable() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
+          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -451,6 +445,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
       },
     ];
+  }
+
+  private allowDuplicate(rows: EstimateLineItem[]): boolean {
+    const allowDuplicateOnMultiSelect = this.isMultipleDuplicateInAuditTrailEnabled() && rows.length > 0;
+    const allowDuplicateOnSingleSelect =
+      rows.length === 1 &&
+      !this.isMultipleDuplicateInAuditTrailEnabled() &&
+      !rows.every((row) => row.catalog === Catalog.Typical);
+    return allowDuplicateOnMultiSelect || allowDuplicateOnSingleSelect;
   }
 
   onUnableToEditPopupClosed() {
