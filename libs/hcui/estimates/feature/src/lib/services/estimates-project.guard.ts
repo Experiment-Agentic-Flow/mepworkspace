@@ -27,7 +27,7 @@ export class EstimatesProjectGuard {
       }
     });
 
-    return combineLatest([this.projectsApi.allUserProjects$, this.projectsApi.isProjectsLoaded$]).pipe(
+    return combineLatest([this.projectsApi.allProjects$, this.projectsApi.isProjectsLoaded$]).pipe(
       filter(([allProjects, isLoaded]) => isLoaded),
       withLatestFrom(
         this.projectsApi.selectedProject$,
