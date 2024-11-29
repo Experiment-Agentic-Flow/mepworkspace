@@ -37,7 +37,9 @@
       "addItem": "Add Item",
       "deleteItemTooltip": "Remove Item",
       "deleteItemTooltipDisabled": "Select an item to be removed",
-      "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified"
+      "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified",
+      "itemsFiltered": "Items filtered on \"new default data\"",
+      "clearFilter": "Clear filter"
     },
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",

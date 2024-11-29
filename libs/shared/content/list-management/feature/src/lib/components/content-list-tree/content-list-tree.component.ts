@@ -9,6 +9,7 @@ import {
   SimpleChanges,
   TemplateRef,
   ViewChild,
+  WritableSignal,
   computed,
   input,
   signal,
@@ -70,6 +71,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
+  isPopupVisible: WritableSignal<boolean> = signal(false);
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
@@ -85,7 +87,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
-
     this.contentListFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
@@ -270,6 +271,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   onViewSanitizedItemsClicked() {
     this.contextFacade.showSanitizedContent();
+    this.isPopupVisible.set(false);
   }
 
   private setupToolbarItems() {
@@ -295,15 +297,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         templateCssClass: 'ticons ticons-warning',
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,
+        isPopupVisible: this.isPopupVisible,
       }),
 
       getDeleteToolbarItem({
         id: 'deleteListButton',
         isDisabled: computed(
-          () =>
-            !this.isListSelected() ||
-            this.isListReadOnly() ||
-            this.isListManagementDisabledSignal()
+          () => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()
         ),
         tooltip: this.getDeleteTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
@@ -314,10 +314,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         id: 'editListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
         isDisabled: computed(
-          () =>
-            !this.isListSelected() ||
-            this.isListReadOnly() ||
-            this.isListManagementDisabledSignal()
+          () => !this.isListSelected() || this.isListReadOnly() || this.isListManagementDisabledSignal()
         ),
         tooltip: this.getEditTooltip(),
         itemClicked: (action: MEPToolbarItem) => {
@@ -328,11 +325,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       getAddToolbarItem({
         id: 'addListButton',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: computed(
-          () =>
-            this.isListReadOnly() ||
-            this.isListManagementDisabledSignal()
-        ),
+        isDisabled: computed(() => this.isListReadOnly() || this.isListManagementDisabledSignal()),
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
         itemClicked: (action: MEPToolbarItem) => {
           this.isEditModeEnabled = false;

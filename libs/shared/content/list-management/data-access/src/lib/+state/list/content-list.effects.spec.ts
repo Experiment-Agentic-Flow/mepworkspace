@@ -698,4 +698,39 @@ describe('ContentListEffects', () => {
       expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedFailure());
     });
   });
+
+  describe('clearSanitizedView$', () => {
+    beforeEach(() => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContentListSelectors.getCategories, ['category1', 'category2']);
+    });
+
+    it('should load sanitized list', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      const listResponse = {
+        id: '1234',
+        description: 'test1',
+      } as ContentList;
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
+      const emits = [];
+      subject.clearSanitizedView$.subscribe((action) => emits.push(action));
+
+      actions$.next(ContextActions.clearSanitizedView());
+
+      expect(emits[0]).toEqual(ContextActions.clearSanitizedViewSuccess({ loadedLists: [listResponse] }));
+    });
+
+    it('should emit failure action when loading sanitization lists got failed', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListEffects);
+      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(throwError(() => new Error('error')));
+      const emits = [];
+      subject.clearSanitizedView$.subscribe((action) => emits.push(action));
+
+      actions$.next(ContextActions.clearSanitizedView());
+
+      expect(emits[0]).toEqual(ContextActions.clearSanitizedViewFailure());
+    });
+  });
 });

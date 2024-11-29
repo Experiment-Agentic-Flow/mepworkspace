@@ -12,4 +12,8 @@ export class ContextFacade {
   showSanitizedContent() {
     this.store.dispatch(ContextActions.showSanitizedContent());
   }
+
+  clearSanitizedView() {
+    this.store.dispatch(ContextActions.clearSanitizedView());
+  }
 }

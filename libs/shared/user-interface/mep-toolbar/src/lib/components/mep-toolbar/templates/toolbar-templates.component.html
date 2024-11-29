@@ -141,11 +141,7 @@
 
   <dx-popup
     id="actionPopup_{{ action.id }}"
-    *ngIf="
-      action.showPopupOnClick &&
-      activeItemId === action.id &&
-      !(action.useSignals ? action.isDisabled() : (action.disableItem$ | async))
-    "
+    *ngIf="action.showPopupOnClick && activeItemId === action.id"
     [wrapperAttr]="{ id: 'mep-toolbar-popup' }"
     class="toolbar-popup"
     [width]="'auto'"
@@ -155,8 +151,8 @@
     [shading]="false"
     [showCloseButton]="false"
     [hideOnOutsideClick]="true"
-    [visible]="activeActionPopupTarget && action?.popupTemplateRef"
-    (onHidden)="onActionPopupHidden($event)"
+    [visible]="activeActionPopupTarget && action?.popupTemplateRef && action?.isPopupVisible()"
+    (onHidden)="onActionPopupHidden(action)"
     (onShowing)="onActionPopupShowing($event)"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeActionPopupTarget"></dxo-position>
@@ -168,7 +164,11 @@
 </div>
 
 <div *dxTemplate="let action of 'customHtmlAction'" #customHtmlAction>
-  <div *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}" data-test="customHtmlAction">
+  <div
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
+    id="{{ action.id }}"
+    data-test="customHtmlAction"
+  >
     <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
   </div>
 
