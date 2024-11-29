@@ -125,7 +125,7 @@ describe('ToastService', () => {
       const service = TestBed.inject(ToastService);
       const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
       (devextremeUi.notify as jest.Mock).mockImplementation((messageOptions) => {
-        expect(messageOptions.contentTemplate).toBe(service.multiLineToastTemplate);
+        expect(messageOptions.contentTemplate().outerHTML).toBe(service.multiLineToastTemplate().outerHTML);
         done();
       });
 
