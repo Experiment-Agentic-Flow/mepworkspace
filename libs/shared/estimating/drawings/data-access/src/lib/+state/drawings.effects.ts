@@ -213,7 +213,6 @@ export class DrawingsEffects implements OnInitEffects {
             });
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
             return of(
               saveDocumentToConvertError({
                 error,
@@ -237,7 +236,6 @@ export class DrawingsEffects implements OnInitEffects {
             return beginConversionSuccess({ drawingId });
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
             return of(beginConversionError({ error, drawingId }));
           })
         );
@@ -260,17 +258,6 @@ export class DrawingsEffects implements OnInitEffects {
         return result;
       })
     )
-  );
-
-  convertDrawingError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(convertDrawingError),
-        tap((action) => {
-          this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
-        })
-      ),
-    { dispatch: false }
   );
 
   deleteDrawing$ = createEffect(() =>

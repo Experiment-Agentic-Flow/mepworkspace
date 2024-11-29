@@ -108,8 +108,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string): any {
-    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable);
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any {
+    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable, releaseVersion);
   }
 
   public downloadFitting(itemId: string): Observable<boolean> {
@@ -259,5 +259,9 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
   public saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void {
     this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
+  }
+
+  public showReportIssue(fittingId: string): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, fittingId);
   }
 }

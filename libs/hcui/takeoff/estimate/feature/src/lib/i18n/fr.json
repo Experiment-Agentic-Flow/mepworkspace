@@ -35,6 +35,8 @@
   "disabledTypicalsButtonTooltip": "Pour créer ou ajouter un typique, ne sélectionnez que les articles et les assemblages de la liste d'articles",
   "deleteButtonTooltip": "Supprimer le article",
   "disabledDeleteButtonTooltip": "Pour supprimer un article, sélectionnez une ligne",
+  "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
+  "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Saisie",
   "grid": {
@@ -146,5 +148,10 @@
     "message": "Il s'agit d'un assemblage plus ancien et il ne peut pas être modifié après le décollage initial.\n\nEssayez de recréer cet assemblage via le panneau de relevé des assemblages et mettez-le à jour comme vous le souhaitez.",
     "okButton": "OK, je comprends"
   },
-  "nextSummary": "Suivant : Aperçu"
+  "nextSummary": "Suivant : Aperçu",
+  "multipleDuplicateItemsPopUp": {
+    "title": "Dupliquer",
+    "duplicateItems": "Dupliquer",
+    "cancel": "Annuler"
+  }
 }

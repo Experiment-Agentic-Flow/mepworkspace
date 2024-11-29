@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, of, throwError } from 'rxjs';
@@ -8,11 +9,16 @@ import { TrimbleConversionPageReviewer } from './trimble-conversion.page-reviewe
 import { TrimbleConversionService } from './trimble-conversion.service';
 
 describe('TrimbleConversionPageReviewer', () => {
+  let authenticateApi: AuthenticateApi;
   let httpTestingController: HttpTestingController;
   let pdfRenderer: PdfRenderer;
   let trimbleConversionService: TrimbleConversionService;
 
   beforeEach(() => {
+    authenticateApi = MockService(AuthenticateApi, {
+      validAuthentication$: of(true),
+    });
+
     pdfRenderer = MockService(PdfRenderer);
     spyOnAllFunctions(pdfRenderer);
 
@@ -23,6 +29,7 @@ describe('TrimbleConversionPageReviewer', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: PdfRenderer, useValue: pdfRenderer },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
       ],

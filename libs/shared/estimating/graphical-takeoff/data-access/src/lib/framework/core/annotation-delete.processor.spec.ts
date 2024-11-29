@@ -80,7 +80,6 @@ describe('AnnotationDeleteProcessor', () => {
     jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeDeletePrevented').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeToggleLegendCallBack').mockImplementation();
 
     jest.spyOn(Connection, 'disconnect');
 
@@ -854,7 +853,7 @@ describe('AnnotationDeleteProcessor', () => {
         objs.push(AnnotationsHelper.generateLegend());
 
         const result = annotationDeleteProcessor.deleteObjects(objs);
-        expect(CallbackInvoker.invokeToggleLegendCallBack).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleLegend).toHaveBeenCalled();
         expect(result).toEqual(false);
       });
     });

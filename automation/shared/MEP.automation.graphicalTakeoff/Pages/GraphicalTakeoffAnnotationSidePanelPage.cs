@@ -172,7 +172,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveHighlighterTransparencySlider(int transparencySliderValue)
     {
-      ActionsHelper.SafeClickWithOffset(_byTransparencySlider, -151, 0);
+      ActionsHelper.ClickWithOffset(_byTransparencySlider, -151, 0);
 
       for (int i = 0; i < transparencySliderValue; i++)
       {
@@ -183,7 +183,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveSidePanelTransparencySlider(int transparencySliderValue)
     {
-      ActionsHelper.SafeClickWithOffset(_byTransparencySlider, -153, 0);
+      ActionsHelper.ClickWithOffset(_byTransparencySlider, -153, 0);
 
       for (int i = 0; i < transparencySliderValue; i++)
       {

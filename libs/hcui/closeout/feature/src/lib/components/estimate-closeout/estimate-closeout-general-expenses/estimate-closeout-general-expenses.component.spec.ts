@@ -264,13 +264,13 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       const iterateSpy = jest.spyOn(component, 'iterate').mockImplementation(() => {
         throw new Error(errorText);
       });
-      const consoleSpy = jest.spyOn(console, 'error');
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       component.handleExpenseChange(testObj);
 
       expect(iterateSpy).toThrow(errorText);
       expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
-      expect(consoleSpy).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('handle expense failure ' + new Error(errorText));
     });
   });
 });

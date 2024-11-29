@@ -86,7 +86,7 @@ describe('Takeoff Labor Selectors', () => {
     it('should return takeoff manager deleted from state', () => {
       const result = quantityTakeoffManagerQuery.getIsTakeoffItemDeleted(storeState);
 
-      expect(result).toEqual(quantityTakeoffManagerState.annotationTakeoffIds);
+      expect(result).toEqual(quantityTakeoffManagerState.isTakeoffItemDeleted);
     });
   });
 
@@ -150,6 +150,15 @@ describe('Takeoff Labor Selectors', () => {
       const result = quantityTakeoffManagerQuery.getDrawingSelection(storeState);
 
       expect(result).toEqual(true);
+    });
+  });
+
+  describe('getQuantityTakeoffIdsForDeletion', () => {
+    it('should return quantityTakeoffIdsForDeletion from state', () => {
+      quantityTakeoffManagerState.quantityTakeoffIdsForDeletion = ['1', '2', '3'];
+      const result = quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.quantityTakeoffIdsForDeletion);
     });
   });
 });

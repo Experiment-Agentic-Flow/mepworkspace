@@ -14,6 +14,8 @@ import { ActionPanelComponent } from './action-panel.component';
 
 describe('ActionPanelComponent', () => {
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const searchFacadeStub = MockService(SearchFacade, {
       selectedSearchResults$: EMPTY,
       searchResults$: EMPTY,
@@ -185,7 +187,7 @@ describe('ActionPanelComponent', () => {
 
       const addSelectedButton = fixture.debugElement.query(By.css('#buttonAddItem')).nativeElement;
 
-      spyOn(subject.addItem, 'emit');
+      jest.spyOn(subject.addItem, 'emit');
 
       addSelectedButton.click();
 
@@ -253,7 +255,7 @@ describe('ActionPanelComponent', () => {
 
       const createNewItemButton = fixture.debugElement.query(By.css('#buttonCreateNewItem')).nativeElement;
 
-      spyOn(subject.createItem, 'emit');
+      jest.spyOn(subject.createItem, 'emit');
 
       createNewItemButton.click();
 
@@ -349,7 +351,7 @@ describe('ActionPanelComponent', () => {
       searchFacade.searchResults$ = of([{ id: '1' }]);
       searchFacade.searchTerm$ = of('searchTerm');
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      spyOn(resultFilterFacade, 'openResultFilterPanel');
+      jest.spyOn(resultFilterFacade, 'openResultFilterPanel');
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
 

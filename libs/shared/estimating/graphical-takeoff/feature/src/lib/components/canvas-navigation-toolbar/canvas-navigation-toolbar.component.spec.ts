@@ -11,6 +11,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CanvasNavigationToolbarComponent', () => {
   let component: CanvasNavigationToolbarComponent;
@@ -29,7 +30,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolsService = MockService(ToolsService);
-    getNavigationToolsSpy = spyOn(toolsService, 'getNavigationTools').and.returnValue([]);
+    getNavigationToolsSpy = jest.spyOn(toolsService, 'getNavigationTools').mockReturnValue([]);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -68,7 +69,7 @@ describe('CanvasNavigationToolbarComponent', () => {
 
   describe('constructor', () => {
     it('should get the navigationTools and set featureFlagData$', () => {
-      getNavigationToolsSpy.and.returnValue([{ name: 'test' } as CanvasCommand]);
+      getNavigationToolsSpy.mockReturnValue([{ name: 'test' } as CanvasCommand]);
 
       createComponent();
 
@@ -86,7 +87,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     ] as CanvasCommand[];
 
     it('should update the navigationTools which will contain pan, zoom-in and zoom-out functionality for drawing compare ', () => {
-      getNavigationToolsSpy.and.returnValue(mockTools);
+      getNavigationToolsSpy.mockReturnValue(mockTools);
 
       createComponent();
 
@@ -98,7 +99,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
 
     it('should contain all the navigationTools when not in drawing compare mode ', () => {
-      getNavigationToolsSpy.and.returnValue(mockTools);
+      getNavigationToolsSpy.mockReturnValue(mockTools);
 
       createComponent();
 
@@ -115,7 +116,7 @@ describe('CanvasNavigationToolbarComponent', () => {
       const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
-      getNavigationToolsSpy.and.returnValue(navigationTools);
+      getNavigationToolsSpy.mockReturnValue(navigationTools);
 
       createComponent();
 
@@ -130,9 +131,9 @@ describe('CanvasNavigationToolbarComponent', () => {
       const annotationTool = { commandArgs: 'annotations', command: COMMAND.toggleMode } as CanvasCommand;
       const navigationTools = [selectTool, panTool, annotationTool];
 
-      getNavigationToolsSpy.and.returnValue(navigationTools);
+      getNavigationToolsSpy.mockReturnValue(navigationTools);
 
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(signal<MODES>(MODES.pan));
 
       createComponent();
 
@@ -146,7 +147,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     it('should emit toolSelected', () => {
       createComponent();
 
-      const emitSpy = spyOn(component.toolSelected, 'emit');
+      const emitSpy = jest.spyOn(component.toolSelected, 'emit');
 
       component.onToolSelected('test');
 
@@ -184,7 +185,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     it('should toggle the viewsActive state and emit a viewsSelected event and set filterActive to false', () => {
       createComponent();
 
-      const emitSpy = spyOn(component.viewsSelected, 'emit');
+      const emitSpy = jest.spyOn(component.viewsSelected, 'emit');
 
       component.drawingsActive = true;
       component.filterActive = true;
@@ -203,7 +204,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     it('should toggle the filterActive state and emit a filterSelected event and set viewsActive to false', () => {
       createComponent();
 
-      const emitSpy = spyOn(component.filterSelected, 'emit');
+      const emitSpy = jest.spyOn(component.filterSelected, 'emit');
 
       component.drawingsActive = true;
       component.filterActive = true;
@@ -222,7 +223,7 @@ describe('CanvasNavigationToolbarComponent', () => {
     it('should toggle the drawingsActive state and emit a drawingsSelected event and set drawingsActive to false', () => {
       createComponent();
 
-      const emitSpy = spyOn(component.drawingsSelected, 'emit');
+      const emitSpy = jest.spyOn(component.drawingsSelected, 'emit');
 
       component.drawingsActive = true;
       component.filterActive = true;

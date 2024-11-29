@@ -36,7 +36,6 @@ export class TrimbleContentExplorerGridColumnDefinition {
     dataType: 'number',
     validationRules: [
       createRangeRule({
-        max: 99999.0,
         min: 0.0,
         message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceGreater`),
       }),
@@ -59,15 +58,15 @@ export class TrimbleContentExplorerGridColumnDefinition {
     ],
   });
 
-  laborUnit = createColumnOptions({
+  laborQuantity = createColumnOptions({
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.laborUnit`),
-    dataField: 'laborUnit',
+    dataField: 'laborQuantity',
     alignment: 'right',
     cellTemplate: 'precisionThreeCell',
   });
 
   getColumns(): MEPColumnOptions[] {
-    const columns = [this.discountMultiplier, this.netPrice, this.customLabor, this.laborUnit];
+    const columns = [this.discountMultiplier, this.netPrice, this.customLabor, this.laborQuantity];
 
     return columns;
   }

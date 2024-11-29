@@ -1,5 +1,5 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, computed, effect, input } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -11,11 +11,10 @@ import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/draw
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -37,7 +36,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
 
   readonly disabled = input(false);
 
-  readonly isAutoCountResultsEnabled = input(false);
   readonly isDebugToolsEnabled = input(false);
 
   @Output() scaleChanged = new EventEmitter<{
@@ -55,9 +53,14 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.rectangularWorkspace,
     this.toolbarButtonsConfig.polygonWorkspace,
   ];
+
+  takeoffButtonsDataSource: ToolbarButtonData[] = [
+    this.toolbarButtonsConfig.lengthTakeoff,
+    this.toolbarButtonsConfig.manualCountTakeoff,
+  ];
+
   constructor(
     drawingCompareApi: DrawingCompareApi,
-    private legendProcessor: LegendProcessor,
     private drawingsApi: DrawingsApi,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
@@ -80,6 +83,17 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
       this.openStyleSelector();
     });
 
+    const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
+    const enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$)();
+
+    if (enableAreaTool) {
+      this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
+    }
+
+    if (enableAutoCountTool) {
+      this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
+    }
+
     effect(() => {
       const scale = this.activeDrawing()?.scale;
       const isScaleNotSetOrIso = !scale || scale.scaleType === ScaleType.NoScale;
@@ -94,17 +108,8 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
       const drawing = this.activeDrawing();
       const legendTool = this.modeTools.find((tool) => tool.command === COMMAND.toggleLegend);
       if (legendTool) {
-        legendTool.state = this.legendProcessor.isLegendActive(drawing);
+        legendTool.state = Boolean(drawing?.legend?.active);
       }
-    });
-
-    effect(() => {
-      const isAutoCountResultsEnabled = this.isAutoCountResultsEnabled();
-      this.takeoffTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleAutoCountResults) {
-          tool.state = isAutoCountResultsEnabled;
-        }
-      });
     });
 
     effect(() => {

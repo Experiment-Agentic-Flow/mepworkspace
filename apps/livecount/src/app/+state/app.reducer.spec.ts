@@ -63,7 +63,9 @@ describe('App Reducer', () => {
     ].forEach((value) =>
       it(`should call rehydrateApplicationState if actionType is storage and payload is ${value}`, () => {
         const reducer = (state, action) => {};
-        const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue({ rehydrate: true });
+        const rehydrate = {};
+        rehydrate[value] = { rehydrate: true };
+        const rehydrateSpy = jest.spyOn(localStorage, 'rehydrateApplicationState').mockReturnValue(rehydrate);
 
         const originalState = { test: 1234 };
         const action = new Storage(value);
@@ -74,7 +76,7 @@ describe('App Reducer', () => {
         expect(rehydrateSpy).toHaveBeenCalled();
         expect(newState).toEqual({
           test: 1234,
-          rehydrate: true,
+          ...rehydrate,
         });
       })
     );
