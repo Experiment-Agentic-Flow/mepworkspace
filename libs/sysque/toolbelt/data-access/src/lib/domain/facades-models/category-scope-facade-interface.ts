@@ -22,7 +22,7 @@ export interface ICategoryScopeFacade {
   registerControllers(): void;
   getLocalStorageUpdate(): BehaviorSubject<string>;
   getLocalStorage(key: string): SysqueElectricalState | any;
-  menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string): any;
+  menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any;
   downloadFitting(itemId: string): Observable<boolean>;
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
@@ -41,6 +41,7 @@ export interface ICategoryScopeFacade {
   updateManageDestStateFittingListProperty(state: SysqueElectricalState): void;
   updateLocalStorageForEditDuplicateAlert(key: string, value: any): void;
   saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void;
+  showReportIssue(fittingId: string): void;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
