@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -34,10 +36,15 @@ describe('AnnotationDeleteProcessor', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let autocountApi: AutocountApi;
   let destroySpy;
 
   let spyResults;
   beforeEach(() => {
+    autocountApi = MockService(AutocountApi, {
+      activeContext: signal<AutocountContext>({ type: AutocountContextType.None }),
+    });
+
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
@@ -89,6 +96,7 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationReverter, useValue: annotationReverter },
         { provide: Calculate, useValue: calculate },
@@ -889,6 +897,17 @@ describe('AnnotationDeleteProcessor', () => {
         expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
+    });
+
+    it(`should not delete annotations if the autocount context ${AutocountContextType.ReviewingOnDrawing}`, () => {
+      const objectToDelete = AnnotationsHelper.generateRectangleWorkspace();
+      spyResults.Selector.getObjectGroup = [objectToDelete];
+
+      jest.spyOn(autocountApi, 'activeContext').mockReturnValue({ type: AutocountContextType.ReviewingOnDrawing });
+
+      annotationDeleteProcessor.deleteObjects([objectToDelete]);
+
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
   });
 

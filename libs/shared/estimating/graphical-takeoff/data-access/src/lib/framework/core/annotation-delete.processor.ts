@@ -4,6 +4,8 @@ import {
   AnnotationType,
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   FabricObject,
   FabricObjectWith,
@@ -30,6 +32,7 @@ import { ObjectUtils } from './utilities.object';
 export class AnnotationDeleteProcessor {
   constructor(
     private annotationReverter: AnnotationReverter,
+    private autocountApi: AutocountApi,
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -75,6 +78,11 @@ export class AnnotationDeleteProcessor {
         tool.name === AnnotationGroupType.lengthTakeoff ||
         tool.name === AnnotationGroupType.lineHighlighter)
     ) {
+      return false;
+    }
+
+    const autocountContext = this.autocountApi.activeContext();
+    if (autocountContext.type === AutocountContextType.ReviewingOnDrawing) {
       return false;
     }
 
