@@ -2,13 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidebarComponent } from './sidebar.component';
 import { EMPTY, of } from 'rxjs';
 import { Renderer2 } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { DOCUMENT } from '@angular/common';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MockService } from 'ng-mocks';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { filter } from 'rxjs/operators';
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
@@ -51,6 +52,7 @@ describe('SidebarComponent', () => {
 
     const router: Router = {
       navigate: () => {},
+      events: of(new NavigationEnd(0, 'url', '/url')).pipe(filter((event) => event instanceof NavigationEnd)),
     } as any;
 
     mockRenderer = {
@@ -106,7 +108,7 @@ describe('SidebarComponent', () => {
       component.changeMainRoute('requisitions');
       expect(mockProjectsFacade.setActiveMainRoute).toHaveBeenCalledWith('requisitions');
       expect(mockProjectsFacade.resetSelectedProject).toHaveBeenCalled();
-      expect(navigateSpy).toHaveBeenCalledWith(['requisitions']);
+      expect(navigateSpy).toHaveBeenCalledWith(['/requisitions']);
       expect(component.projectsExpanded).toBe(false);
     });
   });
