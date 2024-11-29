@@ -768,7 +768,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: null,
+        annotationGroupIdList: [null],
         estimateId: selectedRowData.estimateId,
       };
 
@@ -3072,7 +3072,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: selectedRowData.annotationGroupId,
+        annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3112,7 +3112,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: undefined,
+        annotationGroupIdList: [undefined],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3156,7 +3156,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: null,
+        annotationGroupIdList: [null],
         estimateId: selectedRowData.estimateId,
       };
 

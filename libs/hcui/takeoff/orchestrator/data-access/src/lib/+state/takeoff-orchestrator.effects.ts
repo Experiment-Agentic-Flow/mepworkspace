@@ -296,7 +296,7 @@ export class TakeoffOrchestratorEffects {
       map((action) => {
         this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
         return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-          groupId: action.deleteErrorInformation.annotationGroupIdList,
+          groupIds: action.deleteErrorInformation.annotationGroupIdList,
         });
       })
     )
