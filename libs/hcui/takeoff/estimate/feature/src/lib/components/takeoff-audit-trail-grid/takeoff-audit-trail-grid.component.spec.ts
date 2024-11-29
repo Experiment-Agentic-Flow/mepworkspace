@@ -1289,30 +1289,58 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('duplicate audit trail item button', () => {
-    it('should ONLY be enabled when a single rows is selected and is not Typical item', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
+    [
+      {
+        isMultipleDuplicateInAuditTrailEnable: false,
+        emptySelection: true,
+        multipleRowsWithoutTypical: true,
+        multipleRowsWithTypical: true,
+        singleRow: false,
+        singleRowTypical: true,
+      },
+      {
+        isMultipleDuplicateInAuditTrailEnable: true,
+        emptySelection: true,
+        multipleRowsWithoutTypical: false,
+        multipleRowsWithTypical: false,
+        singleRow: false,
+        singleRowTypical: false,
+      },
+    ].forEach((testcase) => {
+      it(`should be enabled when multiple duplicate feature fag is on ${testcase.isMultipleDuplicateInAuditTrailEnable}`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(false);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
 
-      const disabledStates = [];
-      const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
-      duplicateButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        component.isAlive = true;
+        fixture.detectChanges();
 
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }, { id: '2' }] });
-      component.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ id: '1' }, { id: '2', catalog: Catalog.Typical }],
+        const disabledStates = [];
+        const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+        duplicateButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
+
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }, { id: '2' }] });
+        component.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: '1' }, { id: '2', catalog: Catalog.Typical }],
+        });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', catalog: Catalog.Typical }] });
+
+        expect(disabledStates).toEqual([
+          testcase.emptySelection, // empty selection (default)
+          testcase.multipleRowsWithoutTypical, // multiple rows without typical
+          testcase.multipleRowsWithTypical, // multiple rows with typical
+          testcase.singleRow, // single row
+          testcase.singleRowTypical, // single row, typical item
+        ]);
       });
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', catalog: Catalog.Typical }] });
-
-      expect(disabledStates).toEqual([
-        true, // empty selection (default)
-        true, // multiple rows without typical
-        true, // multiplw rows with typical
-        false, // single row
-        true, // sigle row, typical item
-      ]);
     });
 
     [
@@ -1331,11 +1359,17 @@ describe('TakeoffAuditTrailGridComponent', () => {
         ],
         isMultipleDuplicateInAuditTrailEnable: true,
       },
+      {
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Typical },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDuplicateInAuditTrailEnable: true,
+      },
     ].forEach((testcase) => {
       it(`should enable duplicate button and provide specific translated tooltip when 
           number of rows are ${testcase.selectedRowsData.length}           
-          and feature flag TruEst_MultipleDeleteAuditTrail is ${testcase.isMultipleDuplicateInAuditTrailEnable}
-          and not all selected rows are typicals`, () => {
+          and feature flag TruEst_MultipleDeleteAuditTrail is ${testcase.isMultipleDuplicateInAuditTrailEnable}`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
           if (arg === 'TruEst_MultipleDeleteAuditTrail') {
             return signal(false);
@@ -1364,22 +1398,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     [
       {
         selectedRowsData: [
-          { id: '1', catalog: Catalog.Typical },
-          { id: '2', catalog: Catalog.Typical },
-        ],
-        isMultipleDuplicateInAuditTrailEnable: true,
-      },
-      {
-        selectedRowsData: [
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Assemblies },
-        ],
-        isMultipleDuplicateInAuditTrailEnable: false,
-      },
-      {
-        selectedRowsData: [
-          { id: '1', catalog: Catalog.ItemLibrary },
-          { id: '2', catalog: Catalog.Typical },
         ],
         isMultipleDuplicateInAuditTrailEnable: false,
       },
