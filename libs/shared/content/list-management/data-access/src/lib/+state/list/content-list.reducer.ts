@@ -47,6 +47,16 @@ export const contentListReducer = createReducer<ContentListState>(
       contentListTreeStatesByCategory: contentListTreeStatesByCategory,
     };
   }),
+  on(ContextActions.clearSanitizedView, (state) => {
+    return {
+      ...state,
+      lists: [],
+      listsLoaded: false,
+      selectedList: undefined,
+      expandedListIds: [],
+      isSpinnerVisible: true,
+    };
+  }),
   on(ContentListActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
@@ -92,7 +102,7 @@ export const contentListReducer = createReducer<ContentListState>(
       expandedListIds: expandedListIds,
     };
   }),
-  on(ContentListActions.listsLoadedSuccess, (state, action) => {
+  on(ContentListActions.listsLoadedSuccess, ContextActions.clearSanitizedViewSuccess, (state, action) => {
     return {
       ...state,
       lists: [...state.lists, ...action.loadedLists],
@@ -100,10 +110,15 @@ export const contentListReducer = createReducer<ContentListState>(
       isSpinnerVisible: false,
     };
   }),
-  on(ContentListActions.listsLoadedFailure, ContentListActions.sanitizedListsLoadedFailure, (state) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
+  on(
+    ContentListActions.listsLoadedFailure,
+    ContentListActions.sanitizedListsLoadedFailure,
+    ContextActions.clearSanitizedViewFailure,
+    (state) => ({
+      ...state,
+      isSpinnerVisible: false,
+    })
+  ),
   on(ContentListActions.listAdded, (state) => ({
     ...state,
     isSpinnerVisible: true,

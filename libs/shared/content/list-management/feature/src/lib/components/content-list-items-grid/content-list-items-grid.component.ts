@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  TemplateRef,
   ViewChild,
   computed,
   effect,
@@ -32,7 +33,12 @@ import {
   amberCellNotificationOption,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  getDefaultCustomButtonToolbarItem,
+  getDefaultCustomHtmlToolbarItem,
+  getDeleteToolbarItem,
+  getPrimaryToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -66,6 +72,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('clearSanitizedFilter', { static: true }) clearSanitizedFilter: TemplateRef<any>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -139,6 +146,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         this.itemEditingChanged.emit(this.mepGridApi.isNewRowActive() || this.mepGridApi.isRowDirty());
       });
     });
+  }
+
+  clearFilter() {
+    this.contextFacade.clearSanitizedView();
   }
 
   private configureGridOptions() {
@@ -257,9 +268,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       getPrimaryToolbarItem({
         id: 'addContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: computed(
-          () => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()
-        ),
+        isDisabled: computed(() => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
         itemClicked: () => this.addItemClicked.emit(true),
@@ -267,12 +276,23 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       getPrimaryToolbarItem({
         id: 'createContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
-        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()),
+        isDisabled: computed(
+          () =>
+            this.mepGridApi.isNewRowActive() ||
+            this.isReadonlyContentList() ||
+            this.contextFacade.isSanitizedContentShown()
+        ),
         isVisible: this.listItemOptions.isCreateItemEnabled,
         tooltip: computed(() =>
           this.tooltipProvider.getCreateItemTooltip(this.isReadonlyContentList, this.mepGridApi?.isNewRowActive())
         ),
         itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
+      }),
+      getDefaultCustomHtmlToolbarItem({
+        id: 'clearSanitizedFilter',
+        location: 'before',
+        isVisible: this.contextFacade.isSanitizedContentShown,
+        htmlTemplateRef: this.clearSanitizedFilter,
       }),
     ];
   }

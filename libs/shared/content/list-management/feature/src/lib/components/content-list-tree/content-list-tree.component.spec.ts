@@ -249,7 +249,7 @@ describe('ContentListTreeComponent', () => {
         it('should be disabled when list management is disabled', () => {
           contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initComponent();
-          
+
           component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
           const importItemsButton = queryImportItemsButton();
@@ -313,7 +313,7 @@ describe('ContentListTreeComponent', () => {
         it('should be disabled when list management is disabled', () => {
           contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initComponent();
-          
+
           component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
           const deleteButton = queryDeleteToolbarItem();
@@ -424,7 +424,7 @@ describe('ContentListTreeComponent', () => {
         it('should be disabled when list management is disabled', () => {
           contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
           initComponent();
-          
+
           component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
           const editButton = queryEditToolbarItem();
@@ -1459,7 +1459,7 @@ describe('ContentListTreeComponent', () => {
   });
 
   describe('View Sanitized Item', () => {
-    it('should send an action when sanitization filter is applied', () => {
+    it('should send an action when sanitization filter is applied and set isPopupVisible to false', () => {
       const contextFacade = TestBed.inject(ContextFacade);
       jest.spyOn(contextFacade, 'showSanitizedContent');
       initComponent();
@@ -1467,6 +1467,7 @@ describe('ContentListTreeComponent', () => {
       component.onViewSanitizedItemsClicked();
 
       expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
+      expect(component.isPopupVisible()).toBeFalsy();
     });
   });
 });

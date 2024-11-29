@@ -15,5 +15,9 @@ export const contextReducer = createReducer<ContextState>(
   on(ContextActions.showSanitizedContent, (state) => ({
     ...state,
     isSanitizedContentShown: true,
+  })),
+  on(ContextActions.clearSanitizedView, (state) => ({
+    ...state,
+    isSanitizedContentShown: false,
   }))
 );

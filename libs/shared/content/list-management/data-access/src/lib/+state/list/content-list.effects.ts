@@ -94,6 +94,25 @@ export class ContentListEffects {
     )
   );
 
+  clearSanitizedView$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContextActions.clearSanitizedView),
+      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
+      switchMap(([_, categories]) => {
+        return this.contentListManagementService.loadLists(categories, undefined, false).pipe(
+          map((lists) => {
+            return ContextActions.clearSanitizedViewSuccess({
+              loadedLists: lists,
+            });
+          }),
+          catchError(() => {
+            return of(ContextActions.clearSanitizedViewFailure());
+          })
+        );
+      })
+    )
+  );
+
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.loadLists),

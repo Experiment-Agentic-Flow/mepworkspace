@@ -951,6 +951,33 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Clear sanitized filter', () => {
+    const queryClearSanitizedFilterToolbarItem = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'clearSanitizedFilter');
+
+    describe('Toolbar button', () => {
+      it('should show the clear sanitized filter button when the sanitized filter is applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+        initializeComponent();
+
+        const clearSanitizedFilterToolbarItem = queryClearSanitizedFilterToolbarItem();
+
+        expect(clearSanitizedFilterToolbarItem.isVisible()).toEqual(true);
+      });
+
+      it('should hide the clear sanitized filter button when the sanitized filter is not applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(false);
+        initializeComponent();
+
+        const clearSanitizedFilterToolbarItem = queryClearSanitizedFilterToolbarItem();
+
+        expect(clearSanitizedFilterToolbarItem.isVisible()).toEqual(false);
+      });
+    });
+  });
+
   describe('Grid view', () => {
     const mepGridElementQuery = () => {
       return fixture.debugElement.query(By.css('#itemsGrid')).nativeElement as HTMLElement;
@@ -1176,6 +1203,18 @@ describe('ContentListItemsGridComponent', () => {
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
       expect(notification).toBeUndefined();
+    });
+  });
+
+  describe('Clear sanitized filter', () => {
+    it('should clear the sanitized filter when the clear sanitized filter button is clicked', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'clearSanitizedView');
+      initializeComponent();
+
+      component.clearFilter();
+
+      expect(contextFacade.clearSanitizedView).toHaveBeenCalled();
     });
   });
 });
