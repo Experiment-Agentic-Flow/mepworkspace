@@ -235,10 +235,10 @@ describe('ProjectsFacade', () => {
         id: 0,
         active: false,
       };
-      projectsFacade.applyDropdownFilter(facetsItem, 'material');
+      projectsFacade.applyDropdownFilter([facetsItem], 'material');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.applyDropdownFilter({ item: facetsItem, dropdownId: 'material' })
+        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: 'material' })
       );
     });
   });

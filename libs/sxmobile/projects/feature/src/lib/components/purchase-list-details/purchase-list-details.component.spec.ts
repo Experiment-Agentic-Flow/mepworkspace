@@ -314,9 +314,9 @@ describe('PurchaseListDetailsComponent', () => {
       active: false,
     };
 
-    component.handleDropdownBtnClick(facetsItem, 'dropdownId');
+    component.handleDropdownBtnClick([facetsItem], 'dropdownId');
 
-    expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
+    expect(applyDropdownFilterSpy).toHaveBeenCalledWith([facetsItem], 'dropdownId');
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 

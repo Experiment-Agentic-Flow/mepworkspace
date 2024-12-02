@@ -746,7 +746,7 @@ describe('Projects Reducer', () => {
         material: [{ ...MOCK_FACETS.material[0], active: false }],
       };
       const action = ProjectsActions.applyDropdownFilter({
-        item: { ...MOCK_FACETS.material[0], active: true },
+        items: [{...MOCK_FACETS.material[0], active: true}],
         dropdownId: 'material',
       });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
