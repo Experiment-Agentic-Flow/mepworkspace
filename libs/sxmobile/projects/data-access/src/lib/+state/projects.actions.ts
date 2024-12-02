@@ -143,3 +143,5 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
+
+export const clearAllFilters = createAction('[Projects] Clear All Filters');

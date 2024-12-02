@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
-import { Urls } from '../../assets/constants/project.constants';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -67,7 +67,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     },
   ];
   toggleVisible = false;
-  showSpinner: boolean;
+  showSpinner: boolean = false;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
   selectedIndustry: string;
@@ -108,6 +108,15 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   get sortSecondBtnTxt() {
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
+  }
+
+  get isClearFiltersButtonVisible() {
+    const areAllMaterialItemsSelected = this.materialDropdown?.items?.every((item) => item.active);
+    const areAllSizeItemsSelected = this.sizeDropdown?.items?.every((item) => item.active);
+    const isMaterialFilterActive = this.materialDropdown && !areAllMaterialItemsSelected;
+    const isSizeFilterActive = this.sizeDropdown && !areAllSizeItemsSelected;
+
+    return this.activeCommodity || isMaterialFilterActive || isSizeFilterActive;
   }
 
   constructor(
@@ -472,5 +481,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  clearAllFilters() {
+    this.updateFacets = {
+      updateCommodity: true,
+      updateMaterial: true,
+      updateSize: true,
+    };
+
+    this.projectsFacade.clearAllFilters();
+    this.loadProducts();
   }
 }
