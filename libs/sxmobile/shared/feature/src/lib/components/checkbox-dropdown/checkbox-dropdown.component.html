@@ -1,19 +1,19 @@
 <div
-  #toggleButton
+  #toggleBtnOuterWrapper
   [id]="config?.id"
   class="mobile-btn-outlined toggle-button"
   [ngClass]="{'toggle-dropdown': dropdownOpen}"
   (click)="dropdownOpen = !dropdownOpen"
 >
-  <div class="button-content" #toggleButtonDiv>
+  <div class="button-content" #toggleBtnInnerWrapper>
     <span
-      #toggleButtonSpan
+      #toggleBtnText
       class="mobile-btn-outlined-text"
       [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
       {{ config?.text }}:
       {{ selectedItemsText }}
     </span>
-    <span [class]="chevronIcon" #toggleButtonIcon></span>
+    <span [class]="chevronIcon" #toggleBtnIcon></span>
   </div>
 </div>
 <div class="checkbox-dropdown-items-wrapper" *ngIf="dropdownOpen" #menu>
