@@ -35,6 +35,19 @@ describe('AppComponent', () => {
   let renderer2: Renderer2;
   let elementRef: ElementRef;
 
+  const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
+    return {
+      matches: query === '(orientation: landscape)',
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    };
+  });
+
   const mockProjects: ProcurementProject[] = [
     {
       id: '1',
@@ -405,6 +418,8 @@ describe('AppComponent', () => {
   describe('mobileView', () => {
     it('should set mobileView to true when window width is less than DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 500 });
+      Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 400 });
+      window.matchMedia = windowMatchMediaMock;
       window.dispatchEvent(new Event('resize'));
 
       component.onResize();
@@ -414,6 +429,8 @@ describe('AppComponent', () => {
 
     it('should set mobileView to false when window width is greater than or equal to DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 });
+      Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 750 });
+      window.matchMedia = windowMatchMediaMock;
       window.dispatchEvent(new Event('resize'));
 
       component.onResize();
