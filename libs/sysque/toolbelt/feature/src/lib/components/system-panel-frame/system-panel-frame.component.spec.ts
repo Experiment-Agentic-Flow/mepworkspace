@@ -354,6 +354,7 @@ describe('SystemPanelFrameComponent', () => {
     const selectClearanceSpy = jest.spyOn(facade, 'selectClearance');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+    jest.spyOn(component, 'onCategoryChanged');
 
     component.updateIsClearance(event);
 
@@ -366,6 +367,7 @@ describe('SystemPanelFrameComponent', () => {
     );
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
     expect(component.dockedState.systemList[0].isClearance).toBeTruthy();
+    expect(component.onCategoryChanged).toHaveBeenCalled();
   });
 
   it('should update the panel list', (done) => {
@@ -758,14 +760,16 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should set isLoading to false on onNoClick', () => {
-    const spy = jest.spyOn(component, 'onCategoryChanged').mockReturnValue();
+    // Arrange
+    component.isLoading = true;
+    component.areMissing = true;
 
+    // Act
     component.onNoClick();
 
-    expect(component.isLoading).toBe(false);
-    expect(component.areMissing).toBe(false);
-
-    expect(spy).toHaveBeenCalledTimes(1);
+    // Assert
+    expect(component.isLoading).toBeFalsy();
+    expect(component.areMissing).toBeFalsy();
   });
 
   describe('SystemPanelFrameComponent', () => {
