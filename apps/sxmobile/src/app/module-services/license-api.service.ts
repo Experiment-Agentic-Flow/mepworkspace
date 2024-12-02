@@ -3,7 +3,6 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable } from 'rxjs';
 import { SyncTSOAccountPayload } from '../+state/orchestration.model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 /**
  * `LicenseApiService`
@@ -16,17 +15,11 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   providedIn: 'root',
 })
 export class LicenseApiService {
-  constructor(
-    private httpClient: HttpClient,
-    private mepAuthenticateFacade: MepAuthenticateFacade
-  ) {}
+  constructor(private httpClient: HttpClient) {}
 
   syncAccountInTSO(payload: SyncTSOAccountPayload, jwt: string): Observable<any> {
     let headers = new HttpHeaders();
 
-    if (headers.has('Authorization')) {
-      headers = headers.delete('Authorization');
-    }
     headers = headers.set('Authorization', `Bearer ${jwt}`);
 
     return this.httpClient.post<any>(`${environment.tsoSyncAccountUrl}`, payload, { headers: headers });
@@ -35,9 +28,6 @@ export class LicenseApiService {
   getAccountInTSO(jwt: string): Observable<HttpResponse<any>> {
     let headers = new HttpHeaders();
 
-    if (headers.has('Authorization')) {
-      headers = headers.delete('Authorization');
-    }
     headers = headers.set('Authorization', `Bearer ${jwt}`);
 
     return this.httpClient.get<any>(`${environment.tsoGetAccountUrl}`, {

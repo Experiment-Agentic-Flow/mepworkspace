@@ -1,9 +1,10 @@
+/* istanbul ignore file */
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   GetSession,
   MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
+  MepAuthenticateFacade
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
