@@ -2,7 +2,7 @@ import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, Renderer2, Vie
 import { mainRoutes, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { DOCUMENT } from '@angular/common';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { NavigationEnd, Router } from '@angular/router';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
@@ -41,7 +41,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.mainRouteInitial();
     this.subscribeOnProjectsItems();
-    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$), take(1)).subscribe((next) => {
       this.projectsExpanded = next === this.mainRoutes[0].id;
       this.activeMainRoute = next;
     });
