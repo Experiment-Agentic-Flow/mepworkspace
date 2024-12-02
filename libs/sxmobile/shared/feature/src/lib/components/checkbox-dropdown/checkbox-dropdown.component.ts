@@ -12,10 +12,10 @@ export class CheckboxDropdownComponent {
   @Input() config: CheckboxDropdownConfig;
   @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
   @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
-  @ViewChild('toggleButton') toggleButton: ElementRef;
-  @ViewChild('toggleButtonDiv') toggleButtonDiv: ElementRef;
-  @ViewChild('toggleButtonSpan') toggleButtonSpan: ElementRef;
-  @ViewChild('toggleButtonIcon') toggleButtonIcon: ElementRef;
+  @ViewChild('toggleBtnOuterWrapper') toggleBtnOuterWrapper: ElementRef;
+  @ViewChild('toggleBtnInnerWrapper') toggleBtnInnerWrapper: ElementRef;
+  @ViewChild('toggleBtnText') toggleBtnText: ElementRef;
+  @ViewChild('toggleBtnIcon') toggleBtnIcon: ElementRef;
   @ViewChild('menu') menu: ElementRef;
 
   get chevronIcon() {
@@ -58,10 +58,10 @@ export class CheckboxDropdownComponent {
     this.renderer.listen('window', 'click', (e: Event) => {
       if (
         this.dropdownOpen &&
-        e.target !== this.toggleButton.nativeElement &&
-        e.target !== this.toggleButtonDiv.nativeElement &&
-        e.target !== this.toggleButtonSpan.nativeElement &&
-        e.target !== this.toggleButtonIcon.nativeElement &&
+        e.target !== this.toggleBtnOuterWrapper.nativeElement &&
+        e.target !== this.toggleBtnInnerWrapper.nativeElement &&
+        e.target !== this.toggleBtnText.nativeElement &&
+        e.target !== this.toggleBtnIcon.nativeElement &&
         !this.eRef.nativeElement.contains(e.target) &&
         !this.menu.nativeElement.contains(e.target) &&
         [...e.target['classList']].findIndex(
