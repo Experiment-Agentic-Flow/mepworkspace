@@ -30,4 +30,6 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
   },
+  tsoGetAccountUrl: 'https://auth-tsl.ext-dev.tradeservice.com/json/reply/GetAccount ',
+  tsoSyncAccountUrl: 'https://auth-tsl.ext-dev.tradeservice.com/json/reply/SyncTSO',
 };
