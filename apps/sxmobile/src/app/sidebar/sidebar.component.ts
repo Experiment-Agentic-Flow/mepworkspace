@@ -63,13 +63,32 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   mainRouteInitial(): void {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      if (this.router.url === this.mainRoutes[1].route) {
-        this.projectsFacade.resetSelectedProject();
-        this.projectsFacade.setActiveMainRoute(this.mainRoutes[1].id);
-      } else {
-        this.projectsFacade.setActiveMainRoute(this.mainRoutes[0].id);
-      }
+      const paramsArray = this.router.url.split('/');
+      const mainRouteName = paramsArray[1];
+      this.handleRouteChange(mainRouteName, paramsArray);
     });
+  }
+
+  private handleRouteChange(mainRouteName: string, paramsArray: string[]): void {
+    switch (mainRouteName) {
+      case this.mainRoutes[1].id:
+        this.projectsFacade.resetSelectedProject();
+        this.setActiveRoute(this.mainRoutes[1].id);
+        break;
+      case this.mainRoutes[0].id:
+        this.selectProject(paramsArray[2]);
+        this.setActiveRoute(this.mainRoutes[0].id);
+        break;
+    }
+  }
+
+  private setActiveRoute(routeId: string): void {
+    this.projectsFacade.setActiveMainRoute(routeId);
+  }
+
+  private selectProject(projectId: string): void {
+    const activeProject = this.projects.find((project) => project.id === projectId);
+    this.projectsFacade.setSelectedProject(activeProject);
   }
 
   changeMainRoute(routeId: string, updateState = true) {
