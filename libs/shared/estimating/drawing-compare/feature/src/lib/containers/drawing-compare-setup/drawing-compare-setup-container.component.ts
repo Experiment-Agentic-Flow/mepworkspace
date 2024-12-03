@@ -33,7 +33,7 @@ export class DrawingCompareSetupContainerComponent {
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
-  readonly showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$
+  readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
   readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
 
   constructor(
