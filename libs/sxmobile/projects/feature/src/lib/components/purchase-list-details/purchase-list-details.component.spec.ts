@@ -302,7 +302,7 @@ describe('PurchaseListDetailsComponent', () => {
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
-  it('should call applyDropdownFilter and loadProducts when handledDropdownBtnClick is called', () => {
+  it('should call applyDropdownFilter and loadProducts when handleDropdownBtnClick is called', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const applyDropdownFilterSpy = jest.spyOn(projectsFacade, 'applyDropdownFilter');
     const loadProductsSpy = jest.spyOn(component, 'loadProducts');
@@ -314,9 +314,9 @@ describe('PurchaseListDetailsComponent', () => {
       active: false,
     };
 
-    component.handledDropdownBtnClick(facetsItem, 'dropdownId');
+    component.handleDropdownBtnClick([facetsItem], 'dropdownId');
 
-    expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
+    expect(applyDropdownFilterSpy).toHaveBeenCalledWith([facetsItem], 'dropdownId');
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
@@ -480,7 +480,10 @@ describe('PurchaseListDetailsComponent', () => {
       component.productsGrid = mockProductsGrid as any;
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.allProducts$ = of({
-        items: [{ id: 1, name: 'Product 1' }, { id: 2, name: 'Product 2' }],
+        items: [
+          { id: 1, name: 'Product 1' },
+          { id: 2, name: 'Product 2' },
+        ],
         totalItems: 2,
       } as any);
     });
@@ -499,6 +502,23 @@ describe('PurchaseListDetailsComponent', () => {
         { id: 1, name: 'Product 1' },
         { id: 2, name: 'Product 2' },
       ]);
+    });
+  });
+
+  describe('clearAllFilters', () => {
+    it('should clear selected filters ', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false };
+
+      jest.spyOn(projectsFacade, 'clearAllFilters');
+      jest.spyOn(component, 'loadProducts');
+
+      component.clearAllFilters();
+
+      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true });
+      expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
+      expect(projectsFacade.loadProducts).toHaveBeenCalled();
     });
   });
 });
