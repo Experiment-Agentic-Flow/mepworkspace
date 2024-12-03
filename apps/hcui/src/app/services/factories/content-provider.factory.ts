@@ -22,9 +22,8 @@ import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/conte
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, combineLatest, of } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -42,7 +41,6 @@ export class ContentProviderFactory {
   recommendedItemsContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
@@ -87,18 +85,12 @@ export class ContentProviderFactory {
       })
     );
 
-    this.assembliesContentProviders$ = this.licenseFacade.license$
-      .pipe(
-        filter((license) => !!license),
-        map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
-      )
-      .pipe(
-        withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
-        takeUntil(this.unsubscribe$),
-        map(([isWorkbenchAssembliesEnabled, featureTopazUserPricing]) => {
-          return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled, featureTopazUserPricing);
-        })
-      );
+    this.assembliesContentProviders$ = this.featureFlagsApi.featureTopazUserPricing$.pipe(
+      takeUntil(this.unsubscribe$),
+      map((featureTopazUserPricing) => {
+        return this.getAssembliesContentProviders(featureTopazUserPricing);
+      })
+    );
 
     this.libraryContentProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
@@ -171,20 +163,17 @@ export class ContentProviderFactory {
     return contentProviders;
   }
 
-  private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean, isFeatureTopazUserPricing: boolean) {
+  private getAssembliesContentProviders(isFeatureTopazUserPricing: boolean) {
     const contentProviders: ContentProvider[] = [];
 
     contentProviders.push(
       isFeatureTopazUserPricing ? this.trimbleLibraryAssembliesContentProvider : this.assembliesContentProvider
     );
-
-    if (isWorkbenchAssembliesEnabled) {
-      contentProviders.push(
-        isFeatureTopazUserPricing
-          ? this.trimbleLibraryWorkbenchAssembliesContentProvider
-          : this.workbenchAssembliesContentProvider
-      );
-    }
+    contentProviders.push(
+      isFeatureTopazUserPricing
+        ? this.trimbleLibraryWorkbenchAssembliesContentProvider
+        : this.workbenchAssembliesContentProvider
+    );
 
     return contentProviders;
   }
