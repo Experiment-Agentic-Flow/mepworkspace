@@ -52,12 +52,10 @@ describe('AllJobsMenuService', () => {
   it('should initialize allJobsMenu$ with an empty array when feature flag is false', (done) => {
     const subject = TestBed.inject(AllJobsMenuService);
 
-    setTimeout(() => {
-      subject.allJobsMenu$.subscribe((menu) => {
-        expect(menu).toEqual([]);
-        done();
-      });
-    }, 0);
+    subject.allJobsMenu$.subscribe((menu) => {
+      expect(menu).toEqual([]);
+      done();
+    });
   });
 
   it('should return allJobs when FF is true and comes from browser app with connect license', (done) => {
@@ -67,12 +65,10 @@ describe('AllJobsMenuService', () => {
 
     const subject = TestBed.inject(AllJobsMenuService);
 
-    setTimeout(() => {
-      subject.allJobsMenu$.subscribe((menu) => {
-        expect(menu[0].id).toBe('menuAllJobs');
-        done();
-      });
-    }, 0);
+    subject.allJobsMenu$.subscribe((menu) => {
+      expect(menu[0].id).toBe('menuAllJobs');
+      done();
+    });
   });
 
   it('should return an empty array when FF is true and comes from browser app but with no connect license', (done) => {
@@ -82,12 +78,10 @@ describe('AllJobsMenuService', () => {
 
     const subject = TestBed.inject(AllJobsMenuService);
 
-    setTimeout(() => {
-      subject.allJobsMenu$.subscribe((menu) => {
-        expect(menu).toEqual([]);
-        done();
-      });
-    }, 0);
+    subject.allJobsMenu$.subscribe((menu) => {
+      expect(menu).toEqual([]);
+      done();
+    });
   });
 
   it('should return an empty array when FF is true but does not come from browser app with connect license', (done) => {
@@ -97,11 +91,9 @@ describe('AllJobsMenuService', () => {
 
     const subject = TestBed.inject(AllJobsMenuService);
 
-    setTimeout(() => {
-      subject.allJobsMenu$.subscribe((menu) => {
-        expect(menu).toEqual([]);
-        done();
-      });
-    }, 0);
+    subject.allJobsMenu$.subscribe((menu) => {
+      expect(menu).toEqual([]);
+      done();
+    });
   });
 });

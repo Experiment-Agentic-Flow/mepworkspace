@@ -1,11 +1,11 @@
-import { Component, Signal, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, Signal, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { StateService } from '../../application-services/state.service';
@@ -25,7 +25,9 @@ export class ItemLibraryContainerComponent {
   activeToolbarItem: ItemLibraryToolbarOptions;
   showBusy: Signal<boolean>;
   private readonly isUkLicense: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense);
-  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_MigrateLegacyItems);
+  private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_MigrateLegacyItems
+  );
 
   constructor(
     private stateService: StateService,
@@ -43,11 +45,10 @@ export class ItemLibraryContainerComponent {
         isCreateItemEnabled: signal(true),
         isAddItemEnabled: signal(false),
         columnOptions: this.isUkLicense()
-            ? this.itemLibraryGridColumnDefinition.getUKColumns()
-            : this.itemLibraryGridColumnDefinition.getNAColumns(),
-        },
+          ? this.itemLibraryGridColumnDefinition.getUKColumns()
+          : this.itemLibraryGridColumnDefinition.getNAColumns(),
       },
-    );
+    });
 
     this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
       this.activeToolbarItem = featureTopazUserPricing
@@ -55,11 +56,10 @@ export class ItemLibraryContainerComponent {
         : ItemLibraryToolbarOptions.CustomLibrary;
     });
 
-    this.showBusy = toSignal(
-      this.importItemsFacade.importStatus$.pipe(
-        map((status) => status === ImportItemsStatus.confirmingImport || status === ImportItemsStatus.importCancelling)
-      )
-    );
+    this.showBusy = computed(() => {
+      const importStatus = this.importItemsFacade.importStatus();
+      return importStatus === ImportItemsStatus.confirmingImport || importStatus === ImportItemsStatus.importCancelling;
+    });
 
     this.importItemsFacade.confirmImportFailed$.pipe(takeUntilDestroyed()).subscribe((_) => {
       this.toastService.error(
@@ -67,15 +67,10 @@ export class ItemLibraryContainerComponent {
       );
     });
 
-    this.importItemsFacade.importStatus$
-      .pipe(
-        takeUntilDestroyed(),
-        filter((status) => status == ImportItemsStatus.importSuccess)
-      )
-      .subscribe((_) => {
-        this.contentListOptions.refresh?.emit();
-        this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
-      });
+    this.importItemsFacade.confirmImportSuccess$.pipe(takeUntilDestroyed()).subscribe((_) => {
+      this.contentListOptions.refresh?.emit();
+      this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
+    });
   }
 
   canDeactivate() {

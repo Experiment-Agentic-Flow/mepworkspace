@@ -1,0 +1,83 @@
+@import 'trimbleThemes/theme.scss';
+
+.mobile-btn-outlined {
+  text-transform: capitalize;
+
+  .button-content {
+    font-size: $font-size-14;
+    color: $tb_button_secondary_color;
+    font-weight: $font-weight-semi-bold;
+  }
+}
+
+.toggle-dropdown {
+  background-color: $col_trimble_blue !important;
+
+  &-text {
+    color: $col_neutral_white;
+  }
+
+  .chevron-icon-up {
+    transform: rotate(180deg);
+  }
+}
+
+.chevron-icon {
+  width: 24px;
+  height: 24px;
+  background-repeat: no-repeat;
+}
+
+.checkbox-dropdown-items-wrapper {
+  background-color: $col_neutral_white;
+  margin-top: 8px;
+  max-width: 160px;
+  max-height: 40vh;
+  border-radius: 4px;
+  border: 1px solid $col_neutral_gray_6;
+  position: absolute;
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+  z-index: 9999;
+
+  .checkbox-dropdown-item {
+    padding: 6px 12px;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $col_trimble_brand_blue;
+
+    &-active {
+      background-color: $col_blue_pale;
+
+      .checkbox-dropdown-item-text {
+        font-weight: $font-weight-bold;
+        color: $col_trimble_brand_blue;
+      }
+    }
+
+    &-text {
+      white-space: break-spaces;
+      font-weight: $font-weight-regular;
+      color: $col_trimble_brand_neutral_gray;
+      margin-left: 8px;
+    }
+
+    .dropdown-checkbox {
+      display: inline-flex;
+      vertical-align: text-bottom;
+    }
+
+    .dropdown-checkbox-icon {
+      width: 18px;
+      height: 18px;
+      border: 1px solid $col_gray_4;
+    }
+
+    .dropdown-checkbox-icon-checked {
+      border: 0;
+    }
+  }
+}

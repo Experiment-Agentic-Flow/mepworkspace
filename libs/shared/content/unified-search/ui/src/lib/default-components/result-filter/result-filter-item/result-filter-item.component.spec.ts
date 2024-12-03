@@ -12,8 +12,9 @@ describe('ResultFilterItemComponent', () => {
   let fixture: ComponentFixture<ResultFilterItemComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [FormsModule, 
+      imports: [FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -142,7 +143,7 @@ describe('ResultFilterItemComponent', () => {
         } as any,
       });
       fixture.detectChanges();
-      spyOn(component.filterItemSelectionChanged, 'emit');
+      jest.spyOn(component.filterItemSelectionChanged, 'emit');
 
       let inputs = fixture.debugElement
         .queryAll(By.css('.filter-item .filter-item-checkbox'))
