@@ -8,6 +8,7 @@ import {
   ActiveCanvas,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { firstValueFrom, tap } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
@@ -26,6 +27,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly annotationSelectionManager: AnnotationSelectionManager,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
+    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -48,7 +50,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           const annotationGroups = await firstValueFrom(this.annotationsApi.annotationGroups$);
           const takeoffs = annotationGroups.filter((group) => takeoffIds.includes(group.estimateLineItemId));
 
-          if (takeoffs.length < 1) {
+          if (takeoffs.length < 1 && this.featureFlagsApi.getFlagStatus('TruEst_LC_SelectTakeoffDrawing')()) {
             // the takeoffIds are not found in the current drawing
             // this means that the takeoffIds are in another drawing
             // we need to get the drawingIds by takeoffIds from server
