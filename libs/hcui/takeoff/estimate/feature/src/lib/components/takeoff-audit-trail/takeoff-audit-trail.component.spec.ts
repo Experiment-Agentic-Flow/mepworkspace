@@ -14,7 +14,7 @@ import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/esti
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffMultipleDuplicateItemsComponent } from '../takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -40,6 +40,9 @@ describe('TakeoffAuditTrailComponent', () => {
     get isTypicalsEnabled$() {
       return of(false);
     },
+    get isMultipleDeleteEnabled$() {
+      return of(false);
+    },
   };
 
   const typicalsApiStub: TypicalsApi = {
@@ -53,7 +56,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return of(false);
     },
     getTypicalDefinition() {},
-    resetTypical() {},    
+    resetTypical() {},
   };
 
   const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi>{
@@ -84,6 +87,7 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(TakeoffAuditTrailAttachmentsComponent),
         MockComponent(EditAssemblyPanelComponent),
+        MockComponent(TakeoffMultipleDuplicateItemsComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
@@ -342,6 +346,36 @@ describe('TakeoffAuditTrailComponent', () => {
       duplicatePanel.duplicationSuccess.emit();
 
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    describe('TruEst_MultipleDuplicateAuditTrail', () => {
+      it('should display multiple duplicate items pop up when isMultipleDuplicateItemsPopUpVisible is true', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.isMultipleDuplicateItemsPopUpVisible = true;
+
+        fixture.detectChanges();
+
+        const multipleDuplicateItemsPopUp = fixture.debugElement
+          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
+          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+
+        expect(multipleDuplicateItemsPopUp.visible).toBeTruthy();
+      });
+
+      it('should not display multiple duplicate items pop up when isMultipleDuplicateItemsPopUpVisible is false', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.isMultipleDuplicateItemsPopUpVisible = false;
+
+        fixture.detectChanges();
+
+        const multipleDuplicateItemsPopUp = fixture.debugElement
+          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
+          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+
+        expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
+      });
     });
   });
 
