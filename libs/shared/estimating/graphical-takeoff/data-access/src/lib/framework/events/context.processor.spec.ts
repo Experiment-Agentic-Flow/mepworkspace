@@ -3,13 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  FabricAnnotation,
-  ManualAlignStep,
-  MiscFabricGroupType,
-  MODES,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricAnnotation, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
@@ -20,8 +16,8 @@ import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { ClipboardRulesService } from '../clipboard/clipboard.rules.service';
-import { ContextInfo, ContextProcessor } from './context.processor';
 import { RuleResult } from '../clipboard/rule-result';
+import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {
   let contextProcessor: ContextProcessor;

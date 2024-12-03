@@ -19,6 +19,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -37,7 +38,6 @@ import {
   FabricLineHighlighterLineAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricReviewCircle,
-  ManualAlignStep,
   MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
