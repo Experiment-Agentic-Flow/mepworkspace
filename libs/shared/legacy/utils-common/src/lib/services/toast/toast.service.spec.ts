@@ -132,13 +132,19 @@ describe('ToastService', () => {
       service.error('', 'toastError', 2000, multilineErrorMessage);
     });
 
-    it('should clear the messageArray after use if a multi-line error message was used', () => {
+    it('should clear the messageArray after use if a multi-line error message was used', (done) => {
       const service = TestBed.inject(ToastService);
       const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
 
-      service.error('', 'toastError', 2000, multilineErrorMessage);
+      (devextremeUi.notify as jest.Mock).mockImplementation((messageOptions) => {
+        setTimeout(() => {
+          expect(service.messageOptions.messageArray).toBeNull();
 
-      expect(service.messageOptions.messageArray).toBeNull();
+          done();
+        }, 3000);
+      });
+
+      service.error('', 'toastError', 2000, multilineErrorMessage);
     });
   });
 });
