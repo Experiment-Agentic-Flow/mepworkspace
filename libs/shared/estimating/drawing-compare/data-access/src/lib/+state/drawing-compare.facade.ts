@@ -12,11 +12,11 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 })
 export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
-  showNewVersionToast$ = this.store.select(DrawingCompareSelectors.getShowNewVersionToast);
 
   drawingCompareMode = toSignal(this.store.select(DrawingCompareSelectors.getDrawingCompareMode));
   drawingCompareConfig = toSignal(this.store.select(DrawingCompareSelectors.getDrawingCompareConfig));
   realignDrawingOverlay = toSignal(this.store.select(DrawingCompareSelectors.getRealignDrawingOverlay));
+  showNewVersionToast = toSignal(this.store.select(DrawingCompareSelectors.getShowNewVersionToast));
 
   constructor(private store: Store<DrawingComparePartialState>) {}
 
