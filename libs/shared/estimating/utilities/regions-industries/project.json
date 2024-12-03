@@ -6,13 +6,18 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/utilities/regions-industries/src/test.ts",
         "tsConfig": "libs/shared/estimating/utilities/regions-industries/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/utilities/regions-industries/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/utilities/regions-industries/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-utilities-regions-industries"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-utilities-regions-industries"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",

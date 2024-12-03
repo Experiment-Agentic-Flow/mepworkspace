@@ -1,40 +1,29 @@
-import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
-import { Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
-
-@Component({ template: '', selector: 'mep-subgrouplist' })
-class SubgrouplistMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorGroups: SubContractorGroup[];
-}
+import { MockComponent, MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SubgrouplistComponent } from '../../subgrouplist/subgrouplist.component';
 
 describe('EstimateCloseoutSubContractorsComponent', () => {
-  const closeoutFacadeStub: CloseoutFacade = <any>{
-    get subGroups$() {
-      return of();
-    },
-    loadSubcontractors() {},
-    unloadSubcontractors() {},
-    get loadedSub$() {
-      return of(true);
-    },
-  };
-
-  const closeoutStateServiceStub: CloseoutStateService = <any>{
-    get currency$() {
-      return of();
-    },
-  };
+  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutStateServiceStub: CloseoutStateService;
 
   beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.subGroups$ = NEVER;
+    closeoutFacadeStub.loadedSub$ = NEVER;
+    spyOnAllFunctions(closeoutFacadeStub);
+
+    closeoutStateServiceStub = MockService(CloseoutStateService);
+    closeoutStateServiceStub.currency$ = NEVER;
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutSubContractorsComponent, SubgrouplistMockComponent],
+      declarations: [EstimateCloseoutSubContractorsComponent, MockComponent(SubgrouplistComponent)],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
       ],
     }).compileComponents();
   });
@@ -48,12 +37,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
   });
 
   it('should set currency symbol with what is coming from the state', () => {
-    const expectedCurrencySymbol = '$';
-    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
-
-    const closeoutStateService = TestBed.inject(CloseoutStateService);
-    spyOnProperty(closeoutStateService, 'currency$').and.returnValue(of('USD'));
-
+    closeoutStateServiceStub.currency$ = of('USD');
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -64,12 +48,8 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
   });
 
   it('should set subcontractor groups with what is coming from the state', () => {
-    const expectedCurrencySymbol = '$';
-    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
-
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'subGroups$').and.returnValue(of([] as SubContractorGroup[]));
-
+    closeoutFacadeStub.loadedSub$ = of(true);
+    closeoutFacadeStub.subGroups$ = of([] as SubContractorGroup[]);
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -80,22 +60,16 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
   });
 
   it('should load subcontractors', () => {
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const loadSpy = spyOn(closeoutFacade, 'loadSubcontractors').and.callFake(() => {});
-
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     fixture.detectChanges();
 
-    expect(loadSpy).toHaveBeenCalled();
+    expect(closeoutFacadeStub.loadSubcontractors).toHaveBeenCalled();
   });
 
   it('should not set subcontractors model with what is coming from the state when loadedSub is false', () => {
+    closeoutFacadeStub.loadedSub$ = of(false);
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
-
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'loadedSub$').and.returnValue(of(false));
-
     fixture.detectChanges();
 
     expect(component.subcontractorGroups).toBeUndefined();
@@ -106,12 +80,9 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const unloadSpy = spyOn(closeoutFacade, 'unloadSubcontractors');
-
     component.ngOnDestroy();
 
-    expect(unloadSpy).toHaveBeenCalled();
+    expect(closeoutFacadeStub.unloadSubcontractors).toHaveBeenCalled();
     expect(component.alive).toBeFalsy();
   });
 });
