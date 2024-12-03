@@ -362,12 +362,6 @@ export class LoginOrchestrationEffects {
           userFields['estimationmepSku'] = userFields.subscriptionId;
 
           userFields.RegionNameCustom = companySettings.region;
-          userFields.isElectricalUser = companySettings.selectedIndustries.some(
-            (x) => x === DiscriminatorIndustry.Electrical
-          );
-          userFields.isMechanicalUser = companySettings.selectedIndustries.some(
-            (x) => x === DiscriminatorIndustry.Mechanical
-          );
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();

@@ -3,7 +3,12 @@ import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
-import { CreateRequisitionRequest, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import {
+  CreateRequisitionRequest,
+  mainRoutes,
+  ProcurementProject,
+  ProductItem,
+} from '@hcworkspace/sxmobile/shared/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -74,6 +79,10 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       this.toastService.success('Request was submitted successfully.', null, 1000);
 
       this.showSpinner = false;
+
+      this.projectFacade.setActiveMainRoute(mainRoutes[1].id);
+      this.projectFacade.setSelectedProject(null);
+      this.router.navigate([mainRoutes[1].route]);
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
