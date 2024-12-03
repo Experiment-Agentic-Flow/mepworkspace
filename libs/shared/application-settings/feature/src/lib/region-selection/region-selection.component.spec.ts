@@ -334,4 +334,17 @@ describe('RegionSelectionComponent', () => {
       expect(component.regions).toEqual(expectedPairs);
     });
   });
+
+  describe('onRegionSelectionFormSubmit', () => {
+    it('should set isEditMode', () => {
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+
+      component.onRegionSelectionFormSubmit({
+        preventDefault: () => {},
+      });
+
+      expect(component.applicationSettingsModel.isEditMode).toEqual(component.isEditOrReset);
+    });
+  });
 });
