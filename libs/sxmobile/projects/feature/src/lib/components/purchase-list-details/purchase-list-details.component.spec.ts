@@ -41,6 +41,7 @@ describe('PurchaseListDetailsComponent', () => {
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     setCommodityActive: jest.fn(),
+    commodity$: EMPTY,
   });
 
   const mockPurchaseLists: PurchaseList[] = [
