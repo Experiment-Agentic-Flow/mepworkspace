@@ -141,7 +141,7 @@ describe('ToastService', () => {
           expect(service.messageOptions.messageArray).toBeNull();
 
           done();
-        }, 3000);
+        }, 200);
       });
 
       service.error('', 'toastError', 2000, multilineErrorMessage);
