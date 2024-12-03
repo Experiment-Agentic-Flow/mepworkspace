@@ -480,7 +480,10 @@ describe('PurchaseListDetailsComponent', () => {
       component.productsGrid = mockProductsGrid as any;
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.allProducts$ = of({
-        items: [{ id: 1, name: 'Product 1' }, { id: 2, name: 'Product 2' }],
+        items: [
+          { id: 1, name: 'Product 1' },
+          { id: 2, name: 'Product 2' },
+        ],
         totalItems: 2,
       } as any);
     });
@@ -499,6 +502,23 @@ describe('PurchaseListDetailsComponent', () => {
         { id: 1, name: 'Product 1' },
         { id: 2, name: 'Product 2' },
       ]);
+    });
+  });
+
+  describe('clearAllFilters', () => {
+    it('should clear selected filters ', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false };
+
+      jest.spyOn(projectsFacade, 'clearAllFilters');
+      jest.spyOn(component, 'loadProducts');
+
+      component.clearAllFilters();
+
+      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true });
+      expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
+      expect(projectsFacade.loadProducts).toHaveBeenCalled();
     });
   });
 });

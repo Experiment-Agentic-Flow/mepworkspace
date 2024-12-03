@@ -6,12 +6,7 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import {
-  FacetsItem,
-  IndustryType,
-  PurchaseList,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
@@ -286,6 +281,16 @@ describe('ProjectsFacade', () => {
           dropdownId: 'material',
         })
       );
+    });
+  });
+
+  describe('clearAllFilters', () => {
+    it('should dispatch a clearAllFilters action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.clearAllFilters();
+
+      expect(store.dispatch).toHaveBeenCalled();
     });
   });
 });

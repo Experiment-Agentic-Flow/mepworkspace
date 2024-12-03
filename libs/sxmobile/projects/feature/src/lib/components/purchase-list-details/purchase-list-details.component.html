@@ -50,7 +50,7 @@
       </div>
     </div>
   </div>
-  <div class="filter-buttons d-flex">
+  <div class="filter-buttons d-flex align-items-center">
     <div class="filter-button" *ngIf="materialDropdown">
       <mep-checkbox-dropdown [config]="materialDropdown"
                              (selectionChange)="handleDropdownBtnClick($event, materialDropdown.id)"
@@ -60,6 +60,14 @@
       <mep-checkbox-dropdown [config]="sizeDropdown"
                              (selectionChange)="handleDropdownBtnClick($event, sizeDropdown.id)"
                              (toggleSelection)="handleDropdownToggle($event, sizeDropdown.id)"></mep-checkbox-dropdown>
+    </div>
+    <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonVisible">
+      <dx-button
+        stylingMode="text"
+        text="Clear All"
+        type="default"
+        (onClick)="clearAllFilters()">
+      </dx-button>
     </div>
   </div>
 </div>

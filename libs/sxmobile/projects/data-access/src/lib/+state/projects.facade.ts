@@ -156,4 +156,8 @@ export class SxmobileProjectsFacade {
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
   }
+
+  clearAllFilters() {
+    this.store.dispatch(ProjectsActions.clearAllFilters());
+  }
 }
