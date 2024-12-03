@@ -55,7 +55,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  private readonly featureDrawingVersioningSagaEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_DrawingVersioningSaga);
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
@@ -68,7 +67,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     private dialogService: MepDialogService,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
@@ -141,21 +139,20 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           }
         }
       });
-
-    if (this.featureDrawingVersioningSagaEnabled()) {
-      this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
-        if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
-          if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
-            this.drawingsApi.refreshDrawings(this.estimateId);
-            this.refreshDrawingsInProgress = true;
-          } else {
-            this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
-            this.deactivateDrawingCompareMode(false);
-          }
-          this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+    
+    this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
+      if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
+        if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
+          this.drawingsApi.refreshDrawings(this.estimateId);
+          this.refreshDrawingsInProgress = true;
+        } else {
+          this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+          this.deactivateDrawingCompareMode(false);
         }
-      });
-    }
+        this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+      }
+    });
+    
 
     this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.refreshDrawingsInProgress) {
@@ -217,89 +214,20 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      if (this.featureDrawingVersioningSagaEnabled()) {
-        this.toggleSpinner.emit(true);
-        this.versionDrawingsApi.orchestrateCopyAnnotations([
-          {
-            correlationId: Guid.create().toString(),
-            originalDrawingId: originalDrawing.id,
-            revisedDrawingId: revisedDrawing.id,
-            transformMatrix: this.currentMatrix,
-            estimateId: this.estimateId,
-            status: null,
-          },
-        ]);
-      } else {
-        const overlay = this.getOverlay(
-          this.drawingCompareConfig.originalDrawing.name +
-            ' ' +
-            this.versus +
-            ' ' +
-            this.drawingCompareConfig.revisedDrawing.name
-        );
-        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing);
-      }
+      this.toggleSpinner.emit(true);
+      this.versionDrawingsApi.orchestrateCopyAnnotations([
+        {
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawing.id,
+          revisedDrawingId: revisedDrawing.id,
+          transformMatrix: this.currentMatrix,
+          estimateId: this.estimateId,
+          status: null,
+        },
+      ]);
     } else {
       this.deactivateDrawingCompareMode(false);
     }
-  }
-
-  private copyAnnotations(originalDrawing, revisedDrawing) {
-    this.toggleSpinner.emit(true);
-    this.drawingsApi.createDrawingVersion(originalDrawing.id, revisedDrawing.id, this.currentMatrix);
-    this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
-
-    combineLatest([
-      this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,
-      this.annotationsFacade.isCloneAndUnlinkAnnotationsError$,
-      this.drawingsApi.isDrawingsLoaded$,
-    ])
-      .pipe(
-        filter(
-          ([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) =>
-            (cloneUnlinkDone || cloneAndUnlinkAnnotationsFailed) && drawingsLoaded
-        ),
-        take(1)
-      )
-      .subscribe(([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) => {
-        this.drawingsApi.selectDrawing(originalDrawing.id);
-        this.deactivateDrawingCompareMode(cloneUnlinkDone);
-      });
-  }
-
-  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing) {
-    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
-      const overlayExists = drawingOverlays.some((overlay) => {
-        return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
-      });
-
-      if (overlayExists) {
-        const confirmDialog = this.dialogService.customDialog({
-          ...defaultDialogOptions,
-          dialogWidth: '400px',
-          message: `${this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1`
-          )} "${revisedDrawing.name}" ${this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2`
-          )}`,
-          primaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
-          ),
-          secondaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
-          ),
-        });
-        confirmDialog.afterClosed$.subscribe((confirmed) => {
-          if (confirmed) {
-            this.drawingsApi.saveDrawingOverlay(newOverlay, true);
-            this.copyAnnotations(originalDrawing, revisedDrawing);
-          }
-        });
-      } else {
-        this.drawingsApi.saveDrawingOverlay(newOverlay, true);
-        this.copyAnnotations(originalDrawing, revisedDrawing);
-      }
-    });
   }
 
   onManualAlignmentComplete() {
