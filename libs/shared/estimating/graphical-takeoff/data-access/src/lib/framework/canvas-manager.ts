@@ -531,8 +531,8 @@ export class CanvasManager {
     });
 
     if (originalImageConfig.transformMatrix && revisedImageConfig.transformMatrix) {
-      //The matrix on teh original drawing will move the image x and y amount from the centre.
-      //We need to allow for this by adding adding the difference from teh centre to the returned matrix
+      //The matrix on the original drawing will move the image x and y amount from the centre.
+      //We need to allow for this by adding adding the difference from the centre to the returned matrix
       revisedImageConfig.transformMatrix.tx =
         originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
       revisedImageConfig.transformMatrix.ty =
