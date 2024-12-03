@@ -61,6 +61,9 @@
     "selectContextMenu": {
       "all": "Alle"
     },
+    "addModelTemplate": {
+      "templateDropdownLabel":"Template"
+    },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
   },

@@ -14,9 +14,9 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { menuType } from './menu/menu-type';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { projectRoutes } from '@hcworkspace/sxmobile/projects/feature';
-import { requisitionsRoutes } from "@hcworkspace/sxmobile/requisitions/feature";
+import { requisitionsRoutes } from '@hcworkspace/sxmobile/requisitions/feature';
+import { quickListRoutes } from '@hcworkspace/sxmobile/quick-list/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -126,10 +126,19 @@ const routes: Routes = [
   {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: 'quick-list',
+    children: [...quickListRoutes],
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      headerDropdown: true,
+      quickList: true,
     },
   },
   {

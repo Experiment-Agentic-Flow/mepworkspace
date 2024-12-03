@@ -1,12 +1,8 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  CreateRequisitionRequest,
-  Paginated,
-  RequisitionDetails,
-  RequisitionStatuses
-} from "@hcworkspace/sxmobile/requisitions/model";
+import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
+import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/requisitions/tokens';
 
 @Injectable({
