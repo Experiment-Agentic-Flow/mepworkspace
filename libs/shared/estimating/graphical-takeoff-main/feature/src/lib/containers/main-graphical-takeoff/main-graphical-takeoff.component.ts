@@ -11,6 +11,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -38,8 +39,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContextType,
-  MatchSelection,
-  PatternSearchArea,
+  PatternSearchArea
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -412,10 +412,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
       }
+    });
+
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
     });
   }
 
@@ -750,11 +755,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.addImage) {
-      this.isOpenAddImage = true;
-      return;
-    }
-
     if (command.command === COMMAND.downloadActiveDrawing) {
       this.downloadActiveDrawing();
       return;
@@ -777,10 +777,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.autocountApi.drawPrimarySearch();
       }
       return;
-    }
-
-    if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.beginLinkingViews();
     }
 
     this.processCommand(command);

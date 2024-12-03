@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CANVAS_CALLBACK_NAME, CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -99,6 +100,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       it('should reset options if active tool is paused', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({
           name: AnnotationGroupType.linkedView,
+          currentStep: LinkedViewStep.firstLinkAdded,
           paused: true,
         });
         jest.spyOn(tool, 'resetOptions');
@@ -126,6 +128,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: AnnotationGroupType.linkedView,
+          currentStep: LinkedViewStep.firstLinkAdded,
           paused: false,
         })
       );

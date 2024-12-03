@@ -168,10 +168,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
       polar: { id: 'polar' } as CanvasCommand,
       drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
-      linkedViewAnnotation: {
-        id: 'linked-view-annotation',
-        tool: { name: AnnotationGroupType.linkedView },
-      } as CanvasCommand,
       lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
       manualCountTakeoffAnnotation: {
         id: 'manual-count-takeoff-annotation',
@@ -334,9 +330,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       }),
     };
 
-    linkedViewService = MockService(LinkedViewService);
+    linkedViewService = MockService(LinkedViewService, {
+      get linkingProgress$() {
+        return of(LinkedViewStep.notStarted);
+      }
+    });
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
-    linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
@@ -356,7 +355,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {});
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasTool: signal<CanvasTool>(undefined),
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     drawingsApi = MockService(DrawingsApi, {
@@ -637,6 +638,20 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
+    });
+
+    it('should set isOpenAddImage = true when the tool name is image', () => {
+      const toolSignal = signal({ name: AnnotationGroupType.arrow } as CanvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
+
+      createComponent();
+
+      expect(component.isOpenAddImage).toBeFalse();
+
+      toolSignal.set({ name: AnnotationGroupType.image } as CanvasTool);
+      fixture.detectChanges();
+      
+      expect(component.isOpenAddImage).toBeTrue();
     });
   });
 
@@ -1012,7 +1027,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('linked view service linkingProgress$ 1', () => {
     it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
 
       createComponent();
 
@@ -1020,7 +1035,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -1030,7 +1045,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('linked view service linkingProgress$ 2', () => {
     it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
 
       createComponent();
 
@@ -1038,7 +1053,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -1312,15 +1327,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           })
         );
 
-        it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
-          const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
-
-          component.onToolSelected(toolsProvider['linkedViewAnnotation']);
-
-          expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
-        });
-
         it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
           jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
 
@@ -1508,18 +1514,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
             expect(autocountFacade.closeContext).toHaveBeenCalled();
           });
-        });
-
-        it('should set isOpenAddImage = true when the command is addImage', () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.addImage,
-          };
-
-          createComponent();
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.isOpenAddImage).toBe(true);
         });
       });
 
