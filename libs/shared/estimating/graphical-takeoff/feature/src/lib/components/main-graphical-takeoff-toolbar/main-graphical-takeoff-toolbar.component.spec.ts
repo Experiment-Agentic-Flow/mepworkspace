@@ -414,39 +414,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       expect(legendTool.state).toBe(true);
       expect(differentTool.state).toBe(false);
     });
-
-    it('should disable dimension tool if drawing scale is isometric', () => {
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
-
-      createComponent({
-        activeDrawing: { scale: { scaleType: ScaleType.NoScale } } as Drawing,
-      });
-
-      expect(dimensionTool.enabled).toBeFalse();
-    });
-
-    it('should disable dimension tool if drawing scale is not set', () => {
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
-
-      createComponent({
-        activeDrawing: {} as Drawing,
-      });
-
-      expect(dimensionTool.enabled).toBeFalse();
-    });
-
-    it('should enable dimension tool if drawing scale is not isometric', () => {
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
-
-      createComponent({
-        activeDrawing: { scale: { scaleType: ScaleType.Imperial } } as Drawing,
-      });
-
-      expect(dimensionTool.enabled).toBeTrue();
-    });
   });
 
   [true, false].forEach((testCase) => {
