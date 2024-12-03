@@ -17,11 +17,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAnnotationCanvas = By.CssSelector("#annotation-canvas-container .upper-canvas");
-    private By _byAreaAnnotationButton = By.Id("canvasToolArea");
+    private By _byAreaAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArea']");
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
-    private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
+    private By _byCanvasToolManualCount = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolManualCount']");
     private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
@@ -34,7 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
     private By _byFreehandHighlighterButton = By.Id("canvasFreeHandHighlighter");
-    private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byLengthAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLengthTakeoff']");
     private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
     private By _byLinkedView = By.Id("canvasLinkedView");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
@@ -218,7 +218,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byVerticalLengthTextFieldEditable);
       ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
-    } 
+    }
 
     #endregion Methods
   }
