@@ -234,18 +234,11 @@ export const projectsReducer = createReducer(
       commodity: state?.facets?.commodity.map((item) => (commodityFilter === item.value ? { ...item, active } : item)),
     },
   })),
-  on(projectsActions.applyDropdownFilter, (state, { item, dropdownId }) => ({
+  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => ({
     ...state,
     facets: {
       ...state.facets,
-      [dropdownId]: state.facets[dropdownId]?.map((facetItem) =>
-        facetItem.value === item.value
-          ? {
-              ...facetItem,
-              active: item.active,
-            }
-          : facetItem
-      ),
+      [dropdownId]: items,
     },
   })),
   on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({

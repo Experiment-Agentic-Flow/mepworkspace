@@ -108,7 +108,7 @@ export const setCommodityActive = createAction(
 
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
-  props<{ item: FacetsItem; dropdownId: string }>()
+  props<{ items: FacetsItem[]; dropdownId: string }>()
 );
 
 export const toggleDropdownOptions = createAction(
