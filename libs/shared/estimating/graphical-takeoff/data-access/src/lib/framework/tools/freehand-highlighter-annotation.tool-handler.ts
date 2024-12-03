@@ -3,7 +3,6 @@ import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-s
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -85,7 +84,9 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     ) as FabricFreehandHighlighterAnnotation;
     path.dirty = true;
     this.objectsToSave.push(path);
-    ActiveRun.run = this.objectsToSave;
+
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
   onKeyDown(e) {
