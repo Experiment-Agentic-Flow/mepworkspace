@@ -64,7 +64,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateId: string;
   selectedEstimateName: string;
   expandedRows = [];
-  batchDrawingVersioningIsEnabled = false;
   selectedDrawingsForLinking: Drawing[] = [];
   linkingDialogVisible = true;
   isProgressDialogVisible = false;
@@ -140,9 +139,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
   ) {
-    this.stateService.featureBatchDrawingVersioning$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
-      this.batchDrawingVersioningIsEnabled = flag;
-    });
+   
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
     });
@@ -444,19 +441,17 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       id: this.totalDrawingsItemId,
       htmlTemplateRef: this.totalDrawings,
     });
-
-    if (this.batchDrawingVersioningIsEnabled) {
-      this.gridOptions.toolbarOptions.items.unshift({
-        ...defaultCustomButtonToolbarItem,
-        id: 'versionDrawingsMenuButton',
-        disableItem$: of(this.drawings?.length > 0),
-        tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
-        imageSrc: 'assets/estimation/images/version-drawings.svg',
-        itemClicked: () => {
-          this.isVersionDrawingsModalVisible = true;
-        },
-      });
-    }
+    
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomButtonToolbarItem,
+      id: 'versionDrawingsMenuButton',
+      disableItem$: of(this.drawings?.length > 0),
+      tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
+      imageSrc: 'assets/estimation/images/version-drawings.svg',
+      itemClicked: () => {
+        this.isVersionDrawingsModalVisible = true;
+      },
+    });
 
     this.gridOptions.toolbarOptions.items.unshift({
       ...defaultCustomHtmlToolbarItem,

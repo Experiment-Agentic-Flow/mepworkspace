@@ -289,15 +289,6 @@ export const automaticallyAlignDrawingsError = createAction('[Annotations] Autom
 
 export const resetDrawingCompareMatrix = createAction('[Annotations] Reset Drawing Compare Matrix');
 
-export const cloneAndUnlinkAnnotations = createAction(
-  '[Annotations] Clone And Unlink Annotations',
-  (originalDrawingId: string, revisedDrawingId: string) => ({ originalDrawingId, revisedDrawingId })
-);
-
-export const cloneAndUnlinkAnnotationsSuccess = createAction('[Annotations] Clone And Unlink Annotations Success');
-
-export const cloneAndUnlinkAnnotationsError = createAction('[Annotations] Clone And Unlink Annotations Error');
-
 export const linkAnnotationGroup = createAction(
   '[Annotations] Link Annotation Group',
   (payload: { groupId: string; takeoffId: string }) => payload
@@ -529,9 +520,6 @@ const allAnnotationActions = union({
   automaticallyAlignDrawings,
   automaticallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsError,
-  cloneAndUnlinkAnnotations,
-  cloneAndUnlinkAnnotationsSuccess,
-  cloneAndUnlinkAnnotationsError,
   linkAnnotationGroup,
   linkAnnotationSuccess,
   unlinkTakeoffs,

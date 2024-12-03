@@ -8,7 +8,13 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: 'b9b6d9bc-717f-490f-8b53-5212e5727751',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [
+    <Feature>{
+      coreFeature: 'FEA-MEP-TS-CONT-PLMB-US',
+      licenseType: LicenseType.EmsNamed,
+    },
+    <Feature>{ coreFeature: 'FEA-MEP-TS-CONT-ELEC-US', licenseType: LicenseType.EmsNamed },
+  ],
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   productId: 'c521e721-2757-42f4-a17b-0a85e1a70d0d',
@@ -21,10 +27,8 @@ export const environment: IEnvironment = {
   type: 'prod',
   features: {
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
-    isProjectAddressVisible: true,
-    showDistributorStock: true,
-    showCurrencySymbol: true,
-    showRelationsAdditionalColumns: true,
+    useLicenseV4: LicenseV4Using.On,
   },
+  tsoGetAccountUrl: 'https://auth-tsl.ext.tradeservice.com/json/reply/GetAccount',
+  tsoSyncAccountUrl: 'https://auth-tsl.ext.tradeservice.com/json/reply/SyncTSO',
 };
