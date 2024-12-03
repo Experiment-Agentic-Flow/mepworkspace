@@ -1,12 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  CanvasTool,
-  ManualAlignStep,
-  MiscFabricGroupType,
-  MODES,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { CanvasTool, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';

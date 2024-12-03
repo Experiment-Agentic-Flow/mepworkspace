@@ -24,6 +24,7 @@ import {
   ResultsToDraw,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -36,7 +37,6 @@ import {
   FabricObjectWith,
   FabricReviewCircle,
   MODES,
-  ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
   patternSearchToolName,
@@ -60,7 +60,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer, { AnnotationGroupSaveData, CanvasDataSaveOptions } from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';

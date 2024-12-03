@@ -60,9 +60,11 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
     }
   }
 
-  private getPointsInCurrentManualAlignStep() {
+  private getPointsInCurrentManualAlignStep(): FabricManualDrawingAlignPoint[] {
     const currentPoints = this.canvas.getObjects();
-    return currentPoints.filter((point) => point.name === ActiveCanvas.manualAlignStep);
+    return currentPoints.filter(
+      (point) => point.name === ActiveCanvas.manualAlignStep
+    ) as FabricManualDrawingAlignPoint[];
   }
 
   isActive(): boolean {
