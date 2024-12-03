@@ -42,14 +42,6 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeKeyboard(name: CANVAS_CALLBACK_NAME, data = {}) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name,
-      data,
-    });
-  }
-
   static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
     this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
   }

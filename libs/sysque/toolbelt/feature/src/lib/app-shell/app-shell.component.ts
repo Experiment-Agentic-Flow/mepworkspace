@@ -148,7 +148,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.closed$.complete();
   }
 
-  public ngOnInit(): void {
+  public async ngOnInit(): Promise<void> {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.initializeData();
     this.toolBeltItems$ = this.facade.selectToolBeltItems();
