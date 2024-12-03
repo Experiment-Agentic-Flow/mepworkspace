@@ -173,10 +173,6 @@ export class AnnotationsFacade {
   selectedCircleAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCircleAnnotations);
   drawingCompareMatrix$ = this.store.select(this.annotationsSelectors.getDrawingCompareMatrix);
   selectedAnnotationSegmentDetails$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationSegmentDetails);
-  isCloneAndUnlinkAnnotationsComplete$ = this.store.select(
-    this.annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete
-  );
-  isCloneAndUnlinkAnnotationsError$ = this.store.select(this.annotationsSelectors.getIsCloneAndUnlinkAnnotationsError);
   isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
@@ -369,10 +365,6 @@ export class AnnotationsFacade {
 
   resetDrawingCompareMatrix() {
     this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
-  }
-
-  cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
-    this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
   }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {
