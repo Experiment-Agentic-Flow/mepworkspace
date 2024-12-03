@@ -23,7 +23,6 @@ import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
   convertDrawings,
-  createDrawingVersion,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
@@ -158,13 +157,33 @@ describe('DrawingsFacade', () => {
   describe('drawingsConverted$', () => {
     it('should provide the number of drawings converted', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsConverted, 5);
+      store.overrideSelector(drawingsQuery.getDrawingsConverted, [
+        {
+          name: 'drawing-1',
+          completedSuccessfully: false,
+        },
+        {
+          name: 'drawing-id-7',
+          completedSuccessfully: false,
+        }
+
+      ]);
 
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
       subject.drawingsConverted$.subscribe((total) => emits.push(total));
-      expect(emits[0]).toEqual(5);
+      expect(emits[0]).toEqual([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: false,
+        },
+        {
+          name: 'drawing-id-7',
+          completedSuccessfully: false,
+        }
+
+      ]);
     });
   });
 
@@ -283,34 +302,6 @@ describe('DrawingsFacade', () => {
 
       let result;
       subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((complete) => (result = complete));
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isDrawingSwapComplete$', () => {
-    it('should provide the completion status of the drawing compare swap drawings process', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getIsDrawingSwapComplete, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let result;
-      subject.isDrawingSwapComplete$.subscribe((complete) => (result = complete));
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isDrawingSwapError$', () => {
-    it('should provide the error status of the drawing compare swap drawings process', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getIsDrawingSwapError, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let result;
-      subject.isDrawingSwapError$.subscribe((complete) => (result = complete));
 
       expect(result).toEqual(true);
     });
@@ -745,24 +736,6 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         editDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 })
-      );
-    });
-  });
-
-  describe('createDrawingVersion', () => {
-    it('should dispatch a createDrawingVersion action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.createDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        createDrawingVersion({
-          originalDrawingId: 'orig_1234',
-          revisedDrawingId: 'rev_5647',
-          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        })
       );
     });
   });

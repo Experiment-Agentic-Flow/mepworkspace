@@ -1,7 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -22,21 +20,13 @@ export class McaaUserSettingComponent implements OnDestroy {
     private router: Router,
     private navigationFacade: NavigationFacade,
     private mcaaFacade: McaaFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.showMcaa$ = combineLatest([
       this.featureFlagsApi.featureMCAALabor$,
-      this.appSettingsFacade.applicationSettings$,
     ]).pipe(
       takeUntil(this.unsubscribe),
-      map(([featureMCAALabor, companySettings]) => {
-        if (companySettings.selectedIndustries?.length > 0) {
-          return featureMCAALabor && companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
-        }
-
-        return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
-      })
+      map(([featureMCAALabor]) => featureMCAALabor)
     );
   }
 
