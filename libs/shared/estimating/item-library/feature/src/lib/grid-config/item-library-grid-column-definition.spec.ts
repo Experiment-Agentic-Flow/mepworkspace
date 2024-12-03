@@ -230,14 +230,13 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should allow only numbers with maximum value of 99999', () => {
+    it('should allow only numbers greater than or equal to 0', () => {
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
             {
               type: 'range',
               min: 0,
-              max: 99999,
               message: 'itemLibrary.columns.netPrice.maxRangeError',
             },
           ],

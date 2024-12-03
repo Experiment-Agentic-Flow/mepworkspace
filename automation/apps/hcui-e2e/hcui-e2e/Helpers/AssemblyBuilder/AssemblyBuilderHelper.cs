@@ -142,10 +142,37 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _assemblyBuilderPage.InsertAssemblyName(assemblyNameEdited);
     }
 
+    public void SaveAssembly1()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
+      _assemblyBuilderPage.ClickSaveAssembly();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void SaveAssembly()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
+
+      TrySaveAssembly();
+
+      // Check if the "Close" modal appears due to a misclick and handle it
+
+      HandleCloseModalIfVisible();
+    }
+
+    public void HandleCloseModalIfVisible()
+    {
+      if (_assemblyBuilderPage.IsClosePanelContainerVisible())
+      {
+        _assemblyBuilderPage.ClickStayButton();
+        TrySaveAssembly();
+      }
+    }
+
+    public void TrySaveAssembly()
+    {
       _assemblyBuilderPage.ClickSaveAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

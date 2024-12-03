@@ -105,6 +105,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   configureGrid() {
     this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
+    this.items.sort((a,b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
     this.dataSource = new DataSource({
       store: new ArrayStore({

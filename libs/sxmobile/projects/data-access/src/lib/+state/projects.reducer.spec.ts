@@ -746,7 +746,7 @@ describe('Projects Reducer', () => {
         material: [{ ...MOCK_FACETS.material[0], active: false }],
       };
       const action = ProjectsActions.applyDropdownFilter({
-        item: { ...MOCK_FACETS.material[0], active: true },
+        items: [{...MOCK_FACETS.material[0], active: true}],
         dropdownId: 'material',
       });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
@@ -795,6 +795,44 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.facets).toEqual(initialState.facets);
+    });
+  });
+
+  describe('Clear All Filters', () => {
+    it('should clear all selected filters when "Clear All Filters" action was called', () => {
+      const currentState = {
+        ...initialState,
+        facets: {
+          commodity: [
+            { id: 1, name: 'Commodity 1', active: true },
+            { id: 2, name: 'Commodity 2', active: false },
+          ],
+          material: [
+            { id: 1, name: 'Material 1', active: false },
+            { id: 2, name: 'Material 2', active: true },
+          ],
+          size: [
+            { id: 1, name: 'Size 1', active: false },
+            { id: 2, name: 'Size 2', active: true },
+          ],
+        },
+      } as any;
+
+      const action = ProjectsActions.clearAllFilters();
+      const newState = projectsReducer(currentState, action);
+
+      expect(newState.facets.commodity).toEqual([
+        { id: 1, name: 'Commodity 1', active: false },
+        { id: 2, name: 'Commodity 2', active: false },
+      ]);
+      expect(newState.facets.material).toEqual([
+        { id: 1, name: 'Material 1', active: true },
+        { id: 2, name: 'Material 2', active: true },
+      ]);
+      expect(newState.facets.size).toEqual([
+        { id: 1, name: 'Size 1', active: true },
+        { id: 2, name: 'Size 2', active: true },
+      ]);
     });
   });
 });
