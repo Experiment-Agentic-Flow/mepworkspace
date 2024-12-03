@@ -45,4 +45,15 @@ describe('VersionDrawingsFailuresDialogComponent  ', () => {
       expect(component.closeClicked.emit).toHaveBeenCalled();
     });
   });
+
+  describe('onRetryClicked', () => {
+    it('should emit that retry was clicked', () => {
+      createComponent();
+      spyOn(component.retryClicked, 'emit');
+
+      component.onRetryClicked();
+
+      expect(component.retryClicked.emit).toHaveBeenCalled();
+    });
+  });
 });

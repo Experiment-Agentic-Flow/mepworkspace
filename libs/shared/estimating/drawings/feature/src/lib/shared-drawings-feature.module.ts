@@ -76,6 +76,7 @@ import { VersionDrawingsComponent } from './components/version-drawings/version-
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
+import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -158,7 +159,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsFailuresDialogComponent,
     FoundScaleAiNotificationComponent,
     ScaleSelectCellTemplateComponent,
-    DrawingsConvertedProgressComponent
+    DrawingsConvertedProgressComponent,
+    DrawingConversionSummaryComponent
   ],
   exports: [
     AddDrawingsComponent,

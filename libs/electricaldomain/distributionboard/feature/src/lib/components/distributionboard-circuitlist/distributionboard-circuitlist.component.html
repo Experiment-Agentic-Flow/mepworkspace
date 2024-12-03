@@ -1,4 +1,4 @@
-<div class="mat-table-container" *ngIf="circuits$ | async as circuits">
+<div *ngIf="circuits$ | async as circuits">
   <ng-container *ngIf="deviceByLocationId$ | async as deviceByLocationId">
     <div class="mat-elevation-z0" *ngIf="showCircuits(circuits, deviceByLocationId)">
       <div class="mat-table">

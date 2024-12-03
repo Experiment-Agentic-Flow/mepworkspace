@@ -255,6 +255,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     // After update the clearance checkbox, check if unreferenced families are missing
     this.checkIfUnreferencedFamilies();
+
+    // Refresh the fittings list
+    this.onCategoryChanged({ value: this.selectedCategory });
   }
 
   public async onProjectValueChanged(event: any): Promise<void> {
@@ -382,7 +385,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     }
     this.areMissing = false;
     this.isLoading = false;
-    this.onCategoryChanged({ value: this.selectedCategory });
   }
 
   public onTextInputChanged(event: any): void {
