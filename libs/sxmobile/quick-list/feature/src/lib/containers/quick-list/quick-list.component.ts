@@ -160,11 +160,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
           if (!!quickLists[selectedProject?.id]?.date && selectedDate !== quickLists[selectedProject?.id]?.date) {
             this.form
               .get('needByDate')
-              ?.patchValue(
-                quickLists[selectedProject?.id]?.date
-                  ? new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0)
-                  : this.today
-              );
+              ?.patchValue(new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0));
           }
 
           if (quickLists[selectedProject?.id]?.address && quickLists[selectedProject?.id]?.address?.length > 0) {

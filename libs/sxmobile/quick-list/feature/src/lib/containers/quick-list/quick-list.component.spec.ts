@@ -5,7 +5,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { EMPTY, of } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
@@ -19,6 +19,19 @@ class MepSpinnerDirectiveStub {
 describe('QuickListComponent', () => {
   let component: QuickListComponent;
   let fixture: ComponentFixture<QuickListComponent>;
+
+  const mockProductItems: ProductItem[] = [
+    {
+      id: '1',
+      productName: 'Product 1',
+      quantity: 1,
+    },
+    {
+      id: '2',
+      productName: 'Product 2',
+      quantity: 2,
+    },
+  ];
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -98,6 +111,27 @@ describe('QuickListComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('isSubmitDisabled', () => {
+    it('should get isSubmitDisabled false', () => {
+      component.quickList = mockProductItems;
+      const res = component.isSubmitDisabled;
+      expect(res).toBeFalsy();
+    });
+
+    it('should get isSubmitDisabled true', () => {
+      component.quickList = [
+        ...mockProductItems,
+        {
+          id: '3',
+          productName: 'Product 3',
+          quantity: 0,
+        },
+      ];
+      const res = component.isSubmitDisabled;
+      expect(res).toBeTruthy();
+    });
   });
 
   describe('goToProject', () => {
@@ -263,6 +297,41 @@ describe('QuickListComponent', () => {
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
           expect(component.showSpinner).toBe(false);
         });
+      });
+    });
+
+    describe('quickListsDataHandler', () => {
+      let projectsFacade: SxmobileProjectsFacade;
+      let quickListFacade: SxmobileQuickListFacade;
+
+      beforeEach(() => {
+        projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+        quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+      });
+
+      it('should set proper deliverTo and needByDate', () => {
+        const dateValue = new Date().setHours(0, 0, 0, 0);
+        const mockQuickListObject = {
+          id: 'p9',
+          name: 'Product 9',
+          comment: 'Project 9 comment',
+          date: dateValue,
+          address: [
+            {
+              line1: 'line 1',
+            },
+          ],
+        };
+        const mockQuickList = {
+          [mockProjectId]: mockQuickListObject,
+        };
+        projectsFacade.selectedProject$ = of(mockProjects[0]);
+        quickListFacade.getQuickLists$ = of(mockQuickList);
+
+        component.today = dateValue;
+        component.ngOnInit();
+        expect(component.form.get('needByDate').value).toBe(dateValue);
+        expect(component.form.get('deliverTo').value).toBe(mockQuickListObject.address);
       });
     });
   });
