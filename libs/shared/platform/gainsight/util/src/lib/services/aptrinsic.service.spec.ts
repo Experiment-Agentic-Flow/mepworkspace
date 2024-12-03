@@ -48,7 +48,13 @@ describe('Aptrinsic Service', () => {
   it('should call window kcb', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
-    const aptrinsicSpy = jest.spyOn(window as any, 'aptrinsic').mockImplementation(() => {});
+    const aptrinsicSpy = jest
+      .spyOn(
+        window as unknown as { aptrinsic: (action: string, event: object, properties: object) => void },
+        'aptrinsic'
+      )
+      .mockImplementation(() => {});
+
     aptrinsicService.initializeGainsight('api-url', 'product-key');
 
     aptrinsicService.aptrinsicBot({}, {});
@@ -71,7 +77,12 @@ describe('Aptrinsic Service', () => {
   it('should call window identify', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
-    const aptrinsicSpy = jest.spyOn(window as any, 'aptrinsic').mockImplementation(() => {});
+    const aptrinsicSpy = jest
+      .spyOn(
+        window as unknown as { aptrinsic: (action: string, event: object, properties: object) => void },
+        'aptrinsic'
+      )
+      .mockImplementation(() => {});
     aptrinsicService.initializeGainsight('product-key');
 
     const userFields = new GainsightUser();
