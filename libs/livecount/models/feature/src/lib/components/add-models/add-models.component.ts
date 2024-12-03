@@ -10,7 +10,7 @@ import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-proper
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from 'libs/livecount/models/models-flags';
+import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 
 @Component({
   selector: 'mep-add-models',
