@@ -1,4 +1,4 @@
-import { QuantityUom } from "@hcworkspace/sxmobile/projects/model";
+import { QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 
 export interface CounterConfig {
   counter: number;

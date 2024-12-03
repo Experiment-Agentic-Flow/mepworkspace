@@ -5,11 +5,11 @@ import {
   ListSearchRequest,
   Paginated,
   PresetList,
-  ProcurementProject,
   Property,
   PurchaseList,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
 

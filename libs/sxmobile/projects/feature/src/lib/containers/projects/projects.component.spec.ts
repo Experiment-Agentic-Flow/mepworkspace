@@ -2,16 +2,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsComponent } from './projects.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Router } from "@angular/router";
-import { of } from "rxjs";
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { MockService } from "ng-mocks";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { MockService } from 'ng-mocks';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
   let projectsFacade: SxmobileProjectsFacade;
+  let quickListFacade: SxmobileQuickListFacade;
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -33,9 +35,12 @@ describe('ProjectsComponent', () => {
   ];
 
   beforeEach(async () => {
-
     projectsFacade = MockService(SxmobileProjectsFacade, {
-      allUserProjects$: of()
+      allUserProjects$: of(),
+    });
+
+    quickListFacade = MockService(SxmobileQuickListFacade, {
+      resetActiveQuickList: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -51,6 +56,7 @@ describe('ProjectsComponent', () => {
       declarations: [ProjectsComponent],
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
+        { provide: SxmobileQuickListFacade, useValue: quickListFacade },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
