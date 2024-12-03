@@ -1,5 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as DrawingCompareActions from './drawing-compare.actions';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
 export const DRAWING_COMPARE_FEATURE_KEY = 'drawingCompare';
 
@@ -7,6 +9,8 @@ export interface DrawingCompareState {
   showNewVersionOverlay: boolean;
   showNewVersionToast: boolean;
   drawingCompareMode: boolean;
+  drawingCompareConfig: DrawingCompareConfig,
+  realignDrawingOverlay: DrawingOverlay,
 }
 
 export interface DrawingComparePartialState {
@@ -17,6 +21,8 @@ export const initialDrawingCompareState: DrawingCompareState = {
   showNewVersionOverlay: false,
   showNewVersionToast: false,
   drawingCompareMode: false,
+  drawingCompareConfig: null,
+  realignDrawingOverlay: null,
 };
 
 const reducer = createReducer(
@@ -32,7 +38,15 @@ const reducer = createReducer(
   on(DrawingCompareActions.setDrawingCompareMode, (state, action) => ({
     ...state,
     drawingCompareMode: action.isActive,
-  }))
+  })),
+  on(DrawingCompareActions.setDrawingCompareConfig, (state, action) => ({
+    ...state,
+    drawingCompareConfig: action.drawingCompareConfig,
+  })),
+  on(DrawingCompareActions.setRealignDrawingOverlay, (state, action) => ({
+    ...state,
+    realignDrawingOverlay: action.realignDrawingOverlay,
+  })),
 );
 
 export function drawingCompareReducer(state: DrawingCompareState | undefined, action: Action) {

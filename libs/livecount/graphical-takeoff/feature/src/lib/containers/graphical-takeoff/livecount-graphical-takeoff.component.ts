@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -17,17 +17,16 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject<void>();
-  drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
   isSpinnerVisible: boolean;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private canvasManager: CanvasManager,
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private drawingCompareApi: DrawingCompareApi
   ) {}
 
   ngOnInit(): void {
@@ -68,16 +67,15 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(): void {
     this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
-    this.drawingCompareConfig = undefined;
+    this.drawingCompareApi.setDrawingCompareConfig(null);
     this.navigationFacade.setIsSidebarShown(true);
 
     //If message is null then the user pressed cancel, so no error required

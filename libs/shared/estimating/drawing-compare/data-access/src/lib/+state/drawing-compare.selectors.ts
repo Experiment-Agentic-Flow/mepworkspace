@@ -17,3 +17,13 @@ export const getDrawingCompareMode = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.drawingCompareMode
 );
+
+export const getDrawingCompareConfig = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.drawingCompareConfig
+);
+
+export const getRealignDrawingOverlay = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.realignDrawingOverlay
+);

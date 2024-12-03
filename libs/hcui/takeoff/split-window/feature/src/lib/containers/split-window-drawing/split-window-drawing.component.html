@@ -9,7 +9,7 @@
       [class.disabled]="isPrimaryDrawingDisabled"
       (scaleChanged)="onScaleChanged($event)"
       (canvasCallback)="onCanvasCallback($event)"
-      (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+      (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
       [takeoffIdToSelect]="selectedEstimateLineItemId$"
       (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
     >
@@ -27,7 +27,6 @@
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
-      [drawingCompareConfig]="drawingCompareConfig"
     ></mep-drawing-compare-align-container>
   </ng-container>
 </div>

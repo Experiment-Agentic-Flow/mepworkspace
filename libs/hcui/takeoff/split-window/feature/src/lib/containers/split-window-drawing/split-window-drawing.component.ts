@@ -12,7 +12,6 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
-  DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -22,6 +21,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -33,7 +33,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
-  drawingCompareConfig: DrawingCompareConfig;
   isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
@@ -49,7 +48,8 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private stateService: PrimaryDrawingStateService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    private annotationsApi: AnnotationsApi
+    private annotationsApi: AnnotationsApi,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -188,16 +188,15 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.isSpinnerVisible = true;
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(): void {
     this.isSpinnerVisible = true;
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
     this.splitWindowDrawingFacade.toggleTakeoff(true);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
-    this.drawingCompareConfig = undefined;
+    this.drawingCompareApi.setDrawingCompareConfig(null);
     this.isSpinnerVisible = false;
     this.splitWindowDrawingFacade.toggleTakeoff(false);
   }
