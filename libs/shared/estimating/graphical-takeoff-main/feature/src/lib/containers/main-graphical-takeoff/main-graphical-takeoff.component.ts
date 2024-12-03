@@ -47,7 +47,7 @@ import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/ap
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -80,7 +80,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -203,7 +203,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   activeCommand: CanvasCommand = null;
-  activeCanvasToolName: string;
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
@@ -255,7 +254,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
-  adderElevationMode = '';
+  adderElevationMode: '' | 'Elevation' | 'Adder' = '';
   adderOrElevationValue? = 0;
   canvasSettingsAdderValue = 0;
   isAddersAndElevationsEnabled = false;
@@ -290,7 +289,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   readonly AutocountContextType = AutocountContextType;
-  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -386,13 +384,32 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
+
     effect(() => {
       const active = this.sharedGraphicalTakeoffApi.mergeMode();
       this.snackbarService.toggleAnnotationMerge(active);
     });
+
     effect(() => {
       const active = this.sharedGraphicalTakeoffApi.splitMode();
       this.snackbarService.toggleAnnotationSplit(active);
+    });
+
+    effect(() => {
+      const canvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
+      if (
+        canvasToolName === AnnotationGroupType.lengthTakeoff &&
+        this.adderElevationMode === 'Elevation' &&
+        this.adderOrElevationValue !== null &&
+        this.adderOrElevationValue !== 0
+      ) {
+        this.adderElevationPane?.enableCommitButton();
+      }
+
+      if (canvasToolName !== AnnotationGroupType.lengthTakeoff) {
+        this.toggleAdderElevationPane(false);
+        this.toggleAdderMode(false);
+      }
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
@@ -555,28 +572,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.canvasSettingsAdderValue = currentAdderOrElevationValue;
         }
         this.setDefaultAddersValue();
-      });
-
-    this.sharedGraphicalTakeoffApi.canvasTool$
-      .pipe(
-        filter((activeCanvasTool) => !!activeCanvasTool),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((activeCanvasTool) => {
-        this.activeCanvasToolName = activeCanvasTool.name;
-        if (
-          this.activeCanvasToolName == 'connectedLine' &&
-          this.adderElevationMode === 'Elevation' &&
-          this.adderOrElevationValue !== null &&
-          this.adderOrElevationValue !== 0
-        ) {
-          this.adderElevationPane?.enableCommitButton();
-        }
-
-        if (this.activeCanvasToolName !== 'connectedLine') {
-          this.toggleAdderElevationPane(false);
-          this.toggleAdderMode(false);
-        }
       });
 
     this.handleSymbolPointToolCancelled();
@@ -951,9 +946,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
         break;
-      case CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback:
-        this.updateAnnotationReview(event.data.target);
-        break;
       case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
@@ -996,19 +988,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       }
     }
-  }
-
-  private updateAnnotationReview(annotation: any) {
-    this.canvasManager.updateAnnotationReviewStyle(annotation);
-    const matchSelections: MatchSelection[] = [
-      {
-        searchId: annotation.searchId,
-        className: annotation.className,
-        selected: annotation.selected,
-      },
-    ];
-
-    this.autocountApi.updateSelectedMatches(matchSelections);
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {

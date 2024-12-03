@@ -1097,38 +1097,32 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('sharedGraphicalTakeoffApi.canvasTool$', () => {
-      it('should set the activeTool to the active canvas service activetool$', () => {
-        jest
-          .spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get')
-          .mockReturnValue(of({ name: AnnotationGroupType.arrow }));
-
-        expect(createComponent().activeCanvasToolName).toEqual(AnnotationGroupType.arrow);
-      });
-
-      it('should close the adder-elevation panel and disable adder mode when activeTool is not lengthTakeoff', () => {
-        const canvasTool$ = new BehaviorSubject<CanvasTool>({ name: AnnotationGroupType.lengthTakeoff });
-        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
+      it('should close the adder-elevation panel and disable adder mode when activeTool is not lengthTakeoff', async () => {
+        const canvasTool = signal<CanvasTool>({ name: AnnotationGroupType.lengthTakeoff });
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(canvasTool);
 
         createComponent();
         jest.spyOn(component, 'toggleAdderMode');
         jest.spyOn(component, 'toggleAdderElevationPane');
 
-        canvasTool$.next({ name: AnnotationGroupType.arrow });
+        canvasTool.set({ name: AnnotationGroupType.arrow });
+        await jest.runAllTimersAsync();
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
       });
 
-      it('should enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is not null', () => {
-        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
+      it('should enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is not null', async () => {
+        const canvasTool = signal<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(canvasTool);
 
         createComponent();
         jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
+        canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
+        await jest.runAllTimersAsync();
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
@@ -1737,7 +1731,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
           createComponent();
           const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.showAdderElevationPane = false;
 
@@ -1749,7 +1742,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should toggle the adder mode if Adder Mode', () => {
           createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Adder';
           component.isInAdderMode = false;
@@ -1763,7 +1755,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should set adder mode to false if in Elevation Mode', () => {
           createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Elevation';
 
@@ -1844,27 +1835,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.isDebugToolsPanelOpen).toBe(false);
           expect(component.leftCanvasPanelTitleText).toBe(undefined);
         }));
-      });
-    });
-
-    describe('handleKeyUp', () => {
-      [
-        { keyCode: 'test', activeTool: 'lengthTakeoff', addersEnabled: true },
-        { keyCode: 'Space', activeTool: 'test', addersEnabled: true },
-        { keyCode: 'Space', activeTool: 'lengthTakeoff', addersEnabled: false },
-      ].forEach(({ keyCode, activeTool, addersEnabled }) => {
-        it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
-          createComponent();
-          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-          component.activeCanvasToolName = activeTool;
-          component.isAddersAndElevationsEnabled = addersEnabled;
-
-          window.dispatchEvent(new KeyboardEvent('keyup', { code: keyCode, cancelable: true }));
-
-          expect(adderModeSpy).not.toHaveBeenCalled();
-          expect(showPaneSpy).not.toHaveBeenCalled();
-        });
       });
     });
 
@@ -2787,44 +2757,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as CanvasCallback);
 
       expect(changeSpy).toHaveBeenCalledWith(data);
-    });
-  });
-
-  describe('updateAnnotationReviewCallback', () => {
-    it('should updateAnnotationReviewStyle', () => {
-      const target: any = {
-        searchId: '_searchId_',
-        className: '_className_',
-        selectId: '_selectId_',
-      };
-
-      createComponent().onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
-        data: { target },
-      } as CanvasCallback);
-
-      expect(canvasManager.updateAnnotationReviewStyle).toHaveBeenCalledWith(target);
-    });
-
-    it('should updateSelectedMatches', () => {
-      const target: any = {
-        searchId: 'search-Id1',
-        className: 'match1',
-        selected: false,
-      };
-      const selectedMatches: MatchSelection[] = [
-        {
-          searchId: 'search-Id1',
-          className: 'match1',
-          selected: false,
-        },
-      ];
-      createComponent().onNotifyUser({
-        name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
-        data: { target },
-      } as CanvasCallback);
-
-      expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
     });
   });
 

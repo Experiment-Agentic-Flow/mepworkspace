@@ -51,6 +51,8 @@ describe('ConvertOptionsComponent', () => {
     projectAndPanelName: [],
     wirefillSpec: '',
     panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
   }
 
   facade = {} as IConvertOptionsFacade;

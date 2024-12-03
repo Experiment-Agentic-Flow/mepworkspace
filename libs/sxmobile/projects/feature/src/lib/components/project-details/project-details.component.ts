@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-project-details',
