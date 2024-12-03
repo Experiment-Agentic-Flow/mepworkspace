@@ -156,8 +156,6 @@ const getSuggestedScale = createSelector(getScales, getCalibratedDrawingScale, (
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
-const getIsDrawingSwapComplete = createSelector(getDrawingsState, (state) => state.isDrawingSwapComplete);
-const getIsDrawingSwapError = createSelector(getDrawingsState, (state) => state.isDrawingSwapError);
 
 const getLoadDrawingsWithAnnotationsSuccess = createSelector(
   getDrawingsState,
@@ -298,24 +296,16 @@ export const drawingsQuery = {
   getCalibratedDrawingScale,
   getSuggestedScale,
   getIsDigitalDrawing,
-  getIsDrawingSwapComplete,
-  getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,
   getActiveSort,
-
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
   getBusy,
-
   getDrawingsListFilterText,
-
   getRenameContext,
-
   getDrawingOverlayList,
   getDrawingsRealigned,
-
   getCurrentDrawingsSelection,
-
   getCurrentActiveDrawings,
   getCurrentActiveAndInactiveDrawings,
   getActiveDrawingsFilesAndFolders,

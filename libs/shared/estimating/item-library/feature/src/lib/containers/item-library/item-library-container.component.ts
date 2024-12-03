@@ -1,11 +1,10 @@
-import { Component, Signal, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, Signal, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
@@ -48,11 +47,10 @@ export class ItemLibraryContainerComponent {
       },
     });
 
-    this.showBusy = toSignal(
-      this.importItemsFacade.importStatus$.pipe(
-        map((status) => status === ImportItemsStatus.confirmingImport || status === ImportItemsStatus.importCancelling)
-      )
-    );
+    this.showBusy = computed(() => {
+      const importStatus = this.importItemsFacade.importStatus();
+      return importStatus === ImportItemsStatus.confirmingImport || importStatus === ImportItemsStatus.importCancelling;
+    });
 
     this.importItemsFacade.confirmImportFailed$.pipe(takeUntilDestroyed()).subscribe((_) => {
       this.toastService.error(
@@ -60,15 +58,10 @@ export class ItemLibraryContainerComponent {
       );
     });
 
-    this.importItemsFacade.importStatus$
-      .pipe(
-        takeUntilDestroyed(),
-        filter((status) => status == ImportItemsStatus.importSuccess)
-      )
-      .subscribe((_) => {
-        this.contentListOptions.refresh?.emit();
-        this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
-      });
+    this.importItemsFacade.confirmImportSuccess$.pipe(takeUntilDestroyed()).subscribe((_) => {
+      this.contentListOptions.refresh?.emit();
+      this.toastService.success(this.translocoService.translate(`${featureScopeName}.importItems.importSuccess`));
+    });
   }
 
   canDeactivate() {
