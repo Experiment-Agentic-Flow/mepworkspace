@@ -107,7 +107,6 @@ export class CustomItemGridColumnDefinition {
       cellTemplate: 'precisionTwoCell',
       validationRules: [
         createRangeRule({
-          max: 99999.0,
           min: 0.0,
           message: this.translocoService.translate('takeoffCustomItemsFeature.priceValidationMessage'),
         }),

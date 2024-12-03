@@ -5,7 +5,6 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable, of } from 'rxjs';
 
-
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
   customer$: Observable<Customer>;

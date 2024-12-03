@@ -6,7 +6,7 @@ import DevExpress from 'devextreme';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProjectsService } from '@hcworkspace/sxmobile/projects/feature';
-import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
+import { DeviceWidth, DeviceHeight } from '@hcworkspace/sxmobile/shared/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { filter, map, mergeMap } from 'rxjs/operators';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -175,8 +175,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @HostListener('window:resize', ['$event'])
   onResize() {
-    this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth;
+    const isMobileLandscape = this.isMobileLandscape();
+    this.mobileView = window.innerWidth < DeviceWidth.cardViewMobileMaxWidth || isMobileLandscape;
     this.tabletView = !this.mobileView;
+  }
+
+  isMobileLandscape(): boolean {
+    const isLandscape = window.matchMedia('(orientation: landscape)').matches;
+    const mobileHeight = window.innerHeight < DeviceHeight.mobileMaxHeight;
+    return isLandscape && mobileHeight;
   }
 
   onSearch($event) {
