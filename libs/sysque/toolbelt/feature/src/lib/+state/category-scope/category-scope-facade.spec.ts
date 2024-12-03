@@ -473,11 +473,15 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
+    // Arrange
     const itemId: string = '';
+    const selectedSystem: string = 'selectedSystem';
 
-    facade.downloadFitting(itemId);
+    // Act
+    facade.downloadFitting(itemId, selectedSystem);
 
-    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(itemId);
+    // Assert
+    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(itemId, selectedSystem);
   });
 
   it('should get tooltip item info', () => {
@@ -1265,6 +1269,6 @@ describe('CategoryScopeFacade', () => {
     facade.showReportIssue(fittingId);
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, fittingId);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, [fittingId]);
   });
 });

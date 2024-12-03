@@ -1,18 +1,15 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubgroupComponent } from './subgroup.component';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
 
 describe('SubgroupComponent', () => {
   let component: SubgroupComponent;
   let fixture: ComponentFixture<SubgroupComponent>;
-  let foo: SubContractorGroup;
-
-  foo = { id: '',
+  let subContractorGroup: SubContractorGroup = {
+    id: '',
     name: '',
     subtotal: 0,
     tax: 0,
@@ -21,32 +18,28 @@ describe('SubgroupComponent', () => {
     calculated: true,
     subContractors: null,
     total: 0,
-    deleted: false
+    deleted: false,
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports:[ 
-        DevextremeTestDoublesModule, 
-        FormsModule, 
+      imports: [
+        DevextremeTestDoublesModule,
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-       
       ],
-      declarations: [ SubgroupComponent ]
-    })
-    .compileComponents();
-  }));
+      declarations: [SubgroupComponent],
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubgroupComponent);
     component = fixture.componentInstance;
-    component.subGroup = foo;
+    component.subGroup = subContractorGroup;
     fixture.detectChanges();
   });
 

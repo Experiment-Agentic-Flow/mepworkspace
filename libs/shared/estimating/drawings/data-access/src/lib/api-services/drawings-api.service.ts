@@ -97,10 +97,6 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }
 
-  createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
-    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
-  }
-
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   }

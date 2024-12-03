@@ -2739,29 +2739,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('cloneAndUnlinkAnnotations', () => {
-    it('cloneAndUnlinkAnnotations should reset isCloneAndUnlinkAnnotationsComplete and isCloneAndUnlinkAnnotationsError', () => {
-      const action = annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
-      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
-    });
-
-    it('cloneAndUnlinkAnnotationsSuccess should set isCloneAndUnlinkAnnotationsComplete to true', () => {
-      const action = annotationsActions.cloneAndUnlinkAnnotationsSuccess();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(true);
-      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
-    });
-
-    it('cloneAndUnlinkAnnotationsError should set isCloneAndUnlinkAnnotationsError to true', () => {
-      const action = annotationsActions.cloneAndUnlinkAnnotationsError();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
-      expect(result.isCloneAndUnlinkAnnotationsError).toBe(true);
-    });
-  });
-
   describe('unlinkTakeoffsSuccess', () => {
     let state: AnnotationsState;
 

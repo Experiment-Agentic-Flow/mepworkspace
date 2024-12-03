@@ -108,7 +108,7 @@ export const setCommodityActive = createAction(
 
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
-  props<{ item: FacetsItem; dropdownId: string }>()
+  props<{ items: FacetsItem[]; dropdownId: string }>()
 );
 
 export const toggleDropdownOptions = createAction(
@@ -143,3 +143,5 @@ export const loadProjectByIdFailure = createAction(
 );
 
 export const refreshFacets = createAction('[Projects] Refresh facets');
+
+export const clearAllFilters = createAction('[Projects] Clear All Filters');
