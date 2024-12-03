@@ -234,18 +234,11 @@ export const projectsReducer = createReducer(
       commodity: state?.facets?.commodity.map((item) => (commodityFilter === item.value ? { ...item, active } : item)),
     },
   })),
-  on(projectsActions.applyDropdownFilter, (state, { item, dropdownId }) => ({
+  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => ({
     ...state,
     facets: {
       ...state.facets,
-      [dropdownId]: state.facets[dropdownId]?.map((facetItem) =>
-        facetItem.value === item.value
-          ? {
-              ...facetItem,
-              active: item.active,
-            }
-          : facetItem
-      ),
+      [dropdownId]: items,
     },
   })),
   on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
@@ -323,5 +316,15 @@ export const projectsReducer = createReducer(
       facets: initialState.facets,
     },
     facets: initialState.facets,
+  })),
+
+  on(projectsActions.clearAllFilters, (state, action) => ({
+    ...state,
+    facets: {
+      ...state?.facets,
+      commodity: state?.facets?.commodity.map((item) => (item.active ? { ...item, active: false } : item)),
+      material: state?.facets?.material?.map((item) => (!item.active ? { ...item, active: true } : item)),
+      size: state?.facets?.size?.map((item) => (!item.active ? { ...item, active: true } : item)),
+    },
   }))
 );

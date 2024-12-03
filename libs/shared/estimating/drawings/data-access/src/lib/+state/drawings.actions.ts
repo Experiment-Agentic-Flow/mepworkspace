@@ -167,17 +167,10 @@ export const resetConvertDrawings = createAction(
   '[Drawings] Reset Convert Drawings'  
 );
 
-export const createDrawingVersion = createAction(
-  '[Drawings] Create Drawing Version',
-  props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()
-);
-
 export const createDrawingVersionSuccess = createAction(
   '[Drawings] Create Drawing Version Success',
   props<{ activeVersionId: string; inactiveVersionId: string }>()
 );
-
-export const createDrawingVersionError = createAction('[Drawings] Create Drawing Version Error');
 
 export const editDrawingStatus = createAction(
   '[Drawings] Edit Drawing Status',

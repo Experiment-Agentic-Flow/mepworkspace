@@ -87,18 +87,18 @@ export class ContentProviderFactory {
       })
     );
 
-    this.assembliesContentProviders$ = this.licenseFacade.license$
-      .pipe(
+    this.assembliesContentProviders$ = combineLatest([
+      this.licenseFacade.license$.pipe(
         filter((license) => !!license),
         map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
-      )
-      .pipe(
-        withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
-        takeUntil(this.unsubscribe$),
-        map(([isWorkbenchAssembliesEnabled, featureTopazUserPricing]) => {
-          return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled, featureTopazUserPricing);
-        })
-      );
+      ),
+      this.featureFlagsApi.featureTopazUserPricing$
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isWorkbenchAssembliesEnabled, featureTopazUserPricing]) => {
+        return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled, featureTopazUserPricing);
+      })
+    );
 
     this.libraryContentProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
