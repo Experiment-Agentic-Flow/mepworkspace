@@ -1,11 +1,12 @@
 import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { mainRoutes, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { DOCUMENT } from '@angular/common';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-sidebar',
@@ -15,24 +16,6 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
 export class SidebarComponent implements OnInit, OnDestroy {
   @ViewChild('sidebar') sidebar: ElementRef;
   @Input() projects: ProcurementProject[];
-  mainRoutes = [
-    {
-      id: 'projects',
-      route: '/projects',
-      title: 'Projects',
-      active: false,
-      expanded: false,
-      img: './assets/icons/folder-outline-black.svg',
-    },
-    {
-      id: 'requisitions',
-      title: 'Requisitions',
-      route: 'requisitions',
-      active: false,
-      expanded: false,
-      img: './assets/icons/clipboard-black.svg',
-    },
-  ];
   projectsExpanded: boolean = false;
   allUserProjectsItems: ProcurementProject[];
   private activeProject: ProcurementProject;
@@ -40,6 +23,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private activeMainRoute: string;
   private documentClickListener: () => void;
   private unsubscribe$ = new Subject<void>();
+  protected readonly mainRoutes = mainRoutes;
 
   constructor(
     private navigationFacade: NavigationFacade,
@@ -55,8 +39,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.mainRouteInitial();
     this.subscribeOnProjectsItems();
-    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$), take(1)).subscribe((next) => {
       this.projectsExpanded = next === this.mainRoutes[0].id;
       this.activeMainRoute = next;
     });
@@ -74,6 +59,36 @@ export class SidebarComponent implements OnInit, OnDestroy {
       .subscribe((projects: ProcurementProject[]) => {
         this.allUserProjectsItems = [...projects];
       });
+  }
+
+  mainRouteInitial(): void {
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      const paramsArray = this.router.url.split('/');
+      const mainRouteName = paramsArray[1];
+      this.handleRouteChange(mainRouteName, paramsArray);
+    });
+  }
+
+  private handleRouteChange(mainRouteName: string, paramsArray: string[]): void {
+    switch (mainRouteName) {
+      case this.mainRoutes[1].id:
+        this.projectsFacade.resetSelectedProject();
+        this.setActiveRoute(this.mainRoutes[1].id);
+        break;
+      case this.mainRoutes[0].id:
+        this.selectProject(paramsArray[2]);
+        this.setActiveRoute(this.mainRoutes[0].id);
+        break;
+    }
+  }
+
+  private setActiveRoute(routeId: string): void {
+    this.projectsFacade.setActiveMainRoute(routeId);
+  }
+
+  private selectProject(projectId: string): void {
+    const activeProject = this.projects.find((project) => project.id === projectId);
+    this.projectsFacade.setSelectedProject(activeProject);
   }
 
   changeMainRoute(routeId: string, updateState = true) {
@@ -109,8 +124,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
     }
   }
 
-  isActiveMainRoute(route: string, routeId: string): boolean {
-    return this.router.url === route || this.activeMainRoute === routeId;
+  isActiveMainRoute(routeId: string): boolean {
+    return this.activeMainRoute === routeId;
   }
 
   isActiveProject(projectId: string): boolean {
