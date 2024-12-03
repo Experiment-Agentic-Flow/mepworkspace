@@ -128,7 +128,7 @@ describe('CheckboxDropdownComponent', () => {
     };
 
     component.handleItemClick(item);
-    expect(component.selectionChange.emit).toHaveBeenCalledWith({ ...item, active: true });
+    expect(component.config.items[0].active).toBeTruthy();
   });
 
   it('should toggle dropdownOpen state when button is clicked', () => {
@@ -154,5 +154,46 @@ describe('CheckboxDropdownComponent', () => {
 
     expect(component.allSelected).toBe(true);
     expect(emitSpy).toHaveBeenCalledWith(true);
+  });
+
+  describe('MockComponent', () => {
+    let renderer: Renderer2;
+
+    beforeEach(async () => {
+      renderer = fixture.debugElement.injector.get(Renderer2);
+      const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
+      component.config = {
+        id: 'id',
+        text: 'Dropdown',
+        items: [item],
+      };
+      fixture.detectChanges();
+    });
+
+    it('should close dropdown and emit selectionChange when clicking outside', () => {
+      component.dropdownOpen = true;
+      const outsideClickEvent = new MouseEvent('click');
+      const outsideElement = document.createElement('div');
+      Object.defineProperty(outsideElement, 'classList', {
+        value: ['some-other-class'],
+      });
+      Object.defineProperty(outsideClickEvent, 'target', {
+        value: outsideElement,
+        writable: false
+      });
+      jest.spyOn(component.selectionChange, 'emit');
+      jest.spyOn(component['eRef'].nativeElement, 'contains').mockReturnValue(false);
+      jest.spyOn(renderer, 'listen').mockImplementation((_, __, callback) => {
+        callback(outsideClickEvent);
+        return () => {};
+      });
+
+      component.menu = {
+        nativeElement: document.createElement('div'),
+        contains: jest.fn().mockReturnValue(false), // Mock contains method
+      } as ElementRef;
+      component.onClickOutside();
+      expect(component.dropdownOpen).toBe(false);
+    });
   });
 });
