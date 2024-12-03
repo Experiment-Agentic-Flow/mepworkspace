@@ -88,4 +88,8 @@ describe('Projects Actions', () => {
       '[Projects] Set Selected Product'
     );
   });
+
+  it('should return clearAllFilters action', () => {
+    expect(ProjectsActions.clearAllFilters().type).toBe('[Projects] Clear All Filters');
+  });
 });
