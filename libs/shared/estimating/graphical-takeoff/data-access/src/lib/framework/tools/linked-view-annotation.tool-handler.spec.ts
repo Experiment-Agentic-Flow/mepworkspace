@@ -6,7 +6,6 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import CallbackInvoker from '../core/callback-invoker';
@@ -70,7 +69,6 @@ describe('LinkedViewAnnotationToolHandler', () => {
   });
 
   afterEach(() => {
-    ActiveRun.run = [];
     jest.clearAllMocks();
   });
 
@@ -195,7 +193,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       });
       jest.spyOn(tool, 'resetLinkAnnotations');
       jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
-      jest.spyOn(ObjectUtils, 'destroy');
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
       tool.addLink(event);
 
       tool.cancelRun({ isExternal: null });
@@ -207,8 +205,8 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
 
     it('should not call destroy if there are no linked annotations to destroy ', () => {
-      jest.spyOn(tool, 'resetLinkAnnotations');
-      jest.spyOn(ObjectUtils, 'destroy');
+      jest.spyOn(tool, 'resetLinkAnnotations').mockImplementation();
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
       tool.cancelRun({ isExternal: null });
 
