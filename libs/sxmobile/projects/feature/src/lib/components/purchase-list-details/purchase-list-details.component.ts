@@ -38,7 +38,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
   totalItems$: Observable<number>;
-  commodity$: Observable<FacetsItem[]>;
+  commodityFilters: FacetsItem[] = [];
   materialDropdown: CheckboxDropdownConfig;
   sizeDropdown: CheckboxDropdownConfig;
   toggleConfigs: ToggleConfigItem[] = [
@@ -114,8 +114,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     const areAllSizeItemsSelected = this.sizeDropdown?.items?.every((item) => item.active);
     const isMaterialFilterActive = this.materialDropdown && !areAllMaterialItemsSelected;
     const isSizeFilterActive = this.sizeDropdown && !areAllSizeItemsSelected;
+    const isCommodityFilterActive = this.commodityFilters.some((item) => item.active);
 
-    return this.activeCommodity || isMaterialFilterActive || isSizeFilterActive;
+    return isCommodityFilterActive || isMaterialFilterActive || isSizeFilterActive;
   }
 
   constructor(
@@ -132,7 +133,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.setBreadcrumbs();
     this.setIndustry();
 
-    this.commodity$ = this.projectsFacade.commodity$;
     this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
     this.projectsFacade.getProductsItemsLength$
       .pipe(
@@ -191,6 +191,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe((commodityFilters: string[]) => {
         this.activeCommodity = !!commodityFilters?.length;
       });
+
+    this.projectsFacade.commodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: FacetsItem[]) => {
+      this.commodityFilters = commodityFilters;
+    });
+
     this.subscribeToProducts();
     this.subscribeOnScrollAndResize();
   }
