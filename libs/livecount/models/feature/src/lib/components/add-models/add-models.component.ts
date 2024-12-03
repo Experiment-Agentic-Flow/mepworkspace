@@ -10,6 +10,7 @@ import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-proper
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from 'libs/livecount/models/models-flags';
 
 @Component({
   selector: 'mep-add-models',
@@ -39,7 +40,7 @@ export class AddModelsComponent {
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
   selectedTemplate = "";
-  public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_AddModelTemplate');
+  public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
