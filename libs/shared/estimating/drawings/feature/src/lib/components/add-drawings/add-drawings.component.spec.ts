@@ -10,7 +10,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { NO_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -812,6 +812,39 @@ describe('AddDrawingsComponent', () => {
 
       expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: false }]);
       expect(console.error).toHaveBeenCalledWith('upload to Connect failed');
+    });
+
+    it('should still upload to MEP services, if the user does not have access to the Connect project', async function () {
+      // Create a mock File object
+      const fileContent = 'mock content';
+      const fileName = 'mock_filename.pdf';
+      const fileType = 'pdf';
+      const mockFile = new File([fileContent], fileName, { type: fileType });
+      spyOnProperty(projectsApi, 'permissionDeniedProjectsIds$', 'get').and.returnValue(of([]));
+      (drawingsFacade.uploadDrawings as jasmine.Spy).and.callFake(async (files) => {
+        const connectFileId = await files[0].connectFileId;
+        expect(connectFileId).toBeUndefined();
+      });
+      stateService.selectedProject$ = of({
+        id: 'selected_project_Id',
+        name: 'selected_project_name',
+        rootId: project_root_Id,
+        access: NO_ACCESS,
+      } as ProjectResponse);
+
+      createComponent();
+
+      expect(component.uploadMoreEnabled).toBeFalse();
+
+      await component.onFileUploaded(mockFile);
+
+      expect(projectFilesFacade.uploadFileToConnect).not.toHaveBeenCalled();
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledOnceWith(
+        [{ blob: mockFile, fileName: 'mock_filename.pdf', connectFileId: jasmine.any(Promise) }],
+        'selected_estimate_Id'
+      );
+      expect(component.filesToUpload).toEqual([{ name: fileName, uploadInProgress: false, uploadSuccessIcon: true }]);
+      expect(component.uploadMoreEnabled).toBeTrue();
     });
 
     it('should still upload to MEP services, if the user does not have permissions to upload to the selected Connect project', async function () {
