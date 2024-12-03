@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 
@@ -10,11 +11,8 @@ import { map } from 'rxjs';
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
 })
 export class CompareDrawingsToolbarComponent {
-  @Input() originalDrawingName: string;
-  @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
-  @Input() isInRealignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() canCopyAllAnnotations: boolean;
@@ -27,8 +25,13 @@ export class CompareDrawingsToolbarComponent {
   @Output() saveOverlay = new EventEmitter<void>();
   @Output() realignDrawingOverlay = new EventEmitter<void>();
 
+  readonly originalDrawingName = this.drawingCompareFacade.drawingCompareConfig().originalDrawing.name;
+  readonly revisedDrawingName = this.drawingCompareFacade.drawingCompareConfig().revisedDrawing.name;
+  readonly isInRealignMode = this.drawingCompareFacade.drawingCompareConfig()?.realignMode;
+
   constructor(
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private drawingCompareFacade: DrawingCompareFacade
   ) {}
 
   DrawingCompareMode: any = DrawingCompareMode;

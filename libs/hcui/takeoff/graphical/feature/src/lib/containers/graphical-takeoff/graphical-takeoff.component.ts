@@ -13,11 +13,11 @@ import {
   AnnotationGroupType,
   CrudOperation,
   DescriptionByTakeoffIds,
-  DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -66,7 +66,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   disableBottomPanel$ = new BehaviorSubject(false);
   selectedEstimateLineItem: EstimateLineItem;
-  drawingCompareConfig: DrawingCompareConfig;
   private splitSizeStorageKey: string;
   isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
@@ -108,7 +107,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -643,16 +643,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(): void {
     this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
-    this.drawingCompareConfig = undefined;
+    this.drawingCompareApi.setDrawingCompareConfig(null);
     this.navigationFacade.setIsSidebarShown(true);
 
     //If message is null then the user pressed cancel, so no error required

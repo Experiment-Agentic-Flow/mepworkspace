@@ -1,3 +1,4 @@
+import { DrawingCompareFacade } from './../../../../../data-access/src/lib/+state/drawing-compare.facade';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, ViewChild } from '@angular/core';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
@@ -38,8 +39,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
-  @Input() drawingCompareConfig: DrawingCompareConfig;
-
   activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
@@ -55,6 +54,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
+  readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig();
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
@@ -65,6 +65,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private dialogService: MepDialogService,
+    private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
@@ -139,7 +140,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           }
         }
       });
-    
+
     this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
       if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
         if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
@@ -152,7 +153,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
       }
     });
-    
+
 
     this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.refreshDrawingsInProgress) {
@@ -185,6 +186,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
   onCancelDrawingCompareMode() {
     this.deactivateDrawingCompareMode(null);
+    this.drawingCompareFacade.setRealignDrawingOverlay(null);
   }
 
   deactivateDrawingCompareMode(success?: boolean): void {
@@ -312,6 +314,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
           if (drawingsRealigned) {
             this.deactivateDrawingCompareMode(null);
+            this.drawingCompareFacade.setRealignDrawingOverlay(null);
           }
         });
       }

@@ -15,7 +15,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
 })
 export class DrawingCompareSetupContainerComponent {
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>(); //TODO: Set in drawing compare state to avoid output HON-29716
+  @Output() activateDrawingCompareMode = new EventEmitter<any>();
 
   activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
@@ -109,9 +109,9 @@ export class DrawingCompareSetupContainerComponent {
     this.showScaleChangeNotificationPopUp = false;
   }
 
-  realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
+  realignDrawings() {
+    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.drawingCompareFacade.realignDrawingOverlay().initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.drawingCompareFacade.realignDrawingOverlay().revisedDrawingId);
 
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {
@@ -119,7 +119,8 @@ export class DrawingCompareSetupContainerComponent {
         revisedDrawing: revisedDrawing,
         realignMode: true,
       };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+      this.drawingCompareFacade.setDrawingCompareConfig(drawingCompareConfig);
+      this.activateDrawingCompareMode.emit();
     }
   }
 
@@ -144,7 +145,8 @@ export class DrawingCompareSetupContainerComponent {
         revisedDrawing: this.revisedDrawingForCompare,
         realignMode: false,
       };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+      this.drawingCompareFacade.setDrawingCompareConfig(drawingCompareConfig);
+      this.activateDrawingCompareMode.emit();
     }
   }
 }
