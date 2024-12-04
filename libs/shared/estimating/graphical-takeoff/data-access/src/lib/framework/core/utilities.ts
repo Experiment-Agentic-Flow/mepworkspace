@@ -1,8 +1,6 @@
 import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   FabricAnnotation,
@@ -38,7 +36,6 @@ export default class Utilities implements OnDestroy {
   private static borderOverride: { color: string; scaleFactor: number };
 
   constructor(
-    private autocountApi: AutocountApi,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -255,11 +252,6 @@ export default class Utilities implements OnDestroy {
       takeoffInProgress?.isLinkToEstimatingStep &&
       !this.annotationObjectInfo.canBeLinkedWithEstimating(object, takeoffInProgress.annotationGroupType)
     ) {
-      return false;
-    }
-
-    const autocountContext = this.autocountApi.activeContext();
-    if (autocountContext.type === AutocountContextType.ReviewingOnDrawing) {
       return false;
     }
 
