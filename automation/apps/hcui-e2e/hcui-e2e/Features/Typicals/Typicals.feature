@@ -68,7 +68,7 @@ Examples:
 
 Scenario:Add Item to existing Typicals
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a typical in an estimate 
+  And the estimator creates an estimate with items and typical 
   When the estimator adds an item to existing typical
   Then typical should be updated in audit trail grid
   And items added to typicals doesn't exist in Audit Trail grid
@@ -79,10 +79,54 @@ Examples:
 
 Scenario:Delete Typicals
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates an estimate,items and typical in full screen
+  And the estimator creates a typical in an estimate
   When the estimator deletes a typical
   Then deleted typical should not be displayed in audit trail grid
 
+  Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Edit Typicals - Change name,delete item and update quantity for same wbs category and tag
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator edits a typical
+  Then edited typical values should be updated in audit trail grid
+  And edited typical values should be displayed correct in edit typical dialog
+    
+  Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Edit Typicals - Set quantities of all wbs tags to 0
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator sets the quantity of wbs tags to zero
+  Then the count and total should be updated in audit trail grid
+  And edited quantity should be displayed correctly in edit typical dialog
+    
+  Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Edit Typicals - Delete all item from items tag
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator deletes all items from items grid
+  Then the count price labor and total should be updated in audit trail grid
+  And items should be deleted from edit typical dialog
+    
+  Examples:
+  | regionIndustry |
+  | USElec        |
+
+Scenario:Edit Typicals - Change name,delete item and update quantity for different wbs category and tag
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate,different category wbs tags,items and typical in full screen
+  When the estimator edits a typical assigning quantity to different wbs category tag
+  Then edited typical values should be updated in audit trail grid
+  And edited wbs category and quantity should be displayed correctly in edit typical dialog
+    
   Examples:
   | regionIndustry |
   | USElec        |
