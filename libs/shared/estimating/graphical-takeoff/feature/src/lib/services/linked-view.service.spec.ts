@@ -1,13 +1,24 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import {
+  CanvasManager,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
 import { LinkedViewService } from './linked-view.service';
 
 describe('LinkedViewService', () => {
   let canvasManager: CanvasManager;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+    setCanvasTool: jest.fn(),
+    canvasTool: signal<CanvasTool>(undefined),
+    canvasTool$: EMPTY,
+  });
 
   let annotationsFacade: AnnotationsFacade = MockService(AnnotationsFacade);
 
@@ -18,6 +29,7 @@ describe('LinkedViewService', () => {
       providers: [
         LinkedViewService,
         { provide: CanvasManager, useFactory: () => canvasManager },
+        { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
       ],
     })
@@ -51,19 +63,19 @@ describe('LinkedViewService', () => {
     });
 
     it('should pause the linkView tool if the current step after adding is firstLinkAdded', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.firstLinkAdded,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'pauseActiveTool').mockImplementation(() => {});
 
       jest.spyOn(canvasManager, 'endRun').mockImplementation(() => {});
 
-      const expectedResult = <any>[
-        {
-          linkedViewAnnotationGroup: { id: '1234' },
-          viewport: { a: 0, b: 1, c: 2, d: 3, tx: 123, ty: 3445 },
-        },
-      ];
-      service.currentStep = LinkedViewStep.started;
       service.linkAdded(<any>{ id: '1234' }, { a: 0, b: 1, c: 2, d: 3, tx: 123, ty: 3445 });
 
       expect(canvasManager.pauseActiveTool).toHaveBeenCalled();
@@ -71,9 +83,15 @@ describe('LinkedViewService', () => {
     });
 
     it('should call end run and save the linked view if the current step after adding a link is secondLinkAdded and resume the active tool', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.secondLinkAdded,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
       const canvasManager = TestBed.inject(CanvasManager);
-      service.currentStep = LinkedViewStep.firstLinkAdded;
       jest.spyOn(canvasManager, 'pauseActiveTool').mockImplementation(() => {});
       jest.spyOn(canvasManager, 'endRun').mockImplementation(() => {});
       jest.spyOn(service, 'saveLinkedView').mockReturnValue();
@@ -118,18 +136,30 @@ describe('LinkedViewService', () => {
       ];
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'resumeActiveTool').mockImplementation(() => {});
-      service.currentStep = LinkedViewStep.firstLinkAdded;
 
       service.resetTemporaryLinkedViews();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.notStarted);
-      expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        {
+          name: AnnotationGroupType.linkedView,
+          paused: false,
+          currentStep: LinkedViewStep.notStarted,
+        },
+        false
+      );
       expect(service.temporaryLinks.length).toBe(0);
     });
   });
 
   describe('beginLinkingViews', () => {
     it('should set temporaryLinks to an empty list, should set linkedView tool to not be paused., should set the current step to started', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.notStarted,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
       service.temporaryLinks = <any>[
         { id: '1234', drawingId: 'draw_1' },
@@ -137,67 +167,115 @@ describe('LinkedViewService', () => {
       ];
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'resumeActiveTool').mockImplementation(() => {});
-      service.currentStep = LinkedViewStep.notStarted;
 
       service.beginLinkingViews();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.started);
-      expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { ...tool, currentStep: LinkedViewStep.started },
+        false
+      );
       expect(service.temporaryLinks.length).toBe(0);
     });
   });
 
   describe('setCurrentStep', () => {
     it('should set current step to started if current step is notStarted', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.started,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.started;
 
       service.setCurrentStep();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.firstLinkAdded);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { ...tool, currentStep: LinkedViewStep.firstLinkAdded },
+        false
+      );
     });
 
     it('should set current step to started if current step is null', () => {
+      const tool = { name: AnnotationGroupType.linkedView, paused: false, currentStep: undefined } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = null;
 
       service.setCurrentStep();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.started);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { ...tool, currentStep: LinkedViewStep.started },
+        false
+      );
     });
 
     it('should set current step to firstLinkAdded if current step is started', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.started,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.started;
 
       service.setCurrentStep();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.firstLinkAdded);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { ...tool, currentStep: LinkedViewStep.firstLinkAdded },
+        false
+      );
     });
 
     it('should set current step to secondLinkAdded if current step is firstLinkAdded', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.firstLinkAdded,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.firstLinkAdded;
 
       service.setCurrentStep();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.secondLinkAdded);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { ...tool, currentStep: LinkedViewStep.secondLinkAdded },
+        false
+      );
     });
 
     it('should set current step to notStarted if current step is secondLinkAdded', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.secondLinkAdded,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.secondLinkAdded;
 
       service.setCurrentStep();
 
-      expect(service.currentStep).toEqual(LinkedViewStep.notStarted);
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+        { ...tool, currentStep: LinkedViewStep.notStarted },
+        false
+      );
     });
   });
 
   describe('isLinkingInProgress', () => {
     it('should return true if the current step is started', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.started,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.started;
 
       const inProgress = service.isLinkingInProgress();
 
@@ -205,8 +283,14 @@ describe('LinkedViewService', () => {
     });
 
     it('should return true if the current step is firstLinkAdded', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.firstLinkAdded,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.firstLinkAdded;
 
       const inProgress = service.isLinkingInProgress();
 
@@ -214,8 +298,14 @@ describe('LinkedViewService', () => {
     });
 
     it('should return false if the current step is secondLinkAdded', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.secondLinkAdded,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.secondLinkAdded;
 
       const inProgress = service.isLinkingInProgress();
 
@@ -223,8 +313,14 @@ describe('LinkedViewService', () => {
     });
 
     it('should return false if the current step is notStarted', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: LinkedViewStep.notStarted,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = LinkedViewStep.notStarted;
 
       const inProgress = service.isLinkingInProgress();
 
@@ -232,8 +328,14 @@ describe('LinkedViewService', () => {
     });
 
     it('should return false if the current step is null', () => {
+      const tool = {
+        name: AnnotationGroupType.linkedView,
+        paused: false,
+        currentStep: null,
+      } as CanvasTool;
+      const toolSignal = signal(tool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
       const service = TestBed.inject(LinkedViewService);
-      service.currentStep = null;
 
       const inProgress = service.isLinkingInProgress();
 
