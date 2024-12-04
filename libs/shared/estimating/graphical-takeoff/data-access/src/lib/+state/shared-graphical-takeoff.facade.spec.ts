@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -491,15 +492,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.canvasTool = signal({ name: AnnotationGroupType.linkedView, paused: false });
+      subject.canvasTool = signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false });
       jest.spyOn(subject, 'cancelRun');
 
-      subject.setCanvasTool({ name: AnnotationGroupType.linkedView, paused: true }, false);
+      subject.setCanvasTool({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true }, false);
 
       expect(subject.cancelRun).not.toHaveBeenCalled();
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({
-          canvasTool: { name: AnnotationGroupType.linkedView, paused: true },
+          canvasTool: { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true },
         })
       );
     });
