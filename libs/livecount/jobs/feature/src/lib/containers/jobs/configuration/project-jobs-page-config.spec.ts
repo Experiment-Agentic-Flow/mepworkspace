@@ -91,7 +91,7 @@ describe('JobsGridConfig', () => {
 
   it('should have resetSelectedData method that is empty', () => {
     jobsPageConfig.resetSelectedData();
-    expect().nothing(); // the method body is empty so there is nothing to assert
+    expect.anything(); // the method body is empty so there is nothing to assert
   });
 
   it('should change the estimate status as "None" for unknown statuses', () => {
