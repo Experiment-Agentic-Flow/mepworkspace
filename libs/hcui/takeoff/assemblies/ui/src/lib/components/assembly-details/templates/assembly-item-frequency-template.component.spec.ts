@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { AssemblyItemFrequencyCellTemplateComponent } from './assembly-item-frequency-template.component';
-import { validateDevExtremeLicense } from 'devextreme-validator'; 
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 
@@ -68,9 +68,9 @@ describe('AssemblyItemFrequencyCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const frequnecyCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const frequnecyCell = fixture.nativeElement.querySelector('.dx-template-wrapper');
 
-    expect(frequnecyCell.innerText).toEqual('1.12');
+    expect(frequnecyCell.innerHTML).toEqual(' 1.12 ');
   }));
 
   it('should show tooltip for frequency cell', fakeAsync(() => {
