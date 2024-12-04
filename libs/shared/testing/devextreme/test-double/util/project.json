@@ -6,17 +6,17 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/testing/devextreme/test-double/util/src/test.ts",
         "tsConfig": "libs/shared/testing/devextreme/test-double/util/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/testing/devextreme/test-double/util/karma.conf.js",
+        "jestConfig": "libs/shared/testing/devextreme/test-double/util/jest.config.ts",
         "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-testing-devextreme-test-double-util"]
+      "outputs": ["{workspaceRoot}/testreports/shared-testing-devextreme-test-double-util"]    
     },
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/shared/testing/devextreme/test-double/util/**/*.ts",

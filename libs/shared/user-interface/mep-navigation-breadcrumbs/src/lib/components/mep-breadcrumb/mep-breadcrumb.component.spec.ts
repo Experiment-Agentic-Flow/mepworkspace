@@ -6,12 +6,12 @@ import { Router } from '@angular/router';
 describe('NavigationBreadcrumbsComponent', () => {
   let component: MepBreadcrumbComponent;
   let fixture: ComponentFixture<MepBreadcrumbComponent>;
-  const routerStub: Router = <any>{
-    navigate: () => {},
-  };
 
   beforeEach(
     waitForAsync(() => {
+      const routerStub: Router = {
+        navigate: () => { },
+      } as any;
       TestBed.configureTestingModule({
         imports: [RouterTestingModule],
         declarations: [MepBreadcrumbComponent],
@@ -32,7 +32,8 @@ describe('NavigationBreadcrumbsComponent', () => {
   });
 
   it('should route to the provided path when specified', () => {
-    const routerSpy = spyOn(routerStub, 'navigate');
+    const routerStub = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(routerStub, 'navigate');
 
     component.breadcrumbList = [{ name: 'test', path: '/test' }];
     component.itemClicked(0);
@@ -41,7 +42,8 @@ describe('NavigationBreadcrumbsComponent', () => {
   });
 
   it('should not route to the provided path when path is not specified', () => {
-    const routerSpy = spyOn(routerStub, 'navigate');
+    const routerStub = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(routerStub, 'navigate');
 
     component.breadcrumbList = [{ name: 'test', path: '' }];
     component.itemClicked(0);
