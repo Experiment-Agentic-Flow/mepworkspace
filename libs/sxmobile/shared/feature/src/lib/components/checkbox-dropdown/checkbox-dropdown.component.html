@@ -3,7 +3,7 @@
   [id]="config?.id"
   class="mobile-btn-outlined toggle-button"
   [ngClass]="{'toggle-dropdown': dropdownOpen}"
-  (click)="dropdownOpen = !dropdownOpen"
+  (click)="dropdownBtnClick()"
 >
   <div class="button-content" #toggleBtnInnerWrapper>
     <span
