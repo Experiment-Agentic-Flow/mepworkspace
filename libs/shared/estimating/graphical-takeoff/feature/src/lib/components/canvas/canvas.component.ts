@@ -12,6 +12,7 @@ import {
   ViewChild,
   computed,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -63,7 +64,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
-  @Output() canvasResized = new EventEmitter<any>();
 
   @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
   @ViewChild('backgroundCanvas') backgroundCanvasElementRef: ElementRef;
@@ -107,6 +107,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     intervalUtils.intervalUntilDestroyed(() => {
       this.captureLogRocketCanvas();
     }, 1000);
+
+    this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.setCanvasViewPort();
+    });
   }
 
   ngOnInit() {
@@ -202,7 +206,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     clearTimeout(this.resizeId);
     this.resizeId = setTimeout(() => {
       this.setCanvasViewPort();
-      this.canvasResized.emit();
     }, 100);
   }
 
@@ -362,9 +365,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
 
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
-            this.setCanvasViewPort();
-          }
           break;
         default:
           console.log('Invalid callback event type');

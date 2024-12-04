@@ -57,5 +57,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Toggle Legend': emptyProps(),
     'Set Merge Mode': props<{ isMerged: boolean }>(),
     'Set Split Mode': props<{ isSplit: boolean }>(),
+    'Calculate Canvas View Port': emptyProps(),
   },
 });
