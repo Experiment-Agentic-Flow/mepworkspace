@@ -19,6 +19,7 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -38,7 +39,6 @@ import {
   FabricLineHighlighterLineAnnotation,
   FabricManualCountTakeoffAnnotation,
   FabricReviewCircle,
-  ManualAlignStep,
   MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
@@ -3439,7 +3439,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should adjust the images position if revised image transformation is only an x and y change,
@@ -3526,7 +3526,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should set the canvas size to the sum of the height of original image and revised image height if the height is greater than the width
@@ -3736,7 +3736,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {

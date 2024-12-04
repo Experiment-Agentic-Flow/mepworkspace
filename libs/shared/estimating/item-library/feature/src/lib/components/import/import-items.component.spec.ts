@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ImportItemsComponent } from './import-items.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange } from '@angular/core';
 import { MockModule, MockService } from 'ng-mocks';
 import {
   DxFileUploaderComponent,
@@ -12,7 +12,6 @@ import {
 } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 
@@ -21,9 +20,11 @@ describe('ImportItemsComponent', () => {
   let fixture: ComponentFixture<ImportItemsComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const importItemsFacadeStub = MockService(ImportItemsFacade, {
-      selectedFile$: EMPTY,
-      importStatus$: EMPTY,
+      selectedFile: signal(undefined),
+      importStatus: signal(undefined),
     });
 
     TestBed.configureTestingModule({
@@ -168,8 +169,8 @@ describe('ImportItemsComponent', () => {
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
-        // Setting use buttons prevents the control from immediately starting an upload request
-        // In our case we only use the control for file handling / visual purposes and will handle the actual upload
+      // Setting use buttons prevents the control from immediately starting an upload request
+      // In our case we only use the control for file handling / visual purposes and will handle the actual upload
       expect(fileUploader.uploadMode).toEqual('useButtons');
     });
   });
@@ -208,7 +209,7 @@ describe('ImportItemsComponent', () => {
     [undefined, ImportItemsStatus.awaitingFileUpload, ImportItemsStatus.fileUploadCompleted].forEach((importStatus) => {
       it(`should show message for uploading the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
+        importItemsFacade.selectedFile = signal({
           id: '1',
           file: new File([''], 'test.json'),
           progressValue: 0,
@@ -217,7 +218,6 @@ describe('ImportItemsComponent', () => {
           importStatus: importStatus,
           hasError: false,
         });
-        importItemsFacade.importStatus$ = of(importStatus);
 
         initComponent();
 
@@ -235,7 +235,7 @@ describe('ImportItemsComponent', () => {
     ].forEach((importStatus) => {
       it(`should show message for processing the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
+        importItemsFacade.selectedFile = signal({
           id: '1',
           file: new File([''], 'test.json'),
           progressValue: 0,
@@ -244,7 +244,7 @@ describe('ImportItemsComponent', () => {
           importStatus: importStatus,
           hasError: false,
         });
-        importItemsFacade.importStatus$ = of(importStatus);
+        importItemsFacade.importStatus = signal(importStatus);
 
         initComponent();
 
@@ -256,7 +256,7 @@ describe('ImportItemsComponent', () => {
 
     it('should show progress bar when file is uploading', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
+      importItemsFacade.selectedFile = signal({
         id: '1',
         file: new File([''], 'test.json'),
         progressValue: 0,
@@ -275,7 +275,7 @@ describe('ImportItemsComponent', () => {
 
     it('should show selected file name', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
+      importItemsFacade.selectedFile = signal({
         id: '1',
         file: new File([''], 'test.json'),
         progressValue: 0,
@@ -303,11 +303,12 @@ describe('ImportItemsComponent', () => {
         hasError: false,
       };
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of(selectedFile);
+      importItemsFacade.selectedFile = signal(selectedFile);
       jest.spyOn(importItemsFacade, 'fileUploadCancelled');
       initComponent();
 
-      const deleteButton = fixture.debugElement.query(By.css(`[data-test-button='deleteImport']`)).nativeElement as HTMLButtonElement;
+      const deleteButton = fixture.debugElement.query(By.css(`[data-test-button='deleteImport']`))
+        .nativeElement as HTMLButtonElement;
       deleteButton.click();
 
       expect(importItemsFacade.fileUploadCancelled).toHaveBeenCalled();
@@ -317,7 +318,7 @@ describe('ImportItemsComponent', () => {
       let progressBarComponent: DxProgressBarComponent;
       beforeEach(() => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
+        importItemsFacade.selectedFile = signal({
           id: '1',
           file: new File([''], 'test.json'),
           progressValue: 50,
@@ -355,12 +356,12 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Progress Time Remaining', () => {
-    it('should show estimated time remaining when file is uploading', () => {
+    it('should show estimated progress percent value when file is uploading', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate');
 
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
+      importItemsFacade.selectedFile = signal({
         id: '1',
         file: new File([''], 'test.json'),
         progressValue: 50,
@@ -371,6 +372,7 @@ describe('ImportItemsComponent', () => {
       });
 
       initComponent();
+
       expect(translocoService.translate).toHaveBeenNthCalledWith(
         4,
         'itemLibrary.importItems.percentComplete',
@@ -381,15 +383,15 @@ describe('ImportItemsComponent', () => {
       );
     });
 
-    it('should show estimated time remaining as 0 when file upload is completed', () => {
+    it('should show estimated progress time remaining when file is uploading', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate');
 
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
+      importItemsFacade.selectedFile = signal({
         id: '1',
         file: new File([''], 'test.json'),
-        progressValue: 100,
+        progressValue: 50,
         estimatedTimeRemaining: 200,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
@@ -410,8 +412,8 @@ describe('ImportItemsComponent', () => {
 
     it('should hide the estimated time remaining when awaiting confirmation i.e. processing complete', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
+      importItemsFacade.selectedFile = signal({ file: {} } as any);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.dataStaged);
 
       initComponent();
 
@@ -457,13 +459,14 @@ describe('ImportItemsComponent', () => {
       };
 
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of(selectedFile);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStagingInProgress);
+      importItemsFacade.selectedFile = signal(selectedFile);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.dataStagingInProgress);
       jest.spyOn(importItemsFacade, 'fileImportCancelled');
 
       initComponent();
 
-      const deleteButton = fixture.debugElement.query(By.css(`[data-test-button='deleteImport']`)).nativeElement as HTMLButtonElement;
+      const deleteButton = fixture.debugElement.query(By.css(`[data-test-button='deleteImport']`))
+        .nativeElement as HTMLButtonElement;
       deleteButton.click();
 
       expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
@@ -477,7 +480,7 @@ describe('ImportItemsComponent', () => {
     describe('Progress Bar', () => {
       it('should mark the progress bar as invalid when an error has occured', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
+        importItemsFacade.selectedFile = signal({
           file: {},
           hasError: true,
         } as any);
@@ -490,7 +493,7 @@ describe('ImportItemsComponent', () => {
 
       it('should NOT mark the progress bar as invalid when an error has not occured', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
+        importItemsFacade.selectedFile = signal({
           file: {},
           hasError: false,
         } as any);
@@ -505,7 +508,7 @@ describe('ImportItemsComponent', () => {
     describe('Error information', () => {
       it('should show an error icon when an error has occured', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.selectedFile = signal({ file: {}, hasError: true } as any);
 
         initComponent();
         const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent)).injector.get(SvgIconComponent);
@@ -515,8 +518,8 @@ describe('ImportItemsComponent', () => {
 
       it('should show an upload error message when an error occurs during upload', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingFileUpload);
+        importItemsFacade.selectedFile = signal({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
 
         initComponent();
 
@@ -529,8 +532,8 @@ describe('ImportItemsComponent', () => {
 
       it('should show an processing error message when an error occurs during processing', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.collectionExtracted);
+        importItemsFacade.selectedFile = signal({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus = signal(ImportItemsStatus.collectionExtracted);
         initComponent();
 
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
@@ -541,20 +544,19 @@ describe('ImportItemsComponent', () => {
 
       it('should show a data already extracted error message when an error occurs during data extraction', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.dataAlreadyExtracted);
+        importItemsFacade.selectedFile = signal({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus = signal(ImportItemsStatus.dataAlreadyExtracted);
         initComponent();
 
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
         expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.dataAlreadyExtractedError');
-
       });
 
       it('should NOT show an error icon and message when there is no error', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
+        importItemsFacade.selectedFile = signal({
           file: {},
           hasError: false,
         } as any);
@@ -580,7 +582,9 @@ describe('ImportItemsComponent', () => {
       it('should show the retry button when an error occurs during the upload stage', () => {
         const selectedFile = generateSelectedFile(true);
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of(selectedFile);
+        importItemsFacade.selectedFile = signal(selectedFile);
+        importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
+
         initComponent();
 
         const retryImportButton = queryRetryButton();
@@ -591,7 +595,7 @@ describe('ImportItemsComponent', () => {
       it('should NOT show the retry button when no errors have occured', () => {
         const selectedFile = generateSelectedFile(false);
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of(selectedFile);
+        importItemsFacade.selectedFile = signal(selectedFile);
         initComponent();
 
         const retryImportButton = queryRetryButton();
@@ -602,8 +606,8 @@ describe('ImportItemsComponent', () => {
       it('should NOT show the retry button when an error has occured during file processing', () => {
         const selectedFile = generateSelectedFile(false);
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.collectionExtracted);
-        importItemsFacade.selectedFile$ = of(selectedFile);
+        importItemsFacade.importStatus = signal(ImportItemsStatus.collectionExtracted);
+        importItemsFacade.selectedFile = signal(selectedFile);
         initComponent();
 
         const retryImportButton = queryRetryButton();
@@ -614,7 +618,7 @@ describe('ImportItemsComponent', () => {
       it('should action the import to be retried when the retry button is clicked', () => {
         const selectedFile = generateSelectedFile(true);
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of(selectedFile);
+        importItemsFacade.selectedFile = signal(selectedFile);
         jest.spyOn(importItemsFacade, 'retryImport');
         initComponent();
 
@@ -639,12 +643,11 @@ describe('ImportItemsComponent', () => {
       { status: ImportItemsStatus.dataStagingInProgress, isDisabled: true },
       { status: ImportItemsStatus.dataStagingFailed, isDisabled: true },
       { status: ImportItemsStatus.dataStaged, isDisabled: false },
-
     ].forEach((testCase) => {
       it('should ONLY enable the import button when processing is complete', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ file: {} } as any);
-        importItemsFacade.importStatus$ = of(testCase.status);
+        importItemsFacade.selectedFile = signal({ file: {} } as any);
+        importItemsFacade.importStatus = signal(testCase.status);
         initComponent();
 
         const importButton = queryImportButton();
@@ -655,8 +658,8 @@ describe('ImportItemsComponent', () => {
 
     it('should confirm the import when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
+      importItemsFacade.selectedFile = signal({ file: {} } as any);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.dataStaged);
       jest.spyOn(importItemsFacade, 'confirmImport');
 
       initComponent();
@@ -669,8 +672,8 @@ describe('ImportItemsComponent', () => {
 
     it('should close the dialog when the import button is clicked', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ file: {} } as any);
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.dataStaged);
+      importItemsFacade.selectedFile = signal({ file: {} } as any);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.dataStaged);
       initComponent();
       jest.spyOn(component.importClicked, 'emit');
 

@@ -26,6 +26,7 @@ describe('ItemLibraryContainerComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     stateService = stateService = MockService(StateService, {
       featureTopazUserPricing$: of(false),
       searchProviderConfigs$: EMPTY,
@@ -53,7 +54,8 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     const importItemsFacade = MockService(ImportItemsFacade, {
-      importStatus$: EMPTY,
+      importStatus: signal(undefined),
+      confirmImportSuccess$: EMPTY,
       confirmImportFailed$: EMPTY,
     });
 
@@ -209,9 +211,13 @@ describe('ItemLibraryContainerComponent', () => {
         testData.isImportEnabled ? '' : 'not'
       } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${testData.featureMigrateLegacyItems} and ${testData.isUKLicense ? 'is UK license' : 'is not UK license'} `, () => {
         featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(flag === 'TruEst_UKLicense' 
-            ? testData.isUKLicense : flag === 'TruEst_DEV_MigrateLegacyItems' 
-            ? testData.featureMigrateLegacyItems : false);  
+          return signal(
+            flag === 'TruEst_UKLicense'
+              ? testData.isUKLicense
+              : flag === 'TruEst_DEV_MigrateLegacyItems'
+                ? testData.featureMigrateLegacyItems
+                : false
+          );
         };
 
         initComponent();
@@ -343,30 +349,31 @@ describe('ItemLibraryContainerComponent', () => {
   describe('Import Items Success', () => {
     it('should refresh item library list and list items when popup got close with import got success', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
-      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      const importSuccessSubject = new BehaviorSubject<any>({});
+      importItemsFacade.confirmImportSuccess$ = importSuccessSubject.asObservable();
+
       initComponent();
       component.contentListOptions.refresh = new EventEmitter();
       jest.spyOn(component.contentListOptions.refresh, 'emit');
 
       component.isImportItemsPopupVisible = true;
 
-      importStatusSubject.next(ImportItemsStatus.importSuccess);
+      importSuccessSubject.next(ImportItemsStatus.importSuccess);
 
       expect(component.contentListOptions.refresh.emit).toHaveBeenCalled();
     });
 
     it('should show success toast message when popup got close with import got success', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
-      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      const importSuccessSubject = new BehaviorSubject<any>({});
+      importItemsFacade.confirmImportSuccess$ = importSuccessSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
       jest.spyOn(toastService, 'success');
       initComponent();
 
       component.isImportItemsPopupVisible = true;
 
-      importStatusSubject.next(ImportItemsStatus.importSuccess);
+      importSuccessSubject.next(ImportItemsStatus.importSuccess);
 
       expect(toastService.success).toHaveBeenCalledWith('itemLibrary.importItems.importSuccess');
     });
@@ -415,15 +422,15 @@ describe('ItemLibraryContainerComponent', () => {
   describe('Confirming import', () => {
     it('should display a busy spinner while confirming', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
-      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      let importStatusSignal = signal(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus = importStatusSignal;
       initComponent();
 
-      importStatusSubject.next(ImportItemsStatus.confirmingImport);
+      importStatusSignal.set(ImportItemsStatus.confirmingImport);
 
       expect(component.showBusy()).toBeTruthy();
 
-      importStatusSubject.next(ImportItemsStatus.importSuccess);
+      importStatusSignal.set(ImportItemsStatus.importSuccess);
 
       expect(component.showBusy()).toBeFalsy();
     });
@@ -432,15 +439,15 @@ describe('ItemLibraryContainerComponent', () => {
   describe('Cancel import', () => {
     it('should display a busy spinner while cancelling', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      const importStatusSubject = new BehaviorSubject<ImportItemsStatus>(ImportItemsStatus.confirmingImport);
-      importItemsFacade.importStatus$ = importStatusSubject.asObservable();
+      let importStatusSignal = signal(ImportItemsStatus.confirmingImport);
+      importItemsFacade.importStatus = importStatusSignal;
       initComponent();
 
-      importStatusSubject.next(ImportItemsStatus.importCancelling);
+      importStatusSignal.set(ImportItemsStatus.importCancelling);
 
       expect(component.showBusy()).toBeTruthy();
 
-      importStatusSubject.next(undefined);
+      importStatusSignal.set(undefined);
 
       expect(component.showBusy()).toBeFalsy();
     });

@@ -56,14 +56,9 @@ import {
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  Drawing,
-  DrawingOverlay,
-  RenameDrawingContext,
-  StatusType,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -1593,53 +1588,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           tick(5);
           expect(element.focus).toHaveBeenCalled();
         }));
-      });
-
-      describe('getCurrentRunCallBack', () => {
-        it('should update the current annotation group', () => {
-          drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-          estimatesApi.selectedEstimateId$ = of('test-estimate-id');
-          estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
-          const annotations = [
-            { id: '123', type: 'circle' },
-            { id: '456', type: 'circle' },
-          ] as Annotation[];
-
-          const annotationGroup = {
-            id: 'test-group-id',
-            annotations: [...annotations],
-          } as AnnotationGroup;
-          jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
-          createComponent();
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-            data: { currentRun: [...annotations] },
-          } as CanvasCallback);
-
-          expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
-            annotations as any,
-            'test-drawing-id',
-            'test-estimate-id',
-            'test-sub-job-id'
-          );
-          expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
-        });
-
-        it('should reset the current annotation group', () => {
-          drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-          estimatesApi.selectedEstimateId$ = of('test-estimate-id');
-          estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
-
-          createComponent();
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-            data: { currentRun: [] },
-          } as CanvasCallback);
-
-          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
-        });
       });
 
       describe('endRunCallBack', () => {

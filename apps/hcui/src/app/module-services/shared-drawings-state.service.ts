@@ -30,7 +30,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
-  featureBatchDrawingVersioning$ = this.featureFlagsApi.featureBatchDrawingVersioning$;
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
