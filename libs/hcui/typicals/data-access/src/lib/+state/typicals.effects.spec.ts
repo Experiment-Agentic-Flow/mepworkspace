@@ -109,6 +109,7 @@ describe('TypicalsEffects', () => {
   [
     { name: 'createTypicalSuccess', action: TypicalsActions.createTypicalSuccess },
     { name: 'editTypicalSuccess', action: TypicalsActions.editTypicalSuccess },
+    { name: 'addItemsToTypicalSuccess', action: TypicalsActions.addItemsToTypicalSuccess },
   ].forEach((testCase) => {
     it(`should show success toast message on ${testCase.name} action`, () => {
       actions$ = of(testCase.action);
@@ -191,7 +192,9 @@ describe('TypicalsEffects', () => {
     });
 
     it('editTypical should return a failure action on error', () => {
-      const action = TypicalsActions.editTypical({ typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' } });
+      const action = TypicalsActions.editTypical({
+        typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' },
+      });
       const error = new Error('Error');
       const outcome = TypicalsActions.typicalError();
       const expected = cold('b', { b: outcome });

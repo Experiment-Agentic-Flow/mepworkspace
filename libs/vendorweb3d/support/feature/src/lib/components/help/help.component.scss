@@ -1,9 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 @import 'ferguson-colors.scss';
 
-.help-container {
+.faq-section-container {
   width: 715px;
-  margin: 0 auto;
+  margin-left: auto;
 
   h2 {
     margin-top: 8px;
@@ -32,3 +32,9 @@
     }
   }
 }
+
+.help-container {
+  display: flex;
+  justify-content: center;
+}
+

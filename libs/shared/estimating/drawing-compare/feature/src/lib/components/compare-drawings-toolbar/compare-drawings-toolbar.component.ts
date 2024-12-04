@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { map } from 'rxjs';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -27,15 +26,13 @@ export class CompareDrawingsToolbarComponent {
   @Output() saveOverlay = new EventEmitter<void>();
   @Output() realignDrawingOverlay = new EventEmitter<void>();
 
-  constructor(
-    private annotationsFacade: AnnotationsFacade
-  ) {}
+  constructor(private annotationsFacade: AnnotationsFacade) {}
 
   DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
 
   get showCopyAllAnnotationsButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations
+    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations;
   }
 
   get showSaveOverlayButton() {

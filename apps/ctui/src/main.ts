@@ -14,7 +14,6 @@ import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
-import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
 import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
@@ -52,7 +51,6 @@ import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
-import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import {
@@ -169,7 +167,6 @@ bootstrapApplication(AppComponent, {
       multi: true,
     },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

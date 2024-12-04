@@ -51,7 +51,7 @@ describe('AntiFeatureFlagGuard', () => {
     });
 
     const expected$ = hot('d|', { d: 'TEST' });
-    spyOn(antiFeatureFlagGuard, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(antiFeatureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
     expect(antiFeatureFlagGuard.canActivate(next)).toBeObservable(expected$);
   });
 
@@ -103,7 +103,7 @@ describe('AntiFeatureFlagGuard', () => {
     });
     const expected$ = hot('d|', { d: 'testData' });
 
-    spyOn(antiFeatureFlagGuard, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(antiFeatureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
     expect(antiFeatureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
 
@@ -122,7 +122,7 @@ describe('AntiFeatureFlagGuard', () => {
         },
       };
 
-      const treeSpy = spyOn(antiFeatureFlagGuard, 'buildTree').and.callThrough();
+      const treeSpy = jest.spyOn(antiFeatureFlagGuard, 'buildTree');
 
       const result$ = antiFeatureFlagGuard.activateRoute(<any>nextData);
       result$.subscribe();
@@ -156,7 +156,7 @@ describe('AntiFeatureFlagGuard', () => {
           },
         };
 
-        const treeSpy = spyOn(antiFeatureFlagGuard, 'buildTree').and.callThrough();
+        const treeSpy = jest.spyOn(antiFeatureFlagGuard, 'buildTree');
 
         const result$ = antiFeatureFlagGuard.activateRoute(nextData);
         result$.subscribe();

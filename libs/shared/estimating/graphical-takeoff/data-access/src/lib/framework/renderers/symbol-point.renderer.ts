@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { StateService } from '../../application-services/state.service';
 import { CanvasRenderer } from './canvas-renderer';
 import { SvgRenderer } from './svg-renderer';
 

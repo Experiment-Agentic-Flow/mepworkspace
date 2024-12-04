@@ -118,4 +118,16 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
     });
   });
+
+  describe('toggleListingResults()', () => {
+    it('should call toggleListingResults on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+
+      spyOn(autocountFacade, 'toggleListingResults');
+
+      api.toggleListingResults();
+
+      expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
+    });
+  });
 });

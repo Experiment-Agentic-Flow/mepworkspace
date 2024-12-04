@@ -13,6 +13,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('DrawingsRenameReviewGridComponent', () => {
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const gridConfigMock = {
       getGridOptions() {
         return {
@@ -317,8 +319,11 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
         it('should assign checkbox previous value if value changes without triggering any checkbox event', () => {
           const valueChangedEvent: any = { previousValue: true, component: { option: () => {} } };
-          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1', 'id-4']);
-          spyOn(valueChangedEvent.component, 'option');
+          jest
+            .spyOn(editorPreparingEvent.component, 'option')
+            .mockImplementation(() => 'selectedRowKeys')
+            .mockReturnValue(['id-1', 'id-4']);
+          jest.spyOn(valueChangedEvent.component, 'option');
 
           editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
 
@@ -327,8 +332,11 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
         it('should not call preventDefault when select all checkbox is checked automatically', () => {
           const valueChangedEvent: any = { event: { preventDefault: () => {} }, value: true };
-          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1', 'id-4']);
-          spyOn(valueChangedEvent.event, 'preventDefault');
+          jest
+            .spyOn(editorPreparingEvent.component, 'option')
+            .mockImplementation(() => 'selectedRowKeys')
+            .mockReturnValue(['id-1', 'id-4']);
+          jest.spyOn(valueChangedEvent.event, 'preventDefault');
 
           editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
 
@@ -337,9 +345,12 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
         it('should deselect all checked row when select all checkbox is unchecked', () => {
           const valueChangedEvent: any = { event: { preventDefault: () => {} }, value: false };
-          spyOn(valueChangedEvent.event, 'preventDefault');
-          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1', 'id-4']);
-          spyOn(editorPreparingEvent.component, 'deselectAll');
+          jest.spyOn(valueChangedEvent.event, 'preventDefault');
+          jest
+            .spyOn(editorPreparingEvent.component, 'option')
+            .mockImplementation(() => 'selectedRowKeys')
+            .mockReturnValue(['id-1', 'id-4']);
+          jest.spyOn(editorPreparingEvent.component, 'deselectAll');
 
           editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
 
@@ -349,9 +360,12 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
         it('should select all unchecked row when select all checkbox is checked', () => {
           const valueChangedEvent: any = { event: { preventDefault: () => {} }, value: true };
-          spyOn(valueChangedEvent.event, 'preventDefault');
-          spyOn(editorPreparingEvent.component, 'option').withArgs('selectedRowKeys').and.returnValue(['id-1']);
-          spyOn(editorPreparingEvent.component, 'selectAll');
+          jest.spyOn(valueChangedEvent.event, 'preventDefault');
+          jest
+            .spyOn(editorPreparingEvent.component, 'option')
+            .mockImplementation(() => 'selectedRowKeys')
+            .mockReturnValue(['id-1']);
+          jest.spyOn(editorPreparingEvent.component, 'selectAll');
 
           editorPreparingEvent.editorOptions.onValueChanged(valueChangedEvent);
 
@@ -410,7 +424,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
       const checkboxIntializeEvent: any = { component: { option: () => {} } };
       mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
       editorPreparingEvent.editorOptions.onInitialized(checkboxIntializeEvent);
-      spyOn(checkboxIntializeEvent.component, 'option');
+      jest.spyOn(checkboxIntializeEvent.component, 'option');
 
       const selectionChangedEvent: any = {
         component: {
@@ -446,7 +460,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
           },
         ],
       };
-      spyOn(selectionChangedEvent.component, 'deselectRows');
+      jest.spyOn(selectionChangedEvent.component, 'deselectRows');
       mepGrid.gridOptions.onSelectionChanged(selectionChangedEvent);
 
       expect(selectionChangedEvent.component.deselectRows).toHaveBeenCalledWith(['id-2', 'id-3']);
@@ -466,7 +480,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
       const checkboxIntializeEvent: any = { component: { option: () => {} } };
       mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
       editorPreparingEvent.editorOptions.onInitialized(checkboxIntializeEvent);
-      spyOn(checkboxIntializeEvent.component, 'option');
+      jest.spyOn(checkboxIntializeEvent.component, 'option');
 
       const selectionChangedEvent: any = {
         component: {
@@ -509,7 +523,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
     it(`should dispath an event when rename drawings are selected`, () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
-      spyOn(drawingsRenameReviewPopupFacade, 'renameDrawingsSelected');
+      jest.spyOn(drawingsRenameReviewPopupFacade, 'renameDrawingsSelected');
       const editorPreparingEvent: any = {
         type: 'selection',
         parentType: 'headerRow',
@@ -523,7 +537,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
       const checkboxIntializeEvent: any = { component: { option: () => {} } };
       mepGrid.gridOptions.onEditorPreparing(editorPreparingEvent);
       editorPreparingEvent.editorOptions.onInitialized(checkboxIntializeEvent);
-      spyOn(checkboxIntializeEvent.component, 'option');
+      jest.spyOn(checkboxIntializeEvent.component, 'option');
 
       const selectionChangedEvent: any = {
         component: {
@@ -593,7 +607,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
     describe('Unique Drawing Name Validator', () => {
       it('should return null if name is unique', (done) => {
         const drawingApi = TestBed.inject(DrawingsApi);
-        spyOn(drawingApi, 'checkDrawingNameExists').and.returnValue(of(false));
+        jest.spyOn(drawingApi, 'checkDrawingNameExists').mockReturnValue(of(false));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -632,7 +646,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
       it('should return error if name is found in auto rename results', (done) => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        spyOn(drawingsApi, 'checkDrawingNameExists').and.returnValue(of(false));
+        jest.spyOn(drawingsApi, 'checkDrawingNameExists').mockReturnValue(of(false));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -671,7 +685,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
       it('should return error if name is found in auto rename results', (done) => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        spyOn(drawingsApi, 'checkDrawingNameExists').and.returnValue(of(true));
+        jest.spyOn(drawingsApi, 'checkDrawingNameExists').mockReturnValue(of(true));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -710,7 +724,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
       it('should handle service error', (done) => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        spyOn(drawingsApi, 'checkDrawingNameExists').and.returnValue(throwError('Service error'));
+        jest.spyOn(drawingsApi, 'checkDrawingNameExists').mockReturnValue(throwError('Service error'));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -751,13 +765,13 @@ describe('DrawingsRenameReviewGridComponent', () => {
     describe('Save Drawing Name', () => {
       it('should dispatch an event when new drawing name is saved', () => {
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
-        spyOn(drawingsRenameReviewPopupFacade, 'drawingNameOverwritten');
+        jest.spyOn(drawingsRenameReviewPopupFacade, 'drawingNameOverwritten');
         const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
         const component = fixture.componentInstance;
         component.mepGrid = <any>{
           dxGrid: {
             instance: {
-              cellValue: jasmine.createSpy('cellValue'),
+              cellValue: jest.fn().mockName('cellValue'),
             },
           },
         };

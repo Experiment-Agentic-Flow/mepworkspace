@@ -19,7 +19,9 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -36,15 +38,13 @@ import {
   FabricLengthTakeoffLineAnnotation,
   FabricLineHighlighterLineAnnotation,
   FabricManualCountTakeoffAnnotation,
-  FabricObject,
   FabricReviewCircle,
-  ManualAlignStep,
   MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
-  scaleCalibrationToolName,
+  scaleCalibrationToolName
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -278,7 +278,6 @@ describe('CanvasManager', () => {
 
     CallbackInvoker.invoke = () => {};
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeKeyboard').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
     jest.spyOn(CallbackInvoker, 'setCallbackHandler').mockImplementation();
 
@@ -605,12 +604,12 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, paused: false }));
+        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded , paused: false }));
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.pauseActiveTool();
 
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, paused: true },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
         false
       );
     });
@@ -620,12 +619,12 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, paused: true }));
+        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true }));
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.resumeActiveTool();
 
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, paused: false },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
         false
       );
     });
@@ -1357,11 +1356,6 @@ describe('CanvasManager', () => {
   });
 
   describe('updateLockAndSaveGroups()', () => {
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
-    });
-
     it('should save locked objects for groups that support it', () => {
       const unsupportedGroup = [{ id: FABRIC_LEGEND_ID, groupType: MiscFabricGroupType.legend }] as FabricLegend[];
       const supportedGroup1 = [
@@ -1969,7 +1963,6 @@ describe('CanvasManager', () => {
     const options = { isNew: false, unCount: false, notify: true, context: null };
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       groupObj1 = { groupId: GROUP_ID, id: 'go1', label: '', set: jest.fn().mockName('set'), dirty: false };
       spyResults.Selector.getObjectGroup = [groupObj1];
@@ -1986,7 +1979,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.set).toHaveBeenCalledWith({ label: 'Workspace updated' });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
@@ -1997,7 +1990,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.set).not.toHaveBeenCalledWith({ label: 'Workspace updated' });
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
   });
@@ -2009,7 +2002,6 @@ describe('CanvasManager', () => {
 
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
 
       groupObj1 = { groupId: 'gid1', id: 'go1', detailScale: {}, set: jest.fn().mockName('set'), dirty: false };
@@ -2038,7 +2030,7 @@ describe('CanvasManager', () => {
 
         expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric } } });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-        expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+        expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
         expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       })
     );
@@ -2050,7 +2042,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.set).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -2061,7 +2053,7 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectDetailScale(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -2076,7 +2068,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
@@ -2187,7 +2179,6 @@ describe('CanvasManager', () => {
         dirty: false,
       };
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       (Selector.getObjectGroup as jest.Mock).mockReturnValue([groupObj1]);
 
@@ -2238,7 +2229,6 @@ describe('CanvasManager', () => {
         dirty: false,
       };
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
       (Selector.getObjectGroup as jest.Mock).mockReturnValueOnce([groupObj1]).mockReturnValueOnce([groupObj2]);
 
@@ -2286,7 +2276,6 @@ describe('CanvasManager', () => {
     const options = { isNew: false, unCount: false, notify: true, context: null };
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
 
       groupObj1 = { groupId: GROUP_ID, layerId: 'layer-id1', set: jest.fn().mockName('set'), dirty: false };
@@ -2313,7 +2302,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.set).not.toHaveBeenCalledWith({ layerId: 'layer-id' });
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -3220,29 +3209,12 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('updateAnnotationReviewStyle', () => {
-    it('should setObjectSpecialStyle', () => {
-      const annotation: any = {};
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationReviewStyle(annotation);
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(annotation);
-    });
-
-    it('should requestRenderAll', () => {
-      const annotation: any = {};
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.updateAnnotationReviewStyle(annotation);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-  });
-
   describe('updateObjectAdderElevationValue', () => {
     let groupObj1: { groupId: string; id: string; adder: {}; elevation: {}; dirty: boolean };
     const options = { isNew: false, unCount: false, notify: true, context: null };
 
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'saveObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
 
       groupObj1 = { groupId: 'gid1', id: 'go1', adder: {}, elevation: {}, dirty: false };
@@ -3262,7 +3234,7 @@ describe('CanvasManager', () => {
       const expectedObjectsToSave = groupObj1;
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
@@ -3279,7 +3251,7 @@ describe('CanvasManager', () => {
       const expectedObjectsToSave = groupObj1;
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
@@ -3289,7 +3261,7 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectAdderElevationValue(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
     });
 
@@ -3301,7 +3273,7 @@ describe('CanvasManager', () => {
 
       expect(groupObj1.dirty).toBeFalsy();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
@@ -3467,7 +3439,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should adjust the images position if revised image transformation is only an x and y change,
@@ -3554,7 +3526,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should set the canvas size to the sum of the height of original image and revised image height if the height is greater than the width
@@ -3764,7 +3736,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
@@ -4202,28 +4174,6 @@ describe('CanvasManager', () => {
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
     });
-  });
-
-  it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.copyAnnotationsCallback}" when copy is called`, () => {
-    jest.spyOn(CallbackInvoker, 'invokeKeyboard').mockClear();
-    jest.spyOn(window, 'setTimeout').mockClear();
-    const canvasManager = TestBed.inject(CanvasManager);
-
-    canvasManager.copy();
-
-    expect(CallbackInvoker.invokeKeyboard).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.copyAnnotationsCallback);
-    expect(window.setTimeout).toHaveBeenCalledTimes(1);
-  });
-
-  it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.pasteAnnotationsCallback}" when paste is called`, () => {
-    jest.spyOn(CallbackInvoker, 'invokeKeyboard').mockClear();
-    jest.spyOn(window, 'setTimeout').mockClear();
-    const canvasManager = TestBed.inject(CanvasManager);
-
-    canvasManager.paste();
-
-    expect(CallbackInvoker.invokeKeyboard).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.pasteAnnotationsCallback);
-    expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
   it('getViewportTransform should return ActiveCanvas.canvas.viewportTransform', () => {

@@ -1,18 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { combineLatest, map, Observable, skip, Subject, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { MOCK_PRODUCT_MATERIALS, MOCK_PRODUCT_SIZES, Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '../../assets/constants/project.constants';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import {
-  PresetList,
-  ProcurementProject,
-  ProductItem,
-  PurchaseList,
-  QuantityUom,
-} from '@hcworkspace/sxmobile/projects/model';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter } from 'rxjs/operators';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { EMPTY_DETAILS_DASH } from '../../assets/constants/product-info.contstans';
 
 @Component({
   selector: 'mep-product-details',
@@ -27,12 +23,12 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   selectedProject: ProcurementProject;
   selectedProduct: ProductItem;
   addedToQuickList = false;
-  form: FormGroup;
   quickList = [];
+  protected readonly EMPTY_DETAILS_DASH = EMPTY_DETAILS_DASH;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
-    private fb: FormBuilder,
+    private quickListFacade: SxmobileQuickListFacade,
     private toastService: MepToastService
   ) {}
 
@@ -50,18 +46,15 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
     this.projectsFacade.selectedProduct$.pipe(takeUntil(this.unsubscribe$)).subscribe((product) => {
       this.selectedProduct = product;
-      this.initForm();
-      this.patchProductFacets();
     });
 
     this.setBreadcrumbs();
-
     this.handleProductsAddedToQuickList();
   }
 
   handleProductsAddedToQuickList() {
     this.showSpinner = true;
-    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+    combineLatest([this.quickListFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
           return quickLists !== undefined && selectedProject !== undefined;
@@ -117,13 +110,13 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
 
   addToQuickList() {
     this.addedToQuickList = true;
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, this.selectedProduct);
+    this.quickListFacade.addToQuickList(this.selectedProject?.id, this.selectedProduct);
     this.toastService.success('Product was added to the Quick List successfully', null, 750);
   }
 
   removeFromQuickList() {
     this.addedToQuickList = false;
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, this.selectedProduct.id);
+    this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.selectedProduct.id);
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
 
@@ -145,28 +138,6 @@ export class ProductDetailsComponent implements OnInit, OnDestroy {
   }
 
   handleCounterChange(quantity: number, product: ProductItem) {
-    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
-  }
-
-  initForm(): void {
-    this.form = this.fb.group({
-      size: new FormControl(MOCK_PRODUCT_SIZES[0].id),
-      material: new FormControl(MOCK_PRODUCT_MATERIALS[0].id),
-    });
-  }
-
-  patchProductFacets() {
-    if (this.selectedProduct?.material) {
-      this.form.get('material')?.patchValue(this.selectedProduct.material);
-    } else {
-      this.form.get('material')?.patchValue('N/A');
-    }
-    if (this.selectedProduct?.size) {
-      this.form.get('size')?.patchValue(this.selectedProduct.size);
-    } else {
-      this.form.get('size')?.patchValue('N/A');
-    }
-    this.form.get('size')?.disable();
-    this.form.get('material')?.disable();
+    this.quickListFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
 }
