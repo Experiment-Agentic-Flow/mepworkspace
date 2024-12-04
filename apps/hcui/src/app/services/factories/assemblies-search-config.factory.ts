@@ -5,7 +5,7 @@ import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-p
 import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { combineLatest, forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 
 @Injectable({
@@ -21,9 +21,9 @@ export class AssembliesSearchConfigFactory {
   ) {}
 
   getSearchConfigs() {
-    this.contentProvidersConfigs$ = combineLatest([this.featureFlagsApi.isUkLicenseFlag$]).pipe(
+    this.contentProvidersConfigs$ = this.featureFlagsApi.isUkLicenseFlag$.pipe(
       take(1),
-      switchMap(([isUKLicense]) => {
+      switchMap((isUKLicense) => {
         const configs$: Observable<ContentSearchProviderConfig>[] = [];
 
         const factory = this.trimbleLibrarySearchConfigFactory;

@@ -13,7 +13,7 @@ import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/conte
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, Subject, combineLatest, of } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Injectable({
@@ -52,39 +52,33 @@ export class ContentProviderFactory {
       })
     );
 
-    this.libraryTakeoffProviders$ = combineLatest([
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-    ]).pipe(
+    this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
+      filter((estimate) => !!estimate),
       takeUntil(this.unsubscribe$),
       map((_) => {
         return this.getLibraryContentProviders();
       })
     );
 
-    this.assembliesContentProviders$ = this.licenseFacade.license$
-      .pipe(
-        filter((license) => !!license),
-        map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
-      )
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        map((isWorkbenchAssembliesEnabled) => {
-          return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled);
-        })
-      );
+    this.assembliesContentProviders$ = this.licenseFacade.license$.pipe(
+      filter((license) => !!license),
+      map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1),
+      takeUntil(this.unsubscribe$),
+      map((isWorkbenchAssembliesEnabled) => {
+        return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled);
+      })
+    );
 
-    this.libraryContentProviders$ = combineLatest([
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-    ]).pipe(
+    this.libraryContentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
+      filter((estimate) => !!estimate),
       takeUntil(this.unsubscribe$),
       map((_) => {
         return this.getLibraryContentProviders();
       })
     );
 
-    this.contentProviders$ = combineLatest([
-      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-    ]).pipe(
+    this.contentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
+      filter((estimate) => !!estimate),
       takeUntil(this.unsubscribe$),
       map((_) => {
         return this.getLibraryContentProviders();
