@@ -2,20 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { CASettings, Region, USSettings } from '@hcworkspace/data-models/estimate-models';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
-import { StateService as AppSettingsStateService } from '../application-services/state.service';
 import { RegionalSettingsService } from './regional-settings.service';
 
 describe('RegionalSettingsService', () => {
   beforeEach(() => {
-    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
-      customerName$: of('name'),
-    };
-
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
         RegionalSettingsService,
-        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
       ],
     });
   });
