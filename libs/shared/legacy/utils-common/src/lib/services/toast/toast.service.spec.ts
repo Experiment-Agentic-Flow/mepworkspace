@@ -7,11 +7,11 @@ describe('ToastService', () => {
     TestBed.configureTestingModule({
       providers: [ToastService],
     });
-    spyOn(window.console, 'log');
-    spyOn(window.console, 'error');
-    spyOn(window.console, 'warn');
+    jest.spyOn(window.console, 'log');
+    jest.spyOn(window.console, 'error');
+    jest.spyOn(window.console, 'warn');
 
-    spyOn(devextremeUi, 'notify');
+    jest.spyOn(devextremeUi, 'notify');
   });
 
   it('should be created', inject([ToastService], (service: ToastService) => {
@@ -19,7 +19,7 @@ describe('ToastService', () => {
   }));
 
   it('should call info if a create toast of type info is called', inject([ToastService], (service: ToastService) => {
-    spyOn(service, 'info');
+    jest.spyOn(service, 'info');
 
     service.createToast('test', 'info');
 
@@ -27,7 +27,7 @@ describe('ToastService', () => {
   }));
 
   it('should call error if a create toast of type error is called', inject([ToastService], (service: ToastService) => {
-    spyOn(service, 'error');
+    jest.spyOn(service, 'error');
 
     service.createToast('test', 'error');
 
@@ -37,7 +37,7 @@ describe('ToastService', () => {
   it('should call success if a create toast of type success is called', inject(
     [ToastService],
     (service: ToastService) => {
-      spyOn(service, 'success');
+      jest.spyOn(service, 'success');
 
       service.createToast('test', 'success');
 
@@ -48,7 +48,7 @@ describe('ToastService', () => {
   it('should call warning if a create toast of type warning is called', inject(
     [ToastService],
     (service: ToastService) => {
-      spyOn(service, 'warning');
+      jest.spyOn(service, 'warning');
 
       service.createToast('test', 'warning');
 
@@ -59,7 +59,7 @@ describe('ToastService', () => {
   it('should call custom if a create toast of type custom is called', inject(
     [ToastService],
     (service: ToastService) => {
-      spyOn(service, 'custom');
+      jest.spyOn(service, 'custom');
 
       service.createToast('test', 'custom');
 
@@ -68,7 +68,7 @@ describe('ToastService', () => {
   ));
 
   it('should call info if a create toast is called with no type', inject([ToastService], (service: ToastService) => {
-    spyOn(service, 'info');
+    jest.spyOn(service, 'info');
 
     service.createToast('test', '');
 
@@ -124,21 +124,27 @@ describe('ToastService', () => {
     it('should use multiLineToastTemplate for a multi-line error message', (done) => {
       const service = TestBed.inject(ToastService);
       const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
-      (devextremeUi.notify as jasmine.Spy).and.callFake((messageOptions) => {
-        expect(messageOptions.contentTemplate).toBe(service.multiLineToastTemplate);
+      (devextremeUi.notify as jest.Mock).mockImplementation((messageOptions) => {
+        expect(messageOptions.contentTemplate().outerHTML).toBe(service.multiLineToastTemplate().outerHTML);
         done();
       });
 
       service.error('', 'toastError', 2000, multilineErrorMessage);
     });
 
-    it('should clear the messageArray after use if a multi-line error message was used', () => {
+    it('should clear the messageArray after use if a multi-line error message was used', (done) => {
       const service = TestBed.inject(ToastService);
       const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
 
-      service.error('', 'toastError', 2000, multilineErrorMessage);
+      (devextremeUi.notify as jest.Mock).mockImplementation((messageOptions) => {
+        setTimeout(() => {
+          expect(service.messageOptions.messageArray).toBeNull();
 
-      expect(service.messageOptions.messageArray).toBeNull();
+          done();
+        }, 200);
+      });
+
+      service.error('', 'toastError', 2000, multilineErrorMessage);
     });
   });
 });
