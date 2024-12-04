@@ -1,7 +1,7 @@
 @Ignore
 Feature: Typicals
 
-Tests to verify typicals functionality
+Tests to verify typicals functionality in full screen estimate
 
 Scenario:Items are displayed correctly in Create Typical dialog
   Given the estimator for <regionIndustry> has logged in
@@ -11,7 +11,7 @@ Scenario:Items are displayed correctly in Create Typical dialog
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Items are displayed correctly in Edit Typical dialog
   Given the estimator for <regionIndustry> has logged in
@@ -22,7 +22,7 @@ Scenario:Items are displayed correctly in Edit Typical dialog
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Delete Item from Typicals Item Grid - Item deleted from Typical Item grid
   Given the estimator for <regionIndustry> has logged in
@@ -32,7 +32,7 @@ Scenario:Delete Item from Typicals Item Grid - Item deleted from Typical Item gr
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Delete Item from Typicals Item Grid - Item available in audit trail grid
   Given the estimator for <regionIndustry> has logged in
@@ -42,7 +42,7 @@ Scenario:Delete Item from Typicals Item Grid - Item available in audit trail gri
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Create Typical assigning quantity to the company wbs tag
   Given the estimator for <regionIndustry> has logged in
@@ -53,7 +53,7 @@ Scenario:Create Typical assigning quantity to the company wbs tag
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Create Typical assigning quantity to the estimate wbs tag
   Given the estimator for <regionIndustry> has logged in
@@ -64,7 +64,7 @@ Scenario:Create Typical assigning quantity to the estimate wbs tag
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Add Item to existing Typicals
   Given the estimator for <regionIndustry> has logged in
@@ -75,7 +75,7 @@ Scenario:Add Item to existing Typicals
 
 Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Delete Typicals
   Given the estimator for <regionIndustry> has logged in
@@ -83,9 +83,9 @@ Scenario:Delete Typicals
   When the estimator deletes a typical
   Then deleted typical should not be displayed in audit trail grid
 
-  Examples:
+Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Edit Typicals - Change name,delete item and update quantity for same wbs category and tag
   Given the estimator for <regionIndustry> has logged in
@@ -94,9 +94,9 @@ Scenario:Edit Typicals - Change name,delete item and update quantity for same wb
   Then edited typical values should be updated in audit trail grid
   And edited typical values should be displayed correct in edit typical dialog
     
-  Examples:
+Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Edit Typicals - Set quantities of all wbs tags to 0
   Given the estimator for <regionIndustry> has logged in
@@ -105,9 +105,9 @@ Scenario:Edit Typicals - Set quantities of all wbs tags to 0
   Then the count and total should be updated in audit trail grid
   And edited quantity should be displayed correctly in edit typical dialog
     
-  Examples:
+Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Edit Typicals - Delete all item from items tag
   Given the estimator for <regionIndustry> has logged in
@@ -116,9 +116,9 @@ Scenario:Edit Typicals - Delete all item from items tag
   Then the count price labor and total should be updated in audit trail grid
   And items should be deleted from edit typical dialog
     
-  Examples:
+Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
 
 Scenario:Edit Typicals - Change name,delete item and update quantity for different wbs category and tag
   Given the estimator for <regionIndustry> has logged in
@@ -127,6 +127,6 @@ Scenario:Edit Typicals - Change name,delete item and update quantity for differe
   Then edited typical values should be updated in audit trail grid
   And edited wbs category and quantity should be displayed correctly in edit typical dialog
     
-  Examples:
+Examples:
   | regionIndustry |
-  | USElec        |
+  | USPro          |
