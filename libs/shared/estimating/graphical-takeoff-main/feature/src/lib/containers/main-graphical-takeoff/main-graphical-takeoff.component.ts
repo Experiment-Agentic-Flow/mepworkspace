@@ -36,11 +36,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import {
-  AutocountContextType,
-  MatchSelection,
-  PatternSearchArea,
-} from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
@@ -170,11 +166,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
 
   readonly filteredAnnotationGroups$ = combineLatest([
+    this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,
     this.annotationsApi.filteredAnnotationGroups$,
     this.activeDrawing$,
     this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
-    map(([filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+    map(([areAnnotationsHidden, filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+      if (areAnnotationsHidden) {
+        return [];
+      }
+
       filteredAnnotationGroups = [...filteredAnnotationGroups];
       filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id));
 

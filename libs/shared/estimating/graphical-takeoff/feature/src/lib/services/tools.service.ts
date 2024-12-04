@@ -95,8 +95,10 @@ export class ToolsService {
   getModeTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-    !detached && tools.push(this.toolsProvider.legend);
-    tools.push(this.toolsProvider.toggleAnnotations);
+    if (!detached) {
+      return;
+    }
+
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.polar);
