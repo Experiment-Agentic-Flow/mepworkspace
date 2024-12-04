@@ -73,7 +73,6 @@ describe('ToolsService', () => {
         toolsProvider.lineHighlighterAnnotation,
         toolsProvider.freehandHighlighterAnnotation,
         toolsProvider.dimensionAnnotation,
-        toolsProvider.linkedViewAnnotation,
       ]);
     });
 
@@ -90,12 +89,6 @@ describe('ToolsService', () => {
         toolsProvider.freehandHighlighterAnnotation,
         toolsProvider.dimensionAnnotation,
       ]);
-    });
-
-    it('should not include linkedView tools for detached window', () => {
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
-
-      expect(tools).not.toContain(toolsProvider.linkedViewAnnotation);
     });
 
     it('should include add image tool if user has access to Projects Feature', () => {

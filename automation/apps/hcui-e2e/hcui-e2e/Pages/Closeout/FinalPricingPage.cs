@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
@@ -8,8 +9,10 @@ namespace hcui_e2e.Pages.Closeout
 {
   public class FinalPricingPage : BasePageModel
   {
-    public FinalPricingPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    private Spinners _spinner;
+    public FinalPricingPage(Spinners spinner, WebDriverManager webDriverManager) : base(webDriverManager)
     {
+      _spinner = spinner;
     }
 
     #region By locators
@@ -47,7 +50,7 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.Click(_byAdjustmentTxtbox, index);
       WaitHelper.PowerNap("large");
       ActionsHelper.SendKeys(_byAdjustmentTxtbox, adjustment + Keys.Tab, index);
-      WaitHelper.PowerNap("large");
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public string ReturnTotalGeneralExpenseAfterAdjustment()

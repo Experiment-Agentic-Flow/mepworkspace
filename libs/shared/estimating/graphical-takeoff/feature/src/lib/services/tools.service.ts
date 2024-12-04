@@ -59,8 +59,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.freehandHighlighterAnnotation);
     tools.push(this.toolsProvider.dimensionAnnotation);
 
-    !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
-
     if (this.enableAddImageTool) {
       tools.push(this.toolsProvider.addImage);
     }

@@ -49,7 +49,7 @@ namespace analyticsPortal_e2e.Hooks
         seq = seq + 1;
         scenarioContext.Add("Sequence", seq);             // variable for Test sequence number is available to TEST being executed
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        outputHelper.WriteLine(" -- Sequence= " + seq);
+        outputHelper.WriteLine(" -- Sequence= " + seq + ", current time= " + GetTimeStamp(DateTime.Now));
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -117,6 +117,11 @@ namespace analyticsPortal_e2e.Hooks
     public static void AfterMain(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
+    }
+
+    public static string GetTimeStamp(DateTime value)
+    {
+      return value.ToString("yyyyMMdd HH:mm:ss.ffff");
     }
   }
 }
