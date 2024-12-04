@@ -112,8 +112,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable, releaseVersion);
   }
 
-  public downloadFitting(itemId: string): Observable<boolean> {
-    return this.backendService.downloadFitting(itemId);
+  public downloadFitting(itemId: string, selectedSystem: string): Observable<boolean> {
+    return this.backendService.downloadFitting(itemId, selectedSystem);
   }
 
   public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
@@ -262,6 +262,6 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public showReportIssue(fittingId: string): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, fittingId);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, [fittingId]);
   }
 }

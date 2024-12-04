@@ -133,8 +133,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
   }
 
-  applyDropdownFilter(item: FacetsItem, dropdownId: string) {
-    this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
+  applyDropdownFilter(items: FacetsItem[], dropdownId: string) {
+    this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
   }
 
   toggleDropdownOptions(active: boolean, dropdownId: string) {
@@ -155,5 +155,9 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
+  }
+
+  clearAllFilters() {
+    this.store.dispatch(ProjectsActions.clearAllFilters());
   }
 }

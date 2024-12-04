@@ -3,7 +3,12 @@ import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
-import { CreateRequisitionRequest, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import {
+  CreateRequisitionRequest,
+  mainRoutes,
+  ProcurementProject,
+  ProductItem,
+} from '@hcworkspace/sxmobile/shared/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -75,7 +80,9 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.showSpinner = false;
 
-      this.router.navigate([`/requisitions`]);
+      this.projectFacade.setActiveMainRoute(mainRoutes[1].id);
+      this.projectFacade.setSelectedProject(null);
+      this.router.navigate([mainRoutes[1].route]);
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -153,11 +160,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
           if (!!quickLists[selectedProject?.id]?.date && selectedDate !== quickLists[selectedProject?.id]?.date) {
             this.form
               .get('needByDate')
-              ?.patchValue(
-                quickLists[selectedProject?.id]?.date
-                  ? new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0)
-                  : this.today
-              );
+              ?.patchValue(new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0));
           }
 
           if (quickLists[selectedProject?.id]?.address && quickLists[selectedProject?.id]?.address?.length > 0) {

@@ -244,24 +244,6 @@ export class ToolsProvider {
     };
   }
 
-  get linkedViewAnnotation(): CanvasCommand {
-    return {
-      id: 'canvasLinkedView',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.linkedView'),
-      tool: {
-        name: AnnotationGroupType.linkedView,
-        paused: false,
-      },
-      svgIcon: this.assetPath('link.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
   get freehandHighlighterAnnotation(): CanvasCommand {
     return {
       id: 'canvasFreeHandHighlighter',

@@ -19,7 +19,9 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -36,15 +38,13 @@ import {
   FabricLengthTakeoffLineAnnotation,
   FabricLineHighlighterLineAnnotation,
   FabricManualCountTakeoffAnnotation,
-  FabricObject,
   FabricReviewCircle,
-  ManualAlignStep,
   MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
-  scaleCalibrationToolName,
+  scaleCalibrationToolName
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -604,12 +604,12 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, paused: false }));
+        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded , paused: false }));
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.pauseActiveTool();
 
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, paused: true },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
         false
       );
     });
@@ -619,12 +619,12 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, paused: true }));
+        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true }));
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.resumeActiveTool();
 
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, paused: false },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
         false
       );
     });
@@ -3439,7 +3439,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should adjust the images position if revised image transformation is only an x and y change,
@@ -3526,7 +3526,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should set the canvas size to the sum of the height of original image and revised image height if the height is greater than the width
@@ -3736,7 +3736,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {

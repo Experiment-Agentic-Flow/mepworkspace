@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/closeout/feature/src/test.ts",
         "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js",
+        "jestConfig": "libs/hcui/closeout/feature/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles", "trimbleThemes"]
         }
