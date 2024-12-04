@@ -68,7 +68,7 @@ describe('HvacTakeoffEffects', () => {
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
-        jasmine.objectContaining(
+        expect.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
             estimateLineItem: {
               catalog: 'Custom',
@@ -84,7 +84,7 @@ describe('HvacTakeoffEffects', () => {
       it('should load additional content details from the correct provider when content has been selected for takeoff', () => {
         const expectedProvider = {
           providerKey: 'test-catalog',
-          getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
+          getContentDetails: jest.fn(() => of({})),
         };
 
         const mockStateService = TestBed.inject(HvacTakeoffDataAccessStateService);
