@@ -1311,18 +1311,11 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
 
-    public void CommonStepsToCreateATypicalInAnEstimate()
+    public void CommonStepsToCreateEstimateWithItems()
     {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
+      CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[1],"Area 1");
     }
   }
 }
