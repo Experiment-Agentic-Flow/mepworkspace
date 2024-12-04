@@ -248,21 +248,25 @@ export class TakeoffOrchestratorEffects {
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       map(([action, annotationGroups]) => {
         let estimateLineItemIdsToDelete = [action.deleteItem.estimateLineItemId];
-        const annotationGroupId = action.deleteItem.annotationGroupIdList;
-        if (annotationGroupId != null) {
-          const annotationGroup = annotationGroups?.find((annotationGroup) => {
-            return annotationGroupId.includes(annotationGroup.id);
-          }) as AnnotationGroup<TakeoffAnnotation>;
-
-          //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
-          const takeoffIds = new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId));
-          //get the line item id from the action and the fittings ids from the annotation group
+        const annotationGroupIdList = action.deleteItem.annotationGroupIdList;
+        if (annotationGroupIdList != null) {
+          const takeoffIds = new Set<string>();
+          annotationGroupIdList.forEach((groupId) => {
+            const annotationGroup = annotationGroups?.find((annotationGroup) => annotationGroup.id === groupId) as AnnotationGroup<TakeoffAnnotation>;
+            if (annotationGroup) {
+              annotationGroup.annotations.forEach((annotation) => {
+                //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
+                takeoffIds.add(annotation.takeoffId);
+              });
+            }
+          });
+           //get the line item id from the action and the fittings ids from the annotation group
           estimateLineItemIdsToDelete = [...new Set([action.deleteItem.estimateLineItemId, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
           deleteItem: {
             estimateLineItemIdList: estimateLineItemIdsToDelete,
-            annotationGroupIdList: annotationGroupId,
+            annotationGroupIdList: annotationGroupIdList,
             estimateId: action.deleteItem.estimateId,
           },
         });
@@ -296,7 +300,7 @@ export class TakeoffOrchestratorEffects {
       map((action) => {
         this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
         return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-          groupIds: action.deleteErrorInformation.annotationGroupIdList,
+          groupId: action.deleteErrorInformation.annotationGroupIdList[0],
         });
       })
     )

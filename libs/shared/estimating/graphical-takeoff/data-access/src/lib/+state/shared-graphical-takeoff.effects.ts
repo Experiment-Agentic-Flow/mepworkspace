@@ -102,7 +102,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         ),
         withLatestFrom(this.annotationsFacade.annotationGroups$),
         map(([action, annotationGroups]) => {
-          const group = annotationGroups.find((group) => action.groupIds.includes(group.id));
+          const group = annotationGroups.find((group) => group.id === action.groupId);
 
           this.canvasManager.restoreAnnotationGroup(group);
         })
@@ -115,7 +115,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
       ofType(AnnotationsActions.deleteAnnotationGroupByIdError),
       map((action) => {
         return SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({
-          groupIds: [action.groupId],
+          groupId: action.groupId,
         });
       })
     )

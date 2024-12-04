@@ -131,8 +131,8 @@ export class TakeoffWorkflowsOrchestrationEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
       map((action) => {
-        if (action.deleteInformation.annotationGroupIdList.every((id) => id != null)) {
-          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupIdList);
+        if (action.deleteInformation.annotationGroupIdList != null) {
+          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupIdList[0]);
         }
         return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })

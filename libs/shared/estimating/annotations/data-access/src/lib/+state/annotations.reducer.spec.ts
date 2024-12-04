@@ -3032,7 +3032,7 @@ describe('Annotations Reducer', () => {
         ],
       } as AnnotationsState;
 
-      const action = annotationsActions.deleteTakeoffSuccess([deletedAnnotationGroupId]);
+      const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
@@ -3074,7 +3074,7 @@ describe('Annotations Reducer', () => {
         selectedAnnotationGroupId: deletedAnnotationGroupId,
       } as AnnotationsState;
 
-      const action = AnnotationCommands.syncDeletedAnnotationGroup([deletedAnnotationGroupId]);
+      const action = AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
