@@ -45,7 +45,7 @@ export default class DataSerializer {
     private workspaceUtil: WorkspaceUtil
   ) {}
 
-  serializeObject(objectToSerialize) {
+  serializeObject(objectToSerialize): SerializedAnnotationObject {
     if (objectToSerialize.id === undefined) {
       objectToSerialize.id = ObjectUtils.generateGuid();
     }

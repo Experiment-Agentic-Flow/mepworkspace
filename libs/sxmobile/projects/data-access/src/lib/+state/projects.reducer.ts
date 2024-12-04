@@ -316,5 +316,15 @@ export const projectsReducer = createReducer(
       facets: initialState.facets,
     },
     facets: initialState.facets,
+  })),
+
+  on(projectsActions.clearAllFilters, (state, action) => ({
+    ...state,
+    facets: {
+      ...state?.facets,
+      commodity: state?.facets?.commodity.map((item) => (item.active ? { ...item, active: false } : item)),
+      material: state?.facets?.material?.map((item) => (!item.active ? { ...item, active: true } : item)),
+      size: state?.facets?.size?.map((item) => (!item.active ? { ...item, active: true } : item)),
+    },
   }))
 );

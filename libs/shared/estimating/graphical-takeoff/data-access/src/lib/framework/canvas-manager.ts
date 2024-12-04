@@ -24,6 +24,7 @@ import {
   ResultsToDraw,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -36,7 +37,6 @@ import {
   FabricObjectWith,
   FabricReviewCircle,
   MODES,
-  ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
   patternSearchToolName,
@@ -50,7 +50,6 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveRun from './+state/active-run';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
@@ -61,7 +60,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer, { AnnotationGroupSaveData, CanvasDataSaveOptions } from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';
@@ -581,7 +580,7 @@ export class CanvasManager {
       this.setTextureSize(dimensionToUse);
     }
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.resetViewportCallback);
+    this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
     //Set the viewport to fit the larger of the two images
     if (revisedImage.width > originalImage.width) {
@@ -1456,10 +1455,6 @@ export class CanvasManager {
 
   toggleCrosshair(showCrosshair: boolean) {
     this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(showCrosshair);
-  }
-
-  getCurrentRun() {
-    return ActiveRun.run;
   }
 
   endRun(continueRun: boolean) {
