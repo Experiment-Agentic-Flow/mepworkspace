@@ -625,7 +625,7 @@ describe('CanvasComponent', () => {
         tool: null,
       };
 
-      component.processCommand(mockModeCommand);
+      createComponent().processCommand(mockModeCommand);
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
     });
