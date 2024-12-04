@@ -901,21 +901,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack: {
-        if (!event.data.currentRun?.length) {
-          // current run is empty when undoing last point, but not yet cancelling the run
-          this.annotationsFacade.resetCurrentAnnotationGroup();
-        } else {
-          const currentAnnotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
-            event.data.currentRun,
-            this.activeDrawing.id,
-            this.selectedEstimateId,
-            this.selectedSubJob?.id
-          );
-          this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationGroup);
-        }
-        break;
-      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.autocountFacade.toggleListingResults();
         break;
