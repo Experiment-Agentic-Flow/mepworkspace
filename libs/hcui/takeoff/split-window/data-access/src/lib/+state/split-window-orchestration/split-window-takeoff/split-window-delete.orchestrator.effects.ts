@@ -40,7 +40,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
           return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-            groupIds: action.payload.annotationGroupIdList,
+            groupId: action.payload.annotationGroupIdList[0],
           });
         })
       ),

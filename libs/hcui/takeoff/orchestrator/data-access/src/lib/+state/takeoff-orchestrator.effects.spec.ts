@@ -949,7 +949,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.deleteTakeoffFailed$).toBeObservable(
         hot('a', {
-          a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupIds: annotationGroupIdList }),
+          a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupIdList[0] }),
         })
       );
       expect(toastService.error).toHaveBeenCalledTimes(1);

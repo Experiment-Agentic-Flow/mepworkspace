@@ -16,7 +16,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Migrate Company Styles': props<{ jobId: string; industry: DiscriminatorIndustry }>(),
     'Migrate Company Styles Success': emptyProps(),
     'Migrate Company Styles Failure': emptyProps(),
-    'Restore Annotation Group In Canvas': props<{ groupIds: string[] }>(),
+    'Restore Annotation Group In Canvas': props<{ groupId: string }>(),
     'Toggle Add Image No Project Popup': (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup }),
     'Select Annotations By Takeoff Ids': props<{ takeoffIds: string[]; isExternal?: boolean }>(),
     'Select Annotations By Group Ids': props<{ groupIds: string[]; isExternal?: boolean }>(),

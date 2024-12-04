@@ -517,7 +517,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       annotationsFacade.annotationGroups$ = of([annotationGroup1, annotationGroup2]);
 
       actions = hot('a', {
-        a: annotationAction({ groupIds: [annotationGroupId] }),
+        a: annotationAction({ groupId: annotationGroupId }),
       });
 
       effects = TestBed.inject(SharedGraphicalTakeoffEffects);
@@ -539,7 +539,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     expect(effects.deleteAnnotationGroupByIdError$).toBeObservable(
       hot('a', {
-        a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupIds: [annotationGroupId] }),
+        a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
       })
     );
   });

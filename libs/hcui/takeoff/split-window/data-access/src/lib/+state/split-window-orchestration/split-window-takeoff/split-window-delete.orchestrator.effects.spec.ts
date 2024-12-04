@@ -86,7 +86,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupIds: annotationGroupIdList }),
+        a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupIdList[0] }),
       });
 
       expect(effects.broadcastDeleteTakeoffFailure$).toSatisfyOnFlush(() => {
