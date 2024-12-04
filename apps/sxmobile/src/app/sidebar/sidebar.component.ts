@@ -1,8 +1,8 @@
 import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { mainRoutes, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { mainRoutes, ProcurementProject, RoutesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { DOCUMENT } from '@angular/common';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { NavigationEnd, Router } from '@angular/router';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
@@ -41,11 +41,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.mainRouteInitial();
     this.subscribeOnProjectsItems();
-    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+    this.projectsFacade.getActiveMainRoute$.pipe(takeUntil(this.unsubscribe$), take(1)).subscribe((next) => {
       this.projectsExpanded = next === this.mainRoutes[0].id;
       this.activeMainRoute = next;
     });
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+      if (next && Object.keys(next).length > 0) {
+        this.activeMainRoute = RoutesEnum.Projects;
+      }
       this.changeActiveProject(next, false);
     });
     this.quickListFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
@@ -63,13 +66,36 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   mainRouteInitial(): void {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
-      if (this.router.url === this.mainRoutes[1].route) {
-        this.projectsFacade.resetSelectedProject();
-        this.projectsFacade.setActiveMainRoute(this.mainRoutes[1].id);
-      } else {
-        this.projectsFacade.setActiveMainRoute(this.mainRoutes[0].id);
-      }
+      const paramsArray = this.router.url.split('/');
+      const mainRouteName = paramsArray[1];
+      this.handleRouteChange(mainRouteName, paramsArray);
     });
+  }
+
+  private handleRouteChange(mainRouteName: string, paramsArray: string[]): void {
+    switch (mainRouteName) {
+      case RoutesEnum.Requisitions:
+        this.projectsFacade.resetSelectedProject();
+        this.setActiveRoute(RoutesEnum.Requisitions);
+        break;
+      case RoutesEnum.Projects:
+        this.selectProject(paramsArray[2]);
+        this.setActiveRoute(RoutesEnum.Projects);
+        break;
+      case RoutesEnum.QuickList:
+        this.activeQuickList = paramsArray[2];
+        break;
+    }
+  }
+
+  private setActiveRoute(routeId: string): void {
+    this.activeMainRoute = routeId;
+    this.projectsFacade.setActiveMainRoute(routeId);
+  }
+
+  private selectProject(projectId: string): void {
+    const activeProject = this.projects.find((project) => project.id === projectId);
+    this.projectsFacade.setSelectedProject(activeProject);
   }
 
   changeMainRoute(routeId: string, updateState = true) {
@@ -89,6 +115,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   changeActiveProject(project: ProcurementProject, updateState = true) {
     this.activeProject = project;
+    this.activeQuickList = '';
     if (updateState) {
       this.quickListFacade.resetActiveQuickList();
       this.projectsFacade.setSelectedProject(project);

@@ -8,13 +8,20 @@ import {
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationSerializer,
+  SerializedAnnotationObject,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MemoizedSelector, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -29,6 +36,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
   let actions$: Observable<any>;
   let annotationsApi: AnnotationsApi;
+  let annotationSerializer: AnnotationSerializer;
+  let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
@@ -46,9 +55,18 @@ describe('SharedGraphicalTakeoffFacade', () => {
         return EMPTY;
       },
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+      setCurrentAnnotationGroup: jest.fn().mockName('setCurrentAnnotationGroup'),
       deleteAnnotationGroupById: jest.fn().mockName('deleteAnnotationGroupById'),
       clearSelectedAnnotations: jest.fn().mockName('clearSelection'),
       setSelectedAnnotations: jest.fn().mockName('setSelectedAnnotations'),
+    });
+
+    annotationSerializer = MockService(AnnotationSerializer);
+    spyOnAllFunctions(annotationSerializer);
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedSubJob$: of(null),
+      selectedEstimate$: of({ id: 'estimate-id' } as Estimate),
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -59,6 +77,8 @@ describe('SharedGraphicalTakeoffFacade', () => {
       imports: [StoreModule.forRoot({})],
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationSerializer, useValue: annotationSerializer },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockStore(),
         provideMockActions(() => actions$),
@@ -1253,7 +1273,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(drawingLoaded).toEqual(true);
     });
 
-    it('should return true after drawing is loaded if not already loaded, but not before', () => {
+    it('should return true after drawing is loaded if not already loaded, but not before', async () => {
       jest.useFakeTimers();
       const annotations = [
         {
@@ -1281,14 +1301,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
         loaded = _loaded;
       });
 
-      jest.advanceTimersByTime(0);
+      await jest.runAllTimersAsync();
+
       expect(loaded).toBe(undefined);
 
       loadedDrawingIdSubject.next('drawing-a');
 
-      jest.advanceTimersByTime(0);
+      await jest.runAllTimersAsync();
 
-      //facade.loadedDrawingId$;
+      expect(loaded).toBe(true);
+
+      jest.useRealTimers();
     });
 
     it('should only return true if waiting after load annotations was requested', async () => {
@@ -1411,6 +1434,51 @@ describe('SharedGraphicalTakeoffFacade', () => {
         expect(result).toEqual(false);
         done();
       });
+    });
+  });
+
+  describe('calculateCanvasViewPort()', () => {
+    it('should dispatch action to calculate canvas viewport', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.calculateCanvasViewPort();
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
+    });
+  });
+
+  describe('setCurrentRunAnnotationGroup()', () => {
+    it('should reset current annotation group if are not annotations', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setCurrentRunAnnotationGroup([]);
+
+      expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
+      expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).not.toHaveBeenCalled();
+      expect(annotationsApi.setCurrentAnnotationGroup).not.toHaveBeenCalled();
+    });
+
+    it('should set current annotation group if there are annotations', () => {
+      estimatesApi.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
+      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+      subject.loadedDrawingId = signal('drawing-id');
+
+      const annotations = [{ id: 'annotation-id' } as SerializedAnnotationObject];
+      subject.setCurrentRunAnnotationGroup(annotations);
+
+      expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
+      expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
+        annotations,
+        'drawing-id',
+        'estimate-id',
+        'sub-job-id'
+      );
+      expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
+      expect(annotationsApi.setCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
     });
   });
 });

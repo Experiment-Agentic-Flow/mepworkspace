@@ -34,7 +34,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
   featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
-  featureBatchDrawingVersioning$ = this.featureFlagsFacade.featureBatchDrawingVersioning$;
   featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
