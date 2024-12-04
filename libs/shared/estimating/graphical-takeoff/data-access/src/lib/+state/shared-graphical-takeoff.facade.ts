@@ -21,16 +21,15 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
+import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
-  
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
@@ -46,7 +45,8 @@ export class SharedGraphicalTakeoffFacade {
     .pipe(map((enabled) => !enabled));
   takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
-  polarMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode));
+  polarMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode);
+  polarMode = toSignal(this.polarMode$);
 
   isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
@@ -56,11 +56,13 @@ export class SharedGraphicalTakeoffFacade {
   isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
   isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
 
-  pointText = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPointText));
+  pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
+  pointText = toSignal(this.pointText$);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
-  areAnnotationsHidden = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden));
+  areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
+  areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
 
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
 
@@ -262,7 +264,9 @@ export class SharedGraphicalTakeoffFacade {
     }
 
     if (annotation.groupType === AnnotationGroupType.lengthTakeoff) {
-      const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_BranchLengthTakeoff);
+      const branchLengthTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+        FeatureFlags.TruEst_LC_BranchLengthTakeoff
+      );
       this.setCanvasTool(
         {
           name: AnnotationGroupType.lengthTakeoff,
@@ -338,12 +342,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
   }
 
-  showAnnotations() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.showAnnotations());
-  }
-
-  hideAnnotations() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.hideAnnotations());
+  toggleAnnotations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleAnnotations());
   }
 
   openLayerSelector() {

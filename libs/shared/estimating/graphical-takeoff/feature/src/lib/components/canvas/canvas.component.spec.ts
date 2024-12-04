@@ -246,36 +246,6 @@ describe('CanvasComponent', () => {
 
         expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
       }));
-
-      [true, false].forEach((hideAnnotations) => {
-        it(`should ${
-          hideAnnotations ? 'hide' : 'show'
-        } annotations if sharedGraphicalTakeoffFacade.areAnnotationsHidden='${hideAnnotations}'`, fakeAsync(() => {
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').mockImplementation(signal(hideAnnotations));
-
-          (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
-            callback();
-          });
-          component.activeDrawing = { id: 'test-drawing' } as Drawing;
-          component.activeAnnotations = [{ id: 'test-aid' } as UngroupedAnnotation];
-
-          const oldAnnotations = [{ id: 'foo' }];
-          const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as UngroupedAnnotation[];
-          component.ngOnChanges({
-            activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
-          });
-          flush();
-          fixture.detectChanges();
-
-          expect(canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
-
-          if (hideAnnotations) {
-            expect(canvasManager.hideAnnotations).toHaveBeenCalled();
-          } else {
-            expect(canvasManager.hideAnnotations).not.toHaveBeenCalled();
-          }
-        }));
-      });
     });
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
@@ -422,7 +392,7 @@ describe('CanvasComponent', () => {
       component.ngOnInit();
       tick();
       fixture.detectChanges();
-      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
     }));
 
     describe('takeoff in progress', () => {
@@ -571,38 +541,6 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.changeMode).toHaveBeenCalled();
   });
 
-  it('should process a toggle annotations show command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleAnnotations,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: true,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
-    expect(component.canvasManager.hideAnnotations).not.toHaveBeenCalled();
-  });
-
-  it('should process a toggle annotations hide command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleAnnotations,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.showAnnotations).not.toHaveBeenCalled();
-    expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
-  });
-
   it('should process a toggle shadows command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
@@ -648,7 +586,7 @@ describe('CanvasComponent', () => {
 
       component.processCommand(mockModeCommand);
 
-      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
+      expect(sharedGraphicalTakeoffFacade.setPolarMode).toHaveBeenCalledWith(!value);
     });
   });
 
@@ -666,21 +604,25 @@ describe('CanvasComponent', () => {
 
       component.processCommand(mockModeCommand);
 
-      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(!value);
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(!value);
     });
   });
 
-  describe('process toggleLegend command', () => {
-    it('should toggle legend', () => {
-      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-      component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
-
-      component.processCommand({
+  [true, false].forEach((value) => {
+    it('should process a toggle crosshair command', () => {
+      const mockModeCommand: CanvasCommand = {
         type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleLegend,
-      } as CanvasCommand);
+        command: COMMAND.toggleCrosshair,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.modes,
+        state: value,
+        name: 'mockymock',
+        tool: null,
+      };
 
-      expect(sharedGraphicalTakeoffFacade.toggleLegend).toHaveBeenCalled();
+      component.processCommand(mockModeCommand);
+
+      expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
     });
   });
 

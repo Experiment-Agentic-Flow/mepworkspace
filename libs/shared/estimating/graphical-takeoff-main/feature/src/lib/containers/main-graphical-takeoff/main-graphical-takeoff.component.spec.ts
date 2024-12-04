@@ -41,7 +41,6 @@ import { AutoCountContainerComponent } from '@hcworkspace/shared/estimating/auto
 import {
   AutocountContext,
   AutocountContextType,
-  MatchSelection,
   PatternSearchArea,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -56,12 +55,7 @@ import {
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  Drawing,
-  DrawingOverlay,
-  RenameDrawingContext,
-  StatusType,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -202,6 +196,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       },
       get loadedDrawingId$() {
         return of(undefined);
+      },
+      get areAnnotationsHidden$() {
+        return of(false);
       },
       get areAnnotationsHidden() {
         return signal(false);
@@ -2249,7 +2246,31 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('filteredAnnotationGroups$', () => {
+    it('should return empty array when annotations are hidden', (done) => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden$', 'get').mockReturnValue(of(true));
+      jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
+        of([
+          {
+            annotations: [{ groupType: AnnotationGroupType.areaTakeoff }],
+          } as AnnotationGroup,
+          {
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+          } as AnnotationGroup,
+        ] as AnnotationGroup[])
+      );
+      drawingsApi.selectedDrawing$ = of({ id: 'test-drawingId' } as Drawing);
+      autocountFacade.activeContextRequiresCanvas$ = of(false);
+
+      createComponent();
+
+      component.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
+        expect(filteredAnnotationGroups).toEqual([]);
+        done();
+      });
+    });
+
     it('should return the filtered annotations', (done) => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden$', 'get').mockReturnValue(of(false));
       jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
         of([
           {
@@ -2280,6 +2301,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     [AnnotationGroupType.rectangularWorkspace, AnnotationGroupType.polygonWorkspace].forEach((groupType) => {
       it('should only keep workspaces when reviewing autocount on drawing', (done) => {
+        jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden$', 'get').mockReturnValue(of(false));
         jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
           of([
             { annotations: [{ groupType }] } as AnnotationGroup,
@@ -2970,6 +2992,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('hasVisibleAnnotations$', () => {
     it('should emit true if there is at least one annotation that is not hidden', async () => {
       const filteredAnnotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden$', 'get').mockReturnValue(of(false));
       jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(filteredAnnotationGroups$);
 
       createComponent();

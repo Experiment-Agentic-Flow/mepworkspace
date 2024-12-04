@@ -16,19 +16,18 @@ import {
   MODES,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS } from '../config/constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
 import { LocalizationUtilities } from './localization-utilities';
@@ -1393,146 +1392,6 @@ describe('Utilities', () => {
       utilities.connectLineToCircle(line, newCircle, 'end');
 
       expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [{ attach: 'end', line }]);
-    });
-  });
-
-  describe('showAnnotations()', () => {
-    [null, undefined, false].forEach((value) => {
-      it('should show annotations on canvas for not hidden annotations', () => {
-        const annotations = [
-          {
-            decorations: [],
-            hidden: true,
-            set: jest.fn().mockName('annotation.set'),
-            showDecorations: jest.fn().mockName('annotation.showDecorations'),
-          },
-          {
-            decorations: [],
-            hidden: value,
-            set: jest.fn().mockName('annotation.set'),
-            showDecorations: jest.fn().mockName('annotation.showDecorations'),
-          },
-        ];
-
-        (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
-
-        Utilities.showAnnotations();
-
-        const hiddenAnnotations = annotations.filter((annotation) => annotation.hidden === true);
-        const notHiddenAnnotations = annotations.filter((annotation) => annotation.hidden !== true);
-
-        notHiddenAnnotations.forEach((annotation) => {
-          expect(annotation.set).toHaveBeenCalledWith({ visible: true });
-          expect(annotation.showDecorations).toHaveBeenCalledWith(true);
-        });
-
-        hiddenAnnotations.forEach((annotation) => {
-          expect(annotation.set).not.toHaveBeenCalled();
-          expect(annotation.showDecorations).not.toHaveBeenCalled();
-        });
-
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      });
-    });
-
-    [null, undefined, false].forEach((value) => {
-      it('should show not hidden annotations on canvas without decorations if it are not set', () => {
-        const annotations = [
-          {
-            hidden: true,
-            set: jest.fn().mockName('annotation.set'),
-            showDecorations: jest.fn().mockName('annotation.showDecorations'),
-          },
-          {
-            hidden: value,
-            set: jest.fn().mockName('annotation.set'),
-            showDecorations: jest.fn().mockName('annotation.showDecorations'),
-          },
-        ];
-
-        (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
-
-        Utilities.showAnnotations();
-
-        const hiddenAnnotations = annotations.filter((annotation) => annotation.hidden === true);
-        const notHiddenAnnotations = annotations.filter((annotation) => annotation.hidden !== true);
-
-        notHiddenAnnotations.forEach((annotation) => {
-          expect(annotation.set).toHaveBeenCalledWith({ visible: true });
-          expect(annotation.showDecorations).not.toHaveBeenCalled();
-        });
-
-        hiddenAnnotations.forEach((annotation) => {
-          expect(annotation.set).not.toHaveBeenCalled();
-          expect(annotation.showDecorations).not.toHaveBeenCalled();
-        });
-
-        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('hideAnnotations()', () => {
-    it('should hide annotations on canvas except the provided group types', () => {
-      const exceptGroupType = 'except';
-      const annotations = [
-        {
-          groupType: 'not_except',
-          decorations: [],
-          set: jest.fn().mockName('annotation.set'),
-          showDecorations: jest.fn().mockName('annotation.showDecorations'),
-        },
-        {
-          groupType: exceptGroupType,
-          decorations: [],
-          set: jest.fn().mockName('annotation.set'),
-          showDecorations: jest.fn().mockName('annotation.showDecorations'),
-        },
-      ];
-
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
-
-      const utilities = TestBed.inject(Utilities);
-      utilities.hideAnnotations([exceptGroupType]);
-
-      annotations.forEach((annotation) => {
-        if (annotation.groupType !== exceptGroupType) {
-          expect(annotation.set).toHaveBeenCalledWith({ visible: false });
-          expect(annotation.showDecorations).toHaveBeenCalledWith(false);
-        } else {
-          expect(annotation.set).not.toHaveBeenCalled();
-          expect(annotation.showDecorations).not.toHaveBeenCalled();
-        }
-      });
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should not hide decorations if are not set', () => {
-      const annotations = [
-        {
-          groupType: 'groupType',
-          set: jest.fn().mockName('annotation.set'),
-          showDecorations: jest.fn().mockName('annotation.showDecorations'),
-        },
-        {
-          groupType: 'groupType',
-          set: jest.fn().mockName('annotation.set'),
-          showDecorations: jest.fn().mockName('annotation.showDecorations'),
-        },
-      ];
-
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(annotations);
-
-      const utilities = TestBed.inject(Utilities);
-      utilities.hideAnnotations([]);
-
-      annotations.forEach((annotation) => {
-        expect(annotation.set).toHaveBeenCalledWith({ visible: false });
-        expect(annotation.showDecorations).not.toHaveBeenCalled();
-      });
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 

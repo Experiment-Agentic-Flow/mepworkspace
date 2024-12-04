@@ -722,25 +722,14 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('showAnnotations', () => {
+  describe('toggleAnnotations', () => {
     it('should dispatch action to show the annotations', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.showAnnotations();
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.showAnnotations());
-    });
-  });
-
-  describe('hideAnnotations', () => {
-    it('should dispatch action to hide the annotations', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.hideAnnotations();
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.hideAnnotations());
+      subject.toggleAnnotations();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.toggleAnnotations());
     });
   });
 
