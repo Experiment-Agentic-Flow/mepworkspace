@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
-import { Urls } from '../../assets/constants/project.constants';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -16,7 +16,6 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { ToggleConfigItem } from '@hcworkspace/sxmobile/shared/feature';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
 import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
@@ -39,7 +38,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
   totalItems$: Observable<number>;
-  commodity$: Observable<FacetsItem[]>;
+  commodityFilters: FacetsItem[] = [];
   materialDropdown: CheckboxDropdownConfig;
   sizeDropdown: CheckboxDropdownConfig;
   toggleConfigs: ToggleConfigItem[] = [
@@ -67,10 +66,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     },
   ];
   toggleVisible = false;
-  showSpinner: boolean;
+  showSpinner: boolean = false;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
-  selectedIndustry: string;
+  selectedIndustry: IndustryType;
   productsLength: number;
   totalPages: number;
   pageNumber = 1;
@@ -87,11 +86,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private resize$ = new Subject<boolean>();
 
   get industryFirstBtn() {
-    return this.selectedIndustry === DistributorIndustry.E ? DistributorIndustry.E : DistributorIndustry.P;
+    return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
   }
 
   get industrySecondBtn() {
-    return this.selectedIndustry === DistributorIndustry.P ? DistributorIndustry.E : DistributorIndustry.P;
+    return this.selectedIndustry === IndustryType.P ? IndustryType.E : IndustryType.P;
   }
 
   get sortFirstBtn() {
@@ -110,6 +109,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
   }
 
+  get isClearFiltersButtonVisible() {
+    const areAllMaterialItemsSelected = this.materialDropdown?.items?.every((item) => item.active);
+    const areAllSizeItemsSelected = this.sizeDropdown?.items?.every((item) => item.active);
+    const isMaterialFilterActive = this.materialDropdown && !areAllMaterialItemsSelected;
+    const isSizeFilterActive = this.sizeDropdown && !areAllSizeItemsSelected;
+    const isCommodityFilterActive = this.commodityFilters.some((item) => item.active);
+
+    return isCommodityFilterActive || isMaterialFilterActive || isSizeFilterActive;
+  }
+
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private productListScrollService: ProductListScrollService
@@ -124,7 +133,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.setBreadcrumbs();
     this.setIndustry();
 
-    this.commodity$ = this.projectsFacade.commodity$;
     this.totalItems$ = this.projectsFacade.allProductsTotalItems$;
     this.projectsFacade.getProductsItemsLength$
       .pipe(
@@ -183,6 +191,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe((commodityFilters: string[]) => {
         this.activeCommodity = !!commodityFilters?.length;
       });
+
+    this.projectsFacade.commodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: FacetsItem[]) => {
+      this.commodityFilters = commodityFilters;
+    });
+
     this.subscribeToProducts();
     this.subscribeOnScrollAndResize();
   }
@@ -249,7 +262,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   setIndustry() {
     this.projectsFacade.selectedPresetListsIndustry$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((industry: string) => {
+      .subscribe((industry: IndustryType) => {
         this.selectedIndustry = industry;
       });
     this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
@@ -302,7 +315,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handledDropdownBtnClick(item: FacetsItem, dropdownId: string) {
+  handleDropdownBtnClick(item: FacetsItem[], dropdownId: string) {
     this.updateFacets = {
       updateCommodity: false,
       updateMaterial: false,
@@ -312,14 +325,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handledDropdownToggle(isActive: boolean, dropdownId: string) {
+  handleDropdownToggle(isActive: boolean, dropdownId: string) {
     this.updateFacets = {
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
     };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
-    this.loadProducts();
   }
 
   handleToggleChange($event: string) {
@@ -472,5 +484,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  clearAllFilters() {
+    this.updateFacets = {
+      updateCommodity: true,
+      updateMaterial: true,
+      updateSize: true,
+    };
+
+    this.projectsFacade.clearAllFilters();
+    this.loadProducts();
   }
 }

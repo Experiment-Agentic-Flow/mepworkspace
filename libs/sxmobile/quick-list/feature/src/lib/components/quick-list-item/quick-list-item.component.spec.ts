@@ -74,6 +74,18 @@ describe('QuickListItemComponent', () => {
     expect(component.isCommentFieldVisible).toBe(true);
   });
 
+  it('should call startEditName', () => {
+    jest.spyOn(component, 'startEditName');
+    component.productItem = { isCustom: true } as ProductItem;
+    expect(component.startEditName).toHaveBeenCalled();
+  });
+
+  it('should call onCustomNameChange', () => {
+    component.productName = ' Test product name';
+    component.onCustomNameChange('');
+    expect(component.productName).toBe('Test product name');
+  });
+
   it('should handle handleCounterChange', () => {
     const component = fixture.componentInstance;
     const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
@@ -360,6 +372,20 @@ describe('QuickListItemComponent', () => {
       component.isEditingName = true;
 
       expect(component.isNameInEditMode).toBe(true);
+    });
+  });
+
+  describe('getCounterConfig', () => {
+    it('should get default object from getCounterConfig', () => {
+      component.productItem = null;
+      const result = component.getCounterConfig();
+      expect(result).toStrictEqual({ counter: undefined, uom: undefined, step: 1 });
+    });
+    it('should get proper data from getCounterConfig', () => {
+      const productItem = { quantity: 1, quantityUom: 'FT' };
+      component.productItem = productItem as ProductItem;
+      const result = component.getCounterConfig();
+      expect(result).toStrictEqual({ counter: productItem.quantity, uom: productItem.quantityUom, step: 1 });
     });
   });
 });

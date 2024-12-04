@@ -6,23 +6,16 @@ import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/sha
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  CANVAS_CALLBACK_NAME,
-  CanvasTool,
-  MODES,
-  MultiPageRunInfo,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -88,8 +81,16 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    dataSerializer = MockService(DataSerializer, {
+      saveObjects: jest
+        .fn()
+        .mockName('dataSerializer.saveObjects')
+        .mockImplementation((objects) => objects),
+      serializeAllObjects: jest
+        .fn()
+        .mockName('dataSerializer.serializeAllObjects')
+        .mockImplementation((objects) => objects),
+    });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
@@ -98,7 +99,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       .mockImplementation((text: string, options) =>
         Object.assign({ specialType: 'textDecoration', text: text, set: jest.fn(() => 'decoration.set') }, options)
       );
-    (decoration.attach as any) = jest.fn().mockImplementation((objToDecorate) => {
+    decoration.attach = jest.fn().mockImplementation((objToDecorate) => {
       objToDecorate.decorations = [];
     });
 
@@ -125,10 +126,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     };
 
     ActiveCanvas.canvas.getPointer = jest.fn().mockReturnValue({ x: 2, y: 3 });
-
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
 
     dataSerializer.serializeAllObjects = jest.fn().mockImplementation(() => [{ id: 'serialized_object_Id' }]);
     annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue({});
@@ -165,15 +162,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
     Config.showPointText = true;
   });
 
-  afterEach(() => {
-    ActiveRun.run = [];
-  });
-
   /**
    * Returns options argument (0) of ObjectFactory.buildCircle's most recent call.
    */
   function getBuildCircleOptions() {
-    return jest.spyOn(objectFactory, 'buildCircle').mock.lastCall[0];
+    return (objectFactory.buildCircle as jest.Mock).mock.lastCall[0];
   }
 
   describe('isActive', () => {
@@ -328,9 +321,10 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-          currentRun: [{ id: 'serialized_object_Id' }],
-        });
+        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith([addedPoint]);
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
+          { id: 'serialized_object_Id' },
+        ]);
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
@@ -506,7 +500,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: event });
 
-        const points = ActiveRun.run;
+        const points = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
 
         expect(points.length).toEqual(2);
         expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
@@ -701,10 +695,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
   });
 
   describe('endRun', () => {
-    afterEach(() => {
-      jest.spyOn(CallbackInvoker, 'invokeNotify').mockClear();
-    });
-
     it('should not call saveObjects if these are not set', () => {
       tool.endRun();
 
@@ -741,34 +731,45 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 
-        tool.onMouseUp({ e: new MouseEvent('test') });
-
-        Object.assign(ActiveRun.run[ActiveRun.run.length - 1], {
-          baseFill: 'lastPoint.baseFill',
-          baseStroke: 'lastPoint.baseStroke',
-          baseVertexStroke: 'lastPoint.baseVertexStroke',
-          circleStyle: 'lastPoint.circleStyle',
-          customDescription: 'lastPoint.customDescription',
-          description: 'lastPoint.description',
-          fill: 'lastPoint.fill',
-          id: 'last-circle-id',
-          layerId: 'lastPoint.layerId',
-          left: 112,
-          multiPageId: 'lastPoint.multiPageId',
-          opacity: 0.4,
-          ordinal: 1,
-          pointText: 'lastPoint.pointText',
-          pointTextBackground: 'lastPoint.pointTextBackground',
-          pointTextColor: 'lastPoint.pointTextColor',
-          radius: 2,
-          stroke: 'lastPoint.stroke',
-          strokeWidth: 3,
-          styleId: 'lastPoint.styleId',
-          symbolPointId: 'lastPoint.symbolPointId',
-          takeoffId: 'lastPoint.takeoffId',
-          top: 113,
-          vertexStroke: 'lastPoint.stroke',
+        (objectFactory.buildCircle as jest.Mock).mockClear().mockImplementation((options, left, top) => {
+          return Object.assign(
+            {
+              left,
+              top,
+              showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
+              updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
+            },
+            options,
+            {
+              baseFill: 'lastPoint.baseFill',
+              baseStroke: 'lastPoint.baseStroke',
+              baseVertexStroke: 'lastPoint.baseVertexStroke',
+              circleStyle: 'lastPoint.circleStyle',
+              customDescription: 'lastPoint.customDescription',
+              description: 'lastPoint.description',
+              fill: 'lastPoint.fill',
+              id: 'last-circle-id',
+              layerId: 'lastPoint.layerId',
+              left: 112,
+              multiPageId: 'lastPoint.multiPageId',
+              opacity: 0.4,
+              ordinal: 1,
+              pointText: 'lastPoint.pointText',
+              pointTextBackground: 'lastPoint.pointTextBackground',
+              pointTextColor: 'lastPoint.pointTextColor',
+              radius: 2,
+              stroke: 'lastPoint.stroke',
+              strokeWidth: 3,
+              styleId: 'lastPoint.styleId',
+              symbolPointId: 'lastPoint.symbolPointId',
+              takeoffId: 'lastPoint.takeoffId',
+              top: 113,
+              vertexStroke: 'lastPoint.stroke',
+            }
+          );
         });
+
+        tool.onMouseUp({ e: new MouseEvent('test') });
 
         tool.endRun({ continueRun: true });
 
@@ -1181,8 +1182,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         it('should invoke cancelRunCallBack', () => {
           tool.onMouseUp({ e: event });
 
-          ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
-          CallbackInvoker.invokeNotify = jest.fn().mockClear();
+          (ActiveCanvas.canvas.requestRenderAll as jest.Mock).mockClear();
 
           const result = tool.cancelRun({ isExternal: external });
 
@@ -1223,14 +1223,14 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
       });
 
       it('should handle reverting the last point', () => {
-        ActiveCanvas.canvas.requestRenderAll = jest.fn().mockClear();
+        (ActiveCanvas.canvas.requestRenderAll as jest.Mock).mockClear();
 
         tool.undoInRun();
 
         expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
         expect(ObjectUtils.destroy).not.toHaveBeenCalled();
-        expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).not.toHaveBeenCalled();
       });
 
       it('should remove the point from canvas', () => {
@@ -1246,11 +1246,11 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         const addedObjects = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls.map((call) => call[0]);
-        expect(ActiveRun.run).toEqual([addedObjects[0]]);
-
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-          currentRun: [{ id: 'serialized_object_Id' }],
-        });
+        const points = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+        expect(points[0]).toEqual(addedObjects[0]);
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
+          { id: 'serialized_object_Id' },
+        ]);
       });
 
       it('should not cancel if last added point is reverted while not adding to run', () => {
