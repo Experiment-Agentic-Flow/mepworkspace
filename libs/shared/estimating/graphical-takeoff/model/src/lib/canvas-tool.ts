@@ -1,5 +1,6 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CanvasToolSource } from './canvas-tool-source';
 import { MiscFabricGroupType } from './fabric-objects/fabric.group-type';
 
@@ -58,7 +59,8 @@ export type ArrowAnnotationTool = { name: AnnotationGroupType.arrow };
 export type LineHighlighterAnnotationTool = { name: AnnotationGroupType.lineHighlighter };
 export type FreehandHighlighterAnnotationTool = { name: AnnotationGroupType.freehandHighlighter };
 export type DimensionAnnotationTool = { name: AnnotationGroupType.dimension };
-export type LinkedViewAnnotationTool = { name: AnnotationGroupType.linkedView; paused: boolean };
+export type LinkedViewAnnotationTool = { name: AnnotationGroupType.linkedView; paused: boolean; currentStep: LinkedViewStep };
+export type ImageAnnotationTool = { name: AnnotationGroupType.image };
 
 // not annotations
 export const patternSearchToolName = 'patternSearch';
@@ -92,6 +94,7 @@ export type CanvasTool =
   | FreehandHighlighterAnnotationTool
   | DimensionAnnotationTool
   | LinkedViewAnnotationTool
+  | ImageAnnotationTool
   // not annotations
   | PatternSearchTool
   | AutocountMissedSymbolsTool

@@ -63,7 +63,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           testCase.region,
           testCase.industry
         );
-        expect(result).toBeTrue();
+        expect(result).toBeTruthy();
       })
     );
 
@@ -175,7 +175,7 @@ describe('Service: RegionsIndustriesHelper', () => {
           testCase.region,
           testCase.industry
         );
-        expect(result).toBeFalse();
+        expect(result).toBeFalsy();
       })
     );
   });
@@ -285,6 +285,7 @@ describe('Service: RegionsIndustriesHelper', () => {
         Discriminator.UK,
         industries
       );
+
       expect(result).toEqual(expectedIndustries);
     });
   });

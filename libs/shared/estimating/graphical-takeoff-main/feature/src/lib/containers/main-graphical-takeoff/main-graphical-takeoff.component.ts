@@ -11,6 +11,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -413,10 +414,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
       }
+    });
+
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
     });
   }
 
@@ -751,11 +757,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.addImage) {
-      this.isOpenAddImage = true;
-      return;
-    }
-
     if (command.command === COMMAND.downloadActiveDrawing) {
       this.downloadActiveDrawing();
       return;
@@ -778,10 +779,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.autocountApi.drawPrimarySearch();
       }
       return;
-    }
-
-    if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.beginLinkingViews();
     }
 
     this.processCommand(command);
@@ -902,21 +899,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack: {
-        if (!event.data.currentRun?.length) {
-          // current run is empty when undoing last point, but not yet cancelling the run
-          this.annotationsFacade.resetCurrentAnnotationGroup();
-        } else {
-          const currentAnnotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
-            event.data.currentRun,
-            this.activeDrawing.id,
-            this.selectedEstimateId,
-            this.selectedSubJob?.id
-          );
-          this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationGroup);
-        }
-        break;
-      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.autocountFacade.toggleListingResults();
         break;

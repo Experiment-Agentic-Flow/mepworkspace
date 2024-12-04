@@ -6,9 +6,14 @@ import {
   CountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationSerializer,
+  SerializedAnnotationObject,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
@@ -30,12 +35,23 @@ import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.sel
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffFacade {
+  private readonly selectedSubJob = toSignal(this.estimatesApi.selectedSubJob$);
+  private readonly selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
+
   constructor(
     private readonly store: Store,
     private readonly actions$: Actions,
     private readonly annotationsApi: AnnotationsApi,
+    private readonly annotationSerializer: AnnotationSerializer,
+    private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi
   ) {}
+
+  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
+  cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
+  openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
+  openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
+  calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -67,9 +83,6 @@ export class SharedGraphicalTakeoffFacade {
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
 
   splitMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSplitMode)));
-
-  openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
-  openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
 
   takeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffInProgress);
   takeoffInProgress = toSignal(this.takeoffInProgress$);
@@ -118,8 +131,6 @@ export class SharedGraphicalTakeoffFacade {
     this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawingScaleMultiplier)
   );
 
-  annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
-
   dpi = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getDpi));
   isIsometric = computed(() => {
     const scaleId = this.loadedDrawingScale()?.id;
@@ -130,8 +141,6 @@ export class SharedGraphicalTakeoffFacade {
 
   canvasTool$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getCanvasTool));
   canvasTool = toSignal(this.canvasTool$);
-
-  cancelRunSuccess$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.cancelRunSuccess));
 
   isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
 
@@ -446,5 +455,24 @@ export class SharedGraphicalTakeoffFacade {
       .subscribe(() => {
         callback();
       });
+  }
+
+  calculateCanvasViewPort() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
+  }
+
+  setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {
+    if (!serializedAnnotationObjects || serializedAnnotationObjects.length === 0) {
+      this.annotationsApi.resetCurrentAnnotationGroup();
+      return;
+    }
+
+    const annotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      serializedAnnotationObjects,
+      this.loadedDrawingId(),
+      this.selectedEstimate()?.id,
+      this.selectedSubJob()?.id
+    );
+    this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
   }
 }

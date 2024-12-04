@@ -1,5 +1,6 @@
 import { Component, ElementRef, EventEmitter, Input, Output, Renderer2, ViewChild } from '@angular/core';
 import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projects/model';
+import { isEqual } from 'lodash';
 
 @Component({
   selector: 'mep-checkbox-dropdown',
@@ -9,6 +10,7 @@ import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projec
 export class CheckboxDropdownComponent {
   dropdownOpen = false;
   allSelected: boolean = true;
+  initialConfig: CheckboxDropdownConfig;
   @Input() config: CheckboxDropdownConfig;
   @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
   @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -72,7 +74,9 @@ export class CheckboxDropdownComponent {
         ) === -1
       ) {
         this.dropdownOpen = false;
-        this.selectionChange.emit(this.config.items);
+        if (this.hasChanges()) {
+          this.selectionChange.emit(this.config.items);
+        }
       }
     });
   }
@@ -86,5 +90,17 @@ export class CheckboxDropdownComponent {
   toggleItemsSelection(): void {
     this.allSelected = !this.allItemsActive;
     this.toggleSelection.emit(this.allSelected);
+  }
+
+  hasChanges() {
+    return this.initialConfig?.items && this.config?.items && !isEqual(this.initialConfig.items, this.config.items);
+  }
+
+  dropdownBtnClick() {
+    this.dropdownOpen = !this.dropdownOpen;
+    if (!this.dropdownOpen && this.hasChanges()) {
+      this.selectionChange.emit(this.config.items);
+    }
+    this.initialConfig = {...this.config};
   }
 }

@@ -8,15 +8,17 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/livecount/projects/data-access/**/*.ts", "libs/livecount/projects/data-access/**/*.html"]
+        "lintFilePatterns": [
+          "libs/livecount/projects/data-access/**/*.ts",
+          "libs/livecount/projects/data-access/**/*.html"
+        ]
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/livecount/projects/data-access/src/test.ts",
         "tsConfig": "libs/livecount/projects/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/projects/data-access/karma.conf.js"
+        "jestConfig": "libs/livecount/projects/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-projects-data-access"]
     }

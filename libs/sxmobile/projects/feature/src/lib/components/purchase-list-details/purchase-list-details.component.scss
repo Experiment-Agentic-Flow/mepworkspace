@@ -118,3 +118,14 @@
     margin-top: 70px;
   }
 }
+
+.clear-all-filters-btn {
+  margin-left: auto;
+
+  ::ng-deep .dx-button {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    color: $col_blue;
+    height: 48px;
+  }
+}
