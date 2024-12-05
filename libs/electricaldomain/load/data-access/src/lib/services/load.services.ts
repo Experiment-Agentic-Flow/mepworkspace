@@ -23,7 +23,7 @@ export class LoadService {
     private httpClient: HttpClient,
     @Inject(LoadDataAccessConfig) private env: LoadDataAccessConfig,
     private translocoService: TranslocoService
-  ) {}
+  ) { }
 
   getLoadOptions(projectId: string, loadId: string): Observable<LoadEntity> {
     console.log('%cGetLoadOptions URL:', 'background: black; color: Orange');
