@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, View
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { DrawingCompareContextType, ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingOverlay,
@@ -187,6 +187,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   automaticallyAlignDrawings() {
+    this.drawingCompareFacade.setDrawingCompareAlignmentMode(DrawingCompareContextType.AlignmentAuto);
     this.annotationsFacade.automaticallyAlignDrawings(
       this.drawingCompareConfig.originalDrawing.pngPath,
       this.drawingCompareConfig.revisedDrawing.pngPath,
@@ -216,6 +217,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   onActivateManualAlignMode() {
+    this.drawingCompareFacade.setDrawingCompareAlignmentMode(DrawingCompareContextType.AlignmentManual);
     this.resetManualAlignValues();
     this.isInManualAlignMode = true;
     this.snackbarService.hideAllSnackbars();
