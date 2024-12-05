@@ -379,39 +379,6 @@ export class ToolsProvider {
     };
   }
 
-  get legend(): CanvasCommand {
-    return {
-      id: 'canvasToolLegend',
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleLegend,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.legend.show'),
-      onName: this.translocoService.translate('canvas.legend.hide'),
-      svgIcon: this.assetPath('legend.svg'),
-      enabled: true,
-      active: false,
-      state: false,
-    };
-  }
-
-  get toggleAnnotations(): CanvasCommand {
-    return {
-      id: 'canvasToolToggleAnnotations',
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleAnnotations,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.hideAnnotations'),
-      onName: this.translocoService.translate('takeoff.footer.showAnnotations'),
-      svgIcon: this.assetPath('show-annotations.svg'),
-      offSvgIcon: this.assetPath('hide-annotations.svg'),
-      enabled: true,
-      active: false,
-      state: false,
-    };
-  }
-
   get pointText(): CanvasCommand {
     return {
       id: 'canvasToolPointText',

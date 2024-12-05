@@ -508,7 +508,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.stateService.startDeleteTakeoff({
       estimateLineItemId: annotationGroup.estimateLineItemId,
-      annotationGroupId: annotationGroup.id,
+      annotationGroupIdList: [annotationGroup.id],
       estimateId: annotationGroup.estimateId,
     });
     this.onToggleSpinner(true);

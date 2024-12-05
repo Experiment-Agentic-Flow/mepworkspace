@@ -189,7 +189,7 @@ describe('AssemblyItemsGridDefinition', () => {
     ].forEach((testCase) => {
       it('baseCalculateDisplayValue should return the translated value for base column', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.returnValue(testCase.text);
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.text);
 
         const lineItem = {
           calculationBase: testCase.calculationBase,
