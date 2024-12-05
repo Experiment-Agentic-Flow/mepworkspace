@@ -8,6 +8,7 @@ import { filter, take } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-drawing-compare-setup-container',
@@ -33,8 +34,10 @@ export class DrawingCompareSetupContainerComponent {
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
+
+  readonly DrawingCompareContextType = DrawingCompareContextType;
+  readonly drawingCompareMode = this.drawingCompareFacade.activeContext;
   readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
-  readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
 
   constructor(
     private drawingCompareFacade: DrawingCompareFacade,
@@ -121,6 +124,7 @@ export class DrawingCompareSetupContainerComponent {
       };
       this.drawingCompareFacade.setDrawingCompareConfig(drawingCompareConfig);
       this.activateDrawingCompareMode.emit();
+      this.drawingCompareFacade.setDrawingCompareAlignmentMode(DrawingCompareContextType.AlignmentRealign);
     }
   }
 
@@ -147,6 +151,7 @@ export class DrawingCompareSetupContainerComponent {
       };
       this.drawingCompareFacade.setDrawingCompareConfig(drawingCompareConfig);
       this.activateDrawingCompareMode.emit();
+      this.drawingCompareFacade.setDrawingCompareAlignmentMode(DrawingCompareContextType.AlignmentAuto);
     }
   }
 }

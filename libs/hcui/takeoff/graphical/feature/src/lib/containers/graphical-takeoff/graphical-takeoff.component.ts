@@ -18,6 +18,7 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -86,6 +87,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       return !autocountContextRequiresCanvas;
     })
   );
+
+  readonly DrawingCompareContextType = DrawingCompareContextType;
+  readonly drawingCompareMode = this.drawingCompareApi.activeContext;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -651,6 +655,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
+    this.drawingCompareApi.setDrawingCompareAlignmentMode(DrawingCompareContextType.Setup);
     this.drawingCompareApi.setDrawingCompareConfig(null);
     this.navigationFacade.setIsSidebarShown(true);
 
