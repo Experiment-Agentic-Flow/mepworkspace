@@ -335,8 +335,6 @@
     <Folder Include="Features\EstimatingClient\" />
     <Folder Include="Features\MeasurementSummary\" />
     <Folder Include="Features\Models\" />
-    <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
-    <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Features\TakeoffManager\Views\" />
   </ItemGroup>
 

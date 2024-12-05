@@ -36,6 +36,7 @@ And the estimator selects and verifies the unlinked manual count on the primary 
 @secondaryDrawingWindow
 Scenario: Draw a non takeoff annotation on primary and modify on the secondary drawing window
 Given the estimator for LcSelenium has logged in
+
 And the estimator draws a polygon on the primary drawing
 When the estimator verifies the polygon is synced to the secondary drawing window
 Then the estimator resizes the polygon on the secondary drawing window
@@ -56,25 +57,25 @@ When the estimator verifies the note is synced to the secondary drawing window
 Then the estimator updates the note text on the secondary drawing window
 And the estimator selects and verifies the note on the primary drawing
 
-#And the estimator draws an arrow on the primary drawing
-#When the estimator verifies the arrow is synced to the secondary drawing window
-#Then the estimator copies and pastes the arrow on the secondary drawing window
-#And the estimator selects and verifies the arrow on the primary drawing
-#
-#And the estimator draws a line highlighter on the primary drawing
-#When the estimator verifies the line highlighter is synced to the secondary drawing window
-#Then the estimator moves one point in the line highlighter to a new location on the secondary drawing window
-#And the estimator selects and verifies the line highlighter on the primary drawing
-#
-#And the estimator draws a freehand highlighter on the primary drawing
-#When the estimator verifies the freehand highlighter is synced to the secondary drawing window
-#Then the estimator moves the freehand highlighter to a new location on the secondary drawing window
-#And the estimator selects and verifies the freehand highlighter on the primary drawing
-#
-#And the estimator draws a dimension on the primary drawing
-#When the estimator verifies the dimension is synced to the secondary drawing window
-#Then the estimator resizes the dimension on the secondary drawing window
-#And the estimator selects and verifies the dimension on the primary drawing
+And the estimator draws an arrow on the primary drawing
+When the estimator verifies the arrow is synced to the secondary drawing window
+Then the estimator copies and pastes the arrow on the secondary drawing window
+And the estimator selects and verifies the arrow on the primary drawing
+
+And the estimator draws a line highlighter on the primary drawing
+When the estimator verifies the line highlighter is synced to the secondary drawing window
+Then the estimator moves one point in the line highlighter to a new location on the secondary drawing window
+And the estimator selects and verifies the line highlighter on the primary drawing
+
+And the estimator draws a freehand highlighter on the primary drawing
+When the estimator verifies the freehand highlighter is synced to the secondary drawing window
+Then the estimator moves the freehand highlighter to a new location on the secondary drawing window
+And the estimator selects and verifies the freehand highlighter on the primary drawing
+
+And the estimator draws a dimension on the primary drawing
+When the estimator verifies the dimension is synced to the secondary drawing window
+Then the estimator resizes the dimension on the secondary drawing window
+And the estimator selects and verifies the dimension on the primary drawing
 
 
 
