@@ -1,6 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  amberCellNotificationOption,
+  createExtensionMethods,
+  createGridOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -10,6 +14,7 @@ import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Column } from 'devextreme/ui/data_grid';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -25,10 +30,14 @@ export class ItemLibrarySearchConfigFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(region: string = '', laborUnit: LaborUnits = LaborUnits.TrimbleLabor, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(
+    region: string = '',
+    laborUnit: LaborUnits = LaborUnits.TrimbleLabor,
+    sourceFilters: string[] = []
+  ): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getColumns(laborUnit)
+      this.columnFactory.getColumns(laborUnit),
     ]).pipe(
       map(([providerName, columns]) => {
         const listCategories = [this.ITEM_LIBRARY_CATEGORY];
@@ -48,7 +57,13 @@ export class ItemLibrarySearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                gridOptions: createGridOptions({ columns, currencySymbol }),
+                gridOptions: createGridOptions({
+                  columns,
+                  currencySymbol,
+                  extensionMethods: createExtensionMethods({
+                    showCellNotification: this.showSanitizedDataCellNotification,
+                  }),
+                }),
               },
             },
           },
@@ -60,4 +75,18 @@ export class ItemLibrarySearchConfigFactory {
     );
     return config$;
   }
+
+  private showSanitizedDataCellNotification = (cell: { data?: any; column?: Column }) => {
+    if (Object.keys(cell.data.sanitizedProps || {}).length > 0) {
+      const propertyName = cell.column.dataField.replace('itemProps.', '');
+
+      if (cell.data.sanitizedProps.hasOwnProperty(propertyName) && cell.data.sanitizedProps[propertyName]) {
+        var notification = amberCellNotificationOption();
+        notification.visible = true;
+        cell.column.cellTemplate = 'sanitizedDataCell';
+        notification.tooltip = this.translocoService.translate(`${featureScopeName}.columns.sanitizedDataTooltip`);
+        return notification;
+      }
+    }
+  };
 }
