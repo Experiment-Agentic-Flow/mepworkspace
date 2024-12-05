@@ -166,6 +166,20 @@ export class CanvasManager {
 
       this.setAllObjectsSelectionBehavior();
     });
+
+    effect(() => {
+      PolarUtils.polarMode = sharedGraphicalTakeoffFacade.polarMode();
+    });
+
+    effect(() => {
+      Config.showPointText = sharedGraphicalTakeoffFacade.pointText();
+
+      const objects = ActiveCanvas.canvas?.getObjects();
+      if (objects?.length > 0) {
+        this.bindObjectDecorations();
+        ActiveCanvas.canvas.requestRenderAll();
+      }
+    });
   }
 
   restoreAnnotationGroup(annotationGroup: AnnotationGroup) {
@@ -811,10 +825,6 @@ export class CanvasManager {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
     }
 
-    if (!this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
-      Utilities.showAnnotations();
-    }
-
     if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       Utilities.disableAll();
     } else {
@@ -1257,11 +1267,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  hideAnnotations() {
-    this.utilities.hideAnnotations([]);
-    this.sharedGraphicalTakeoffFacade.hideAnnotations();
-  }
-
   hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
     this.setAnnotationVisibility(false, (obj) => obj.takeoffId && takeoffIds.indexOf(obj.takeoffId) !== -1);
   }
@@ -1314,11 +1319,6 @@ export class CanvasManager {
     }
     this.dataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  showAnnotations() {
-    Utilities.showAnnotations();
-    this.sharedGraphicalTakeoffFacade.showAnnotations();
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1436,25 +1436,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.setPosition(position);
-  }
-
-  setPolarMode(active: boolean) {
-    this.sharedGraphicalTakeoffFacade.setPolarMode(active);
-    PolarUtils.polarMode = active;
-  }
-
-  togglePointText(showPointText: boolean) {
-    Config.showPointText = showPointText !== false;
-    this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-    const objects = ActiveCanvas.canvas?.getObjects();
-    if (objects?.length > 0) {
-      this.bindObjectDecorations();
-      ActiveCanvas.canvas.requestRenderAll();
-    }
-  }
-
-  toggleCrosshair(showCrosshair: boolean) {
-    this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(showCrosshair);
   }
 
   endRun(continueRun: boolean) {
