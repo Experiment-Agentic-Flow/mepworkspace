@@ -354,6 +354,17 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     ]);
   });
 
+  it('should define dataSource for mode toolbar buttons', () => {
+    createComponent();
+    expect(component.modeButtonsDataSource).toEqual([
+      toolbarButtonsConfig.legend,
+      toolbarButtonsConfig.toggleAnnotations,
+      toolbarButtonsConfig.pointText,
+      toolbarButtonsConfig.crosshair,
+      toolbarButtonsConfig.polar,
+    ]);
+  });
+
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
       const stateService = TestBed.inject(StateService);
@@ -399,35 +410,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
       expect(otherTool.enabled).toBeFalsy();
       expect(component.takeoffEditingDisabled()).toEqual(takeoffEditingDisabled);
-    });
-  });
-
-  describe('ngOnInit', () => {
-    it('should set legend tool state based on whether legend is active for the selected drawing', () => {
-      const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
-      const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
-      (toolsService.getModeTools as jest.Mock).mockReturnValue([legendTool, differentTool]);
-
-      createComponent();
-
-      // initial value should not affect a different tool
-      expect(differentTool.state).toBe(false);
-
-      // a value should not affect a different tool
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id0' } as Drawing);
-      fixture.detectChanges();
-      expect(differentTool.state).toBe(false);
-
-      component.modeTools.push(legendTool);
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1', legend: { active: false } } as Drawing);
-      fixture.detectChanges();
-      expect(legendTool.state).toBe(false);
-      expect(differentTool.state).toBe(false);
-
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2', legend: { active: true } } as Drawing);
-      fixture.detectChanges();
-      expect(legendTool.state).toBe(true);
-      expect(differentTool.state).toBe(false);
     });
   });
 
