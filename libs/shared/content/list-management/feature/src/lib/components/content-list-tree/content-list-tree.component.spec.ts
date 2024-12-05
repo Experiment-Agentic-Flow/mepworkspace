@@ -8,7 +8,10 @@ import {
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxTreeListTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -33,7 +36,9 @@ describe('ContentListTreeComponent', () => {
     jest.resetAllMocks();
 
     contentListFacade = MockService(ContentListFacade);
-    const contextFacade = MockService(ContextFacade);
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
+    });
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
     contentListFacade.selectedList$ = new Subject<ContentList>();
@@ -285,6 +290,26 @@ describe('ContentListTreeComponent', () => {
           const notificationButton = queryNotificationButton();
 
           expect(notificationButton.tooltip()).toEqual('listManagement.contentListsTree.toolbar.sanitizedItems');
+        });
+
+        it('should set active when showing sanitized content', () => {
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
+          initComponent();
+
+          const notificationButton = queryNotificationButton();
+
+          expect(notificationButton.templateClass()).toEqual('santitized-items-active');
+        });
+
+        it('should reset active when cleared sanitized content', () => {
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(false);
+          initComponent();
+
+          const notificationButton = queryNotificationButton();
+
+          expect(notificationButton.templateClass()).toEqual('');
         });
       });
 
@@ -1468,6 +1493,43 @@ describe('ContentListTreeComponent', () => {
 
       expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
       expect(component.isPopupVisible()).toBeFalsy();
+    });
+  });
+
+  describe('Accept All Sanitized Items', () => {
+    it('should send an action when accept all sanitized items is confirmed', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'acceptAllSanitizedItems');
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.onAcceptAllSanitizedItemsClicked();
+
+      expect(contextFacade.acceptAllSanitizedItems).toHaveBeenCalled();
+    });
+
+    it('should not send an action when accept all sanitized items is cancelled', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'acceptAllSanitizedItems');
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+      initComponent();
+
+      component.onAcceptAllSanitizedItemsClicked();
+
+      expect(contextFacade.acceptAllSanitizedItems).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Tree List Items', () => {
+    it('should disable the tree list when sanitized items are shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initComponent();
+
+      const treelist = fixture.debugElement
+        .query(By.directive(DxTreeListTestDoubleComponent))
+        .injector.get(DxTreeListTestDoubleComponent);
+      expect(treelist.disabled).toBeTruthy();
     });
   });
 });

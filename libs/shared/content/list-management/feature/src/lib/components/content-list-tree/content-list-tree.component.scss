@@ -77,9 +77,8 @@
   .dx-toolbar-before {
     width: 0%;
 
-     #sanitizedItemsButton.btn-disabled {
-      color: $col_neutral_gray_8 !important;
-      opacity: 1 !important;
+     #sanitizedItemsButton.santitized-items-active {
+      background-color: $col_blue_pale !important;
     }
   }
 }

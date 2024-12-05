@@ -1013,6 +1013,18 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Show Sanitized Items', () => {
+    it('should show sanitized items', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent));
+      expect(mepGrid).not.toBeNull();
+    });
+  });
+
   describe('Component can deactivate', () => {
     it('should allow deactivation when list items grid is not ready', () => {
       initializeComponent();

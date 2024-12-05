@@ -85,10 +85,3 @@ export const listRenamedDuplicateNameFailure = createAction(
 );
 
 export const listRenamedFailure = createAction('[Content List Management] List Renamed Failure');
-
-export const sanitizedListsLoadedSuccess = createAction(
-  '[Content List Management] Sanitized Lists Loaded Success',
-  props<{ loadedLists: ContentList[] }>()
-);
-
-export const sanitizedListsLoadedFailure = createAction('[Content List Management] Sanitized Lists Loaded Failure');

@@ -56,13 +56,8 @@ export class ContentListManagementService {
     );
   }
 
-  loadLists(
-    categories: string[],
-    parentId: string = undefined,
-    showSanitizedContent = false
-  ): Observable<ContentList[]> {
+  loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
     const queryParams = new URLSearchParams();
-    queryParams.append('showSanitizedContent', showSanitizedContent.toString());
     categories.forEach((category) => queryParams.append('categories', category));
     if (parentId) {
       queryParams.append('parentId', parentId);
@@ -89,19 +84,20 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
-  loadListItems(
-    listId: string,
-    sourceFilters: string[] = [],
-    showSanitizedContent = false
-  ): Observable<ContentListItem[]> {
+  loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
     const queryParams = new URLSearchParams();
-    queryParams.append('showSanitizedContent', showSanitizedContent.toString());
     sourceFilters.forEach((filter) => queryParams.append('sourceFilters', `${encodeURIComponent(filter)}`));
 
     return this.httpClient
       .get<{
         data: ContentListItem[];
       }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`)
+      .pipe(map((response) => response.data));
+  }
+
+  loadSanitizedListItems(): Observable<ContentListItem[]> {
+    return this.httpClient
+      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/items/sanitized`)
       .pipe(map((response) => response.data));
   }
 
@@ -136,6 +132,15 @@ export class ContentListManagementService {
 
   sanitizedItemsCount() {
     return this.httpClient.get<number>(`${this.listManagementBaseURI}/contentlist/items/sanitizedcount`);
+  }
+
+  acceptAllSanitizedItems(categories: string[]): Observable<boolean> {
+    const body = { categories };
+
+    return this.httpClient.post<boolean>(
+      `${this.listManagementBaseURI}/contentlist/items/acceptAllSanitizedItems`,
+      body
+    );
   }
 
   private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {

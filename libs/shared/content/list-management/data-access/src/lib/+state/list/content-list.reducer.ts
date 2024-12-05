@@ -47,16 +47,6 @@ export const contentListReducer = createReducer<ContentListState>(
       contentListTreeStatesByCategory: contentListTreeStatesByCategory,
     };
   }),
-  on(ContextActions.clearSanitizedView, (state) => {
-    return {
-      ...state,
-      lists: [],
-      listsLoaded: false,
-      selectedList: undefined,
-      expandedListIds: [],
-      isSpinnerVisible: true,
-    };
-  }),
   on(ContentListActions.listSelected, (state, action) => ({
     ...state,
     selectedList: action.selectedList,
@@ -102,7 +92,7 @@ export const contentListReducer = createReducer<ContentListState>(
       expandedListIds: expandedListIds,
     };
   }),
-  on(ContentListActions.listsLoadedSuccess, ContextActions.clearSanitizedViewSuccess, (state, action) => {
+  on(ContentListActions.listsLoadedSuccess, (state, action) => {
     return {
       ...state,
       lists: [...state.lists, ...action.loadedLists],
@@ -110,15 +100,10 @@ export const contentListReducer = createReducer<ContentListState>(
       isSpinnerVisible: false,
     };
   }),
-  on(
-    ContentListActions.listsLoadedFailure,
-    ContentListActions.sanitizedListsLoadedFailure,
-    ContextActions.clearSanitizedViewFailure,
-    (state) => ({
-      ...state,
-      isSpinnerVisible: false,
-    })
-  ),
+  on(ContentListActions.listsLoadedFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListActions.listAdded, (state) => ({
     ...state,
     isSpinnerVisible: true,
@@ -226,32 +211,16 @@ export const contentListReducer = createReducer<ContentListState>(
     ...state,
     expandedListIds: [],
     contentListTreeStatesByCategory: {},
-    lists: [],
-    listsLoaded: false,
     selectedList: undefined,
+  })),
+  on(ContextActions.acceptAllSanitizedItems, (state) => ({
+    ...state,
     isSpinnerVisible: true,
   })),
-  on(ContentListActions.sanitizedListsLoadedSuccess, (state, action) => {
-    let expandedListIds = [...state.expandedListIds];
-    let selectedList = undefined;
-    let isSpinnerVisible = false;
-
-    if (action.loadedLists[0].hasChildren) {
-      expandedListIds = [...state.expandedListIds, action.loadedLists[0].id];
-      isSpinnerVisible = true;
-    } else {
-      selectedList = action.loadedLists[0];
-    }
-
-    return {
-      ...state,
-      lists: [...state.lists, ...action.loadedLists],
-      listsLoaded: true,
-      isSpinnerVisible,
-      expandedListIds,
-      selectedList,
-    };
-  })
+  on(ContextActions.acceptAllSanitizedItemsSuccess, ContextActions.acceptAllSanitizedItemsFailure, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  }))
 );
 
 export function getDescendants(lists: ContentList[], listId: string) {

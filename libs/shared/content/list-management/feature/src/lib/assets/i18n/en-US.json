@@ -79,6 +79,12 @@
     "title": "Imported items with new default values",
     "description": "{{sanitizedItems}} items were out of range and have been given default values",
     "acceptAll": "Accept All",
-    "view": "View"
+    "view": "View",
+    "acceptAllDialog": {
+      "title": "Accept all default values?",
+      "description": "This will accept the default values on all of the items that were out of range",
+      "yesAccept": "Yes, Accept",
+      "cancel": "Cancel"
+    }
   }
 }

@@ -24,14 +24,11 @@ export class ContentListEffects {
       withLatestFrom(
         this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
         this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContentListSelectors.getExpandedListIds),
-        this.store.select(ContextSelectors.getIsSanitizedContentShown)
+        this.store.select(ContentListSelectors.getExpandedListIds)
       ),
-      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds, isSanitizedContentShown]) => {
+      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds]) => {
         const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(
-          this.contentListManagementService.loadLists(categories, undefined, isSanitizedContentShown)
-        );
+        loadListsCalls.push(this.contentListManagementService.loadLists(categories));
         //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
         const expandedLists =
           expandedListIds?.length > 0
@@ -39,7 +36,7 @@ export class ContentListEffects {
             : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
         if (expandedLists) {
           expandedLists.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, isSanitizedContentShown))
+            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id))
           );
         }
         return forkJoin(loadListsCalls);
@@ -54,65 +51,7 @@ export class ContentListEffects {
       })
     )
   );
-
-  showSanitizedList$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContextActions.showSanitizedContent),
-      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
-      switchMap(([_, categories]) => {
-        return this.contentListManagementService.loadLists(categories, undefined, true).pipe(
-          map((lists) => {
-            return ContentListActions.sanitizedListsLoadedSuccess({
-              loadedLists: lists,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListActions.sanitizedListsLoadedFailure());
-          })
-        );
-      })
-    )
-  );
-
-  sanitizedListsLoadedSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListActions.sanitizedListsLoadedSuccess),
-      filter((action) => action.loadedLists.length > 0 && action.loadedLists[0].hasChildren),
-      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
-      switchMap(([action, categories]) => {
-        return this.contentListManagementService.loadLists(categories, action.loadedLists[0].id, true).pipe(
-          map((lists) => {
-            return ContentListActions.sanitizedListsLoadedSuccess({
-              loadedLists: lists,
-            });
-          }),
-          catchError(() => {
-            return of(ContentListActions.sanitizedListsLoadedFailure());
-          })
-        );
-      })
-    )
-  );
-
-  clearSanitizedView$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContextActions.clearSanitizedView),
-      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
-      switchMap(([_, categories]) => {
-        return this.contentListManagementService.loadLists(categories, undefined, false).pipe(
-          map((lists) => {
-            return ContextActions.clearSanitizedViewSuccess({
-              loadedLists: lists,
-            });
-          }),
-          catchError(() => {
-            return of(ContextActions.clearSanitizedViewFailure());
-          })
-        );
-      })
-    )
-  );
-
+  
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.loadLists),
@@ -123,14 +62,11 @@ export class ContentListEffects {
   listExpanded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.listExpanded),
-      withLatestFrom(
-        this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContextSelectors.getIsSanitizedContentShown)
-      ),
-      switchMap(([action, categories, isSanitizedContentShown]) =>
+      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
+      switchMap(([action, categories]) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.loadLists(categories, action.listId, isSanitizedContentShown).pipe(
+          this.contentListManagementService.loadLists(categories, action.listId).pipe(
             map((lists) => {
               return ContentListActions.listsLoadedSuccess({
                 loadedLists: lists,

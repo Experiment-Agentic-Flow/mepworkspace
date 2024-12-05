@@ -2,7 +2,7 @@
   <ng-container *ngIf="hasNoLists; else selectedContentList"> </ng-container>
 
   <ng-template #selectedContentList>
-    <ng-container *ngIf="selectedListId; else noSelectedContentList">
+    <ng-container *ngIf="selectedListId || isSanitizedContentShown(); else noSelectedContentList">
       <mep-grid
         id="itemsGrid"
         class="mep-grid"

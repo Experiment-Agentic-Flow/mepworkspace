@@ -710,27 +710,6 @@ describe('ContentList Reducer', () => {
       expect(newState.contentListTreeStatesByCategory).toEqual({});
     });
 
-    it('should reset existing lists', () => {
-      const state = Object.freeze({ ...initialState, lists: [{} as ContentList] });
-
-      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
-      expect(newState.lists).toEqual([]);
-    });
-
-    it('should reset lists not loaded', () => {
-      const state = Object.freeze({ ...initialState, listsLoaded: true });
-
-      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
-      expect(newState.listsLoaded).toBeFalsy();
-    });
-
-    it('should show spinner', () => {
-      const state = Object.freeze({ ...initialState, isSpinnerVisible: false });
-
-      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
-      expect(newState.isSpinnerVisible).toBeTruthy();
-    });
-
     it('should reset selected list', () => {
       const state = Object.freeze({ ...initialState, selectedList: {} as ContentList });
 
@@ -739,161 +718,23 @@ describe('ContentList Reducer', () => {
     });
   });
 
-  describe('sanitizedListsLoadedSuccess', () => {
-    it('should append sanitized lists with existing sanitized lists', () => {
-      const state = Object.freeze({
-        ...initialState,
-        lists: [
-          {
-            id: 'id1',
-          } as ContentList,
-        ],
+  describe('acceptAllSanitizedItems', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState});
+
+      const newState = contentListReducer(state, ContextActions.acceptAllSanitizedItems());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
       });
-
-      const newState = contentListReducer(
-        state,
-        ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [{ id: 'id2' } as ContentList] })
-      );
-      expect(newState.lists).toEqual([{ id: 'id1' } as ContentList, { id: 'id2' } as ContentList]);
     });
+  });
 
-    it('should set lists loaded as true', () => {
-      const state = Object.freeze({ ...initialState, listsLoaded: false });
-
-      const newState = contentListReducer(
-        state,
-        ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [{ id: 'id2' } as ContentList] })
-      );
-      expect(newState.listsLoaded).toBeTruthy();
-    });
-
-    it('should show spinner when first list of loaded lists has children', () => {
-      const state = Object.freeze({ ...initialState });
-
-      const newState = contentListReducer(
-        state,
-        ContentListActions.sanitizedListsLoadedSuccess({
-          loadedLists: [{ id: 'id2', hasChildren: true } as ContentList],
-        })
-      );
-      expect(newState.isSpinnerVisible).toBeTruthy();
-    });
-
-    it('should not show spinner when first list of loaded lists has not children', () => {
+  describe('acceptAllSanitizedItemsFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
       const state = Object.freeze({ ...initialState, isSpinnerVisible: true });
 
-      const newState = contentListReducer(
-        state,
-        ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [{ id: 'id2' } as ContentList] })
-      );
-      expect(newState.isSpinnerVisible).toBeFalsy();
-    });
-
-    it('should expand first list of loaded lists when first list has children', () => {
-      const state = Object.freeze({ ...initialState, expandedListIds: [] });
-
-      const newState = contentListReducer(
-        state,
-        ContentListActions.sanitizedListsLoadedSuccess({
-          loadedLists: [{ id: 'id2', hasChildren: true } as ContentList],
-        })
-      );
-      expect(newState.expandedListIds).toEqual(['id2']);
-    });
-
-    it('should select first list of loaded lists when first list has not children', () => {
-      const state = Object.freeze({ ...initialState, expandedListIds: [] });
-
-      const newState = contentListReducer(
-        state,
-        ContentListActions.sanitizedListsLoadedSuccess({
-          loadedLists: [{ id: 'id2' } as ContentList],
-        })
-      );
-      expect(newState.selectedList).toEqual({ id: 'id2' } as ContentList);
-    });
-  });
-
-  describe('clearSanitizedView', () => {
-    it('should reset expandable list ids, lists and selected list', () => {
-      const state = Object.freeze({
-        ...initialState,
-        expandedListIds: ['id1', 'id2'],
-        lists: [{} as ContentList],
-        selectedList: {} as ContentList,
-      });
-
-      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
-      expect(newState.expandedListIds).toEqual([]);
-      expect(newState.lists).toEqual([]);
-      expect(newState.selectedList).toBeUndefined();
-    });
-  });
-
-  describe('clearSanitizedViewSuccess', () => {
-    it('should set lists with received value from action', () => {
-      const listsResponse = [
-        {
-          id: '1234',
-          description: 'test1',
-        },
-        {
-          id: '2345',
-          description: 'test2',
-        },
-      ] as ContentList[];
-      const state = Object.freeze({ ...initialState });
-
-      const newState = contentListReducer(
-        state,
-        ContextActions.clearSanitizedViewSuccess({
-          loadedLists: listsResponse,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: listsResponse,
-        listsLoaded: true,
-        isSpinnerVisible: false,
-      });
-    });
-
-    it('should add lists to existing lists', () => {
-      const listsResponse = [
-        {
-          id: '1234',
-          description: 'test1',
-        },
-        {
-          id: '2345',
-          description: 'test2',
-        },
-      ] as ContentList[];
-      const state = Object.freeze({
-        ...initialState,
-        listsLoaded: true,
-        lists: [{ id: '3456', description: 'test3' }] as ContentList[],
-      });
-
-      const newState = contentListReducer(
-        state,
-        ContextActions.clearSanitizedViewSuccess({
-          loadedLists: listsResponse,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: [...state.lists, ...listsResponse],
-        isSpinnerVisible: false,
-      });
-    });
-  });
-
-  describe('clearSanitizedViewFailure', () => {
-    it('should set isSpinnerVisible to false', () => {
-      const state = Object.freeze({ ...initialState });
-
-      const newState = contentListReducer(state, ContextActions.clearSanitizedViewFailure());
+      const newState = contentListReducer(state, ContextActions.acceptAllSanitizedItemsFailure());
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,

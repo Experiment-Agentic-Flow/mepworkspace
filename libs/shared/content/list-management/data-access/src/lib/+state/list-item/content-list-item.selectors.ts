@@ -6,5 +6,3 @@ export const getListItemState = createSelector(getContentListManagementState, (s
 export const getIsAddItemSpinnerVisible = createSelector(getListItemState, (state) => state.isAddItemSpinnerVisible);
 
 export const getSanitizedItemsCount = createSelector(getListItemState, (state) => state.sanitizedCount);
-
-export const getIsSanitizedItemChanged = createSelector(getListItemState, (state) => state.isSanitizedItemChanged);

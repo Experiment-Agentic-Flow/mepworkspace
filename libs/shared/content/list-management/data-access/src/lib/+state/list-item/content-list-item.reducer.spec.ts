@@ -1,5 +1,6 @@
 import * as ContentListItemActions from './content-list-item.actions';
 import { contentListItemReducer, ContentListItemState } from './content-list-item.reducer';
+import * as ContextActions from '../context/context.actions';
 
 describe('ContentListItem Reducer', () => {
   let initialState: ContentListItemState;
@@ -8,7 +9,6 @@ describe('ContentListItem Reducer', () => {
     initialState = {
       isAddItemSpinnerVisible: false,
       sanitizedCount: 0,
-      isSanitizedItemChanged: false,
     };
   });
   describe('itemSelectedToAdd', () => {
@@ -74,26 +74,14 @@ describe('ContentListItem Reducer', () => {
     });
   });
 
-  describe('setSanitizedItemChanged', () => {
-    it('should set sanitized item is changed', () => {
-      const state = Object.freeze({ ...initialState });
+  describe('acceptAllSanitizedItemsSuccess', () => {
+    it('should reset sanitizedCount', () => {
+      const state = Object.freeze({ ...initialState, sanitizedCount: 10 });
 
-      const newState = contentListItemReducer(state, ContentListItemActions.setSanitizedItemChanged());
+      const newState = contentListItemReducer(state, ContextActions.acceptAllSanitizedItemsSuccess());
       expect(newState).toEqual({
         ...state,
-        isSanitizedItemChanged: true,
-      });
-    });
-  });
-
-  describe('resetSanitizedItemChanged', () => {
-    it('should reset sanitized item changed', () => {
-      const state = Object.freeze({ ...initialState, isSanitizedItemChanged: true });
-
-      const newState = contentListItemReducer(state, ContentListItemActions.resetSanitizedItemChanged());
-      expect(newState).toEqual({
-        ...state,
-        isSanitizedItemChanged: false,
+        sanitizedCount: 0,
       });
     });
   });
