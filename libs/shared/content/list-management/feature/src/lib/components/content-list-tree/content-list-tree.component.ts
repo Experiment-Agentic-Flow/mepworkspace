@@ -72,6 +72,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
   isPopupVisible: WritableSignal<boolean> = signal(false);
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
@@ -163,6 +164,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
 
     this.sanitizedItemsCount = this.contentListItemFacade.sanitizedItemsCount;
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   ngOnInit(): void {
@@ -274,6 +276,28 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.isPopupVisible.set(false);
   }
 
+  onAcceptAllSanitizedItemsClicked() {
+    const acceptAllDialog = `${featureScopeName}.sanitizedItemsNotification.acceptAllDialog`;
+    const acceptAllDialogTitle = this.translocoService.translate(`${acceptAllDialog}.title`);
+    const acceptAllDialogDescription = this.translocoService.translate(`${acceptAllDialog}.description`);
+    const acceptAllDialogPrimaryButtonText = this.translocoService.translate(`${acceptAllDialog}.yesAccept`);
+    const acceptAllDialogSecondaryButtonText = this.translocoService.translate(`${acceptAllDialog}.cancel`);
+
+    const dialogOptions = createDialogOptions({
+      title: acceptAllDialogTitle,
+      message: acceptAllDialogDescription,
+      primaryButtonText: acceptAllDialogPrimaryButtonText,
+      secondaryButtonText: acceptAllDialogSecondaryButtonText,
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((acceptAllConfirmed) => {
+      if (acceptAllConfirmed) {
+        this.contextFacade.acceptAllSanitizedItems();
+      }
+    });
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
       getDefaultCustomButtonToolbarItem({
@@ -293,8 +317,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
         isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
-        isDisabled: this.isListManagementDisabledSignal,
         templateCssClass: 'ticons ticons-warning',
+        templateClass: computed(() => this.contextFacade.isSanitizedContentShown() ? 'santitized-items-active' : ''),
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,
         isPopupVisible: this.isPopupVisible,

@@ -5,9 +5,8 @@ export const showSanitizedContent = createAction('[Content List Management] Show
 
 export const clearSanitizedView = createAction('[Content List Management] Clear sanitized view');
 
-export const clearSanitizedViewSuccess = createAction(
-  '[Content List Management] Clear sanitized view success',
-  props<{ loadedLists: ContentList[] }>()
-);
+export const acceptAllSanitizedItems = createAction('[Content List Management] Accept All Sanitized Items');
 
-export const clearSanitizedViewFailure = createAction('[Content List Management] Clear sanitized view failure');
+export const acceptAllSanitizedItemsSuccess = createAction('[Content List Management] Accept All Sanitized Items Success');
+
+export const acceptAllSanitizedItemsFailure = createAction('[Content List Management] Accept All Sanitized Items Failure');

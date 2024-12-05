@@ -126,8 +126,8 @@ describe('ContentListEffects', () => {
       );
 
       expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
-      expect(serviceStub.loadLists).nthCalledWith(1, ['Favorites', 'Electrical'], undefined, false);
-      expect(serviceStub.loadLists).nthCalledWith(2, ['Favorites', 'Electrical'], '2345', false);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical']);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], '2345');
     });
 
     it('should dispatch an action to expandedListsLoadedSuccess after success retrieving also expanded content lists from the current state when loadLists action was not dispatched', () => {
@@ -177,8 +177,8 @@ describe('ContentListEffects', () => {
       );
 
       expect(serviceStub.loadLists).toHaveBeenCalledTimes(2);
-      expect(serviceStub.loadLists).nthCalledWith(1, ['Favorites', 'Electrical'], undefined, true);
-      expect(serviceStub.loadLists).nthCalledWith(2, ['Favorites', 'Electrical'], '2345', true);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical']);
+      expect(serviceStub.loadLists).toHaveBeenCalledWith(['Favorites', 'Electrical'], '2345');
     });
 
     it('should dispatch an action to listsLoadedFailure when there has been error retrieving content lists', () => {
@@ -607,130 +607,5 @@ describe('ContentListEffects', () => {
 
       expect(emits[0]).toEqual(ContentListActions.cancelExistingCategoryEffects());
     }));
-  });
-
-  describe('showSanitizedList$', () => {
-    beforeEach(() => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListSelectors.getCategories, ['category1', 'category2']);
-    });
-
-    it('should load sanitized list', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.showSanitizedList$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContextActions.showSanitizedContent());
-
-      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [listResponse] }));
-    });
-
-    it('should emit failure action when loading sanitization lists got failed', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(throwError(() => new Error('error')));
-      const emits = [];
-      subject.showSanitizedList$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContextActions.showSanitizedContent());
-
-      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedFailure());
-    });
-  });
-
-  describe('sanitizedListsLoadedSuccess$', () => {
-    beforeEach(() => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListSelectors.getCategories, ['category1', 'category2']);
-    });
-
-    it('should emit success action when loading sanitization lists got success', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.sanitizedListsLoadedSuccess$.subscribe((action) => emits.push(action));
-
-      actions$.next(
-        ContentListActions.sanitizedListsLoadedSuccess({
-          loadedLists: [
-            {
-              id: '1234',
-              description: 'test1',
-              hasChildren: true,
-            } as ContentList,
-          ],
-        })
-      );
-
-      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedSuccess({ loadedLists: [listResponse] }));
-    });
-
-    it('should emit failure action when loading sanitization lists got failed', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(throwError(() => new Error('error')));
-      const emits = [];
-      subject.sanitizedListsLoadedSuccess$.subscribe((action) => emits.push(action));
-
-      actions$.next(
-        ContentListActions.sanitizedListsLoadedSuccess({
-          loadedLists: [
-            {
-              id: '1234',
-              description: 'test1',
-              hasChildren: true,
-            } as ContentList,
-          ],
-        })
-      );
-
-      expect(emits[0]).toEqual(ContentListActions.sanitizedListsLoadedFailure());
-    });
-  });
-
-  describe('clearSanitizedView$', () => {
-    beforeEach(() => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ContentListSelectors.getCategories, ['category1', 'category2']);
-    });
-
-    it('should load sanitized list', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const listResponse = {
-        id: '1234',
-        description: 'test1',
-      } as ContentList;
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(of([listResponse]));
-      const emits = [];
-      subject.clearSanitizedView$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContextActions.clearSanitizedView());
-
-      expect(emits[0]).toEqual(ContextActions.clearSanitizedViewSuccess({ loadedLists: [listResponse] }));
-    });
-
-    it('should emit failure action when loading sanitization lists got failed', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      jest.spyOn(serviceStub, 'loadLists').mockReturnValue(throwError(() => new Error('error')));
-      const emits = [];
-      subject.clearSanitizedView$.subscribe((action) => emits.push(action));
-
-      actions$.next(ContextActions.clearSanitizedView());
-
-      expect(emits[0]).toEqual(ContextActions.clearSanitizedViewFailure());
-    });
   });
 });

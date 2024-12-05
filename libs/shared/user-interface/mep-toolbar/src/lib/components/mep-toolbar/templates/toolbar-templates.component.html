@@ -114,7 +114,7 @@
     #customButtonActionElement
     *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id }}"
-    class="{{ action.templateCssClass }}"
+    class="{{ action.templateCssClass }} {{ action.useSignals ? action.templateClass() : '' }}"
     [ngClass]="{
       'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
       'btn image-button': action.imageSrc || action.iconOnly,

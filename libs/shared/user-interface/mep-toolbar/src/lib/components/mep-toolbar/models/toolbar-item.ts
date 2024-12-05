@@ -30,6 +30,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   name?: string;
   useSignals?: boolean;
   isVisible?: Signal<boolean>;
+  templateClass?: Signal<string>;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
@@ -51,6 +52,7 @@ const defaultSignalToolbarItem: MEPToolbarItem = {
   tooltip: signal(null),
   isVisible: signal(true),
   useSignals: true,
+  templateClass: signal(''),
 };
 
 export const getAddToolbarItem = (item: Partial<MEPToolbarItem>) => {

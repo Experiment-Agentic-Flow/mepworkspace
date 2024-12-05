@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
   computed,
@@ -66,7 +67,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   hasNoLists = false;
   selectedListId: string;
+
   gridOptions: MEPGridOptions;
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
@@ -132,6 +135,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.reloadGrid();
     });
+
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   onGridApiReady(gridApi) {

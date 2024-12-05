@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ItemsNotificationCardComponent } from './items-notification-card.component';
+import { SanitizedItemsNotificationComponent } from './sanitized-items-notification.component';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { ContextFacade } from '@hcworkspace/shared/content/list-management/data-access';
 
-describe('ItemsNotificationCardComponent', () => {
-  let component: ItemsNotificationCardComponent;
-  let fixture: ComponentFixture<ItemsNotificationCardComponent>;
+describe('SanitizedItemsNotificationComponent', () => {
+  let component: SanitizedItemsNotificationComponent;
+  let fixture: ComponentFixture<SanitizedItemsNotificationComponent>;
 
   beforeEach(() => {
     const contextFacade = MockService(ContextFacade);
     TestBed.configureTestingModule({
-      declarations: [ItemsNotificationCardComponent],
+      declarations: [SanitizedItemsNotificationComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         {
@@ -23,7 +23,7 @@ describe('ItemsNotificationCardComponent', () => {
   });
 
   function initializeComponent() {
-    fixture = TestBed.createComponent(ItemsNotificationCardComponent);
+    fixture = TestBed.createComponent(SanitizedItemsNotificationComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -47,11 +47,22 @@ describe('ItemsNotificationCardComponent', () => {
   describe('View Sanitized Item', () => {
     it('should send an action when sanitization filter is applied', () => {
       initializeComponent();
-      jest.spyOn(component.viewSanitizedItemsClicked, 'emit');
+      jest.spyOn(component.viewClicked, 'emit');
 
-      component.onViewSanitizedItemsClicked();
+      component.onViewClicked();
 
-      expect(component.viewSanitizedItemsClicked.emit).toHaveBeenCalled();
+      expect(component.viewClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Accept All Sanitized Items', () => {
+    it('should send an action when accepting all sanitized items', () => {
+      initializeComponent();
+      jest.spyOn(component.acceptAllClicked, 'emit');
+
+      component.onAcceptAllClicked();
+
+      expect(component.acceptAllClicked.emit).toHaveBeenCalled();
     });
   });
 });

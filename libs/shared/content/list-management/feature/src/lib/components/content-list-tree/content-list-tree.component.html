@@ -20,6 +20,7 @@
     id="contentListTree"
     [dataSource]="contentListTreeDataSource"
     [noDataText]="noDataText"
+    [disabled]="isSanitizedContentShown()"
     keyExpr="id"
     parentIdExpr="parentId"
     hasItemsExpr="hasChildren"
@@ -82,5 +83,9 @@
 </div>
 
 <ng-template #notificationsTemplate>
-  <mep-items-notification-card [numberOfSanitizedItems]="sanitizedItemsCount" (viewSanitizedItemsClicked)="onViewSanitizedItemsClicked()"></mep-items-notification-card>
+  <mep-sanitized-items-notification
+    [numberOfSanitizedItems]="sanitizedItemsCount"
+    (viewClicked)="onViewSanitizedItemsClicked()"
+    (acceptAllClicked)="onAcceptAllSanitizedItemsClicked()"
+  ></mep-sanitized-items-notification>
 </ng-template>

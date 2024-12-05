@@ -79,6 +79,12 @@
     "title": "Éléments importés avec de nouvelles valeurs par défaut",
     "description": "{{sanitizedItems}} éléments étaient hors limites et ont reçu des valeurs par défaut",
     "acceptAll": "Accepter tout",
-    "view": "Voir"
+    "view": "Voir",
+    "acceptAllDialog": {
+      "title": "Accepter toutes les valeurs par défaut ?",
+      "description": "Cela permet d'accepter les valeurs par défaut pour tous les éléments qui étaient en dehors de la plage",
+      "yesAccept": "Oui, Accepter",
+      "cancel": "Annuler"
+    }
   }
 }

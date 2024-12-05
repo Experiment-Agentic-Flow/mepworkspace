@@ -4,12 +4,12 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, concatMap, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as ContentListSelectors from '../list/content-list.selectors';
-import * as ContentListItemSelectors from './content-list-item.selectors';
 import * as ContextSelectors from '../context/context.selectors';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import * as ListItemActions from './content-list-item.actions';
 import * as ListsActions from '../list/content-list.actions';
+import * as ContextActions from '../context/context.actions';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -40,21 +40,9 @@ export class ContentListItemEffects {
   itemUpdated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.itemUpdated),
-      withLatestFrom(
-        this.store.select(ContentListSelectors.getSelectedList),
-        this.store.select(ContextSelectors.getIsSanitizedContentShown)
-      ),
-      switchMap(([action, selectedList, isSanitizedContentShown]) =>
-        this.contentListManagementService.updateItem(selectedList.id, action.itemId, action.updates).pipe(
-          mergeMap(() => {
-            const response: any[] = [ListItemActions.itemUpdatedSuccess({ itemId: action.itemId })];
-
-            if (isSanitizedContentShown) {
-              response.push(ListItemActions.setSanitizedItemChanged());
-            }
-
-            return response;
-          }),
+      switchMap((action) =>
+        this.contentListManagementService.updateItem(action.listId, action.itemId, action.updates).pipe(
+          map(() => ListItemActions.itemUpdatedSuccess({ itemId: action.itemId })),
           catchError(() => {
             return of(ListItemActions.itemUpdatedFailure({ itemId: action.itemId }));
           })
@@ -98,18 +86,9 @@ export class ContentListItemEffects {
   itemDeleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.itemDeleted),
-      withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
-      switchMap(([action, isSanitizedContentShown]) =>
+      switchMap((action) =>
         this.contentListManagementService.deleteItem(action.listId, action.itemId).pipe(
-          mergeMap(() => {
-            const response: any[] = [ListItemActions.itemDeletedSuccess({ itemId: action.itemId })];
-
-            if (isSanitizedContentShown) {
-              response.push(ListItemActions.setSanitizedItemChanged());
-            }
-
-            return response;
-          }),
+          map(() => ListItemActions.itemDeletedSuccess({ itemId: action.itemId })),
           catchError(() => {
             return of(ListItemActions.itemDeletedFailure({ itemId: action.itemId }));
           })
@@ -121,15 +100,33 @@ export class ContentListItemEffects {
   loadItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.loadItems),
-      filter((action) => !!action.listId),
       withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
-      switchMap(([action, isSanitizedContentShown]) =>
-        this.contentListManagementService.loadListItems(action.listId, [], isSanitizedContentShown).pipe(
+      filter(([action, isSanitizedContentShown]) => !!action.listId && !isSanitizedContentShown),
+      switchMap(([action, _]) =>
+        this.contentListManagementService.loadListItems(action.listId).pipe(
           map((items) => {
             return ListItemActions.loadItemsSuccess({ items: items });
           }),
           catchError(() => {
-            return of(ListItemActions.loadItemsFailure({ listId: action.listId }));
+            return of(ListItemActions.loadItemsFailure());
+          })
+        )
+      )
+    )
+  );
+
+  loadSanitizedItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContextActions.showSanitizedContent),
+      withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
+      filter(([_, isSanitizedContentShown]) => isSanitizedContentShown),
+      switchMap(() =>
+        this.contentListManagementService.loadSanitizedListItems().pipe(
+          map((items) => {
+            return ListItemActions.loadItemsSuccess({ items: items });
+          }),
+          catchError(() => {
+            return of(ListItemActions.loadItemsFailure());
           })
         )
       )
@@ -138,7 +135,7 @@ export class ContentListItemEffects {
 
   sanitizedItemsCount$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ListsActions.loadLists),
+      ofType(ListsActions.loadLists, ListItemActions.itemUpdatedSuccess, ListItemActions.itemDeletedSuccess),
       switchMap(() => {
         return this.contentListManagementService.sanitizedItemsCount().pipe(
           map((count: number) => {
@@ -152,22 +149,39 @@ export class ContentListItemEffects {
     )
   );
 
-  sanitizedItemChanged$ = createEffect(() =>
+  sanitizedItemsCountSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ListItemActions.loadItemsSuccess),
-      withLatestFrom(
-        this.store.select(ContentListItemSelectors.getIsSanitizedItemChanged),
-        this.store.select(ContentListSelectors.getCategories)
-      ),
-      filter(([_, isSanitizedItemChanged]) => isSanitizedItemChanged),
-      mergeMap(([action, _, categories]) => {
-        const response: any[] = [ListItemActions.resetSanitizedItemChanged()];
+      ofType(ListItemActions.sanitizedItemsCountSuccess),
+      withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
+      filter(([action, isSanitizedContentShown]) => action.sanitizedCount === 0 && isSanitizedContentShown),
+      map(() => ContextActions.clearSanitizedView())
+    )
+  );
 
-        if (action.items.length === 0) {
-          response.push(ListsActions.loadLists({ categories }));
-        }
+  acceptAllSanitizedItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContextActions.acceptAllSanitizedItems),
+      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
+      switchMap(([_, categories]) => {
+        return this.contentListManagementService.acceptAllSanitizedItems(categories).pipe(
+          map((response) => {
+            return response
+              ? ContextActions.acceptAllSanitizedItemsSuccess()
+              : ContextActions.acceptAllSanitizedItemsFailure();
+          }),
+          catchError(() => {
+            return of(ContextActions.acceptAllSanitizedItemsFailure());
+          })
+        );
+      })
+    )
+  );
 
-        return response;
+  acceptAllSanitizedItemsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContextActions.acceptAllSanitizedItemsSuccess),
+      map(() => {
+        return ContextActions.clearSanitizedView();
       })
     )
   );

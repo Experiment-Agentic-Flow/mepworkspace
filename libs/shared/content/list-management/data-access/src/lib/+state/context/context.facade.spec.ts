@@ -46,4 +46,18 @@ describe('ContextFacae', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(ContextActions.clearSanitizedView());
     });
   });
+
+  describe('acceptAllSanitizedItems', () => {
+    it('should dispatch an acceptAllSanitizedItems action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ContextFacade);
+
+      // Act
+      subject.acceptAllSanitizedItems();
+
+      // Assert
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ContextActions.acceptAllSanitizedItems());
+    });
+  });
 });
