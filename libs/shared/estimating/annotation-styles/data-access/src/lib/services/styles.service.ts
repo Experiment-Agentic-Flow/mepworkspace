@@ -35,7 +35,7 @@ export class StylesService {
   }
 
   createOrReplaceStyle(style: Style) {
-    return this.http.put<unknown>(`${this.annotationsBaseURI}/styles`, style);
+    return this.http.put<Style>(`${this.annotationsBaseURI}/styles`, style);
   }
 
   deleteStyle(styleId: string): Observable<boolean> {

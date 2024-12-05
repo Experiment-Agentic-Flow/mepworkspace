@@ -80,8 +80,8 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.createCompanyStyle),
       switchMap((payload) => {
         return this.stylesService.createOrReplaceStyle(payload.style).pipe(
-          map(() => {
-            return StylesActions.createCompanyStyleSuccess({ style: payload.style });
+          map((style) => {
+            return StylesActions.createCompanyStyleSuccess({ style });
           }),
           catchError(() => {
             return of(StylesActions.createCompanyStyleError());
@@ -96,8 +96,8 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.createJobStyle),
       switchMap((payload) => {
         return this.stylesService.createOrReplaceStyle(payload.style).pipe(
-          map(() => {
-            return StylesActions.createJobStyleSuccess({ style: payload.style });
+          map((style) => {
+            return StylesActions.createJobStyleSuccess({ style });
           }),
           catchError(() => {
             return of(StylesActions.createJobStyleError());
@@ -112,9 +112,9 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.createCompanyStyleForNewLayer),
       switchMap((payload) => {
         return this.stylesService.createOrReplaceStyle(payload.style).pipe(
-          map(() => {
+          map((style) => {
             return StylesActions.createCompanyStyleForNewLayerSuccess({
-              style: payload.style,
+              style,
               layerId: payload.layerId,
               layerName: payload.layerName,
             });
@@ -132,9 +132,9 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.createJobStyleForNewLayer),
       switchMap((payload) => {
         return this.stylesService.createOrReplaceStyle(payload.style).pipe(
-          map(() => {
+          map((style) => {
             return StylesActions.createJobStyleForNewLayerSuccess({
-              style: payload.style,
+              style,
               layerId: payload.layerId,
               layerName: payload.layerName,
             });
@@ -152,12 +152,8 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.editCompanyStyle),
       switchMap((action) => {
         return this.stylesService.createOrReplaceStyle(action.style).pipe(
-          map((isSucceed) => {
-            if (isSucceed) {
-              return StylesActions.editCompanyStyleSuccess({ style: action.style });
-            } else {
-              return StylesActions.editCompanyStyleError();
-            }
+          map((style) => {
+            return StylesActions.editCompanyStyleSuccess({ style });
           }),
           catchError(() => {
             return of(StylesActions.editCompanyStyleError());
@@ -172,12 +168,8 @@ export class StylesEffects implements OnInitEffects {
       ofType(StylesActions.editJobStyle),
       switchMap((action) => {
         return this.stylesService.createOrReplaceStyle(action.style).pipe(
-          map((isSucceed) => {
-            if (isSucceed) {
-              return StylesActions.editJobStyleSuccess({ style: action.style });
-            } else {
-              return StylesActions.editJobStyleError();
-            }
+          map((style) => {
+            return StylesActions.editJobStyleSuccess({ style });
           }),
           catchError(() => {
             return of(StylesActions.editJobStyleError());
