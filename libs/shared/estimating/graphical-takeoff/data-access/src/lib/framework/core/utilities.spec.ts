@@ -2,8 +2,6 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -16,19 +14,18 @@ import {
   MODES,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
 import { CURSORS } from '../config/constants';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import Calculate from './calculate';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
 import { LocalizationUtilities } from './localization-utilities';
@@ -37,7 +34,6 @@ import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
 describe('Utilities', () => {
-  let autocountApi: AutocountApi;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
@@ -47,16 +43,8 @@ describe('Utilities', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
-    autocountApi = MockService(AutocountApi, {
-      get activeContext() {
-        return signal({ type: AutocountContextType.None } as AutocountContext);
-      },
-    });
-
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
-    annotationObjectInfo.supportsLock as jest.Mock;
-    annotationObjectInfo.canBeLinkedWithEstimating as jest.Mock;
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
@@ -120,7 +108,6 @@ describe('Utilities', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
-        { provide: AutocountApi, useValue: autocountApi },
         { provide: Connection, useValue: connection },
         { provide: Decoration, useValue: decoration },
         { provide: LocalizationUtilities, useValue: localizationUtilities },
@@ -1590,36 +1577,6 @@ describe('Utilities', () => {
 
         expect(object.selectable).toBe(testCase.isSelectable);
       });
-    });
-
-    it('objects should not be selectable if autocount context is reviewing on drawing', () => {
-      const object = {
-        groupType: AnnotationGroupType.polygonWorkspace,
-        set: jest.fn().mockName('object.set'),
-        locked: false,
-      } as any;
-
-      jest.spyOn(autocountApi, 'activeContext').mockReturnValue({ type: AutocountContextType.ReviewingOnDrawing });
-
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
-
-      expect(object.selectable).toBe(false);
-    });
-
-    it('objects could be selectable if autocount context is listing results', () => {
-      const object = {
-        groupType: AnnotationGroupType.polygonWorkspace,
-        set: jest.fn().mockName('object.set'),
-        locked: false,
-      } as any;
-
-      jest.spyOn(autocountApi, 'activeContext').mockReturnValue({ type: AutocountContextType.ListingResults });
-
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
-
-      expect(object.selectable).toBe(true);
     });
 
     [{ isLinkToEstimatingStep: true }, { isLinkToEstimatingStep: false }].forEach((testCase) => {

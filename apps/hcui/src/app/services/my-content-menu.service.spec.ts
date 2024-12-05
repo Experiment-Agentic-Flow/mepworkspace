@@ -7,7 +7,6 @@ import { MenuDefinition } from '../menu/menu-definition';
 import { MyContentMenuService } from './my-content-menu.service';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('MyContentMenuService', () => {
   beforeEach(() => {
@@ -54,33 +53,23 @@ describe('MyContentMenuService', () => {
       applicationSettings$: of(<any>{ region: null }),
     });
 
-    const regionsIndustriesHelperStub = MockService(RegionsIndustriesHelper);
-    spyOnAllFunctions(regionsIndustriesHelperStub);
-
     TestBed.configureTestingModule({
       providers: [
         MyContentMenuService,
         { provide: MenuDefinition, useFactory: () => menuDefinitionStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: RegionsIndustriesHelper, useFactory: () => regionsIndustriesHelperStub },
       ],
     });
   });
 
   describe('Access CraftTable', () => {
     [
-      {
-        feature: 'FEA-MEP-CRAFTTABLE',
-        checkRegionWithIndustries: false,
-      },
-      { feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true },
+      { feature: 'FEA-MEP-OTHER' },
     ].forEach((testCase) =>
       it(`should NOT contain the assemblies sub-menu in myContentManagement when
-        feature is ${testCase.feature} and
-        checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, fakeAsync(() => {
+        feature is ${testCase.feature}`, fakeAsync(() => {
         const licenseFacade = TestBed.inject(LicenseFacade);
-        const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         const expectedResult = {
           id: 'menuMycontent',
@@ -93,10 +82,6 @@ describe('MyContentMenuService', () => {
 
         licenseFacade.license$ = of(trimbleLicense);
 
-        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
-          testCase.checkRegionWithIndustries
-        );
-
         const subject = TestBed.inject(MyContentMenuService);
         subject.myContentManagement$.subscribe((result) => {
           expect(result).toEqual(expectedResult);
@@ -104,9 +89,8 @@ describe('MyContentMenuService', () => {
       }))
     );
 
-    it('should contain the assemblies sub-menu in myContentManagement when feature is FEA-MEP-CRAFTTABLE and checkIfSelectedRegionAndIndustriesAreSupported is true', fakeAsync(() => {
+    it('should contain the assemblies sub-menu in myContentManagement when feature is FEA-MEP-CRAFTTABLE', fakeAsync(() => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       const expectedResult = {
         id: 'menuMycontent',
@@ -117,8 +101,6 @@ describe('MyContentMenuService', () => {
         features: ['FEA-MEP-CRAFTTABLE'],
       } as TrimbleLicense;
       licenseFacade.license$ = of(trimbleLicense);
-
-      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
       const subject = TestBed.inject(MyContentMenuService);
       subject.myContentManagement$.subscribe((result) => {
@@ -130,7 +112,6 @@ describe('MyContentMenuService', () => {
   describe('Item Library', () => {
     it('should contain the item library sub-menu in myContentManagement', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       const expectedResult = {
         id: 'menuMycontent',
@@ -141,8 +122,6 @@ describe('MyContentMenuService', () => {
         features: ['FEA-MEP-CRAFTTABLE'],
       } as TrimbleLicense;
       licenseFacade.license$ = of(trimbleLicense);
-
-      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
       const subject = TestBed.inject(MyContentMenuService);
       subject.myContentManagement$.subscribe((result) => {
@@ -154,7 +133,6 @@ describe('MyContentMenuService', () => {
   describe('Access Company WBS', () => {
     it('should contain the company wbs sub-menu', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       const expectedResult = {
         id: 'menuMycontent',
@@ -166,8 +144,6 @@ describe('MyContentMenuService', () => {
       } as TrimbleLicense;
 
       licenseFacade.license$ = of(trimbleLicense);
-
-      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
       const subject = TestBed.inject(MyContentMenuService);
       subject.myContentManagement$.subscribe((result) => {
