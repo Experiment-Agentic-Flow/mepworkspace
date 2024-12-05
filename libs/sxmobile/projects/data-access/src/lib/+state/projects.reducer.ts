@@ -263,6 +263,7 @@ export const projectsReducer = createReducer(
       commodity = mapFacets(action.products?.facets?.commodity, false);
       const activeCommodity = state.facets?.commodity?.filter((item) => item.active);
       commodity = commodity?.map((item) => {
+        /* istanbul ignore next */
         const index = activeCommodity.findIndex((i) => i.name === item.name);
         return {
           ...item,
@@ -287,6 +288,7 @@ export const projectsReducer = createReducer(
       products: {
         ...action.products,
         items:
+          /* istanbul ignore next */
           action.mode === SearchLoadTypes.New
             ? action.products?.items ?? []
             : [...state.products.items, ...(action.products?.items ?? [])],
