@@ -99,7 +99,7 @@ describe('AllJobsPageConfig', () => {
 
   describe('resetSelectedData', () => {
     it('should call "resetSelectedProject" from projectsApi', () => {
-      const resetSelectedProjectSpy = spyOn(projectsApi, 'resetSelectedProject');
+      const resetSelectedProjectSpy = jest.spyOn(projectsApi, 'resetSelectedProject');
 
       allJobsPageConfig.resetSelectedData();
 
@@ -107,7 +107,7 @@ describe('AllJobsPageConfig', () => {
     });
 
     it('should call "clearSelectedEstimate" from estimateApi', () => {
-      const clearSelectedEstimateSpy = spyOn(estimateApi, 'clearSelectedEstimate');
+      const clearSelectedEstimateSpy = jest.spyOn(estimateApi, 'clearSelectedEstimate');
 
       allJobsPageConfig.resetSelectedData();
 

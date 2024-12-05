@@ -40,7 +40,7 @@ describe('CopyJobComponent', () => {
       livecountJobsFacade.copyJobResult$ = of({ job: { newJobId: '1234' } });
       component.copyJobInProgress = true;
       component.isVisible = true;
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
 
       component.ngOnInit();
 
@@ -54,7 +54,7 @@ describe('CopyJobComponent', () => {
       livecountJobsFacade.copyJobError$ = of('test error');
       component.copyJobInProgress = true;
       component.isVisible = true;
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
 
       component.ngOnInit();
 
@@ -79,7 +79,7 @@ describe('CopyJobComponent', () => {
         const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
         component.copyJobInProgress = false;
         component.selectedEstimate = { id: '1234' } as Estimate;
-        spyOnProperty(component, 'copyJobName').and.returnValue({ markAsTouched() {} } as any);
+        jest.spyOn(component, 'copyJobName', 'get').mockReturnValue({ markAsTouched() {} } as any);
         component.copyJobForm = <any>{
           get() {
             return;
@@ -92,9 +92,9 @@ describe('CopyJobComponent', () => {
             oldJobId: '',
           },
         };
-        spyOn(component.close, 'emit');
-        spyOn(component.copyJobName, 'markAsTouched');
-        spyOn(livecountJobsFacade, 'copyJob');
+        jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+        jest.spyOn(component.copyJobName, 'markAsTouched').mockImplementation(() => {});
+        jest.spyOn(livecountJobsFacade, 'copyJob').mockImplementation(() => {});
 
         component.onSubmit();
 
@@ -123,7 +123,7 @@ describe('CopyJobComponent', () => {
         const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
         component.copyJobInProgress = false;
         component.selectedEstimate = { id: '1234' } as Estimate;
-        spyOnProperty(component, 'copyJobName').and.returnValue({ markAsTouched() {} } as any);
+        jest.spyOn(component, 'copyJobName', 'get').mockReturnValue({ markAsTouched() {} } as any);
         component.copyJobForm = <any>{
           get() {
             return { markAsTouched() {} };
@@ -137,8 +137,8 @@ describe('CopyJobComponent', () => {
           },
         };
 
-        spyOn(component.copyJobName, 'markAsTouched');
-        spyOn(livecountJobsFacade, 'copyJob');
+        jest.spyOn(component.copyJobName, 'markAsTouched').mockImplementation(() => {});
+        jest.spyOn(livecountJobsFacade, 'copyJob').mockImplementation(() => {});
 
         component.onSubmit();
 
@@ -150,7 +150,7 @@ describe('CopyJobComponent', () => {
   });
 
   it('onShowing() should reset the form each time the popup is open', () => {
-    spyOn(component.copyJobForm, 'reset');
+    jest.spyOn(component.copyJobForm, 'reset').mockImplementation(() => {});
     component.onShowing();
 
     expect(component.copyJobForm.reset).toHaveBeenCalled();
@@ -159,7 +159,7 @@ describe('CopyJobComponent', () => {
   describe('onCancel', () => {
     it('should emit close with false and hide teh popup', () => {
       component.isVisible = true;
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
 
       component.onCancel();
 
@@ -170,7 +170,7 @@ describe('CopyJobComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe', () => {
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -188,7 +188,7 @@ describe('CopyJobComponent', () => {
 
       const copyJobName = component.copyJobName;
 
-      expect(copyJobName).toEqual(jasmine.objectContaining(<any>{ text: 'test name' }));
+      expect(copyJobName).toEqual(expect.objectContaining(<any>{ text: 'test name' }));
     });
 
     it('should return null if the jobName object is not set ', () => {
