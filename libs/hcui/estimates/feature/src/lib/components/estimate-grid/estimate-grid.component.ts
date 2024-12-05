@@ -107,6 +107,7 @@ export class HcuiEstimateGridComponent implements OnInit {
           this.onCreateEstimate();
         }
       });
+    this.estimatesFacade.loadAllEstimatesInfo(null);
   }
 
   isValidGuid(text: string) {

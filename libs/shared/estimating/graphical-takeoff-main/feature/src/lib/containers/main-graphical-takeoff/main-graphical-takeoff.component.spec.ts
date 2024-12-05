@@ -56,14 +56,9 @@ import {
   FoundScaleAiNotificationComponent,
   RenameDrawingPopupComponent,
 } from '@hcworkspace/shared/estimating/drawings/feature';
-import {
-  Drawing,
-  DrawingOverlay,
-  RenameDrawingContext,
-  StatusType,
-} from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -168,10 +163,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
       polar: { id: 'polar' } as CanvasCommand,
       drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
-      linkedViewAnnotation: {
-        id: 'linked-view-annotation',
-        tool: { name: AnnotationGroupType.linkedView },
-      } as CanvasCommand,
       lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
       manualCountTakeoffAnnotation: {
         id: 'manual-count-takeoff-annotation',
@@ -334,9 +325,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       }),
     };
 
-    linkedViewService = MockService(LinkedViewService);
+    linkedViewService = MockService(LinkedViewService, {
+      get linkingProgress$() {
+        return of(LinkedViewStep.notStarted);
+      }
+    });
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
-    linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
@@ -356,7 +350,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {});
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasTool: signal<CanvasTool>(undefined),
+    });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     drawingsApi = MockService(DrawingsApi, {
@@ -637,6 +633,20 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(true);
+    });
+
+    it('should set isOpenAddImage = true when the tool name is image', () => {
+      const toolSignal = signal({ name: AnnotationGroupType.arrow } as CanvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
+
+      createComponent();
+
+      expect(component.isOpenAddImage).toBeFalse();
+
+      toolSignal.set({ name: AnnotationGroupType.image } as CanvasTool);
+      fixture.detectChanges();
+      
+      expect(component.isOpenAddImage).toBeTrue();
     });
   });
 
@@ -1012,7 +1022,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('linked view service linkingProgress$ 1', () => {
     it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
 
       createComponent();
 
@@ -1020,7 +1030,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -1030,7 +1040,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('linked view service linkingProgress$ 2', () => {
     it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
 
       createComponent();
 
@@ -1038,7 +1048,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
-      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -1097,38 +1107,32 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('sharedGraphicalTakeoffApi.canvasTool$', () => {
-      it('should set the activeTool to the active canvas service activetool$', () => {
-        jest
-          .spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get')
-          .mockReturnValue(of({ name: AnnotationGroupType.arrow }));
-
-        expect(createComponent().activeCanvasToolName).toEqual(AnnotationGroupType.arrow);
-      });
-
-      it('should close the adder-elevation panel and disable adder mode when activeTool is not lengthTakeoff', () => {
-        const canvasTool$ = new BehaviorSubject<CanvasTool>({ name: AnnotationGroupType.lengthTakeoff });
-        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
+      it('should close the adder-elevation panel and disable adder mode when activeTool is not lengthTakeoff', async () => {
+        const canvasTool = signal<CanvasTool>({ name: AnnotationGroupType.lengthTakeoff });
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(canvasTool);
 
         createComponent();
         jest.spyOn(component, 'toggleAdderMode');
         jest.spyOn(component, 'toggleAdderElevationPane');
 
-        canvasTool$.next({ name: AnnotationGroupType.arrow });
+        canvasTool.set({ name: AnnotationGroupType.arrow });
+        await jest.runAllTimersAsync();
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
       });
 
-      it('should enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is not null', () => {
-        const canvasTool$ = new BehaviorSubject<CanvasTool>(undefined);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(canvasTool$);
+      it('should enable the commit button on the adderElevationPane if the activetool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is not null', async () => {
+        const canvasTool = signal<CanvasTool>(undefined);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(canvasTool);
 
         createComponent();
         jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        canvasTool$.next({ name: AnnotationGroupType.lengthTakeoff });
+        canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
+        await jest.runAllTimersAsync();
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
@@ -1318,15 +1322,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           })
         );
 
-        it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
-          const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
-
-          component.onToolSelected(toolsProvider['linkedViewAnnotation']);
-
-          expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
-        });
-
         it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
           jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
 
@@ -1515,18 +1510,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             expect(autocountFacade.closeContext).toHaveBeenCalled();
           });
         });
-
-        it('should set isOpenAddImage = true when the command is addImage', () => {
-          const dummyCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.addImage,
-          };
-
-          createComponent();
-          component.onToolSelected(dummyCanvasCommand);
-
-          expect(component.isOpenAddImage).toBe(true);
-        });
       });
 
       describe('processCommand', () => {
@@ -1605,53 +1588,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           tick(5);
           expect(element.focus).toHaveBeenCalled();
         }));
-      });
-
-      describe('getCurrentRunCallBack', () => {
-        it('should update the current annotation group', () => {
-          drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-          estimatesApi.selectedEstimateId$ = of('test-estimate-id');
-          estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
-          const annotations = [
-            { id: '123', type: 'circle' },
-            { id: '456', type: 'circle' },
-          ] as Annotation[];
-
-          const annotationGroup = {
-            id: 'test-group-id',
-            annotations: [...annotations],
-          } as AnnotationGroup;
-          jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
-          createComponent();
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-            data: { currentRun: [...annotations] },
-          } as CanvasCallback);
-
-          expect(annotationSerializer.getAnnotationObjectsAsAnnotationGroup).toHaveBeenCalledWith(
-            annotations as any,
-            'test-drawing-id',
-            'test-estimate-id',
-            'test-sub-job-id'
-          );
-          expect(annotationsFacade.setCurrentAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
-        });
-
-        it('should reset the current annotation group', () => {
-          drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-          estimatesApi.selectedEstimateId$ = of('test-estimate-id');
-          estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
-
-          createComponent();
-
-          component.onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
-            data: { currentRun: [] },
-          } as CanvasCallback);
-
-          expect(annotationsFacade.resetCurrentAnnotationGroup).toHaveBeenCalled();
-        });
       });
 
       describe('endRunCallBack', () => {
@@ -1737,7 +1673,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
           createComponent();
           const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.showAdderElevationPane = false;
 
@@ -1749,7 +1684,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should toggle the adder mode if Adder Mode', () => {
           createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Adder';
           component.isInAdderMode = false;
@@ -1763,7 +1697,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         it('should set adder mode to false if in Elevation Mode', () => {
           createComponent();
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.activeCanvasToolName = 'lengthTakeoff';
           component.isAddersAndElevationsEnabled = true;
           component.adderElevationMode = 'Elevation';
 
@@ -1844,27 +1777,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.isDebugToolsPanelOpen).toBe(false);
           expect(component.leftCanvasPanelTitleText).toBe(undefined);
         }));
-      });
-    });
-
-    describe('handleKeyUp', () => {
-      [
-        { keyCode: 'test', activeTool: 'lengthTakeoff', addersEnabled: true },
-        { keyCode: 'Space', activeTool: 'test', addersEnabled: true },
-        { keyCode: 'Space', activeTool: 'lengthTakeoff', addersEnabled: false },
-      ].forEach(({ keyCode, activeTool, addersEnabled }) => {
-        it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
-          createComponent();
-          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-          component.activeCanvasToolName = activeTool;
-          component.isAddersAndElevationsEnabled = addersEnabled;
-
-          window.dispatchEvent(new KeyboardEvent('keyup', { code: keyCode, cancelable: true }));
-
-          expect(adderModeSpy).not.toHaveBeenCalled();
-          expect(showPaneSpy).not.toHaveBeenCalled();
-        });
       });
     });
 

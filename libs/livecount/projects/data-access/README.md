@@ -4,4 +4,8 @@ This library was generated with [Nx](https://nx.dev).
 
 ## Running unit tests
 
-Run `nx test livecount-projects-data-access` to execute the unit tests.
+To execute the unit tests run:
+
+```
+npx nx test livecount-projects-data-access --watch
+```

@@ -133,13 +133,6 @@ export class LoginOrchestrationEffects {
 
           userFields.subscriptionId = license?.productSku;
           userFields.RegionNameCustom = companySettings.region;
-
-          userFields.isElectricalUser = companySettings.selectedIndustries.some(
-            (x) => x === DiscriminatorIndustry.Electrical
-          );
-          userFields.isMechanicalUser = companySettings.selectedIndustries.some(
-            (x) => x === DiscriminatorIndustry.Mechanical
-          );
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           if (subscriptionIdSKU) {

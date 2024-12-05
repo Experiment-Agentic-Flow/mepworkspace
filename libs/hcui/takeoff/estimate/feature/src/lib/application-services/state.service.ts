@@ -33,7 +33,6 @@ export abstract class StateService {
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
@@ -69,4 +68,5 @@ export abstract class StateService {
     estimateId: string;
   });
   abstract isTypicalsEnabled$: Observable<boolean>;
+  abstract isTypicalsGraphicalTakeoffEnabled$: Observable<boolean>;
 }

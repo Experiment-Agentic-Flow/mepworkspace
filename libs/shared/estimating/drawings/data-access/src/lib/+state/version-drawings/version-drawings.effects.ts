@@ -27,7 +27,6 @@ import { versionDrawingsCreateSignalRHub, versionDrawingsSignalrConnected, versi
 import { VersionDrawingsFacade } from "./version-drawings.facade";
 import { createDrawingVersionSuccess } from "../drawings.actions";
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ngrxSignalrEffects } from "../version-drawings-signalr/version-drawings-signalr.effects";
 
 export const ngrxSignalr = {
   switchMapHubToAction,

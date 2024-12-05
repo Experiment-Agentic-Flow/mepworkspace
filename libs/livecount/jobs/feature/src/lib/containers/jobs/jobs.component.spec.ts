@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -7,11 +8,11 @@ import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -19,7 +20,6 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
-import { signal } from '@angular/core';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -52,6 +52,7 @@ describe('JobsComponent', () => {
     jobsPageConfig = MockService(JobsPageConfig, {
       gridOptions: gridOptions as MEPGridOptions,
       showAllJobs: true,
+      refreshEstimatesInfo: false,
       storageKey: 'all-jobs-test',
       configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => [],
       resetSelectedData() {},
@@ -70,9 +71,10 @@ describe('JobsComponent', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of(estimate),
-      clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
+      clearSelectedEstimate: jest.fn() as any,
       selectedEstimateProjectId$: of(),
       loaded: signal<boolean>(false),
+      loadAllEstimatesInfo: jest.fn() as any,
     });
 
     authenticateApiStub = {
@@ -152,6 +154,22 @@ describe('JobsComponent', () => {
       expect(component.gridOptions.sorting.mode).toEqual('multiple');
     });
 
+    it('should reload all estimate info if jobs page is configured to refresh', () => {
+      jobsPageConfig.refreshEstimatesInfo = true;
+
+      createComponent();
+
+      expect(estimatesApi.loadAllEstimatesInfo).toHaveBeenCalledWith(null);
+    });
+
+    it('should NOT reload all estimate info if jobs page is configured NOT to refresh', () => {
+      jobsPageConfig.refreshEstimatesInfo = false;
+
+      createComponent();
+
+      expect(estimatesApi.loadAllEstimatesInfo).not.toHaveBeenCalled();
+    });
+
     it('should set the projectId to the selectedProjectId from the stateService', () => {
       stateService.selectedProjectId$ = of('selectedProjectId');
       stateService.allEstimates$ = of([]);
@@ -173,9 +191,9 @@ describe('JobsComponent', () => {
         { projectId: null } as EstimateInfo,
       ]);
       jobsPageConfig.showAllJobs = false;
-      const configurePageSpy = spyOn(jobsPageConfig, 'configurePage').and.returnValue([
-        { projectId: 'projectId' } as EstimateInfo,
-      ]);
+      const configurePageSpy = jest
+        .spyOn(jobsPageConfig, 'configurePage')
+        .mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
       createComponent();
       expect(configurePageSpy).toHaveBeenCalledWith(true, 'projectId', [
         { projectId: 'projectId' } as EstimateInfo,
@@ -185,18 +203,18 @@ describe('JobsComponent', () => {
       expect(component.allEstimates).toEqual([{ projectId: 'projectId' } as EstimateInfo]);
     });
 
-    using
-      .cases([true, false])
-      .it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', (LC_DebugTools) => {
+    [true, false].forEach((LC_DebugTools) => {
+      it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', () => {
         stateService.hasProjectsFeatureOnLC$ = of(false);
         stateService.selectedProjectId$ = of('');
         stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
         stateService.featureFlagData$ = of({ LC_DebugTools } as FeatureToggleData);
-        spyOn(jobsPageConfig, 'configurePage').and.returnValue([{ projectId: 'projectId' } as EstimateInfo]);
+        jest.spyOn(jobsPageConfig, 'configurePage').mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
         createComponent();
 
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
       });
+    });
 
     [
       { showAllJobsStatus: true, expectedHideEditEstimateButton: true },
@@ -242,7 +260,7 @@ describe('JobsComponent', () => {
 
     it('should call "resetSelectedData" if "LC_AllJobsPage" is enabled', () => {
       stateService.featureFlagData$ = of({ LC_AllJobsPage: true } as FeatureToggleData);
-      const resetSpy = spyOn(jobsPageConfig, 'resetSelectedData');
+      const resetSpy = jest.spyOn(jobsPageConfig, 'resetSelectedData');
 
       createComponent();
 
@@ -251,7 +269,7 @@ describe('JobsComponent', () => {
 
     it('should not call "resetSelectedData" if "LC_AllJobsPage" is disabled', () => {
       stateService.featureFlagData$ = of({ LC_AllJobsPage: false } as FeatureToggleData);
-      const resetSpy = spyOn(jobsPageConfig, 'resetSelectedData');
+      const resetSpy = jest.spyOn(jobsPageConfig, 'resetSelectedData');
 
       createComponent();
 
@@ -326,7 +344,7 @@ describe('JobsComponent', () => {
       } as Estimate;
       component.onRowDblClick(expectedEstimate);
 
-      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(stateService.selectEstimate).toHaveBeenCalledExactlyOnceWith(expectedEstimate.id);
     });
   });
 
@@ -358,7 +376,7 @@ describe('JobsComponent', () => {
       } as Estimate;
       component.onEditEstimate(expectedEstimate);
 
-      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(stateService.selectEstimate).toHaveBeenCalledExactlyOnceWith(expectedEstimate.id);
     });
   });
 
@@ -404,7 +422,7 @@ describe('JobsComponent', () => {
     it('should let component be deactivated when the selected job project is deleted in Connect and the user is not editing the job and the user confirms in dialog ', fakeAsync((
       done
     ) => {
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
       estimatesApi.selectedEstimateProjectId$ = of('id1');
       createComponent();
@@ -441,7 +459,7 @@ describe('JobsComponent', () => {
 
   describe('loaded', () => {
     it('should show the grid if allEstimates are loaded', () => {
-      spyOn(estimatesApi, 'loaded').and.returnValue(true);      
+      jest.spyOn(estimatesApi, 'loaded').mockReturnValue(true);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
@@ -449,7 +467,7 @@ describe('JobsComponent', () => {
     });
 
     it('should NOT show the grid if allEstimates are NOT loaded', () => {
-      spyOn(estimatesApi, 'loaded').and.returnValue(false);      
+      jest.spyOn(estimatesApi, 'loaded').mockReturnValue(false);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
