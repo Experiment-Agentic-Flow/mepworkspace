@@ -132,7 +132,6 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
         expect.objectContaining({
           validationRules: [
             {
-              max: 99999.0,
               min: 0.0,
               message: 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceGreater',
               type: 'range',

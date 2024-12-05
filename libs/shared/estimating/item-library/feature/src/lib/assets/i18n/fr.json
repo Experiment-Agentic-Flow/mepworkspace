@@ -42,7 +42,7 @@
     },
     "netPrice": {
       "caption": "Prix net",
-      "maxRangeError": "Le prix net doit être compris entre 0.00 et 99999.00"
+      "maxRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
     },
     "laborHours": {
       "caption": "Travail 1",
@@ -91,7 +91,7 @@
       "customLabor": "Travail 1 (Hrs)",
       "laborUnit": "Unité de travail",
       "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
-      "netPriceGreater": "Le prix net doit être compris entre 0,00 et 99999,00",
+      "netPriceGreater": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
       "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
       "laborHours": "Travail de Trimble (Hrs)"
     },

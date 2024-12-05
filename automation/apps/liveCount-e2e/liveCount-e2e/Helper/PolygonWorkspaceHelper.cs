@@ -6,7 +6,7 @@ using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
-  internal class PolygonWorkspaceHelper
+  public class PolygonWorkspaceHelper
   {
     #region Private Variables
 
@@ -55,10 +55,24 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffWorkspacePage = graphicalTakeoffWorkspacePage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
-      
     }
-    
+
     #endregion Constructor
+
+    public void CalibrateExistingPolygonWorkspace(PointCoords[] selectWSCoords, PointCoords[] calibrationCoords, string distance)
+    {
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceScaleDropdown();
+      Thread.Sleep(2000);
+      _graphicalTakeoffWorkspacePage.ClickCalibratedOptionSidePanel();
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
+      _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(calibrationCoords);
+      _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
+      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
+    }
+
     public void DrawPolygonWorkspaceOnLayerStyle(PointCoords[] xyPointCoords, string styleType, string name = null, string scale = null)
     {
       if (styleType == "default")
@@ -78,18 +92,14 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    public void CalibrateExistingPolygonWorkspace(PointCoords[] selectWSCoords, PointCoords[] calibrationCoords, string distance)
+    public void UpdatePolygonWorkspaceLayer(PointCoords[] selectWSCoords, PointCoords[] deselectWSCoords)
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceScaleDropdown();
-      Thread.Sleep(2000);
-      _graphicalTakeoffWorkspacePage.ClickCalibratedOptionSidePanel();
-      _waitHelper.PowerNap("medium");
-      _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
-      _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(calibrationCoords);
-      _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
-      _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
     }
 
     public void UpdatePolygonWorkspaceStyleProperties()
@@ -101,16 +111,6 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
-    }
-
-    public void UpdatePolygonWorkspaceLayer(PointCoords[] selectWSCoords, PointCoords[] deselectWSCoords)
-    {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
-      _waitHelper.PowerNap("large");
-      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
     }
   }
 }

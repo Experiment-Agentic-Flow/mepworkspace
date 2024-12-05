@@ -8,7 +8,6 @@ import {
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -18,12 +17,10 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -239,11 +236,9 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    ActiveRun.run = this.objectsToSave;
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
     this.canvas.requestRenderAll();
   }
 
@@ -307,11 +302,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.lineInProgress.elevation = args.elevation;
     }
 
-    ActiveRun.run = this.objectsToSave;
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean }) {
@@ -517,11 +509,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (this.lineInProgress) {
       this.options.ordinal = this.options.ordinal - 2;
 
-      ActiveRun.run = this.objectsToSave;
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-      });
+      const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
       const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       this.options.elevation = newLastCircle.elevation;
@@ -557,11 +546,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
-    ActiveRun.run = this.objectsToSave;
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup([]);
   }
 
   resetToolState() {

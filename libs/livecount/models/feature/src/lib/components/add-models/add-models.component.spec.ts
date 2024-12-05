@@ -12,12 +12,15 @@ import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-proper
 import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
   let modelsFacade: ModelsFacade;
   let estimatesApiStub = MockService(EstimatesApi);
+  let featureFlagsApi: FeatureFlagsApi;
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
@@ -25,6 +28,10 @@ describe(AddModelsComponent.name, () => {
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade);
     spyOnAllFunctions(modelsFacade);
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
 
     await TestBed.configureTestingModule({
       declarations: [AddModelsComponent, MockComponent(DxPopupComponent), MockComponent(DxScrollViewComponent)],
@@ -41,6 +48,7 @@ describe(AddModelsComponent.name, () => {
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -94,6 +102,37 @@ describe(AddModelsComponent.name, () => {
       expect(modelsFacade.addModel).not.toHaveBeenCalled();
     }));
   });
+
+  describe('Add Model Template Dropdown', () => {
+    const isTemplateFlagEnabledSignal = signal(false);
+
+    beforeEach(() => {
+      featureFlagsApi.getFlagStatus = () => isTemplateFlagEnabledSignal;
+      createComponent();
+      component.currentStep = AddModelSteps.PropertiesSelection;
+    });
+  
+    it('should display the template dropdown if the getFlagStatus returns true', () => {
+       isTemplateFlagEnabledSignal.set(true);
+
+       fixture.detectChanges();
+
+       const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
+       expect(component.isTemplateFlagEnabled()).toBeTruthy();
+       expect(templateDropdown).not.toBeNull();
+
+   })
+
+    it('should NOT display the template dropdown if the getFlagStatus returns false', () => {
+       isTemplateFlagEnabledSignal.set(false);
+       
+       fixture.detectChanges();
+
+      const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
+      expect(component.isTemplateFlagEnabled()).toBeFalsy();
+      expect(templateDropdown).toBeNull();
+   })
+  })
 
   it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
     createComponent();

@@ -9,7 +9,7 @@ describe('JobsPageStatusColumnDefinition', () => {
 
   beforeEach(() => {
     mockTranslocoService = {
-      translate: jasmine.createSpy('translate').and.callFake((key) => key)
+      translate: jest.fn((key) => key)
     };
 
     TestBed.configureTestingModule({

@@ -283,4 +283,16 @@ describe('AnnotationsApiService', () => {
       expect(setSelectedAnnotationsSpy).toHaveBeenCalledWith(annotationIds, true);
     });
   });
+
+  describe('setCurrentAnnotationGroup()', () => {
+    it('should set the current annotation group', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const setCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
+      const annotationGroup = { id: '123' } as AnnotationGroup;
+
+      api.setCurrentAnnotationGroup(annotationGroup);
+
+      expect(setCurrentAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroup);
+    });
+  });
 });

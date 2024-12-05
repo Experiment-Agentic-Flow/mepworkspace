@@ -1,51 +1,39 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { GeneralExpensePricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BehaviorSubject } from 'rxjs';
+import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
+import { GeneralExpensePricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('FinalgeneralexpenseComponent', () => {
   let component: FinalgeneralexpenseComponent;
   let fixture: ComponentFixture<FinalgeneralexpenseComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
+  const dummyGeneralExpensePricingModel: GeneralExpensePricingModel = {
+    subtotal: 0,
+    adjustment: 0,
+    total: 0,
+  };
+
   beforeEach(() => {
-    closeoutFacadeStub = <any>{
-      closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
-      setCloseoutNavModel(arg: any) {
-        this.closeoutNavModel$.next(arg);
-      },
-    };
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.setCloseoutNavModel = jest.fn();
 
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule,
-        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
       declarations: [FinalgeneralexpenseComponent],
-      providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacadeStub }],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
-    const dummyGeneralExpensePricingModel: GeneralExpensePricingModel = {
-      subtotal: 0,
-      adjustment: 0,
-      total: 0,
-    };
 
     fixture = TestBed.createComponent(FinalgeneralexpenseComponent);
     component = fixture.componentInstance;
@@ -58,14 +46,12 @@ describe('FinalgeneralexpenseComponent', () => {
   });
 
   it('should navigate correctly with onViewGeneralExpense', () => {
-    const facadeStub = TestBed.inject(CloseoutFacade);
-    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewGeneralExpense();
-    expect(setSpy).toHaveBeenCalled();
+    expect(closeoutFacadeStub.setCloseoutNavModel).toHaveBeenCalled();
   });
 
   it('should emit with onDataChange call', () => {
-    spyOn(component.generalExpenseChanged, 'emit');
+    jest.spyOn(component.generalExpenseChanged, 'emit');
     component.onDataChange({});
     expect(component.generalExpenseChanged.emit).toHaveBeenCalled();
   });

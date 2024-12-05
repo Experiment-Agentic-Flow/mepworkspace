@@ -1,12 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CANVAS_CALLBACK_NAME, CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import CallbackInvoker from '../core/callback-invoker';
@@ -70,7 +70,6 @@ describe('LinkedViewAnnotationToolHandler', () => {
   });
 
   afterEach(() => {
-    ActiveRun.run = [];
     jest.clearAllMocks();
   });
 
@@ -99,6 +98,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       it('should reset options if active tool is paused', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({
           name: AnnotationGroupType.linkedView,
+          currentStep: LinkedViewStep.firstLinkAdded,
           paused: true,
         });
         jest.spyOn(tool, 'resetOptions');
@@ -126,6 +126,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(
         signal({
           name: AnnotationGroupType.linkedView,
+          currentStep: LinkedViewStep.firstLinkAdded,
           paused: false,
         })
       );
@@ -195,7 +196,7 @@ describe('LinkedViewAnnotationToolHandler', () => {
       });
       jest.spyOn(tool, 'resetLinkAnnotations');
       jest.spyOn(objectFactory, 'buildLinkedView').mockReturnValue(<any>{ id: 'test' });
-      jest.spyOn(ObjectUtils, 'destroy');
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
       tool.addLink(event);
 
       tool.cancelRun({ isExternal: null });
@@ -207,8 +208,8 @@ describe('LinkedViewAnnotationToolHandler', () => {
     });
 
     it('should not call destroy if there are no linked annotations to destroy ', () => {
-      jest.spyOn(tool, 'resetLinkAnnotations');
-      jest.spyOn(ObjectUtils, 'destroy');
+      jest.spyOn(tool, 'resetLinkAnnotations').mockImplementation();
+      jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
       tool.cancelRun({ isExternal: null });
 

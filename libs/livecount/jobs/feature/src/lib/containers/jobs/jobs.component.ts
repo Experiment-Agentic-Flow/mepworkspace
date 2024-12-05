@@ -98,6 +98,9 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.allEstimates = this.jobsPageConfig.configurePage(hasProjectsFeatureOnLC, this.projectId, estimates);
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
+    if (this.jobsPageConfig.refreshEstimatesInfo) {
+      this.estimatesApi.loadAllEstimatesInfo(null);
+    }
 
     this.isOnEditJob$.subscribe((isOnEdit) => (this.isOnManageEstimate = isOnEdit));
 

@@ -6,6 +6,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ManageProjectComponent, SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -99,7 +100,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       const event = {};
 
       createComponent();
-      spyOn(component, 'onClose');
+      jest.spyOn(component, 'onClose').mockImplementation(() => {});
 
       component.onCloseCreateProjectModal(event);
 
@@ -113,7 +114,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       const event = { createdProjectId: 'created-project-id' };
 
       createComponent();
-      spyOn(component, 'onClose');
+      jest.spyOn(component, 'onClose').mockImplementation(() => {});
 
       component.onCloseCreateProjectModal(event);
 
@@ -130,7 +131,7 @@ describe('ChangeAssociatedProjectComponent', () => {
     it('should remove outlet route', () => {
       createComponent().onClose();
 
-      expect(router.navigate).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
+      expect(router.navigate).toHaveBeenCalledExactlyOnceWith([{ outlets: { aux: null } }]);
     });
   });
 
@@ -143,7 +144,7 @@ describe('ChangeAssociatedProjectComponent', () => {
       } as Estimate);
 
       createComponent();
-      spyOn(component, 'onClose');
+      jest.spyOn(component, 'onClose').mockImplementation(() => {});
 
       component.onSave();
 
