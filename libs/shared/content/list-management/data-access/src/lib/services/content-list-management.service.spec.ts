@@ -485,7 +485,7 @@ describe('ContentListManagementService', () => {
       const categories = ['category1', 'category2'];
       subject.acceptAllSanitizedItems(categories).subscribe((response) => emits.push(response));
       const testRequest = httpTestingController.expectOne(
-        `${listManagementURI}/contentlist/items/acceptAllSanitizedItems`
+        `${listManagementURI}/contentlist/items/unsetSanitizedProperties`
       );
       testRequest.flush(5);
 
