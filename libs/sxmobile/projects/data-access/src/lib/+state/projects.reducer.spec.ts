@@ -455,6 +455,19 @@ describe('Projects Reducer', () => {
 
       expect(result.selectedProject).toEqual(mockProjects[0]);
     });
+
+    it('it should work correctly when selected project is null', () => {
+      const action = ProjectsActions.setSelectedProject({ project: null });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: null,
+        },
+        action
+      );
+
+      expect(result.selectedProject).toBe(null);
+    });
   });
 
   describe('resetSelectedProject', () => {
@@ -737,6 +750,21 @@ describe('Projects Reducer', () => {
 
       expect(state.facets.commodity[0].active).toBe(true);
     });
+
+    it('should work correctly when there is no value equal to active commodity filter', () => {
+      const commodityValue = 'test';
+      const initialFacets = {
+        ...initialState.facets,
+        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
+      };
+      const action = ProjectsActions.setCommodityActive({
+        commodityFilter: commodityValue,
+        active: true,
+      });
+      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
+
+      expect(state.facets.commodity[0].active).toBe(false);
+    });
   });
 
   describe('applyDropdownFilter', () => {
@@ -746,7 +774,7 @@ describe('Projects Reducer', () => {
         material: [{ ...MOCK_FACETS.material[0], active: false }],
       };
       const action = ProjectsActions.applyDropdownFilter({
-        items: [{...MOCK_FACETS.material[0], active: true}],
+        items: [{ ...MOCK_FACETS.material[0], active: true }],
         dropdownId: 'material',
       });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
@@ -833,6 +861,32 @@ describe('Projects Reducer', () => {
         { id: 1, name: 'Size 1', active: true },
         { id: 2, name: 'Size 2', active: true },
       ]);
+    });
+  });
+
+  describe('Set Active Main Route', () => {
+    it('should set active main route when setActiveMainRoute was called', () => {
+      const activeMainRoute = 'test';
+
+      const action = ProjectsActions.setActiveMainRoute({ activeMainRoute: activeMainRoute });
+
+      const newState = projectsReducer({ ...initialState }, action);
+
+      expect(newState.activeMainRoute).toEqual(activeMainRoute);
+    });
+  });
+
+  describe('Reset Search Text', () => {
+    it('should reset search text when resetSearchText was called', () => {
+      const currentState = {
+        ...initialState,
+        searchText: 'test',
+      } as any;
+
+      const action = ProjectsActions.resetSearchText();
+      const newState = projectsReducer(currentState, action);
+
+      expect(newState.searchText).toBe(null);
     });
   });
 });

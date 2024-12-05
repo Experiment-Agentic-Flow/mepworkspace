@@ -293,4 +293,44 @@ describe('ProjectsFacade', () => {
       expect(store.dispatch).toHaveBeenCalled();
     });
   });
+
+  describe('resetSearchText', () => {
+    it('should dispatch a resetSearchText action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.resetSearchText();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('refreshProducts', () => {
+    it('should dispatch a refreshProducts action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.refreshProducts();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('getProjectById', () => {
+    it('should dispatch a getProjectById action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.getProjectById('testProject');
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadProducts', () => {
+    it('should dispatch a loadProducts action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.loadProducts('testMode', 'testSearchText', 1, 1, {} as any);
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
 });
