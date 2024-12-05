@@ -138,7 +138,7 @@ export class ContentListManagementService {
     const body = { categories };
 
     return this.httpClient.post<boolean>(
-      `${this.listManagementBaseURI}/contentlist/items/acceptAllSanitizedItems`,
+      `${this.listManagementBaseURI}/contentlist/items/unsetSanitizedProperties`,
       body
     );
   }
