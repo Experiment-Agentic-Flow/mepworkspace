@@ -37,15 +37,15 @@ export class LoadCircuitCableSizingComponent implements OnInit {
   initialize(): void {
     //console.log('initialize in mep-load-circuit-cable-sizing');
 
-    this.loadFacade.fetchedLoad$.pipe().subscribe(load => {
-      //console.log('%cIn fetchedLoad$.pipe() in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoad$.subscribe(load => {
+      //console.log('%cIn fetchedLoad$ in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.cableSizing = load.cableSizing;
       }
     });
 
-    this.loadFacade.cableSizingOptions$.pipe().subscribe(cableSizingOpts => {
-      //console.log('%cIn cableSizingOptions$.pipe() in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
+    this.loadFacade.cableSizingOptions$.subscribe(cableSizingOpts => {
+      //console.log('%cIn cableSizingOptions$ in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
       if (cableSizingOpts !== null && cableSizingOpts !== undefined) {
         this.cableSizingOptions = cableSizingOpts;
       }
@@ -96,12 +96,4 @@ export class LoadCircuitCableSizingComponent implements OnInit {
   //
   // "Strings" region
   //
-
-  getStringFixedCableSizeCaption(): string {
-    // en string
-    return "Cable size fixed at (mm²)";
-
-    // nl string
-    //return "Kabeldoorsnede gefixeerd op (mm²)";
-  }
 }

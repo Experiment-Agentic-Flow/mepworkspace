@@ -79,7 +79,7 @@ export class LoadComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadFacade.isLoaded$.pipe().subscribe((isloaded) => (this.loaded = isloaded));
+    this.loadFacade.isLoaded$.subscribe((isloaded) => (this.loaded = isloaded));
     this.route.params.subscribe((routeParams) => {
       this.isLoaded$ = this.loadFacade.isLoaded$;
       this.projectId = routeParams['projectId'];
@@ -91,8 +91,8 @@ export class LoadComponent implements OnInit {
 
   initializeLoad(prjId: string, ldId: string): void {
     this.store.dispatch(getLoadOptions({ projectId: prjId, loadId: ldId }));
-    this.loadFacade.fetchedLoad$.pipe().subscribe((load) => {
-      console.log('%cIn onFetchedLoad$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoad$.subscribe((load) => {
+      console.log('%cIn onFetchedLoad$', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.load = load;
       }
