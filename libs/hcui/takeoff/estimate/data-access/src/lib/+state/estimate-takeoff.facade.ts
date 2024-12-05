@@ -9,6 +9,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable } from 'rxjs';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
@@ -33,6 +34,9 @@ export class EstimateTakeoffFacade {
   broadcastRefreshAuditTrailGrid$: Observable<void>;
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
+  );
+  duplicateSelectedItems = toSignal(
+    this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateSelectedEstimateLineItems))
   );
 
   constructor(
@@ -62,12 +66,20 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 
+  duplicateSelectedEstimateLineItems(items: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateSelectedEstimateLineItems({ items }));
+  }
+
   duplicateAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
   }
 
   duplicateEstimateLineItem(lineItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
+  }
+
+  duplicateEstimateLineItems(lineItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItems({ lineItems }));
   }
 
   setSelectedLineItem(item: EstimateLineItem) {
@@ -115,5 +127,4 @@ export class EstimateTakeoffFacade {
       })
     );
   }
-
 }

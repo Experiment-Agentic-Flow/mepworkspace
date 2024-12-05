@@ -69,6 +69,25 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  duplicateEstimateLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.duplicateEstimateLineItems),
+      concatMap((action) =>
+        this.estimateItemService.duplicateEstimateLineItems(action.lineItems).pipe(
+          map((duplicateItems) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.successDuplicate')
+            );
+            return EstimateTakeoffActions.duplicateEstimateLineItemsSuccess({ lineItems: duplicateItems });
+          }),
+          catchError(() => {
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
   updateEstimateLineItemQuantity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemQuantity),
@@ -178,11 +197,15 @@ export class EstimateTakeoffEffects {
 
         return this.estimateItemService.replaceEstimateLineItem(requestData).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace'));
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.replaceItem.successReplace')
+            );
             return EstimateTakeoffActions.replaceEstimateLineItemSuccess();
           }),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace'));
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.replaceItem.failedReplace')
+            );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         );

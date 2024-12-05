@@ -722,10 +722,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openCreateTypicalsDialog() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
-    const selectedItems = cloneDeep(selectedRowsData);
+    const selectedItems = this.cloneSelectedRows();
     this.selectedItemsSignalService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
@@ -883,7 +880,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private duplicateMultipleItems() {
+    const selectedItems = this.cloneSelectedRows();
+    this.estimateTakeoffFacade.duplicateSelectedEstimateLineItems(selectedItems);
     this.isMultipleDuplicateItemsPopUpVisible.emit(true);
+  }
+
+  private cloneSelectedRows(): EstimateLineItem[] {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
+
+    return cloneDeep(selectedRowsData);    
   }
 
   ngOnDestroy() {
