@@ -1,19 +1,14 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
   FabricObject,
-  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
-import Utilities from '../core/utilities';
 
 @Injectable({
   providedIn: 'root',
@@ -22,41 +17,10 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(
-    private autocountApi: AutocountApi,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private utilities: Utilities
-  ) {}
+  constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
   onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
-
-    this.onMouseDown_handleAutoCountReview(e, target);
-  }
-
-  private onMouseDown_handleAutoCountReview(e: MouseEvent, target: FabricObject) {
-    if (!(target && 'groupType' in target && target.groupType === MiscFabricGroupType.reviewCircle)) {
-      return;
-    }
-
-    if (target.counted || e.button !== MOUSE_EVENT_BUTTON.left) {
-      return;
-    }
-
-    target.set({
-      baseFill: target.selected === true ? REVIEW_COLOR.fillRed : REVIEW_COLOR.fillGreen,
-    });
-    target.selected = !target.selected;
-    this.utilities.setObjectSpecialStyle(target);
-
-    const matchSelections: MatchSelection[] = [
-      {
-        searchId: target.searchId,
-        className: target.className,
-        selected: target.selected,
-      },
-    ];
-    this.autocountApi.updateSelectedMatches(matchSelections);
   }
 
   onMouseUp(e: MouseEvent) {
