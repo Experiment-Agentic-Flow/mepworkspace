@@ -44,7 +44,7 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }
 
-  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem }));
   }
 
