@@ -1,5 +1,5 @@
 import { Component, ElementRef, Inject, Input, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { mainRoutes, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { mainRoutes, ProcurementProject, RoutesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { DOCUMENT } from '@angular/common';
 import { Subject, take, takeUntil } from 'rxjs';
@@ -46,6 +46,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.activeMainRoute = next;
     });
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+      if (next && Object.keys(next).length > 0) {
+        this.activeMainRoute = RoutesEnum.Projects;
+      }
       this.changeActiveProject(next, false);
     });
     this.quickListFacade.getActiveQuickList$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
@@ -71,18 +74,22 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   private handleRouteChange(mainRouteName: string, paramsArray: string[]): void {
     switch (mainRouteName) {
-      case this.mainRoutes[1].id:
+      case RoutesEnum.Requisitions:
         this.projectsFacade.resetSelectedProject();
-        this.setActiveRoute(this.mainRoutes[1].id);
+        this.setActiveRoute(RoutesEnum.Requisitions);
         break;
-      case this.mainRoutes[0].id:
+      case RoutesEnum.Projects:
         this.selectProject(paramsArray[2]);
-        this.setActiveRoute(this.mainRoutes[0].id);
+        this.setActiveRoute(RoutesEnum.Projects);
+        break;
+      case RoutesEnum.QuickList:
+        this.activeQuickList = paramsArray[2];
         break;
     }
   }
 
   private setActiveRoute(routeId: string): void {
+    this.activeMainRoute = routeId;
     this.projectsFacade.setActiveMainRoute(routeId);
   }
 
@@ -108,6 +115,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   changeActiveProject(project: ProcurementProject, updateState = true) {
     this.activeProject = project;
+    this.activeQuickList = '';
     if (updateState) {
       this.quickListFacade.resetActiveQuickList();
       this.projectsFacade.setSelectedProject(project);
