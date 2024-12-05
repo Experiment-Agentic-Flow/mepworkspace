@@ -59,6 +59,19 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.manualCountTakeoff,
   ];
 
+  nonTakeoffButtonsDataSource = [
+    this.toolbarButtonsConfig.polygon,
+    this.toolbarButtonsConfig.rectangle,
+    this.toolbarButtonsConfig.circle,
+    this.toolbarButtonsConfig.note,
+    this.toolbarButtonsConfig.arrow,
+    this.toolbarButtonsConfig.lineHighlighter,
+    this.toolbarButtonsConfig.freehandHighlighter,
+    this.toolbarButtonsConfig.dimension,
+    this.toolbarButtonsConfig.linkedView,
+    this.toolbarButtonsConfig.image,
+  ];
+
   constructor(
     drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
@@ -93,16 +106,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     if (enableAutoCountTool) {
       this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
     }
-
-    effect(() => {
-      const scale = this.activeDrawing()?.scale;
-      const isScaleNotSetOrIso = !scale || scale.scaleType === ScaleType.NoScale;
-      this.nonTakeoffTools.forEach((tool) => {
-        if ([AnnotationGroupType.dimension as string].includes(tool?.tool?.name)) {
-          tool.enabled = !isScaleNotSetOrIso;
-        }
-      });
-    });
 
     effect(() => {
       const drawing = this.activeDrawing();

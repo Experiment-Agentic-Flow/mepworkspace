@@ -28,9 +28,6 @@ import {
   calibratedScaleSaved,
   convertDrawingError,
   convertDrawingSuccess,
-  createDrawingVersion,
-  createDrawingVersionError,
-  createDrawingVersionSuccess,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawingOverlayError,
@@ -353,29 +350,7 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
-
-  createDrawingVersion$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(createDrawingVersion),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([{ originalDrawingId, revisedDrawingId, revisedDrawingMatrix }, selectedEstimateId]) => {
-        return this.drawingService.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix).pipe(
-          map(() => {
-            this.store.dispatch(loadDrawings({ estimateId: selectedEstimateId }));
-            return createDrawingVersionSuccess({
-              activeVersionId: originalDrawingId,
-              inactiveVersionId: revisedDrawingId,
-            });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(createDrawingVersionError());
-          })
-        );
-      })
-    )
-  );
-
+ 
   getDrawingsWithAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(getDrawingsWithAnnotations),

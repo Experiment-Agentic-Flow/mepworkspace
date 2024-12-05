@@ -13,6 +13,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDateBoxModule } from 'devextreme-angular';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 
 export const quickListRoutes: Route[] = [
   {
@@ -36,6 +37,7 @@ export const quickListRoutes: Route[] = [
     NgSelectModule,
     DxDateBoxModule,
     SxmobileSharedDataAccessModule,
+    SxmobileSharedFeatureModule,
   ],
   declarations: [QuickListComponent, QuickListItemComponent],
   exports: [],

@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   FabricAreaTakeoffAnnotation,
   FabricObject,
@@ -8,6 +10,7 @@ import {
   FabricPolygonCircle,
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
+  FabricReviewCircle,
   FabricTakeoffAnnotation,
   MiscFabricGroupType,
   MiscFabricType,
@@ -37,6 +40,7 @@ export class ObjectEventsProcessor {
   private readonly MIN_LEGEND_SCALE = 0.5;
 
   constructor(
+    private autocountApi: AutocountApi,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationOutlineManager: AnnotationOutlineManager,
     private calculate: Calculate,
@@ -179,9 +183,9 @@ export class ObjectEventsProcessor {
      * If all objects are de-selected, a selection cleared event is fired instead.
      */
     deselected?: FabricObject[];
-  }) {
+  }): void {
     const canvas = e.selected[0]?.canvas || e.deselected[0].canvas;
-    const selectedObjects = canvas.getActiveObjects() as FabricObject[];
+    const selectedObjects: FabricObject[] = canvas.getActiveObjects() as FabricObject[];
     const firstSelectedObject = selectedObjects[0];
 
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
@@ -240,6 +244,42 @@ export class ObjectEventsProcessor {
         this.calculate.setAndRenderPolygonArea(firstSelectedObject);
         this.calculate.setAndRenderPolygonPerimeter(firstSelectedObject);
       }
+    }
+
+    const areAllReviewCircles = selectedObjects.every(
+      (obj) => 'groupType' in obj && obj.groupType === MiscFabricGroupType.reviewCircle
+    );
+
+    if (selectedObjects.length > 0 && areAllReviewCircles) {
+      const reviewCircles = selectedObjects as FabricReviewCircle[];
+      const areAllSelected = reviewCircles.filter((x) => !x.counted).every((t) => t.selected);
+
+      const matchSelections: MatchSelection[] = [];
+
+      reviewCircles.forEach((reviewCircle) => {
+        if (reviewCircle.counted) {
+          return;
+        }
+
+        reviewCircle.selected = !areAllSelected;
+
+        this.utilities.setObjectSpecialStyle(reviewCircle);
+
+        matchSelections.push({
+          searchId: reviewCircle.searchId,
+          className: reviewCircle.className,
+          selected: reviewCircle.selected,
+        });
+      });
+
+      if (matchSelections.length > 0) {
+        this.autocountApi.updateSelectedMatches(matchSelections);
+      }
+
+      canvas.discardActiveObject();
+      canvas.requestRenderAll();
+
+      return;
     }
 
     const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
