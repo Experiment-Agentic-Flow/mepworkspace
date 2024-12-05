@@ -7,8 +7,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { Action } from '@ngrx/store';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -30,6 +30,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       takeoffEditingDisabled: signal(undefined),
       isInitializedCanvasManager$: EMPTY,
       isInitializedCanvasManager: signal(undefined),
+      areAnnotationsHidden$: EMPTY,
       areAnnotationsHidden: signal(undefined),
       cancelRunSuccess$: EMPTY,
       multiPageRunInfo$: EMPTY,
@@ -85,6 +86,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('isInitializedCanvasManager should be sharedGraphicalTakeoffFacade.isInitializedCanvasManager', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.isInitializedCanvasManager).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager);
+  });
+
+  it('areAnnotationsHidden$ should be sharedGraphicalTakeoffFacade.areAnnotationsHidden$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.areAnnotationsHidden$).toBe(sharedGraphicalTakeoffFacade.areAnnotationsHidden$);
   });
 
   it('areAnnotationsHidden should be sharedGraphicalTakeoffFacade.areAnnotationsHidden', () => {

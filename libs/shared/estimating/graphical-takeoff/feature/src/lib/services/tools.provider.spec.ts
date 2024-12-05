@@ -128,17 +128,6 @@ describe('ToolsProvider', () => {
     });
   });
 
-  describe('toggleAnnotations', () => {
-    it('should define COMMAND.toggleAnnotations', () => {
-      const canvasCommand = toolsProvider.toggleAnnotations;
-      expect(canvasCommand.command).toEqual(COMMAND.toggleAnnotations);
-      expect(canvasCommand.type).toEqual(TOOL_TYPE.toggle);
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.modes);
-      expect(canvasCommand.svgIcon).toEqual('/assets/estimation/images/show-annotations.svg');
-      expect(canvasCommand.offSvgIcon).toEqual('/assets/estimation/images/hide-annotations.svg');
-    });
-  });
-
   describe('downloadActiveDrawing', () => {
     it('should define COMMAND.downloadActiveDrawing', () => {
       const canvasCommand = toolsProvider.downloadActiveDrawing;

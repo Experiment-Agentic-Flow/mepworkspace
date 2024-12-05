@@ -165,23 +165,13 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('showAnnotations', () => {
-    it('should set showAnnotations with false', () => {
-      const action = SharedGraphicalTakeoffActions.showAnnotations();
+  describe('toggleAnnotations', () => {
+    it('should set toggleAnnotations with false', () => {
+      const action = SharedGraphicalTakeoffActions.toggleAnnotations();
 
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
-      expect(result.areAnnotationsHidden).toBe(false);
-    });
-  });
-
-  describe('hideAnnotations', () => {
-    it('should set areAnnotationsHidden with true', () => {
-      const action = SharedGraphicalTakeoffActions.hideAnnotations();
-
-      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
-
-      expect(result.areAnnotationsHidden).toBe(true);
+      expect(result.areAnnotationsHidden).toBe(!initialSharedGraphicalTakeoffState.areAnnotationsHidden);
     });
   });
 
