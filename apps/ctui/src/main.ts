@@ -40,7 +40,6 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspac
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { metaReducers, reducers } from './app/+state/app.reducer';
 import { LoginOrchestrationEffects } from './app/+state/login-orchestration/login-orchestration.effects';
 import { environment } from './environments/environment';
@@ -140,7 +139,6 @@ bootstrapApplication(AppComponent, {
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
-      SharedEstimatingUtilitiesRegionsIndustriesModule,
       SharedLegacyUtilsCommonModule,
       SharedEstimatesDataAccessModule,      
     ),
