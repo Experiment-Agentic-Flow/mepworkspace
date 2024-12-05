@@ -36,7 +36,6 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesService } from '../services/assemblies.service';
 import { ContentListManagerService } from '../services/content-list-manager.service';
@@ -49,7 +48,6 @@ describe('AssembliesEffects', () => {
   let customAssembliesApi: CustomAssembliesApi;
   let assembliesFacade: AssembliesFacade;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
-  let featureFlagsApi: FeatureFlagsApi;
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),

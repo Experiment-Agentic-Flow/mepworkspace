@@ -1,21 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  AssembliesContentProvider,
   AssembliesNAContentProvider,
-  AssembliesUKElectricalContentProvider,
-  AssembliesUKMechanicalContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
-  DiscoveryNAElectricalContentProvider,
-  DiscoveryNAMechanicalContentProvider,
-  DiscoveryUKElectricalContentProvider,
-  DiscoveryUKMechanicalContentProvider,
   RecommendedItemsContentProvider,
   TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
-  TrimbleLibraryWorkbenchAssembliesContentProvider,
-  WorkbenchAssembliesContentProvider,
+  TrimbleLibraryWorkbenchAssembliesContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
@@ -47,17 +39,8 @@ describe('ContentProviderFactory ', () => {
       featureHvacIndustry$: of(false),
     } as FeatureFlagsApi;
     const itemLibraryContentProvider = {};
-    const discoveryNAElectricalProvider = {};
-    const discoveryNAMechanicalProvider = {};
-    const discoveryUKElectricalProvider = {};
-    const discoveryUKMechanicalProvider = {};
     const hvacRectangularProvider = {};
     const hvacRoundProvider = {};
-    const assembliesContentProvider = {};
-    const assembliesNaContentProvider = {};
-    const assembliesUkElectricalContentProvider = {};
-    const assembliesUkMechanicalContentProvider = {};
-    const workbenchAssembliesContentProvider = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -74,15 +57,6 @@ describe('ContentProviderFactory ', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
-        { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
-        { provide: DiscoveryNAMechanicalContentProvider, useFactory: () => discoveryNAMechanicalProvider },
-        { provide: DiscoveryUKElectricalContentProvider, useFactory: () => discoveryUKElectricalProvider },
-        { provide: DiscoveryUKMechanicalContentProvider, useFactory: () => discoveryUKMechanicalProvider },
-        { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
-        { provide: AssembliesNAContentProvider, useFactory: () => assembliesNaContentProvider },
-        { provide: AssembliesUKElectricalContentProvider, useFactory: () => assembliesUkElectricalContentProvider },
-        { provide: AssembliesUKMechanicalContentProvider, useFactory: () => assembliesUkMechanicalContentProvider },
-        { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
         { provide: TrimbleLibraryContentProvider, useValue: trimbleLibraryContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
@@ -97,9 +71,6 @@ describe('ContentProviderFactory ', () => {
 
     mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
     mockItemLibraryContentProvider.providerName = 'Item Library';
-
-    discoveryAssembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-    discoveryAssembliesContentProvider.providerKey = Catalog.Assemblies;
   });
 
   it('should be created', () => {

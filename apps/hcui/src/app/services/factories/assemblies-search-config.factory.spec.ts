@@ -2,10 +2,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
-  ComponentSearchConfigFactory,
-  TopazComponentSearchConfig,
+  ComponentSearchConfigFactory
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
@@ -26,10 +24,6 @@ describe('AssembliesSearchConfigFactory', () => {
     providerKey: 'TopazComponent',
     searchAdapter: {} as TrimbleLibrarySearchAdapter,
   } as TrimbleLibrarySearchConfig;
-  const topazSearchConfig = {
-    providerKey: 'TopazComponent',
-    searchAdapter: {} as DiscoverySearchAdapter,
-  } as TopazComponentSearchConfig;
   let topazComponentSearchConfigFactory: ComponentSearchConfigFactory;
   let trimbleLibraryComponentSearchConfigFactory: TrimbleLibrarySearchConfigFactory;
 
