@@ -170,7 +170,9 @@ describe('GraphicalTakeoffComponent', () => {
     JestHelper.spyOnAllFunctions(autocountFacade);
 
     linkedViewService = MockService(LinkedViewService, {
-      linkingProgress$: EMPTY,
+      get linkingProgress$() {
+        return of(LinkedViewStep.notStarted);
+      },
     });
     JestHelper.spyOnAllFunctions(linkedViewService);
 
@@ -653,7 +655,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -668,7 +670,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -682,7 +684,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
-        linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
         createComponent();
         component.isScaleSet = true;
@@ -709,7 +711,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
@@ -734,7 +736,7 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
-      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -794,7 +796,7 @@ describe('GraphicalTakeoffComponent', () => {
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
-        linkedViewService.linkingProgress$ = new BehaviorSubject(testCase.linkingProgress);
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(testCase.linkingProgress));
 
         createComponent();
         jest.spyOn(component, 'openAndEnableBottomPanel').mockReturnValue();
@@ -939,12 +941,12 @@ describe('GraphicalTakeoffComponent', () => {
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
           estimateLineItemId: 'takeoff-to-delete-id-1',
-          annotationGroupId: 'linked-group-to-delete-id-1',
+          annotationGroupIdList: ['linked-group-to-delete-id-1'],
           estimateId: 'estimate-id',
         });
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
           estimateLineItemId: 'takeoff-to-delete-id-2',
-          annotationGroupId: 'linked-group-to-delete-id-2',
+          annotationGroupIdList: ['linked-group-to-delete-id-2'],
           estimateId: 'estimate-id',
         });
 
@@ -1522,7 +1524,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
         estimateLineItemId: annotationGroupToDelete.estimateLineItemId,
-        annotationGroupId: annotationGroupToDelete.id,
+        annotationGroupIdList: [annotationGroupToDelete.id],
         estimateId: annotationGroupToDelete.estimateId,
       });
     });
@@ -1976,7 +1978,7 @@ describe('GraphicalTakeoffComponent', () => {
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResults[0] ? 'close and disable' : 'open and enable'} the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
         const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
-        linkedViewService.linkingProgress$ = linkingProgress$;
+        jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(linkingProgress$);
 
         createComponent();
         linkingProgress$.next(testCase.linkedViewStep);

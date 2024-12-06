@@ -16,18 +16,17 @@ namespace hcui_e2e.Helpers.Typicals
     private Toast _toastPage;
     private int index = 1;
     private int[] xyCoords = { 0, 0, 500, 0 };
-    private ActionsHelper _actionsHelper;
-    public TypicalsHelper(TypicalsPage typicalsPage, AuditTrailPage auditTrailPage, Spinners spinners, WaitHelper waitHelper, Toast toastPage, ActionsHelper actionsHelper)
+   
+    public TypicalsHelper(TypicalsPage typicalsPage, AuditTrailPage auditTrailPage, Spinners spinners, WaitHelper waitHelper, Toast toastPage)
     {
       _typicalsPage = typicalsPage;
       _auditTrailPage = auditTrailPage;
       _spinners = spinners;
       _waitHelper = waitHelper;
       _toastPage = toastPage;
-      _actionsHelper = actionsHelper;
     }
 
-    public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData,string wbsTag)
+    public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData, string wbsTag)
     {
       SelectItemsAndOpenCreateTypicalDialog(noofLineItems);
       _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
@@ -58,11 +57,14 @@ namespace hcui_e2e.Helpers.Typicals
       _typicalsPage.WaitForItemsGridToBeVisible();
     }
 
-    public void DeleteItemFromTypicalItemsGrid(int indexToDelete)
+    public void DeleteItemFromTypicalItemsGrid(int noOfIndex,int noOfItemToDelete)
     {
       _waitHelper.PowerNap("large");
-      _typicalsPage.ClickOnLineItem(indexToDelete);
-      _typicalsPage.ClickOnDeleteIcon();
+      for(int i=0;i<noOfItemToDelete;i++)
+      {
+        _typicalsPage.ClickOnLineItem(noOfIndex);
+        _typicalsPage.ClickOnDeleteIcon();
+      }
     }
     public void CreateTypicalOnlyWithName(EstimateLineItemData typicalsData)
     {
@@ -139,6 +141,35 @@ namespace hcui_e2e.Helpers.Typicals
         _typicalsPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
         _typicalsPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
+    }
+    public void EditTypical(int typicalIndex, int lineItemIndex, int noOfItemToDelete,EstimateLineItemData typicalsData, string wbsCategory,string wbsTag,bool deleteItem = true)
+    {
+      SelectTypicalAndOpenEditTypicalDialog(typicalIndex);
+      _typicalsPage.EditTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory(wbsCategory);
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
+      if (deleteItem)
+      {
+        DeleteItemFromTypicalItemsGrid(lineItemIndex, noOfItemToDelete);
+      }
+      _typicalsPage.ClickSaveTypicalButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _toastPage.WaitForToastSuccessToBeVisible();
+      _toastPage.WaitForToastSuccessToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+    public void VerifyEditTypicalDialog(EstimateLineItemData typicalsData,string wbsCategory, string wbsTag, EstimateLineItemData estimateLineItemData)
+    {
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
+      Assert.Equal(typicalsData.TypicalName, _typicalsPage.ReturnTypicalName());
+      Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
+      Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
+      Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(0));
     }
   }
 }

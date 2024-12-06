@@ -24,6 +24,7 @@ import {
   ResultsToDraw,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -36,7 +37,6 @@ import {
   FabricObjectWith,
   FabricReviewCircle,
   MODES,
-  ManualAlignStep,
   MiscFabricGroupType,
   ObjectConnection,
   patternSearchToolName,
@@ -50,7 +50,6 @@ import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import ActiveCanvas from './+state/active-canvas';
-import ActiveRun from './+state/active-run';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
@@ -61,7 +60,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer, { AnnotationGroupSaveData, CanvasDataSaveOptions } from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { ObjectFactory } from './core/object-factory';
@@ -166,6 +165,20 @@ export class CanvasManager {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
 
       this.setAllObjectsSelectionBehavior();
+    });
+
+    effect(() => {
+      PolarUtils.polarMode = sharedGraphicalTakeoffFacade.polarMode();
+    });
+
+    effect(() => {
+      Config.showPointText = sharedGraphicalTakeoffFacade.pointText();
+
+      const objects = ActiveCanvas.canvas?.getObjects();
+      if (objects?.length > 0) {
+        this.bindObjectDecorations();
+        ActiveCanvas.canvas.requestRenderAll();
+      }
     });
   }
 
@@ -531,8 +544,8 @@ export class CanvasManager {
     });
 
     if (originalImageConfig.transformMatrix && revisedImageConfig.transformMatrix) {
-      //The matrix on teh original drawing will move the image x and y amount from the centre.
-      //We need to allow for this by adding adding the difference from teh centre to the returned matrix
+      //The matrix on the original drawing will move the image x and y amount from the centre.
+      //We need to allow for this by adding the difference from the centre to the returned matrix
       revisedImageConfig.transformMatrix.tx =
         originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
       revisedImageConfig.transformMatrix.ty =
@@ -581,7 +594,7 @@ export class CanvasManager {
       this.setTextureSize(dimensionToUse);
     }
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.resetViewportCallback);
+    this.sharedGraphicalTakeoffFacade.calculateCanvasViewPort();
 
     //Set the viewport to fit the larger of the two images
     if (revisedImage.width > originalImage.width) {
@@ -810,10 +823,6 @@ export class CanvasManager {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
     } else {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(mode);
-    }
-
-    if (!this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
-      Utilities.showAnnotations();
     }
 
     if (this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
@@ -1258,11 +1267,6 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  hideAnnotations() {
-    this.utilities.hideAnnotations([]);
-    this.sharedGraphicalTakeoffFacade.hideAnnotations();
-  }
-
   hideAnnotationsByTakeoffIdsOnCanvas(takeoffIds: string[]) {
     this.setAnnotationVisibility(false, (obj) => obj.takeoffId && takeoffIds.indexOf(obj.takeoffId) !== -1);
   }
@@ -1315,11 +1319,6 @@ export class CanvasManager {
     }
     this.dataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  showAnnotations() {
-    Utilities.showAnnotations();
-    this.sharedGraphicalTakeoffFacade.showAnnotations();
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1437,29 +1436,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.setPosition(position);
-  }
-
-  setPolarMode(active: boolean) {
-    this.sharedGraphicalTakeoffFacade.setPolarMode(active);
-    PolarUtils.polarMode = active;
-  }
-
-  togglePointText(showPointText: boolean) {
-    Config.showPointText = showPointText !== false;
-    this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
-    const objects = ActiveCanvas.canvas?.getObjects();
-    if (objects?.length > 0) {
-      this.bindObjectDecorations();
-      ActiveCanvas.canvas.requestRenderAll();
-    }
-  }
-
-  toggleCrosshair(showCrosshair: boolean) {
-    this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(showCrosshair);
-  }
-
-  getCurrentRun() {
-    return ActiveRun.run;
   }
 
   endRun(continueRun: boolean) {

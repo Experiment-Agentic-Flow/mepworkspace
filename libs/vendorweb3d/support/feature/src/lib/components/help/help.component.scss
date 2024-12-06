@@ -3,7 +3,7 @@
 
 .help-container {
   width: 715px;
-  margin: 0 auto;
+  margin: auto;
 
   h2 {
     margin-top: 8px;
@@ -32,3 +32,9 @@
     }
   }
 }
+
+// .help-container {
+//   display: flex;
+//   justify-content: center;
+// }
+

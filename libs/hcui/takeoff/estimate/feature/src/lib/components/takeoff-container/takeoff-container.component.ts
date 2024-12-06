@@ -3,7 +3,7 @@ import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { Observable, combineLatest, filter, map, take, withLatestFrom } from 'rxjs';
+import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -65,22 +65,16 @@ export class TakeoffContainerComponent implements OnInit {
       })
     );
 
-    this.showAssembliesTakeoff$ = combineLatest([
-      this.stateService.isAssembliesTakeoffEnabled$,
-      this.stateService.selectedEstimate$,
-    ]).pipe(
-      map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
-        return isAssembliesTakeoffEnabled && selectedEstimate?.industry !== DiscriminatorIndustry.HVAC;
+    this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
+      map((selectedEstimate) => {
+        return selectedEstimate?.industry !== DiscriminatorIndustry.HVAC;
       })
     );
 
-    this.showEstimateAssembliesTakeoff$ = combineLatest([
-      this.stateService.isAssembliesTakeoffEnabled$,
-      this.stateService.selectedEstimate$,
-    ]).pipe(
-      filter(([_, selectedEstimate]) => Boolean(selectedEstimate)),
-      map(([isAssembliesTakeoffEnabled, _]) => {
-        return isAssembliesTakeoffEnabled;
+    this.showEstimateAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
+      filter((selectedEstimate) => Boolean(selectedEstimate)),
+      map((selectedEstimate) => {
+        return Boolean(selectedEstimate);
       })
     );
 

@@ -7,7 +7,6 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_CALLBACK_NAME,
   CanvasTool,
   DecorationSpecialTypes,
   FabricLengthTakeoffAnnotation,
@@ -21,14 +20,12 @@ import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -205,10 +202,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     jest.spyOn(Calculate, 'calculatePolarAngle').mockReturnValue({ x2: 0, y2: 0 });
     (calculate.getScaledLineLengths as jest.Mock).mockReturnValue({ length: 1, rawLength: 1 });
 
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
-
     (connection.connect as jest.Mock).mockImplementation((obj, connections) => {
       const existingConnections = obj.connections || [];
       obj.connections = existingConnections.concat(connections);
@@ -276,8 +269,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
   });
 
   afterEach(() => {
-    ActiveRun.run = [];
-
     ActiveCanvas.isInAdderMode = false;
     ActiveCanvas.adderValue = 0;
     Config.showPointText = true;
@@ -592,11 +583,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(canvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-          currentRun: [{ id: 'serialized_object_Id' }],
-        });
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
+          { id: 'serialized_object_Id' },
+        ]);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
-
         expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
       });
 
@@ -946,7 +936,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(addedCircle.multiPageId).toEqual(mockRunInfo.multiPageId);
       });
 
-      it('should build a circle with new elevation and display crossPoint lines ', () => {
+      it('should build a circle with new elevation and display crossPoint lines', () => {
         jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockImplementation(
           signal({
             drawingUoM: { abbreviation: 'm' },
@@ -1032,9 +1022,10 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         expect(addedAnnotations[5].elevation).toEqual(85);
 
         expect(canvas.requestRenderAll).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-          currentRun: [{ id: 'serialized_object_Id' }],
-        });
+
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
+          { id: 'serialized_object_Id' },
+        ]);
       });
     });
 
@@ -1194,12 +1185,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
         .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
+
       tool.onMouseUp({ e: new MouseEvent('upTest') });
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
 
-      const addedObjects = [...ActiveRun.run];
-
+      const serializeAllObjectsMock = dataSerializer.serializeAllObjects as jest.Mock;
+      const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
       tool.endRun({});
 
       expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
@@ -1220,7 +1212,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove({ e: new MouseEvent('upTest') });
       tool.onMouseUp({ e: new MouseEvent('upTest') });
 
-      const addedObjects = [...ActiveRun.run];
+      const serializeAllObjectsMock = dataSerializer.serializeAllObjects as jest.Mock;
+      const addedObjects = [...serializeAllObjectsMock.mock.lastCall[0]];
 
       tool.endRun({});
 
@@ -1243,10 +1236,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
     });
 
     describe('if continuing run', () => {
-      beforeEach(() => {
-        jest.spyOn(CallbackInvoker, 'invokeNotify').mockClear();
-      });
-      it('should save annotations with the "multiDrawingLink" property', () => {
+      it('should save annotations with the multiDrawingLink property', () => {
         const mockRunInfo: MultiPageRunInfo = {
           isNew: true,
           revisionId: 'revisionId',
@@ -1273,14 +1263,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         jest
           .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
           .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
+
         (annotationQuantityProcessor.getQuantities as jest.Mock).mockReturnValue({
           countedLength: 1,
           countedCount: 2,
           countedSegments: 1,
         });
-
-        tool.onMouseUp({ e: new MouseEvent('test') });
-        tool.onMouseUp({ e: new MouseEvent('test') });
 
         const lastLine = {
           baseStroke: 'lastLine.baseStroke',
@@ -1300,6 +1288,12 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           styleId: 'last.styleId',
           takeoffId: 'last.takeoffId',
         };
+        (objectFactory.buildLine as jest.Mock)
+          .mockClear()
+          .mockImplementation((options) => Object.assign({}, spyResults.ObjectFactory.buildLine, options, lastLine));
+
+        tool.onMouseUp({ e: new MouseEvent('test') });
+
         const lastPoint = {
           baseFill: 'lastCircle.baseFill',
           baseVertexStroke: 'lastCircle.baseVertexStroke',
@@ -1323,8 +1317,14 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           vertexStroke: 'lastCircle.baseVertexStroke',
           workspaceId: 'last.workspaceId',
         };
-        Object.assign(ActiveRun.run[ActiveRun.run.length - 2], lastLine);
-        Object.assign(ActiveRun.run[ActiveRun.run.length - 1], lastPoint);
+
+        (objectFactory.buildCircle as jest.Mock).mockClear().mockImplementation((options) => {
+          const point = Object.assign({}, spyResults.ObjectFactory.buildCircle, options, lastPoint);
+          options.multiPageId = point.multiPageId;
+          return point;
+        });
+
+        tool.onMouseUp({ e: new MouseEvent('test') });
 
         tool.endRun({ continueRun: true });
 
@@ -1698,8 +1698,6 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         tool.onMouseUp({ e: event });
 
         (canvas.requestRenderAll as jest.Mock).mockReset();
-        (CallbackInvoker.invoke as jest.Mock).mockReset();
-        (CallbackInvoker.invokeNotify as jest.Mock).mockReset();
 
         const result = tool.cancelRun({ isExternal });
 
@@ -1768,10 +1766,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        currentRun: [{ id: 'serialized_object_Id' }],
-      });
-
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
+        { id: 'serialized_object_Id' },
+      ]);
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
     });
 
@@ -1792,8 +1789,8 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(removeArgs[0]).toEqual(lineInProgress);
       expect(removeArgs[1]).toEqual(lastCircle);
 
-      expect(ActiveRun.run).not.toContain(latestSavedLine);
-
+      const addedObjects = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0];
+      expect(addedObjects).not.toContain(latestSavedLine);
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
       expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
@@ -1849,8 +1846,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       jest.spyOn(ObjectUtils, 'destroy').mockClear();
     });
 
-    it('should invoke getCurrentRunCallBack with empty run', () => {
-      (CallbackInvoker.invokeNotify as jest.Mock).mockReset();
+    it('should reset current annotation run', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
         .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: 'existing-group-id' }));
@@ -1858,12 +1854,13 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.onMouseMove({ e: event });
       tool.onMouseUp({ e: event });
 
-      expect(ActiveRun.run.length).toBeGreaterThan(0);
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(1);
 
       tool.resetRun();
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalled();
-      expect(ActiveRun.run.length).toBe(0);
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(3);
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledTimes(2);
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenLastCalledWith([]);
     });
 
     it('should remove connections for the point with start addition on Addition = true', () => {

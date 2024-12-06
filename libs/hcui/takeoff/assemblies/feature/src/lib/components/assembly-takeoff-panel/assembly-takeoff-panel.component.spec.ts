@@ -82,7 +82,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     const component = fixture.componentInstance;
     const assemblyFacade = TestBed.inject(AssemblyFacade);
-    spyOn(assemblyFacade, 'takeoffCommitted');
+    jest.spyOn(assemblyFacade, 'takeoffCommitted').mockImplementation();
 
     component.onTakeoffCommitted();
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
