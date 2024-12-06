@@ -73,7 +73,6 @@ describe('ToolsService', () => {
         toolsProvider.lineHighlighterAnnotation,
         toolsProvider.freehandHighlighterAnnotation,
         toolsProvider.dimensionAnnotation,
-        toolsProvider.linkedViewAnnotation,
       ]);
     });
 
@@ -90,12 +89,6 @@ describe('ToolsService', () => {
         toolsProvider.freehandHighlighterAnnotation,
         toolsProvider.dimensionAnnotation,
       ]);
-    });
-
-    it('should not include linkedView tools for detached window', () => {
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
-
-      expect(tools).not.toContain(toolsProvider.linkedViewAnnotation);
     });
 
     it('should include add image tool if user has access to Projects Feature', () => {
@@ -153,31 +146,12 @@ describe('ToolsService', () => {
   });
 
   describe('getModeTools()', () => {
-    it('should return all mode tools if all features are enabled', () => {
-      stateService.enableAddersElevation$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getModeTools();
-
-      expect(tools).toEqual([
-        toolsProvider.legend,
-        toolsProvider.toggleAnnotations,
-        toolsProvider.pointText,
-        toolsProvider.crosshair,
-        toolsProvider.polar,
-      ]);
-    });
-
     it('should only include tools that work on detached if requested', () => {
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools(true);
 
-      expect(tools).toEqual([
-        toolsProvider.toggleAnnotations,
-        toolsProvider.pointText,
-        toolsProvider.crosshair,
-        toolsProvider.polar,
-      ]);
+      expect(tools).toEqual([toolsProvider.pointText, toolsProvider.crosshair, toolsProvider.polar]);
     });
   });
 

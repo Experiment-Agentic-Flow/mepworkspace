@@ -58,11 +58,15 @@
   color: $col_black;
 }
 
+.help-link {
+  margin-bottom: 13px;
+}
+
 .email-link {
+  text-decoration: underline;
   font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
   color: $col_black;
-  text-decoration: underline;
 }
 
 .footer-links {

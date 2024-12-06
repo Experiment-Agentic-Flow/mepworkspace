@@ -50,7 +50,7 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/link`, request);
   }
 
-  deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupId: string, estimateId: string }) {
+  deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string }) {
     const request = {
       ...deleteItem,
       correlationId: Guid.create().toString()

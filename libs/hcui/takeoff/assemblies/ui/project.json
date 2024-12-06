@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/assemblies/ui/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/assemblies/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/assemblies/ui/karma.conf.js"
+        "jestConfig": "libs/hcui/takeoff/assemblies/ui/jest.config.ts",
+        "tsConfig": "libs/hcui/takeoff/assemblies/ui/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-assemblies-ui"]
     }
