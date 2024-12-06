@@ -2,6 +2,8 @@
 @import 'trimbleThemes/theme.scss';
 
 .contact-us-block-container {
+  padding: 0 24px;
+
   .contact-us-title {
     font-size: 24px;
     line-height: 36px;
@@ -19,6 +21,9 @@
     background-color: $buildable-content-primary;
     border-radius: 4px;
     font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.14px;
     color: #fff;
 
     &.dx-button-mode-text {
