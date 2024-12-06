@@ -173,9 +173,6 @@ export default class Utilities implements OnDestroy {
         object.hasControls = object.hasBorders = !Boolean(object.locked);;
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
-        
-        object.height = 25;
-        object.width = 25;
         break;
       }
       case AnnotationType.path: {
