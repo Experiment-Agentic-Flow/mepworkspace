@@ -47,10 +47,7 @@
                                     [(ngModel)]="voltageDropSettings.sup!.voltageDropSettings!.limitsPercent"
                                     name="LimitPercent"
                                     (change)="onUpdateLimitPercent(voltageDropSettings.sup!.voltageDropSettings!,voltageDropSettings.voltDropSettingsOpts!)"
-                                    [disabled]="!voltageDropSettings.voltDropSettingsOpts!.limitsPercent.available"
-                                    (min)="voltageDropSettings.voltDropSettingsOpts!.limitsPercent.minValue"
-                                    (max)="voltageDropSettings.voltDropSettingsOpts!.limitsPercent.maxValue"
-                                    (decimals)="voltageDropSettings.voltDropSettingsOpts!.limitsPercent.decimalPlaces" />
+                                    [disabled]="!voltageDropSettings.voltDropSettingsOpts!.limitsPercent.available"/>
                             </div>
                             <label
                                 *ngIf="showLimitPercentValidationError(voltageDropSettings.sup!.voltageDropSettings!.limitsPercent,voltageDropSettings.voltDropSettingsOpts!.limitsPercent)"
@@ -69,10 +66,7 @@
                                 [ngClass]="{'error' : showLimitVoltageValidationError(false) === true }">
                                 <input id="voltDropLimit" type="number" [(ngModel)]="limitVoltage" name="VoltDropLimit"
                                     (change)="onUpdateLimitVoltage(false)"
-                                    [disabled]="!voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.available"
-                                    (min)="voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.minValue"
-                                    (max)="voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.maxValue"
-                                    (decimals)="voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.decimalPlaces" />
+                                    [disabled]="!voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.available"/>
 
                                 <div class="unit-container2">
                                     <span class="unit-text" matsuffix>V</span>
@@ -96,10 +90,7 @@
                             [ngClass]="{'error' : showLimitVoltageValidationError(true) === true }">
                             <input id="minVoltDropLimit" type="number" [(ngModel)]="minimumVoltage" name="MinVoltDropLimit"
                                 (change)="onUpdateLimitVoltage(true)"
-                                [disabled]="!voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.available"
-                                (min)="voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.minValue"
-                                (max)="voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.maxValue"
-                                (decimals)="voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.decimalPlaces" />
+                                [disabled]="!voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.available"/>
 
                             <div class="unit-container2">
                                 <span class="unit-text" matsuffix>V</span>

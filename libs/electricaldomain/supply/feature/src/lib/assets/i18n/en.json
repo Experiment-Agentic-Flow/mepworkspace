@@ -6,7 +6,7 @@
     },
     "navigation": {
         "overview": "Overview",
-        "connection&Voltage": "Connection & Voltage",
+        "connectionAndVoltage": "Connection & Voltage",
         "faultConditions": "Fault Conditions",
         "protection": "Protection"
     },
