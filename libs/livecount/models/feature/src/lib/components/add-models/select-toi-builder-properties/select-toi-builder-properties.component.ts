@@ -39,8 +39,4 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
     this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
   }
 
-  public reset(): void {
-    this.selectedToiBuilderProperties = [];
-  }
-
 }

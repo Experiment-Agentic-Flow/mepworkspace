@@ -65,14 +65,4 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
   });
 
-  describe('Reset Method', () => {
-    it('should clear the selectedToiBuilderProperties field', () => {
-      createComponent();
-      component.selectedToiBuilderProperties = [component.properties[0].id];
-
-      component.reset();
-
-      expect(component.selectedToiBuilderProperties).toEqual([]);
-    });
-  });
 });

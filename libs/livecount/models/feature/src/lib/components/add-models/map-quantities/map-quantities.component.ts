@@ -67,9 +67,4 @@ export class MapQuantitiesComponent implements OnChanges {
     }
   }
 
-  public reset(): void {
-    this.selectedQuantityFields = [];
-    this.mappedQuantities = {};
-    this.showMessage = true;
-  }
 }
