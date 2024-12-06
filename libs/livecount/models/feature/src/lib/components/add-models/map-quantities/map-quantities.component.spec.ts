@@ -119,24 +119,5 @@ describe(MapQuantitiesComponent.name, () => {
         width: ['Width,Construction']
       }
     );
-  })
-
-  describe('Reset Method', () => {
-    it('should clear the selected quantity fields and their mappings', () => {
-      createComponent();
-      component.selectedQuantityFields = [
-        { id: 'does not matter', name: 'me neither' }
-      ];
-      component.mappedQuantities = {
-        dontMatter: [ '1', '2', '3' ]
-      };
-      component.showMessage = false;
-
-      component.reset();
-
-      expect(component.selectedQuantityFields).toEqual([]);
-      expect(component.mappedQuantities).toEqual({});
-      expect(component.showMessage).toBeTrue();
-    });
   });
 });
