@@ -51,13 +51,14 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     if (event.e.button !== 0) {
       return;
     }
-
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LinkedViewAnnotationTool;
+    
     if (!tool.paused) {
       this.addLink(event);
     } else {
       this.options = this.resetOptions();
     }
+
   }
 
   addLink(event) {
@@ -69,6 +70,7 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     const pCoords = ActiveCanvas.canvas.getPointer(event.e);
     this.options.left = pCoords.x;
     this.options.top = pCoords.y;
+    this.options.radius = 12;
     const linkedView = this.objectFactory.buildLinkedView(this.options);
 
     ActiveCanvas.canvas.add(linkedView);
