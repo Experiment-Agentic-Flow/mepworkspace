@@ -2,25 +2,25 @@
     "window": {
         "headerTitle": "Instellingen voeding",
         "applyBtn": "Toepassen",
-        "applyingState": "Applying"
+        "applyingState": "Aan het toepassen"
     },
     "navigation": {
         "overview": "Overzicht",
-        "connection&Voltage": "Aansluiting & Spanning",
+        "connectionAndVoltage": "Voedingsfrequentie & Spanning",
         "faultConditions": "Foutstroomvoorwaarden",
         "protection": "Beveiliging"
     },
     "overview": {
         "name": "Naam",
         "description": "Omschrijving",
-        "enterSupplyName": "Voer de naam van de voeding in",
-        "enterSupplyDescription": "Voer de omschrijving van de voeding in"
+        "enterSupplyName": "Naam voeding invoeren",
+        "enterSupplyDescription": "Omschrijving voeding invoeren"
     },
     "connectionVoltage": {
         "supplyFrequency": "Frequentie",
         "supplyVoltage": "Voedingsspanning",
         "phaseConductorAutoSizing": "Automatische dimensionering van fasegeleider",
-        "voltageDropSettings": "Instellingen spanningsval",
+        "voltageDropSettings": "Instellingen spanningsverlies",
         "parallelSupplies": "Parallelle voedingen"
     },
     "voltage": {
@@ -45,15 +45,15 @@
         "error": "Voer een getal in met maximaal {{decimalPlaces}} decimalen, tussen {{min}} en {{max}}, inclusief de grenzen."
     },
     "parallelSupplies": {
-        "numberOfSuppliesInParallel": "Aantal voedingen parallel",
+        "numberOfSuppliesInParallel": "Aantal voedingen in parallel",
         "error": "Aantal parallelle voedingen moet tussen 0 en 20 zijn, inclusief de grenzen. 0 geeft aan dat er geen parallelle voedingen zijn."
     },
     "faultLevels": {
         "faultLevelsTooltipText": "De hier gedefinieerde waarde is per voeding. Wanneer een parallelle voeding wordt gebruikt, dan wordt het hier gedefinieerde getal vermenigvuldigd met het aantal parallelle voedingen om tot de totale foutstroom te komen.",
-        "supplySystemNetwork": "Voedingssysteemnetwerk",
+        "supplySystemNetwork": "Voedingsstelselnetwerk",
         "tn": "TN",
         "tt": "TT",
-        "protectiveEquipotentialBonding": "Voldoen Aardingsverbindingen met beschermende equipotentiale verbindingen volgens 411.3.1.2",
+        "protectiveEquipotentialBonding": "Beschermende vereffeningsleidingen voldoen aan 411.3.1.2",
         "faultLevels": "Foutstroomwaarden",
         "lineFault": "Lijnfout",
         "lineFaultImpedance": "Zl",
