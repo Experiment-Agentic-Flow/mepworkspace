@@ -52,7 +52,6 @@ export class SummaryComponent implements CanComponentDeactivate {
   private featureTruEstDevTopazPriceUpdateMock = false;
   private featureCalculationsStateMachine = false;
   private manufacturerPriceUpdateId: string;
-  private readonly featureSX10Procurement: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_SX10NA)
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
 
@@ -77,9 +76,8 @@ export class SummaryComponent implements CanComponentDeactivate {
 
           this.estimateId = selectedEstimate.id;
           this.estimateName = selectedEstimate.name;
-          //HON-29251 - SX1.0 FF
-          this.setSendBomButtonState(selectedEstimateRegion, this.featureSX10Procurement());
-
+         
+          this.setSendBomButtonState(selectedEstimateRegion);
           this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }
       );
@@ -129,12 +127,9 @@ export class SummaryComponent implements CanComponentDeactivate {
     return navigateAway$;
   }
 
-  private setSendBomButtonState(
-    selectedEstimateRegion: Discriminator,
-    sx10Enabled: boolean
-  ) {
+  private setSendBomButtonState(selectedEstimateRegion: Discriminator) {
     if (
-      (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) && sx10Enabled === true) {
+      (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA)) {
       this.sendBomHidden$.next(false);
     } else {
       this.sendBomHidden$.next(true);
