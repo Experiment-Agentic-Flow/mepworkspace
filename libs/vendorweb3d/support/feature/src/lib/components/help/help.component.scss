@@ -3,7 +3,7 @@
 
 
 .help-container {
-  padding: 0 64px 256px 64px;
+  padding-bottom: 256px;
   display: flex;
   justify-content: center;
   gap: 16px;
@@ -40,9 +40,10 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    background-color: #F9F9F9;
+    background-color: $primary-prog-grey1;
 
     .dx-accordion-item {
+      // TODO Put #E7ECEE to color schema when ux complete design
       background-color: #E7ECEE;
       border-radius: 8px;
       border: none;
@@ -50,13 +51,18 @@
 
       &.dx-state-hover, &.dx-state-focused {
         &>.dx-accordion-item-title {
+          // TODO Put #E7ECEE to color schema when ux complete design
           background-color: #E7ECEE;
         }
       }
 
       .dx-accordion-item-title {
         &::before {
-          inset-inline-end: 4px;
+          inset-inline-end: 0;
+          display: flex;
+          align-items: center;
+          width: 24px;
+          height: 24px;
         }
       }
 
@@ -70,13 +76,16 @@
         }
       }
 
-      .dx-accordion-item-body {
+      .accordion-custom-body {
         padding-top: 16px !important;
         font-size: 14px;
         font-weight: $font-weight-regular;
         line-height: 21px;
         letter-spacing: 0.15px;
         color: $buildable-content-primary;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
       }
 
       &.dx-accordion-item-opened {

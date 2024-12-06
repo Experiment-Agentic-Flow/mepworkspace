@@ -8,8 +8,13 @@
       [multiple]="true"
       [selectedItem]="null"
     >
-      <div *dxTemplate="let item of 'title'" style="height: 59px" class="accordion-custom-title">
-        <div class="header">{{ item.title }}</div>
+      <div *dxTemplate="let helpInfo of 'title'" style="height: 59px" class="accordion-custom-title">
+        <div class="header">{{ helpInfo.title }}</div>
+      </div>
+      <div *dxTemplate="let helpInfo of 'item'" class="accordion-custom-body">
+        <ng-container *ngFor="let item of helpInfo.text">
+          <div class="text">{{ item }}</div>
+        </ng-container>
       </div>
     </dx-accordion>
   </div>
