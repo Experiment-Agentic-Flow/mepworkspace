@@ -1,18 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>liveCount_e2e</RootNamespace>
-
     <IsPackable>false</IsPackable>
-
     <ApplicationIcon />
-
     <OutputType>Exe</OutputType>
-
     <StartupObject />
   </PropertyGroup>
-
   <ItemGroup>
     <Compile Remove="Features\Annotations\FreehandHighlighter\CopyPaste\**" />
     <Compile Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
@@ -30,17 +24,15 @@
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\Annotations\FreehandHighlighter\Delete\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
   </ItemGroup>
-
   <ItemGroup>
     <UpToDateCheckInput Remove="features\settings\KeyboardShortcuts.feature" />
     <UpToDateCheckInput Remove="features\settings\SymbolPoints.feature" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="130.0.6723.5800" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="131.0.6778.8700" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
@@ -53,7 +45,6 @@
     <ProjectReference Include="..\..\..\shared\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.settings\MEP.automation.settings.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <Compile Update="Features\Annotations\LinkedManualCount\BasicDraw\BasicDrawLinkedManualCount.Feature.cs">
       <DependentUpon>BasicDrawLinkedManualCount.feature</DependentUpon>
@@ -155,7 +146,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
   </ItemGroup>
-
   <ItemGroup>
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -311,7 +301,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
   <ItemGroup>
     <Folder Include="Features\Annotations\AutoCount\SecondaryAutoCount\" />
     <Folder Include="Features\Annotations\AutoCount\PrimaryAutoCount\RepeatPrimaryAutoCountSearch\" />
@@ -336,7 +325,6 @@
     <Folder Include="Features\Models\" />
     <Folder Include="Features\TakeoffManager\Views\" />
   </ItemGroup>
-
   <ItemGroup>
     <SpecFlowFeatureFiles Update="Features\TakeoffManager\AddTakeoff\ManualTakeoffWithHardcodedQuantities.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
@@ -359,5 +347,4 @@
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
     </SpecFlowFeatureFiles>
   </ItemGroup>
-
 </Project>
