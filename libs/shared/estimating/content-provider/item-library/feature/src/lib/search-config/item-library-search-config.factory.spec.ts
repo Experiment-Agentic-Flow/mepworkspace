@@ -12,8 +12,7 @@ import {
   ListManagementSearchAdapterFactory,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { amberCellNotificationOption } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -26,7 +25,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
   featureFlagsApi = MockService(FeatureFlagsApi);
   featureFlagsApi.getFlagStatus = () => signal(false);
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -236,7 +236,28 @@ describe('ItemLibrarySearchConfigFactory', () => {
       ).toBeDefined();
     });
 
+    it('should NOT show an amber notification when the import feature flag is not enabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      var cellInfo = { data: { sanitizedProps: { propA: 'sanitized' } }, column: { dataField: 'propA' } };
+      var notification =
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
+          cellInfo
+        );
+
+      expect(notification).toBeUndefined();
+    });
+
     it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
@@ -256,6 +277,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
     });
 
     it('should NOT show an amber notification with tooltip when sanitized data does not exists for the current field', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
@@ -273,6 +296,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
     });
 
     it('should NOT show an amber notification when sanitized data does not exist', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
@@ -290,6 +315,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
     });
 
     it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
