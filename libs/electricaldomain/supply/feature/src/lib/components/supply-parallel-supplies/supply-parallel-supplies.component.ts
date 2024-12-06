@@ -1,11 +1,12 @@
-import { Component, OnInit, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
-import { Observable } from 'rxjs';
-import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Observable } from 'rxjs';
 
 defineCustomElements();
 
@@ -14,7 +15,7 @@ defineCustomElements();
   templateUrl: './supply-parallel-supplies.component.html',
   styleUrls: ['./supply-parallel-supplies.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyParallelSuppliesComponent implements OnInit {

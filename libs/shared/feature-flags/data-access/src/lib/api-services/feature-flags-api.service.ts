@@ -1,7 +1,7 @@
 import { computed, Injectable, Signal } from '@angular/core';
-import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
 
 /**
  * `FeatureFlagsApiService`
@@ -34,7 +34,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
   featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
-  featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
   featureDevTypicalsGraphicalTakeoff$ = this.featureFlagsFacade.featureDevTypicalsGraphicalTakeoff$;

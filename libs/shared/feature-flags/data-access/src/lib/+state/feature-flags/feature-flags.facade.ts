@@ -37,7 +37,6 @@ export class FeatureFlagsFacade {
     map((data) => data.TruEst_Calculations_State_Machine ?? false)
   );
   
-  featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing ?? false));
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals ?? false));
   featureDevTypicalsGraphicalTakeoff$ = this.featureFlagData$.pipe(
