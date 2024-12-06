@@ -20,6 +20,11 @@
         "cableSizeFixedAt": "Cable size fixed at (mm²)",
         "loadIsNotConnectedToCable": "The load is not connected to a cable."
     },
+    "diversity": {
+        "diversity": "Diversity",
+        "duty": "Duty",
+        "standby": "Standby"
+    },
     "details": {
         "type": "Type",
 
@@ -31,10 +36,6 @@
 
         "earthFaultDisconnectionLimit": "Earth Fault Disconnection Limit",
         "table": "Table",
-
-        "diversity": "Diversity",
-        "duty": "Duty",
-        "standby": "Standby",
 
         "connectionType": "Connection Type",
         "singlePhaseAndNeutral": "Single Phase and Neutral",

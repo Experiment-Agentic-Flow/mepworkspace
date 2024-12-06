@@ -2,7 +2,7 @@
     "window": {
         "headerTitle": "Instellingen kabel",
         "applyBtn": "Toepassen",
-        "applyingState": "APPLYING"
+        "applyingState": "Aan het toepassen"
     },
     "general": {
         "auto": "Automatisch",
@@ -19,6 +19,11 @@
         "limitMaxCableSizeTo": "Maximale kabeldoorsnede beperkt tot",
         "cableSizeFixedAt": "Kabeldoorsnede gefixeerd op (mm²)",
         "loadIsNotConnectedToCable": "De belasting is niet aangesloten op een kabel."
+    },
+    "diversity": {
+        "diversity": "Gelijktijdigheid",
+        "duty": "Actief",
+        "standby": "Standby"
     },
     "details": {
         "cableType": "TYPE",
