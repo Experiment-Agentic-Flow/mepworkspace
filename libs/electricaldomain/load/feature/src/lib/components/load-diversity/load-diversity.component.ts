@@ -28,6 +28,10 @@ export class LoadDiversityComponent implements OnInit {
 
   isValidDiversityFactor: boolean;
 
+  decimalPlaces: number = 0;
+  minDiversity: number = 0;
+  maxDiversity: number = 0;
+
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();
 
@@ -39,19 +43,29 @@ export class LoadDiversityComponent implements OnInit {
   initialize(): void {
     //console.log('initialize in mep-load-diversity');
 
-    this.loadFacade.fetchedLoad$.pipe().subscribe(load => {
-      //console.log('%cIn fetchedLoad$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoad$.subscribe(load => {
+      //console.log('%cIn fetchedLoad$ in mep-load-diversity', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.diversity = load.diversity;
       }
     });
 
-    this.loadFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
-      //console.log('%cIn diversityOptions$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
-      if (diversityOpts !== null && diversityOpts !== undefined) {
-        this.diversityOptions = diversityOpts;
-      }
+    this.loadFacade.diversityOptions$.subscribe(diversityOpts => {
+      //console.log('%cIn diversityOptions$ in mep-load-diversity', 'background: black; color: LightGreen');
+      this.diversityOptions = diversityOpts;
     });
+
+    this.decimalPlaces = this.diversityOptions?.diversityFactor.decimalPlaces ?? 0;
+
+    this.minDiversity = decimalPlaceFormatter(
+      this.diversityOptions?.diversityFactor.minValue ?? 0,
+      this.diversityOptions?.diversityFactor.decimalPlaces ?? 0
+    );
+
+    this.maxDiversity = decimalPlaceFormatter(
+      this.diversityOptions?.diversityFactor.maxValue ?? 0,
+      this.diversityOptions?.diversityFactor.decimalPlaces ?? 0
+    );
   }
 
   //
@@ -128,44 +142,4 @@ export class LoadDiversityComponent implements OnInit {
   //
   // "Strings" region
   //
-
-  getStringDiversity(): string {
-    // en string
-    return "Diversity";
-
-    // nl string
-    //return "Gelijktijdigheid";
-  }
-
-  getStringDuty(): string {
-    // en string
-    return "Duty";
-
-    // nl string
-    //return "Actief";
-  }
-
-  getStringStandby(): string {
-    // en string
-    return "Standby";
-
-    // nl string
-    //return "Standby";
-  }
-
-  getStringDiversityFactorError(): string {
-    var decimalPlaces = this.diversityOptions!.diversityFactor.decimalPlaces;
-
-    // en string
-    return `Diversity must be a number with a maximum of
-    ${decimalPlaces} decimal places, such that
-    ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.minValue, decimalPlaces)} ≤ Diversity ≤
-    ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`;
-
-    // nl string
-    // return `Diversity must be a number with a maximum of
-    // ${decimalPlaces} decimal places, such that
-    // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.minValue, decimalPlaces)} ≤ Diversity ≤
-    // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`;
-  }
 }
