@@ -23,7 +23,9 @@
     "diversity": {
         "diversity": "Gelijktijdigheid",
         "duty": "Actief",
-        "standby": "Standby"
+        "standby": "Standby",
+        "diversityFactorError":
+          "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
     },
     "details": {
         "cableType": "TYPE",
