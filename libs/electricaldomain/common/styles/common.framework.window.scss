@@ -91,6 +91,12 @@
     --mdc-list-list-item-letter-spacing: 0.15px !important;
 }
 
+.common-border {
+    width: 1px;
+    background-color: rgba(0, 0, 0, 0.12);
+    height: 100%;
+}
+
 .is-active {
     --mdc-list-list-item-label-text-color: #0063A3 !important;
     --mdc-list-list-item-hover-label-text-color: #0063A3 !important;
