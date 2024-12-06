@@ -1,10 +1,10 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 
-import { StandaloneBrowserAppGuard } from './standalone-browser-app.guard';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
+import { StandaloneBrowserAppGuard } from './standalone-browser-app.guard';
 
 describe('StandaloneBrowserAppGuard', () => {
   let subject: StandaloneBrowserAppGuard;
@@ -41,12 +41,12 @@ describe('StandaloneBrowserAppGuard', () => {
 
   it('should not activate when isStandaloneBrowserApp is false and redirect to drawings', async () => {
     authenticateApi.hasIdToken$ = of(false);
-    const routerSpy = spyOn(router, 'parseUrl').and.returnValue(new UrlTree());
+    const routerSpy = jest.spyOn(router, 'parseUrl').mockReturnValue(new UrlTree());
     const next: ActivatedRouteSnapshot = <any>{
       data: {
         standaloneBrowserAppGuard: {
           redirectTo: 'drawings',
-        }
+        },
       },
     };
 

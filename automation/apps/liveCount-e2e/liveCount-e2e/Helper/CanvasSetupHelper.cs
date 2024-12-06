@@ -101,6 +101,26 @@ namespace liveCount_e2e.Helper
       _waitHelper.PowerNap();
     }
 
+    public void CreateIsometricJobUploadDrawing(string drawingName)
+    {
+      var scale = _imperialScales.oneEighthToOne;
+      var unitOfMeasure = "Imperial (feet, inches)";
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_isMetric)
+      {
+        unitOfMeasure = "Metric (centimeters, meters)";
+      }
+
+      _jobsHelper.CreateJob(unitOfMeasure);
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
+      _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
+      SetScale("Not To Scale / Isometric", "drawingsPage");
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+    }
+
     public void CreateJobUploadDrawing(string drawingName)
     {
       var scale = _imperialScales.oneEighthToOne;
@@ -114,18 +134,7 @@ namespace liveCount_e2e.Helper
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _drawingsHelper.UploadAnyDrawing(drawingName, FileExtension.Png);
       _drawingsHelper.WaitForDrawingToBeUploaded(drawingName);
@@ -146,18 +155,7 @@ namespace liveCount_e2e.Helper
         unitOfMeasure = "Metric (centimeters, meters)";
       }
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.multiPageDrawing1, FileExtension.Png),
         (multiPageDrawings.multiPageDrawing2, FileExtension.Png),
@@ -170,17 +168,7 @@ namespace liveCount_e2e.Helper
     public void CreateJobWithTrimbleConnect()
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
-
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob("Imperial (feet, inches)");
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _leftHandNavigationPanelPage.ClickDocumentManagerLink();
     }
 
@@ -226,9 +214,6 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob("Imperial (feet, inches)");
-      _jobsPage.IsFirstJobDisplayed();
-      _jobsPage.ClickFirstJobDisplayed();
-      _jobsPage.DoubleClickFirstJobDisplayed();
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.autoCountDrawing1, FileExtension.Png),
         (multiPageDrawings.autoCountDrawing2, FileExtension.Png),

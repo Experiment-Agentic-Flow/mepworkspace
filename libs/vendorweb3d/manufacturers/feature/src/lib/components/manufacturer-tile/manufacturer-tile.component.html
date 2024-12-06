@@ -1,6 +1,14 @@
-<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: name }" class="manufacturer-link">
+<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: name, mode: SearchViewModes.Filter }" class="manufacturer-link">
   <div class="manufacturer-tile">
-    <div class="manufacturer-logo"><img src="{{ logo }}" alt="{{ name }}" /></div>
+    <div class="manufacturer-logo">
+      <ng-container *ngIf="logo; else emptyImage">
+        <img [src]="logo" appImageFallback="{{DEFAULT_IMAGE}}" alt="{{ name }}" />
+      </ng-container>
+
+      <ng-template #emptyImage>
+        <img [src]="DEFAULT_IMAGE" alt="{{ name }}" />
+      </ng-template>
+    </div>
     <div class="manufacturer-name" title="{{ name }}">{{ name }}</div>
   </div>
 </a>

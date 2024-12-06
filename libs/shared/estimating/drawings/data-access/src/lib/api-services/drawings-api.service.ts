@@ -12,6 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 
 /**
  * `DrawingsApiService`
@@ -33,11 +34,13 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
+  readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
+    private drawingsService: DrawingsService,
     private estimatesApi: EstimatesApi,
-    private drawingsService: DrawingsService
+    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -92,10 +95,6 @@ export class DrawingsApiService implements DrawingsApi {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  }
-
-  createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
-    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {

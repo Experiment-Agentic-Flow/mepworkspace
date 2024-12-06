@@ -1,12 +1,12 @@
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { ApplicationSettingsFacade } from './application-settings.facade';
-import * as ApplicationSettingsActions from './application-settings.actions';
-import { ApplicationSettingsPartialState, ApplicationSettingsState } from './application-settings.reducer';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { DiscriminatorIndustry, RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
+import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import { ApplicationSettingsPartialState, ApplicationSettingsState } from './application-settings.reducer';
 import { applicationSettingsQuery } from './application-settings.selectors';
 
 describe('ApplicationSettingsFacade', () => {
@@ -40,7 +40,7 @@ describe('ApplicationSettingsFacade', () => {
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === applicationSettingsQuery.getApplicationSettings) {
         return of(settings);
       }
@@ -66,7 +66,7 @@ describe('ApplicationSettingsFacade', () => {
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === applicationSettingsQuery.getRegionSettings) {
         return of(mockRegionSettings);
       }
@@ -92,7 +92,7 @@ describe('ApplicationSettingsFacade', () => {
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === applicationSettingsQuery.getApplicationSettingsPending) {
         return of(isWaitingForSettings);
       }
@@ -113,7 +113,7 @@ describe('ApplicationSettingsFacade', () => {
     const facade = TestBed.inject(ApplicationSettingsFacade);
     const store = TestBed.inject(Store);
 
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
     const applicationSettings: ApplicationSettings = <any>{
       region: 'UK',
       industry: DiscriminatorIndustry.Mechanical,
@@ -130,7 +130,7 @@ describe('ApplicationSettingsFacade', () => {
   it('loadApplicationSettings() should dispatch a loadApplicationSettings action', () => {
     const facade = TestBed.inject(ApplicationSettingsFacade);
     const store = TestBed.inject(Store);
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
 
     facade.loadApplicationSettings();
     expect(store.dispatch).toHaveBeenCalledWith(ApplicationSettingsActions.loadApplicationSettings());
@@ -141,7 +141,7 @@ describe('ApplicationSettingsFacade', () => {
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(settings.region);
       }
@@ -165,7 +165,7 @@ describe('ApplicationSettingsFacade', () => {
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(settings.region);
       }
@@ -191,7 +191,7 @@ describe('ApplicationSettingsFacade', () => {
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(undefined);
       }
@@ -210,51 +210,5 @@ describe('ApplicationSettingsFacade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(false);
-  });
-
-  it('industry$ should return the industry provided by selector from store', () => {
-    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
-      Store
-    ) as MockStore<ApplicationSettingsPartialState>;
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === applicationSettingsQuery.getIndustry) {
-        return of(settings.industry);
-      }
-      return EMPTY;
-    });
-
-    const facade = TestBed.inject(ApplicationSettingsFacade);
-
-    const emits = [];
-    facade.industry$.subscribe((industry) => {
-      emits.push(industry);
-    });
-
-    expect(emits[0]).not.toBeNull();
-    expect(emits[0]).toEqual(settings.industry);
-  });
-
-  it('selectedIndustries$ should return the list of industries provided by selector from store', () => {
-    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
-      Store
-    ) as MockStore<ApplicationSettingsPartialState>;
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === applicationSettingsQuery.getSelectedIndustries) {
-        return of([settings.industry]);
-      }
-      return EMPTY;
-    });
-
-    const facade = TestBed.inject(ApplicationSettingsFacade);
-
-    const emits = [];
-    facade.selectedIndustries$.subscribe(([industry]) => {
-      emits.push([industry]);
-    });
-
-    expect(emits[0]).not.toBeNull();
-    expect(emits[0]).toEqual([settings.industry]);
   });
 });

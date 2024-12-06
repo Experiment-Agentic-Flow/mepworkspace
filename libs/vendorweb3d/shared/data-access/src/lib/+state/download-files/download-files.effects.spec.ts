@@ -1,0 +1,137 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { of, ReplaySubject, throwError } from 'rxjs';
+import { Vendorweb3dDownloadFilesEffects } from './download-files.effects';
+import { Vendorweb3dDownloadFilesFacade } from './download-files.facade';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
+import * as DownloadFilesActions from './download-files.actions';
+import { DOWNLOAD_HISTORY_PAGINATED_OBJECT, MOCK_DOWNLOAD_FILES } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFilesService } from '../../services/download-files/download-files.services';
+
+describe('DownloadFilesEffects', () => {
+  let actions$: ReplaySubject<any>;
+  let effects: Vendorweb3dDownloadFilesEffects;
+  let service: DownloadFilesService;
+
+  beforeEach(() => {
+    const mockDownloadFilesFacade = {
+      clearDownloadsHistory: jest.fn(),
+    };
+    actions$ = new ReplaySubject(1);
+
+    const serviceStub: DownloadFilesService = <any>{
+      getDownloadHistory() {
+        return of([]);
+      },
+      downloadFiles() {
+        return of([]);
+      },
+      downloadCSV() {
+        return of('');
+      },
+    };
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        Vendorweb3dDownloadFilesEffects,
+        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => mockDownloadFilesFacade },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        { provide: DownloadFilesService, useFactory: () => serviceStub },
+        provideMockActions(() => actions$),
+      ],
+    });
+
+    effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
+    service = TestBed.inject(DownloadFilesService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should be created', () => {
+    const effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
+    expect(effects).toBeTruthy();
+  });
+
+  describe('loadDownloadHistory$', () => {
+    it('should dispatch loadDownloadHistorySuccess on successful download history load', () => {
+      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(of(DOWNLOAD_HISTORY_PAGINATED_OBJECT));
+
+      effects.loadDownloadHistory$.subscribe((action) => {
+        expect(action).toEqual(
+          DownloadFilesActions.loadDownloadHistorySuccess({
+            downloadHistory: DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+          })
+        );
+        expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(DownloadFilesActions.loadDownloadHistory({ pageSize: 10, pageNumber: 1 }));
+    });
+
+    it('should dispatch loadDownloadHistoryFailure on error', () => {
+      const errorMessage = 'Error loading download history';
+      jest.spyOn(service, 'getDownloadHistory').mockReturnValue(throwError(errorMessage));
+
+      effects.loadDownloadHistory$.subscribe((action) => {
+        expect(action).toEqual(DownloadFilesActions.loadDownloadHistoryFailure({ errorMessage }));
+        expect(service.getDownloadHistory).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(DownloadFilesActions.loadDownloadHistory({ pageSize: 10, pageNumber: 1 }));
+    });
+  });
+
+  describe('downloadFilesSuccess$', () => {
+    it('should fetch all download files for the user and dispatch downloadFilesSuccess', () => {
+      jest.spyOn(service, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
+      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      let result;
+      effects.downloadFiles$.subscribe((action) => (result = action));
+
+      actions$.next(DownloadFilesActions.downloadFiles({ params }));
+
+      expect(service.downloadFiles).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DownloadFilesActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
+    });
+
+    it('should return 204(NoContent) response and dispatch downloadFilesSuccess action', () => {
+      jest.spyOn(service, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
+      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      let result;
+      effects.downloadFiles$.subscribe((action) => (result = action));
+
+      actions$.next(DownloadFilesActions.downloadFiles({ params }));
+
+      expect(service.downloadFiles).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DownloadFilesActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
+    });
+  });
+
+  describe('downloadCSVSuccess$', () => {
+    it('should fetch csv for the user and dispatch downloadCSVSuccess', () => {
+      jest.spyOn(service, 'downloadCSV').mockReturnValue(of(''));
+      let result;
+      effects.downloadCSV$.subscribe((action) => (result = action));
+
+      actions$.next(DownloadFilesActions.downloadCSV());
+
+      expect(service.downloadCSV).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(DownloadFilesActions.downloadCSVSuccess({ text: '' }));
+    });
+
+    it('should dispatch downloadCSVFailure on error', () => {
+      const errorMessage = 'Error loading download csv';
+      jest.spyOn(service, 'downloadCSV').mockReturnValue(throwError(errorMessage));
+
+      effects.downloadCSV$.subscribe((action) => {
+        expect(action).toEqual(DownloadFilesActions.downloadCSVFailure({ errorMessage }));
+        expect(service.downloadCSV).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(DownloadFilesActions.downloadCSV());
+    });
+  });
+});

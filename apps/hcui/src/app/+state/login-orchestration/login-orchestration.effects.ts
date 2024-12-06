@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -362,12 +361,6 @@ export class LoginOrchestrationEffects {
           userFields['estimationmepSku'] = userFields.subscriptionId;
 
           userFields.RegionNameCustom = companySettings.region;
-          userFields.isElectricalUser = companySettings.selectedIndustries.some(
-            (x) => x === DiscriminatorIndustry.Electrical
-          );
-          userFields.isMechanicalUser = companySettings.selectedIndustries.some(
-            (x) => x === DiscriminatorIndustry.Mechanical
-          );
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           const accountFields = new GainsightAccount();

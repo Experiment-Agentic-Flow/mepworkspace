@@ -113,6 +113,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringLinkedView();
+    this.handleCancelRunSuccess();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff.
     //And when the navigation starts we have to set activeBottomPanel with AuditTrail.
@@ -282,13 +283,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.isPrimaryDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
-        filter(
-          ([isPrimaryDrawingDetached, isPrimaryDrawingDetachable]) =>
-            isPrimaryDrawingDetached && isPrimaryDrawingDetachable
-        )
+        filter((isPrimaryDrawingDetached) => isPrimaryDrawingDetached)
       )
-      .subscribe(([isPrimaryDrawingDetached, _]) => {
+      .subscribe((isPrimaryDrawingDetached) => {
         const url = this.router.serializeUrl(this.router.createUrlTree(['primary-drawing']));
 
         window.name = 'PrimaryApplicationWindow';
@@ -454,24 +451,26 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.coreTakeoffFacade.commitTakeoff();
         break;
       }
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        // Checking for if the user has:
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
-        // B. pressed the cancel shortcut key during an active run
-        // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
-        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
-        if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
-          this.coreTakeoffFacade.cancelTakeoff();
-        }
-        break;
-      }
       case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
         const data = e.data as AnnotationGroupSaveObject[];
         this.saveAnnotationGroups(data);
         break;
       }
     }
+  }
+
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
+      // Checking for if the user has:
+      // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+      // B. pressed the cancel shortcut key during an active run
+      // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
+      const runCancelledWithContextMenuUndoCancel = data.isExternal === false;
+      const inProgressRunCancelledWithEscapeKey = data.isExternal === undefined && !!data.groupId;
+      if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
+        this.coreTakeoffFacade.cancelTakeoff();
+      }
+    });
   }
 
   private saveAnnotationGroups(allData: AnnotationGroupSaveObject[]) {
@@ -509,7 +508,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.stateService.startDeleteTakeoff({
       estimateLineItemId: annotationGroup.estimateLineItemId,
-      annotationGroupId: annotationGroup.id,
+      annotationGroupIdList: [annotationGroup.id],
       estimateId: annotationGroup.estimateId,
     });
     this.onToggleSpinner(true);
@@ -566,25 +565,27 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isBottomPanelOpen = true;
     this.expandBottomPanel();
 
-    switch (this.activeBottomPanel) {
-      case TakeoffBottomPanelType.Library:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;
-        break;
-      case TakeoffBottomPanelType.Favorites:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Favorites;
-        break;
-      case TakeoffBottomPanelType.CustomItem:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
-        break;
-      case TakeoffBottomPanelType.EstimateAssemblies:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
-        break;
-      case TakeoffBottomPanelType.AuditTrail:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
-        break;
-      case TakeoffBottomPanelType.Recommended:
-        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
-        break;
+    if (this.takeoffContainer){
+      switch (this.activeBottomPanel) {
+        case TakeoffBottomPanelType.Library:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;
+          break;
+        case TakeoffBottomPanelType.Favorites:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Favorites;
+          break;
+        case TakeoffBottomPanelType.CustomItem:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+          break;
+        case TakeoffBottomPanelType.EstimateAssemblies:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
+          break;
+        case TakeoffBottomPanelType.AuditTrail:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
+          break;
+        case TakeoffBottomPanelType.Recommended:
+          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
+          break;
+      }
     }
   }
 
@@ -592,7 +593,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.disableBottomPanel$.next(true);
     this.isBottomPanelOpen = false;
     this.collapseBottomPanel();
-    this.takeoffContainer.activeToolbarItem = undefined;
+    if (this.takeoffContainer) {
+      this.takeoffContainer.activeToolbarItem = undefined;
+    }
   }
 
   private collapseBottomPanel() {

@@ -1,10 +1,15 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationFilterState, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationFilterState,
+  AnnotationGroup,
+  OrderDirection,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+import { AnnotationsService } from '../services/annotations.service';
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -18,6 +23,7 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
+  readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
   readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
@@ -28,8 +34,9 @@ export class AnnotationsApiService implements AnnotationsApi {
   );
 
   constructor(
+    private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
-    private actions$: Actions
+    private annotationsService: AnnotationsService
   ) {}
 
   promptDeleteLinkedGroup(annotationGroupId: string): void {
@@ -48,7 +55,31 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationBaseFilters(baseFilters);
   }
 
+  deleteAnnotationGroupById(groupId: string): void {
+    this.annotationsFacade.deleteAnnotationGroupById(groupId);
+  }
+
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {
     this.annotationsFacade.setOrderAndSaveAnnotationGroups(groupIds, orderDirection);
+  }
+
+  resetCurrentAnnotationGroup(): void {
+    this.annotationsFacade.resetCurrentAnnotationGroup();
+  }
+
+  setCurrentAnnotationGroup(annotationGroup: AnnotationGroup): void {
+    this.annotationsFacade.setCurrentAnnotationGroup(annotationGroup);
+  }
+
+  getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
+    return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
+  }
+
+  clearSelectedAnnotations(): void {
+    this.annotationsFacade.clearSelectedAnnotations();
+  }
+
+  setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
+    this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 }

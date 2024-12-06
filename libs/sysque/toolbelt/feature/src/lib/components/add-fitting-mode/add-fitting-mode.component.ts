@@ -27,7 +27,7 @@ import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/components/alert/alert-types";
+import { AlertStatus, IAlert } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 @Component({
   selector: 'sysque-add-fitting-mode',
@@ -59,7 +59,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     return {
       message: this.warningMessage,
       type: this.alertStatus,
-      isDismissable: true
+      isDismissable: true,
     };
   }
 
@@ -215,6 +215,12 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   async onShowInEnclosingFolder(item: Item): Promise<void> {
     this.switchTab();
     this.subscription = this.getTreeViewInstance();
+    this.fittingTreeView.treeView.instance.on('itemExpanded', (e) =>
+      this.fittingTreeView.handleItemAction(e, 'expand')
+    );
+    this.fittingTreeView.treeView.instance.on('itemCollapsed', (e) =>
+      this.fittingTreeView.handleItemAction(e, 'collapse')
+    );
     let parentItem = this.getParentFolder(item);
     if (!parentItem) {
       return;

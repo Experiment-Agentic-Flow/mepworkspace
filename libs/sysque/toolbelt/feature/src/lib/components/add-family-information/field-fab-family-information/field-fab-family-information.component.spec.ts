@@ -19,7 +19,6 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
 import { LineGraphicsModule } from '../line-graphics';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
@@ -30,7 +29,7 @@ import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
-import { param } from 'jquery';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
@@ -164,7 +163,7 @@ describe('FieldFabFamilyInformation', () => {
         MockModule(SysquePdfLocationModule),
         MockModule(DxButtonModule),
         MockModule(DxTabPanelModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),
         MockModule(DeleteServiceTypeModule),
@@ -955,7 +954,8 @@ describe('FieldFabFamilyInformation', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

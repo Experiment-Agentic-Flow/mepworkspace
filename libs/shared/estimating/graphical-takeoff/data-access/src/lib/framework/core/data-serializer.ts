@@ -8,15 +8,16 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLegend,
   FabricNoteAnnotation,
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { groupBy } from 'lodash';
+import { cloneDeep, groupBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
+import { LegendProcessor } from '../legend/legend.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import CallbackInvoker from './callback-invoker';
 import { SaveAnnotationGroupsCallbackDataCommand } from './callback.data';
@@ -38,11 +39,13 @@ export default class DataSerializer {
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSerializer: AnnotationSerializer,
+    private legendProcessor: LegendProcessor,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {}
 
-  serializeObject(objectToSerialize) {
+  serializeObject(objectToSerialize): SerializedAnnotationObject {
     if (objectToSerialize.id === undefined) {
       objectToSerialize.id = ObjectUtils.generateGuid();
     }
@@ -141,7 +144,7 @@ export default class DataSerializer {
       scaleX: legendObj.scaleX,
       scaleY: legendObj.scaleY,
     };
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack, legendPosition);
+    this.legendProcessor.saveLegendPosition(legendPosition, this.sharedGraphicalTakeoffFacade.loadedDrawing());
   }
 
   getSaveAnnotationsCommandData(
@@ -180,19 +183,14 @@ export default class DataSerializer {
 
         //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
         if (annotation.multiDrawingLink) {
-          var storedDrawingCounts = annotation.multiDrawingLink.allCounts;
-          for (var obj2 in storedDrawingCounts) {
-            if (storedDrawingCounts.hasOwnProperty(obj2)) {
-              if (
-                storedDrawingCounts[obj2].revisionId === annotation.drawingId &&
-                storedDrawingCounts[obj2].groupId === annotation.groupId
-              ) {
-                storedDrawingCounts[obj2].length = groupCount.countedLength;
-                storedDrawingCounts[obj2].count = groupCount.countedCount;
-                storedDrawingCounts[obj2].segment = groupCount.countedSegments;
-              }
+          annotation.multiDrawingLink = cloneDeep(annotation.multiDrawingLink);
+          annotation.multiDrawingLink.allCounts.forEach((drawingCount) => {
+            if (drawingCount.revisionId === annotation.drawingId && drawingCount.groupId === annotation.groupId) {
+              drawingCount.length = groupCount.countedLength;
+              drawingCount.count = groupCount.countedCount;
+              drawingCount.segment = groupCount.countedSegments;
             }
-          }
+          });
         }
 
         if (annotation.groupType === AnnotationGroupType.linkedView) {

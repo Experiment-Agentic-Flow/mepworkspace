@@ -43,18 +43,30 @@
     }
 
     .search-input {
-      left: 300px;
-      width: calc(100% - 420px);
+      left: 340px;
+      width: calc(100% - 445px);
     }
   }
 
   #projectsDropdown {
     position: absolute !important;
-    top: 10px !important;
+    top: 5px !important;
     border-color: transparent !important;
 
     .dx-dropdowneditor-icon {
       background-color: transparent !important;
+    }
+
+    &.dropdown-aligned-left {
+      left: 340px;
+    }
+
+    .dx-texteditor-input-container {
+      input {
+        font-size: $font-size-16;
+        color: $col_trimble_brand_neutral_gray;
+        padding: 12px 9px;
+      }
     }
   }
 
@@ -69,6 +81,10 @@
     position: absolute;
     top: 15px;
     right: 130px;
+
+    &.icon-aligned-left {
+      right: 110px;
+    }
   }
 
   .dx-dropdowneditor-active {
@@ -86,6 +102,7 @@
   #headerDropdownOverlay {
     width: 100% !important;
     height: 0 !important;
+    z-index: 9999 !important;
 
     .dx-popup-normal {
       padding: 0 !important;
@@ -101,7 +118,13 @@
       }
 
       .header-dropdown-item {
-        line-height: 34px;
+        font-size: $font-size-14;
+        color: $col_trimble_brand_neutral_gray;
+        line-height: 24px;
+      }
+
+      .dx-list-item-content {
+        padding: 12px 24px;
       }
 
       .dx-list-item-selected {
@@ -125,17 +148,38 @@
 }
 
 .quick-list-badge {
-  width: 16px;
-  height: 16px;
+  min-width: 16px;
+  max-height: 16px;
   border-radius: 4px;
   background-color: $col_blue;
   position: absolute;
-  top: 7px;
-  right: 68px;
+  top: 4px;
+  right: 3px;
   color: white;
   font-size: 12px;
   font-style: normal;
   font-weight: 600;
   line-height: 16px;
   text-align: center;
+  padding: 0 2px;
+}
+
+.header-icons-wrapper {
+  position: absolute;
+  right: 70px;
+  top: 2px;
+
+  .header-icon-wrapper {
+    height: 48px;
+    width: 48px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    img {
+      width: 24px;
+      height: 24px;
+      margin-top: 4px;
+    }
+  }
 }

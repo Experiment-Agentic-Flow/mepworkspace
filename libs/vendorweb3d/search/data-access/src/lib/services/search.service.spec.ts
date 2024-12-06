@@ -2,10 +2,11 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { SearchService } from '../services/search.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dSearchDataAccessModule } from '@hcworkspace/vendorweb3d/search/data-access';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { Vendorweb3dSearchDataAccessModule } from '../vendorweb3d-search-data-access.module';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
@@ -73,25 +74,53 @@ describe('SearchService', () => {
     it('should get items successfully', () => {
       const mockItems = { results: [], totalCount: 0 };
 
-      searchService.getItems('mock-search-key', 0, 10).subscribe((data) => {
+      searchService.getItems('mock-search-key', 10, 1, []).subscribe((data) => {
         expect(data).toEqual(mockItems);
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/fittingdata/query`);
+      const req = httpTestingController.expectOne(`${baseUri}/products/searches?pageSize=10&pageNumber=1`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ searchWords: 'mock-search-key', startIndex: 0, recordCount: 10 });
+      expect(req.request.body).toEqual({ searchText: 'mock-search-key', filters: [] });
       req.flush(mockItems);
     });
 
     it('should handle errors when getting items', () => {
-      searchService.getItems('mock-search-key', 0, 10).subscribe({
+      searchService.getItems('mock-search-key', 10, 1, []).subscribe({
         next: () => fail('should have failed with a 400 error'),
         error: (error) => {
           expect(error.status).toEqual(400);
         },
       });
 
-      const req = httpTestingController.expectOne(`${baseUri}/fittingdata/query`);
+      const req = httpTestingController.expectOne(`${baseUri}/products/searches?pageSize=10&pageNumber=1`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('getFilters', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should get filters successfully', () => {
+      searchService.getFilters().subscribe((data) => {
+        expect(data).toEqual(FILTERS_DATA_MOCK);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filters`);
+      expect(req.request.method).toEqual('GET');
+      req.flush(FILTERS_DATA_MOCK);
+    });
+
+    it('should handle errors when getting filters', () => {
+      searchService.getFilters().subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/filters`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });

@@ -64,11 +64,11 @@ describe('AccessGuard', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(appSettingsFacade, 'isValidRegion$').and.returnValue(of(true));
-    spyOnProperty(termsFacade, 'isTermsAccepted$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+    jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+    jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+    jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
@@ -84,15 +84,15 @@ describe('AccessGuard', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(false));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(appSettingsFacade, 'isValidRegion$').and.returnValue(of(true));
-    spyOnProperty(termsFacade, 'isTermsAccepted$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+    jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(false));
+    jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+    jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const customerUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(customerUrl));
+    const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(customerUrl));
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
@@ -109,15 +109,15 @@ describe('AccessGuard', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(appSettingsFacade, 'isValidRegion$').and.returnValue(of(false));
-    spyOnProperty(termsFacade, 'isTermsAccepted$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+    jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(true));
+    jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+    jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(false));
+    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const regionUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(regionUrl));
+    const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(regionUrl));
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
@@ -134,15 +134,15 @@ describe('AccessGuard', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(false));
-    spyOnProperty(appSettingsFacade, 'isValidRegion$').and.returnValue(of(true));
-    spyOnProperty(termsFacade, 'isTermsAccepted$').and.returnValue(of(true));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(false));
+    jest.spyOn(customerFacade, 'customerSelected$','get').mockReturnValue(of(true));
+    jest.spyOn(licenseFacade, 'licenseCheckedOut$','get').mockReturnValue(of(false));
+    jest.spyOn(appSettingsFacade, 'isValidRegion$','get').mockReturnValue(of(true));
+    jest.spyOn(termsFacade, 'isTermsAccepted$','get').mockReturnValue(of(true));
+    jest.spyOn(authfacade, 'sessionAcquired$','get').mockReturnValue(of(false));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const apiErrorUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
+    const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(apiErrorUrl));
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
@@ -154,7 +154,7 @@ describe('AccessGuard', () => {
 
   it('should return a UrlTree on buildTree', () => {
     const router: Router = TestBed.inject(Router);
-    spyOn(router, 'parseUrl').and.returnValue(new UrlTree());
+    jest.spyOn(router, 'parseUrl').mockReturnValue(new UrlTree());
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
     const emits = [];
@@ -171,14 +171,14 @@ describe('AccessGuard', () => {
     const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     const authfacade = TestBed.inject(MepAuthenticateFacade);
 
-    spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
-    spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-    spyOnProperty(appSettingsFacade, 'isValidRegion$').and.returnValue(of(true));
-    spyOnProperty(termsFacade, 'isTermsAccepted$').and.returnValue(of(false));
-    spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+    jest.spyOn(customerFacade, 'customerSelected$','get').mockReturnValue(of(true));
+    jest.spyOn(licenseFacade, 'licenseCheckedOut$','get').mockReturnValue(of(true));
+    jest.spyOn(appSettingsFacade, 'isValidRegion$','get').mockReturnValue(of(true));
+    jest.spyOn(termsFacade, 'isTermsAccepted$','get').mockReturnValue(of(false));
+    jest.spyOn(authfacade, 'sessionAcquired$','get').mockReturnValue(of(true));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
-    const spylogout = spyOn(authfacade, 'logout');
+    const spylogout = jest.spyOn(authfacade, 'logout');
 
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));

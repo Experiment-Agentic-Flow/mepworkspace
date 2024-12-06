@@ -4,3 +4,13 @@ button {
   margin: 5px;
   overflow-wrap: anywhere;
 }
+
+#debugToolSidePanelContainer {
+  label {
+    width: 100%;
+  }
+
+  input {
+    width: 100%;
+  }
+}

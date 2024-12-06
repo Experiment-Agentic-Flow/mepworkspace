@@ -7,6 +7,7 @@ using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Helpers.Takeoff.WBS;
+using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Closeout;
@@ -18,7 +19,7 @@ using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
-using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
@@ -44,7 +45,7 @@ namespace hcui_e2e.Helpers.Common
     private static FavoritesDataModel favoritesName = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"))[0];
     private Takeoff.Assemblies.AssembliesHelper _assembliesHelper;
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
-    private MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
+    private hcui_e2e.Helpers.Assemblies.AssembliesHelper _assemblyLibraryHelper;
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
@@ -89,6 +90,7 @@ namespace hcui_e2e.Helpers.Common
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
     private EstimateWBSHelper _estimateWbsHelper;
+    private TypicalsHelper _typicalsHelper;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
@@ -99,6 +101,7 @@ namespace hcui_e2e.Helpers.Common
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
@@ -108,9 +111,17 @@ namespace hcui_e2e.Helpers.Common
     private List<CloseoutLineItemData> rentalEquipmentDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
     private List<CloseoutLineItemData> subcontractorDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private List<EstimateLineItemData> _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
+    private int index = 0;
+    private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
+    private CreateEstimateDataModel _createLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[10];
+    private CreateEstimateDataModel _createLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[9];
+    private CreateEstimateDataModel _createMechanicalLabor1EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[11];
+    private CreateEstimateDataModel _createMechanicalLabor2EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[12];
+    private CreateEstimateDataModel _createMechanicalLabor3EstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[13];
 
     public CommonHelper(
-      AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
+      AuditTrailPage auditTrailPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage, DrawingsHelper lcuiDrawingsHelper,
       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ContentSearchPage contentSearchPage,
@@ -130,7 +141,7 @@ namespace hcui_e2e.Helpers.Common
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
-      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper
+      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper, TypicalsHelper typicalsHelper
       )
     {
       _assembliesHelper = assembliesHelper;
@@ -170,6 +181,7 @@ namespace hcui_e2e.Helpers.Common
       _waitHelper = waitHelper;
       _wbsHelper = wbsHelper;
       _estimateWbsHelper = estimateWbsHelper;
+      _typicalsHelper = typicalsHelper;
     }
 
     public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
@@ -189,6 +201,12 @@ namespace hcui_e2e.Helpers.Common
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CommonStepsAfterTakeoffItemLibraryTradeService()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem[45], "RevertNetPriceAndLabor", index, true, true);
+      _projectHelper.DeleteAllProjects();
     }
 
     public void CommonStepsAfterTakeoffAssemblyLibrary()
@@ -279,6 +297,32 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
+    public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType)
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1", 0);
+      _estimateHelper.NavigateToAllEstimates();
+      _estimatesPage.IsEstimatesPageVisible();
+        switch (estimateType)
+        {
+          case "MechanicalLabor1":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor1EstimateData, true);
+            break;
+          case "MechanicalLabor2":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor2EstimateData, true);
+            break;
+          case "MechanicalLabor3":
+            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor3EstimateData, true);
+            break;
+          case "ElectricalLabor2":
+            _estimateHelper.CreateLaborEstimate(_createLabor2EstimateData);
+            break;
+          case "ElectricalLabor3":
+            _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
+            break;
+        }
+      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+    }
 
     public void CommonStepsToAddACountBasedItemLibraryItemToFavorite()
     {
@@ -352,7 +396,7 @@ namespace hcui_e2e.Helpers.Common
         CommonStepsToContextMenuCommit();
     }
 
-    public void CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(bool doneInSplit = false, bool notNedeedInSplit = true)
+    public void CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(bool doneInSplit = false, bool notNedeedInSplit = true, int numberOfSegments = 1)
     {
       if (doneInSplit)
       {
@@ -362,7 +406,15 @@ namespace hcui_e2e.Helpers.Common
 
       if (notNedeedInSplit) _linkAndUnlinkAnnotationPage.ClickCanvasToolLengthIcon();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+
+      if (numberOfSegments == 1)
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+      }
+      else
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPoint3Coords);
+      }
       _waitHelper.PowerNap("large");
 
       if (doneInSplit)
@@ -468,11 +520,11 @@ namespace hcui_e2e.Helpers.Common
       }
     }
 
-    public void CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(string contentSource, string catalogNumber, bool doneInSplit = false, bool notNedeedInSplit = true)
+    public void CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(string contentSource, string catalogNumber, bool doneInSplit = false, bool notNedeedInSplit = true, int numberOfSegments = 1)
     {
       SearchForLibraryInGraphicalTakeOff(contentSource, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
-      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(doneInSplit, notNedeedInSplit);
+      CommonStepsToDrawInCanvasUsingCanvasToolLengthIcon(doneInSplit, notNedeedInSplit, numberOfSegments);
     }
 
     public void CommonStepsToCommitCountOnlyAssemblyItemFromTakeoffPanelInCanvas(string contentSource, string searchString, bool doneInSplit = false, bool notNedeedInSplit = true)
@@ -1253,13 +1305,17 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen()
     {
-      _estimateHelper.NavigateToAllEstimates();
-      _estimatesPage.IsEstimatesPageVisible();
-      _estimateHelper.CreateEstimate();
-      _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
+      CommonStepsTillTakeOffWithoutDrawings();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
+    }
+
+    public void CommonStepsToCreateEstimateWithItems()
+    {
+      CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
+      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
   }
 }

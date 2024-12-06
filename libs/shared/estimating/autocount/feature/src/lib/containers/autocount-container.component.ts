@@ -93,9 +93,9 @@ export class AutoCountContainerComponent implements OnDestroy {
       return {
         id: 'automateTakeoff',
         type: 'snack-feature',
-        okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
+        okBtnText: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.review'),
         icon: 'stars',
-        label: this.translocoService.translate('automateTakeoff.toast.label'),
+        label: this.translocoService.translate('autoCount.autoTakeoffReviewOnDrawing.beta'),
       };
     })
   );
@@ -199,10 +199,6 @@ export class AutoCountContainerComponent implements OnDestroy {
 
   onShowAutoCountSearchResult(args: { searchId: string; subSearchId?: string }): void {
     this.reviewAutoCountSearchResult(args.searchId, args.subSearchId);
-  }
-
-  onSecondaryAutoCountSnackbarCancelled(): void {
-    this.reviewAutoCountSearchResult(this.selectedSearchId);
   }
 
   onAutocountSearchPopupShown() {

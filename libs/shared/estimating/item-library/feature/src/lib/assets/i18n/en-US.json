@@ -42,14 +42,32 @@
     },
     "netPrice": {
       "caption": "Net Price",
-      "maxRangeError": "Net Price must be between 0.00 and 99999.00"
+      "maxRangeError": "Net price must be a number greater than or equal to 0.00"
     },
-    "laborHours": "Labor 1",
-    "labor2Hours": "Labor 2",
-    "labor3Hours": "Labor 3",
-    "necaNormal": "NECA Normal",
-    "necaDifficult": "NECA Difficult",
-    "necaVeryDifficult": "NECA Very Difficult",
+    "laborHours": {
+      "caption": "Labor 1",
+      "maxRangeError": "Labor 1 must be between 0.00 and 99999.00"
+    },
+    "labor2Hours": {
+      "caption": "Labor 2",
+      "maxRangeError": "Labor 2 must be between 0.00 and 99999.00"
+    },
+    "labor3Hours": {
+      "caption": "Labor 3",
+      "maxRangeError": "Labor 3 must be between 0.00 and 99999.00"
+    },
+    "necaNormal": {
+      "caption": "NECA Normal",
+      "maxRangeError": "NECA Normal must be between 0.00 and 99999.00"
+    },
+    "necaDifficult": {
+      "caption": "NECA Difficult",
+      "maxRangeError": "NECA Difficult must be between 0.00 and 99999.00"
+    },
+    "necaVeryDifficult": {
+      "caption": "NECA Very Difficult",
+      "maxRangeError": "NECA Very Difficult must be between 0.00 and 99999.00"
+    },
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Count Based",
@@ -73,13 +91,12 @@
       "customLabor": "Labor 1 (Hrs)",
       "laborUnit": "Labor Unit",
       "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
-      "netPriceGreater": "Net price must be between 0.00 and 99999.00",
+      "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
       "laborGreater": "Labor must be a value of 0.000 or greater",
       "laborHours": "Trimble Labor (Hrs)"
     },
     "errors": {
-      "unableLoadData": "<b>Unable to Load Data</b>",
-      "connectToServer": "We can't seem to connect to the server. Please try again."
+      "unableToSaveData": "A problem occurred saving data. Please try again."
     }
   }
 }

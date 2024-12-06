@@ -58,6 +58,9 @@
   // 14 Green Toast Message after successfully editing an item
   {
     "Message": "successfully added to Audit Trail"
+  },
+  // 15 Green Toast Message after including/excluding annotation
+  {
+    "Message": "Takeoff successfully updated"
   }
-
 ]

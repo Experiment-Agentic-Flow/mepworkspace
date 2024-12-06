@@ -549,7 +549,7 @@ describe('AssemblyDetailsGridComponent', () => {
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
       expect(notification.visible).toBeTruthy();
-      expect(notification.iconImageUrl).toEqual(amberCellNotificationOption.iconImageUrl);
+      expect(notification.iconImageUrl).toEqual(amberCellNotificationOption().iconImageUrl);
       expect(notification.tooltip).toEqual('assemblies.assemblyDetailsGrid.sanitizedTooltip');
     });
 

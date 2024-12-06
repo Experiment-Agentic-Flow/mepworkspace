@@ -1,11 +1,11 @@
 import { Component, Inject, OnInit } from '@angular/core';
-import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
-import { ConnectViewerConfig } from '../../config/connect-viewer.config';
-import { Subject, combineLatest } from 'rxjs';
-import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
+import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffApi } from 'libs/livecount/quantity-takeoff/api/src/quantity-takeoff-api';
+import { Subject, combineLatest } from 'rxjs';
+import { takeUntil, withLatestFrom, filter } from 'rxjs/operators';
+import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
+import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
+import { ConnectViewerConfig } from '../../config/connect-viewer.config';
 export const workspaceAPI = {
   connect: connect,
   getConnectEmbedUrl: getConnectEmbedUrl,
@@ -21,7 +21,7 @@ export class ConnectViewerComponent implements OnInit {
   public modelId: string;
   public wsApi: any;
 
-  private readonly unsubscribe = new Subject<void>();
+  private readonly unsubscribe$ = new Subject<void>();
   objects3DToHighlight: Objects3DIdentifier;
   constructor(
     private stateService: ConnectViewerStateService,
@@ -30,18 +30,35 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedConnectFileId$, this.stateService.allModels$])
+
+    this.stateService.accessToken$
+    .pipe(
+      filter((token) => token !== undefined),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(async (token) => {
+      this.connectToken = token;
+      if (this.wsApi) {
+        await this.wsApi.embed.setTokens({ accessToken: this.connectToken });
+      }
+    });
+
+    combineLatest([
+      this.stateService.selectedConnectFileId$,
+      this.stateService.selectedProjectId$,
+    ])
       .pipe(
         withLatestFrom(
           this.stateService.accessToken$,
-          this.stateService.selectedProjectId$,
-          this.stateService.selectedEstimateId$
+          this.stateService.selectedEstimateId$,
+          this.stateService.allModels$
         ),
-        takeUntil(this.unsubscribe)
+        takeUntil(this.unsubscribe$)
       )
-      .subscribe(([[modelConnectFileId, allModels], token, projectId, selectedEstimateId]) => {
-        this.projectId = projectId;
+      .subscribe(([[modelConnectFileId, projectId], token, selectedEstimateId, allModels]) => {
         this.connectToken = token;
+        this.projectId = projectId;
+
         //to prevent loading incorrect model when opening quantity takeoff page without loading models list;
         const selectedModelIndex = allModels.findIndex(
           (model) => model.estimateId === selectedEstimateId && model.connectFileId === modelConnectFileId
@@ -57,7 +74,7 @@ export class ConnectViewerComponent implements OnInit {
     }
 
     this.quantityTakeoffApi.objects3DToHighlight$
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((objects3DToBeHighlighted) => {
         this.objects3DToHighlight = objects3DToBeHighlighted;
         if (this.wsApi) {
@@ -65,7 +82,9 @@ export class ConnectViewerComponent implements OnInit {
         }
       });
   }
-
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
   async connectViewer() {
     const connectEnvironment = this.connectViewerConfig.trimbleConnectEnvironment as ConnectEnvironment;
     const currentIframe = document.getElementById('connect-viewer') as HTMLIFrameElement;
@@ -77,7 +96,6 @@ export class ConnectViewerComponent implements OnInit {
         .then(async (API) => {
           this.wsApi = API;
           await API.embed.setTokens({ accessToken: this.connectToken });
-          //print projectId and modelId to console
           await API.embed.init3DViewer({ projectId: this.projectId, modelId: this.modelId });
           await API.ui.setUI({ name: 'DetailsPanel.ToDos', state: 'hidden' });
           await API.ui.setUI({ name: 'DetailsPanel.Clashes', state: 'hidden' });

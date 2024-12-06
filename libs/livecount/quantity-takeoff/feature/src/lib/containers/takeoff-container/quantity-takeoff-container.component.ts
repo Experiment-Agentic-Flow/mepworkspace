@@ -1,7 +1,9 @@
 import { Component, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffItemQuantitiesFacade,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { AnnotationGroup, AnnotationGroupType, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
@@ -13,7 +15,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
@@ -41,7 +43,6 @@ export class TakeoffContainerComponent implements OnInit {
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
-  activeQuantityChanged = false;
   quantitiesResolvedWithAnnotation = false;
   show3DViewer = true;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
@@ -51,17 +52,21 @@ export class TakeoffContainerComponent implements OnInit {
       return !autocountContextRequiresCanvas;
     })
   );
+  imageURL: string;
 
   constructor(
     private autocountFacade: AutocountFacade,
     private canvasManager: CanvasManager,
     private localStorageService: LocalStorageService,
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
-    private stateService: StateService,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
-  ) {}
+    private stateService: StateService
+  ) {
+    this.handleCancelRunSuccess();
+  }
 
   ngOnInit(): void {
     this.getLatestSplitSize();
@@ -73,7 +78,7 @@ export class TakeoffContainerComponent implements OnInit {
     this.stateService.activeDrawingId$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((drawingId) => (this.selectedDrawingId = drawingId));
-
+    this.set3DViewerStatus();
     // Takeoff / Annotations orchestration streams. Alternatively these could be handled via graphical orchestration effects rather than here within the container
     this.onTakeoffStarted();
     this.createRunOnQuantityFieldChanged();
@@ -84,6 +89,7 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
+    this.quantityTakeoffManagerFacade.clearDrawingSelection();
     this.unsubscribe$.next();
   }
 
@@ -104,7 +110,6 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([activeQuantity, takeoff]) => {
-        this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
 
@@ -184,7 +189,6 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   private setTakeoffTool() {
-    this.activeQuantityChanged = false;
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
       this.activeQuantity.annotationType
     );
@@ -236,28 +240,26 @@ export class TakeoffContainerComponent implements OnInit {
         this.quantityTakeoffFacade.quantityResolved(this.activeQuantity.name);
         break;
       }
-      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
-        // Checking for if the user has:
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
-        // B. pressed the cancel shortcut key during an active run
-        // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledFromCanvas =
-          e.data.isExternal === false || (e.data.isExternal === undefined && !!e.data.groupId);
-        const runResetFromQuantityTakeoff = e.data.isExternal === true && !!e.data.groupId;
-
-        if (runResetFromQuantityTakeoff) {
-          this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(e.data.groupId);
-        }
-
-        if (runCancelledFromCanvas) {
-          if (this.isNewTakeoffInProgress && !this.activeQuantityChanged) {
-            this.quantityTakeoffFacade.cancelQuantityTakeoff();
-          }
-        }
-        this.activeQuantityChanged = false;
-        break;
-      }
     }
+  }
+
+  private handleCancelRunSuccess() {
+    this.sharedGraphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntilDestroyed()).subscribe((data) => {
+      // Checking for if the user has:
+      // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+      // B. pressed the cancel shortcut key during an active run
+      // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
+      const runCancelledFromCanvas = data.isExternal === false || (data.isExternal === undefined && !!data.groupId);
+      const runResetFromQuantityTakeoff = data.isExternal === true && !!data.groupId;
+
+      if (runResetFromQuantityTakeoff) {
+        this.quantityTakeoffItemQuantitiesFacade.resetQuantityValueByAnnotationId(data.groupId);
+      }
+
+      if (runCancelledFromCanvas && this.isNewTakeoffInProgress) {
+        this.quantityTakeoffFacade.cancelQuantityTakeoff();
+      }
+    });
   }
 
   updateTakeoffWithAreaAnnotation(annotationGroup: AnnotationGroup<AnnotationWith<'area'>>) {
@@ -317,7 +319,18 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
-  toShow3DViewer($event: boolean) {
-    this.show3DViewer = $event;
+  private set3DViewerStatus() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.show3DViewer = !isDrawingSelected;
+      this.getImageURL();
+    });
+  }
+  floatingButtonClicked() {
+    this.show3DViewer = !this.show3DViewer;
+    this.getImageURL();
+  }
+
+  getImageURL() {
+    this.imageURL = this.show3DViewer ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
   }
 }

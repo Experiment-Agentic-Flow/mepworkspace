@@ -5,26 +5,27 @@
       #dataGrid
       id="product-grid-container"
       [dataSource]="dataSource"
-      keyExpr="id"
+      keyExpr="fileName"
       [showBorders]="false"
-      (onSelectionChanged)="onSelectionChanged($event)"
     >
-      <dxo-selection
-        [selectAllMode]="'allPages'"
-        [showCheckBoxesMode]="'always'"
-        mode="multiple"
-      ></dxo-selection>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="320"
+        [width]="280"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
-            <img [src]="'/assets/images/icons/product-image-small.svg'" alt="Product Image" />
+            <ng-container *ngIf="mkc.data.image; else emptyImage">
+              <img [src]="mkc.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" class="product-image" />
+            </ng-container>
+
+            <ng-template #emptyImage>
+              <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image"/>
+            </ng-template>
+
             <div class="fileName">{{ mkc.data.fileName }}</div>
           </div>
         </div>
@@ -39,15 +40,57 @@
         [width]="65"
       >
         <div *dxTemplate="let mkc of 'fileType'">
-          <img [src]="'/assets/images/icons/file-type.svg'" alt="File Type" />
+          <img
+            *ngIf="fileTypeIconsMap[mkc.data.fileType]"
+            [src]="fileTypeIconsMap[mkc.data.fileType]"
+            alt=" {{ mkc.data.fileType }} File Type"
+          />
         </div>
       </dxi-column>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
-        dataField="size"
+        dataField="sizeInBytes"
+        caption="Size"
+        cellTemplate="sizeInBytes"
+        alignment="left"
         [width]="60"
-      ></dxi-column>   
+      >
+        <div class="file-size" *dxTemplate="let mkc of 'sizeInBytes'">
+          {{ mkc.data.sizeInBytes | formatFileSize }}
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="add"
+        cellTemplate="add"
+        caption=""
+        alignment="center"
+        [width]="50"
+      >
+        <div *dxTemplate="let mkc of 'add'">
+          <img
+            class="action"
+            [src]="icon"
+            alt="Add to Download List"
+            (click)="onAdd(mkc)"
+          />
+        </div>
+      </dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        [allowSorting]="false"
+        dataField="download"
+        cellTemplate="download"
+        caption=""
+        alignment="center"
+        [width]="50"
+      >
+        <div *dxTemplate="let mkc of 'download'">
+          <img class="action" [src]="'/assets/images/icons/download-line.svg'" alt="Download" (click)="onLoad(mkc)" />
+        </div>
+      </dxi-column>
     </dx-data-grid>
   </div>
 </div>

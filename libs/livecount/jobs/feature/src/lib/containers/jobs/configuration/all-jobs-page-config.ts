@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   EstimateGridColumnDefinition,
   ProjectNameCellTemplateComponent,
@@ -11,20 +11,23 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Injectable()
 export class AllJobsPageConfig implements JobsPageConfig {
-  gridOptions: MEPGridOptions;
-  showAllJobs: boolean;
-  storageKey: string;
-  constructor(private columnDefinitions: EstimateGridColumnDefinition) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),
-    });
-    this.showAllJobs = true;
-    this.storageKey = 'all-jobs-user-state';
-  }
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly projectsApi = inject(ProjectsApi);
+  readonly gridOptions = createGridOptions({
+    columns: this.getGridColumns(),
+    toolbarOptions: createToolbarOptions(),
+  });
+  readonly showAllJobs = true;
+  readonly refreshEstimatesInfo = false;
+  readonly storageKey = 'all-jobs-user-state';
+
+  constructor(private columnDefinitions: EstimateGridColumnDefinition) {}
+
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     return estimates;
   }
@@ -34,11 +37,12 @@ export class AllJobsPageConfig implements JobsPageConfig {
     this.allowReorderingResizingAndSorting(name);
 
     const projectName = this.columnDefinitions.projectName;
-    (projectName.customCellTemplate = {
+    projectName.customCellTemplate = {
       templateName: 'projectNameCellTemplate',
       component: ProjectNameCellTemplateComponent,
-    }),
-      this.allowReorderingResizingAndSorting(projectName);
+    };
+
+    this.allowReorderingResizingAndSorting(projectName);
 
     const createdBy = this.columnDefinitions.createdBy;
     this.allowReorderingResizingAndSorting(createdBy);
@@ -54,5 +58,10 @@ export class AllJobsPageConfig implements JobsPageConfig {
     column.allowReordering = true;
     column.allowResizing = true;
     column.allowSorting = true;
+  }
+
+  resetSelectedData() {
+    this.projectsApi.resetSelectedProject();
+    this.estimatesApi.clearSelectedEstimate();
   }
 }

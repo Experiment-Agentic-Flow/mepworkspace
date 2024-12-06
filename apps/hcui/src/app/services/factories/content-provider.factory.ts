@@ -5,22 +5,18 @@ import {
   AssembliesNAContentProvider,
   AssembliesUKElectricalContentProvider,
   AssembliesUKMechanicalContentProvider,
-  AssemblyFavoritesContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
   DiscoveryNAElectricalContentProvider,
   DiscoveryNAMechanicalContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider,
-  FavoritesContentProvider,
   RecommendedItemsContentProvider,
   TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
   TrimbleLibraryWorkbenchAssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -38,8 +34,6 @@ export class ContentProviderFactory {
 
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
-  takeoffAssemblyFavoritesContentProviders$: Observable<ContentProvider[]>;
-  favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
   assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
@@ -55,9 +49,6 @@ export class ContentProviderFactory {
     private dicoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
     private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
-    private favoritesContentProvider: FavoritesContentProvider,
-    private itemManagerFacade: ItemManagerFacade,
-    private assemblyFavoritesContentProvider: AssemblyFavoritesContentProvider,
     private assembliesNAProvider: AssembliesNAContentProvider,
     private assembliesUKElectricalProvider: AssembliesUKElectricalContentProvider,
     private assembliesUKMechanicalProvider: AssembliesUKMechanicalContentProvider,
@@ -71,7 +62,6 @@ export class ContentProviderFactory {
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
     this.hvacContentProviders$ = this.featureFlagsApi.featureHvacIndustry$.pipe(
@@ -97,30 +87,16 @@ export class ContentProviderFactory {
       })
     );
 
-    this.assembliesContentProviders$ = this.licenseFacade.license$
-      .pipe(
+    this.assembliesContentProviders$ = combineLatest([
+      this.licenseFacade.license$.pipe(
         filter((license) => !!license),
         map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)
-      )
-      .pipe(
-        withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
-        takeUntil(this.unsubscribe$),
-        map(([isWorkbenchAssembliesEnabled, featureTopazUserPricing]) => {
-          return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled, featureTopazUserPricing);
-        })
-      );
-
-    this.takeoffAssemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
-
-    this.favoriteItemsContentProviders$ = combineLatest([
-      this.featureFlagsApi.isUkLicenseFlag$,
-      this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
-      this.featureFlagsApi.featureImproveFavorites$,
+      ),
+      this.featureFlagsApi.featureTopazUserPricing$
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      //anything over 6 observables in a combine latest needs to be typed
-      map(([isUKLicense, selectedFavorite, isImproveFavoritesEnabled]: [boolean, FavoriteViewModel, boolean]) => {
-        return this.getContentProviders(isUKLicense, selectedFavorite.industry, !isImproveFavoritesEnabled);
+      map(([isWorkbenchAssembliesEnabled, featureTopazUserPricing]) => {
+        return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled, featureTopazUserPricing);
       })
     );
 

@@ -3,6 +3,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   DrawingsFacade,
   getDrawingsWithAnnotations,
@@ -10,18 +11,15 @@ import {
   setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { Observable, Subject, of, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
-import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
 @Injectable()
@@ -269,7 +267,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
-    private readonly activeCanvasService: ActiveCanvasService,
     private readonly annotationsFacade: AnnotationsFacade,
     private readonly autocountFacade: AutocountFacade,
     private readonly canvasManager: CanvasManager,
@@ -286,14 +283,14 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.updateDrawingHasAnnotationsOnAnnotationsSaved();
     this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
 
-    return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
+    return SharedGraphicalTakeoffActions.init();
   }
 
   private clearTakeoffInProgressOnTakeoffQtyChanged() {
     this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(({ takeoffIds }) => {
-        const takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress?.takeoffId;
+        const takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.takeoffId;
         // only clear takeoff in progress if it is the one being saved because
         // other takeoffs may be modified during linking with estimating
         if (takeoffIds.includes(takeoffId)) {
@@ -306,7 +303,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((resultsToReviewOnDrawing) => {
-        if (!this.activeCanvasService.isInitializedCanvasManager) {
+        if (!this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager()) {
           return;
         }
 

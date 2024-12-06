@@ -3,7 +3,7 @@ import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fit
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -167,8 +167,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       const unlinkResultInformation = { success: true, estimateLineItemId: 'estimateLineItemId' };
       const hub: any = {
@@ -257,10 +256,9 @@ describe('TakeoffOrchestratorEffects', () => {
       const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
-      const deleteResult = { success: true, annotationGroupId: 'annotation_group_id1' };
+      const deleteResult = { success: true, annotationGroupIdList: ['annotation_group_id1'] };
       const hub: any = {
         on: jest.fn(),
       };
@@ -307,8 +305,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const toastService: MepToastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       const linkResult = {
         success: true,
@@ -407,10 +404,10 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
       const deleteErrorInformation: {
         errorMessage?: string;
-        annotationGroupId?: string;
+        annotationGroupIdList?: string[];
       } = {
         errorMessage: 'Error message',
-        annotationGroupId: 'annotationGroupId',
+        annotationGroupIdList: ['annotationGroupId'],
       };
 
       const hub: any = {
@@ -418,12 +415,12 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       hub.on.mockImplementation((eventName) => {
-          if (eventName === 'DeleteTakeoffError') {
-            return of(deleteErrorInformation);
-          } else {
-            return EMPTY;
-          }
-        });
+        if (eventName === 'DeleteTakeoffError') {
+          return of(deleteErrorInformation);
+        } else {
+          return EMPTY;
+        }
+      });
 
       jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
         const result = callback({ hub });
@@ -447,7 +444,7 @@ describe('TakeoffOrchestratorEffects', () => {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
             deleteErrorInformation: {
               errorMessage: deleteErrorInformation.errorMessage,
-              annotationGroupId: deleteErrorInformation.annotationGroupId,
+              annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
             },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -665,10 +662,7 @@ describe('TakeoffOrchestratorEffects', () => {
         expect(toastService.success).toHaveBeenCalledTimes(1);
         expect(toastService.success).toHaveBeenCalledWith(message);
         expect(translateSpy).toHaveBeenCalledTimes(1);
-        expect(translateSpy).toHaveBeenCalledWith(
-          args,
-          Object({ itemDescription: description, numberOfFittings: 1 })
-        );
+        expect(translateSpy).toHaveBeenCalledWith(args, Object({ itemDescription: description, numberOfFittings: 1 }));
       });
     });
   });
@@ -704,7 +698,9 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = jest.spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').mockReturnValue(of(<any>{}));
+      const serviceSpy = jest
+        .spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations')
+        .mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -756,7 +752,9 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').mockReturnValue(of(<any>{}));
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation')
+        .mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -777,9 +775,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const unlinkErrorInformation = { errorMessage: 'Server error' };
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').mockReturnValue(
-        throwError(unlinkErrorInformation.errorMessage)
-      );
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation')
+        .mockReturnValue(throwError(unlinkErrorInformation.errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -797,8 +795,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.error = jest.fn(() => 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.unlinkAnnotationFailed({
@@ -820,7 +817,7 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should trigger the saga orchestration workflow by performing a request using deleteTakeoff() method on deleteTakeoff action', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
-        annotationGroupId: 'annotationGroupId1',
+        annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estId1',
       };
       actions$ = hot('a', {
@@ -839,7 +836,7 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should dispatch deleteTakeoffFailed when there is an error thrown by takeoffOrchestratorService.deleteTakeoff() on deleteTakeoff action', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
-        annotationGroupId: 'annotationGroupId1',
+        annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estId1',
       };
 
@@ -849,14 +846,16 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'deleteTakeoff').mockReturnValue(throwError(errorMessage));
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'deleteTakeoff')
+        .mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.deleteTakeoff$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupId: item.annotationGroupId },
+            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupIdList: item.annotationGroupIdList },
           }),
         })
       );
@@ -901,7 +900,7 @@ describe('TakeoffOrchestratorEffects', () => {
       it('should dispatch deleteTakeoff action after the estimatelineItemIdList is set on startDeleteTakeoff action', () => {
         const itemToDelete = {
           estimateLineItemId: item.expectedLineItemIds[0],
-          annotationGroupId: item.expectedAnnotationGroupId,
+          annotationGroupIdList: [item.expectedAnnotationGroupId],
           estimateId: item.expectedEstimateId,
         };
 
@@ -910,14 +909,14 @@ describe('TakeoffOrchestratorEffects', () => {
         });
 
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest.spyOn(annotationsFacade, 'annotationGroups$', "get").mockReturnValue(
-          of(item.annotationGroups as AnnotationGroup[])
-        );
+        jest
+          .spyOn(annotationsFacade, 'annotationGroups$', 'get')
+          .mockReturnValue(of(item.annotationGroups as AnnotationGroup[]));
 
         const effect = TestBed.inject(TakeoffOrchestratorEffects);
         const expectedItemToDelete = {
           estimateLineItemIdList: item.expectedLineItemIds,
-          annotationGroupId: item.expectedAnnotationGroupId,
+          annotationGroupIdList: [item.expectedAnnotationGroupId],
           estimateId: item.expectedEstimateId,
         };
 
@@ -937,13 +936,12 @@ describe('TakeoffOrchestratorEffects', () => {
       toastService.error = jest.fn(() => 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
-      const annotationGroupId = 'groupId';
+      const annotationGroupIdList = ['groupId'];
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: annotationGroupId },
+          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupIdList: annotationGroupIdList },
         }),
       });
 
@@ -951,7 +949,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.deleteTakeoffFailed$).toBeObservable(
         hot('a', {
-          a: SharedGraphicalActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+          a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupIdList[0] }),
         })
       );
       expect(toastService.error).toHaveBeenCalledTimes(1);
@@ -1000,9 +998,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'linkLineItemAnnotation').mockReturnValue(
-        throwError(errorMessage)
-      );
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'linkLineItemAnnotation')
+        .mockReturnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -1024,8 +1022,7 @@ describe('TakeoffOrchestratorEffects', () => {
       toastService.error = jest.fn(() => 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
@@ -1050,8 +1047,7 @@ describe('TakeoffOrchestratorEffects', () => {
       toastService.error = jest.fn(() => 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoService, 'translate')
-        .mockReturnValue(message);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.takeoffError({

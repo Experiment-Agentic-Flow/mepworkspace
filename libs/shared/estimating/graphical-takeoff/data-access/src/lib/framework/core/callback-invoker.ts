@@ -7,9 +7,7 @@ import {
   CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
-  CancelRunCallBackData,
   DeletePreventedCallbackData,
-  ObjectsSelectedCallbackData,
   SaveAnnotationGroupsCallbackData,
   SaveWorkspaceCallbackData,
 } from './callback.data';
@@ -44,30 +42,6 @@ export default class CallbackInvoker {
     });
   }
 
-  static invokeKeyboard(name: CANVAS_CALLBACK_NAME, data = {}) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name,
-      data,
-    });
-  }
-
-  static invokeLegend(name: CANVAS_CALLBACK_NAME, data = {}) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.legend,
-      name,
-      data,
-    });
-  }
-
-  static invokeObjectsSelectedCallback(data: ObjectsSelectedCallbackData) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.objectsSelectedCallBack, data);
-  }
-
-  static invokeCancelRunCallback(data: CancelRunCallBackData) {
-    this.invokeNotify(CANVAS_CALLBACK_NAME.cancelRunCallBack, data);
-  }
-
   static invokeSaveAnnotationGroupsCallback(data: SaveAnnotationGroupsCallbackData) {
     this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'saveGroups', data);
   }
@@ -92,24 +66,12 @@ export default class CallbackInvoker {
     this.invokeInput(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
   }
 
-  static invokeToggleForegroundCanvasCallback(visible: boolean) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.switchCanvas,
-      name: CANVAS_CALLBACK_NAME.foregroundCanvasCallback,
-      data: { visibleForegroundCanvas: visible },
-    });
-  }
-
   static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
     this.invokeInput(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
   }
 
   static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
-  }
-
-  static invokeToggleLegendCallBack() {
-    CallbackInvoker.invokeLegend(CANVAS_CALLBACK_NAME.toggleLegend);
   }
 
   static invokePresentCalibratedScaleCallBack(calculatedScale: {

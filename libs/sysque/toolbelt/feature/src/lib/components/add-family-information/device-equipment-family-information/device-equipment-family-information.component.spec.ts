@@ -18,6 +18,7 @@ import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/
 import { MockModule } from 'ng-mocks';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('DeviceEquipmentFamilyInformationComponent', () => {
   let component: DeviceEquipmentFamilyInformation;
@@ -78,6 +79,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
         MockModule(AlertModule),
         MockModule(DxButtonModule)
       ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
                   { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],

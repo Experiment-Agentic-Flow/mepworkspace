@@ -49,11 +49,6 @@ export class ResultContainerFacade implements IResultContainerFacade {
     return this.store.select(selectTreeViewResultInformation);
   }
 
-  getNext(lastCurateSearchQuery: CurateSearchVm, count: number, unitType: string) {
-    this.store.dispatch(searchForCurateSearchAction({ query: lastCurateSearchQuery, count: count, unitType: unitType }));
-    this.store.dispatch(showAddFittingResultPanelAction({ mode: true }));
-  }
-
   selectLastCurateSearchQuery(): Observable<CurateSearchVm> {
     return this.store.select(selectLastCurateSearchQuery);
   }
@@ -84,6 +79,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     selectedCategory: string,
     isCustomContent: string
   ): void {
+    console.log('Request to backend to check if we can add the item and open the specific family information dialog');
     from<Promise<AddToSystemReturnCodes>>(
       this.messageHandler.sendRequestAsync('AddToSystem', [itemInfo, selectedSystem, selectedCategory, isCustomContent])
     );

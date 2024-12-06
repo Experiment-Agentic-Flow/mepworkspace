@@ -3,7 +3,7 @@ import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fit
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -44,9 +44,10 @@ export class TakeoffOrchestratorEffects {
       filter((action) => action.hubName === this.takeoffSagaHub.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
-          .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
-            'CreateLineItemsAnnotationCompleted'
-          )
+          .on<{
+            estimateLineItems: EstimateLineItem[];
+            annotationGroup: AnnotationGroup;
+          }>('CreateLineItemsAnnotationCompleted')
           .pipe(
             map((takeoffInformation) => {
               return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation });
@@ -83,9 +84,12 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onLinkAnnotationSuccess$ = hub
-          .on<{ success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string }>(
-            'LinkLineItemAnnotationCompleted'
-          )
+          .on<{
+            success: boolean;
+            estimateLineItemId: string;
+            annotationGroupId: string;
+            itemDescription: string;
+          }>('LinkLineItemAnnotationCompleted')
           .pipe(
             map((linkResultInformation) => {
               this.toastService.success(
@@ -106,7 +110,7 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onDeleteTakeoffSuccess$ = hub
-          .on<{ success: boolean; annotationGroupId: string }>('DeleteTakeoffCompleted')
+          .on<{ success: boolean; annotationGroupIdList: string[] }>('DeleteTakeoffCompleted')
           .pipe(
             map((deleteResultInformation) => {
               this.toastService.success(
@@ -119,13 +123,13 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onDeleteTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationGroupId: string }>('DeleteTakeoffError')
+          .on<{ errorMessage: string; annotationGroupIdList: string[] }>('DeleteTakeoffError')
           .pipe(
             map((deleteErrorInformation) => {
               return TakeoffOrchestratorActions.deleteTakeoffFailed({
                 deleteErrorInformation: {
                   errorMessage: deleteErrorInformation.errorMessage,
-                  annotationGroupId: deleteErrorInformation.annotationGroupId,
+                  annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
                 },
               });
             })
@@ -146,46 +150,45 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  takeoffCreated$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TakeoffOrchestratorActions.takeoffCreated),
-        map((action) => {
-          const lineItems = action.takeoffInformation.estimateLineItems;
-          const mainLineItem = lineItems[0];
-          const hasAutomaticFittings =
-            lineItems.length > 1 &&
-            mainLineItem.annotationGroupId != null &&
-            mainLineItem.annotationId == null &&
-            mainLineItem.isAutomaticFitting != true;
+  takeoffCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.takeoffCreated),
+      map((action) => {
+        const lineItems = action.takeoffInformation.estimateLineItems;
+        const mainLineItem = lineItems[0];
+        const hasAutomaticFittings =
+          lineItems.length > 1 &&
+          mainLineItem.annotationGroupId != null &&
+          mainLineItem.annotationId == null &&
+          mainLineItem.isAutomaticFitting != true;
 
-          const itemDescription = lineItems[0].itemDescription;
+        const itemDescription = lineItems[0].itemDescription;
 
-          if (hasAutomaticFittings) {
-            const numberOfFittings = lineItems.length - 1;
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
-                itemDescription,
-                numberOfFittings,
-              })
-            );
-            this.automaticFittingsFacade.clearSolutionsFromState();
-
-            return TakeoffOrchestratorActions.takeoffThroughSagaWithAutomaticFittingsSuccess({
+        if (hasAutomaticFittings) {
+          const numberOfFittings = lineItems.length - 1;
+          this.toastService.success(
+            this.translocoService.translate('estimateTakeoffFeature.insertItem.automaticFittingsSuccess', {
               itemDescription,
-              numberOfFittings: numberOfFittings,
-            });
-          } else {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
-                itemDescription,
-              })
-            );
+              numberOfFittings,
+            })
+          );
+          this.automaticFittingsFacade.clearSolutionsFromState();
 
-            return TakeoffOrchestratorActions.takeoffThroughSagaSuccess({ itemDescription });
-          }
-        })
-      ),
+          return TakeoffOrchestratorActions.takeoffThroughSagaWithAutomaticFittingsSuccess({
+            itemDescription,
+            numberOfFittings: numberOfFittings,
+          });
+        } else {
+          this.toastService.success(
+            this.translocoService.translate('estimateTakeoffFeature.insertItem.successInsert', {
+              itemDescription,
+            })
+          );
+
+          return TakeoffOrchestratorActions.takeoffThroughSagaSuccess({ itemDescription });
+        }
+      })
+    )
   );
 
   //the response from createLineItemsAnnotations is done using SignalR, so no action is dispatched as part of this effect
@@ -245,21 +248,25 @@ export class TakeoffOrchestratorEffects {
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       map(([action, annotationGroups]) => {
         let estimateLineItemIdsToDelete = [action.deleteItem.estimateLineItemId];
-        const annotationGroupId = action.deleteItem.annotationGroupId;
-        if (annotationGroupId != null) {
-          const annotationGroup = annotationGroups?.find((annotationGroup) => {
-            return annotationGroup.id === annotationGroupId;
-          }) as AnnotationGroup<TakeoffAnnotation>;
-
-          //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
-          const takeoffIds = new Set(annotationGroup?.annotations?.map((annotation) => annotation.takeoffId));
-          //get the line item id from the action and the fittings ids from the annotation group
+        const annotationGroupIdList = action.deleteItem.annotationGroupIdList;
+        if (annotationGroupIdList != null) {
+          const takeoffIds = new Set<string>();
+          annotationGroupIdList.forEach((groupId) => {
+            const annotationGroup = annotationGroups?.find((annotationGroup) => annotationGroup.id === groupId) as AnnotationGroup<TakeoffAnnotation>;
+            if (annotationGroup) {
+              annotationGroup.annotations.forEach((annotation) => {
+                //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
+                takeoffIds.add(annotation.takeoffId);
+              });
+            }
+          });
+           //get the line item id from the action and the fittings ids from the annotation group
           estimateLineItemIdsToDelete = [...new Set([action.deleteItem.estimateLineItemId, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
           deleteItem: {
             estimateLineItemIdList: estimateLineItemIdsToDelete,
-            annotationGroupId: annotationGroupId,
+            annotationGroupIdList: annotationGroupIdList,
             estimateId: action.deleteItem.estimateId,
           },
         });
@@ -278,7 +285,7 @@ export class TakeoffOrchestratorEffects {
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupId: action.deleteItem.annotationGroupId },
+                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItem.annotationGroupIdList },
               })
             );
           })
@@ -292,8 +299,8 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
       map((action) => {
         this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.deleteItem.failureDelete'));
-        return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
-          groupId: action.deleteErrorInformation.annotationGroupId,
+        return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
+          groupId: action.deleteErrorInformation.annotationGroupIdList[0],
         });
       })
     )

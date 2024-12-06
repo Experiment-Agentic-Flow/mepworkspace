@@ -4,7 +4,7 @@ import { HomePageService } from '../services/homepage.service';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { of } from 'rxjs';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';
 
 describe('HomePageService', () => {
@@ -15,10 +15,7 @@ describe('HomePageService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, MockModule(Vendorweb3dHomePageDataAccessModule)],
-      providers: [
-        HomePageService,
-        { provide: CONTENT_BASE_URI, useValue: baseUri },
-      ],
+      providers: [HomePageService, { provide: CONTENT_BASE_URI, useValue: baseUri }],
     });
 
     homePageService = TestBed.inject(HomePageService);
@@ -42,7 +39,7 @@ describe('HomePageService', () => {
     jest.spyOn(http, 'get').mockReturnValue(of([]));
 
     homePageService.getCategories(1, 1, '2.0').subscribe(() => {
-      expect(http.get).toHaveBeenCalledWith(`${baseUri}/categories?Pagination.PageNumber=1&Pagination.PageSize=1&api-version=2.0`);
+      expect(http.get).toHaveBeenCalledWith(`${baseUri}/categories?pageNumber=1&pageSize=1&api-version=2.0`);
     });
   });
 });

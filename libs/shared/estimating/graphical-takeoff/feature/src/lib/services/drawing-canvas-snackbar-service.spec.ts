@@ -37,24 +37,20 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedOk',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedOk').mockReturnValueOnce('translatedCancel');
 
       service.toggleLinkedViewSecond(true);
 
       expect(service.linkedViewSecondConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton');
-      expect(translateSpy.calls.all()[2].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content');
+      expect(translateSpy.mock.calls[1][0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton');
+      expect(translateSpy.mock.calls[2][0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton');
     });
 
     it(`should set the linked view next config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleLinkedViewSecond(false);
 
@@ -74,22 +70,19 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleLinkedViewFirst(true);
 
       expect(service.linkedViewFirstConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content');
+      expect(translateSpy.mock.calls[1][0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton');
     });
 
     it(`should set the linked view next config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleLinkedViewSecond(false);
 
@@ -109,22 +102,19 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleAnnotationMerge(true);
 
       expect(service.annotationMergeConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('graphicalTakeoff.annotationMergeToast.toastContent');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('graphicalTakeoff.annotationMergeToast.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('graphicalTakeoff.annotationMergeToast.toastContent');
+      expect(translateSpy.mock.calls[1][0]).toEqual('graphicalTakeoff.annotationMergeToast.cancelButton');
     });
 
     it(`should set the merge config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleAnnotationMerge(false);
 
@@ -144,22 +134,19 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleAnnotationSplit(true);
 
       expect(service.annotationSplitConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('graphicalTakeoff.annotationSplitToast.toastContent');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('graphicalTakeoff.annotationSplitToast.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('graphicalTakeoff.annotationSplitToast.toastContent');
+      expect(translateSpy.mock.calls[1][0]).toEqual('graphicalTakeoff.annotationSplitToast.cancelButton');
     });
 
     it(`should set the split config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleAnnotationSplit(false);
 
@@ -178,12 +165,12 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues('translatedContent');
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValue('translatedContent');
 
       service.toggleLinkExistingTakeoff(true);
 
       expect(service.linkExistingTakeoffConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual(
+      expect(translateSpy.mock.calls[0][0]).toEqual(
         'sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'
       );
     });
@@ -191,7 +178,7 @@ describe('DrawingCanvasSnackbarService', () => {
     it(`should set the link existing takeoff config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleLinkExistingTakeoff(false);
 
@@ -210,18 +197,18 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues('translatedContent');
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValue('translatedContent');
 
       service.toggleLinkToEstimating(true);
 
       expect(service.linkToEstimatingConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.linkTakeoff.linkToEstimatingToast');
     });
 
     it(`should set the link takeoff to estimating config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleLinkToEstimating(false);
 
@@ -241,22 +228,19 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleMultiPageRunSelect(true);
 
       expect(service.multiPageRunSelectConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.toastContent');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.multiPageRun.toast.toastContent');
+      expect(translateSpy.mock.calls[1][0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
     });
 
     it(`should set the multi page run select config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleMultiPageRunSelect(false);
 
@@ -276,24 +260,21 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleMultiPageRunInProgress(true);
 
       expect(service.multiPageRunInProgressConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual(
+      expect(translateSpy.mock.calls[0][0]).toEqual(
         'sharedAnnotations.multiPageRun.toast.multiPageRunInprogress'
       );
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
+      expect(translateSpy.mock.calls[1][0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
     });
 
     it(`should set the multi page run in progress config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleMultiPageRunInProgress(false);
 
@@ -313,22 +294,19 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleMultiPageRunNoScale(true);
 
       expect(service.multiPageRunNoScaleConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.noScale');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.multiPageRun.toast.noScale');
+      expect(translateSpy.mock.calls[1][0]).toEqual('sharedAnnotations.multiPageRun.toast.cancelButton');
     });
 
     it(`should set the multi page run no scale config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleMultiPageRunNoScale(false);
 
@@ -349,22 +327,18 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedOk',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedOk').mockReturnValueOnce('translatedCancel');
 
       service.toggleAnnotationLink(true);
 
       expect(service.annotationLinkConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual(
+      expect(translateSpy.mock.calls[0][0]).toEqual(
         'sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent'
       );
-      expect(translateSpy.calls.all()[1].args[0]).toEqual(
+      expect(translateSpy.mock.calls[1][0]).toEqual(
         'sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton'
       );
-      expect(translateSpy.calls.all()[2].args[0]).toEqual(
+      expect(translateSpy.mock.calls[2][0]).toEqual(
         'sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'
       );
     });
@@ -372,7 +346,7 @@ describe('DrawingCanvasSnackbarService', () => {
     it(`should set the annotation link config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleAnnotationLink(false);
 
@@ -384,29 +358,29 @@ describe('DrawingCanvasSnackbarService', () => {
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const linkedViewFirstSpy = spyOn(service, 'toggleLinkedViewFirst');
-      const linkedViewSecondSpy = spyOn(service, 'toggleLinkedViewSecond');
-      const annotationMergeSpy = spyOn(service, 'toggleAnnotationMerge');
-      const annotationSplitSpy = spyOn(service, 'toggleAnnotationSplit');
-      const linkExistingTakeoffSpy = spyOn(service, 'toggleLinkExistingTakeoff');
-      const linkToEstimatingSpy = spyOn(service, 'toggleLinkToEstimating');
-      const multiPageRunSelectSpy = spyOn(service, 'toggleMultiPageRunSelect');
-      const multiPageRunInProgressSpy = spyOn(service, 'toggleMultiPageRunInProgress');
-      const multiPageRunNoScaleSpy = spyOn(service, 'toggleMultiPageRunNoScale');
-      const annotationLinkTakeoffSpy = spyOn(service, 'toggleAnnotationLink');
+      const linkedViewFirstSpy = jest.spyOn(service, 'toggleLinkedViewFirst');
+      const linkedViewSecondSpy = jest.spyOn(service, 'toggleLinkedViewSecond');
+      const annotationMergeSpy = jest.spyOn(service, 'toggleAnnotationMerge');
+      const annotationSplitSpy = jest.spyOn(service, 'toggleAnnotationSplit');
+      const linkExistingTakeoffSpy = jest.spyOn(service, 'toggleLinkExistingTakeoff');
+      const linkToEstimatingSpy = jest.spyOn(service, 'toggleLinkToEstimating');
+      const multiPageRunSelectSpy = jest.spyOn(service, 'toggleMultiPageRunSelect');
+      const multiPageRunInProgressSpy = jest.spyOn(service, 'toggleMultiPageRunInProgress');
+      const multiPageRunNoScaleSpy = jest.spyOn(service, 'toggleMultiPageRunNoScale');
+      const annotationLinkTakeoffSpy = jest.spyOn(service, 'toggleAnnotationLink');
 
       service.hideAllSnackbars();
 
-      expect(linkedViewFirstSpy).toHaveBeenCalledOnceWith(false);
-      expect(linkedViewSecondSpy).toHaveBeenCalledOnceWith(false);
-      expect(annotationMergeSpy).toHaveBeenCalledOnceWith(false);
-      expect(annotationSplitSpy).toHaveBeenCalledOnceWith(false);
-      expect(linkExistingTakeoffSpy).toHaveBeenCalledOnceWith(false);
-      expect(linkToEstimatingSpy).toHaveBeenCalledOnceWith(false);
-      expect(multiPageRunSelectSpy).toHaveBeenCalledOnceWith(false);
-      expect(multiPageRunInProgressSpy).toHaveBeenCalledOnceWith(false);
-      expect(multiPageRunNoScaleSpy).toHaveBeenCalledOnceWith(false);
-      expect(annotationLinkTakeoffSpy).toHaveBeenCalledOnceWith(false);
+      expect(linkedViewFirstSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(linkedViewSecondSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(annotationMergeSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(annotationSplitSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(linkExistingTakeoffSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(linkToEstimatingSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(multiPageRunSelectSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(multiPageRunInProgressSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(multiPageRunNoScaleSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(annotationLinkTakeoffSpy).toHaveBeenCalledExactlyOnceWith(false);
     });
   });
 
@@ -421,22 +395,19 @@ describe('DrawingCanvasSnackbarService', () => {
 
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
-        'translatedContent',
-        'translatedCancel'
-      );
+      const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValueOnce('translatedContent').mockReturnValueOnce('translatedCancel');
 
       service.toggleManageSymbolPoints(true);
 
       expect(service.manageSymbolPointsConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('symbolPoints.toast.drawCustomSymbolPointToastContent');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('symbolPoints.toast.cancelButton');
+      expect(translateSpy.mock.calls[0][0]).toEqual('symbolPoints.toast.drawCustomSymbolPointToastContent');
+      expect(translateSpy.mock.calls[1][0]).toEqual('symbolPoints.toast.cancelButton');
     });
 
     it(`should set the manage symbol points config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
       service.toggleManageSymbolPoints(false);
 

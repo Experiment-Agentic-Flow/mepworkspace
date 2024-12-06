@@ -4,37 +4,58 @@ import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcwork
 import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
 
 @Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
-  gridOptions: MEPGridOptions;
-  showAllJobs: boolean;
-  storageKey: string;
+  readonly gridOptions = createGridOptions({
+    columns: this.getGridColumns(),
+    toolbarOptions: createToolbarOptions(),
+  });
+  readonly showAllJobs = false;
+  readonly refreshEstimatesInfo = true;
+  readonly storageKey = 'jobs-user-state';
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition,) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),
-    });
-    this.showAllJobs = false;
-    this.storageKey = 'jobs-user-state';
-  }
+  constructor(
+    private columnDefinitions: EstimateGridColumnDefinition,
+    private statusColumnDefinitions: JobsPageStatusColumnDefinition
+  ) {}
 
   private getGridColumns() {
     const nameColumnDefinition = { ...this.columnDefinitions.name };
     nameColumnDefinition.width = '40%';
 
-    return [nameColumnDefinition, this.columnDefinitions.createdDate];
+    return [nameColumnDefinition, this.statusColumnDefinitions.status, this.columnDefinitions.createdDate];
   }
 
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     if (hasProjectsFeatureOnLC) {
+      //TODO: Remove this when the LC_AllJobs feature flag is removed HON-28991.
+      //This is used for the 'Jobs without project' link in the projects page. That will be removed with the All Jobs feature.
       if (projectId === NO_PROJECT) {
         estimates = estimates.filter((e: EstimateInfo) => !e.projectId);
       } else {
         estimates = estimates.filter((e: EstimateInfo) => e.projectId === projectId);
       }
+      estimates = estimates.map((estimate) => {
+        return {
+          ...estimate,
+          status: EstimationStatusTypes[estimate.status] ?? EstimationStatusTypes.None,
+        };
+      });
     }
     return estimates;
   }
+
+  resetSelectedData() {
+    //This method is used for the all jobs page to clear the selected estimate and project.
+    //It dos not need implementation for the project jobs page.
+  }
+}
+
+export enum EstimationStatusTypes {
+  None = 'None',
+  InProgress = 'InProgress',
+  ReadyForEstimating = 'ReadyForEstimating',
+  Completed = 'Completed',
 }

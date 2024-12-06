@@ -56,6 +56,12 @@
     .filter-button {
       flex-shrink: 0;
 
+      .button-content {
+        font-size: $font-size-14;
+        color: $col_trimble_gray;
+        font-weight: $font-weight-semi-bold;
+      }
+
       &:not(:last-child) {
         margin-right: 8px;
       }
@@ -73,6 +79,15 @@
 
 .purchase-list-details-body-container {
   padding: 0 19px 16px 19px;
+
+  overflow-y: auto;
+  max-height: calc(100dvh - 281px);
+
+  @media screen and (min-width: 1024px) {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 
   @media screen and (max-width: 767px) {
     padding: 0 24px 16px 24px;
@@ -101,5 +116,16 @@
 
   @media screen and (max-width: 992px) and (orientation: landscape) {
     margin-top: 70px;
+  }
+}
+
+.clear-all-filters-btn {
+  margin-left: auto;
+
+  ::ng-deep .dx-button {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    color: $col_blue;
+    height: 48px;
   }
 }

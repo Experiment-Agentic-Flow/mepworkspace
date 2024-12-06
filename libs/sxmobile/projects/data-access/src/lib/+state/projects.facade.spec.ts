@@ -6,16 +6,8 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import {
-  CreateRequisitionRequest,
-  FacetsItem,
-  IndustryType,
-  ProcurementProject,
-  PurchaseList,
-  SortOrder,
-  RequisitionStatuses,
-} from '@hcworkspace/sxmobile/projects/model';
-import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { FacetsItem, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -51,14 +43,6 @@ describe('ProjectsFacade', () => {
       description: 'A collection of office supplies including pens, notepads, and staplers.',
     },
   ];
-
-  const mockRequisitionPayload: CreateRequisitionRequest = {
-    projectId: '1',
-    requisitionName: 'test requisition name',
-    items: MOCK_PURCHASE_LIST_ITEMS,
-    needByDate: new Date().toISOString(),
-    comment: 'test comment',
-  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -196,15 +180,6 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setActiveQuickList', () => {
-    it('should dispatch a setActiveQuickList action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setActiveQuickList('123');
-
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setActiveQuickList({ activeQuickList: '123' }));
-    });
-  });
-
   describe('changeSelectedSortOrder', () => {
     it('should dispatch a changeSelectedSortOrder action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -216,12 +191,12 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setSearchQuery', () => {
-    it('should dispatch a setSearchQuery action', () => {
+  describe('setSearchText', () => {
+    it('should dispatch a setSearchText action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setSearchQuery('test');
+      projectsFacade.setSearchText('test');
 
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchQuery({ searchQuery: 'test' }));
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setSearchText({ searchText: 'test' }));
     });
   });
 
@@ -236,30 +211,12 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setupProductsFacets', () => {
-    it('should dispatch a setupProductsFacets action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setupProductsFacets();
-
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setupProductsFacets());
-    });
-  });
-
   describe('refreshFacets', () => {
     it('should dispatch a refreshFacets action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       projectsFacade.refreshFacets();
 
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.refreshFacets());
-    });
-  });
-
-  describe('resetActiveQuickList', () => {
-    it('should dispatch a resetActiveQuickList action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.resetActiveQuickList();
-
-      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.resetActiveQuickList());
     });
   });
 
@@ -273,10 +230,10 @@ describe('ProjectsFacade', () => {
         id: 0,
         active: false,
       };
-      projectsFacade.applyDropdownFilter(facetsItem, 'material');
+      projectsFacade.applyDropdownFilter([facetsItem], 'material');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.applyDropdownFilter({ item: facetsItem, dropdownId: 'material' })
+        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: 'material' })
       );
     });
   });
@@ -312,144 +269,28 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('addToQuickList', () => {
-    it('should dispatch a addToQuickList action', () => {
+  describe('toggleDropdownOptions', () => {
+    it('should dispatch a toggleDropdownOptions action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.addToQuickList('projectId', MOCK_PURCHASE_LIST_ITEMS[0]);
+
+      projectsFacade.toggleDropdownOptions(true, 'material');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.addToQuickList({ projectId: 'projectId', productItem: MOCK_PURCHASE_LIST_ITEMS[0] })
-      );
-    });
-  });
-
-  describe('removeFromQuickList', () => {
-    it('should dispatch a removeFromQuickList action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.removeFromQuickList('projectId', MOCK_PURCHASE_LIST_ITEMS[0].id);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.removeFromQuickList({ projectId: 'projectId', productId: MOCK_PURCHASE_LIST_ITEMS[0].id })
-      );
-    });
-  });
-
-  describe('changeProductQuantity', () => {
-    it('should dispatch a changeProductQuantity action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.changeProductQuantity('projectId', MOCK_PURCHASE_LIST_ITEMS[0].id, 2);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.changeProductQuantity({
-          projectId: 'projectId',
-          productId: MOCK_PURCHASE_LIST_ITEMS[0].id,
-          quantity: 2,
+        ProjectsActions.toggleDropdownOptions({
+          active: true,
+          dropdownId: 'material',
         })
       );
     });
   });
 
-  describe('addQuickListItemComment', () => {
-    it('should dispatch a addQuickListItemComment action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.addQuickListItemComment('projectId', MOCK_PURCHASE_LIST_ITEMS[0], 'test comment');
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.addQuickListItemComment({
-          projectId: 'projectId',
-          productItem: MOCK_PURCHASE_LIST_ITEMS[0],
-          comment: 'test comment',
-        })
-      );
-    });
-  });
-
-  describe('updateQuickListComment', () => {
-    it('should dispatch a updateQuickListComment action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.updateQuickListComment('projectId', 'test comment');
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.updateQuickListComment({
-          projectId: 'projectId',
-          comment: 'test comment',
-        })
-      );
-    });
-  });
-
-  describe('updateQuickListDate', () => {
-    it('should dispatch a updateQuickListDate action', () => {
-      const timestamp = new Date().getTime();
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.updateQuickListDate('projectId', timestamp);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.updateQuickListDate({
-          projectId: 'projectId',
-          date: timestamp,
-        })
-      );
-    });
-  });
-
-  describe('updateQuickListItemName', () => {
-    it('should dispatch a updateQuickListItemName action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.updateCustomQuickListItemName({
-          projectId: 'projectId',
-          productItem: CUSTOM_ITEM,
-          name: 'name',
-        })
-      );
-    });
-  });
-
-  describe('submitQuickList', () => {
-    it('should dispatch a submitQuickList action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.submitQuickList(mockRequisitionPayload);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.submitQuickList({
-          requisitionPayload: mockRequisitionPayload,
-        })
-      );
-    });
-  });
-
-  describe('updateQuickListDeliveryAddress', () => {
-    it('should dispatch a updateQuickListDeliveryAddress action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      const mockAddress = 'address';
-
-      projectsFacade.updateQuickListDeliveryAddress('projectId', mockAddress);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.updateQuickListDeliveryAddress({
-          projectId: 'projectId',
-          address: mockAddress,
-        })
-      );
-    });
-  });
-
-  describe('loadRequisitions', () => {
-    it('should dispatch a loadRequisitions action', () => {
+  describe('clearAllFilters', () => {
+    it('should dispatch a clearAllFilters action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.loadRequisitions(RequisitionStatuses.Rejected, 1, 1);
+      projectsFacade.clearAllFilters();
 
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.loadRequisitions({
-          status: RequisitionStatuses.Rejected,
-          pageSize: 1,
-          pageNumber: 1,
-        })
-      );
+      expect(store.dispatch).toHaveBeenCalled();
     });
   });
 });

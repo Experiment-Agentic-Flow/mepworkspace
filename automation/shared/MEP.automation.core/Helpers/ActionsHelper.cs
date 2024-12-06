@@ -45,18 +45,25 @@ namespace MEP.automation.core.Helpers
     //example2: ActionsHelper.Click(_byFolderName, index: index);
     public void Click(By locator, int? index = null, double maxWaitMs = Times.MINUTE)
     {
-      IWebElement element;
+      if (index is null or 0)
+      {
+        _waitHelper.WaitUntil(driver =>
+        {
+          var element = ExpectedConditions.ElementToBeClickable(locator)(driver);
+          if (element == null)
+          {
+            return null;
+          }
 
-      if (index.HasValue)
-      {
-        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+          element.Click();
+          return element;
+        }, maxWaitMs);
+        return;
       }
-      else
-      {
-        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      }
+
+      var element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(ExpectedConditions.ElementToBeClickable(element));
       element.Click();
     }
 
@@ -74,10 +81,14 @@ namespace MEP.automation.core.Helpers
       elementNames.ElementAt(index).Click();
     }
 
-    public void ClickOnEqualText(By locator, string text)
+    public void ClickOnEqualText(By locator, string text, double maxWaitMs = Times.MINUTE)
     {
-      var element = _waitHelper.WaitUntilElementWithEqualTextIsClickable(locator, text);
-      element.Click();
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = _waitHelper.WaitUntilElementWithEqualTextIsClickable(locator, text);
+        element.Click();
+        return element;
+      }, maxWaitMs);
     }
 
     #endregion Click Methods
@@ -110,19 +121,26 @@ namespace MEP.automation.core.Helpers
     //example2: ActionsHelper.DoubleClick(_byFolderName, index: index);
     public void DoubleClick(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
     {
-      IWebElement element;
-
-      if (index.HasValue)
+      if (index is null or 0)
       {
-        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
-      }
-      else
-      {
-        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+        _waitHelper.WaitUntil(driver =>
+        {
+          var element = ExpectedConditions.ElementToBeClickable(locator)(driver);
+          if (element == null)
+          {
+            return null;
+          }
+
+          _actions.Reset();
+          _actions.DoubleClick(element).Perform();
+          return element;
+        }, maxWaitMs);
+        return;
       }
 
+      var element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(ExpectedConditions.ElementToBeClickable(element));
       _actions.Reset();
       _actions.DoubleClick(element).Perform();
     }
@@ -474,22 +492,7 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
-    public void SafeClick(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntil(driver =>
-      {
-        var element = ExpectedConditions.ElementToBeClickable(locator)(driver);
-        if (element == null)
-        {
-          return null;
-        }
-
-        element.Click();
-        return element;
-      }, maxWaitMs);
-    }
-
-    public void SafeClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
+    public void ClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntil(driver =>
       {
@@ -560,6 +563,25 @@ namespace MEP.automation.core.Helpers
       {
         elements.ElementAt(index).Click();
       }
+    }
+    public void ClickOnListOfElements(By locator, string val,double maxWaitMs = Times.MINUTE)
+    {
+      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+      foreach (var ele in elements)
+      {
+        if (ele.Text==val)
+        {
+          ele.Click();
+          break;
+        }
+      }
+    }
+    public void MoveScrollbarToLeft(By locator, int[] coords)
+    {
+      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
+      _actions.Reset();
+      _actions.MoveToElement(_scrollbar, coords[2], coords[3]).ClickAndHold()
+        .MoveToElement(_scrollbar, coords[0], coords[1]).Release().Perform();
     }
   }
 }

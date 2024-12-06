@@ -31,6 +31,19 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
+  describe('showNewVersionToast$', () => {
+    it('should provide the new version toast state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getShowNewVersionToast, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let toggleResult;
+      subject.showNewVersionToast$.subscribe((value) => (toggleResult = value));
+
+      expect(toggleResult).toEqual(true);
+    });
+  });
+
   describe('toggleNewVersionOverlay', () => {
     it('should dispatch a toggle new version overlay action', () => {
       const store = TestBed.inject(MockStore);
@@ -40,6 +53,30 @@ describe('DrawingCompareFacade', () => {
       subject.toggleNewVersionOverlay(true);
 
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleNewVersionOverlay({ value: true }));
+    });
+  });
+
+  describe('toggleNewVersionToast', () => {
+    it('should dispatch a toggle new version toast action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.toggleNewVersionToast(true);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.toggleNewVersionToast({ value: true }));
+    });
+  });
+
+  describe('setDrawingCompareMode', () => {
+    it('should dispatch set drawing compare mode action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.setDrawingCompareMode(true);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.setDrawingCompareMode({ isActive: true }));
     });
   });
 });

@@ -303,23 +303,34 @@ describe('SystemManagerComponent', () => {
     // Arrange
     const systems: SystemManagerRowVm[] = [
       {
-        label: 'Test System',
+        label: 'Test System 1',
         order: '1',
         switchValue: false,
         index: '0',
         shape: 'Conduit',
         selected: false,
       },
+      {
+        label: 'Test System 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'FielfabConduit',
+        selected: false,
+      }
     ];
     component.allSystemsSelected = false;
-    component.specificMenuSystems = systems;
-    const label = 'Test System';
+    component.visibleInvisibleSystems = JSON.parse(JSON.stringify(systems));
+    component.specificMenuSystems = [JSON.parse(JSON.stringify(systems[1]))];
+    const label = 'Test System 2';
 
     // Act
     component.onRowCheckedChange({ label, detail: true });
 
     // Assert
     expect(component.systemsChecked).toContain(label);
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[1].selected).toBeTruthy();
     expect(component.specificMenuSystems[0].selected).toBeTruthy();
   });
 
@@ -793,7 +804,9 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     const dialogRoute = 'dialog/delete-system-dialog';
     const sysquePopupConfig = { width: 505, height: 225 };
@@ -842,7 +855,9 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     const dialogRoute = 'dialog/rename-system-dialog';
     const sysquePopupConfig = { width: 505, height: 240 };
@@ -924,7 +939,9 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     const dialogRoute = 'dialog/duplicate-system-dialog';
     const sysquePopupConfig = { width: 505, height: 240 };
@@ -970,7 +987,9 @@ describe('SystemManagerComponent', () => {
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
-      panelName: ''
+      panelName: '',
+      releaseVersion: '',
+      isLicenseValid: false
     };
     const dialogRoute = 'dialog/fitting-prioritization-dialog';
     const sysquePopupConfig = { width: 450, height: 712 };
@@ -1564,6 +1583,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
+        selected: true
       },
     ];
     component.systemsSwitched = [ { label: 'test', isSwitched: false } ];
@@ -1574,7 +1594,7 @@ describe('SystemManagerComponent', () => {
     component.onSwitchChange('test');
 
     // Assert
-    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
     expect(component.systemsSwitched.length).toBe(1);
     expect(component.systemsSwitched[0].isSwitched).toBeTruthy();
@@ -1590,6 +1610,7 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
+        selected: true
       },
     ];
     component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
@@ -1600,7 +1621,7 @@ describe('SystemManagerComponent', () => {
     component.onSwitchChange('test');
 
     // Assert
-    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
     expect(component.visibleInvisibleSystems[0].switchValue).toBeFalsy();
     expect(component.systemsSwitched).not.toContain('test');
   });
@@ -1614,17 +1635,21 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
+        selected: true
       },
     ];
     component.systemsSwitched = [ { label: 'test', isSwitched: true } ];
     component.allSystemsSelected = false;
-    component.specificMenuSystems = systems;
+    component.visibleInvisibleSystems = JSON.parse(JSON.stringify(systems));
+    component.specificMenuSystems = JSON.parse(JSON.stringify(systems));
 
     // Act
     component.onSwitchChange('test');
 
     // Assert
-    expect(component.specificMenuSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[0].switchValue).toBeFalsy();
+    expect(component.specificMenuSystems[0].selected).toBeFalsy();
     expect(component.specificMenuSystems[0].switchValue).toBeFalsy();
   });
 

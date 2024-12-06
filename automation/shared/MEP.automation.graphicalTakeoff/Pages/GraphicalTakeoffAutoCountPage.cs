@@ -122,39 +122,25 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickOnReturnedPrimarySearchResult(int index)
     {
-      if (index == 0)
+      try
       {
-        ActionsHelper.SafeClick(_byAutoCountSidePanelPrimarySearchCount);
+        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index);
       }
-      else
+      catch (StaleElementReferenceException)
       {
-        try
-        {
-          ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index);
-        }
-        catch (StaleElementReferenceException)
-        {
-          ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index);
-        }
+        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index);
       }
     }
 
     public void ClickOnReturnedSecondarySearchResult(int index)
     {
-      if (index == 0)
+      try
       {
-        ActionsHelper.SafeClick(_bySecondarySearchFirstResultCount);
+        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
       }
-      else
+      catch (StaleElementReferenceException)
       {
-        try
-        {
-          ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
-        }
-        catch (StaleElementReferenceException)
-        {
-          ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
-        }
+        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
       }
     }
 
@@ -180,12 +166,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickToExpandAutomatedSearchResultPanel()
     {
-      ActionsHelper.SafeClickWithOffset(_byAutoCountSidePanelPrimarySearchCount, 62, 0);
+      ActionsHelper.ClickWithOffset(_byAutoCountSidePanelPrimarySearchCount, 62, 0);
     }
 
     public void ClickToExpandPrimarySearchResultPanel()
     {
-      ActionsHelper.SafeClickWithOffset(_byDeleteAutoCountButton, 25, 0);
+      ActionsHelper.ClickWithOffset(_byDeleteAutoCountButton, 25, 0);
     }
 
     public bool IsDisabledCanvasToolBarDisplayed() => ActionsHelper.IsElementDisplayed(_byCanvasAnnotationToolBarDisabled);
@@ -291,7 +277,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
     }
 
-    public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+    public void WaitForVisibilityOfFirstReturnedPrimarySearchResults()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+      }
+      catch (StaleElementReferenceException)
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
+      }
+    }
 
     public void WaitForVisibilityOfFirstReturnedSecondarySearchResultCount() => WaitHelper.WaitUntilElementIsVisible(_bySecondarySearchFirstResultCount, 300000);
 

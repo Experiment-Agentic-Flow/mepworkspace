@@ -14,6 +14,12 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular';
+import { ManageModeSrcPanelFrameModule } from '../manage-mode-src-panel-frame';
+import { ManageModeDestPanelFrameModule } from '../manage-mode-dest-panel-frame';
+import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { MockModule } from 'ng-mocks';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
@@ -93,7 +99,9 @@ describe('ManageModeComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
   };
 
   const destState: SysqueElectricalState = {
@@ -118,7 +126,9 @@ describe('ManageModeComponent', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
   };
 
   beforeEach(async () => {
@@ -132,6 +142,13 @@ describe('ManageModeComponent', () => {
     };
     await TestBed.configureTestingModule({
       declarations: [ManageModeComponent],
+      imports: [
+        CommonModule,
+        MockModule(ManageModeSrcPanelFrameModule),
+        MockModule(ManageModeDestPanelFrameModule),
+        MockModule(AlertModule),
+        MockModule(DxButtonModule),
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },

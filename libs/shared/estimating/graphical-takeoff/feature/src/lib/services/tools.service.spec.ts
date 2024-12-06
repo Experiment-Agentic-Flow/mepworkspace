@@ -73,7 +73,6 @@ describe('ToolsService', () => {
         toolsProvider.lineHighlighterAnnotation,
         toolsProvider.freehandHighlighterAnnotation,
         toolsProvider.dimensionAnnotation,
-        toolsProvider.linkedViewAnnotation,
       ]);
     });
 
@@ -92,30 +91,16 @@ describe('ToolsService', () => {
       ]);
     });
 
-    it('should not include linkedView tools for detached window', () => {
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
-
-      expect(tools).not.toContain(toolsProvider.linkedViewAnnotation);
-    });
-
     it('should include add image tool if user has access to Projects Feature', () => {
       stateService.enableTrimbleConnectProjects$ = of(true);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).toContain(toolsProvider.addImage);
+      expect(tools).toContainEqual(toolsProvider.addImage);
     });
 
     it('should not include add image tool if user has not access to Projects Feature', () => {
       stateService.enableTrimbleConnectProjects$ = of(false);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
       expect(tools).not.toContain(toolsProvider.addImage);
-    });
-  });
-
-  describe('getWorkspaceTools()', () => {
-    it('should return all workspace tools', () => {
-      const tools = TestBed.inject(ToolsService).getWorkspaceTools();
-
-      expect(tools).toEqual([toolsProvider.rectangularWorkspaceAnnotation, toolsProvider.polygonWorkspaceAnnotation]);
     });
   });
 
@@ -161,53 +146,34 @@ describe('ToolsService', () => {
   });
 
   describe('getModeTools()', () => {
-    it('should return all mode tools if all features are enabled', () => {
-      stateService.enableAddersElevation$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getModeTools();
-
-      expect(tools).toEqual([
-        toolsProvider.legend,
-        toolsProvider.toggleAnnotations,
-        toolsProvider.pointText,
-        toolsProvider.crosshair,
-        toolsProvider.polar,
-      ]);
-    });
-
     it('should only include tools that work on detached if requested', () => {
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools(true);
 
-      expect(tools).toEqual([
-        toolsProvider.toggleAnnotations,
-        toolsProvider.pointText,
-        toolsProvider.crosshair,
-        toolsProvider.polar,
-      ]);
+      expect(tools).toEqual([toolsProvider.pointText, toolsProvider.crosshair, toolsProvider.polar]);
     });
   });
 
   describe('getDrawingTools()', () => {
     it('should include drawing compare tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.drawingCompare);
+      expect(tools).toContainEqual(toolsProvider.drawingCompare);
     });
 
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.renameCurrentDrawing);
+      expect(tools).toContainEqual(toolsProvider.renameCurrentDrawing);
     });
 
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.manualRenameCurrentDrawing);
+      expect(tools).toContainEqual(toolsProvider.manualRenameCurrentDrawing);
     });
 
     it('should include download active drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.downloadActiveDrawing);
+      expect(tools).toContainEqual(toolsProvider.downloadActiveDrawing);
     });
   });
 
@@ -215,7 +181,7 @@ describe('ToolsService', () => {
     it('should include debug tool', () => {
       stateService.enableDebugTool$ = of(true);
       const tools = TestBed.inject(ToolsService).getDebugTools();
-      expect(tools).toContain(toolsProvider.debugTool);
+      expect(tools).toContainEqual(toolsProvider.debugTool);
     });
 
     it('should not include debug tool', () => {

@@ -6,7 +6,16 @@ import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { distributorManagementQuery } from './distributor-management.selectors';
-import { ContactResponse, CreateContactRequest, CreateRelationshipRequest, ErpVendorResponse, Paginated, RelationshipResponse, RelationshipStatus, UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  ContactResponse,
+  CreateContactRequest,
+  CreateRelationshipRequest,
+  ErpVendorResponse,
+  Paginated,
+  RelationshipResponse,
+  RelationshipStatus,
+  UpdateRelationshipRequest,
+} from '@hcworkspace/shared/content/distributor/management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('DistributorManagementFacade', () => {
@@ -18,17 +27,17 @@ describe('DistributorManagementFacade', () => {
     items: [
       {
         name: 'erpVendorName-1',
-        erpVendorCode: 'erpVendorCode-1'
+        erpVendorCode: 'erpVendorCode-1',
       },
       {
         name: 'erpVendorName-2',
-        erpVendorCode: 'erpVendorCode-2'
-      }
-  ] as ErpVendorResponse[],
+        erpVendorCode: 'erpVendorCode-2',
+      },
+    ] as ErpVendorResponse[],
     pageNumber: 1,
     pageSize: 2,
     totalItems: 2,
-    totalPages: 1
+    totalPages: 1,
   } as Paginated<ErpVendorResponse>;
 
   const mockContacts = {
@@ -70,7 +79,7 @@ describe('DistributorManagementFacade', () => {
             distributor: {
               id: 'distributor-id-1',
               name: 'Distributor one',
-              url: 'url-test'
+              url: 'url-test',
             },
           },
           {
@@ -78,13 +87,13 @@ describe('DistributorManagementFacade', () => {
             distributor: {
               id: 'distributor-id-2',
               name: 'Distributor two',
-              url: 'url-test'
-            }
+              url: 'url-test',
+            },
           },
         ],
-      }
+      };
 
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === distributorManagementQuery.getRelationships) {
           return of(dummyRelationships);
         }
@@ -101,7 +110,7 @@ describe('DistributorManagementFacade', () => {
 
   describe('contacts$', () => {
     it('should return list of contacts', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === distributorManagementQuery.getContacts) {
           return of(mockContacts);
         }
@@ -117,22 +126,28 @@ describe('DistributorManagementFacade', () => {
   });
 
   describe('loadContacts', () => {
-    [{}, {pageNumber: 2, pageSize: 20, distributorId: 'distributor-id'}].forEach((request) => {
+    [{}, { pageNumber: 2, pageSize: 20, distributorId: 'distributor-id' }].forEach((request) => {
       it('should dispatch an action to load contacts', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        storeMock.dispatch = jest.fn();
         const subject = TestBed.inject(DistributorManagementFacade);
 
-        if(request.pageNumber && request.pageSize && request.distributorId) {
+        if (request.pageNumber && request.pageSize && request.distributorId) {
           subject.loadContacts(request.pageNumber, request.pageSize, request.distributorId);
 
-          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
-            .loadContacts({pageNumber: request.pageNumber, pageSize: request.pageSize, distributorId: request.distributorId}));
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            DistributorManagementActions.loadContacts({
+              pageNumber: request.pageNumber,
+              pageSize: request.pageSize,
+              distributorId: request.distributorId,
+            })
+          );
         } else {
           subject.loadContacts();
 
-          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
-            .loadContacts({pageNumber: 1, pageSize: 100, distributorId: ''}));
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            DistributorManagementActions.loadContacts({ pageNumber: 1, pageSize: 100, distributorId: '' })
+          );
         }
       });
     });
@@ -141,24 +156,26 @@ describe('DistributorManagementFacade', () => {
   describe('createContact', () => {
     it('should dispatch an action to createContact', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
       const createContactRequest = {
         relationshipId: 'relationshipId',
-        email: 'email'
+        email: 'email',
       } as CreateContactRequest;
 
       subject.createContact(createContactRequest);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.createContact({createContactRequest}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.createContact({ createContactRequest })
+      );
     });
   });
 
   describe('deleteContact', () => {
     it('should dispatch an action to delete contact', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
       subject.deleteContact('1');
@@ -168,22 +185,28 @@ describe('DistributorManagementFacade', () => {
   });
 
   describe('loadRelationships', () => {
-    [{}, {pageNumber: 2, pageSize: 20, status: RelationshipStatus.Approved}].forEach((request) => {
+    [{}, { pageNumber: 2, pageSize: 20, status: RelationshipStatus.Approved }].forEach((request) => {
       it('should dispatch an action to load relationships', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        storeMock.dispatch = jest.fn();
         const subject = TestBed.inject(DistributorManagementFacade);
 
-        if(request.pageNumber && request.pageSize && request.status) {
+        if (request.pageNumber && request.pageSize && request.status) {
           subject.loadRelationships(request.pageNumber, request.pageSize, request.status);
 
-          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
-            .loadRelationships({pageNumber: request.pageNumber, pageSize: request.pageSize, status: request.status}));
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            DistributorManagementActions.loadRelationships({
+              pageNumber: request.pageNumber,
+              pageSize: request.pageSize,
+              status: request.status,
+            })
+          );
         } else {
           subject.loadRelationships();
 
-          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
-            .loadRelationships({pageNumber: 1, pageSize: 100, status: ''}));
+          expect(storeMock.dispatch).toHaveBeenCalledWith(
+            DistributorManagementActions.loadRelationships({ pageNumber: 1, pageSize: 100, status: '' })
+          );
         }
       });
     });
@@ -192,7 +215,7 @@ describe('DistributorManagementFacade', () => {
   describe('loadErpVendors', () => {
     it('should dispatch an action to load erpVendors with provided pageNumber and pageSize', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
       subject.loadErpVendors(1, 2);
@@ -204,7 +227,7 @@ describe('DistributorManagementFacade', () => {
 
     it('should dispatch an action to load erpVendors with default pageNumber and pageSize', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
       subject.loadErpVendors();
@@ -217,12 +240,13 @@ describe('DistributorManagementFacade', () => {
 
   describe('erpVendors$', () => {
     it('should return erpVendorsResponse', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === distributorManagementQuery.getErpVendors) {
           return of(mockErpVendorsResponse);
         }
         return EMPTY;
       });
+
       const facade = TestBed.inject(DistributorManagementFacade);
       let expectedErpVendors: Paginated<ErpVendorResponse> = undefined;
 
@@ -235,47 +259,51 @@ describe('DistributorManagementFacade', () => {
   describe('updateRelationship', () => {
     it('should dispatch an action to updateRelationship', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
-      const operations =  [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[];
+      const operations = [{ op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[];
       subject.updateRelationship('relationshipId', operations);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.updateRelationship(
-      {
-        relationshipId: 'relationshipId',
-        operations: [{op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[]
-      }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.updateRelationship({
+          relationshipId: 'relationshipId',
+          operations: [{ op: 'add', path: '/erpVendorCode', value: '123' }] as UpdateRelationshipRequest[],
+        })
+      );
     });
   });
 
   describe('createRelationship', () => {
     it('should dispatch an action to createRelationship', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
+      storeMock.dispatch = jest.fn();
       const subject = TestBed.inject(DistributorManagementFacade);
       const createRelationshipRequest = {
         accountNumber: 'accountNumber',
         distributorId: 'distributorId',
-        message: 'message'
+        message: 'message',
       } as CreateRelationshipRequest;
 
       subject.createRelationship(createRelationshipRequest);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.createRelationship({createRelationshipRequest}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.createRelationship({ createRelationshipRequest })
+      );
     });
   });
 
   describe('deleteRelationship', () => {
     it('should dispatch an action to delete relationship', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
       subject.deleteRelationship('1');
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteRelationship({ relationshipId: '1' }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.deleteRelationship({ relationshipId: '1' })
+      );
     });
   });
 
@@ -283,12 +311,14 @@ describe('DistributorManagementFacade', () => {
     it('should dispatch an action to selectedRelationship', () => {
       const selectedRelationship = { id: 'id', erpVendorCode: '1234' };
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(DistributorManagementFacade);
       subject.selectedRelationship(selectedRelationship);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.selectedRelationship({ selectedRelationship: selectedRelationship }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.selectedRelationship({ selectedRelationship: selectedRelationship })
+      );
     });
   });
 
@@ -296,7 +326,7 @@ describe('DistributorManagementFacade', () => {
     it('should return selectedRelationship', () => {
       const selectedRelationship = { id: 'id', erpVendorCode: '1234' };
 
-      spyOn(store, 'select').and.callFake((selector) => {
+     jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === distributorManagementQuery.getSelectedRelationship) {
           return of(selectedRelationship);
         }
@@ -355,7 +385,9 @@ describe('DistributorManagementFacade', () => {
 
       actions$.next(DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' }));
 
-      expect(emits[0]).toEqual(DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' }));
+      expect(emits[0]).toEqual(
+        DistributorManagementActions.createRelationshipSuccess({ relationshipId: 'relationshipId' })
+      );
     });
   });
 

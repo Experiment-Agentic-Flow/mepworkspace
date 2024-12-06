@@ -270,22 +270,6 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('cloneAndUnlinkAnnotations', () => {
-    it("should call the annotations service with the new and old drawing ID's", () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const originalDrawingId = 'originalId';
-      const revisedDrawingId = 'revisedId';
-      const expected = { newDrawingId: originalDrawingId, oldDrawingId: revisedDrawingId };
-
-      subject.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId).subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/cloned-unlinked-annotations`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(expected);
-    });
-  });
-
   describe('unlinkTakeoffs', () => {
     it('should call the annotations service with takeoffId and groupId', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -372,6 +356,46 @@ describe('AnnotationsService', () => {
       const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/line-items`);
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.body).toEqual(['123456']);
+    });
+  });
+
+  describe('getDrawingIdsByTakeoffIds', () => {
+    it('should call the annotations service with takeoff ids to get drawing ids', async () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const takeoffIds = ['takeoffId1', 'takeoffId2'];
+      const expectedResponse = ['drawingId1', 'drawingId2'];
+
+      const resultPromise = subject.getDrawingIdsByTakeoffIds(takeoffIds);
+
+      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawingidsbytakeoffids`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(takeoffIds);
+
+      req.flush(expectedResponse);
+
+      const result = await resultPromise;
+      expect(result).toEqual(expectedResponse);
+    });
+
+    it('should handle error response', (done) => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const takeoffIds = ['takeoffId1', 'takeoffId2'];
+
+      subject.getDrawingIdsByTakeoffIds(takeoffIds).catch((error) => {
+        expect(error.status).toEqual(500);
+        expect(error.statusText).toEqual('Server Error');
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawingidsbytakeoffids`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(takeoffIds);
+
+      req.flush('Error', { status: 500, statusText: 'Server Error' });
     });
   });
 });

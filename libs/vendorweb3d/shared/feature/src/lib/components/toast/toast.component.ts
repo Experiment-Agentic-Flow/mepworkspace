@@ -1,16 +1,29 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { LinkMessage, ToastConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-toast',
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
 })
-export class ToastComponent {
-  @Input() filesLength: number;
-  @Input() width: string;
-  @Output() review: EventEmitter<void> = new EventEmitter<void>();
+export class ToastComponent implements OnInit {
+  @Input() toastConfig: ToastConfig;
+  @Output() reviewList: EventEmitter<void> = new EventEmitter<void>();
+  @Output() reviewHistory: EventEmitter<void> = new EventEmitter<void>();
+  @Output() showToastNotificationChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+  toastLinkMessage = LinkMessage;
+
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.showToastNotificationChange.emit(false);
+    }, 6000);
+  }
 
   reviewDownloadList() {
-    this.review.emit();
+    this.reviewList.emit();
+  }
+
+  reviewDownloadHistory() {
+    this.reviewHistory.emit();
   }
 }

@@ -15,6 +15,8 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
+import { RotateElementDirection } from '../models/rotate-element-direction';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 export class DockableReceiveController {
   constructor(
@@ -243,6 +245,8 @@ export class DockableReceiveController {
 
   public CloseActionSetDockTrue(): void {
     this.acrylicSurfaceService.hide();
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.AddFittings, false);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SystemManageKey, false);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
   }
 
@@ -272,5 +276,48 @@ export class DockableReceiveController {
 
   public ConvertOptionResult(response: ConvertOptionReturnCodes): void{
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, response);
+  }
+
+  public DownloadFamilies(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOWNLOAD_MISSING_FAMILIES, 'true');
+  }
+
+  public UpdateGenericFamilies(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_FAMILIES, 'true');
+  }
+
+  public UpdateShowNonStandard(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UPDATE_SHOW_NON_STADARD, 'true');
+  }
+
+  public RotateElement(direction: RotateElementDirection): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ROTATE_ELEMENT, direction);
+  }
+
+  public ShowAcrylicSurface(): void {
+    this.acrylicSurfaceService.show();
+  }
+
+  public NoSystemSelected(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.NO_SYSTEM_SELECTED, true);
+  }
+
+  public SystemNameDoesNotExist(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSTEM_NAME_DOES_NOT_EXIST, true);
+  }
+
+  public FeatureMayNotWorkWithSelection(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FEATURE_MAY_NOT_WORK_WITH_SELECTION, true);
+  }
+
+  public SelectConduitCableTrayFitting(): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SELECT_CONDUIT_CABLE_TRAY_FITTING, true);
+  }
+
+  public ReleaseVersionAndIsLicenseValid(releaseVersion: string, isLicenseValid: boolean): void {
+    let state: SysqueElectricalState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    state.releaseVersion = releaseVersion;
+    state.isLicenseValid = isLicenseValid;
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 }

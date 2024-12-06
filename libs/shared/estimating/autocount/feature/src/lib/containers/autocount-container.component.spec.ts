@@ -275,9 +275,9 @@ describe('AutoCountContainerComponent', () => {
       const featureSnackbarConfig: FeatureSnackbarConfig = {
         id: 'automateTakeoff',
         type: 'snack-feature',
-        okBtnText: 'automateTakeoff.toast.reviewBtn',
+        okBtnText: 'autoCount.autoTakeoffReviewOnDrawing.review',
         icon: 'stars',
-        label: 'automateTakeoff.toast.label',
+        label: 'autoCount.autoTakeoffReviewOnDrawing.beta',
       };
 
       createComponent();
@@ -658,19 +658,6 @@ describe('AutoCountContainerComponent', () => {
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
 
       expect(autocountFacade.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
-    });
-  });
-
-  describe('onSecondaryAutoCountSnackbarCancelled', () => {
-    it('should set context to review in grid', () => {
-      createComponent();
-      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
-      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
-      autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
-      autocountFacade.review = jasmine.createSpy('review');
-      component.onSecondaryAutoCountSnackbarCancelled();
-
-      expect(autocountFacade.review).toHaveBeenCalled();
     });
   });
 

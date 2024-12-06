@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -21,7 +21,7 @@ export abstract class SharedGraphicalTakeoffApi {
    *
    * If undefined, it means no takeoff is in progress.
    */
-  abstract get takeoffInProgress(): TakeoffInProgress;
+  abstract takeoffInProgress: Signal<TakeoffInProgress>;
 
   /**
    * Emits the ids of the takeoffs which have had their quantities changed or were linked.
@@ -42,11 +42,69 @@ export abstract class SharedGraphicalTakeoffApi {
    * Emits the id of the drawing successfully loaded on the canvas.
    */
   abstract readonly loadedDrawingId$: Observable<string>;
+  /**
+   * Emits when annotations are loaded on the canvas.
+   */
+  abstract readonly annotationsLoaded$: Observable<void>;
+
+  abstract readonly mergeMode: Signal<boolean>;
+
+  abstract readonly splitMode: Signal<boolean>;
 
   /**
    * Emits the value of whether migrating company styles is in progress.
    */
   abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;
+
+  /**
+   * The value indicating if editing the takeoffs is disabled or enabled.
+   */
+  abstract readonly takeoffEditingDisabled: Signal<boolean>;
+
+  /**
+   * Emits the current value indicating if canvas manager is initialized or not initialized.
+   */
+  abstract readonly isInitializedCanvasManager$: Observable<boolean>;
+
+  /**
+   * The current value indicating if canvas manager is initialized or not initialized.
+   */
+  abstract readonly isInitializedCanvasManager: Signal<boolean>;
+
+  /**
+   * Emits the current value indicating if annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden$: Observable<boolean>;
+
+  /**
+   * The current value indicating if the annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden: Signal<boolean>;
+
+  /**
+   * Emits when run was cancelled.
+   */
+  abstract readonly cancelRunSuccess$: Observable<CancelRunData>;
+
+  /**
+   * Emits the current multi page run.
+   */
+  abstract readonly multiPageRunInfo$: Observable<MultiPageRunInfo>;
+
+  /**
+   * The current multi page run.
+   */
+  abstract readonly multiPageRunInfo: Signal<MultiPageRunInfo>;
+
+  /**
+   * Emits the current value indicating if a multi page is in progress or not.
+   */
+  abstract readonly isMultiPageRunInProgress$: Observable<boolean>;
+
+  /**
+   * The current value indicating if a multi page is in progress or not.
+   */
+  abstract readonly isMultiPageRunInProgress: Signal<boolean>;
 
   /**
    * Sets the active canvas tool.
@@ -89,6 +147,10 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 
+  abstract setMergeMode(mergeMode: boolean): void;
+
+  abstract setSplitMode(splitMode: boolean): void;
+
   /**
    * Draws the search results on the canvas.
    * @param resultsToDraw - The results to be drawn on the canvas.
@@ -112,6 +174,16 @@ export abstract class SharedGraphicalTakeoffApi {
    * * Estimation MEP sets isExternal to true when it does not want to cancel the takeoff in progress.
    */
   abstract cancelRun(isExternal: boolean): void;
+
+  /**
+   * Enable takeoff editing.p
+   */
+  abstract enableTakeoffEditing(): void;
+
+  /**
+   * Disable takeoff editing.
+   */
+  abstract disableTakeoffEditing(): void;
 }
 
 /**
@@ -150,4 +222,9 @@ export interface TakeoffInProgress {
    * - `false`, the user should only be able selecting an existing one.
    */
   canDraw: boolean;
+}
+
+export interface CancelRunData {
+  isExternal?: boolean;
+  groupId?: string;
 }

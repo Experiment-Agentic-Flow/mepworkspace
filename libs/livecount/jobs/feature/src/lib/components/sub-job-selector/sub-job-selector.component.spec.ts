@@ -84,14 +84,14 @@ describe('SubJobSelectorComponent', () => {
 
   it('continueWithMasterJob() should clear selected sub job when user choose continue with master job', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const estimatesFacadeSpy = spyOn(estimatesFacade, 'clearSelectedSubJob');
+    const estimatesFacadeSpy = jest.spyOn(estimatesFacade, 'clearSelectedSubJob');
 
     fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
 
     component.continueWithMasterJob();
 
@@ -101,14 +101,14 @@ describe('SubJobSelectorComponent', () => {
 
   it('selectSubJob() should set selected sub job when user choose select sub job', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const estimatesFacadeSpy = spyOn(estimatesFacade, 'selectSubJob');
+    const estimatesFacadeSpy = jest.spyOn(estimatesFacade, 'selectSubJob');
 
     fixture = TestBed.createComponent(SubJobSelectorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
 
     component.selectSubJob();
 

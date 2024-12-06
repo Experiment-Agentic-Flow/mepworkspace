@@ -36,6 +36,38 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   let mockActivatedRoute: ActivatedRoute;
 
   // Constants
+  const state: SysqueElectricalState = {
+    selectedSystem: 'Test System',
+    systemList: [
+      {
+        name: 'Test System',
+        systemShape: 'Conduit',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ],
+    categoryList: [],
+    fittingList: [],
+    selectedCategory: '',
+    checkBoxConfigs: [],
+    isHangerNeeded: false,
+    isCableTrayClearanceNeeded: false,
+    showCategoryList: false,
+    showAddFittingBtn: false,
+    onlyFittingProcess: false,
+    processingEnabled: undefined,
+    showNonStandard: undefined,
+    cableTrayNumberText: [],
+    projectName: '',
+    projectAndPanelName: [],
+    wirefillSpec: '',
+    panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
+  };
   const buttonLabel = GlobalConstants.CreateButton;
   const data = new SystemOptions();
 
@@ -61,7 +93,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
     facade = {
       requestSystemOptions: jest.fn().mockReturnValue(of({ returnCode: SystemOptionsReturnCodes.Success, systems: [] } as SysQueSystemsOperationsResult)),
-      getSystemState: jest.fn().mockReturnValue(new SysqueElectricalState()),
+      getSystemState: jest.fn().mockReturnValue(state),
       updateSystemInfo: jest.fn(),
       closeWindow: jest.fn().mockReturnValue(of(true)),
       windowResize: jest.fn(),
@@ -152,7 +184,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should set buttonLabel and componentTitle for rename system operation', () => {
     // Arrange
     component.systemShape = 'Conduit';
-    jest.spyOn(facade, 'getSystemState');
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
     mockActivatedRoute.data = of({ isCreateDialog: false, isSystemOperation: true });
 
@@ -182,7 +214,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should set buttonLabel and componentTitle for rename category operation', () => {
     // Arrange
     component.systemShape = 'Conduit';
-    jest.spyOn(facade, 'getSystemState');
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
     mockActivatedRoute.data = of({ isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: false });
 
@@ -197,7 +229,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should set buttonLabel and componentTitle for duplicate system operation', () => {
     // Arrange
     component.systemShape = 'Conduit';
-    jest.spyOn(facade, 'getSystemState');
+    jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
     mockActivatedRoute.data = of({ isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: true });
 
@@ -483,19 +515,6 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should validate apply button and set system shape to Conduit and category index to 0', () => {
     // Arrange
-    const state: SysqueElectricalState = new SysqueElectricalState();
-    state.systemName = 'Test System';
-    state.systemList = [
-      {
-        name: 'Test System',
-        systemShape: 'Conduit',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
     component.data.buttonLabel = GlobalConstants.ApplyButton;
     jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
@@ -509,19 +528,6 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should validate apply button and set system shape to empty and category index to -1', () => {
     // Arrange
-    const state: SysqueElectricalState = new SysqueElectricalState();
-    state.systemName = 'Test System';
-    state.systemList = [
-      {
-        name: 'Test System',
-        systemShape: 'shape',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
     component.data.buttonLabel = GlobalConstants.ApplyButton;
     jest.spyOn(facade, 'getSystemState').mockReturnValue(state);
     jest.spyOn(component.categories, 'findIndex').mockReturnValue(-1);

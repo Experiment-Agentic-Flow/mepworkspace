@@ -15,11 +15,10 @@ import {
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import { Observable, combineLatest, firstValueFrom, of } from 'rxjs';
+import { Observable, firstValueFrom, of } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -174,10 +173,6 @@ export class AnnotationsFacade {
   selectedCircleAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCircleAnnotations);
   drawingCompareMatrix$ = this.store.select(this.annotationsSelectors.getDrawingCompareMatrix);
   selectedAnnotationSegmentDetails$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationSegmentDetails);
-  isCloneAndUnlinkAnnotationsComplete$ = this.store.select(
-    this.annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete
-  );
-  isCloneAndUnlinkAnnotationsError$ = this.store.select(this.annotationsSelectors.getIsCloneAndUnlinkAnnotationsError);
   isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
@@ -187,18 +182,17 @@ export class AnnotationsFacade {
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
   anyFilterTakeoffIds$ = this.store.select(this.annotationsSelectors.getAnyFilterTakeoffIds);
   baseFilters$ = this.store.select(this.annotationsSelectors.getBaseFilters);
-  filteredAnnotationGroups$ = this.store.select(this.annotationsSelectors.getFilteredAnnotationGroups);
 
   /**
-   * All annotation groups on the current drawing and (if applicable) the current sub-job.
+   * All annotation groups on the current drawing and (if applicable) the current sub-job or non-takeoff annotations.
    */
-  annotationGroupsBySubJob$ = combineLatest([this.annotationGroups$, this.estimatesApi.selectedSubJob$]).pipe(
-    map(([annotationGroups, selectedSubJob]) =>
-      selectedSubJob
-        ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
-        : annotationGroups
-    )
-  );
+  filterableAnnotationGroups$ = this.store.select(this.annotationsSelectors.getFilterableAnnotationGroups);
+
+  /**
+   * All annotation groups on the current drawing and (if applicable) the current sub-job or non-takeoff annotations.
+   */
+  filteredAnnotationGroups$ = this.store.select(this.annotationsSelectors.getFilteredAnnotationGroups);
+
   maxOrder$ = this.store.select(this.annotationsSelectors.getMaxOrder);
   minOrder$ = this.store.select(this.annotationsSelectors.getMinOrder);
 
@@ -206,7 +200,6 @@ export class AnnotationsFacade {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsSelectors: AnnotationsSelectors,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private estimatesApi: EstimatesApi,
     private store: Store<AnnotationsPartialState>
   ) {}
 
@@ -372,10 +365,6 @@ export class AnnotationsFacade {
 
   resetDrawingCompareMatrix() {
     this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
-  }
-
-  cloneAndUnlinkAnnotations(originalDrawingId: string, revisedDrawingId: string) {
-    this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
   }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {

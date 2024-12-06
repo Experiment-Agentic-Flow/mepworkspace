@@ -89,7 +89,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: CustomerActions.ClearCustomerState() });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const mepFeatureService = TestBed.inject(MepFeatureService);
-    spyOn(mepFeatureService, 'isAvailableFeatureFlag').and.returnValue(of(true));
+    jest.spyOn(mepFeatureService, 'isAvailableFeatureFlag').mockReturnValue(of(true));
 
     expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: LicenseActions.checkFlagAvailability() }));
   });
@@ -98,7 +98,7 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: LicenseActions.checkFlagAvailability });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const mepFeatureService = TestBed.inject(MepFeatureService);
-    spyOn(mepFeatureService, 'isAvailableFeatureFlag').and.returnValue(of(true));
+    jest.spyOn(mepFeatureService, 'isAvailableFeatureFlag').mockReturnValue(of(true));
 
     expect(subject.checkFlagAvailability$).toBeObservable(
       hot('a', { a: LicenseActions.checkFlagAvailabilitySuccess({ isAvailable: true }) })
@@ -118,7 +118,7 @@ describe('LoginOrchestrationEffects', () => {
   describe('navigateToCustomer$', () => {
     it('should navigate to customers page', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: LoginOrchestrationActions.navigateToCustomers() });
@@ -130,7 +130,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
@@ -141,26 +141,26 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('sendGainSightInfo', () => {
     it(`should setup the Gainsight  with customer details and set the first name and last name with values from the token
-    nd set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
+    nd set isElectricalUser and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: '', selectedIndustries: ['Electrical', 'Mechanical'] } as any)
+      jest.spyOn(stateService, 'customer$',"get").mockReturnValue(of(customer));
+      jest.spyOn(stateService, 'applicationSettings$',"get").mockReturnValue(
+        of({ region: 'region'} as any)
       );
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as any));
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ productSku: 'productSku' } as any));
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         given_name: 'test',
         family_name: 'test2',
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
       actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
 
@@ -187,29 +187,28 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
-      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false
-      if selectedIndustries is Electrical`, () => {
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: '', selectedIndustries: ['Electrical'] } as any)
+      jest.spyOn(stateService, 'customer$',"get").mockReturnValue(of(customer));
+      jest.spyOn(stateService, 'applicationSettings$',"get").mockReturnValue(
+        of({ region: 'region'} as any)
       );
-      spyOnProperty(stateService, 'license$').and.returnValue(of(null));
-      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku'));
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of(null));
+      jest.spyOn(stateService, 'subscriptionIdSKU$',"get").mockReturnValue(of('estimationmepSku'));
 
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         family_name: null,
         given_name: null,
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
 
       actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
@@ -223,7 +222,7 @@ describe('LoginOrchestrationEffects', () => {
             email: 'email',
             RegionNameCustom: 'region',
             isElectricalUser: true,
-            isMechanicalUser: false,
+            isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
           jasmine.objectContaining({
@@ -237,23 +236,23 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
-      and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
+      and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid', email: 'email', name: 'name' } as any);
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as any;
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
-        of({ region: 'region', industry: '', selectedIndustries: ['Mechanical'] } as any)
+      jest.spyOn(stateService, 'customer$',"get").mockReturnValue(of(customer));
+      jest.spyOn(stateService, 'applicationSettings$',"get").mockReturnValue(
+        of({ region: 'region' } as any)
       );
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ sku: 'productSku' } as any));
-      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku '));
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ sku: 'productSku' } as any));
+      jest.spyOn(stateService, 'subscriptionIdSKU$',"get").mockReturnValue(of('estimationmepSku '));
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockImplementation(()=> {throw new Error("Error")});
 
       actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
 
@@ -265,7 +264,7 @@ describe('LoginOrchestrationEffects', () => {
             id: 'uuid',
             email: 'email',
             RegionNameCustom: 'region',
-            isElectricalUser: false,
+            isElectricalUser: true,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
@@ -285,25 +284,24 @@ describe('LoginOrchestrationEffects', () => {
 
       const customer = { accountId: 'accountId', accountName: 'accountName', sku: 'sku' } as Customer;
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'customer$').and.returnValue(of(customer));
+      jest.spyOn(stateService, 'customer$',"get").mockReturnValue(of(customer));
       const appSettings = {
         region: 'US',
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
       } as ApplicationSettings;
-      spyOnProperty(stateService, 'applicationSettings$').and.returnValue(
+      jest.spyOn(stateService, 'applicationSettings$',"get").mockReturnValue(
         of(appSettings)
       );
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ productSku: 'productSku' } as TrimbleLicense));
-      spyOnProperty(stateService, 'subscriptionIdSKU$').and.returnValue(of('estimationmepSku'));
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ productSku: 'productSku' } as TrimbleLicense));
+      jest.spyOn(stateService, 'subscriptionIdSKU$',"get").mockReturnValue(of('estimationmepSku'));
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         given_name: 'test',
         family_name: 'test2',
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
       actions$ = hot('a', { a: LoginOrchestrationActions.sendGainsightInfo() });
 
@@ -362,7 +360,7 @@ describe('LoginOrchestrationEffects', () => {
   describe('deleteLicense$', () => {
     it('should deleteLicense on MepAuthenticateActionTypes.DeleteLicense action type', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as any));
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ id: 'id' } as any));
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -375,8 +373,8 @@ describe('LoginOrchestrationEffects', () => {
   describe('clearToken$', () => {
     it('should ClearTokenUnderFeatureFlag on MepAuthenticateActionTypes.CLEAR_TOKEN action type', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as TrimbleLicense));
-      spyOnProperty(stateService, 'clearLocalStorage$').and.returnValue(of(true));
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ id: 'id' } as TrimbleLicense));
+      jest.spyOn(stateService, 'clearLocalStorage$',"get").mockReturnValue(of(true));
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
@@ -386,8 +384,8 @@ describe('LoginOrchestrationEffects', () => {
 
     it('should go with false if clearLocalStorage$ is undefined', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'license$').and.returnValue(of({ id: 'id' } as TrimbleLicense));
-      spyOnProperty(stateService, 'clearLocalStorage$').and.returnValue(undefined);
+      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ id: 'id' } as TrimbleLicense));
+      jest.spyOn(stateService, 'clearLocalStorage$',"get").mockReturnValue(undefined);
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });

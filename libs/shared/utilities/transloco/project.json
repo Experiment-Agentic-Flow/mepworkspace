@@ -2,7 +2,7 @@
   "name": "shared-utilities-transloco",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/utilities/transloco/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "projectType": "library",
   "targets": {
     "lint": {
@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/utilities/transloco/src/test.ts",
         "tsConfig": "libs/shared/utilities/transloco/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/utilities/transloco/karma.conf.js"
+        "jestConfig": "libs/shared/utilities/transloco/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-transloco"]
     }

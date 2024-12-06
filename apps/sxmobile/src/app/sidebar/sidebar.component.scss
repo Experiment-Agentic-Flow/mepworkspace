@@ -6,7 +6,7 @@
   top: 56px;
   width: 335px;
   background-color: $col_white;
-  z-index: 9999;
+  z-index: 99999;
   box-shadow: 0 0 2px 0 rgba(#363545, 0.3);
   overflow: scroll;
 }
@@ -40,6 +40,9 @@
           flex: 1;
           order: 2;
           margin-left: 16px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .icon-chevron {

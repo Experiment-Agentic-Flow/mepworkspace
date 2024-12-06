@@ -19,6 +19,7 @@ import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effects';
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import * as quantityTakeoffQuery from './quantity-takeoff-manager.selectors';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -88,7 +89,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ annotationTakeoffIds: ['item1', 'item2'] }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ quantityTakeoffIds: ['item1', 'item2'] }));
     });
 
     it('should emit error on failure', () => {
@@ -275,6 +276,27 @@ describe('QuantityTakeoffManagerEffects', () => {
     expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
   });
 
+  describe('updateItemType$', () => { 
+    it('should set the quantity takeoff ids to be deleted', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const updateItemTypeRequest = {
+        estimateId: 'estimateId',
+        proposedItemTypeChange : QuantityTakeoffItemType.door,
+        itemId: 'itemId',
+      };
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      spyOn(service, 'fetchNonApplicableQuantityTakeoffIdsByItemType').and.returnValue(of(['id1', 'id2']));
+
+      effect.updateItemType$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.updateItemType({ updateItemTypeRequest }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: ['id1', 'id2'] }));
+    });
+  });
+
+
   describe('loadColumnOptions$', () => {
     it('should dispatch columnOptionsLoaded', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
@@ -290,6 +312,16 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.loadColumnOptions({ estimateId: 'estimateId' }));
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.columnOptionsLoaded({ columnOptions }));
+    });
+  });
+
+  describe('drawingSelected$', () => {
+    it('should set drawing selected to true', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      effect.drawingSelected$.subscribe((action) => emits.push(action));
+      actions$.next(DrawingsEvents.drawingSelected);
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
     });
   });
 

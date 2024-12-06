@@ -7,6 +7,7 @@ import { QuantityTakeoffService } from '../../services/quantity-takeoff.service'
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -16,13 +17,14 @@ export class QuantityTakeoffManagerEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
+
   deleteTakeoffItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
         this.quantityTakeoffService.deleteTakeoffItem(action.id).pipe(
-          map((annotationTakeoffIds) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ annotationTakeoffIds });
+          map((quantityTakeoffIds) => {
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds });
           }),
           catchError(() => {
             this.toastService.error(
@@ -56,6 +58,7 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
   restoreQuantity$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.restoreQuantity),
@@ -68,6 +71,22 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
+
+  updateItemType$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.updateItemType),
+      switchMap((action) => {
+        return this.quantityTakeoffService
+          .fetchNonApplicableQuantityTakeoffIdsByItemType(action.updateItemTypeRequest)
+          .pipe(
+            map((quantityTakeoffIds) => {
+              return QuantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: quantityTakeoffIds });
+            })
+          );
+      })
+    )
+  );
+
   loadColumnOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.loadColumnOptions),
@@ -77,6 +96,15 @@ export class QuantityTakeoffManagerEffects {
             return QuantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
           })
         );
+      })
+    )
+  );
+
+  drawingSelected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsEvents.drawingSelected),
+      map(() => {
+        return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
     )
   );

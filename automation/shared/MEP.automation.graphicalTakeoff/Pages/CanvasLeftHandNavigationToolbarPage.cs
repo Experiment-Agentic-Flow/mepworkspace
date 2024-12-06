@@ -21,6 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasDrawingListDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
     private By _byCanvasDrawingsList = By.Id("drawingsList");
     private By _byCanvasPanButton = By.Id("canvasToolPan");
+    private By _byCanvasSelectButton = By.Id("canvasToolSelect");
     private By _byCloseLeftHandPanelButton = By.Id("closeLeftCanvasPanelBtn");
     private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
@@ -50,6 +51,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickCanvasDrawingsList() => ActionsHelper.Click(_byCanvasDrawingsList);
 
     public void ClickCanvasPanButton() => ActionsHelper.Click(_byCanvasPanButton);
+
+    public void ClickCanvasSelectButton() => ActionsHelper.Click(_byCanvasSelectButton);
 
     public void ClickCloseLeftHandSidePanelButton() => ActionsHelper.Click(_byCloseLeftHandPanelButton);
 

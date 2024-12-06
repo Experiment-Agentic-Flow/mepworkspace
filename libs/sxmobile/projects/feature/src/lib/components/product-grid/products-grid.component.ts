@@ -1,14 +1,12 @@
-import { Component, Input } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
-  ProductItem,
+  ProductListConfig,
   ProductTilePosition,
   ProductTileType,
-  VirtualProduct
-} from "@hcworkspace/sxmobile/projects/model";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { filter, withLatestFrom } from "rxjs/operators";
-import { Subject, takeUntil } from "rxjs";
-import { ProductListScrollService } from "../../services/product-list-scroll.service";
+  VirtualProduct,
+} from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { ProductListScrollService } from '../../services/product-list-scroll.service';
 
 @Component({
   selector: 'mep-products-grid',
@@ -16,60 +14,57 @@ import { ProductListScrollService } from "../../services/product-list-scroll.ser
   styleUrl: './products-grid.component.scss',
 })
 export class ProductsGridComponent {
-  @Input() perPage: number;
-  @Input() itemHeight: number;
-  @Input() itemWidth: number;
+  @Input() items: ProductItem[] = [];
+  @Input() currentPage: number;
   @Input() columns: number;
-  @Input() rows: number;
-  @Input() margin: number;
+  @Input() config: ProductListConfig;
+  @Output() loadProducts = new EventEmitter<boolean>();
+
   @Input() cardView: boolean;
   @Input() cardImageWrapperHeight: number;
   @Input() mobileView: boolean;
-
-  items: ProductItem[] = [];
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
 
-  startFrom = 0;
   containerHeight = 0;
-  containerWidth = 0;
+  containerWidth: string = '0';
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
-
-  currentPage = 1;
-  totalPages = 0;
-  firstLoadCompleted = false;
-  private searchQuery: string = '';
-  private readonly unsubscribe$ = new Subject<void>();
+  scrollPadding = 0;
+  @ViewChild('productContainer') productContainer: ElementRef;
+  @Output() onscrollend = new EventEmitter<boolean>();
+  private scrollTimeout;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductTilePosition = ProductTilePosition;
-  constructor(
-    private productListScrollService: ProductListScrollService,
-    private projectsFacade: SxmobileProjectsFacade
-  ) {}
+  constructor(private productListScrollService: ProductListScrollService) {}
 
-  setEndIndex() {
-    this.endIndex = this.rows * this.columns;
+  initGrid() {
+    this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
+    this.isLoading = false;
+    this.productListScrollService.init(this.config, this.items.length, this.columns);
+    this.buildContainer();
   }
 
   onScroll(event: Event) {
-    if (!this.isLoading) {
-      const viewport = event.target as HTMLElement;
-      const scrollTop = viewport.scrollTop;
-      const rangeStart = scrollTop;
-      const rangeEnd = scrollTop + this.containerHeight;
+    const viewport = event.target as HTMLElement;
+    const scrollTop = viewport.scrollTop;
+    const rangeStart = scrollTop;
+    const rangeEnd = scrollTop + this.containerHeight;
 
-      this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
-      this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
+    this.startIndex = this.productListScrollService.getStartIndex(rangeStart);
+    this.endIndex = this.productListScrollService.getEndIndex(rangeEnd);
 
-      if (this.endIndex - this.columns < this.items.length) {
-        this.setVirtualItems(this.startIndex, this.endIndex);
-      }
+    if (this.endIndex - this.columns < this.items.length) {
+      this.setVirtualItems(this.startIndex, this.endIndex);
     }
+    if (this.endIndex / this.config.perPage >= this.currentPage) {
+      this.isLoading = true;
+      this.loadProducts.emit(true);
+    }
+    this.onScrollEnd();
   }
-
   setVirtualItems(startIndex: number, endIndex: number) {
     this.virtualItems = [];
     for (let index = startIndex; index < endIndex; index++) {
@@ -77,7 +72,6 @@ export class ProductsGridComponent {
       const col = this.productListScrollService.getCol(index);
       const offsetTop = this.productListScrollService.getOffsetTop(row);
       const offsetLeft = this.productListScrollService.getOffsetLeft(col);
-
       const data = this.items[index];
       if (data) {
         this.virtualItems.push({
@@ -86,93 +80,32 @@ export class ProductsGridComponent {
           data,
         });
       }
-      this.loadNext(index);
     }
-  }
-
-  loadNext(index: number) {
-    if (index + 1 === this.startFrom + this.perPage) {
-      this.isLoading = true;
-      this.currentPage++;
-      this.loadItems(this.searchQuery, this.currentPage, this.perPage);
-      this.startFrom += this.perPage;
-    } else {
-      this.isLoading = false;
-    }
-  }
-
-  loadItems(searchQuery: string, startIndex: number, perPage: number) {
-    this.projectsFacade.loadListProducts(searchQuery, startIndex, perPage);
-  }
-
-  subscribeOnProducts() {
-    this.projectsFacade.allListProducts$
-      .pipe(
-        filter((paginated) => paginated !== undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((paginated) => (this.totalPages = paginated.totalPages)); // todo replace with selector getListProductsTotalItems
-    this.projectsFacade.allListProductsItems$
-      .pipe(
-        filter((listProducts) => listProducts !== undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((listProducts: ProductItem[]) => {
-        if (!this.firstLoadCompleted && listProducts?.length) {
-          this.firstLoadCompleted = true;
-          this.projectsFacade.setupProductsFacets();
-        }
-        if (!listProducts?.length) {
-          this.totalHeight = 0;
-          this.containerWidth = 0;
-          this.containerHeight = 0;
-          return;
-        }
-        this.items.push(...listProducts);
-        this.init();
-      });
-  }
-
-  subscribeOnSearch() {
-    this.projectsFacade.startProductsLoad$
-      .pipe(
-        filter(startProductsLoad => startProductsLoad),
-        withLatestFrom(this.projectsFacade.searchQuery$.pipe(filter(searchQuery => searchQuery !== undefined && searchQuery !== null))),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([, searchQuery]) => {
-        this.searchQuery = searchQuery;
-        this.items = [];
-        this.virtualItems = [];
-        this.loadItems(this.searchQuery, this.currentPage, this.perPage);
-      });
-  }
-
-  init() {
-    this.isLoading = false;
-    this.productListScrollService.init(
-      this.itemHeight + this.margin,
-      this.itemWidth,
-      this.columns,
-      this.rows,
-      this.margin,
-      this.items.length
-    );
-    this.buildContainer();
   }
 
   buildContainer() {
-    this.totalHeight += this.productListScrollService.getTotalHeight();
-    this.containerWidth = this.productListScrollService.getContainerWidth();
+    this.totalHeight = this.productListScrollService.getTotalHeight();
+    const containerWidthCalculation = this.productListScrollService.getContainerWidth(this.scrollPadding);
+    this.containerWidth = this.cardView ? `${containerWidthCalculation}px` : 'auto';
     this.containerHeight = this.productListScrollService.getContainerHeight();
-    const requiredHeight = this.productListScrollService.getRequiredHeight();
-    if (this.containerHeight > requiredHeight) {
-      this.containerHeight = requiredHeight;
-    }
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
+  resetGrid() {
+    this.startIndex = 0;
+    this.endIndex = this.config.rows * this.columns;
+    this.virtualItems = [];
+    this.items = [];
+    this.containerHeight = 0;
+    this.totalHeight = 0;
+  }
+
+  onScrollEnd() {
+    if (this.scrollTimeout) {
+      clearTimeout(this.scrollTimeout);
+    }
+    this.scrollTimeout = setTimeout(() => {
+      this.onscrollend.emit(true);
+    }, 200);
   }
 }

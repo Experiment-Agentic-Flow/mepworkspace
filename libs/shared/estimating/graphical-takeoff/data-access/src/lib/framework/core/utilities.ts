@@ -1,8 +1,6 @@
 import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   FabricAnnotation,
@@ -17,7 +15,6 @@ import { Object as FabricObject } from 'fabric/fabric-impl';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveCanvasService } from '../+state/active.canvas.service';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { StateService } from '../../application-services/state.service';
 import Config from '../config/config';
@@ -39,12 +36,10 @@ export default class Utilities implements OnDestroy {
   private static borderOverride: { color: string; scaleFactor: number };
 
   constructor(
-    private autocountApi: AutocountApi,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private decoration: Decoration,
-    private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private localizationUtilities: LocalizationUtilities
@@ -233,6 +228,9 @@ export default class Utilities implements OnDestroy {
     }
 
     object.selectable = this.canObjectBeSelected(object);
+    if (!object.selectable && object.canvas?.getActiveObjects().includes(object)) {
+      object.canvas.discardActiveObject();
+    }
   }
 
   private canObjectBeSelected(object: any) {
@@ -245,22 +243,15 @@ export default class Utilities implements OnDestroy {
       return false;
     }
 
-    if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
+    if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled() && object.takeoffId) {
       return false;
     }
 
+    const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
     if (
-      this.activeCanvasService.takeoffInProgress?.isLinkToEstimatingStep &&
-      !this.annotationObjectInfo.canBeLinkedWithEstimating(
-        object,
-        this.activeCanvasService.takeoffInProgress.annotationGroupType
-      )
+      takeoffInProgress?.isLinkToEstimatingStep &&
+      !this.annotationObjectInfo.canBeLinkedWithEstimating(object, takeoffInProgress.annotationGroupType)
     ) {
-      return false;
-    }
-
-    const autocountContext = this.autocountApi.activeContext();
-    if (autocountContext.type === AutocountContextType.ReviewingOnDrawing) {
       return false;
     }
 
@@ -313,42 +304,6 @@ export default class Utilities implements OnDestroy {
         hasBorders: false,
       });
     });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  static showAnnotations() {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
-
-    objects.forEach((object) => {
-      if (object.hidden !== true) {
-        object.set({ visible: true });
-
-        if (object.decorations) {
-          object.showDecorations(true);
-        }
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  /**
-   * hide annotations on canvas except provided group types.
-   * @param exceptGroupTypes except group types
-   */
-  hideAnnotations(exceptGroupTypes: string[]) {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
-
-    objects.forEach((object) => {
-      if (!exceptGroupTypes.includes(object.groupType)) {
-        object.set({ visible: false });
-
-        if (object.decorations) {
-          object.showDecorations(false);
-        }
-      }
-    });
-
     ActiveCanvas.canvas.requestRenderAll();
   }
 

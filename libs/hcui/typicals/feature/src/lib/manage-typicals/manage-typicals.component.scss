@@ -1,13 +1,97 @@
+@import 'trimbleThemes/theme.scss';
+
 ::ng-deep .manage-typicals-dialog {
-  .dx-popup-normal{
+  .dx-popup-normal {
     padding: 0;
   }
 }
 
+::ng-deep .dx-popup-content.dx-popup-content-scrollable {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  height: 100%;
+  padding-left: 0px;
+  padding-right: 0px;
+}
+
+::ng-deep .dx-popup-title {
+  .dx-toolbar-item-content {
+    font-size: 18px;
+    line-height: 28px;
+    padding: 8px 0px 8px 0px;
+  }
+}
+
+.close-icon-holder {
+  height: 34px;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  padding: 0px;
+  color: $col_gray_7;
+  background-color: $col_white;
+}
+
+mep-typical-items-grid {
+  flex: 4;
+  width: 100%;
+}
+
+mep-work-breakdown-quantity-grid {
+  flex-grow: initial;
+  width: 100%;
+}
+
+::ng-deep .dx-popup-bottom.dx-toolbar {
+  border-top: 1px solid $col_gray_0;
+  height: 63px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 #manageTypicalsForm {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-around;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
   .typicals-name.form-group {
-    margin-left: 1rem;
-    padding-right: 1rem;
-    width: 40%;
+    padding-right: 16px;
+    padding-left: 16px;
+    width: 41%;
+
+    .theme-input-label {
+      font-size: 12px;
+      line-height: 18px;
+      display: block;
+    }
+
+    #typicalsName {
+      border-radius: 4px;
+      border: 1px solid $col_gray_6;
+      width: 560px;
+    }
+  }
+
+  ::ng-deep #itemsAccordion,
+  ::ng-deep #workBreakdownAccordion {
+    .dx-scrollbar-vertical .dx-scrollbar-hoverable,
+    .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover,
+    .dx-scrollbar-vertical .dx-scrollable-scroll,
+    .dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active {
+      width: 8px !important;
+    }
+
+    .dx-scrollbar-horizontal .dx-scrollbar-hoverable,
+    .dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-state-hover,
+    .dx-scrollbar-horizontal .dx-scrollable-scroll,
+    .dx-scrollbar-horizontal.dx-scrollbar-hoverable.dx-scrollable-scrollbar-active {
+      height: 8px !important;
+    }
   }
 }
