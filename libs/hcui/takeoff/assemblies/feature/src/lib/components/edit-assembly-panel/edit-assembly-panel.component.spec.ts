@@ -14,10 +14,10 @@ import {
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { AssemblyTakeoffDetailComponent } from 'libs/hcui/takeoff/assemblies/feature/src/lib/components/assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
+import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 describe('EditAssemblyPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade);
@@ -84,7 +84,7 @@ describe('EditAssemblyPanelComponent', () => {
       const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
       stateService.currency$ = of('');
       let assemblyFacade = TestBed.inject(AssemblyFacade);
-      spyOn(assemblyFacade, 'takeoffEdited');
+      jest.spyOn(assemblyFacade, 'takeoffEdited').mockImplementation();
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
 
       const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
@@ -259,7 +259,7 @@ describe('EditAssemblyPanelComponent', () => {
       const takeoffForm = { setErrors: () => {} };
       fixture.componentInstance.detailComponent  = { takeoffForm } as any;
 
-      spyOn(takeoffForm, 'setErrors');
+      jest.spyOn(takeoffForm, 'setErrors').mockImplementation();
       fixture.componentInstance.ngAfterViewInit();
       tick(101);
       

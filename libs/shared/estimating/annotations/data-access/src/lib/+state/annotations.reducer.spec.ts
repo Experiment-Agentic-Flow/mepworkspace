@@ -2263,6 +2263,19 @@ describe('Annotations Reducer', () => {
         expect(annotation.takeoffId).toEqual(mockNewAnnotationGroup1.estimateLineItemId);
       });
     });
+
+    it('should reset current annotation in progress', () => {
+      const state: AnnotationsState = {
+        ...initialState,
+        currentAnnotation: {},
+      } as AnnotationsState;
+
+      const action = annotationsActions.updateAnnotationGroupSuccess({} as AnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.currentAnnotation).toBeNull();
+    });
   });
 
   describe('updateLinkedViewAnnotationSuccess', () => {
@@ -2723,29 +2736,6 @@ describe('Annotations Reducer', () => {
 
       expect(result.currentDrawingCompareMatrix).toBeNull();
       expect(result.isDrawingAlignError).toBeFalse();
-    });
-  });
-
-  describe('cloneAndUnlinkAnnotations', () => {
-    it('cloneAndUnlinkAnnotations should reset isCloneAndUnlinkAnnotationsComplete and isCloneAndUnlinkAnnotationsError', () => {
-      const action = annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
-      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
-    });
-
-    it('cloneAndUnlinkAnnotationsSuccess should set isCloneAndUnlinkAnnotationsComplete to true', () => {
-      const action = annotationsActions.cloneAndUnlinkAnnotationsSuccess();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(true);
-      expect(result.isCloneAndUnlinkAnnotationsError).toBe(false);
-    });
-
-    it('cloneAndUnlinkAnnotationsError should set isCloneAndUnlinkAnnotationsError to true', () => {
-      const action = annotationsActions.cloneAndUnlinkAnnotationsError();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.isCloneAndUnlinkAnnotationsComplete).toBe(false);
-      expect(result.isCloneAndUnlinkAnnotationsError).toBe(true);
     });
   });
 

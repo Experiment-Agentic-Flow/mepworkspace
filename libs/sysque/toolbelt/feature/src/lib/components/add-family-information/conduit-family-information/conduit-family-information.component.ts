@@ -87,10 +87,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   //#region Private members
 
-  private alertHeight = 885;
-  private withoutAlertHeight = 815;
   private selectedSizeRangeData: SysqueSizeRangeItemsVM[] = [];
- 
 
   public get alert(): IAlert {
     return {
@@ -103,7 +100,8 @@ export class ConduitFamilyInformation implements OnInit {
   //#endregion
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) {}
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
+  ) {}
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
@@ -122,7 +120,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   /**
    * Lifecycle hook that is called when the component is destroyed.
-   * It removes the event listener for the 'storage' event.
+   * It removes the event listener for the 'storage' event.isHangerVisible
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
@@ -161,8 +159,15 @@ export class ConduitFamilyInformation implements OnInit {
   private propertiesInit(): void {
     this.propertiesListItems = [
       {
-        label: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
-        value: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd) ? '' : this.item.fittingType,
+        label:
+          this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd)
+            ? GlobalConstants.CONDUIT_NAME_LABEL
+            : GlobalConstants.ITEM_TYPE_LABEL,
+        value: this.item.isFromDuplicate
+          ? ''
+          : this.item.itemType === 'ElectricalTypeItems'
+            ? this.item.name
+            : this.item.fittingType,
         isEditable: this.item.isFromDuplicate || (this.item.itemType === 'ElectricalTypeItems' && this.item.isFromAdd),
       },
       {
@@ -176,7 +181,7 @@ export class ConduitFamilyInformation implements OnInit {
       this.propertiesListItems.push({
         label: GlobalConstants.MATERIAL_LABEL,
         value: this.item.material,
-        isEditable: !this.item.isFromEdit && !this.item.isFromAdd,
+        isEditable: !this.item.isFromEdit && !this.item.isFromAdd && !this.item.isFromDuplicate,
       });
     }
 
@@ -205,8 +210,9 @@ export class ConduitFamilyInformation implements OnInit {
           : Number(this.item.length),
         isMetric: this.isMetric,
         height: '30',
-        width: '100',
-        minValue: 0
+        width: '120',
+        minValue: 0,
+        isInFeet: !this.isMetric,
       },
     ];
   }
@@ -247,15 +253,20 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public connectorsInit(): void {
-    if(this.item.connectorCount === 0) {
+    if (this.item.connectorCount === 0) {
+      return;
+    }
+    if(this.item.hangerAsFitting) {
+      this.isHangerVisible = false;
+      this.areConnectorsVisible = false;
       return;
     }
     const itemConnectors = this.item.connectors;
     let selectedConnectors = [];
     if (itemConnectors) {
-      selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+      selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     }
-   
+
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
@@ -263,10 +274,11 @@ export class ConduitFamilyInformation implements OnInit {
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map(x => x.connector),
+        data: connectors.map((x) => x.connector),
         selectedValue: Array.isArray(selectedConnectors)
-        ? connectors?.find(x => x.connector === selectedConnectors[i])?.connector
-        : connectors?.find(x => x.connector === selectedConnectors)?.connector,      });
+          ? connectors?.find((x) => x.connector === selectedConnectors[i])?.connector
+          : connectors?.find((x) => x.connector === selectedConnectors)?.connector,
+      });
     }
   }
 
@@ -309,16 +321,18 @@ export class ConduitFamilyInformation implements OnInit {
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
-    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
-      this.item.sizeRange
-    );
-    this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter(x => x.isChecked === 1);
+    if(this.item.sizeRange){
+      this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
+        this.item.sizeRange
+      );
+      this.selectedSizeRangeData = this.dataGrid.sizeRangeItems?.filter((x) => x.isChecked === 1);
+    }
   }
 
   private hangerInit(): void {
     this.isHangerVisible =
-      (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
-        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS))
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.IMPERIAL_HANGERS) ||
+      this.item.itemPath.toLocaleLowerCase().includes(GlobalConstants.METRIC_HANGERS);
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
@@ -376,7 +390,12 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    let selectedConnectors;
+    if(this.item.connectors === null) {
+      selectedConnectors = [];
+    } else {
+      selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    }
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -472,7 +491,7 @@ export class ConduitFamilyInformation implements OnInit {
     }
     if (this.isElectricalTypeItems && this.selectedSizeRangeData?.length === 0) {
       this.showAlert(GlobalConstants.PLEASE_SELECT_AT_LEAST_ONE_SIZE, AlertStatus.Warning);
-      return false
+      return false;
     }
     return true;
   }
@@ -534,17 +553,16 @@ export class ConduitFamilyInformation implements OnInit {
       item.fittingType = data.FittingType;
       item.isEquipment = data.IsEquipment;
     }
-    if(data.IsFromAdd){
+    if (data.IsFromAdd) {
       item.sizeRange = data.SizeRange;
       item.id = data.Id;
       item.manufacturer = data.Manufacturer;
       item.fittingType = data.FittingType;
-    }
-    
+    } 
+    item.connectorCount = data.ConnectorCount;
     item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
-    item.connectorCount = data.ConnectorCount;
     item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
@@ -574,11 +592,14 @@ export class ConduitFamilyInformation implements OnInit {
   //Apply the changes made in the dialog
   public applyCreateServiceTypeChanges(): void {
     //apply the changes
-    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(
+      this.item,
+      this.createServiceTypeDialogConfig
+    );
     this.serviceTypePlaceholder = this.serviceTypeName = this.createServiceTypeDialogConfig.serviceTypeName;
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
-     //close the dialog
-     this.closeCreateServiceTypeDialog();
+    this.serviceTypeData = this.item.serviceTypes.map((x) => x.ServiceName);
+    //close the dialog
+    this.closeCreateServiceTypeDialog();
     //save in the backend the new service type
     this.addFamilyInformationFacade.saveServiceType(serviceType);
   }
@@ -607,7 +628,7 @@ export class ConduitFamilyInformation implements OnInit {
       return;
     }
     this.serviceTypePlaceholder = this.serviceTypeName = this.item.serviceType = '<None>';
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes.map((x) => x.ServiceName);
     //close the dialog
     this.closeDeleteServiceTypeDialog();
     //delete in the backend the service type

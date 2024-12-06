@@ -14,13 +14,13 @@
   style="display: flex; flex-direction: column; z-index: 1; position: relative"
 >
   <div class="result-container">
-    <div class="result-items-container" *ngFor="let item of this.resultInformation">
+    <div class="result-items-container" *ngFor="let item of resultInformation; index as i">
       <div class="result-item-container">
         <div class="mds-btn-img">
           <div class="mds-btn">
             <img
               class="img-borderless"
-              id="f_{{ item.FittingId }}"
+              id="f_{{ i }}"
               src="{{ item.ImagePath }}"
               style="transform: rotate(0deg)"
               alt="logo"
@@ -29,7 +29,7 @@
           <div class="image-label">{{ item.NameResult }}</div>
           <dx-context-menu
             [dataSource]="item.sizes"
-            target="#f_{{ item.FittingId }}"
+            target="#f_{{ i }}"
             (onItemClick)="itemClick($event, item)"
           >
             <div *dxTemplate="let e of 'item'">
@@ -44,12 +44,7 @@
       </div>
     </div>
   </div>
-  <button
-    id="showMoreBnt"
-    *ngIf="showMoreBtn()"
-    class="show-more-button-enable"
-    (click)="getNext()"
-  >
+  <button id="showMoreBnt" *ngIf="showMoreBtn()" class="show-more-button-enable" (click)="getNext()">
     <div class="show-more-label-enable">Show More..</div>
   </button>
 </div>

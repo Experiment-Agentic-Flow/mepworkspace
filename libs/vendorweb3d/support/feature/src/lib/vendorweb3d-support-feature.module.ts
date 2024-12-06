@@ -1,0 +1,59 @@
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { Route, RouterModule } from '@angular/router';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { featureScopeFactory } from './transloco.scope';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SupportComponent } from './containers/support/support.component';
+import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
+import { HelpComponent } from './components/help/help.component';
+import { DxButtonModule, DxTextAreaModule, DxTextBoxModule } from 'devextreme-angular';
+import { HelpTextBlockComponent } from './components/help/help-text-block/help-text-block.component';
+import { ContactUsComponent } from './components/contact-us/contact-us.component';
+import { ContactUsBlockComponent } from './components/contact-us/contact-us-block/contact-us-block.component';
+import { ContactUsFormComponent } from './components/contact-us/contact-us-form/contact-us-form.component';
+
+export const supportRoutes: Route[] = [
+  {
+    path: '',
+    component: SupportComponent,
+    children: [
+      { path: 'help', component: HelpComponent },
+      { path: 'contact-us', component: ContactUsComponent },
+    ],
+  },
+];
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule.forChild(supportRoutes),
+    DxTextBoxModule,
+    DxTextAreaModule,
+    SharedMepAuthenticateDataAccessModule,
+    SharedLegacyUiModule,
+    SharedLegacyUtilsCommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    TranslocoDirective,
+    Vendorweb3dSharedFeatureModule,
+    Vendorweb3dHomePageFeatureModule,
+    DxButtonModule,
+  ],
+  declarations: [SupportComponent, HelpComponent, HelpTextBlockComponent, ContactUsComponent, ContactUsBlockComponent, ContactUsFormComponent],
+  exports: [],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+})
+export class Vendorweb3dSupportFeatureModule {}

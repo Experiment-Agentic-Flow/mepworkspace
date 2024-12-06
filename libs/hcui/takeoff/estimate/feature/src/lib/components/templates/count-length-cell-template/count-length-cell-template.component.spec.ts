@@ -6,6 +6,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { CountLengthCellTemplateComponent } from './count-length-cell-template.component';
 import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

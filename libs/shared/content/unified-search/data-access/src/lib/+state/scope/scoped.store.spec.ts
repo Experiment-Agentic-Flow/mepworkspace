@@ -3,7 +3,6 @@ import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of, ReplaySubject } from 'rxjs';
-import { initialFilterState } from '../filters/search-filter.reducer';
 import { initialSearchState } from '../search/search.reducer';
 import { getSearchTerm } from '../search/search.selectors';
 import { createActionWithScope } from './scope.actions';
@@ -13,6 +12,7 @@ import { ScopedStore } from './scoped.store';
 describe('ScopedStore', () => {
   const scopeKey = 'scopeA';
   beforeEach(() => {
+    jest.clearAllMocks();
     const initialState = {
       contentSearch: {
         ['scopeA']: { search: { ...initialSearchState, searchTerm: 'search-term-a' } },
@@ -35,7 +35,7 @@ describe('ScopedStore', () => {
 
   it('should dispatch actions with the current feature scope', () => {
     const store = TestBed.inject(Store);
-    store.dispatch = jasmine.createSpy('dispatch');
+    store.dispatch = jest.fn().mockName('dispatch');
     const subject = TestBed.inject(ScopedStore);
     const mockAction = createAction('[TESTING] MOCK_ACTION');
     subject.dispatch(mockAction);

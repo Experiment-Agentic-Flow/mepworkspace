@@ -19,7 +19,13 @@
     "noScaleSet": "Kein Massstab gesetzt",
     "scaleDetected": "Scale was automatically detected",
     "scaleNotDetected": "Scale could not be detected automatically",
-    "calibrateDrawing": "Zeichnung kalibrieren"
+    "calibrateDrawing": "Zeichnung kalibrieren",
+    "drawingsConvertedProgressText": "[{{drawingsConverted}} of {{totalDrawingToConvert}} converted]",
+    "drawingsText": "[Drawings]",
+     "drawingsConverted": "[drawings converted]",
+    "drawingsSuccessfullyConverted": "[drawings successfully converted.]",
+     "conversionsFailed": "[conversions failed]",
+    "drawingsFailedConversion": "[drawings failed conversion.]"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -83,9 +89,11 @@
     "description": "[Some of your drawings failed the versioning process. You can retry the failed versions here.]",
     "retryFailedVersions": "[Retry Failed Versions]",
     "failures": "[Failures]",
+    "successes": "[Successes]",
     "close": "[Close]",
     "drawingVersioningSuccess": "[{{totalDrawings}} drawings have been successfully versioned and annotations copied.]",
-    "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]"
+    "progressDialogText": "[Processing versioning - {{requestsCompleted}} of {{totalRequests}} drawings completed...]",
+    "cancelDialogText": "[Canceling - {{requestsCompleted}} of {{totalRequests}} drawings completed...]"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",

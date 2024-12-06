@@ -242,7 +242,7 @@ describe('GraphicalTakeoffStateService', () => {
     const deleteInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
+      annotationGroupIdList: ['annotationGroupId1'],
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
@@ -334,20 +334,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.isPrimaryDrawingDetached$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set isPrimaryDrawingDetachable$ from LiceseFacade', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureSplitPrimaryDrawing$ = of(testcase);
-
-      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-      const emit = [];
-      subject.isPrimaryDrawingDetachable$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

@@ -71,6 +71,14 @@ const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsS
   return state.convertingList;
 });
 
+const getTotalDrawingsToConvert = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.totalDrawingsToConvert;
+});
+
+const getDrawingsConverted = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.drawingsConverted;
+});
+
 const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
   if (isLoaded) {
     const drawingsWithScale = state.drawingsList.filter((drawing) => drawing.scaleId);
@@ -148,8 +156,6 @@ const getSuggestedScale = createSelector(getScales, getCalibratedDrawingScale, (
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
 
-const getIsDrawingSwapComplete = createSelector(getDrawingsState, (state) => state.isDrawingSwapComplete);
-const getIsDrawingSwapError = createSelector(getDrawingsState, (state) => state.isDrawingSwapError);
 
 const getLoadDrawingsWithAnnotationsSuccess = createSelector(
   getDrawingsState,
@@ -290,28 +296,22 @@ export const drawingsQuery = {
   getCalibratedDrawingScale,
   getSuggestedScale,
   getIsDigitalDrawing,
-  getIsDrawingSwapComplete,
-  getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,
   getActiveSort,
-
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
   getBusy,
-
   getDrawingsListFilterText,
-
   getRenameContext,
-
   getDrawingOverlayList,
   getDrawingsRealigned,
-
   getCurrentDrawingsSelection,
-
   getCurrentActiveDrawings,
   getCurrentActiveAndInactiveDrawings,
   getActiveDrawingsFilesAndFolders,
   getActiveAndInactiveDrawingsFilesAndFolders,
   getUnmanagedActiveDrawings,
   getUnmanagedActiveAndInactiveDrawings,
+  getTotalDrawingsToConvert,
+  getDrawingsConverted,
 };

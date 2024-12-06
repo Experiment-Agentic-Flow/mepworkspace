@@ -2,15 +2,15 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
+import { Store } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BreakdownsPayload } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
-import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
+import { CLOSEOUT_FEATURE_KEY, CloseoutPartialState, LaborSection } from './closeout.reducer';
 
 @Injectable()
 export class CloseoutEffects {
@@ -19,7 +19,7 @@ export class CloseoutEffects {
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
     private closeoutService: CloseoutService
-  ) { }
+  ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
   loadLabor$ = createEffect(() =>
@@ -73,11 +73,13 @@ export class CloseoutEffects {
       fetch({
         run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
           const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getTotalLaborUsingLineItemData(stateEstimate.selectedEstimate.id, action.payload).pipe(
-            map((data) => {
-              return new CloseoutActions.TotalLaborLoaded(data);
-            })
-          );
+          return this.closeoutService
+            .getTotalLaborUsingLineItemData(stateEstimate.selectedEstimate.id, action.payload)
+            .pipe(
+              map((data) => {
+                return new CloseoutActions.TotalLaborLoaded(data);
+              })
+            );
         },
         onError: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, error) => {
           console.error('Error', error);
@@ -716,14 +718,12 @@ export class CloseoutEffects {
             return CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemSuccess({ totalLabor, totalPrice });
           }),
           catchError((error) => {
-
             return of(CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemFailure({ error }));
           })
         );
       })
     )
   );
-
 
   loadLaborDetailFromLineItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -1160,10 +1160,7 @@ export class CloseoutEffects {
   createLineItemPayload$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.createLineItemPayload),
-      withLatestFrom(
-        this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
-        this.closeoutFacade.lineItemBreakdowns$,
-      ),
+      withLatestFrom(this.closeoutFacade.lineItemTotalLaborAndTotalPrice$, this.closeoutFacade.lineItemBreakdowns$),
       switchMap(([action, lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
         const lineItemTotalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
         const lineItemTotalPrice = lineItemTotalLaborAndTotalPrice.totalPrice ?? 0;

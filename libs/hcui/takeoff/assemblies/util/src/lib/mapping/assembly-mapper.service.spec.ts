@@ -36,6 +36,13 @@ describe('AssemblyMapperService', () => {
     const assemblyItemContent = {
       catalog: 'item-catalog',
       catalogNumber: 'item-catalog-number',
+      finish: "finish",
+      material: "material",
+      installationType: "installationType",
+      color: "color",
+      itemProps : {
+        upc: "upc"
+      },
       assemblyItemFrequency: 10,
       assemblyItemCalculationBase: CalculationBaseType.Length,
       itemDescription: 'item-description',
@@ -66,6 +73,13 @@ describe('AssemblyMapperService', () => {
     const item = {
       id: 'item-id',
       discountMultiplier: 1,
+      componentProperties: {
+        finish: 'finish',
+        material: 'material',
+        installationType: 'installationType',
+        color: 'color',
+        upc: 'upc',
+      },
       estimateId: 'estimate-id',
       isAssembly: false,
       labor: 0,
@@ -130,7 +144,7 @@ describe('AssemblyMapperService', () => {
 
   it('should map a content item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    spyOn(subject, 'mapContentItemToAssemblyItem');
+    jest.spyOn(subject, 'mapContentItemToAssemblyItem').mockImplementation();
 
     const assemblyContent = mockAssemblyContent();
 
@@ -144,7 +158,7 @@ describe('AssemblyMapperService', () => {
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
-      items: jasmine.anything(),
+      items: expect.anything(),
       measureType: assemblyContent.measureType,
     });
 
@@ -153,7 +167,7 @@ describe('AssemblyMapperService', () => {
 
   it('should default the assembly items to be an empty array', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    spyOn(subject, 'mapContentItemToAssemblyItem');
+    jest.spyOn(subject, 'mapContentItemToAssemblyItem').mockImplementation();
 
     const assemblyContent = mockAssemblyContent();
     assemblyContent.children = undefined;
@@ -179,6 +193,13 @@ describe('AssemblyMapperService', () => {
       catalog: assemblyItemContent.catalog,
       calculationBase: assemblyItemContent.assemblyItemCalculationBase,
       catalogNumber: assemblyItemContent.catalogNumber,
+      componentProperties: {
+        finish: assemblyItemContent.finish,
+        material: assemblyItemContent.material,
+        installationType: assemblyItemContent.installationType,
+        color: assemblyItemContent.color,
+        upc: assemblyItemContent.itemProps?.upc,
+      },
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,
       itemId: assemblyItemContent.itemId,
@@ -289,6 +310,7 @@ describe('AssemblyMapperService', () => {
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
           calculationBase: CalculationBaseType.Length,
+          componentProperties: content[0].componentProperties,
           frequency: 3,
           frequencyManuallyChanged: false,
           itemDescription: assembly.itemDescription,
@@ -318,6 +340,7 @@ describe('AssemblyMapperService', () => {
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
           calculationBase: undefined,
+          componentProperties: content[1].componentProperties,
           frequency: 5,
           frequencyManuallyChanged: false,
           itemDescription: assembly.itemDescription,
@@ -412,7 +435,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         id: assemblyItem.estimateLineItemId,
         assemblyProperties: {
           itemFrequency: assemblyItem.frequency,

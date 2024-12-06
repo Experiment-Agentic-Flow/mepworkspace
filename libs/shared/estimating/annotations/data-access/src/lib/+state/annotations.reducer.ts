@@ -21,9 +21,6 @@ import {
   automaticallyAlignDrawingsSuccess,
   clearActiveCanvasCommand,
   clearSelectedAnnotations,
-  cloneAndUnlinkAnnotations,
-  cloneAndUnlinkAnnotationsError,
-  cloneAndUnlinkAnnotationsSuccess,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
   deleteAnnotationGroupByEstimateLineItemId,
@@ -119,8 +116,6 @@ export interface AnnotationsState {
     correlationId: string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
-  isCloneAndUnlinkAnnotationsComplete: boolean;
-  isCloneAndUnlinkAnnotationsError: boolean;
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
@@ -156,8 +151,6 @@ export const initialState: AnnotationsState = {
     correlationId: '',
   },
   currentDrawingCompareMatrix: null,
-  isCloneAndUnlinkAnnotationsComplete: false,
-  isCloneAndUnlinkAnnotationsError: false,
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
@@ -596,6 +589,7 @@ export function annotationsReducer(
         annotationGroups: [...updatedList, action.payload],
         annotationsSaved: buildAnnotationsSaved([group.id], group.drawingId, replacedAnnotationGroups),
         isAnnotationGroupUpdated: true,
+        currentAnnotation: null,
       };
       break;
     }
@@ -825,29 +819,6 @@ export function annotationsReducer(
         currentDrawingCompareMatrix: null,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
-      };
-      break;
-    }
-
-    case cloneAndUnlinkAnnotations.type: {
-      state = {
-        ...state,
-        isCloneAndUnlinkAnnotationsComplete: false,
-        isCloneAndUnlinkAnnotationsError: false,
-      };
-      break;
-    }
-    case cloneAndUnlinkAnnotationsSuccess.type: {
-      state = {
-        ...state,
-        isCloneAndUnlinkAnnotationsComplete: true,
-      };
-      break;
-    }
-    case cloneAndUnlinkAnnotationsError.type: {
-      state = {
-        ...state,
-        isCloneAndUnlinkAnnotationsError: true,
       };
       break;
     }

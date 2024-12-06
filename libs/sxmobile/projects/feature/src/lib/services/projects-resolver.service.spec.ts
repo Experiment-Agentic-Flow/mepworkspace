@@ -5,8 +5,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { of, Subject } from 'rxjs';
 import { ProjectsResolverService } from './projects-resolver.service';
-import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { ProjectsService } from "./projects.service";
+import { Paginated } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { ProjectsService } from './projects.service';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -18,8 +19,8 @@ describe('ProjectsResolverService', () => {
   const projectsServiceStub = {
     loadAllProjects: (pageNumber = 1, pageSize = 100) => {
       return of(pageNumber, pageSize);
-    }
-  }
+    },
+  };
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -59,7 +60,9 @@ describe('ProjectsResolverService', () => {
 
     service.resolve().subscribe((hasOrphans) => emits.push(hasOrphans));
     // Act
-    actions$.next(SxmobileProjectsActions.loadProjectsSuccess({ projects: {items: []} as Paginated<ProcurementProject>}));
+    actions$.next(
+      SxmobileProjectsActions.loadProjectsSuccess({ projects: { items: [] } as Paginated<ProcurementProject> })
+    );
 
     // Assert
     expect(emits[0]).toEqual(true);

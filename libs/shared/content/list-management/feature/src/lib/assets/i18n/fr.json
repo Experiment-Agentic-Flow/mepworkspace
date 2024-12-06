@@ -9,7 +9,8 @@
       "editListTooltip": "Renommer la liste",
       "editListTooltipDisabled": "Sélectionnez une liste à renommer",
       "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
-      "importItems": "Importer des articles"
+      "importItems": "Importer des articles",
+      "sanitizedItems": "Notification: éléments dont les données sont hors limites"
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
@@ -70,5 +71,12 @@
   "addListItem": {
     "addItemSuccess": "Ajouté avec succès à la liste",
     "addItemFailure": "Échec de l'ajout d'un élément à la liste"
+  },
+  "sanitizedItemsNotification": {
+    "header": "Notifications",
+    "title": "Éléments importés avec de nouvelles valeurs par défaut",
+    "description": "{{sanitizedItems}} éléments étaient hors limites et ont reçu des valeurs par défaut",
+    "acceptAll": "Accepter tout",
+    "view": "Voir"
   }
 }

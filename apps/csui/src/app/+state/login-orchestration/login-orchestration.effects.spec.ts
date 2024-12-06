@@ -215,55 +215,6 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  describe('ensureHVACIndustryIsSelected$ effect', () => {
-    it('should call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is not selected', () => {
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      jest.spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
-
-      const appSettings = {
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]
-      } as ApplicationSettings;
-
-      actions$ = hot('a', {
-        a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
-      });
-
-      subject.ensureHVACIndustryIsSelected$.subscribe();
-
-      expect(subject.ensureHVACIndustryIsSelected$).toSatisfyOnFlush(() => {
-        const expectedAppSettings = {
-          selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC]
-        } as ApplicationSettings;
-
-        expect(applicationSettingsFacade.buildApplicationSettingsByRegion).toHaveBeenCalledWith(expectedAppSettings);
-      });
-
-    });
-
-    it('should not call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is already selected', () => {
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      jest.spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
-
-      const appSettings = {
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]
-      } as ApplicationSettings;
-
-      actions$ = hot('a', {
-        a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
-      });
-
-      subject.ensureHVACIndustryIsSelected$.subscribe();
-
-      expect(subject.ensureHVACIndustryIsSelected$).toSatisfyOnFlush(() => {
-        expect(applicationSettingsFacade.buildApplicationSettingsByRegion).not.toHaveBeenCalled();
-      });
-    });
-  });
-
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');

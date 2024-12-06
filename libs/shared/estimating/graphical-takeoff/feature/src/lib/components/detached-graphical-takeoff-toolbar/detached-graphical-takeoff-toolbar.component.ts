@@ -1,12 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, effect, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
 
@@ -21,11 +19,41 @@ export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffTo
   @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
 
   constructor(
-    activeCanvasService: ActiveCanvasService,
+    drawingCompareApi: DrawingCompareApi,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     toolsService: ToolsService
   ) {
-    super(activeCanvasService, sharedGraphicalTakeoffFacade, true, toolsService);
+    super(drawingCompareApi, true, sharedGraphicalTakeoffFacade, toolsService);
+
+    effect(() => {
+      const isPointTextActive = this.sharedGraphicalTakeoffFacade.pointText();
+
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.togglePointText) {
+          tool.state = isPointTextActive;
+        }
+      });
+    });
+
+    effect(() => {
+      const isCrossHairEnabled = this.sharedGraphicalTakeoffFacade.isCrossHairEnabled();
+
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleCrosshair) {
+          tool.state = isCrossHairEnabled;
+        }
+      });
+    });
+
+    effect(() => {
+      const isPolarModeActive = this.sharedGraphicalTakeoffFacade.polarMode();
+
+      this.modeTools.forEach((tool) => {
+        if (tool.command === COMMAND.togglePolar) {
+          tool.state = isPolarModeActive;
+        }
+      });
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {

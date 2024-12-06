@@ -21,6 +21,7 @@
     "close": "Sluiten",
     "delete": "Verwijderen",
     "continue": "Doorgaan",
+    "goBack": "Terug",    
     "applyFields": "Velden toepassen",
     "deleteModel":{
       "deleteModelAndTakeoffItems": "Model en items verwijderen",
@@ -34,7 +35,12 @@
       "title": "Selecteer eigenschappen",
       "description": "Selecteer de eigenschappen uit de eerder geselecteerde itemtypen om te gebruiken tijdens het kwantificeren. Deze eigenschappen worden ook gebruikt om uw items met hoeveelheden te definiëren. Er kunnen maximaal <b>40 eigenschappen</b> worden geselecteerd.",
       "search": "Zoeken",
-      "numberOfPropertiesSelected": "eigenschappen geselecteerd"
+      "numberOfPropertiesSelected": "eigenschappen geselecteerd",
+      "listHeaders": {
+        "name": "Naam",
+        "propertySet": "Eigenschappenset",
+        "type": "Type"
+      }
     },
     "mapQuantities": {
       "title": "Hoeveelheden toewijzen",
@@ -54,6 +60,9 @@
     },    
     "selectContextMenu": {
       "all": "Alle"
+    },
+    "addModelTemplate": {
+      "templateDropdownLabel":"Template"
     },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"

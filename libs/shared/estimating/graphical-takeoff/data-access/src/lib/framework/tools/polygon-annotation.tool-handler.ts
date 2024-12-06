@@ -1,17 +1,16 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricAreaTakeoffAnnotation,
   FabricPolygonAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
@@ -91,7 +90,8 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.line);
     this.objectsToRemove.push(this.line);
 
-    ActiveRun.run = this.objectsToSave;
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToRemove);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
   onMouseMove(event) {
@@ -157,7 +157,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     const polygon = this.drawPolygon(polygonPoints) as FabricPolygonAnnotation | FabricAreaTakeoffAnnotation;
 
     if (this.sharedGraphicalTakeoffFacade.canvasTool().name === AnnotationGroupType.areaTakeoff) {
-      const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress;
+      const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
       const takeoffId =
         takeoffInProgress?.annotationGroupType === AnnotationGroupType.areaTakeoff ? takeoffInProgress.takeoffId : null;
 
@@ -186,7 +186,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.runStarted = false;
 
     this.canvas.remove(...this.objectsToRemove);

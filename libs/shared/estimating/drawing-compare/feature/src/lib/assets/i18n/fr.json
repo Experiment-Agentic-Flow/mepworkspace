@@ -52,6 +52,10 @@
     "finishButton": "Finir",
     "finishRealignButton": "Réaligner les dessins",
     "versusAbbreviation": "c."
+  },
+  "drawingNewVersion": {
+    "toastContent": "Ce dessin a été récemment versionné. Vous souhaitez le comparer à la version précédente et ajuster votre décollage ?",
+    "compareButton": "Comparer"
   }
 }
 

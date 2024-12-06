@@ -23,13 +23,13 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { LineGraphicsModule } from '../line-graphics';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { CreateServiceTypeModule } from '../create-service-type';
 import { DeleteServiceTypeModule } from '../delete-service-type';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('CableTrayFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -159,7 +159,7 @@ describe('CableTrayFamilyInformation', () => {
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueTextBoxDescriptionModule),
         MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),
@@ -895,7 +895,8 @@ describe('CableTrayFamilyInformation', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     // Act

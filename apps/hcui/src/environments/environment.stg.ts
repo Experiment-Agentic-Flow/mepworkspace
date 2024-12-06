@@ -1,8 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -48,7 +46,6 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
-  consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.stage.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
@@ -56,11 +53,8 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects/project',
-  favoriteURI: 'https://stg-services.trimbleplatform.ninja/inventories/favorite',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
-  itemManagerFolderURI: 'https://stg-services.trimbleplatform.ninja/inventories/folder',
-  itemManagerPartURI: 'https://stg-services.trimbleplatform.ninja/inventories/part',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
@@ -73,11 +67,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
-  workbenchRegionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
 
   mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
 

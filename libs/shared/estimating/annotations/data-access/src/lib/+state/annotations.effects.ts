@@ -541,44 +541,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  cloneAndUnlinkAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.cloneAndUnlinkAnnotations),
-      concatMap((action) => {
-        const { isDrawingSwapComplete$, isDrawingSwapError$ } = this.drawingsFacade;
-
-        const drawingSwapSuccess$ = combineLatest([isDrawingSwapComplete$, isDrawingSwapError$]).pipe(
-          filter(([isComplete, isError]) => isComplete || isError),
-          take(1),
-          map(([isComplete, isError]) => isComplete || !isError)
-        );
-
-        return drawingSwapSuccess$.pipe(
-          take(1),
-          concatMap((swapDrawingsSuccess) => {
-            if (swapDrawingsSuccess) {
-              // At this point the IDs for the original and revised drawings have been swapped in the drawings DB
-              // So the annotations that referenced the old/original drawing now reference the new/revised drawing
-              const newDrawingId = action.originalDrawingId;
-              const oldDrawingId = action.revisedDrawingId;
-              return this.annotationsService.cloneAndUnlinkAnnotations(newDrawingId, oldDrawingId).pipe(
-                map(() => {
-                  this.stateService.notifyActiveAnnotationsUpdated();
-                  return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
-                }),
-                catchError((_) => {
-                  return of(AnnotationActions.cloneAndUnlinkAnnotationsError());
-                })
-              );
-            } else {
-              return EMPTY;
-            }
-          })
-        );
-      })
-    )
-  );
-
   linkAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.linkAnnotationGroup),
@@ -789,8 +751,11 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     return AnnotationActions.initAnnotations();
   }
 
+  /**
+   * Updates the annotation filter categories in the store.
+   */
   private updateAnnotationFilterCategories() {
-    this.annotationsFacade.annotationGroupsBySubJob$
+    this.annotationsFacade.filterableAnnotationGroups$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((annotationGroups) => {
         this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));

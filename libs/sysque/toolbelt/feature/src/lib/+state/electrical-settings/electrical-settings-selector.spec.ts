@@ -39,7 +39,7 @@ describe('Electrical Settings Selectors', () => {
           tooltips: false,
           worksharingNotification: false,
           connectSize: '',
-          nominalSize: false,
+          isNominalSize: false,
           menuInfo: [],
         },
       },
@@ -66,7 +66,7 @@ describe('Electrical Settings Selectors', () => {
         tooltips : false,
         worksharingNotification : false,
         connectSize : '',
-        nominalSize : false,
+        isNominalSize : false,
         menuInfo : []
       }
     }

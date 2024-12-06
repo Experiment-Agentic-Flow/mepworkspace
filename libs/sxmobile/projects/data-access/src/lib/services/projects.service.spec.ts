@@ -2,18 +2,11 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { SxmobileProjectsService } from './projects.service';
 import { MockModule } from 'ng-mocks';
-import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsDataAccessModule } from '../sxmobile-projects-data-access.module';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
-import {
-  CreateRequisitionRequest,
-  IndustryType,
-  ProcurementProject,
-  Property,
-  RequisitionStatuses,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, Property, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { HttpResponse } from '@angular/common/http';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('ProjectsService', () => {
   let httpMock: HttpTestingController;
@@ -127,7 +120,7 @@ describe('ProjectsService', () => {
 
     it('should make a POST request to search products with filters', () => {
       const mockListId = '123';
-      const mockSearchQuery = 'test';
+      const mockSearchText = 'test';
       const mockPageNumber = 1;
       const mockPageSize = 10;
       const mockIndustryType = IndustryType.M;
@@ -138,7 +131,7 @@ describe('ProjectsService', () => {
 
       service
         .getProducts(
-          mockSearchQuery,
+          mockSearchText,
           mockListId,
           mockPageNumber,
           mockPageSize,
@@ -157,8 +150,8 @@ describe('ProjectsService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         industryType: mockIndustryType,
+        searchText: mockSearchText,
         filters: [
-          { property: Property.D, values: [mockSearchQuery] },
           { property: Property.C, values: mockCommodityFilters },
           { property: Property.M, values: mockMaterialFilters },
           { property: Property.S, values: mockSizeFilters },
@@ -172,7 +165,7 @@ describe('ProjectsService', () => {
 
     it('should send correct request without optional filters if they are empty', () => {
       const mockListId = '123';
-      const mockSearchQuery = '';
+      const mockSearchText = '';
       const mockPageNumber = 1;
       const mockPageSize = 10;
       const mockIndustryType = IndustryType.P;
@@ -180,7 +173,7 @@ describe('ProjectsService', () => {
 
       service
         .getProducts(
-          mockSearchQuery,
+          mockSearchText,
           mockListId,
           mockPageNumber,
           mockPageSize,
@@ -199,6 +192,7 @@ describe('ProjectsService', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         industryType: mockIndustryType,
+        searchText: mockSearchText,
         filters: [],
         sortOrder: mockSortOrder,
         returnFacets: true,
@@ -206,53 +200,5 @@ describe('ProjectsService', () => {
 
       req.flush({});
     });
-  });
-
-  describe('submitRequisition', () => {
-    let service: SxmobileProjectsService;
-    let httpMock: HttpTestingController;
-    let mobileProcurementURI: string;
-    const mockRequisitionPayload: CreateRequisitionRequest = {
-      projectId: '1',
-      requisitionName: 'test requisition name',
-      items: MOCK_PURCHASE_LIST_ITEMS,
-      needByDate: new Date().toISOString(),
-      comment: 'test comment',
-    };
-
-    beforeEach(() => {
-      service = TestBed.inject(SxmobileProjectsService);
-      httpMock = TestBed.inject(HttpTestingController);
-      mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
-    });
-
-    afterEach(() => {
-      httpMock.verify();
-    });
-
-    it('should call submit requisition endpoint', () => {
-      service.submitRequisition(mockRequisitionPayload).subscribe();
-
-      const req = httpMock.expectOne(`${mobileProcurementURI}/requisitions`);
-
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual(mockRequisitionPayload);
-
-      req.flush({});
-    });
-  });
-
-  it('should get requisitions', () => {
-    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
-
-    subject.getRequisitions(1, 1, RequisitionStatuses.Submitted).subscribe();
-
-    const request = httpTestingController.expectOne(
-      `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted`
-    );
-    expect(request.request.method).toEqual('GET');
   });
 });

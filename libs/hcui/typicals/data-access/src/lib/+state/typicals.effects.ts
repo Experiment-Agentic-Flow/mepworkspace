@@ -40,7 +40,7 @@ export class TypicalsEffects {
   saveTypicalSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TypicalsActions.createTypicalSuccess, TypicalsActions.editTypicalSuccess),
+        ofType(TypicalsActions.createTypicalSuccess, TypicalsActions.editTypicalSuccess, TypicalsActions.addItemsToTypicalSuccess),
         map(() => this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess')))
       ),
     { dispatch: false }
@@ -64,8 +64,12 @@ export class TypicalsEffects {
             if (result) {
               return TypicalsActions.editTypicalSuccess({ response: result });
             } else {
-              return;
+              return TypicalsActions.typicalError();
             }
+          }),
+          catchError((error) => {
+            console.error(error.message);
+            return of(TypicalsActions.typicalError());
           })
         );
       })

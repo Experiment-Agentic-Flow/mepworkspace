@@ -1,3 +1,4 @@
+import './lib/fabric-objects/fabric-types';
 export * from './lib/canvas-callback';
 export * from './lib/canvas-command.model';
 export * from './lib/canvas-style';
@@ -33,7 +34,6 @@ export * from './lib/fabric-objects/misc/fabric.polygon-circle';
 export * from './lib/fabric-objects/misc/fabric.review-circle';
 export * from './lib/fabric-objects/misc/fabric.scale-calibration';
 export * from './lib/link-types.enum';
-export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';

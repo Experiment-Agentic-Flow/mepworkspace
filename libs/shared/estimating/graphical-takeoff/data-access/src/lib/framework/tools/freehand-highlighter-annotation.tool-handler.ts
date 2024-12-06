@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricFreehandHighlighterAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
-import { CancelRunCallBackData } from '../core/callback.data';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
@@ -85,7 +84,9 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     ) as FabricFreehandHighlighterAnnotation;
     path.dirty = true;
     this.objectsToSave.push(path);
-    ActiveRun.run = this.objectsToSave;
+
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
   onKeyDown(e) {
@@ -109,7 +110,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     this.canvas.requestRenderAll();
   }
 
-  cancelRun(args: { isExternal?: boolean }): CancelRunCallBackData {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.canvas.remove(...this.objectsToSave);
 
     this.resetToolState();

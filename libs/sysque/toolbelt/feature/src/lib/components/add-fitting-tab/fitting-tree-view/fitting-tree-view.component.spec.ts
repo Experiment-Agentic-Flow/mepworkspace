@@ -24,6 +24,8 @@ class MockDxTreeViewComponent {
       option: jest.fn(),
       scrollToItem: jest.fn(),
       collapseItem: jest.fn(),
+      unselectAll: jest.fn(),
+      unselectItem: jest.fn()
     };
   }
 }
@@ -65,6 +67,7 @@ describe('FittingTreeViewComponent', () => {
     mockTreeView = {
       instance: {
         collapseItem: jest.fn(),
+        on: jest.fn(),
       },
     };
 
@@ -150,6 +153,11 @@ describe('FittingTreeViewComponent', () => {
 
   it('should call GetResultInformationFromTreeViewFolder for folder when onItemClick is called', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'getResultInformationFromTreeViewFolder');
+    component.treeView = {
+      instance: {
+        unselectAll: jest.fn()
+      } as any,
+    } as any;
     const item = {
       itemData: {
         id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
@@ -226,6 +234,11 @@ describe('FittingTreeViewComponent', () => {
 
   it('should call GetResultInformationFromTreeViewFolder for file when onItemClick is called', () => {
     const spy = jest.spyOn(component.fittingTreeViewFacade, 'getResultInformationFromTreeViewFolder');
+    component.treeView = {
+      instance: {
+        unselectAll: jest.fn()
+      } as any,
+    } as any;
     const item = {
       itemData: {
         id: 'C:\\ProgramData\\BuildingData\\SysQueContent2022\\Imperial\\Assemblies\\',
@@ -256,6 +269,7 @@ describe('FittingTreeViewComponent', () => {
     component.treeView = {
       instance: {
         collapseItem: jest.fn(),
+        unselectItem: jest.fn()
       } as any,
     } as any;
 

@@ -1,13 +1,25 @@
 import { TestBed } from '@angular/core/testing';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AllJobsPageConfig } from './all-jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { AllJobsPageConfig } from './all-jobs-page-config';
 
 describe('AllJobsPageConfig', () => {
   let allJobsPageConfig: AllJobsPageConfig;
+  let estimateApi: EstimatesApi;
+  let projectsApi: ProjectsApi;
 
   beforeEach(() => {
+    estimateApi = MockService(EstimatesApi, {
+      clearSelectedEstimate() {},
+    });
+    projectsApi = MockService(ProjectsApi, {
+      resetSelectedProject() {},
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -18,7 +30,12 @@ describe('AllJobsPageConfig', () => {
           },
         }),
       ],
-      providers: [AllJobsPageConfig, EstimateGridColumnDefinition],
+      providers: [
+        AllJobsPageConfig,
+        EstimateGridColumnDefinition,
+        { provide: EstimatesApi, useValue: estimateApi },
+        { provide: ProjectsApi, useValue: projectsApi },
+      ],
     });
     allJobsPageConfig = TestBed.inject(AllJobsPageConfig);
   });
@@ -63,8 +80,9 @@ describe('AllJobsPageConfig', () => {
   });
 
   it('should set the sortOrder of createdDate column to desc', () => {
-
-    const createdDateColumn = allJobsPageConfig.gridOptions.columns.find((column) => column.dataField === 'createdDate');
+    const createdDateColumn = allJobsPageConfig.gridOptions.columns.find(
+      (column) => column.dataField === 'createdDate'
+    );
     expect(createdDateColumn.sortOrder).toEqual('desc');
   });
 
@@ -77,5 +95,23 @@ describe('AllJobsPageConfig', () => {
 
   it('should have storageKey to all-jobs-user-state', () => {
     expect(allJobsPageConfig.storageKey).toEqual('all-jobs-user-state');
+  });
+
+  describe('resetSelectedData', () => {
+    it('should call "resetSelectedProject" from projectsApi', () => {
+      const resetSelectedProjectSpy = jest.spyOn(projectsApi, 'resetSelectedProject');
+
+      allJobsPageConfig.resetSelectedData();
+
+      expect(resetSelectedProjectSpy).toHaveBeenCalled();
+    });
+
+    it('should call "clearSelectedEstimate" from estimateApi', () => {
+      const clearSelectedEstimateSpy = jest.spyOn(estimateApi, 'clearSelectedEstimate');
+
+      allJobsPageConfig.resetSelectedData();
+
+      expect(clearSelectedEstimateSpy).toHaveBeenCalled();
+    });
   });
 });

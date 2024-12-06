@@ -2,8 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../../../../../dist/out-tsc",
-    "types": ["jasmine", "node"],
-    "target": "ES2022",
+    "types": ["jest"],
+    "target": "es2015",
     "useDefineForClassFields": false
   },
   "files": ["src/test.ts"],

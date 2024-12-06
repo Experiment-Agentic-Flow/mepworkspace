@@ -15,13 +15,12 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/hcui-application-settings-data-access"],
       "options": {
-        "main": "libs/hcui/application-settings/data-access/src/test.ts",
-        "tsConfig": "libs/hcui/application-settings/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/application-settings/data-access/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-application-settings-data-access"]
+        "jestConfig": "libs/hcui/application-settings/data-access/jest.config.ts",
+        "tsConfig": "libs/hcui/application-settings/data-access/tsconfig.spec.json"
+      }
     }
   },
   "generators": {},

@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -1061,6 +1060,33 @@ describe('AnnotationsFacade', () => {
       });
     });
   });
+  describe('filterableAnnotationGroups$', () => {
+    it('should return []', (done) => {
+      fakeSelector(annotationsSelectors.getFilterableAnnotationGroups, of([] as AnnotationGroup[]));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.filterableAnnotationGroups$.subscribe((filterableAnnotationGroups) => {
+        expect(filterableAnnotationGroups).toEqual([] as AnnotationGroup[]);
+        done();
+      });
+    });
+
+    it('should return filterable annotation groups', (done) => {
+      const annotationGroups = [
+        { id: '1', drawingId: 'drawingId', annotations: [{ id: '1' }] },
+        { id: '2', drawingId: 'drawingId', annotations: [{ id: '2' }] },
+      ] as AnnotationGroup[];
+      fakeSelector(annotationsSelectors.getFilterableAnnotationGroups, of(annotationGroups));
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.filterableAnnotationGroups$.subscribe((filterableAnnotationGroups) => {
+        expect(filterableAnnotationGroups).toEqual(annotationGroups);
+        done();
+      });
+    });
+  });
 
   describe('filteredAnnotationGroups$', () => {
     it('should return []', (done) => {
@@ -1074,64 +1100,7 @@ describe('AnnotationsFacade', () => {
       });
     });
   });
-
-  describe('annotationGroupsBySubJob$', () => {
-    it('should return the annotation groups that contain the selected sub job id', (done) => {
-      fakeSelector(
-        annotationsSelectors.getAnnotationGroups,
-        of([
-          { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-          { id: 'annotation-group-id-2' } as AnnotationGroup,
-        ] as AnnotationGroup[])
-      );
-      estimatesApi.selectedSubJob$ = of({ id: 'sub-job-id' } as SubJob);
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.annotationGroupsBySubJob$.subscribe((annotationGroupsBySubJob) => {
-        expect(annotationGroupsBySubJob).toEqual([
-          { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-        ] as AnnotationGroup[]);
-        done();
-      });
-    });
-
-    it('should return all the annotation groups if no selected sub job', (done) => {
-      fakeSelector(
-        annotationsSelectors.getAnnotationGroups,
-        of([
-          { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-          { id: 'annotation-group-id-2' } as AnnotationGroup,
-        ] as AnnotationGroup[])
-      );
-      estimatesApi.selectedSubJob$ = of(null);
-
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.annotationGroupsBySubJob$.subscribe((annotationGroupsBySubJob) => {
-        expect(annotationGroupsBySubJob).toEqual([
-          { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-          { id: 'annotation-group-id-2' } as AnnotationGroup,
-        ] as AnnotationGroup[]);
-        done();
-      });
-    });
-  });
-
-  describe('cloneAndUnlinkAnnotations', () => {
-    it('should dispatch an action to clone and unlink annotations', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        annotationsActions.cloneAndUnlinkAnnotations('originalDrawingId', 'revisedDrawingId')
-      );
-    });
-  });
-
+ 
   describe('linkAnnotationGroup', () => {
     it('should dispatch linkAnnotationGroup', () => {
       const storeStub = TestBed.inject(Store);
@@ -1315,7 +1284,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('updateCurrentAdderOrElevationValue', () => {
-    it('should dispatch action to update current adder or evelvation value', () => {
+    it('should dispatch action to update current adder or elevation value', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);

@@ -1,10 +1,16 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
+import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
+import { AddModelSteps } from '../../assets/default-data/add-model-steps';
+import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 
 @Component({
   selector: 'mep-add-models',
@@ -13,12 +19,9 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
-
-  isSelectModelModalVisible: boolean = true;
-  isSelectItemTypesModalVisible = false;
-  isSelectPropertiesModalVisible: boolean = false;
-  isMapQuantitiesModalVisible: boolean = false;
-  isSelectToiBuilderPropertiesModalVisible: boolean = false;
+  @ViewChild(SelectModelPropertiesGridComponent) private propertiesSelectionComponent: SelectModelPropertiesGridComponent;
+  @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
+  @ViewChild(SelectToiBuilderPropertiesComponent) private toiBuilderComponent: SelectToiBuilderPropertiesComponent;
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -34,9 +37,14 @@ export class AddModelsComponent {
   selectedProperties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
+  public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
+  public addModelSteps = AddModelSteps;
+  selectedTemplate = "";
+  public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
   constructor(
     private modelsFacade: ModelsFacade,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -46,31 +54,6 @@ export class AddModelsComponent {
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
-  }
-
-  toggleAddModelModal() {
-    this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
-    this.close.emit();
-  }
-
-  toggleSelectItemTypesModal() {
-    this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
-    this.close.emit();
-  }
-
-  toggleSelectPropertiesModal() {
-    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
-    this.close.emit();
-  }
-
-  toggleSelectToiBuilderPropertiesModal() {
-    this.isSelectToiBuilderPropertiesModalVisible = !this.isSelectToiBuilderPropertiesModalVisible;
-    this.close.emit();
-  }
-
-  toggleMapQuantitiesModal() {
-    this.isMapQuantitiesModalVisible = !this.isMapQuantitiesModalVisible;
-    this.close.emit();
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -83,32 +66,28 @@ export class AddModelsComponent {
     selectedProjectId: string;
     selectedCustomerId: string;
   }) {
-    this.toggleAddModelModal();
-    this.toggleSelectItemTypesModal();
     this.selectedModelDetails = selectedModelDetails;
+    this.moveToNextStep();
   }
 
   continueToAddProperties(selectedItemTypes: string[]) {
-    this.toggleSelectItemTypesModal();
-    this.toggleSelectPropertiesModal();
     this.selectedItemTypes = selectedItemTypes;
+    this.moveToNextStep();
   }
 
   continueToMapQuantities(selectedProperties: PropertyInfo[]) {
     this.selectedProperties = selectedProperties;
-    this.toggleSelectPropertiesModal();
-    this.toggleMapQuantitiesModal();
+    this.moveToNextStep();
   }
 
   continueToAddToiBuilderProperties(mappedQuantities: QuantityMappingDetail[]) {
     this.mappedQuantities = mappedQuantities;
-    this.toggleMapQuantitiesModal();
-    this.toggleSelectToiBuilderPropertiesModal();
+    this.moveToNextStep();
   }
 
   addModel(selectedToiBuilderProperties: string[]) {
     this.selectedToiBuilderProperties = selectedToiBuilderProperties;
-    this.toggleSelectToiBuilderPropertiesModal();
+    this.emitClose();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -142,5 +121,38 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
+  }
+
+  public emitClose() {
+    this.close.emit();
+  }
+
+  public moveToPreviousStep(): void {
+    if(this.currentStep > AddModelSteps.ItemTypeSelection) {
+      switch (this.currentStep) {
+        case AddModelSteps.TOIBuilder:
+          this.selectedToiBuilderProperties = [];
+          this.toiBuilderComponent?.reset();
+          break;
+        case AddModelSteps.QuantityMappings:
+          this.mappedQuantities = [];
+          this.quantityMappingComponent?.reset();
+          break;
+        case AddModelSteps.PropertiesSelection:
+          this.selectedProperties = [];
+          this.propertiesSelectionComponent?.reset();
+          break;
+        default:
+          break;
+      }
+
+      this.currentStep -= 1;
+    }
+  }
+
+  private moveToNextStep(): void {
+    if(this.currentStep !== AddModelSteps.TOIBuilder) {
+      this.currentStep += 1;
+    }
   }
 }

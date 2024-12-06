@@ -13,15 +13,23 @@ import {
   LengthTakeoffCircleAnnotation,
   ManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
 import { AnnotationsSelectors } from './annotations.selectors';
 
 describe('AnnotationsSelectors', () => {
   let annotationsSelectors: AnnotationsSelectors;
   let state: { [ANNOTATIONS_FEATURE_KEY]: AnnotationsState };
+  let estimatesApi: EstimatesApi;
+  let selectedSubJobSubject: BehaviorSubject<SubJob | null>;
 
   beforeEach(() => {
+    selectedSubJobSubject = new BehaviorSubject<SubJob | null>(null);
+
     state = {
       [ANNOTATIONS_FEATURE_KEY]: {
         drawingId: 'test-drawingId',
@@ -47,8 +55,6 @@ describe('AnnotationsSelectors', () => {
           correlationId: '',
         },
         currentDrawingCompareMatrix: null,
-        isCloneAndUnlinkAnnotationsComplete: true,
-        isCloneAndUnlinkAnnotationsError: false,
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
@@ -62,10 +68,15 @@ describe('AnnotationsSelectors', () => {
       },
     };
 
+    estimatesApi = MockService(EstimatesApi, {
+      selectedSubJob$: selectedSubJobSubject.asObservable(),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         // Did not mock the AnnotationObjectInfo in order to actual verify if is takeoff or is linked.
         AnnotationsSelectors,
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
 
@@ -341,21 +352,7 @@ describe('AnnotationsSelectors', () => {
       expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById);
     });
   });
-
-  describe('getIsCloneAndUnlinkAnnotationsComplete', () => {
-    it('should return isCloneAndUnlinkAnnotationsComplete value', () => {
-      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete(state);
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('getIsCloneAndUnlinkAnnotationsError', () => {
-    it('should return isCloneAndUnlinkAnnotationsError value', () => {
-      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsError(state);
-      expect(result).toBe(false);
-    });
-  });
-
+  
   describe('getIsAnnotationDetailsPanelPinned', () => {
     it('should return isAnnotationDetailsPanelPinned value', () => {
       const result = annotationsSelectors.getIsAnnotationDetailsPanelPinned(state);
@@ -825,7 +822,7 @@ describe('AnnotationsSelectors', () => {
       expect(result).toEqual([pointGroupAnnotation]);
     });
 
-    it('should return selectedAnnotation if it is having selected annotation id when grouptype is searchResults', () => {
+    it('should return selectedAnnotation if it is having selected annotation id when group type is searchResults', () => {
       const searchResultsAnnotation = <AutoCountTakeoffAnnotation>{
         id: 'test-1',
         groupId: 'id-1',
@@ -1505,6 +1502,75 @@ describe('AnnotationsSelectors', () => {
     it('should return baseFilters value', () => {
       const result = annotationsSelectors.getBaseFilters(state);
       expect(result).toEqual({} as AnnotationFilterState);
+    });
+  });
+
+  describe('getFilterableAnnotationGroups', () => {
+    it('should return the annotation groups that contain the selected sub job id', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+            { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
+          ],
+        },
+      };
+
+      selectedSubJobSubject.next({ id: 'sub-job-id' } as SubJob);
+
+      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
+
+      expect(result).toEqual([
+        { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+      ]);
+    });
+
+    it('should return the annotation groups that contain the selected sub job id or are non-takeoff', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+            { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
+            {
+              id: 'annotation-group-id-3',
+              annotations: [{ groupType: AnnotationGroupType.rectangle }],
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      selectedSubJobSubject.next({ id: 'sub-job-id' } as SubJob);
+
+      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
+
+      expect(result).toEqual([
+        { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-3',
+          annotations: [{ groupType: AnnotationGroupType.rectangle }],
+        } as AnnotationGroup,
+      ]);
+    });
+
+    it('should return all the annotation groups if no selected sub job', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
+            { id: 'annotation-group-id-2' } as AnnotationGroup,
+          ],
+        },
+      };
+
+      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
+
+      expect(result).toEqual([
+        { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
+        { id: 'annotation-group-id-2' } as AnnotationGroup,
+      ]);
     });
   });
 

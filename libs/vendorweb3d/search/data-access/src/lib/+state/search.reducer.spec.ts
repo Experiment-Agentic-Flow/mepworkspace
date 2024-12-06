@@ -1,41 +1,22 @@
 import { Action } from '@ngrx/store';
-import { initialState, searchReducer } from '@hcworkspace/vendorweb3d/search/data-access';
+import { initialState, searchReducer, Vendorweb3dSearchState } from './search.reducer';
 import * as SearchActions from './search.actions';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
 import {
   MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
-  MOCK_START_INDEX,
-  MOCK_RECORD_COUNT,
-  MOCK_SEARCH_KEY,
-  ProductFile,
+  PRODUCTS_PAGINATED_OBJECT,
+  PRODUCT_MOCK,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
+  MOCK_TREE_DATA_RESPONSE,
+  TreeNode,
   FILTER_INITIAL_STATE,
   FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
+  SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Reducer', () => {
-  const mockTreeDataResponse: TreeNode[] = [
-    {
-      folders: [
-        {
-          folders: [
-            {
-              folders: [],
-              name: 'Stainless Steel',
-            },
-          ],
-          name: 'SS Pressure Transmitter Thrd',
-        },
-      ],
-      name: 'ABB',
-    },
-  ];
-
-  const mockEmptyTreeDataResponse: TreeNode[] = [];
-
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = searchReducer(
@@ -47,8 +28,6 @@ describe('Search Reducer', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
-        downloadsList: [],
-        hideRouteFolderPopup: false,
       },
       action
     );
@@ -74,16 +53,16 @@ describe('Search Reducer', () => {
   describe('Load Tree Data Success', () => {
     it('should set tree data with nodes result', () => {
       const action = SearchActions.loadTreeDataSuccess({
-        nodes: mockTreeDataResponse,
+        nodes: MOCK_TREE_DATA_RESPONSE,
       });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.treeData).toEqual(mockTreeDataResponse);
+      expect(newState.treeData).toEqual(MOCK_TREE_DATA_RESPONSE);
     });
 
     it('should set tree data to an empty array if no nodes are returned', () => {
       const action = SearchActions.loadTreeDataSuccess({
-        nodes: mockEmptyTreeDataResponse,
+        nodes: [],
       });
 
       const newState = searchReducer(initialState, action);
@@ -137,24 +116,53 @@ describe('Search Reducer', () => {
   });
 
   describe('Load Products Success', () => {
-    it('should update the state with the loaded products', () => {
+    it('should update the state with the loaded products using new mode', () => {
       const action = SearchActions.loadProductsSuccess({
-        products: MOCK_PRODUCTS,
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        products: PRODUCTS_PAGINATED_OBJECT,
+        mode: SearchLoadTypes.New,
       });
 
       const newState = searchReducer(initialState, action);
       expect(newState.products.items).toEqual(MOCK_PRODUCTS);
     });
 
-    it('should handle empty array value', () => {
+    it('should update the state with the loaded products using next mode', () => {
+      const initialStateNew: Vendorweb3dSearchState = {
+        ...initialState,
+        products: {
+          items: [PRODUCT_MOCK],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+          loading: false,
+        },
+      };
+
       const action = SearchActions.loadProductsSuccess({
-        products: [],
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        products: PRODUCTS_PAGINATED_OBJECT,
+        mode: SearchLoadTypes.Next,
+      });
+
+      const newState = searchReducer(initialStateNew, action);
+      expect(newState.products.items).toEqual([PRODUCT_MOCK, ...MOCK_PRODUCTS]);
+    });
+
+    it('should handle empty array value using new mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: PRODUCTS_EMPTY_STATE,
+        mode: SearchLoadTypes.New,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual([]);
+    });
+
+    it('should handle empty array value using next mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: PRODUCTS_EMPTY_STATE,
+        mode: SearchLoadTypes.Next,
       });
 
       const newState = searchReducer(initialState, action);
@@ -165,9 +173,11 @@ describe('Search Reducer', () => {
   describe('Load Products', () => {
     it('should update the state with the load products', () => {
       const action = SearchActions.loadProducts({
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        mode: SearchLoadTypes.New,
+        searchWords: '',
+        pageSize: 10,
+        pageNumber: 1,
+        filters: [],
       });
 
       const newState = searchReducer(initialState, action);
@@ -177,14 +187,32 @@ describe('Search Reducer', () => {
 
     it('should handle empty array value', () => {
       const action = SearchActions.loadProductsSuccess({
-        products: [],
-        startIndex: MOCK_START_INDEX,
-        recordCount: MOCK_RECORD_COUNT,
-        searchWords: MOCK_SEARCH_KEY,
+        products: PRODUCTS_EMPTY_STATE,
+        mode: SearchLoadTypes.New,
       });
 
       const newState = searchReducer(initialState, action);
 
+      expect(newState.products.items).toEqual([]);
+    });
+
+    it('should handle null products using new mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: null,
+        mode: SearchLoadTypes.New,
+      });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.products.items).toEqual([]);
+    });
+
+    it('should handle null products using next mode', () => {
+      const action = SearchActions.loadProductsSuccess({
+        products: null,
+        mode: SearchLoadTypes.Next,
+      });
+
+      const newState = searchReducer(initialState, action);
       expect(newState.products.items).toEqual([]);
     });
   });
@@ -205,13 +233,7 @@ describe('Search Reducer', () => {
 
       const originalState = {
         ...initialState,
-        products: {
-          items: [1, 2] as any,
-          searchWords: 'test',
-          startIndex: 10,
-          recordCount: 100,
-          loading: false,
-        },
+        products: PRODUCTS_PAGINATED_OBJECT,
       };
 
       const result = searchReducer(originalState, action);
@@ -235,68 +257,6 @@ describe('Search Reducer', () => {
       const action = SearchActions.setGridColumnCount({ count: null });
       const result = searchReducer(initialState, action);
       expect(result.gridColumnCount).toBeNull();
-    });
-  });
-
-  describe('Add Downloads', () => {
-    it('should add product files to downloadsList', () => {
-      const productFiles: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-        { id: 2, fileName: 'file2', fileType: '', size: '60' },
-      ];
-
-      const action = SearchActions.addDownloads({ productFiles });
-      const newState = searchReducer(initialState, action);
-
-      expect(newState.downloadsList).toEqual(productFiles);
-    });
-  });
-
-  describe('Remove Download', () => {
-    it('should remove a product file from downloadsList', () => {
-      const initialDownloadsList: ProductFile[] = [
-        { id: 1, fileName: 'file1', fileType: '', size: '60' },
-        { id: 2, fileName: 'file2', fileType: '', size: '60' },
-      ];
-      const stateWithDownloads = {
-        ...initialState,
-        downloadsList: initialDownloadsList,
-      };
-
-      const productFileId = 1;
-      const action = SearchActions.removeDownload({ productFileId });
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual([{ id: 2, fileName: 'file2', fileType: '', size: '60' }]);
-    });
-
-    it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
-      const stateWithDownloads = {
-        ...initialState,
-        downloadsList: initialDownloadsList,
-      };
-
-      const productFileId = 3;
-      const action = SearchActions.removeDownload({ productFileId });
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual(initialDownloadsList);
-    });
-  });
-
-  describe('Clear Downloads List', () => {
-    it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductFile[] = [{ id: 1, fileName: 'file1', fileType: '', size: '60' }];
-      const stateWithDownloads = {
-        ...initialState,
-        downloadsList: initialDownloadsList,
-      };
-
-      const action = SearchActions.clearDownloadsList();
-      const newState = searchReducer(stateWithDownloads, action);
-
-      expect(newState.downloadsList).toEqual([]);
     });
   });
 
@@ -329,24 +289,6 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadFiltersDataSuccess({ filters: null });
       const newState = searchReducer(initialState, action);
       expect(newState.filtersData).toBeNull();
-    });
-  });
-
-  describe('Set Hide Route Folder Popup', () => {
-    it('should set hide route folder popup', () => {
-      const action = SearchActions.setHideRouteFolderPopup({
-        value: true,
-      });
-
-      const result = searchReducer(initialState, action);
-
-      expect(result.hideRouteFolderPopup).toEqual(true);
-    });
-
-    it('should set null value', () => {
-      const action = SearchActions.setHideRouteFolderPopup({ value: null });
-      const result = searchReducer(initialState, action);
-      expect(result.hideRouteFolderPopup).toBeNull();
     });
   });
 });

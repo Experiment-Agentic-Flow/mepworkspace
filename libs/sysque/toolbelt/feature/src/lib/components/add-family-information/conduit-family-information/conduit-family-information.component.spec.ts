@@ -26,10 +26,10 @@ import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/s
 import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
 import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -89,7 +89,7 @@ describe('ConduitFamilyInformationComponent', () => {
     isClearence: false,
     partType: '',
     isWall: false,
-    connectorCount: 0,
+    connectorCount: 2,
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -108,7 +108,7 @@ describe('ConduitFamilyInformationComponent', () => {
       Angle: '',
       IsWall: false,
       BendType: '',
-      ConnectorCount: 0,
+      ConnectorCount: 2,
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
@@ -127,7 +127,16 @@ describe('ConduitFamilyInformationComponent', () => {
       convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
-      getConduitConnectors: jest.fn(),
+      getConduitConnectors: jest.fn().mockReturnValue([  {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100,
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101,
+      } ]),
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
@@ -159,7 +168,7 @@ describe('ConduitFamilyInformationComponent', () => {
         MockModule(SysqueToggleButtonModule),
         MockModule(SysqueTextBoxDescriptionModule),
         MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(SysqueAlertModule),
+        MockModule(AlertModule),
         MockModule(DxButtonModule),
         MockModule(LineGraphicsModule),
         MockModule(CreateServiceTypeModule),
@@ -384,7 +393,7 @@ describe('ConduitFamilyInformationComponent', () => {
     });
 
     // Assert
-    expect(component.areConnectorsVisible).toBe(false);
+    expect(component.areConnectorsVisible).toBe(true);
   });
 
   it('should update length on onLengthValueChanged', () => {
@@ -950,7 +959,8 @@ describe('ConduitFamilyInformationComponent', () => {
       model: '',
       nominalSize: '',
       userCustomFamilyID: '',
-      isFromAdd: false
+      isFromAdd: false,
+      hangerAsFitting: false
     };
 
     // Act

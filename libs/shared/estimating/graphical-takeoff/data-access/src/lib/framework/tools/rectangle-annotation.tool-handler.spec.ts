@@ -2,12 +2,13 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import AnnotationsHelper from '../../../../test/annotations/annotations-helper.spec';
-import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
+import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
+import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -28,7 +29,7 @@ describe('RectangleTool', () => {
 
   beforeEach(() => {
     canvas = FabricCanvasMock.getCanvas();
-    (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 500, y: e.clientY + 1000 }));
+    canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({ x: e.clientX + 500, y: e.clientY + 1000 }));
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -44,22 +45,22 @@ describe('RectangleTool', () => {
     spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
-    spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+    jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
 
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
 
-    spyOn(ObjectUtils, 'generateGuid');
+    jest.spyOn(ObjectUtils, 'generateGuid');
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
-    (objectFactory.buildRectangle as jasmine.Spy).and.callFake(
+    jest.spyOn(objectFactory, 'buildRectangle').mockImplementation(
       (options: any, top: number, left: number, width: number, height: number) => {
         spyResult.ObjectFactory.buildRectangle.top = top;
         spyResult.ObjectFactory.buildRectangle.left = left;
         spyResult.ObjectFactory.buildRectangle.width = width;
         spyResult.ObjectFactory.buildRectangle.height = height;
-        spyResult.ObjectFactory.buildRectangle.isValidSize = jasmine.createSpy('obj.isValidSize');
+        spyResult.ObjectFactory.buildRectangle.isValidSize = jest.fn().mockName('obj.isValidSize');
 
         return spyResult.ObjectFactory.buildRectangle;
       }
@@ -90,14 +91,14 @@ describe('RectangleTool', () => {
 
   describe('isActive', () => {
     it('should return false if tool name is not rectangle', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasTool', 'get').and.returnValue(signal(undefined));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
       const result = tool.isActive();
 
       expect(result).toBe(false);
     });
 
     it('should return false if mode name has value MODES.pan', () => {
-      spyOnProperty(sharedGraphicalTakeoffFacade, 'canvasMode', 'get').and.returnValue(signal<MODES>(MODES.pan));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockReturnValue(MODES.pan);
       const result = tool.isActive();
 
       expect(result).toBe(false);
@@ -119,7 +120,7 @@ describe('RectangleTool', () => {
 
   describe('onMouseDown', () => {
     it('should add a rectangle object', () => {
-      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('newGuid');
+      ObjectUtils.generateGuid = jest.fn().mockReturnValue('newGuid');
 
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 100, clientY: 400 }) });
 
@@ -133,14 +134,14 @@ describe('RectangleTool', () => {
     it('if drawn rectangle size is NOT valid, it should remove the object and reset the run', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
 
-      (spyResult.ObjectFactory.buildRectangle.isValidSize as jasmine.Spy).and.returnValue(false);
+      spyResult.ObjectFactory.buildRectangle.isValidSize = jest.fn().mockReturnValue(false);
       tool.onMouseUp();
 
-      const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
       expect(canvas.remove).toHaveBeenCalledWith(rectangle);
 
       expect(sharedGraphicalTakeoffFacade.resetActiveTool).not.toHaveBeenCalled();
-      (canvas.add as jasmine.Spy).calls.reset();
+      jest.spyOn(canvas, 'add').mockClear();
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
       expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly
     });
@@ -148,10 +149,10 @@ describe('RectangleTool', () => {
     it('if drawn rectangle size is valid, it should fire "newObjectAdded" with the object scaled', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
 
-      (spyResult.ObjectFactory.buildRectangle.isValidSize as jasmine.Spy).and.returnValue(true);
+      spyResult.ObjectFactory.buildRectangle.isValidSize = jest.fn().mockReturnValue(true);
       tool.onMouseUp();
 
-      const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+      const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
 
       expect(rectangle.setCoords).toHaveBeenCalled();
       expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, rectangle);
@@ -172,7 +173,7 @@ describe('RectangleTool', () => {
         tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
         tool.onMouseMove({ e: new MouseEvent('test', { clientX: 70, clientY: 150, altKey: false }) });
 
-        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
         expect(rectangle.left).toBe(560);
         expect(rectangle.top).toBe(1125);
         expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 20, 50);
@@ -183,12 +184,20 @@ describe('RectangleTool', () => {
         tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
         tool.onMouseMove({ e: new MouseEvent('test', { clientX: 70, clientY: 150, altKey: true }) });
 
-        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+        const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
         expect(rectangle.left).toBe(550);
         expect(rectangle.top).toBe(1100);
         expect(calculate.setRectangleDimensions).toHaveBeenCalledWith(rectangle, 40, 100);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: false });
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
 });

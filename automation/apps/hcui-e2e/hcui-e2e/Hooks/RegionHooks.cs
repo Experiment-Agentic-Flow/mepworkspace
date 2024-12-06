@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssemblyBuilder;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.Estimates;
@@ -24,19 +25,21 @@ namespace hcui_e2e.Hooks
   [Binding]
   public class RegionHooks
   {
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
+    private CommonHelper _commonHelper;
+    private FavoritesHelper _favoritesHelper;
     private FeatureContext _featureContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
     private ITestOutputHelper _outputHelper;
-    private ScenarioContext _scenarioContext;
-    private WaitHelper _waitHelper;
-    private static WebDriverManager _webDriverManager;
-    private CommonHelper _commonHelper;
-    private FavoritesHelper _favoritesHelper;
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+    private ScenarioContext _scenarioContext;
+    private static WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
 
-    public RegionHooks(FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper,
+    public RegionHooks(AssemblyBuilderHelper assemblyBuilderHelper, FeatureContext featureContext, ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, ITestOutputHelper outputHelper,
       WebDriverManager webDriverManager, CommonHelper commonHelper, FavoritesHelper favoritesHelper)
     {
+      _assemblyBuilderHelper = assemblyBuilderHelper;
       _featureContext = featureContext;
       _outputHelper = outputHelper;
       _scenarioContext = scenarioContext;
@@ -75,6 +78,10 @@ namespace hcui_e2e.Hooks
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
+
+        // Commenting this method to check the CICD Build issue
+        // webDriverManager.SetupNetworkLogging();
+
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -144,11 +151,24 @@ namespace hcui_e2e.Hooks
 
       if (scenarioRegionIndustry == "USPro")
       {
+        _assemblyBuilderHelper.HandleCloseModalIfVisible();
         _commonHelper.CommonStepsAfterTakeoffAssemblyLibrary();
         _commonHelper.SelectMenuFromMyContent("Favorites Lists");
         _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
         _commonHelper.SelectMenuFromMyContent("Item Library");
         _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
+      }
+    }
+
+    [AfterScenario]
+    public void CleanupItemLibraryTradeService()
+    {
+      var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
+
+      if (myContent == "Item Library-Trade Service")
+      {
+        _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+        _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
       }
     }
 

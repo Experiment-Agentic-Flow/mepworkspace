@@ -1,0 +1,40 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.help-container {
+  width: 715px;
+  margin: auto;
+
+  h2 {
+    margin-top: 8px;
+    font-size: 40px;
+    font-weight: $font-weight-semi-bold;
+    line-height: 54px;
+    letter-spacing: 0.4px;
+    color: $buildable-content-primary;
+  }
+
+  h3 {
+    font-size: 24px;
+    font-weight: $font-weight-regular;
+    line-height: 36px;
+    letter-spacing: 0.5px;
+    color: $buildable-content-primary;
+  }
+
+  .resources-section {
+    margin-top: 40px;
+    position: relative;
+
+    .resources-list {
+      display: flex;
+      gap: 17px;
+    }
+  }
+}
+
+// .help-container {
+//   display: flex;
+//   justify-content: center;
+// }
+

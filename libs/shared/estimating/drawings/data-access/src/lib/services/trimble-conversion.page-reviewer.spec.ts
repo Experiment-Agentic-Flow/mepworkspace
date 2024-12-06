@@ -1,0 +1,306 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
+import { MockService } from 'ng-mocks';
+import { firstValueFrom, of, throwError } from 'rxjs';
+import { TrimbleConversionPageReviewer } from './trimble-conversion.page-reviewer';
+import { TrimbleConversionService } from './trimble-conversion.service';
+
+describe('TrimbleConversionPageReviewer', () => {
+  let authenticateApi: AuthenticateApi;
+  let httpTestingController: HttpTestingController;
+  let pdfRenderer: PdfRenderer;
+  let trimbleConversionService: TrimbleConversionService;
+
+  beforeEach(() => {
+    authenticateApi = MockService(AuthenticateApi, {
+      validAuthentication$: of(true),
+    });
+
+    pdfRenderer = MockService(PdfRenderer);
+    spyOnAllFunctions(pdfRenderer);
+
+    trimbleConversionService = MockService(TrimbleConversionService);
+    spyOnAllFunctions(trimbleConversionService);
+
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: PdfRenderer, useValue: pdfRenderer },
+        { provide: TrimbleConversionService, useValue: trimbleConversionService },
+      ],
+    });
+
+    trimbleConversionService = TestBed.inject(TrimbleConversionService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  describe('handlePagesToReview()', () => {
+    it('happy', async () => {
+      // Testing 2 pages to review. After the first one is set to done, the second one is set, none after that.
+      // reviewingPage$ must emit true when reviewing a page and false when done reviewing all pages.
+
+      let pageToReview = {
+        id: 'id1',
+        pdfDownloadUrl: 'pdf-download-url1',
+        pngUploadUrl: 'png-upload-url1',
+      };
+      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+        return of([pageToReview]);
+      });
+      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+        if (donePageId === 'id1') {
+          pageToReview = {
+            id: 'id2',
+            pdfDownloadUrl: 'pdf-download-url2',
+            pngUploadUrl: 'png-upload-url2',
+          };
+        } else if (donePageId === 'id2') {
+          pageToReview = null;
+        }
+        return of(null);
+      });
+
+      const blob1 = { type: 'blob1' } as Blob;
+      const canvas1 = {
+        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
+          callback(blob1);
+        }) as any,
+      } as HTMLCanvasElement;
+      const blob2 = { type: 'blob2' } as Blob;
+      const canvas2 = {
+        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
+          callback(blob2);
+        }) as any,
+      } as HTMLCanvasElement;
+      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+        if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
+          return Promise.resolve(canvas1);
+        }
+        if (pageToReview.pdfDownloadUrl === 'pdf-download-url2') {
+          return Promise.resolve(canvas2);
+        }
+        return Promise.reject(undefined);
+      });
+
+      const subject = TestBed.inject(TrimbleConversionPageReviewer);
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+
+      subject.handlePagesToReview();
+
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(true);
+
+      await timeout();
+
+      {
+        const req = httpTestingController.expectOne(`png-upload-url1`);
+        expect(req.request.method).toBe('PUT');
+        expect(req.request.body).toBe(blob1);
+        req.flush(null);
+      }
+
+      {
+        const req = httpTestingController.expectOne(`png-upload-url2`);
+        expect(req.request.method).toBe('PUT');
+        expect(req.request.body).toBe(blob2);
+        req.flush(null);
+      }
+
+      await timeout();
+
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+    });
+
+    it('if get request fails, it should reset reviewingPage$ to false', (done) => {
+      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+        return throwError(() => '😭');
+      });
+
+      const subject = TestBed.inject(TrimbleConversionPageReviewer);
+      subject.handlePagesToReview().catch(async (err) => {
+        expect(err).toBe('😭');
+        expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+        done();
+      });
+    });
+
+    it('should do nothing if already reviewing', async () => {
+      let pageToReview = {
+        id: 'id1',
+        pdfDownloadUrl: 'pdf-download-url1',
+        pngUploadUrl: 'png-upload-url1',
+      };
+      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+        return of([pageToReview]);
+      });
+      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+        if (donePageId === 'id1') {
+          pageToReview = null;
+        }
+        return of(null);
+      });
+
+      const blob1 = { type: 'blob1' } as Blob;
+      const canvas1 = {
+        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
+          callback(blob1);
+        }) as any,
+      } as HTMLCanvasElement;
+      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+        if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
+          return Promise.resolve(canvas1);
+        }
+        return Promise.reject(undefined);
+      });
+
+      const subject = TestBed.inject(TrimbleConversionPageReviewer);
+
+      subject.handlePagesToReview();
+      subject.handlePagesToReview(); // should do nothing
+
+      await timeout();
+
+      {
+        const req = httpTestingController.expectOne(`png-upload-url1`);
+        expect(req.request.method).toBe('PUT');
+        expect(req.request.body).toBe(blob1);
+        req.flush(null);
+      }
+
+      await timeout();
+
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledTimes(1);
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+    });
+
+    it('if upload fails, it should still set review to done', async () => {
+      let pageToReview = {
+        id: 'id1',
+        pdfDownloadUrl: 'pdf-download-url1',
+        pngUploadUrl: 'png-upload-url1',
+      };
+      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+        return of([pageToReview]);
+      });
+      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+        if (donePageId === 'id1') {
+          pageToReview = null;
+        }
+        return of(null);
+      });
+
+      const blob1 = { type: 'blob1' } as Blob;
+      const canvas1 = {
+        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
+          callback(blob1);
+        }) as any,
+      } as HTMLCanvasElement;
+      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+        if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
+          return Promise.resolve(canvas1);
+        }
+        return Promise.reject(undefined);
+      });
+
+      const subject = TestBed.inject(TrimbleConversionPageReviewer);
+
+      subject.handlePagesToReview();
+
+      await timeout();
+
+      {
+        const req = httpTestingController.expectOne(`png-upload-url1`);
+        expect(req.request.method).toBe('PUT');
+        expect(req.request.body).toBe(blob1);
+        req.error(new ProgressEvent('😭'));
+      }
+
+      await timeout();
+
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledOnceWith('id1');
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+    });
+
+    it('if pdf render fails, it should still set review to done', async () => {
+      let pageToReview = {
+        id: 'id1',
+        pdfDownloadUrl: 'pdf-download-url1',
+        pngUploadUrl: 'png-upload-url1',
+      };
+      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+        return of([pageToReview]);
+      });
+      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+        if (donePageId === 'id1') {
+          pageToReview = null;
+        }
+        return of(null);
+      });
+
+      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+        return Promise.reject('😭');
+      });
+
+      const subject = TestBed.inject(TrimbleConversionPageReviewer);
+
+      subject.handlePagesToReview();
+
+      await timeout();
+
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledOnceWith('id1');
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+    });
+
+    it('if creating blob from canvas fails, it should still set review to done', async () => {
+      let pageToReview = {
+        id: 'id1',
+        pdfDownloadUrl: 'pdf-download-url1',
+        pngUploadUrl: 'png-upload-url1',
+      };
+      (trimbleConversionService.getPagesToReview as jasmine.Spy).and.callFake(() => {
+        return of([pageToReview]);
+      });
+      (trimbleConversionService.setPageReviewToDone as jasmine.Spy).and.callFake((donePageId) => {
+        if (donePageId === 'id1') {
+          pageToReview = null;
+        }
+        return of(null);
+      });
+
+      const canvas1 = {
+        toBlob: jasmine.createSpy('toBlob').and.callFake((callback) => {
+          callback(); // no blob 😭
+        }) as any,
+      } as HTMLCanvasElement;
+      (pdfRenderer.renderPdfToCanvas as jasmine.Spy).and.callFake(() => {
+        if (pageToReview.pdfDownloadUrl === 'pdf-download-url1') {
+          return Promise.resolve(canvas1);
+        }
+        return Promise.reject(undefined);
+      });
+
+      const subject = TestBed.inject(TrimbleConversionPageReviewer);
+
+      subject.handlePagesToReview();
+
+      await timeout();
+
+      expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledOnceWith('id1');
+      expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+    });
+  });
+
+  /**
+   * Helper function to await a task, so that promises (microtasks) generated by `firstValueFrom` can resolve.
+   * @note could use `tick` instead but that will not work in jest
+   */
+  function timeout() {
+    return new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+  }
+});

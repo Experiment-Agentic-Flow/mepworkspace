@@ -4,8 +4,7 @@ import { Store } from '@ngrx/store';
 import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
-import { ProductFile } from '@hcworkspace/vendorweb3d/shared/model';
-import { FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -14,10 +13,8 @@ export class Vendorweb3dSearchFacade {
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
-  downloadsList$ = this.store.select(searchQuery.getDownloadsList);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
-  getHideRouteFolderPopup$ = this.store.select(searchQuery.getHideRouteFolderPopup);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -40,8 +37,8 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
   }
 
-  loadProducts(searchWords: string, startIndex: number, recordCount: number) {
-    this.store.dispatch(SearchActions.loadProducts({ searchWords, startIndex, recordCount }));
+  loadProducts(mode: string, searchWords: string, pageSize: number, pageNumber: number, filters?: FilterParam[]) {
+    this.store.dispatch(SearchActions.loadProducts({ mode, searchWords, pageSize, pageNumber, filters }));
   }
 
   clearSearchResults() {
@@ -52,27 +49,11 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setGridColumnCount({ count }));
   }
 
-  addDownloads(productFiles: ProductFile[]): void {
-    this.store.dispatch(SearchActions.addDownloads({ productFiles }));
-  }
-
-  removeDownload(productFileId: number): void {
-    this.store.dispatch(SearchActions.removeDownload({ productFileId }));
-  }
-
-  clearDownloadsList(): void {
-    this.store.dispatch(SearchActions.clearDownloadsList());
-  }
-
   setFiltersState(filtersState: FiltersState): void {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
   loadFilters(): void {
     this.store.dispatch(SearchActions.loadFiltersData());
-  }
-
-  setHideRouteFolderPopup(value: boolean): void {
-    this.store.dispatch(SearchActions.setHideRouteFolderPopup({ value }));
   }
 }

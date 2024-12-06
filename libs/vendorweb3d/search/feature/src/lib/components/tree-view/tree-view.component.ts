@@ -2,10 +2,18 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, firstValueFrom, of, Subject, switchMap, take, takeUntil, tap } from 'rxjs';
-import { TreeViewNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
+import { TreeViewNode } from '@hcworkspace/vendorweb3d/search/model';
 import { SearchService } from '../../services/search.service';
-import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
+import {
+  ItemClickEvent,
+  ItemCollapsedEvent,
+  ItemExpandedEvent,
+  ItemRenderedEvent,
+  Node,
+} from 'devextreme/ui/tree_view';
+import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { ActivatedRoute } from '@angular/router';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-tree-view',
@@ -15,18 +23,40 @@ import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.
 export class TreeViewComponent implements OnInit {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
   private unsubscribe = new Subject<void>();
-  private initialPath: string[] = [];
+  initialPath: string[] = [];
   previousNodeSelected: HTMLElement;
   activeSchedulePath: string;
+  itemClicked = false;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
-    private searchService: SearchService
+    private searchService: SearchService,
+    private route: ActivatedRoute
   ) {
     this.createChildren = this.createChildren.bind(this);
   }
 
   ngOnInit() {
+    this.subscribeToQueryParams();
+    this.unselectAll();
+    this.searchService.resetTreeView.pipe(takeUntil(this.unsubscribe)).subscribe((value) => {
+      if (value) {
+        this.unselectAll();
+      }
+    });
+  }
+
+  subscribeToQueryParams(): void {
+    this.route.queryParams.pipe(takeUntil(this.unsubscribe)).subscribe((params) => {
+      const showCategories = params['showCategories'];
+      const mode = params['mode'];
+      if (showCategories && mode === SearchViewModes.TreeView) {
+        this.subscribeToScheduleState();
+      }
+    });
+  }
+
+  subscribeToScheduleState(): void {
     this.searchFacade.selectSchedule$
       .pipe(
         take(1),
@@ -45,20 +75,19 @@ export class TreeViewComponent implements OnInit {
       .subscribe();
   }
 
-  //use when filters and search will be implemented
-  // private unselectAll() {
-  //   if (!this.treeView) {
-  //     return;
-  //   }
-  //   this.treeView.instance.unselectAll();
-  //   this.treeView.instance.collapseAll();
-  // }
+  unselectAll() {
+    if (!this.treeView) {
+      return;
+    }
+    this.treeView.instance.unselectAll();
+    this.treeView.instance.collapseAll();
+  }
 
-  private loadScheduleByExistPath(children: TreeViewNode[]): void {
+  loadScheduleByExistPath(children: TreeViewNode[]): void {
     const index = this.initialPath[0];
     const childNode = children[index];
     this.initialPath.shift();
-    if (childNode) {
+    if (childNode && !this.itemClicked) {
       setTimeout(() => {
         this.treeView.instance.expandItem(childNode);
       });
@@ -85,7 +114,31 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemCollapsed(event: ItemCollapsedEvent): void {
+    this.recursiveCollapseChildren(event);
     event.itemElement.classList.remove('bold');
+  }
+
+  recursiveCollapseChildren(event: ItemCollapsedEvent): void {
+    const treeViewInstance = event.component;
+    const collapseAllChildren = (node: Node) => {
+      if (node.children) {
+        node.children.forEach((childNode: Node) => {
+          const isInclude = this.isIncludeNode(childNode.text);
+          const isIncludeParent = this.isIncludeNode(childNode.parent.text);
+          if (!isInclude || !isIncludeParent) {
+            treeViewInstance.collapseItem(childNode.key);
+          }
+
+          collapseAllChildren(childNode);
+        });
+      }
+    };
+
+    collapseAllChildren(event.node);
+  }
+
+  isIncludeNode(nodeText: string): boolean {
+    return this.activeSchedulePath?.includes(nodeText);
   }
 
   onItemClick(event: ItemClickEvent): void {
@@ -96,6 +149,7 @@ export class TreeViewComponent implements OnInit {
       }
       event.itemElement?.classList.add('active');
       this.previousNodeSelected = event.itemElement;
+      this.itemClicked = true;
       this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
     }
   }

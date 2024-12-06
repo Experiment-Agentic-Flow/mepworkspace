@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/search/tokens';
 import { HttpClient } from '@angular/common/http';
-import { TreeNode } from 'libs/vendorweb3d/search/model/src/lib/models/tree.model';
-import { Filters } from '@hcworkspace/vendorweb3d/search/model';
+import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { FilterParam, Filters } from '@hcworkspace/vendorweb3d/search/model';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -19,9 +19,9 @@ export class SearchService {
     return this.httpClient.get<TreeNode>(`${this.baseUri}/foldertreeview`).pipe(map((tree) => tree.folders));
   }
 
-  getItems(searchWords: string, startIndex: number, recordCount: number) {
-    const url = `${this.baseUri}/fittingdata/query`;
-    const payload = { searchWords: searchWords, startIndex: startIndex, recordCount: recordCount };
+  getItems(searchWords: string, pageSize: number, pageNumber: number, filters: FilterParam[]) {
+    const url = `${this.baseUri}/products/searches?pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    const payload = { searchText: searchWords, filters: filters };
 
     return this.httpClient.post<any>(url, payload);
   }

@@ -1,5 +1,3 @@
-import { Schedule } from './schedule.model';
-
 export interface TreeNode {
   name: string;
   path?: string;
@@ -13,3 +11,20 @@ export interface TreeViewNode {
   text: string;
   hasItems: boolean;
 }
+
+export const MOCK_TREE_DATA_RESPONSE: TreeNode[] = [
+  {
+    folders: [
+      {
+        folders: [
+          {
+            folders: [],
+            name: 'Stainless Steel',
+          },
+        ],
+        name: 'SS Pressure Transmitter Thrd',
+      },
+    ],
+    name: 'ABB',
+  },
+];

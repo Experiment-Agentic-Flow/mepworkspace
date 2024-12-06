@@ -18,24 +18,17 @@ import {
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import {
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  CanvasCommand,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, Subject, of, take } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
@@ -94,6 +87,9 @@ describe('SplitWindowDrawingComponent', () => {
     spyOnAllFunctions(annotationQuantityProcessor);
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get cancelRunSuccess$() {
+        return EMPTY;
+      },
       startTakeoff: jest.fn(),
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
@@ -611,6 +607,38 @@ describe('SplitWindowDrawingComponent', () => {
       });
     });
 
+    describe('handleCancelRunSuccess', () => {
+      it('should cancel takeoff when cancel from context menu', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+          .mockReturnValue(of({ isExternal: false } as CancelRunData));
+
+        initComponent();
+
+        expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalled();
+      });
+
+      it('should cancel takeoff when cancel with escape key', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+          .mockReturnValue(of({ isExternal: undefined, groupId: 'group-id' } as CancelRunData));
+
+        initComponent();
+
+        expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalled();
+      });
+
+      it('should not cancel takeoff if takeoff not cancelled from context menu or escape key', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get')
+          .mockReturnValue(of({ isExternal: true } as CancelRunData));
+
+        initComponent();
+
+        expect(splitWindowDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+      });
+    });
+
     it('should close drawingSnackbarService and spinner when linkLineItemAnnotationCompleted$ emits', () => {
       initComponent();
       component.isSpinnerVisible = true;
@@ -689,30 +717,6 @@ describe('SplitWindowDrawingComponent', () => {
   });
 
   describe('onCanvasCallback', () => {
-    it('should call windowDrawingFacade.cancelTakeoff when data isExternal is false and callback is cancelRunCallBack', () => {
-      initComponent();
-      const data = { isExternal: false };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
-
-      expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledWith();
-    });
-
-    it('should call windowDrawingFacade.cancelTakeoff when data isExternal is undefined and groupId is defined and callback is cancelRunCallBack', () => {
-      initComponent();
-      const data = { isExternal: undefined, groupId: '1' };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
-
-      expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledWith();
-    });
-
-    it('should not call windowDrawingFacade.cancelTakeoff when data isExternal is true and callback is cancelRunCallBack', () => {
-      initComponent();
-      const data = { isExternal: true };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: data });
-
-      expect(splitWindowDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
-    });
-
     it('should call windowDrawingFacade.commitTakeoff when callback is endRunCallBack', () => {
       initComponent();
       const data = 'No data';
@@ -1022,7 +1026,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
         annotationGroupToDelete.estimateLineItemId,
-        annotationGroupToDelete.id,
+        [annotationGroupToDelete.id],
         annotationGroupToDelete.estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);

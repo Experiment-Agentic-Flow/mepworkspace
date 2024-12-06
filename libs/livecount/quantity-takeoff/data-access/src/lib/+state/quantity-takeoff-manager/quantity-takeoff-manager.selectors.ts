@@ -23,9 +23,15 @@ export const getTakeoffManagerLoaded = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isTakeoffManagerLoaded
 );
+
 export const getIsTakeoffItemDeleted = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.annotationTakeoffIds
+  (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
+);
+
+export const getQuantityTakeoffIdsForDeletion = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.quantityTakeoffIdsForDeletion
 );
 
 export const getCurrentGridState = createSelector(
@@ -56,4 +62,9 @@ export const getRestoreQuantityStatus = createSelector(
 export const getColumnOptions = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.columnOptions
+);
+
+export const getDrawingSelection = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.isDrawingSelected
 );

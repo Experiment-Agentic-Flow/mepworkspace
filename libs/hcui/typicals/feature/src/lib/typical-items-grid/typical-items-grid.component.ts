@@ -9,6 +9,7 @@ import {
   Output,
   SimpleChanges,
   OnChanges,
+  effect
 } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -32,6 +33,7 @@ import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/us
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -57,9 +59,8 @@ import { featureScopeFactory } from '../transloco.scope';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() items: EstimateLineItem[];
   @Input() selectedWbsCategory: { id: string; name: string };
-  @Output() onItemRemoved: EventEmitter<string> = new EventEmitter<string>();
+  @Output() onItemRemoved: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   gridOptions: MEPGridOptions;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -71,6 +72,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   hasItems = true;
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   selectedWbsCategoryName: string;
+  items: EstimateLineItem[];
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -78,8 +80,14 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private estimateTakeoffApi: EstimateTakeoffApi
+  ) {
+    this.items = this.estimateTakeoffApi.getSelectedItems();
+    effect(() => {
+      this.items = this.estimateTakeoffApi.getSelectedItems();
+    });
+  }
 
   ngOnInit() {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
@@ -97,6 +105,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   configureGrid() {
     this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
+    this.items.sort((a,b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
@@ -230,7 +239,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
     Promise.all(removePromises).then(() => {
       dataSource.reload();
-      this.onItemRemoved.emit(selectedRowKeys[0]);
+      this.onItemRemoved.emit(selectedRowKeys);
     });
   }
 

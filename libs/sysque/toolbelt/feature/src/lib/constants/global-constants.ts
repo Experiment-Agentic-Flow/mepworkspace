@@ -118,6 +118,9 @@ export class GlobalConstants {
   public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static DOWNLOAD_MISSING_FAMILIES = 'downloadMissingFamilies';
   public static UPDATE_FAMILIES = 'updateFamilies';
+  public static UPDATE_SHOW_NON_STADARD = 'updateShowNonStandard';
+  public static ROTATE_ELEMENT = 'rotateElement';
+  public static NO_SYSTEM_SELECTED = 'noSystemSelected';
   public static DOWNLOAD_MISSING_FAMILIES_SUCCESS = 'downloadMissingFamiliesSuccess';
   public static DOWNLOAD_GENERIC_FAMILIES = 'downloadGenericFamilies';
   public static CHECK_MISSING_FAMILIES = 'checkMissingFamilies';
@@ -133,7 +136,10 @@ export class GlobalConstants {
   public static ELECTRICAL_SETTINGS_SAVE_SUCCESS = 'electricalSettingsSaveSuccess';
   public static IS_TOOLTIP_ON = 'isTooltipOn';
   public static UPDATE_PANEL_TYPE = 'updatePanelType';
-
+  public static SYSTEM_NAME_DOES_NOT_EXIST = 'systemNameDoesNotExist';
+  public static FEATURE_MAY_NOT_WORK_WITH_SELECTION = 'featureDoesNotWorkWithSelection';
+  public static SELECT_CONDUIT_CABLE_TRAY_FITTING = 'selectConduitCableTrayFitting';
+  
   //#region Electrical Settings
 
   public static ChangesAppliedSuccessfully = 'Changes have been applied successfully.';
@@ -151,6 +157,9 @@ export class GlobalConstants {
   public static Modifiers = 'modifiers';
   public static KeyOne = 'keyOne';
   public static KeyTwo = 'keyTwo';
+  public static ModifierPlaceholder = 'Modifier';
+  public static KeyOnePlaceholder = 'Key 1';
+  public static KeyTwoPlaceholder = 'Key 2';
   public static ModifierNotFound = 'Please select a value for modifiers for ';
   public static Key1NotFound = 'Please select a value for key1 for ';
   public static DuplicateModifiersKey1 = 'Modifiers and Key1 cannot have the same values. Please try another key combination';
@@ -377,7 +386,7 @@ export class GlobalConstants {
   public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Cable Tray Name already exists in another system. Please enter another name.';
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
-    'Conduit Name already exists in this System. Please provide other name.';
+    'Conduit Name already exists in another system. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
   public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
@@ -599,6 +608,8 @@ export class GlobalConstants {
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
   public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
   public static IsTooltipOn = 'IsTooltipOn';
+  public static ShowReportIssue = 'ShowReportIssue';
+  public static ShowRequestNewContent = 'ShowRequestNewContent';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -653,6 +664,7 @@ export class GlobalConstants {
   public static Enable = 'enable';
   public static Disable = 'disable';
   public static Delete = 'delete';
+  public static ReportIssue = 'report issue';
   public static ShowInEnclosingFolder = 'show in enclosing folder';
   public static CreateSystem = 'Create System';
   public static RenameSystem = 'Rename System';
@@ -748,6 +760,13 @@ export class GlobalConstants {
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
   public static TetherConfigurationTitle = 'Tethered configuration';
   public static TetherConfigurationText = 'Please sync/save your project to complete the Project Linking.'
+  public static TitleNoSystemSelected = 'No system selected';
+  public static BodyNoSystemSelected = 'Please select at least one system.';
+  public static InvalidSelection = "Invalid selection";
+  public static SystemNameDoesNotExist = "System name does not exist.";
+  public static FeatureMayNotWorkWithSelection = "This feature may not work with the current selection.";
+  public static SelectConduitCableTrayFitting = "Please select at least one Conduit/CableTray/Fitting."
+  public static FeatureIncludedOnlyInSubscription = 'This feature is included in Subscription only. Please contact your sales rep for more information.';
 
   //#region Keys for download missing/unreferenced/generic families messages
 
@@ -980,8 +999,9 @@ export class GlobalConstants {
   //#endregion
 
   //#region Windows key
-
+  
   public static DockableKey = 'sp';
+  public static SystemManageKey = 'SystemManager';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
   public static ManageDestKey = 'dest';

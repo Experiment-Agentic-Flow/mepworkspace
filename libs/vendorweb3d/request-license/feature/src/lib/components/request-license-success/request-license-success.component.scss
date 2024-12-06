@@ -1,0 +1,48 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.request-license-success {
+  margin-left: 355px;
+  margin-top: 220px;
+
+  .request-license-success-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    div {
+      font-size: 24px;
+      font-weight: $font-weight-regular;
+      line-height: 36px;
+      letter-spacing: 0.15px;
+      color: $primary-prog-grey8;
+    }
+  }
+  .request-license-success-congratulation {
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $col_neutral_gray_6;
+  }
+}
+
+:host ::ng-deep {
+  .dx-button.btn-continue {
+    margin-top: 40px;
+    height: 48px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    background-color: $col_blue;
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.15px;
+    color: $col_neutral_white;
+
+    &.dx-state-disabled {
+      background-color: $col_blue_light;
+    }
+  }
+}

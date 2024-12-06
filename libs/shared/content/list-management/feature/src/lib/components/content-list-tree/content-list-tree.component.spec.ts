@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentListFacade, ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
@@ -22,9 +22,12 @@ describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
   let fixture: ComponentFixture<ContentListTreeComponent>;
   let contentListFacade: ContentListFacade;
+  let contentListItemFacade: ContentListItemFacade;
   let mepDialogService: MepDialogService;
 
   beforeEach(waitForAsync(() => {
+    jest.resetAllMocks();
+
     contentListFacade = MockService(ContentListFacade);
     contentListFacade.categories$ = new Subject<string[]>();
     contentListFacade.lists$ = new Subject<ContentList[]>();
@@ -44,6 +47,8 @@ describe('ContentListTreeComponent', () => {
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
+
+    contentListItemFacade = MockService(ContentListItemFacade);
 
     TestBed.configureTestingModule({
       imports: [
@@ -77,6 +82,10 @@ describe('ContentListTreeComponent', () => {
         {
           provide: OperationToastService,
           useValue: MockService(OperationToastService),
+        },
+        {
+          provide: ContentListItemFacade,
+          useValue: contentListItemFacade,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -148,7 +157,7 @@ describe('ContentListTreeComponent', () => {
       it('should set toolbarItems', () => {
         initComponent();
 
-        expect(component.toolbarItems.length).toBe(4);
+        expect(component.toolbarItems.length).toBe(5);
         expect(component.toolbarItems[0]).toEqual(
           expect.objectContaining({
             template: 'customAction',
@@ -157,17 +166,23 @@ describe('ContentListTreeComponent', () => {
         );
         expect(component.toolbarItems[1]).toEqual(
           expect.objectContaining({
+            template: 'customAction',
+            location: 'before',
+          })
+        );
+        expect(component.toolbarItems[2]).toEqual(
+          expect.objectContaining({
             template: 'deleteAction',
             location: 'after',
           })
         );
-        expect(component.toolbarItems[2]).toEqual(
+        expect(component.toolbarItems[3]).toEqual(
           expect.objectContaining({
             template: 'editAction',
             location: 'after',
           })
         );
-        expect(component.toolbarItems[3]).toEqual(
+        expect(component.toolbarItems[4]).toEqual(
           expect.objectContaining({
             template: 'addAction',
             location: 'after',
@@ -178,15 +193,14 @@ describe('ContentListTreeComponent', () => {
       it('should set isManageListPopUpVisible to true and isEditModeEnabled to false when create item clicked', () => {
         initComponent();
 
-        component.toolbarItems[3].itemClicked();
+        component.toolbarItems[4].itemClicked();
 
         expect(component.isManageListPopUpVisible).toBeTruthy();
         expect(component.isEditModeEnabled).toBeFalsy();
       });
 
       describe('Import items button', () => {
-        const queryImportItemsButton = () =>
-          component.toolbarItems.find((item) => item.id === 'importItems');
+        const queryImportItemsButton = () => component.toolbarItems.find((item) => item.id === 'importItems');
 
         [
           { isImportEnabled: true, isVisible: true },
@@ -195,7 +209,7 @@ describe('ContentListTreeComponent', () => {
           it('should show / hide the import items button based on the import items configuration option', () => {
             fixture = TestBed.createComponent(ContentListTreeComponent);
             component = fixture.componentInstance;
-            fixture.componentRef.setInput( 'isImportEnabled', testCase.isImportEnabled);
+            fixture.componentRef.setInput('isImportEnabled', testCase.isImportEnabled);
             fixture.detectChanges();
 
             const importItemsButton = queryImportItemsButton();
@@ -221,6 +235,37 @@ describe('ContentListTreeComponent', () => {
           importItemsButton.itemClicked('test');
 
           expect(component.importItemsClicked.emit).toHaveBeenCalled();
+        });
+      });
+
+      describe('Notification button', () => {
+        const queryNotificationButton = () => component.toolbarItems.find((item) => item.id === 'sanitizedItemsButton');
+
+        [
+          { isImportEnabled: true, sanitizedItemsCount: signal(0), isVisible: false },
+          { isImportEnabled: false, sanitizedItemsCount: signal(1), isVisible: false },
+          { isImportEnabled: false, sanitizedItemsCount: signal(0), isVisible: false },
+          { isImportEnabled: true, sanitizedItemsCount: signal(1), isVisible: true },
+        ].forEach((testCase) => {
+          it('should show / hide the sanitized items notification button based on the configuration ', () => {
+            contentListItemFacade.sanitizedItemsCount = testCase.sanitizedItemsCount;
+            component.sanitizedItemsCount = testCase.sanitizedItemsCount;
+            fixture.componentRef.setInput('isImportEnabled', testCase.isImportEnabled);
+            fixture.detectChanges();
+
+            const notificationButton = queryNotificationButton();
+
+            expect(notificationButton).toEqual(expect.objectContaining({ template: 'customAction' }));
+            expect(notificationButton.isVisible()).toBe(testCase.isVisible);
+          });
+        });
+
+        it('should set the tooltip', () => {
+          initComponent();
+
+          const notificationButton = queryNotificationButton();
+
+          expect(notificationButton.tooltip()).toEqual('listManagement.contentListsTree.toolbar.sanitizedItems');
         });
       });
 
@@ -362,7 +407,7 @@ describe('ContentListTreeComponent', () => {
         it('should set isManageListPopUpVisible to true and isEditModeEnabled to true when edit item clicked', () => {
           initComponent();
 
-          component.toolbarItems[2].itemClicked();
+          component.toolbarItems[3].itemClicked();
 
           expect(component.isManageListPopUpVisible).toBeTruthy();
           expect(component.isEditModeEnabled).toBeTruthy();
@@ -854,8 +899,7 @@ describe('ContentListTreeComponent', () => {
         },
         getNodeByKey() {
           return false;
-        }
-
+        },
       };
       const getVisibleRowsSpy = jest.spyOn(componentStub, 'getVisibleRows');
       const eventObject = {
@@ -872,7 +916,10 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject);
 
       expect(component.dropElementToList.emit).toHaveBeenCalledTimes(1);
-      expect(component.dropElementToList.emit).toHaveBeenLastCalledWith({ event: eventObject, destinationList: { id: 'root1', parentId: null } });
+      expect(component.dropElementToList.emit).toHaveBeenLastCalledWith({
+        event: eventObject,
+        destinationList: { id: 'root1', parentId: null },
+      });
       expect(getVisibleRowsSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -1126,7 +1173,7 @@ describe('ContentListTreeComponent', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initComponent();
 
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[2].itemClicked();
 
       expect(mepDialogService.customDialog).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1146,7 +1193,7 @@ describe('ContentListTreeComponent', () => {
       });
       initComponent();
 
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[2].itemClicked();
 
       expect(confirmationDialogSpy).toHaveBeenCalled();
     });
@@ -1160,7 +1207,7 @@ describe('ContentListTreeComponent', () => {
       jest.spyOn(contentListFacade, 'listDeleted');
       initComponent();
 
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[2].itemClicked();
 
       expect(contentListFacade.listDeleted).toHaveBeenCalledWith('1234');
     });
@@ -1179,7 +1226,7 @@ describe('ContentListTreeComponent', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initComponent();
 
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[2].itemClicked();
 
       expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
     });
@@ -1198,7 +1245,7 @@ describe('ContentListTreeComponent', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initComponent();
 
-      component.toolbarItems[1].itemClicked();
+      component.toolbarItems[2].itemClicked();
 
       expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
     });

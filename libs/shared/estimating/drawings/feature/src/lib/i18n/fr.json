@@ -19,7 +19,13 @@
     "noScaleSet": "Aucune échelle définie",
     "scaleDetected": "L'échelle a été détectée automatiquement",
     "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
-    "calibrateDrawing": "Calibrer le dessin"
+    "calibrateDrawing": "Calibrer le dessin",
+    "drawingsConvertedProgressText": "{{drawingsConverted}} de {{totalDrawingToConvert}} converti",
+    "drawingsText": "dessins",
+    "drawingsConverted": "dessins convertis",
+    "drawingsSuccessfullyConverted": "dessins convertis avec succès.",
+    "conversionsFailed": "conversions échouées",
+    "drawingsFailedConversion": "dessins n'ont pas pu être convertis."
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -84,9 +90,11 @@
     "description": "Certains de vos dessins n'ont pas réussi le processus de gestion des versions. Vous pouvez réessayer les versions ayant échoué ici.",
     "retryFailedVersions": "Réessayer les versions ayant échoué",
     "failures": "Les échecs",
+    "successes": "Succès",
     "close": "Fermer",
     "drawingVersioningSuccess": "{{totalDrawings}} dessins ont été versionnés et les annotations copiées avec succès.",
-    "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés..."
+    "progressDialogText": "Traitement des versions - {{requestsCompleted}} sure {{totalRequests}} dessins terminés...",
+    "cancelDialogText": "Annulation - {{requestsCompleted}} sure {{totalRequests}} dessins terminés..."
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",

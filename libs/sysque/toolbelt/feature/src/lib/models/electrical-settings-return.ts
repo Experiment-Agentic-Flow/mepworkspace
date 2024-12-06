@@ -12,5 +12,4 @@ export class ElectricalSettingsStatusChanges {
   settingName: string;
   returnCodes: ElectricalSettingsReturnCodes;
   applicationName: string;
-  settingNameDuplicate: string;
 }

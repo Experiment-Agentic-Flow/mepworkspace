@@ -1,34 +1,46 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { of, Subject } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SearchService } from '../../services/search.service';
-import { Schedule } from 'libs/vendorweb3d/search/model/src/lib/models/schedule.model';
-import { ProductsGridComponent } from '../../components/product-grid/products-grid.component';
-import { PRODUCTS_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { SearchControlService, QueryParamsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import {
+  FILTERS_DATA_MOCK,
+  FILTERS_TYPES,
+  GRID_COLUMN_COUNT_FOUR,
+  MOCKED_SCHEDULE,
+  PRODUCT_SEARCH_CONFIG,
+  Schedule,
+} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  ProductDetails,
+  PRODUCTS_OBJECT,
+  SearchViewModes,
+  VIRTUAL_PRODUCT_MOCK,
+  VirtualProduct,
+} from '@hcworkspace/vendorweb3d/shared/model';
+import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Store } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
 
-@Directive({ selector: '[mepSpinner]' })
-class MepSpinnerDirectiveStub {
-  @Input() mepSpinner;
-  @Input() mepSpinnerSize;
-}
+const SEARCH_KEY_MOCK = 'mock-search-key';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
   let fixture: ComponentFixture<SearchComponent>;
-  let searchFacade: Vendorweb3dSearchFacade;
-  let searchService: SearchService;
-  const selectSchedule$ = new Subject<Schedule>();
-  const searchServiceStub = {
-    loadTreeData: jest.fn(),
-    loadSchedule: jest.fn(),
-  };
+  let searchFacade: jest.Mocked<Vendorweb3dSearchFacade>;
+  let searchService: jest.Mocked<SearchService>;
+  let route: ActivatedRoute;
+  let productFacade: Vendorweb3dProductFacade;
+  let searchControlService: SearchControlService;
+  let queryParamsService: QueryParamsService;
+  let mockActivatedRoute: any;
 
   beforeEach(async () => {
+    const selectSchedule$ = new Subject<Schedule>();
     const searchFacadeStub = {
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(),
@@ -38,101 +50,218 @@ describe('SearchComponent', () => {
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
       setFiltersState: jest.fn(),
+      setGridColumnCount: jest.fn(),
+      filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
+      gridColumnCount$: of(4),
+      filtersData$: of(FILTERS_DATA_MOCK),
+    };
+
+    const searchServiceStub = {
+      loadTreeData: jest.fn(),
+      setResetTreeView: jest.fn(),
+    };
+
+    const searchControlServiceMock = {
+      setIgnoreToggle: jest.fn(),
+      ignoreToggle: of(false),
+    };
+
+    const queryParamsServiceMock = {
+      removeQueryParams: jest.fn(),
+      setFilterQuery: jest.fn(),
+      setTreeViewMode: jest.fn(),
+    };
+
+    const productFacadeStub = MockService(Vendorweb3dProductFacade, {
+      loadProductDetails: jest.fn(),
+    });
+
+    const popupControlServiceMock = {
+      switchPopup: jest.fn(),
+      setData: jest.fn(),
+    };
+
+    const storeStub = {
+      select() {},
+    };
+
+    mockActivatedRoute = {
+      queryParams: of({ mode: SearchViewModes.TreeView, path: MOCKED_SCHEDULE.path }),
     };
 
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      declarations: [SearchComponent, ProductsGridComponent, MepSpinnerDirectiveStub],
+      declarations: [SearchComponent],
       providers: [
-        {
-          provide: Vendorweb3dSearchFacade,
-          useValue: searchFacadeStub,
-        },
-        {
-          provide: SearchService,
-          useValue: searchServiceStub,
-        },
-        {
-          provide: ENVIRONMENT_TYPE,
-          useValue: 'dev',
-        },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
+        { provide: SearchService, useValue: searchServiceStub },
+        { provide: SearchControlService, useValue: searchControlServiceMock },
+        { provide: QueryParamsService, useValue: queryParamsServiceMock },
         {
           provide: ActivatedRoute,
-          useValue: {
-            queryParams: of({ showCategories: true }),
-          },
+          useValue: mockActivatedRoute,
         },
+        { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
+        { provide: PopupControlService, useValue: popupControlServiceMock },
+        { provide: Store, useFactory: () => storeStub },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
-    searchService = TestBed.inject(SearchService);
-    searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    fixture.detectChanges();
+    searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as jest.Mocked<Vendorweb3dSearchFacade>;
+    searchService = TestBed.inject(SearchService) as jest.Mocked<SearchService>;
+    route = TestBed.inject(ActivatedRoute);
+    productFacade = TestBed.inject(Vendorweb3dProductFacade);
+    searchControlService = TestBed.inject(SearchControlService);
+    queryParamsService = TestBed.inject(QueryParamsService);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call loadTreeData on init', () => {
-    expect(searchService.loadTreeData).toHaveBeenCalled();
+  it('should call list of methods on init', () => {
+    const subscribeToFiltersDataSpy = jest.spyOn(component, 'subscribeToFiltersData');
+    const setFiltersStateSpy = jest.spyOn(component, 'setDefaultFilters');
+    const setIgnoreToggleSpy = jest.spyOn(searchControlService, 'setIgnoreToggle');
+    const setDefaultFiltersSpy = jest.spyOn(component, 'setDefaultFilters');
+    const subscribeToScheduleSpy = jest.spyOn(component, 'subscribeToSchedule');
+    const resetToggleTreeViewSpy = jest.spyOn(searchFacade, 'resetToggleTreeView');
+    const subscribeToToggleTreeViewSpy = jest.spyOn(component, 'subscribeToToggleTreeView');
+    const subscribeToQueryParamsSpy = jest.spyOn(component, 'subscribeToQueryParams');
+    const subscribeToProductsSpy = jest.spyOn(component, 'subscribeToProducts');
+    const subscribeToFiltersSpy = jest.spyOn(component, 'subscribeToFilters');
+
+    component.ngOnInit();
+
+    expect(subscribeToFiltersDataSpy).toHaveBeenCalled();
+    expect(setFiltersStateSpy).toHaveBeenCalled();
+    expect(setIgnoreToggleSpy).toHaveBeenCalled();
+    expect(setDefaultFiltersSpy).toHaveBeenCalled();
+    expect(subscribeToScheduleSpy).toHaveBeenCalled();
+    expect(resetToggleTreeViewSpy).toHaveBeenCalled();
+    expect(subscribeToToggleTreeViewSpy).toHaveBeenCalled();
+    expect(subscribeToQueryParamsSpy).toHaveBeenCalled();
+    expect(subscribeToProductsSpy).toHaveBeenCalled();
+    expect(subscribeToFiltersSpy).toHaveBeenCalled();
   });
 
-  it('should call loadSchedule when selectSchedule$ emits', () => {
-    const schedule: Schedule = { schedulePath: 'ABB\\test' } as Schedule;
-    selectSchedule$.next(schedule);
-
-    expect(searchService.loadSchedule).toHaveBeenCalledWith('ABB\\test');
+  it('should set pageNumber and call search facade loadProducts', () => {
+    const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
+    searchFacade.filtersState$ = of({ ...FILTER_INITIAL_STATE, touched: true });
+    component.searchKey = SEARCH_KEY_MOCK;
+    component.productListConfig = PRODUCT_SEARCH_CONFIG;
+    component.subscribeToFilters();
+    expect(component.pageNumber).toBe(1);
+    expect(loadProductsSpy).toHaveBeenCalledWith(
+      SearchLoadTypes.New,
+      SEARCH_KEY_MOCK,
+      PRODUCT_SEARCH_CONFIG.perPage,
+      1,
+      component.transformedFilters
+    );
   });
 
-  it('should unsubscribe from selectSchedule$ on destroy', () => {
-    const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
-
-    component.ngOnDestroy();
-
-    expect(unsubscribeSpy).toHaveBeenCalled();
+  it('should set isActiveSchedule and applyFiltersByQuery when subscribe to query params', () => {
+    const applyFiltersByQuerySpy = jest.spyOn(component, 'applyFiltersByQuery');
+    const setResetTreeViewSpy = jest.spyOn(searchService, 'setResetTreeView');
+    searchControlService.ignoreToggle = new BehaviorSubject(false);
+    const params = { mode: SearchViewModes.Filter, searchKey: SEARCH_KEY_MOCK };
+    route.queryParams = of(params);
+    component.subscribeToQueryParams();
+    expect(component.searchKey).toBe(SEARCH_KEY_MOCK);
+    expect(component.isActiveSchedule).toBeFalsy();
+    expect(applyFiltersByQuerySpy).toHaveBeenCalledWith(params);
+    expect(setResetTreeViewSpy).toHaveBeenCalled();
   });
 
-  it('should change start from', () => {
+  it('should set isActiveSchedule and applyFiltersByQuery when subscribe to query params, searchKey is empty', () => {
+    searchControlService.ignoreToggle = new BehaviorSubject(false);
+    const params = { mode: SearchViewModes.Filter };
+    route.queryParams = of(params);
+    component.subscribeToQueryParams();
+    expect(component.searchKey).toBe('');
+  });
+
+  it('should set isActiveSchedule and applyFiltersByQuery when subscribe to query params', () => {
+    const params = { mode: SearchViewModes.Filter, searchKey: SEARCH_KEY_MOCK };
+    route.queryParams = of(params);
+    const applyFiltersByQuerySpy = jest.spyOn(component, 'applyFiltersByQuery');
+    searchControlService.ignoreToggle = new BehaviorSubject(true);
+    component.subscribeToQueryParams();
+    expect(applyFiltersByQuerySpy).not.toHaveBeenCalled();
+  });
+
+  it('should call runScheduleFilter and setTreeViewMode when subscribe to schedule', () => {
+    const setTreeViewModeSpy = jest.spyOn(queryParamsService, 'setTreeViewMode');
+    const runScheduleFilterSpy = jest.spyOn(component, 'runScheduleFilter');
+    searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE, MOCKED_SCHEDULE);
+    const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
+    component.subscribeToSchedule();
+    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath);
+    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.schedulePath);
+  });
+
+  it('should load products on search when call startSearchProcess', () => {
+    const searchKey = 'test';
+    component.searchKey = 'test';
+    component.startSearchProcess(searchKey);
+    expect(searchFacade.loadProducts).toHaveBeenCalledWith(
+      SearchLoadTypes.New,
+      searchKey,
+      component.productListConfig.perPage,
+      1,
+      component.transformedFilters
+    );
+  });
+
+  it('should load products on search, search key is empty', () => {
+    const searchKey = '';
+    component.searchKey = 'test';
+    component.startSearchProcess(searchKey);
+    expect(searchFacade.loadProducts).not.toHaveBeenCalled();
+  });
+
+  it('should load next products', () => {
+    component.pageNumber = 1;
+    component.transformedFilters = [];
     component.onLoadNextProducts();
-    expect(component.startFrom).toEqual(component.productListConfig.perPage);
+    expect(searchFacade.loadProducts).toHaveBeenCalledWith(
+      SearchLoadTypes.Next,
+      component.searchKey,
+      component.productListConfig.perPage,
+      2,
+      component.transformedFilters
+    );
   });
 
-  it('should load products', () => {
-    component.loadItems();
-    expect(component.items).toEqual(PRODUCTS_OBJECT.items);
+  it('should call setGridColumnCount with four grid columns', () => {
+    const setGridColumnCountSpy = jest.spyOn(searchFacade, 'setGridColumnCount');
+    component.toggleTreeView$ = of(false);
+    component.subscribeToToggleTreeView();
+    expect(setGridColumnCountSpy).toHaveBeenCalledWith(GRID_COLUMN_COUNT_FOUR);
   });
 
-  it('should not start searching and not call "loadItems" if searchQuery is empty string', () => {
-    const clearSearchSpy = jest.spyOn(searchFacade, 'clearSearchResults');
-    const loadItemsSpy = jest.spyOn(component, 'loadItems');
-
-    const searchQuery = ' ';
-
-    component.startSearchProcess(searchQuery);
-
-    expect(clearSearchSpy).not.toHaveBeenCalled();
-    expect(loadItemsSpy).not.toHaveBeenCalled();
+  it('should transform filters correctly', () => {
+    const filtersState = { ...FILTER_INITIAL_STATE, manufacturers: 'test' };
+    const transformedFilters = component.transformToFilters(filtersState);
+    expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
 
-  it('should start searching and call "loadItems" if searchQuery is not empty string', () => {
-    const clearSearchSpy = jest.spyOn(searchFacade, 'clearSearchResults');
-    const loadItemsSpy = jest.spyOn(component, 'loadItems');
-
-    const searchQuery = 'test';
-
-    component.startSearchProcess(searchQuery);
-
-    expect(loadItemsSpy).toHaveBeenCalled();
-    expect(clearSearchSpy).toHaveBeenCalled();
+  it('should return the filter value if it exists', () => {
+    component.filtersData = FILTERS_DATA_MOCK;
+    const result = component.getFilterData('categories', 'Category1');
+    expect(result).toBe('Category1');
   });
 
-  it('should toggle tree view based on query params', () => {
-    const toggleTreeViewSpy = jest.spyOn(searchFacade, 'toggleTreeView');
-    fixture.detectChanges();
-    expect(toggleTreeViewSpy).toHaveBeenCalledWith(true);
+  it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
+    jest.spyOn(component, 'showProductViewPopup');
+    const product: VirtualProduct = VIRTUAL_PRODUCT_MOCK;
+    const productDetails: ProductDetails = VIRTUAL_PRODUCT_MOCK.data as ProductDetails;
+    component.productDetails$ = of({}, productDetails);
+    component.fetchAndShowProductDetails(product);
+    expect(productFacade.loadProductDetails).toHaveBeenCalledWith(VIRTUAL_PRODUCT_MOCK.data.id);
+    expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
   });
 });

@@ -4,10 +4,10 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-tak
 import {
   COMMAND,
   CanvasCommand,
+  CanvasToolSource,
   MODES,
   MiscFabricGroupType,
   TOOL_CATEGORY,
-  CanvasToolSource,
   TOOL_TYPE,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -244,24 +244,6 @@ export class ToolsProvider {
     };
   }
 
-  get linkedViewAnnotation(): CanvasCommand {
-    return {
-      id: 'canvasLinkedView',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.linkedView'),
-      tool: {
-        name: AnnotationGroupType.linkedView,
-        paused: false,
-      },
-      svgIcon: this.assetPath('link.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
   get freehandHighlighterAnnotation(): CanvasCommand {
     return {
       id: 'canvasFreeHandHighlighter',
@@ -289,40 +271,6 @@ export class ToolsProvider {
         name: MiscFabricGroupType.manualDrawingAlign,
       },
       svgIcon: '',
-      enabled: true,
-      active: false,
-    };
-  }
-
-  get rectangularWorkspaceAnnotation(): CanvasCommand {
-    return {
-      id: 'canvasRectangleWorkspace',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
-      tool: {
-        name: AnnotationGroupType.rectangularWorkspace,
-      },
-      svgIcon: this.assetPath('rectangular-workspace.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
-  get polygonWorkspaceAnnotation(): CanvasCommand {
-    return {
-      id: 'canvasPolygonWorkspace',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
-      tool: {
-        name: AnnotationGroupType.polygonWorkspace,
-      },
-      svgIcon: this.assetPath('polygon-workspace.svg'),
       enabled: true,
       active: false,
     };
@@ -428,39 +376,6 @@ export class ToolsProvider {
       active: false,
       state: false,
       hotkey: KEY_BINDING_ACTION.crosshairs,
-    };
-  }
-
-  get legend(): CanvasCommand {
-    return {
-      id: 'canvasToolLegend',
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleLegend,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.legend.show'),
-      onName: this.translocoService.translate('canvas.legend.hide'),
-      svgIcon: this.assetPath('legend.svg'),
-      enabled: true,
-      active: false,
-      state: false,
-    };
-  }
-
-  get toggleAnnotations(): CanvasCommand {
-    return {
-      id: 'canvasToolToggleAnnotations',
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleAnnotations,
-      category: TOOL_CATEGORY.modes,
-      executeImmediately: true,
-      name: this.translocoService.translate('takeoff.footer.hideAnnotations'),
-      onName: this.translocoService.translate('takeoff.footer.showAnnotations'),
-      svgIcon: this.assetPath('show-annotations.svg'),
-      offSvgIcon: this.assetPath('hide-annotations.svg'),
-      enabled: true,
-      active: false,
-      state: false,
     };
   }
 

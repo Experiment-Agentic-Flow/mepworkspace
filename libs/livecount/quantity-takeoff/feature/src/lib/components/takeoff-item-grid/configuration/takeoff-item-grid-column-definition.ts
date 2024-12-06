@@ -9,9 +9,13 @@ import { CustomCellTemplateComponent } from '../templates/custom-cell-template/c
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService
+  ) {}
 
   itemDescription = createColumnOptions({
+    width:200,
     dataField: 'itemDescription',
     name: 'itemDescription',
     dataType: 'string',
@@ -34,6 +38,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   itemType = createColumnOptions({
+    width:70,
     dataField: 'itemType',
     name: 'itemType',
     dataType: 'string',
@@ -54,6 +59,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   origin = createColumnOptions({
+    width:55,
     dataField: 'origin',
     name: 'origin',
     dataType: 'string',
@@ -70,6 +76,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   documentName = createColumnOptions({
+    width:80,
     dataField: 'jobModelId',
     name: 'documentName',
     dataType: 'string',
@@ -85,6 +92,7 @@ export class TakeoffItemGridColumnDefinition {
 
   getDefaultColumnDefinitions(field: string, caption: string, unitSuffix: string) {
     return createColumnOptions({
+      width: 85,
       alignment: 'right',
       dataField: field + '.value',
       dataType: 'number',
@@ -114,7 +122,9 @@ export class TakeoffItemGridColumnDefinition {
       caption: columnName.split(',')[0], // to show only propertyName
       allowEditing: false,
       allowSorting: false,
-      cellTemplate: 'customCellTemplate' as any,//For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
+      allowSearch: true,
+      allowFiltering: true,
+      cellTemplate: 'customCellTemplate' as any, //For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
       customCellTemplate: {
         templateName: 'customCellTemplate',
         component: CustomCellTemplateComponent,

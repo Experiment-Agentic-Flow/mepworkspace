@@ -14,13 +14,13 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
-import { Subscription } from 'rxjs';
 import {
   FITTING_TREE_VIEW_FACADE_TOKEN,
   IFittingTreeViewFacade,
 } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import { GlobalConstants } from '../../../constants/global-constants';
+import dxTreeView from 'devextreme/ui/tree_view';
 
 @Component({
   selector: 'sysque-fitting-tree-view',
@@ -32,9 +32,10 @@ export class FittingTreeViewComponent implements OnInit {
   @ViewChild('treeContainer', { static: false }) treeContainer: ElementRef;
   public dataSource: FittingTreeView[] = [];
   public previousScrollPosition: number = 0;
+  private previousSelectedChildId = [];
+  private treeViewInstance: dxTreeView<any>;
 
-  constructor(
-    @Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
+  constructor(@Inject(FITTING_TREE_VIEW_FACADE_TOKEN) public fittingTreeViewFacade: IFittingTreeViewFacade) {}
 
   public ngOnInit(): void {
     this.fittingTreeViewFacade.getTreeViewItems().subscribe((items) => {
@@ -44,17 +45,28 @@ export class FittingTreeViewComponent implements OnInit {
     this.fittingTreeViewFacade.getLocalStorageUpdate().subscribe((key) => {
       if (key === GlobalConstants.SELECTED_TAB_TREE_VIEW) {
         this.treeView.instance.collapseAll();
+        this.treeViewInstance = this.treeView.instance;
       }
       this.fittingTreeViewFacade.setFittingTreeViewInstance(this);
-      if (this.treeView && this.treeView.instance) {
-        this.treeView.instance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
-        this.treeView.instance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
-      }
     });
+    this.registerEvents();
+  }
+
+  public ngAfterViewInit(): void {
+    this.treeViewInstance = this.treeView.instance;
+    this.registerEvents();
+  }
+
+  private registerEvents(): void {
+    if (this.treeViewInstance) {
+      this.treeViewInstance.on('itemExpanded', (e) => this.handleItemAction(e, 'expand'));
+      this.treeViewInstance.on('itemCollapsed', (e) => this.handleItemAction(e, 'collapse'));
+    }
   }
 
   public handleItemAction(e: any, action: 'expand' | 'collapse'): void {
     this.previousScrollPosition = this.treeContainer.nativeElement.scrollTop;
+    this.previousSelectedChildId = e.node.items;
 
     if (action === 'expand') {
       this.onItemExpanded(e.node);
@@ -73,11 +85,16 @@ export class FittingTreeViewComponent implements OnInit {
     item = await this.expandItem(item);
     this.dataSource = [...this.dataSource];
 
-    const validItems = (item as FittingTreeView).items. filter((x) => x.image !== null && !x.isFolder);
+    const validItems = (item as FittingTreeView).items.filter((x) => x.image !== null && !x.isFolder);
     if (item.scheduleID != null || item.id.includes('\\Custom\\') || item.id.includes('\\Assemblies\\')) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder(validItems);
     }
     localStorage.setItem('selectorForResult', 'treeView');
+    if (this.treeView && this.treeView.instance) {
+      setTimeout(() => {
+          this.treeView.instance.scrollToItem(item);
+      }, 0);
+    }
   }
 
   public async expandItem(item: FittingTreeView): Promise<FittingTreeView> {
@@ -99,7 +116,10 @@ export class FittingTreeViewComponent implements OnInit {
 
   public onItemClick(e: any): void {
     //show each fitting information file
+    this.treeView.instance.unselectAll();
+
     const item = e.itemData === undefined ? e : e.itemData;
+
     if (!item.isFolder) {
       this.fittingTreeViewFacade.getResultInformationFromTreeViewFolder([item]);
     } else {
@@ -116,6 +136,7 @@ export class FittingTreeViewComponent implements OnInit {
       selectedNode.forEach((child) => {
         child.expanded = false;
         this.treeView.instance.collapseItem(child.id);
+        this.treeView.instance.unselectItem(child.id);
       });
     }
   }

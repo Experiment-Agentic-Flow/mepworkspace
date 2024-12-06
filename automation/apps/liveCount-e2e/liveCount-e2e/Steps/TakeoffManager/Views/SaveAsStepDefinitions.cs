@@ -42,17 +42,17 @@ namespace liveCount_e2e.Steps.TakeoffManager.Views
       _takeoffManagerTableHelper.HideColumnFromTheCurrentView(TakeoffManagerGridColumnNames.ItemType);
     }
 
-    [Then(@"the Count column is still hidden from the Default view")]
-    public void ThenTheCountColumnIsStillHiddenFromTheDefaultView()
+    [Then(@"the ItemType column is still hidden from the Default view")]
+    public void ThenTheItemTypeColumnIsStillHiddenFromTheDefaultView()
     {
-      Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+      Assert.DoesNotContain(TakeoffManagerGridColumnNames.ItemType, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
     }
 
-    [Then(@"the newly created view is selected in the View Selector dropdown, and the Count column is hidden")]
-    public void ThenTheNewlyCreatedViewIsSelectedInTheViewSelectorDropdownAndTheCountColumnIsHidden()
+    [Then(@"the newly created view is selected in the View Selector dropdown, and the Item type column is hidden")]
+    public void ThenTheNewlyCreatedViewIsSelectedInTheViewSelectorDropdownAndTheItemTypeColumnIsHidden()
     {
       Assert.Equal(ViewName, _takeoffManagerTablePage.ReturnCurrentViewName());
-      Assert.DoesNotContain(TakeoffManagerGridColumnNames.Count, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
+      Assert.DoesNotContain(TakeoffManagerGridColumnNames.ItemType, _takeoffManagerTablePage.ReturnListOfColumnHeaderNames());
       _takeoffManagerTableHelper.DeleteTheCurrentView();
     }
 

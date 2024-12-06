@@ -31,12 +31,11 @@ export abstract class StateService {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
-  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    annotationGroupIdList: string[];
     estimateId: string;
   });
 

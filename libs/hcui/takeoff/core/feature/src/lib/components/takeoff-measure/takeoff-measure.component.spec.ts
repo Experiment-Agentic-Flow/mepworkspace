@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
@@ -12,14 +12,12 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { TakeoffMeasureComponent } from './takeoff-measure.component';
-
-//To stop warnings in the console when running tests
-@Component({ selector: 'ng-option', template: '' })
-class NgOptionStub {
-  @Input() value;
-}
+import { NgSelectModule } from '@ng-select/ng-select';
 
 describe('TakeoffMeasureComponent', () => {
+  let component: TakeoffMeasureComponent;
+  let fixture: ComponentFixture<TakeoffMeasureComponent>;
+
   const updateTakeoffCountSubject$ = new Subject<{ quantity: number }>();
   const updateTakeoffLengthSubject$ = new Subject<{ quantity: number }>();
 
@@ -45,13 +43,12 @@ describe('TakeoffMeasureComponent', () => {
         }),
         FormsModule,
         ReactiveFormsModule,
+        NgSelectModule,
       ],
       declarations: [
         TakeoffMeasureComponent,
         MockComponent(DxNumberBoxComponent),
         MockDirective(ClearButtonDirective),
-        MockComponent(NgSelectComponent),
-        NgOptionStub,
       ],
       providers: [{ provide: TakeoffMeasureFacade, useFactory: () => mockTakeoffMeasureFacade }],
     })
@@ -71,15 +68,15 @@ describe('TakeoffMeasureComponent', () => {
   beforeEach(() => {});
 
   const setupFixture = () => {
-    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-    const component = fixture.componentInstance;
+    fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    component = fixture.componentInstance;
     component.takeoffForm = new FormGroup({});
     return { fixture, component };
   };
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-    const component = fixture.componentInstance;
+    fixture = TestBed.createComponent(TakeoffMeasureComponent);
+    component = fixture.componentInstance;
     component.takeoffForm = new FormGroup({});
     fixture.detectChanges();
 
@@ -90,7 +87,7 @@ describe('TakeoffMeasureComponent', () => {
     const fixture = TestBed.createComponent(TakeoffMeasureComponent);
     const component = fixture.componentInstance;
     component.takeoffForm = new FormGroup({});
-    const spyAddControl = spyOn(component.takeoffForm, 'addControl');
+    const spyAddControl = jest.spyOn(component.takeoffForm, 'addControl');
     fixture.detectChanges();
 
     expect(spyAddControl).toHaveBeenCalledWith('takeoffMeasure', component.measureForm);
@@ -107,7 +104,7 @@ describe('TakeoffMeasureComponent', () => {
         const component = fixture.componentInstance;
         component.takeoffForm = new FormGroup({});
         fixture.detectChanges();
-        const setValueSpy = spyOn(component.measureForm.controls.measureType, 'setValue').and.callThrough();
+        const setValueSpy = jest.spyOn(component.measureForm.controls.measureType, 'setValue');
         takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length });
 
         expect(setValueSpy).toHaveBeenCalledWith(ItemMeasureType.Length);
@@ -116,7 +113,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should update the measure type value in state when the form value is changed', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        spyOn(mockTakeoffMeasureFacade, 'measureTypeSelected');
+        jest.spyOn(mockTakeoffMeasureFacade, 'measureTypeSelected');
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;
         component.takeoffForm = new FormGroup({});
@@ -216,7 +213,7 @@ describe('TakeoffMeasureComponent', () => {
     describe('Measure Type Hidden', () => {
       it('should also clear the length value when the count is cleared', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        spyOn(measureFacade, 'lengthCleared');
+        jest.spyOn(measureFacade, 'lengthCleared');
         const { fixture, component } = setupFixture();
         component.isMeasureTypeVisible = false;
 
@@ -228,7 +225,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should also clear count value when length is cleared', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        spyOn(measureFacade, 'countCleared');
+        jest.spyOn(measureFacade, 'countCleared');
         const { fixture, component } = setupFixture();
         component.isMeasureTypeVisible = false;
 
@@ -245,7 +242,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(2);
         fixture.detectChanges();
 
-        expect(component.measureForm.valid).toBeTrue();
+        expect(component.measureForm.valid).toEqual(true);
       });
 
       it('should fail validation when the count value is not valid', () => {
@@ -255,7 +252,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(2);
         fixture.detectChanges();
 
-        expect(component.measureForm.valid).toBeFalse();
+        expect(component.measureForm.valid).toEqual(false);
       });
 
       it('should fail validation when the length value is not valid', () => {
@@ -265,7 +262,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(-2);
         fixture.detectChanges();
 
-        expect(component.measureForm.valid).toBeFalse();
+        expect(component.measureForm.valid).toEqual(false);
       });
     });
   });
@@ -278,7 +275,7 @@ describe('TakeoffMeasureComponent', () => {
         component.takeoffForm = new FormGroup({});
 
         component.countInput = <any>{ instance: { focus() {} } };
-        const countFocusSpy = spyOn(component.countInput.instance, 'focus');
+        const countFocusSpy = jest.spyOn(component.countInput.instance, 'focus');
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
         component.onMeasureTypeChange();
         tick(1000);
@@ -293,7 +290,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.count.setValue(null);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.count.valid).toBeFalse();
+        expect(component.measureForm.controls.count.valid).toEqual(false);
       });
 
       it('should fail validation when value does not meet the minimum count value', async () => {
@@ -304,7 +301,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(0);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.count.valid).toBeFalse();
+        expect(component.measureForm.controls.count.valid).toEqual(false);
       });
 
       it('should pass validation when value meets the minimum count value', async () => {
@@ -315,7 +312,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.count.setValue(2);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.count.valid).toBeTrue();
+        expect(component.measureForm.controls.count.valid).toEqual(true);
       });
 
       it('should NOT cause form validation to fail when control is flagged as disabled and valid length value exists', async () => {
@@ -324,14 +321,14 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(1);
         fixture.detectChanges();
 
-        expect(component.measureForm.valid).toBeTrue();
+        expect(component.measureForm.valid).toEqual(true);
       });
 
       it('should re-validate when disabled', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const countDisableSpy = spyOn(component.measureForm.controls.count, 'disable');
+        const countDisableSpy = jest.spyOn(component.measureForm.controls.count, 'disable');
 
         component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
 
@@ -342,7 +339,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const countEnableSpy = spyOn(component.measureForm.controls.count, 'enable');
+        const countEnableSpy = jest.spyOn(component.measureForm.controls.count, 'enable');
 
         component.ngOnChanges({ isCountDisabled: { currentValue: false } } as any);
 
@@ -358,7 +355,7 @@ describe('TakeoffMeasureComponent', () => {
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
-        const setValueSpy = spyOn(component.measureForm.controls.count, 'setValue').and.callThrough();
+        const setValueSpy = jest.spyOn(component.measureForm.controls.count, 'setValue');
 
         takeoffSubject.next({ count: 1 } as any);
 
@@ -368,7 +365,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should update the count value in state when the form value is changed', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
+        const countUpdateSpy = jest.spyOn(takeoffMeasureFacade, 'countUpdated');
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -383,7 +380,7 @@ describe('TakeoffMeasureComponent', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
         takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
-        const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
+        const countUpdateSpy = jest.spyOn(takeoffMeasureFacade, 'countUpdated');
 
         const { fixture } = setupFixture();
         fixture.detectChanges();
@@ -396,7 +393,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should clear the count value in state and emit when the control is cleared', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const spyTakeoffCountCleared = spyOn(mockTakeoffMeasureFacade, 'countCleared');
+        const spyTakeoffCountCleared = jest.spyOn(mockTakeoffMeasureFacade, 'countCleared');
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -408,7 +405,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should emit a changed event when the form value changes due to a user edit', () => {
         const { fixture, component } = setupFixture();
-        const countEmitSpy = spyOn(component.countChanged, 'emit');
+        const countEmitSpy = jest.spyOn(component.countChanged, 'emit');
         fixture.detectChanges();
 
         component.measureForm.controls.count.setValue(3);
@@ -423,7 +420,7 @@ describe('TakeoffMeasureComponent', () => {
         takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
 
         const { fixture, component } = setupFixture();
-        const countChangedEmitSpy = spyOn(component.countChanged, 'emit');
+        const countChangedEmitSpy = jest.spyOn(component.countChanged, 'emit');
         fixture.detectChanges();
 
         takeoffMeasureSubject.next({ count: 3 } as any)
@@ -473,7 +470,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const countDisableSpy = spyOn(component.measureForm.controls.count, 'disable');
+        const countDisableSpy = jest.spyOn(component.measureForm.controls.count, 'disable');
 
         component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
 
@@ -484,8 +481,8 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const countEnableSpy = spyOn(component.measureForm.controls.count, 'enable');
-        const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
+        const countEnableSpy = jest.spyOn(component.measureForm.controls.count, 'enable');
+        const setCountValueSpy = jest.spyOn(component.measureForm.controls.count, 'setValue');
 
         component.ngOnChanges({ isCountDisabled: { currentValue: false } } as any);
 
@@ -500,7 +497,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const disableSpy = spyOn(component.measureForm.controls.count, 'disable');
+        const disableSpy = jest.spyOn(component.measureForm.controls.count, 'disable');
 
         takeoffMeasureSubject.next({ measureType: ItemMeasureType.Length  } as any);
 
@@ -515,7 +512,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const enableSpy = spyOn(component.measureForm.controls.count, 'enable');
+        const enableSpy = jest.spyOn(component.measureForm.controls.count, 'enable');
 
         takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count  } as any);
 
@@ -526,7 +523,7 @@ describe('TakeoffMeasureComponent', () => {
     describe('Placeholder Text', () => {
       it('should hide the placeholder text when disabled', () => {
         const { fixture, component } = setupFixture();
-        spyOnProperty(component.measureForm.controls.count, 'disabled').and.returnValue(true);
+        jest.spyOn(component.measureForm.controls.count, 'disabled', 'get').mockReturnValue(true);
         fixture.detectChanges();
 
         // Assert
@@ -541,7 +538,7 @@ describe('TakeoffMeasureComponent', () => {
     describe('Formatting', () => {
       it('should display 0 values as empty when the control is disabled', () => {
         const { fixture, component } = setupFixture();
-        spyOnProperty(component.measureForm.controls.count, 'disabled').and.returnValue(true);
+        jest.spyOn(component.measureForm.controls.count, 'disabled', 'get').mockReturnValue(true);
         fixture.detectChanges();
 
         // Assert
@@ -555,7 +552,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should display > 0 values when the control is disabled', () => {
         const { fixture, component } = setupFixture();
-        spyOnProperty(component.measureForm.controls.count, 'disabled').and.returnValue(true);
+        jest.spyOn(component.measureForm.controls.count, 'disabled', 'get').mockReturnValue(true);
         fixture.detectChanges();
 
         // Assert
@@ -569,7 +566,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should display values to two decimal places when the control is enabled', () => {
         const { fixture, component } = setupFixture();
-        spyOnProperty(component.measureForm.controls.count, 'disabled').and.returnValue(false);
+        jest.spyOn(component.measureForm.controls.count, 'disabled', 'get').mockReturnValue(false);
         fixture.detectChanges();
 
         // Assert
@@ -590,7 +587,7 @@ describe('TakeoffMeasureComponent', () => {
         component.takeoffForm = new FormGroup({});
 
         component.lengthInput = <any>{ instance: { focus() {} } };
-        const lengthFocusSpy = spyOn(component.lengthInput.instance, 'focus');
+        const lengthFocusSpy = jest.spyOn(component.lengthInput.instance, 'focus');
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
         component.onMeasureTypeChange();
         tick(1000);
@@ -614,7 +611,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(null);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.length.valid).toBeFalse();
+        expect(component.measureForm.controls.length.valid).toEqual(false);
       });
 
       it('should fail validation when value does not meet the minimum length value', async () => {
@@ -625,7 +622,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(0.05);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.length.valid).toBeFalse();
+        expect(component.measureForm.controls.length.valid).toEqual(false);
       });
 
       it('should pass validation when value meets the minimum length value', async () => {
@@ -636,7 +633,7 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.length.setValue(0.1);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.length.valid).toBeTrue();
+        expect(component.measureForm.controls.length.valid).toEqual(true);
       });
 
       it('should NOT fail form validation when control has been flagged as disabled and a valid count value exists', () => {
@@ -645,14 +642,14 @@ describe('TakeoffMeasureComponent', () => {
         component.measureForm.controls.count.setValue(1);
         fixture.detectChanges();
 
-        expect(component.measureForm.valid).toBeTrue();
+        expect(component.measureForm.valid).toEqual(true);
       });
 
       it('should re-validate when disabled', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const lengthDisableSpy = spyOn(component.measureForm.controls.length, 'disable');
+        const lengthDisableSpy = jest.spyOn(component.measureForm.controls.length, 'disable');
 
         component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
 
@@ -663,7 +660,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const lengthEnableSpy = spyOn(component.measureForm.controls.length, 'enable');
+        const lengthEnableSpy = jest.spyOn(component.measureForm.controls.length, 'enable');
 
         component.ngOnChanges({ isLengthDisabled: { currentValue: false } } as any);
 
@@ -680,7 +677,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const setValueSpy = spyOn(component.measureForm.controls.length, 'setValue').and.callThrough();
+        const setValueSpy = jest.spyOn(component.measureForm.controls.length, 'setValue');
 
         takeoffSubject.next({ length: 2 } as any);
 
@@ -690,7 +687,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should update the length value in state when the form value is changed', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const lengthUpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
+        const lengthUpdateSpy = jest.spyOn(takeoffMeasureFacade, 'lengthUpdated');
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -705,7 +702,7 @@ describe('TakeoffMeasureComponent', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffMeasureSubject = new Subject<TakeoffMeasure>();
         takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
-        const lengthUpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
+        const lengthUpdateSpy = jest.spyOn(takeoffMeasureFacade, 'lengthUpdated');
 
         const { fixture } = setupFixture();
         fixture.detectChanges();
@@ -718,7 +715,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should clear the length value in state when the control is cleared', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const spyTakeoffLengthCleared = spyOn(mockTakeoffMeasureFacade, 'lengthCleared');
+        const spyTakeoffLengthCleared = jest.spyOn(mockTakeoffMeasureFacade, 'lengthCleared');
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -730,7 +727,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should emit a changed event when the form value changes due to a user edit', () => {
         const { fixture, component } = setupFixture();
-        const lengthChangedEmitSpy = spyOn(component.lengthChanged, 'emit');
+        const lengthChangedEmitSpy = jest.spyOn(component.lengthChanged, 'emit');
         fixture.detectChanges();
 
         component.measureForm.controls.length.setValue(5);
@@ -745,7 +742,7 @@ describe('TakeoffMeasureComponent', () => {
         takeoffMeasureFacade.takeoffMeasure$ = takeoffMeasureSubject.asObservable();
 
         const { fixture, component } = setupFixture();
-        const lengthChangedEmitSpy = spyOn(component.lengthChanged, 'emit');
+        const lengthChangedEmitSpy = jest.spyOn(component.lengthChanged, 'emit');
         fixture.detectChanges();
 
         takeoffMeasureSubject.next({ length: 5 } as any)
@@ -796,7 +793,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const lengthDisableSpy = spyOn(component.measureForm.controls.length, 'disable');
+        const lengthDisableSpy = jest.spyOn(component.measureForm.controls.length, 'disable');
 
         component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
 
@@ -811,7 +808,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const lengthDisableSpy = spyOn(component.measureForm.controls.length, 'disable');
+        const lengthDisableSpy = jest.spyOn(component.measureForm.controls.length, 'disable');
 
         takeoffMeasureSubject.next({ measureType: ItemMeasureType.Count  } as any);
 
@@ -826,7 +823,7 @@ describe('TakeoffMeasureComponent', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
-        const lengthEnableSpy = spyOn(component.measureForm.controls.length, 'enable');
+        const lengthEnableSpy = jest.spyOn(component.measureForm.controls.length, 'enable');
 
         takeoffMeasureSubject.next({ measureType: ItemMeasureType.Length  } as any);
 
@@ -836,7 +833,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should enable the field when isLengthDisabled is false', () => {
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
-        const lengthEnableSpy = spyOn(component.measureForm.controls.length, 'enable');
+        const lengthEnableSpy = jest.spyOn(component.measureForm.controls.length, 'enable');
 
         component.ngOnChanges({ isLengthDisabled: { currentValue: false } } as any);
 
@@ -848,7 +845,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should hide the placeholder text when disabled', () => {
         const { fixture, component } = setupFixture();
         fixture.componentInstance.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-        spyOnProperty(component.measureForm.controls.length, 'disabled').and.returnValue(true);
+        jest.spyOn(component.measureForm.controls.length, 'disabled', 'get').mockReturnValue(true);
         fixture.detectChanges();
 
         // Assert
@@ -864,7 +861,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should display 0 values as empty when the control is disabled', () => {
         const { fixture, component } = setupFixture();
         fixture.componentInstance.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-        spyOnProperty(component.measureForm.controls.length, 'disabled').and.returnValue(true);
+        jest.spyOn(component.measureForm.controls.length, 'disabled', 'get').mockReturnValue(true);
         fixture.detectChanges();
 
         // Assert
@@ -879,7 +876,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should still display > 0 values when the control is disabled', () => {
         const { fixture, component } = setupFixture();
         fixture.componentInstance.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-        spyOnProperty(component.measureForm.controls.length, 'disabled').and.returnValue(true);
+        jest.spyOn(component.measureForm.controls.length, 'disabled', 'get').mockReturnValue(true);
         fixture.detectChanges();
 
         // Assert
@@ -894,7 +891,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should display values to two decimal places when the control is enabled', () => {
         const { fixture, component } = setupFixture();
         fixture.componentInstance.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
-        spyOnProperty(component.measureForm.controls.length, 'disabled').and.returnValue(false);
+        jest.spyOn(component.measureForm.controls.length, 'disabled', 'get').mockReturnValue(false);
         fixture.detectChanges();
 
         // Assert
@@ -913,7 +910,7 @@ describe('TakeoffMeasureComponent', () => {
     component.isFocused = true;
     component.takeoffForm = new FormGroup({});
     component.countInput = <any>{ instance: { focus() {} } };
-    const countFocusSpy = spyOn(component.countInput.instance, 'focus');
+    const countFocusSpy = jest.spyOn(component.countInput.instance, 'focus');
     component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
 
     component.ngAfterViewInit();

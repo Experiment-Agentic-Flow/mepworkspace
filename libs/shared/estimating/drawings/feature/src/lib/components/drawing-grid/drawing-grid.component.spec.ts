@@ -6,8 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -40,6 +40,12 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
+import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
+import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
+import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { DrawingsConvertedProgressComponent } from '../drawings-converted-progress/drawings-converted-progress.component';
+import { DrawingConversionSummaryComponent } from '../drawings-conversion-summary/drawing-conversion-summary.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -57,7 +63,7 @@ class DevExtremeFileUploaderStubComponent {
 describe('DrawingGridComponent', () => {
   let component: DrawingGridComponent;
   let fixture: ComponentFixture<DrawingGridComponent>;
-
+  let versionDrawingsFacade: VersionDrawingsFacade;
   let autocountApi: AutocountApi;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
@@ -124,11 +130,17 @@ describe('DrawingGridComponent', () => {
       loadDoneAIDetectionsForEstimate: jasmine.createSpy('loadDoneAIDetectionsForEstimate'),
     });
 
+    versionDrawingsFacade = MockService(VersionDrawingsFacade, {
+      requestsInProgress$: EMPTY,
+    });
+
     drawingsFacade = MockService(DrawingsFacade, {
       activeSort$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
       currentActiveAndInactiveDrawings$: EMPTY,
+      drawingsConverted$: EMPTY,
+      totalDrawingsToConvert$: EMPTY,
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -152,7 +164,6 @@ describe('DrawingGridComponent', () => {
       exportDrawings() {
         return Promise.resolve();
       },
-      featureBatchDrawingVersioning$: of(false),
     });
     spyOnAllFunctions(stateService);
     (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
@@ -186,6 +197,11 @@ describe('DrawingGridComponent', () => {
         MockDirective(MEPTemplateDirective),
         MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(AutomateSearchCategoryComponent),
+        MockComponent(VersionDrawingsProgressDialogComponent),
+        MockComponent(VersionDrawingsFailuresDialogComponent),
+        MockComponent(SnackbarComponent),
+        MockComponent(DrawingsConvertedProgressComponent),
+        MockComponent(DrawingConversionSummaryComponent)
       ],
 
       providers: [
@@ -199,6 +215,8 @@ describe('DrawingGridComponent', () => {
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
+        { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
   });
@@ -479,6 +497,51 @@ describe('DrawingGridComponent', () => {
       flush();
       expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalled();
     }));
+  });
+
+  describe('onRetryFailedVersions', () => {
+    it("should start a new copy annotations with the failed drawings", () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate').and.callThrough();
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      createComponent();
+      component.failuresDialogVisible = true;
+      component.isProgressDialogVisible = false;
+      component.drawingVersioningSuccessSnackbarConfig = {id: "12374" }
+      component.drawingVersioningResults = <any>{
+        failures: [
+          {
+            originalDrawingId: 'orig_123',
+            originalDrawingName: 'orig_name',
+            revisedDrawingId: 'rev_123',            
+            estimateId: 'est_123',     
+          }
+        ]
+      }
+     
+      component.onRetryFailedVersions();
+
+      expect(component.failuresDialogVisible).toBeFalse();
+      expect(component.isProgressDialogVisible).toBeTrue();
+      expect(versionDrawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith([jasmine.objectContaining(
+        {
+          originalDrawingId: 'orig_123',
+          originalDrawingName: 'orig_name',
+          revisedDrawingId: 'rev_123',
+          transformMatrix: null,
+          estimateId: 'est_123',
+          status: null
+        })
+      ])
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 1,
+        }
+      );
+      expect(component.cancellingInProgress).toBeFalse();
+    });
   });
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
@@ -859,6 +922,44 @@ describe('DrawingGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
+  it('should refresh the grid and set the drawings count if isProgressDialogVisible = false', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
+    createComponent();
+    component.drawingsCount = 5;
+    component.isProgressDialogVisible = false;
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
+    expect(component.drawingsCount).toEqual(1);
+  });
+
+  it('should not refresh the grid if isProgressDialogVisible = true', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+      <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
+    ]);
+    createComponent();
+    component.drawingsCount = 5;
+    component.isProgressDialogVisible = true;
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.mepGrid.dxGrid.instance.option).not.toHaveBeenCalled();
+    expect(component.drawingsCount).toEqual(5);
+  });
+
   it('should find old scale data is already existing in oldscales array', () => {
     const scaleService = TestBed.inject(ScalesService);
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
@@ -891,6 +992,35 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
+  });
+
+  describe('Drawing Versioning in progress', () => {
+    it('should not refresh the drawing grid when in progress', () => {
+      const scaleService = TestBed.inject(ScalesService);
+      scaleService.scales$ = of([]);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.convertingDrawings$ = of([]);
+      drawingsFacade.currentActiveAndInactiveDrawings$ = of([
+        <any>{
+          id: '1',
+          name: 'drawingId',
+          scale: null,
+          scaleId: 'oldscale1',
+          isDigitalDrawing: true,
+          imagePath: 'mock-image-path',
+          pngPath: 'mock-png-path',
+        },
+      ]);
+
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.mepGrid.dxGrid.instance, 'option');
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.option).not.toHaveBeenCalled();
+    });
   });
 
   describe('onContentReady', () => {
@@ -1392,8 +1522,38 @@ describe('DrawingGridComponent', () => {
 
         expect(connectFoldersDropdownItem).toBeDefined();
       });
+
+      it('should show the total drawings', () => {
+        createComponent();
+
+        const totalDrawingsItem = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'total-drawings'
+        );
+
+        expect(totalDrawingsItem).toBeDefined();
+      });
     });
 
+    describe('drawing conversion summary', () => {
+      it('should appear as the first item on the toolbar', () => {
+        createComponent();
+
+        const firstItem = component.gridOptions.toolbarOptions.items[0];
+
+        expect(firstItem.id).toEqual('drawing-conversion-summary');
+      });
+    });
+
+    describe('drawingsBeingConvertedStatus', () => {
+      it('should appear as the second item on the toolbar', () => {
+        createComponent();
+
+        const secondItem = component.gridOptions.toolbarOptions.items[1];
+
+        expect(secondItem.id).toEqual('drawings-being-converted-status');
+      });
+    });
+   
     describe('Delete button', () => {
       it('should disable the button when no drawings are selected', () => {
         createComponent();
@@ -1454,18 +1614,7 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Version Drawings button', () => {
-      it('should not display the button when the feature flag is not present', () => {
-        createComponent();
-
-        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
-          (i) => i.id === 'versionDrawingsMenuButton'
-        );
-
-        expect(versionDrawingsButton).toBeFalsy();
-      });
-
-      it('should display the button when the feature flag is true', () => {
-        stateService.featureBatchDrawingVersioning$ = of(true);
+      it('should display the button', () => {
         createComponent();
 
         const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
@@ -1476,7 +1625,6 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Version Drawings modal when clicked', () => {
-        stateService.featureBatchDrawingVersioning$ = of(true);
         createComponent();
 
         component.drawings = [{ id: '1' } as GridRowDrawing, { id: '2' } as GridRowDrawing];
@@ -1742,6 +1890,139 @@ describe('DrawingGridComponent', () => {
       expect(hasTheSameReference).toEqual(false);
     });
 
+    it('should set the drawingsConvertedCount but not hide the convertyed progress if not finished', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.drawingsConverted$ = of([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: true,
+        },
+        {
+          name: 'drawing-2',
+          completedSuccessfully: true,
+        }
+      ]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 0;
+      component.totalDrawingsBeingConverted = 5;
+      component.showConvertedDrawingsProgress = true;
+      component.showDrawingConversionSummary = false;
+
+      component.ngOnInit();
+
+      expect(component.drawingsConvertedCount).toEqual(2);
+      expect(component.showConvertedDrawingsProgress).toBeTrue();
+      expect(component.showDrawingConversionSummary).toBeFalse();
+    });
+
+    it('should set the drawingsConvertedCount but not hide the converted progress if total drawings being converted is 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.drawingsConverted$ = of([]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 5;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = true;
+      component.showDrawingConversionSummary = false;
+
+      component.ngOnInit();
+
+      expect(component.drawingsConvertedCount).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeTrue();
+      expect(component.showDrawingConversionSummary).toBeFalse();
+    });
+
+    it('should hide the converted progress toolbar item when finished and show an error success toast if all drawings didnt complete successfully', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+     
+      drawingFacade.drawingsConverted$ = of([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: true,
+        },
+        {
+          name: 'drawing-2',
+          completedSuccessfully: false,
+        }
+      ]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 0;
+      component.totalDrawingsBeingConverted = 2;
+      component.showConvertedDrawingsProgress  = true;
+
+      component.ngOnInit();
+
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(toastService.error).toHaveBeenCalledWith("1 drawingsFeature.drawings.drawingsFailedConversion");
+    });
+
+    it('should hide the converted progress toolbar item when finished and show a success toast if all completed successfully ', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+     
+      drawingFacade.drawingsConverted$ = of([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: true,
+        },
+        {
+          name: 'drawing-2',
+          completedSuccessfully: true,
+        }
+      ]);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.drawingsConvertedCount = 0;
+      component.totalDrawingsBeingConverted = 2;
+      component.showConvertedDrawingsProgress  = true;
+
+      component.ngOnInit();
+
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(toastService.success).toHaveBeenCalledWith("2 drawingsFeature.drawings.drawingsSuccessfullyConverted");
+    });
+
+    it('should set the totalDrawingsBeingConverted count and show the converted progress if total drawings > 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(20);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = true;
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(20);
+      expect(component.showConvertedDrawingsProgress).toBeTrue();
+      expect(component.showDrawingConversionSummary).toBeFalse();
+    });
+
+    it('should set the totalDrawingsBeingConverted count and hide the converted progress if total drawings = 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
+  
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 5;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = true;
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
+    });
+
+
+
     it('should set hasPendingAIDetection = true if there are automated searches in pending', () => {
       const drawings: Drawing[] = [{ id: 'drawing-1', pngPath: 'drawing-url-1' } as Drawing];
       const pendingAIDetections: AIDetectionStatus[] = [{ drawingUrl: 'drawing-url-1', categories: ['category-1'] }];
@@ -1861,6 +2142,18 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('ngOnDestroy', () => {
+    it('should call resetConvertDrawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingFacade, 'resetConvertDrawings');
+      createComponent();
+     
+      component.ngOnDestroy();
+
+      expect(drawingFacade.resetConvertDrawings).toHaveBeenCalled();
+    });
+  });
+
   describe('estimateHasProjectId', () => {
     it('should be true when estimate has projectId', () => {
       const estimate = { projectId: '123' } as Estimate;
@@ -1884,4 +2177,378 @@ describe('DrawingGridComponent', () => {
       expect(component.estimateHasProjectId).toBe(false);
     });
   });
+
+  describe('versionDrawingsFacade.requestsInProgress$', () => {
+    it('should set isProgressDialogVisible to false if all requests in progress have completed and call showDrawingVersioningResults', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      }]);
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isProgressDialogVisible).toEqual(false);
+      expect(component.showDrawingVersioningResults).toHaveBeenCalledWith(<any>[{
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      }]);
+    });
+
+    it('should set isProgressDialogVisible to false if there are no requests but not call showDrawingVersioningResults', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isProgressDialogVisible).toEqual(false);
+      expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
+    });
+
+    it('should not set isProgressDialogVisible to false if all requests in progress have not completed', () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      }]);
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component, 'showDrawingVersioningResults').and.returnValue();
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.showDrawingVersioningResults).not.toHaveBeenCalled();
+    });
+
+    it('should update the progress dialog text to show the latest progress when a request completes and not all requests in progress have completed', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      },
+      {
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      },
+      {
+        status: VersionDrawingRequestStatus.Failed,
+      },
+    ]);
+      createComponent();
+      component.progressText = '';
+
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+    });
+
+    it('should change the progress dialog text to show cancel message when cancel in progress', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        status: null,
+      },
+      {
+        status: VersionDrawingRequestStatus.CompletedSuccessfully,
+      },
+      {
+        status: VersionDrawingRequestStatus.Failed,
+      },
+    ]);
+      createComponent();
+      component.progressText = '';
+      component.cancellingInProgress = true;
+
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+    });
+  });
+
+  describe('showDrawingVersioningResults', () => {
+    it(`should set the total successes, refresh the drawings list, show a success snackbar and clear the requestsInProgress
+      if all requests completed successfully`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
+      expect(component.failuresDialogVisible).toEqual(false);
+      expect(component.drawingVersioningSuccessSnackbarConfig).toEqual({
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      })
+    });
+
+    it(`should show the failures dialog with the list of failures and refresh the drawings but still clear the requestsInProgress
+      if all requests didnt complete successfully`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
+        },
+        {
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCompleted).toHaveBeenCalled();
+      expect(drawingsFacade.refreshDrawings).toHaveBeenCalledWith('estimate-id');
+      expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(false);
+    });
+
+    it(`should set the drawingVersioningResults to an object containing both successes and failures`, () => {
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade,'refreshDrawings');
+      createComponent();
+      component.failuresDialogVisible = false;
+      component.selectedEstimateId = 'estimate-id';
+
+      component.showDrawingVersioningResults(<any>[
+        {
+          correlationId: 'cor_1234',
+          originalDrawingId: '1234',
+          originalDrawingName: 'current_drawing_1',
+          revisedDrawingId: '567',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.Failed,
+        },
+        {
+          correlationId: 'cor_5678',
+          originalDrawingId: '5678',
+          originalDrawingName: 'current_drawing_2',
+          revisedDrawingId: '91011',
+          transformMatrix: null,
+          estimateId: 'estimate-id',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+      ]);
+
+      expect(component.failuresDialogVisible).toEqual(true);
+      expect(component.drawingVersioningResults).toEqual({
+        totalSuccesses: 1,
+        totalFailures: 1,
+        failures: [
+          {
+            correlationId: 'cor_1234',
+            originalDrawingId: '1234',
+            originalDrawingName: 'current_drawing_1',
+            revisedDrawingId: '567',
+            estimateId: 'estimate-id',
+          },
+        ]
+      });
+    });
+  });
+
+  describe('onCloseFailuresDialog', () => {
+    it('should set the failuresDialogVisible to false ', () => {
+      createComponent();
+      component.failuresDialogVisible = true;
+
+      component.onCloseFailuresDialog();
+
+      expect(component.failuresDialogVisible).toEqual(false);
+    });
+  });
+
+  describe('onCancelDrawingVersioning', () => {
+    it(`should update the progress text to show that the process is being cancelled and call orchestrateCopyAnnotationsToNewDrawingsCancelled
+      with a list of the items still to cancel and then close the subscription`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.cancelStarted$,'next');
+      component.selectedEstimateId = 'estimate-id';
+
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[{
+        correlationId: '1234',
+          status: null,
+        },
+        {
+          correlationId: '5678',
+          status: VersionDrawingRequestStatus.CompletedSuccessfully,
+        },
+        {
+          correlationId: '9101112',
+          status: VersionDrawingRequestStatus.Cancelled,
+        },
+      ]);
+
+      component.onCancelDrawingVersioning();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 2,
+          totalRequests: 3,
+        }
+      );
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(['1234'],'estimate-id');
+      expect(component.cancellingInProgress).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancelStarted$.next).toHaveBeenCalled();
+    });
+
+    it(`should update the progress text to show that the process is being cancelled but not call orchestrateCopyAnnotationsToNewDrawingsCancelled
+      with a list of the items still to cancel and not close the subscription if the requests are not yet in state`, () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate');
+      const versionDrawingsFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingsFacade,'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      createComponent();
+      component.isProgressDialogVisible = true;
+      spyOn(component.cancelStarted$,'next');
+      component.selectedEstimateId = 'estimate-id';
+
+      versionDrawingsFacade.requestsInProgress$ = of(<any>[]);
+
+      component.onCancelDrawingVersioning();
+
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.cancelDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 0,
+        }
+      );
+
+      expect(versionDrawingsFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).not.toHaveBeenCalled();
+      expect(component.cancellingInProgress).toEqual(true);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancelStarted$.next).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('drawingVersioningSuccessCloseClicked', () => {
+    it('should hide the success snack bar ', () => {
+      createComponent();
+      component.drawingVersioningSuccessSnackbarConfig = {
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      };
+
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
+      
+      component.drawingVersioningSuccessCloseClicked();
+      fixture.detectChanges();
+      expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+    });
+  });
+
+  describe('copyAnnotationsToNewVersions', () => {
+    it('should close the version draings link modal, hide the success snackbar and show the progress dialog with the 0 of total requests', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService,'translate').and.callThrough();
+      createComponent();
+      component.isProgressDialogVisible = false;
+      component.isVersionDrawingsLinkModalVisible = true;
+      component.cancellingInProgress = true;
+      component.drawingVersioningSuccessSnackbarConfig = {
+        id: 'drawingVersioningSuccess',
+        content: 'drawingsFeature.batchDrawingVersioning.drawingVersioningSuccess',
+        type: 'snack-success',
+        icon: '',
+        showCloseBtn: true,
+      };
+      component.progressText = '';
+
+      component.onCopyAnnotationsToNewVersions(10);
+      
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
+      expect(component.isProgressDialogVisible).toEqual(true);
+      expect(component.cancellingInProgress).toEqual(false);
+      expect(component.drawingVersioningSuccessSnackbarConfig).toBeNull();
+      expect(component.progressText).toEqual('drawingsFeature.batchDrawingVersioning.progressDialogText');
+      expect(translocoService.translate).toHaveBeenCalledWith('drawingsFeature.batchDrawingVersioning.progressDialogText',
+        {
+          requestsCompleted: 0,
+          totalRequests: 10,
+        }
+      );
+    });
+  });
+
 });

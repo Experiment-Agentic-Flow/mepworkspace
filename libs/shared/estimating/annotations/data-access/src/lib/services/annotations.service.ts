@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 @Injectable({
@@ -106,11 +106,6 @@ export class AnnotationsService {
     return this.httpClient.post<string[]>(`${this.annotationsBaseUri}/annotations/visibility-by-groupids`, body);
   }
 
-  cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
-    const body = { newDrawingId, oldDrawingId };
-    return this.httpClient.post(`${this.annotationsBaseUri}/annotations/cloned-unlinked-annotations`, body);
-  }
-
   unlinkTakeoffs(unlinkTakeoffs: UnlinkTakeoffId[]) {
     const body = { unlinkTakeoffs };
     return this.httpClient.post(`${this.annotationsBaseUri}/annotations/unlink-takeoffs`, body);
@@ -154,5 +149,11 @@ export class AnnotationsService {
     return this.httpClient.delete(`${this.annotationsBaseUri}/annotations/line-items`, {
       body: itemIds,
     });
+  }
+
+  getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
+    return firstValueFrom(
+      this.httpClient.post<string[]>(`${this.annotationsBaseUri}/annotations/drawingidsbytakeoffids`, takeoffIds)
+    );
   }
 }

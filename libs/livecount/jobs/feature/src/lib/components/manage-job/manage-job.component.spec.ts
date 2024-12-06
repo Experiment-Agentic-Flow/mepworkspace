@@ -1,7 +1,8 @@
+import { CommonModule } from '@angular/common';
 import { forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -10,6 +11,7 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -17,6 +19,7 @@ import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { EstimationStatusTypes } from '../../containers/jobs/configuration/project-jobs-page-config';
 import { ManageJobComponent } from './manage-job.component';
 
 describe('ManageJobComponent', () => {
@@ -36,9 +39,6 @@ describe('ManageJobComponent', () => {
       featureFlagData$: EMPTY,
       hasProjectsFeatureOnLC$: of(true),
       selectedProjectId$: EMPTY,
-      companySettings$: of({
-        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC] as DiscriminatorIndustry[],
-      } as CompanySettings),
       allUserProjects$: of([
         { id: 'test', name: 'test' },
         { id: 'test1', name: 'test1' },
@@ -59,7 +59,7 @@ describe('ManageJobComponent', () => {
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      editEstimate: jasmine.createSpy('editEstimate') as any,
+      editEstimate: jest.fn() as any,
     });
 
     authenticateApi = MockService(AuthenticateApi, {
@@ -101,8 +101,8 @@ describe('ManageJobComponent', () => {
     }).compileComponents();
 
     const _localStorage = Object.getPrototypeOf(localStorage);
-    spyOn(_localStorage, 'getItem');
-    spyOn(_localStorage, 'setItem');
+    jest.spyOn(_localStorage, 'getItem').mockImplementation(() => {});
+    jest.spyOn(_localStorage, 'setItem').mockImplementation(() => {});
   });
 
   function createComponent() {
@@ -154,7 +154,7 @@ describe('ManageJobComponent', () => {
       { region: 'BE' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
     ].forEach((testData) => {
       it(`should set measurementSystem to "${testData.measurementSystem}" when region is ${testData.region}`, () => {
-        spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal(testData.region));
+        jest.spyOn(applicationSettingsApi, 'region').mockImplementation(signal(testData.region));
 
         const component = createComponent();
 
@@ -165,21 +165,29 @@ describe('ManageJobComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialise industries data', () => {
+    it('should initialise available industries', () => {
       const component = createComponent();
-      stateService.companySettings$ = of({
-        industry: DiscriminatorIndustry.Mechanical,
-      } as CompanySettings);
-      component.availableIndustries = [{ name: 'test', type: DiscriminatorIndustry.Mechanical }];
 
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).and.returnValue(
-        JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
+      (_localStorage.getItem as jest.Mock).mockReturnValue(
+        JSON.stringify({ name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical })
       );
 
       component.ngOnInit();
-      expect(component.currentIndustry).toEqual({ name: 'test', type: DiscriminatorIndustry.Mechanical });
+      expect(component.currentIndustry).toEqual({
+        name: 'mepEstimates.industry.electrical',
+        type: DiscriminatorIndustry.Electrical,
+      });
+      expect(component.availableIndustries).toEqual([
+        { name: 'mepEstimates.industry.mechanical', type: DiscriminatorIndustry.Mechanical },
+        { name: 'mepEstimates.industry.electrical', type: DiscriminatorIndustry.Electrical },
+        { name: 'mepEstimates.industry.ict', type: DiscriminatorIndustry.ICT },
+        { name: 'mepEstimates.industry.sheetmetal', type: DiscriminatorIndustry.SheetMetal },
+        { name: 'mepEstimates.industry.specialtyconstruction', type: DiscriminatorIndustry.SpecialtyConstruction },
+        { name: 'mepEstimates.industry.generalconstruction', type: DiscriminatorIndustry.GeneralConstruction },
+      ]);
     });
+
     it('should set default status value', () => {
       const component = createComponent();
       component.ngOnInit();
@@ -262,7 +270,7 @@ describe('ManageJobComponent', () => {
   describe('closePopUp', () => {
     it('should emit close event', () => {
       const component = createComponent();
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
 
       component.closePopUp();
 
@@ -281,7 +289,7 @@ describe('ManageJobComponent', () => {
       component.isPopUpVisible = true;
       fixture.detectChanges();
 
-      spyOn(component.jobNameInput.nativeElement, 'focus');
+      jest.spyOn(component.jobNameInput.nativeElement, 'focus').mockImplementation(() => {});
 
       component.onShown();
 
@@ -298,7 +306,7 @@ describe('ManageJobComponent', () => {
       component.isNewJob = true;
 
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+      (_localStorage.getItem as jest.Mock).mockReturnValue(
         JSON.stringify({ name: 'test', type: DiscriminatorIndustry.Mechanical })
       );
 
@@ -341,6 +349,22 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.name.value).toEqual('test');
       expect(component.selectedStatusId).toEqual('InProgress');
       expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+    });
+
+    it('should change the value of selected estimate status as "None" if the pre populated value of status is unknown', () => {
+      const component = createComponent();
+      component.isNewJob = false;
+      component.selectedEstimate = {
+        name: 'test',
+        measurementSystem: MeasurementSystem.UsScale,
+        projectId: 'test',
+        industry: DiscriminatorIndustry.Mechanical,
+        status: 'Draft',
+      } as Estimate;
+
+      component.onShowing();
+
+      expect(component.selectedStatusId).toEqual(EstimationStatusTypes.None);
     });
   });
 
@@ -401,7 +425,7 @@ describe('ManageJobComponent', () => {
 
     it('should emit close event', () => {
       const component = createComponent();
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
@@ -414,7 +438,7 @@ describe('ManageJobComponent', () => {
 
     it('should reset job form', () => {
       const component = createComponent();
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
@@ -454,11 +478,11 @@ describe('ManageJobComponent', () => {
         estimatorName: 'testUserName',
       } as Estimate;
 
-      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
+      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledExactlyOnceWith(estimate);
     });
     it('should set selected status ', () => {
       const component = createComponent();
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit').mockImplementation(() => {});
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
@@ -497,7 +521,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('job name');
       component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
       component.onSelectionChanged({ id: 'test' });
 
@@ -512,7 +536,7 @@ describe('ManageJobComponent', () => {
       component.createNewProjectOption = projectResponse;
       component.jobForm.controls.name.setValue('invalid| name');
       component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
       component.onSelectionChanged(projectResponse);
 
@@ -526,7 +550,7 @@ describe('ManageJobComponent', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('job name');
       component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
       component.onCreateNewProjectOptionClicked();
 
@@ -544,7 +568,7 @@ describe('ManageJobComponent', () => {
       component.createNewProjectOption = projectResponse;
       component.jobForm.controls.name.setValue('invalid >job name');
       component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+      const estimateNameControlErrorsSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
       component.onCreateNewProjectOptionClicked();
 
@@ -596,7 +620,7 @@ describe('ManageJobComponent', () => {
             component.selectedProject = component.createNewProjectOption;
             component.jobForm.controls.name.setValue(testData.name);
             component.jobForm.controls.name.setErrors(previousError);
-            const jobNameControlErrorSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+            const jobNameControlErrorSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
             component.onNameChanged();
 
@@ -621,7 +645,7 @@ describe('ManageJobComponent', () => {
           component.selectedProject = component.createNewProjectOption;
           component.jobForm.controls.name.setValue(testData.name);
           component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
-          const jobNameControlErrorSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+          const jobNameControlErrorSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
           component.onNameChanged();
 
@@ -636,7 +660,7 @@ describe('ManageJobComponent', () => {
         component.selectedProject = component.createNewProjectOption;
         component.jobForm.controls.name.setValue('job n<ame');
         component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
-        const jobNameControlErrorSpy = spyOn(component.jobForm.controls.name, 'setErrors');
+        const jobNameControlErrorSpy = jest.spyOn(component.jobForm.controls.name, 'setErrors');
 
         component.onNameChanged();
 

@@ -19,8 +19,9 @@ import {
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
@@ -80,6 +81,19 @@ const routes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.SET_JOB_ERROR,
+    component: SetJobErrorComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
     path: ROUTE_PATHS.PROJECTS,
     children: [...projectRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
@@ -104,6 +118,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.ALL_JOBS,
     component: JobsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, StandaloneBrowserAppGuard, ConnectLicenseGuard],
+    canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
       featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: ROUTE_PATHS.DRAWINGS, useDefaultRedirect: false },
@@ -161,19 +176,6 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.QUANTITY_TAKEOFF,
-    loadChildren: () =>
-      import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],
-    resolve: [ModelsResolver],
-    data: {
-      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
-      menuType: menuType.jobs,
-      menuItemIds: ['menuQuantityTakeoff'],
-      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
-    },
-  },
-  {
-    path: ROUTE_PATHS.QUANTITY_TAKEOFF_3D_MODEL,
     loadChildren: () =>
       import('@hcworkspace/livecount/quantity-takeoff/feature').then((m) => m.QuantityTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, JobsGuard, FeatureFlagGuard],

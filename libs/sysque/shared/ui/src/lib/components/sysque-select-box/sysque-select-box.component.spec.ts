@@ -4,7 +4,10 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueSelectBoxComponent } from './sysque-select-box.component';
-import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DxSelectBoxComponent, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { CommonModule } from '@angular/common';
+import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 // Mocking DxSelectBoxComponent
 class MockDxSelectBoxComponent {
@@ -20,8 +23,9 @@ describe('SysqueSelectBoxComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxSelectBoxModule],
+      imports: [CommonModule, MockModule(DxSelectBoxModule), MockModule(DxTemplateModule)],
       declarations: [SysqueSelectBoxComponent],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: DxSelectBoxComponent, useClass: MockDxSelectBoxComponent }
       ]
@@ -43,9 +47,15 @@ describe('SysqueSelectBoxComponent', () => {
   });
   
   it('should close', () => {
-    const spy = jest.spyOn(component.dxSelectBox.instance, 'close');
+    component.dxSelectBox = {
+      instance: {
+        close: jest.fn()
+      }
+      } as any;
+    
     component.onFocusOut();
-    expect(spy).toHaveBeenCalled();
+    
+    expect(component.dxSelectBox.instance.close).toHaveBeenCalled();
   });
 
   it('should return the correct width from getSelectBoxWidth', () => {

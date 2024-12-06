@@ -3,7 +3,11 @@ import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import { QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  QuantityTakeoffItem,
+  RestoreTakeoffQuantity,
+  UpdateItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -15,12 +19,13 @@ export class QuantityTakeoffManagerFacade {
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
   getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
+  quantityTakeoffIdsForDeletion$ = this.store.select(quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   columnOptions$ = this.store.select(quantityTakeoffManagerQuery.getColumnOptions);
-
+  isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   constructor(
     private store: Store<any>,
     actions$: Actions
@@ -30,16 +35,24 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
   }
 
-  itemTypeUpdated(value: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.itemTypeUpdated({ value }));
+  updateItemType(updateItemTypeRquest: UpdateItemType) {
+    this.store.dispatch(quantityTakeoffManagerAction.updateItemType({ updateItemTypeRequest: updateItemTypeRquest }));
   }
 
-  clearItemTypeSelection() {
-    this.store.dispatch(quantityTakeoffManagerAction.clearItemType());
+  setUpdatedItemType(value: string) {
+    this.store.dispatch(quantityTakeoffManagerAction.setUpdatedItemType({ value }));
+  }
+
+  clearUpdatedItemType() {
+    this.store.dispatch(quantityTakeoffManagerAction.clearUpdatedItemType());
   }
 
   resetIsTakeoffManagerLoaded() {
     this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+  }
+
+  resetQuantityTakeoffIdsAndIsTakeoffItemDeleted() {
+    this.store.dispatch(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
   }
 
   deleteQuantityTakeoffItem(id: string) {
@@ -68,5 +81,8 @@ export class QuantityTakeoffManagerFacade {
 
   loadColumnOptions(estimateId: string) {
     this.store.dispatch(quantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
+  }
+  clearDrawingSelection() {
+    this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
   }
 }

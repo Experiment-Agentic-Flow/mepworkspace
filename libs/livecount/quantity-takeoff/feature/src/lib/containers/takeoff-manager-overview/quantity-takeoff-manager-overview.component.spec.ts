@@ -50,6 +50,7 @@ describe('TakeoffManagerOverviewComponent', () => {
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
       resetIsTakeoffManagerLoaded: () => <any>{},
+      isDrawingSelected$: of(true),
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -122,35 +123,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
     component.onTakeoffPanelAddTakeoff();
     expect(commitSpy).toHaveBeenCalled();
-  });
-
-  it('should emit toShow3D on toggle', () => {
-    let spy = spyOn(component.on3DViewerToggleChange, 'emit');
-    component.on3DViewToggleClick(true);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should toggle from 2D to 3D view', () => {
-    const emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
-
-    component.twoDView = true;
-    component.floatingButtonClicked();
-
-    expect(component.twoDView).toBeFalse();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
-    expect(emitSpy).toHaveBeenCalled();
-  });
-
-  it('should toggle from 3D to 2D view', () => {
-    const emitSpy = spyOn(component.on3DViewerToggleChange, 'emit');
-
-    component.twoDView = false;
-    component.floatingButtonClicked();
-
-    expect(component.twoDView).toBeTrue();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
-    expect(emitSpy).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/quantity-takeoff']);
   });
 
   it('should emit selected Takeoff Id From Grid', () => {

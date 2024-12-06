@@ -1,10 +1,8 @@
-import {
-  ActiveCanvasService,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { effect } from '@angular/core';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import { ToolsService } from '../../services/tools.service';
 
 export abstract class GraphicalTakeoffToolbar {
@@ -16,9 +14,9 @@ export abstract class GraphicalTakeoffToolbar {
   readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    protected activeCanvasService: ActiveCanvasService,
-    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    protected drawingCompareApi: DrawingCompareApi,
     protected isDetached: boolean,
+    protected sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     protected toolsService: ToolsService
   ) {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
@@ -26,54 +24,22 @@ export abstract class GraphicalTakeoffToolbar {
     this.modeTools = toolsService.getModeTools(isDetached);
     this.drawingTools = toolsService.getDrawingTools();
 
-    this.startSubscribes();
-  }
+    effect(() => {
+      const isDrawingCompareModeActive = this.drawingCompareApi.drawingCompareMode();
 
-  private startSubscribes() {
-    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeCanvasTool) => {
-      this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
-        if (tool.command === COMMAND.drawAnnotation) {
-          tool.state = activeCanvasTool?.name === tool.tool?.name;
-        }
-      });
-    });
-
-    this.activeCanvasService.polarMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePolar) {
-          tool.state = value;
-        }
-      });
-    });
-
-    this.activeCanvasService.drawingCompareMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
       this.drawingTools.forEach((tool) => {
         if (tool.command === COMMAND.drawingCompare) {
-          tool.state = value;
+          tool.state = isDrawingCompareModeActive;
         }
       });
     });
 
-    this.activeCanvasService.isCrossHairEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleCrosshair) {
-          tool.state = value;
-        }
-      });
-    });
+    effect(() => {
+      const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
 
-    this.activeCanvasService.toggleAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleAnnotations) {
-          tool.state = value;
-        }
-      });
-    });
-
-    this.activeCanvasService.pointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((value) => {
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePointText) {
-          tool.state = value;
+      this.takeoffTools.concat(this.nonTakeoffTools).forEach((tool) => {
+        if (tool.command === COMMAND.drawAnnotation) {
+          tool.state = canvasTool?.name === tool.tool?.name;
         }
       });
     });

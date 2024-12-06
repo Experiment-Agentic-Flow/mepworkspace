@@ -11,6 +11,10 @@ import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import DataSource from 'devextreme/data/data_source';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
@@ -72,6 +76,10 @@ describe('TypicalItemsGridComponent', () => {
       estimateWbsTreeList$: EMPTY,
     };
 
+    const estimateTakeoffApiStub = {
+      getSelectedItems : jest.fn().mockReturnValue([]),
+    };
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -95,6 +103,7 @@ describe('TypicalItemsGridComponent', () => {
           providers: [
             { provide: TypicalItemsGridColumnDefinition, useValue: columnDefinitionsStub },
             { provide: TypicalItemsGridConfig, useValue: gridConfigStub },
+            { provide: EstimateTakeoffApi, useFactory: () => estimateTakeoffApiStub },
           ],
         },
       })
@@ -363,6 +372,21 @@ describe('TypicalItemsGridComponent', () => {
     expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
   });
 
+  it('should order the items from datasource descending by createdDate', () => {
+    initComponent();
+    component.items = [
+      <any>{ id: '1', catalogNumber: 'test1', metadata: { createdDate: '2024-01-01T00:00:00Z' } },
+      <any>{ id: '2', catalogNumber: 'test2', metadata: { createdDate: '2024-01-03T00:00:00Z' } },
+      <any>{ id: '3', catalogNumber: 'test3', metadata: { createdDate: '2024-01-02T00:00:00Z' } },
+    ];
+
+    component.configureGrid();
+
+    expect(component.items[0].id).toBe('2');
+    expect(component.items[1].id).toBe('3');
+    expect(component.items[2].id).toBe('1');
+  });
+
   describe('delete typical items button', () => {
     it('should be disabled if no rows are selected', () => {
       initComponent();
@@ -491,6 +515,6 @@ describe('TypicalItemsGridComponent', () => {
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith(55);
+    expect(emitSpy).toHaveBeenCalledWith([55]);
   }));
 });

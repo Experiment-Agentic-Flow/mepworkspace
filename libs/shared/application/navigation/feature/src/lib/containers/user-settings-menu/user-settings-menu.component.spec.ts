@@ -215,14 +215,34 @@ describe('UserSettingsMenuComponent', () => {
 
     component.logout();
     jest.advanceTimersByTime(1000);
-    
+
     return Promise.resolve().then(() => {
       expect(confirmSpy).toHaveBeenCalled();
       expect(stateService.logout).toHaveBeenCalled();
     });
   });
 
-  it('should not logout using the state service logout method when dialog is canceled', (() => {
+  it('should add the sign-out-modal class to the modal when logout is called', async () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+
+    component.dialogFns.custom = jest.fn().mockReturnValue({
+      show() {
+        return Promise.resolve(true);
+      },
+    });
+
+    const mockModalElement = document.createElement('div');
+    jest.spyOn(document, 'querySelector').mockReturnValue(mockModalElement);
+
+    component.logout();
+
+    await Promise.resolve();
+
+    expect(mockModalElement.classList.contains('sign-out-modal')).toBe(true);
+  });
+
+  it('should not logout using the state service logout method when dialog is canceled', () => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -237,12 +257,12 @@ describe('UserSettingsMenuComponent', () => {
 
     component.logout();
     jest.advanceTimersByTime(1000);
-    
+
     return Promise.resolve().then(() => {
       expect(confirmSpy).toHaveBeenCalled();
       expect(stateService.logout).not.toHaveBeenCalled();
     });
-  }));
+  });
 
   it('should toggle the popover', () => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);

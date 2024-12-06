@@ -7,6 +7,7 @@ describe('PricePerUnitTemplateComponent', () => {
     localizeNumber() {},
   };
   beforeEach(async () => {
+    jest.resetAllMocks();
     await TestBed.configureTestingModule({
       declarations: [SummaryPricePerUnitCellTemplateComponent],
       providers: [
@@ -32,7 +33,7 @@ describe('PricePerUnitTemplateComponent', () => {
       const fixture = TestBed.createComponent(SummaryPricePerUnitCellTemplateComponent);
       const component = fixture.componentInstance;
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      spyOn(translocoLocaleService, 'localizeNumber');
+      jest.spyOn(translocoLocaleService, 'localizeNumber');
 
       const result = component.formatPricePerUnit(100);
 
