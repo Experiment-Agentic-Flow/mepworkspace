@@ -93,7 +93,11 @@ const reducer = createReducer(
       selectedView: views[0],
       deletedView,
     };
-  })
+  }),
+  on(MepGridViewsActions.clearCreatedView, (state) => ({
+    ...state,
+    createdView: null,
+  })),
 );
 
 export function mepGridViewsReducer(state: ViewsState | undefined, action: Action) {
