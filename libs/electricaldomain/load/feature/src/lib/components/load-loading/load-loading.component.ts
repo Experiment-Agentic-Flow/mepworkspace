@@ -9,6 +9,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setLoading, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
 import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { loader } from '../../transloco.scope';
+import { ActivatedRoute } from '@angular/router';
+import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+
 @Component({
   selector: 'mep-load-loading',
   standalone: true,
@@ -21,7 +26,14 @@ import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from
     MatInputModule,
     MatTooltipModule,
     ReactiveFormsModule,
+    TranslocoDirective
   ],
+  providers: [
+    provideTranslocoScope({
+      scope: 'load',
+      loader: loader,
+    }),
+  ]
 })
 
 export class LoadLoadingComponent implements OnInit {
@@ -33,59 +45,19 @@ export class LoadLoadingComponent implements OnInit {
   loadingOptions: LoadingOptions | null | undefined;
   truePowerOptions: TruePowerOptions | undefined
 
-  getStringDesignCurrent(): string {
-    // en string
-    return "Design Current (A)"
-
-    // nl string
-    //return "Design Current (A)"
-  }
-
-  getStringPowerFactor(): string {
-    // en string
-    return "Power Factor"
-
-    // nl string
-    //return "Power Factor"
-  }
-
-  getStringThirdHarmonic(): string {
-    // en string
-    return "Third Harmonic (%)"
-
-    // nl string
-    //return "Third Harmonic (%)"
-  }
-
-  getStringLoading(): string {
-    // en string
-    return "Loading Settings"
-
-    // nl string
-    //return "Loading Settings"
-  }
-
-  getStringCalculatedTruePower(): string {
-    //en string
-    return "True Power (W)";
-
-    //nl string
-    //return "True Power (W)";
-  }
-
-  getStringNotApplicable(): string {
-    // en string
-    return "N/A";
-
-    // nl string
-    //return "N.v.t.";
-  }
-
   getStringCalculatedTruePowerError(): string {
     return numberValidationErrorShort(this.calculatedTruePower, this.truePowerOptions!);
   }
 
-  constructor(private readonly loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(
+    private readonly loadFacade: LoadFacade,
+    private readonly store: Store<LoadEntity>,
+    route: ActivatedRoute,
+    private translocoService: TranslocoService) {
+
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
+    setupTransloco(translocoService, lang);
+
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
@@ -124,8 +96,10 @@ export class LoadLoadingComponent implements OnInit {
 
   get calculatedTruePower(): any {
     //console.log(this.truePowerOptions?.calculatedTruePower);
-    return this.hasVoltage() ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
-      this.truePowerOptions?.decimalPlaces!) : this.getStringNotApplicable();
+    return this.hasVoltage()
+      ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
+        this.truePowerOptions?.decimalPlaces!)
+      : this.translocoService.translate("load.loading.notApplicable");
   }
   set calculatedTruePower(calculatedTruePower: number){
     this.truePowerOptions!.calculatedTruePower = calculatedTruePower;
