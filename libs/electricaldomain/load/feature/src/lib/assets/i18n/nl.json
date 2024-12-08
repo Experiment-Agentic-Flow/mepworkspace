@@ -27,6 +27,14 @@
         "diversityFactorError":
           "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
     },
+    "loading": {
+        "loadingSettings": "Loading Settings",
+        "designCurrent": "Design Current (A)",
+        "powerFactor": "Power Factor",
+        "thirdHarmonic": "Third Harmonic (%)",
+        "truePower": "True Power (W)",
+        "notApplicable": "N.v.t."
+    },
     "details": {
         "cableType": "TYPE",
         "loadingSettings": "LOADING SETTINGS",

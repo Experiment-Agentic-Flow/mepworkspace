@@ -8,6 +8,7 @@ import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/comm
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { setDiversityFactor, setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-load-diversity',
@@ -18,6 +19,7 @@ import { setDiversityFactor, setIsDuty } from '../../../../../../load/data-acces
     FormsModule,
     MatChipsModule,
     MatInputModule,
+    TranslocoDirective
   ],
   templateUrl: './load-diversity.component.html',
   styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],

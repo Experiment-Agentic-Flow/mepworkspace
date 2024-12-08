@@ -27,14 +27,17 @@
         "diversityFactorError":
          "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}}  ≤ Diversity ≤ {{maxDiversity}}"
     },
+    "loading": {
+        "loadingSettings": "Loading Settings",
+        "designCurrent": "Design Current (A)",
+        "powerFactor": "Power Factor",
+        "thirdHarmonic": "Third Harmonic (%)",
+        "truePower": "True Power (W)",
+        "notApplicable": "N/A"
+    },
     "details": {
         "type": "Type",
 
-        "loadingSettings": "Loading Settings",
-        "designCurrent": "Design Current",
-        "truePower": "True Power",
-        "powerFactor": "Power Factor",
-        "thirdHarmonic": "Third Harmonic",
 
         "earthFaultDisconnectionLimit": "Earth Fault Disconnection Limit",
         "table": "Table",
