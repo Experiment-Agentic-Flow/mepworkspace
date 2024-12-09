@@ -293,6 +293,104 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasAddImage',
   };
 
+  readonly legend: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleLegend();
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.loadedDrawing$.pipe(
+      map((drawing) => Boolean(drawing?.legend?.active))
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: this.sharedGraphicalTakeoffFacade.loadedDrawing$.pipe(
+      map((drawing) => {
+        return this.translocoService.translate(drawing?.legend?.active ? 'canvas.legend.hide' : 'canvas.legend.show');
+      })
+    ),
+    icon$: of({ svgSrc: this.assetPath('legend.svg') }),
+    dataTestId: 'canvasToolLegend',
+  };
+
+  readonly toggleAnnotations: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleAnnotations();
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.areAnnotationsHidden$.pipe(
+      map((areAnnotationsHidden) => areAnnotationsHidden)
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: this.sharedGraphicalTakeoffFacade.areAnnotationsHidden$.pipe(
+      map((areAnnotationsHidden) => {
+        return this.translocoService.translate(
+          areAnnotationsHidden ? 'takeoff.footer.showAnnotations' : 'takeoff.footer.hideAnnotations'
+        );
+      })
+    ),
+    icon$: this.sharedGraphicalTakeoffFacade.areAnnotationsHidden$.pipe(
+      map((areAnnotationsHidden) => {
+        return { svgSrc: this.assetPath(areAnnotationsHidden ? 'hide-annotations.svg' : 'show-annotations.svg') };
+      })
+    ),
+    dataTestId: 'canvasToolToggleAnnotations',
+  };
+
+  readonly pointText: ToolbarButtonData = {
+    onClick: () => {
+      const pointText = this.sharedGraphicalTakeoffFacade.pointText();
+      this.sharedGraphicalTakeoffFacade.setPointText(!pointText);
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(map((isPointTextActive) => isPointTextActive)),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: this.sharedGraphicalTakeoffFacade.pointText$.pipe(
+      map((isPointTextActive) => {
+        return this.translocoService.translate(isPointTextActive ? 'canvas.hidePointText' : 'canvas.showPointText');
+      })
+    ),
+    icon$: of({ svgSrc: this.assetPath('pointText.svg') }),
+    dataTestId: 'canvasToolPointText',
+  };
+
+  readonly crosshair: ToolbarButtonData = {
+    onClick: () => {
+      const isCrossHairEnabled = this.sharedGraphicalTakeoffFacade.isCrossHairEnabled();
+      this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(!isCrossHairEnabled);
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(
+      map((isCrossHairEnabled) => isCrossHairEnabled)
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: this.sharedGraphicalTakeoffFacade.isCrossHairEnabled$.pipe(
+      map((isCrossHairEnabled) => {
+        return this.translocoService.translate(
+          isCrossHairEnabled ? 'takeoff.footer.deactivateCrosshair' : 'takeoff.footer.activateCrosshair'
+        );
+      })
+    ),
+    icon$: of({ svgSrc: this.assetPath('crosshairs.svg') }),
+    dataTestId: 'canvasToolCrosshair',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.crosshairs)),
+      description: this.translocoService.translate('takeoff.footer.activateCrosshair'),
+    },
+  };
+
+  readonly polar: ToolbarButtonData = {
+    onClick: () => {
+      const isPolarModeActive = this.sharedGraphicalTakeoffFacade.polarMode();
+      this.sharedGraphicalTakeoffFacade.setPolarMode(!isPolarModeActive);
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.polarMode$.pipe(map((isPolarModeActive) => isPolarModeActive)),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: this.sharedGraphicalTakeoffFacade.polarMode$.pipe(
+      map((isPolarModeActive) => {
+        return this.translocoService.translate(
+          isPolarModeActive ? 'takeoff.footer.deactivatePolarMode' : 'takeoff.footer.activatePolarMode'
+        );
+      })
+    ),
+    icon$: of({ svgSrc: this.assetPath('polar.svg') }),
+    dataTestId: 'canvasToolPolar',
+  };
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;

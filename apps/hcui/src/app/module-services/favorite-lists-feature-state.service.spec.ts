@@ -65,7 +65,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      featureTopazUserPricing$: new BehaviorSubject(false),
     });
 
     licenseFacade = MockService(LicenseFacade, {
@@ -149,12 +148,11 @@ describe('FavoriteListsFeatureStateService', () => {
     });
   });
 
-  describe('featureTopazUserPricing$', () => {
-    it('should provide Trimble Library, Item Library and Assembly configuration for UK when the license is UK and featureTopazUserPricing is true', () => {
+  describe('getSearchConfigs$', () => {
+    it('should provide Trimble Library, Item Library and Assembly configuration for UK when the license is UK', () => {
       const expectedConfigs = [trimbleLibrarySearchConfig, assembliesConfig, itemLibraryConfig];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
-      featureFlagsApi.featureTopazUserPricing$ = new BehaviorSubject(true);
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
@@ -170,93 +168,14 @@ describe('FavoriteListsFeatureStateService', () => {
       expect(actualConfigs).toEqual(expectedConfigs);
     });
 
-    it('should provide Trimble Library, Item Library and Assembly configuration for NA when the license is not UK and featureTopazUserPricing is true', () => {
+    it('should provide Trimble Library, Item Library and Assembly configuration for NA when the license is not UK', () => {
       const expectedConfigs = [trimbleLibrarySearchConfig, assembliesConfig, itemLibraryConfig];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
-      featureFlagsApi.featureTopazUserPricing$ = new BehaviorSubject(true);
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
         .and.returnValue(of(trimbleLibrarySearchConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.NA)
-        .and.returnValue(of(assembliesConfig));
-
-      let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-      expect(actualConfigs.length).toEqual(3);
-      expect(actualConfigs).toEqual(expectedConfigs);
-    });
-
-    it('should provide Topaz Library, Item Library and Assembly configuration for UK when the license is UK and featureTopazUserPricing is false', () => {
-      const expectedConfigs = [topazComponentConfig, assembliesConfig, itemLibraryConfig];
-
-      featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
-      featureFlagsApi.featureTopazUserPricing$ = new BehaviorSubject(false);
-
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
-        .and.returnValue(of(topazComponentConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.UK)
-        .and.returnValue(of(assembliesConfig));
-
-      let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-      expect(actualConfigs.length).toEqual(3);
-      expect(actualConfigs).toEqual(expectedConfigs);
-    });
-
-    it('should provide Topaz Library, Item Library and Assembly configuration for NA when the license is not UK and featureTopazUserPricing is false', () => {
-      const expectedConfigs = [topazComponentConfig, assembliesConfig, itemLibraryConfig];
-
-      featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
-      featureFlagsApi.featureTopazUserPricing$ = new BehaviorSubject(false);
-
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
-        .and.returnValue(of(topazComponentConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.NA)
-        .and.returnValue(of(assembliesConfig));
-
-      let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-      expect(actualConfigs.length).toEqual(3);
-      expect(actualConfigs).toEqual(expectedConfigs);
-    });
-  });
-
-  describe('getSearchConfigs()', () => {
-    it('should provide Item Library, Assembly and Topaz UK configuration when the license is UK, the UK Discovery flag is enabled', () => {
-      const expectedConfigs = [topazComponentConfig, assembliesConfig, itemLibraryConfig];
-
-      featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
-
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
-        .and.returnValue(of(topazComponentConfig));
-      spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazAssembliesProvider.UK)
-        .and.returnValue(of(assembliesConfig));
-
-      let actualConfigs: ContentSearchProviderConfig[];
-      subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
-
-      expect(actualConfigs.length).toEqual(3);
-      expect(actualConfigs).toEqual(expectedConfigs);
-    });
-
-    it('should provide Item Library, Assembly and Topaz NA configuration when the license is not UK', () => {
-      const expectedConfigs = [topazComponentConfig, assembliesConfig, itemLibraryConfig];
-
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
-        .and.returnValue(of(topazComponentConfig));
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.NA)
         .and.returnValue(of(assembliesConfig));
@@ -269,16 +188,21 @@ describe('FavoriteListsFeatureStateService', () => {
     });
 
     it('should provide Item Library, Assembly, Topaz NA configuration and Workbench assemblies configuration when the license features have FEA-MEP-CRAFTTABLE', () => {
-      const expectedConfigs = [topazComponentConfig, assembliesConfig, workbenchAssembliesConfig, itemLibraryConfig];
+      const expectedConfigs = [
+        trimbleLibrarySearchConfig,
+        assembliesConfig,
+        workbenchAssembliesConfig,
+        itemLibraryConfig,
+      ];
 
       licenseFacade.license$ = new BehaviorSubject({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
       applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
         region: 'US',
       } as ApplicationSettings);
 
-      spyOn(componentSearchConfigFactory, 'getSearchConfig')
+      spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
-        .and.returnValue(of(topazComponentConfig));
+        .and.returnValue(of(trimbleLibrarySearchConfig));
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.NA)
         .and.returnValue(of(assembliesConfig));

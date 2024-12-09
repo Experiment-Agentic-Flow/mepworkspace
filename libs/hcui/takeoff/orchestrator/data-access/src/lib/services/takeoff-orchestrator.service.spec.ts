@@ -78,7 +78,7 @@ describe('TakeoffOrchestratorService', () => {
     it('should delete the takeoff', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
-        annotationGroupId: 'annotationGroupId1',
+        annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estId1',
       };
 
@@ -93,7 +93,7 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateLineItemIdList).toEqual(item.estimateLineItemIdList);
-      expect(requestResult.request.body.annotationGroupId).toEqual(item.annotationGroupId);
+      expect(requestResult.request.body.annotationGroupIdList).toEqual(item.annotationGroupIdList);
       expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
     });
   });
