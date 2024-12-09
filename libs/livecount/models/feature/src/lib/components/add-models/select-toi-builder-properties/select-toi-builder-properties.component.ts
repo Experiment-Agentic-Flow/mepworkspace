@@ -15,7 +15,6 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
   @Input() selectedProperties: PropertyInfo[];
   description: string;
   warningMessage: string;
-  properties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
 
   constructor(private translocoService: TranslocoService) {
@@ -25,7 +24,6 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
 
   ngOnChanges() {
     this.reconcileSelectedProperties();
-    this.properties = this.selectedProperties;
   }
 
   cancel() {

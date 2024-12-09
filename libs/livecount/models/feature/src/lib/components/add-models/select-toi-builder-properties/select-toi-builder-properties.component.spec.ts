@@ -42,7 +42,6 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]);
   });
 
   it('should emit close event', () => {
