@@ -1,4 +1,4 @@
-import { Component, Signal, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
@@ -28,7 +28,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../summary-flags';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
@@ -40,6 +39,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   sendBomHidden$ = new BehaviorSubject(false);
   updatePricesHidden$ = new BehaviorSubject(false);
   isGridEmpty$ = new BehaviorSubject(true);
+  isOldEstimate$ = new BehaviorSubject(false);
   cannotDeactivate = false;
   toolbarItems = [];
   estimateId: string;
@@ -66,36 +66,40 @@ export class SummaryComponent implements CanComponentDeactivate {
     private toastService: MepToastService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
     private manufacturerPriceUpdateService: ManufacturerPriceUpdateService,
-    private featureFlagsApi: FeatureFlagsApi, 
+    private featureFlagsApi: FeatureFlagsApi,
     private projectsFacade: ProjectsFacade
   ) {
-      this.stateService.selectedEstimate$.pipe(takeUntilDestroyed())
-        .subscribe((selectedEstimate) => {
-          const selectedEstimateIndustry = selectedEstimate.industry;
-          const selectedEstimateRegion = selectedEstimate.region as Discriminator;
+    this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((selectedEstimate) => {
+      const constDate: Date = new Date('2024-11-28');
+      const date = new Date(selectedEstimate.createdDate);
 
-          this.estimateId = selectedEstimate.id;
-          this.estimateName = selectedEstimate.name;
-         
-          this.setSendBomButtonState(selectedEstimateRegion);
-          this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
-        }
-      );
+      if (date < constDate) {
+        this.isOldEstimate$.next(true);
+      }
+      const selectedEstimateIndustry = selectedEstimate.industry;
+      const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
-      this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
-        this.projectName = selectedProject.name || null;
+      this.estimateId = selectedEstimate.id;
+      this.estimateName = selectedEstimate.name;
+
+      this.setSendBomButtonState(selectedEstimateRegion);
+      this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
+    });
+
+    this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
+      this.projectName = selectedProject.name || null;
+    });
+
+    this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$
+      .pipe(takeUntilDestroyed())
+      .subscribe((featureTruEstDevTopazPriceUpdateMock) => {
+        this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
       });
 
-      this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$
-        .pipe(takeUntilDestroyed())
-        .subscribe((featureTruEstDevTopazPriceUpdateMock) => {
-          this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
-      });
-
-      this.featureFlagsApi.featureCalculationsStateMachine$
-        .pipe(takeUntilDestroyed())
-        .subscribe((calculationsStateMachine) => {
-          this.featureCalculationsStateMachine = calculationsStateMachine;
+    this.featureFlagsApi.featureCalculationsStateMachine$
+      .pipe(takeUntilDestroyed())
+      .subscribe((calculationsStateMachine) => {
+        this.featureCalculationsStateMachine = calculationsStateMachine;
       });
   }
 
@@ -128,8 +132,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   private setSendBomButtonState(selectedEstimateRegion: Discriminator) {
-    if (
-      (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA)) {
+    if (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) {
       this.sendBomHidden$.next(false);
     } else {
       this.sendBomHidden$.next(true);
@@ -166,11 +169,19 @@ export class SummaryComponent implements CanComponentDeactivate {
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
         hideItem$: this.sendBomHidden$,
-        disableItem$: this.isGridEmpty$,
-        tooltipText$: this.isGridEmpty$.asObservable().pipe(
-          map((isGridEmpty) => {
+        disableItem$: combineLatest([this.isGridEmpty$, this.isOldEstimate$]).pipe(
+          map(([isGridEmpty, isOldEstimate]) => {
+            return isGridEmpty || isOldEstimate;
+          })
+        ),
+        tooltipText$: combineLatest([this.isGridEmpty$, this.isOldEstimate$]).pipe(
+          map(([isGridEmpty, isOldEstimate]) => {
             return this.translocoService.translate(
-              isGridEmpty === true ? 'summaryFeature.sendBomTooltip' : 'summaryFeature.sendBomText'
+              isOldEstimate === true
+                ? 'summaryFeature.sendBomOldEstimateTooltip'
+                : isGridEmpty === true
+                  ? 'summaryFeature.sendBomEmptyListTooltip'
+                  : 'summaryFeature.sendBomText'
             );
           })
         ),

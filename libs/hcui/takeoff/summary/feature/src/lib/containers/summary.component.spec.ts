@@ -186,17 +186,22 @@ describe('SummaryComponent', () => {
 
   describe('send bom button SX 1.0', () => {
     [
-      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
-      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
+      { girdEmpty: true, oldEstimate: true, tooltipText: 'summaryFeature.sendBomOldEstimateTooltip' },
+      { girdEmpty: true, oldEstimate: false, tooltipText: 'summaryFeature.sendBomEmptyListTooltip' },
+      { girdEmpty: false, oldEstimate: false, tooltipText: 'summaryFeature.sendBomText' },
     ].forEach((input) => {
       it('should set tooltipText based on button state ${enabled}', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.isGridEmpty$.next(input.disabled);
+        component.isGridEmpty$.next(input.girdEmpty);
+        component.isOldEstimate$.next(input.oldEstimate);
 
         expect(component.toolbarItems.length).toBe(3);
         component.toolbarItems[0].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        component.toolbarItems[0].disableItem$.subscribe((text) =>
+          expect(text).toEqual(input.girdEmpty || input.oldEstimate)
+        );
       });
     });
 
@@ -256,6 +261,7 @@ describe('SummaryComponent', () => {
         const selectedEstimate = {
           region: testCase.region,
           industry: 'Mechanical',
+          createdDate: '2024-11-27',
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
 
@@ -264,6 +270,7 @@ describe('SummaryComponent', () => {
         fixture.detectChanges();
 
         expect(component.sendBomHidden$.value).toEqual(testCase.expected);
+        expect(component.isOldEstimate$.value).toEqual(true);
       });
     });
   });
