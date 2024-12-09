@@ -5,7 +5,7 @@ import {
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   ItemLibraryContentProvider,
@@ -14,8 +14,7 @@ import {
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import {
-  ComponentSearchConfigFactory,
-  TopazComponentSearchConfig,
+  ComponentSearchConfigFactory
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
@@ -26,13 +25,12 @@ import {
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { FavoriteListsFeatureStateService } from './favorite-lists-feature-state.service';
+import { signal } from '@angular/core';
 
 describe('FavoriteListsFeatureStateService', () => {
-  const topazComponentConfig = { providerKey: 'TopazComponent' } as TopazComponentSearchConfig;
   const itemLibraryConfig = { providerKey: 'ItemLibrary' } as ContentSearchProviderConfig;
   const assembliesConfig = { providerKey: 'Assemblies' } as ContentSearchProviderConfig;
   const workbenchAssembliesConfig = { providerKey: 'WorkbenchAssemblies' } as ContentSearchProviderConfig;
@@ -74,6 +72,7 @@ describe('FavoriteListsFeatureStateService', () => {
     workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory);
     applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
       applicationSettings$: new BehaviorSubject({} as any),
+      region: signal<Region>('UK'),
     });
     trimbleLibraryComponentSearchConfigFactory = MockService(TrimbleLibrarySearchConfigFactory, {
       getSearchConfig: () => of(trimbleLibrarySearchConfig),
@@ -153,7 +152,7 @@ describe('FavoriteListsFeatureStateService', () => {
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK')
         .and.returnValue(of(trimbleLibrarySearchConfig));
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.UK)
@@ -161,6 +160,10 @@ describe('FavoriteListsFeatureStateService', () => {
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs()
         .and.returnValue(of(workbenchAssembliesConfig));
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+        .withArgs('UK')
+        .and.returnValue(of(itemLibraryConfig));
+
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
@@ -177,9 +180,10 @@ describe('FavoriteListsFeatureStateService', () => {
       ];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
+      spyOn(applicationSettingsFacade, 'region').and.returnValue('US');
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
         .and.returnValue(of(trimbleLibrarySearchConfig));
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.NA)
@@ -187,6 +191,9 @@ describe('FavoriteListsFeatureStateService', () => {
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs()
         .and.returnValue(of(workbenchAssembliesConfig));
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+        .withArgs('US')
+        .and.returnValue(of(itemLibraryConfig));
 
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
@@ -203,12 +210,10 @@ describe('FavoriteListsFeatureStateService', () => {
         itemLibraryConfig,
       ];
 
-      applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
-        region: 'US',
-      } as ApplicationSettings);
+      spyOn(applicationSettingsFacade, 'region').and.returnValue('US');
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
-        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor)
+        .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
         .and.returnValue(of(trimbleLibrarySearchConfig));
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.NA)
@@ -216,6 +221,9 @@ describe('FavoriteListsFeatureStateService', () => {
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs()
         .and.returnValue(of(workbenchAssembliesConfig));
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
+        .withArgs('US')
+        .and.returnValue(of(itemLibraryConfig));
 
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
