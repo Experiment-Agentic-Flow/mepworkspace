@@ -120,4 +120,21 @@ describe(MapQuantitiesComponent.name, () => {
       }
     );
   });
+
+  describe('reconcileSelectedProperties', () => {
+    it('should remove the non selected properties from mappedQuantities', () => {
+      createComponent();
+      component.mappedQuantities = {
+        length: ['Length,Other'],
+        width: ['Width,Construction', 'Width on side 1,Dimensions']
+      }
+      component.quantityProperties = [
+        { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }
+      ];
+
+      component.reconcileSelectedProperties();
+
+      expect(component.mappedQuantities).toEqual({ length: [], width: ['Width on side 1,Dimensions'] });
+    });
+  });
 });
