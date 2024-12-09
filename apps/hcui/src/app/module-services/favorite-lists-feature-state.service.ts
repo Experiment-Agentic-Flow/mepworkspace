@@ -52,8 +52,7 @@ export class FavoriteListsFeatureStateService extends StateService {
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    return
-      this.featureFlagsApi.isUkLicenseFlag$.
+    return this.featureFlagsApi.isUkLicenseFlag$.
       pipe(
       switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
