@@ -19,13 +19,13 @@
     background-color: $buildable-content-primary;
     border-radius: 4px;
     font-size: $font-size-14;
-    color: #fff;
+    color: $primaty-prog-white;
 
     &.dx-button-mode-text {
       &:hover,
       &:active {
         background-color: $buildable-content-primary;
-        color: #fff;
+        color: $primaty-prog-white;
       }
     }
 
