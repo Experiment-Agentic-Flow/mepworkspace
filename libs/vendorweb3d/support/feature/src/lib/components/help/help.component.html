@@ -12,8 +12,13 @@
         <div class="header">{{ helpInfo.title }}</div>
       </div>
       <div *dxTemplate="let helpInfo of 'item'" class="accordion-custom-body">
-        <ng-container *ngFor="let item of helpInfo.text">
-          <div class="text">{{ item }}</div>
+        <ng-container *ngFor="let item of helpInfo.text; let i = index">
+          <div class="text">
+          <ng-container *ngIf="helpInfo.text.length > 1">
+            {{ i | letterList }}.
+          </ng-container>
+          {{ item }}
+          </div>
         </ng-container>
       </div>
     </dx-accordion>
