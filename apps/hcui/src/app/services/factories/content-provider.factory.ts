@@ -12,9 +12,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Observable, Subject, combineLatest, of } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
@@ -60,15 +57,7 @@ export class ContentProviderFactory {
         return this.getLibraryContentProviders();
       })
     );
-
-    this.assembliesContentProviders$ = this.licenseFacade.license$.pipe(
-      filter((license) => !!license),
-      map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1),
-      takeUntil(this.unsubscribe$),
-      map((isWorkbenchAssembliesEnabled) => {
-        return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled);
-      })
-    );
+    this.assembliesContentProviders$ = of(this.getAssembliesContentProviders());
 
     this.libraryContentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
@@ -94,49 +83,12 @@ export class ContentProviderFactory {
     return contentProviders;
   }
 
-  private getContentProviders(isUKLicense: boolean, industry: DiscriminatorIndustry, includeAssemblies = true) {
-    const contentProviders: ContentProvider[] = [];
-    if (isUKLicense) {
-      if (industry === DiscriminatorIndustry.Electrical) {
-        contentProviders.push(this.dicoveryUKElectricalProvider);
-      }
-      if (industry === DiscriminatorIndustry.Mechanical) {
-        contentProviders.push(this.discoveryUKMechanicalProvider);
-      }
-
-      if (includeAssemblies) {
-        contentProviders.push(this.workbenchAssembliesContentProvider);
-        if (industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(this.assembliesUKElectricalProvider);
-        }
-        if (industry === DiscriminatorIndustry.Mechanical) {
-          contentProviders.push(this.assembliesUKMechanicalProvider);
-        }
-      }
-    } else if (industry === DiscriminatorIndustry.Electrical) {
-      contentProviders.push(this.discoveryNAElectricalProvider);
-
-      if (includeAssemblies) {
-        contentProviders.push(this.assembliesNAProvider);
-        contentProviders.push(this.workbenchAssembliesContentProvider);
-      }
-    } else {
-      contentProviders.push(this.discoveryNAMechanicalProvider);
-    }
-
-    contentProviders.push(this.itemLibraryProvider);
-    return contentProviders;
-  }
-
-  private getAssembliesContentProviders(isFeatureTopazUserPricing: boolean) {
-  private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean) {
+  private getAssembliesContentProviders() {
     const contentProviders: ContentProvider[] = [];
 
     contentProviders.push(this.trimbleLibraryAssembliesContentProvider);
 
-    if (isWorkbenchAssembliesEnabled) {
-      contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
-    }
+    contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
 
     return contentProviders;
   }
