@@ -25,7 +25,7 @@
         "duty": "Actief",
         "standby": "Standby",
         "diversityFactorError":
-          "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
+            "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
     },
     "loading": {
         "loadingSettings": "Loading Settings",
@@ -33,7 +33,13 @@
         "powerFactor": "Power Factor",
         "thirdHarmonic": "Third Harmonic (%)",
         "truePower": "True Power (W)",
-        "notApplicable": "N.v.t."
+        "notApplicable": "N/A",
+        "isInvalidDesignCurrent":
+            "Design Current must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} A ≤ Design Current ≤ {{maxValue}} A.",
+        "isInvalidPowerFactor":
+            "Power Factor must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} ≤ Power Factor ≤ {{maxValue}}.",
+        "isInvalidThirdHarmonic":
+            "Third Harmonic must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} % ≤ Third Harmonic ≤ {{maxValue}} %."
     },
     "details": {
         "cableType": "TYPE",
