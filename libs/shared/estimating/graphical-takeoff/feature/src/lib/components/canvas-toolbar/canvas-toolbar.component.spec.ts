@@ -175,17 +175,6 @@ describe('CanvasToolbarComponent', () => {
         active: false,
         state: false,
       },
-      {
-        id: '10',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleAnnotations,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        name: 'toggle annotations',
-        state: false,
-        enabled: true,
-        active: false,
-      },
     ];
 
     selectTool = component.tools[0];

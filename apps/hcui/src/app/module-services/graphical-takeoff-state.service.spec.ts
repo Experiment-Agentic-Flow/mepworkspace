@@ -242,7 +242,7 @@ describe('GraphicalTakeoffStateService', () => {
     const deleteInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
+      annotationGroupIdList: ['annotationGroupId1'],
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);

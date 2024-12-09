@@ -76,7 +76,7 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemId: 'estimateLineItemId1',
-      annotationGroupId: 'annotationGroupId1',
+      annotationGroupIdList: ['annotationGroupId1'],
       estimateId: 'estId1',
     };
 

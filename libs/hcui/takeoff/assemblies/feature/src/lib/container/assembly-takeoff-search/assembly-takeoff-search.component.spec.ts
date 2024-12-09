@@ -60,7 +60,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
     it('should unsubscribe from observables', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       const component = fixture.componentInstance;
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -91,7 +91,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
 
     it('should call the facade with details of the item that was selected for takeoff', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
-      spyOn(assemblyFacade, 'assemblySelectedForTakeoff');
+      jest.spyOn(assemblyFacade, 'assemblySelectedForTakeoff').mockImplementation();
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       fixture.detectChanges();

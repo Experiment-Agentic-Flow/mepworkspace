@@ -1,17 +1,15 @@
+import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { readFirst } from '@nx/angular/testing';
-
-import * as SupplyActions from './supply.actions';
+import { SupplyDataAccessConfig } from '../config/supply.config';
 import { SupplyEffects } from './supply.effects';
 import { SupplyFacade } from './supply.facade';
 import { SupplyEntity } from './supply.models';
-import { HttpClient, HttpClientModule, HttpHeaders } from '@angular/common/http';
-import { SUPPLY_FEATURE_KEY, SupplyState, initialSupplyState, supplyReducer } from './supply.reducer';
-import * as SupplySelectors from './supply.selectors';
-import { SupplyDataAccessConfig } from '../config/supply.config';
+import { SUPPLY_FEATURE_KEY, SupplyState, supplyReducer } from './supply.reducer';
 
 interface TestSchema {
   supply: SupplyState;
@@ -34,6 +32,13 @@ describe('SupplyFacade', () => {
           StoreModule.forFeature(SUPPLY_FEATURE_KEY, supplyReducer),
           EffectsModule.forFeature([SupplyEffects]),
           HttpClientModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          })
         ],
         providers: [SupplyFacade, SupplyDataAccessConfig],
       })

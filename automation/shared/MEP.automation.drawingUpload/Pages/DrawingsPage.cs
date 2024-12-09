@@ -2,12 +2,10 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Security.Policy;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -45,6 +43,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
     private By _byDrawingRestrictedPrompt = By.CssSelector("[class=\"dx-popup-content dx-dialog-content\"]");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
+    private By _byJobNameTextHeader = By.ClassName("center-side-navigation");
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
@@ -148,6 +147,8 @@ namespace MEP.automation.drawingUpload.Pages
     public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(_byScaleOptions);
 
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(_byDrawingName);
+
+    public string ReturnJobNameTextHeader() => ActionsHelper.ReturnText(_byJobNameTextHeader);
 
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
 
