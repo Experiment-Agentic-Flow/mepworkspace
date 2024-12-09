@@ -45,7 +45,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private stateMangerSvc: SystemStateManager
   ) {}
 
-  public isTooltipOn(): Observable<boolean>{
+  public isTooltipOn(): Observable<boolean> {
     return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsTooltipOn));
   }
 
@@ -108,19 +108,41 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any {
-    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable, releaseVersion);
+  public menuItemsUpdate(
+    item: Item,
+    defaultCategory: string,
+    windowName: string,
+    selectedCategory: string,
+    gaugeVariable: string,
+    releaseVersion: string
+  ): any {
+    return new RightClickMenuUpdater().menuItemsUpdate(
+      item,
+      defaultCategory,
+      windowName,
+      selectedCategory,
+      gaugeVariable,
+      releaseVersion
+    );
   }
 
-  public downloadFitting(itemId: string, selectedSystem: string): Observable<boolean> {
-    return this.backendService.downloadFitting(itemId, selectedSystem);
+  public downloadFitting(itemId: string, releaseVersion: string, selectedSystem?: string): Observable<boolean> {
+    if (releaseVersion && releaseVersion !== '11.4') {
+      return from<Promise<boolean>>(
+        this.backendService.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId, selectedSystem])
+      );
+    }
+
+    return from<Promise<boolean>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId])
+    );
   }
 
   public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
     return this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
-      false
+      false,
     ]);
   }
 
@@ -258,7 +280,11 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [
+      items,
+      systemName,
+      categoryName,
+    ]);
   }
 
   public showReportIssue(fittingId: string): void {
