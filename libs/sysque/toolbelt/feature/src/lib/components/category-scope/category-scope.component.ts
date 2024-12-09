@@ -400,7 +400,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     setTimeout(() => {
-      this.isError = !this.categoryFacade.downloadFitting(item.id, this.selectedSystem);
+      this.isError = !this.categoryFacade.downloadFitting(item.id, this.releaseVersion , this.selectedSystem);
       if (!this.isError) {
         this.updateTootltip(item.name, i);
       } else {
