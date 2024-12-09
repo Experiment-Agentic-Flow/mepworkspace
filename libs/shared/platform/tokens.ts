@@ -13,6 +13,11 @@ export const ENVIRONMENT_TYPE = new InjectionToken<'dev' | 'stg' | 'prod'>('ENVI
 export const ENVIRONMENT_REGION = new InjectionToken<'NA' | 'EU'>('ENVIRONMENT_REGION');
 
 /**
+ * The current application ID
+ */
+export const ENVIRONMENT_APPLICATION_ID = new InjectionToken<string>('ENVIRONMENT_APPLICATION_ID');
+
+/**
   URI for making requests to platform services
 
   If your service is deployed in a static region then use the PLATFORM_SERVICES_URI_FACTORY and specify explicitly

@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, ViewChild, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -11,6 +11,8 @@ import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
+import { DialogRef, DialogService } from '@ngneat/dialog';
+import { SaveTemplateComponent } from '../save-template/save-template.component';
 
 @Component({
   selector: 'mep-add-models',
@@ -37,14 +39,16 @@ export class AddModelsComponent {
   selectedProperties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
+  selectedTemplate = "";
+  templateSetttingsGroupKey: string;
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
-  selectedTemplate = "";
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
+    private dialog: DialogService,
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -88,6 +92,27 @@ export class AddModelsComponent {
   addModel(selectedToiBuilderProperties: string[]) {
     this.selectedToiBuilderProperties = selectedToiBuilderProperties;
     this.emitClose();
+    const dialog = this.dialog.open(SaveTemplateComponent, {
+      width: '550px'
+    });
+    dialog.afterClosed$.subscribe((result) => {
+      if (result) {
+        const template: Template = {
+          id: null,
+          name: result,
+          itemTypes: this.selectedItemTypes,
+          modelProperties: this.selectedProperties.map((property) => property.id),
+          quantityMappings: this.mappedQuantities,
+          groupProperties: this.selectedToiBuilderProperties
+        };
+        this.modelsFacade.saveTemplate(template);
+        this.processModel();
+      }
+      this.processModel();
+    });
+  }
+
+  processModel(): void {
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
