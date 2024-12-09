@@ -74,7 +74,7 @@ export class LoginOrchestrationEffects {
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
         //because we check both EMS and TSO licenses, we don't want to load the EMS license if the customer has a TSO one
-        if (customer.sku === LoginOrchestrationEffects.tsoSkuEntitlement) {
+        if (customer?.sku === LoginOrchestrationEffects.tsoSkuEntitlement) {
           return OrchestrationActions.customerFromTSOLicense();
         }
 
