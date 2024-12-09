@@ -208,6 +208,12 @@ namespace liveCount_e2e.Helper
       var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      //if (_jobsPage.IsFirstJobDisplayed())
+      //{
+      //  _jobsHelper.DeleteAllJobs();
+      //}
+
       _jobsHelper.CreateJob(unitOfMeasure);
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.autoCountDrawing1, FileExtension.Png),
