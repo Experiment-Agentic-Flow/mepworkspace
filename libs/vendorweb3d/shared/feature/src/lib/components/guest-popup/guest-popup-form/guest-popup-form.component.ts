@@ -54,21 +54,13 @@ export class GuestPopupFormComponent implements OnInit {
 
   onSubmit() {
     const { fullName, email, companyName } = this.guestForm.value;
-    this.guestTermsService
-      .getUserIp()
-      .pipe(
-        switchMap((ipServiceResponse) => {
-          const clientIP = ipServiceResponse.ip || null;
-          const guestTerms: GuestTerms = { fullName, email, companyName, clientIP };
-          return this.guestTermsService.setGuestTerms(guestTerms);
-        })
-      )
-      .subscribe((response) => {
-        if (response.status === 202) {
-          this.popupControlService.switchPopup(false, PopupType.Guest);
-          this.guestTermsFacade.setGuestTerms(true);
-          this.guestTermsService.setTermsComplete(true);
-        }
-      });
+    const guestTerms: GuestTerms = { fullName, email, companyName };
+    this.guestTermsService.setGuestTerms(guestTerms).subscribe((response) => {
+      if (response.status === 202) {
+        this.popupControlService.switchPopup(false, PopupType.Guest);
+        this.guestTermsFacade.setGuestTerms(true);
+        this.guestTermsService.setTermsComplete(true);
+      }
+    });
   }
 }
