@@ -14,7 +14,7 @@
       <button id="selectProperties-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
         {{ t('newModelList.cancel') }}
       </button>
-      <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="selectedProperties.length < 1 || selectedProperties.length > maxProperties"
+      <button id="continue" class="theme-button-primary btn-primary" [disabled]="selectedProperties.length < 1 || selectedProperties.length > maxProperties"
         (click)="onContinueToMapQuantities()" *ngIf="activeTabId === addFromFileTabId">
         {{ t('newModelList.continue') }}
       </button>
