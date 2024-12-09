@@ -39,24 +39,34 @@
 .footer-support {
   display: flex;
   flex-direction: column;
-  justify-content: end;
   height: 100%;
   flex: 1;
 }
 
-.help-link, .contact-us-link, .email-link {
+.help-link {
   font-size: $font-size-16;
   font-weight: $font-weight-semi-bold;
   color: $col_black;
   text-decoration: none;
 }
 
-.help-link, .contact-us-link {
+.contact-us {
+  margin-top: auto;
+  margin-bottom: 0;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  color: $col_black;
+}
+
+.help-link {
   margin-bottom: 13px;
 }
 
 .email-link {
   text-decoration: underline;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  color: $col_black;
 }
 
 .footer-links {

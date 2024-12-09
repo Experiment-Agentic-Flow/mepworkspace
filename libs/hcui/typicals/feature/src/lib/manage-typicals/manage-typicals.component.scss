@@ -68,11 +68,13 @@ mep-work-breakdown-quantity-grid {
     .theme-input-label {
       font-size: 12px;
       line-height: 18px;
+      display: block;
     }
 
     #typicalsName {
       border-radius: 4px;
       border: 1px solid $col_gray_6;
+      width: 560px;
     }
   }
 

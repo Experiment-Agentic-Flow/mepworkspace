@@ -1,14 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>    
+    <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\MEP.automation.graphicalTakeoff\MEP.automation.graphicalTakeoff.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <None Update="TestData\Mappings\AnnotationTypeQuantitiesMapping.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -20,5 +17,4 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
 </Project>
