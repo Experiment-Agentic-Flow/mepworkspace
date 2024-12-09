@@ -24,6 +24,7 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
   }
 
   ngOnChanges() {
+    this.reconcileSelectedProperties();
     this.properties = this.selectedProperties;
   }
 
@@ -37,6 +38,13 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
 
   onTagRemoval(tagId: string) {
     this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
+  }
+
+  //This is included to update the selectedTOIBuilderProperties if any changes are made to the selected properties using the back button.
+  reconcileSelectedProperties() {
+    this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((existingProperty) =>
+      this.selectedProperties.some((selectedProperty) => selectedProperty.id === existingProperty)
+    );
   }
 
 }

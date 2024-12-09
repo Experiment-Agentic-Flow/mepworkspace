@@ -65,4 +65,16 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
   });
 
+  describe('reconcileSelectedProperties', () => {
+    it('should remove the non selected properties from selectedToiBuilderProperties', () => {
+      createComponent();
+      component.selectedToiBuilderProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
+      component.selectedProperties = [{ id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
+
+      component.reconcileSelectedProperties();
+
+      expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
+    });
+  });
+
 });
