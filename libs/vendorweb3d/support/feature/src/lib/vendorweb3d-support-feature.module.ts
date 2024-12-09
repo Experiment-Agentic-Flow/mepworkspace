@@ -16,6 +16,7 @@ import { DxAccordionModule, DxButtonModule, DxTextAreaModule, DxTextBoxModule } 
 import { ContactUsComponent } from './components/contact-us/contact-us.component';
 import { ContactUsBlockComponent } from './components/contact-us/contact-us-block/contact-us-block.component';
 import { ContactUsFormComponent } from './components/contact-us/contact-us-form/contact-us-form.component';
+import { LetterListPipe } from './pipes/letter-list.pipe';
 
 export const supportRoutes: Route[] = [
   {
@@ -46,7 +47,14 @@ export const supportRoutes: Route[] = [
     DxButtonModule,
     DxAccordionModule,
   ],
-  declarations: [SupportComponent, HelpComponent, ContactUsComponent, ContactUsBlockComponent, ContactUsFormComponent],
+  declarations: [
+    SupportComponent,
+    HelpComponent,
+    ContactUsComponent,
+    ContactUsBlockComponent,
+    ContactUsFormComponent,
+    LetterListPipe,
+  ],
   exports: [],
   providers: [
     {
