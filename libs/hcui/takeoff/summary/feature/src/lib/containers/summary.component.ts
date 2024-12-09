@@ -70,10 +70,10 @@ export class SummaryComponent implements CanComponentDeactivate {
     private projectsFacade: ProjectsFacade
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((selectedEstimate) => {
-      const constDate: Date = new Date('2024-11-28');
-      const date = new Date(selectedEstimate.createdDate);
+      const limitDate: Date = new Date('2024-11-28');
+      const currentDate = new Date(selectedEstimate.createdDate);
 
-      if (date < constDate) {
+      if (currentDate < limitDate) {
         this.isOldEstimate$.next(true);
       }
       const selectedEstimateIndustry = selectedEstimate.industry;
