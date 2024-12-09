@@ -40,7 +40,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { updateItemType } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -103,6 +103,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private sessionStorage: SessionStorageService,
+    private mepGridViewsApi: MepGridViewsApi
   ) {}
 
   ngOnInit(): void {
@@ -247,11 +248,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.updateGridState();
       });
 
-    this.stateService.createdView$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((createdView) => !!createdView && createdView.id !== this.defaultView.id)
-      )
+    this.mepGridViewsApi.saveMepGridViewSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((createdView) => {
         const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
           viewName: createdView.name,
