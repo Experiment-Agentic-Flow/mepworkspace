@@ -25,9 +25,8 @@ export class MapQuantitiesComponent implements OnChanges {
   }
 
   ngOnChanges() {
-    this.quantityProperties = this.selectedProperties.filter(property =>
-      !this.excludedTypes.includes(property.type));
-      this.reconcileSelectedProperties();
+    this.quantityProperties = this.selectedProperties.filter((property) => !this.excludedTypes.includes(property.type));
+    this.reconcileSelectedProperties();
   }
 
   cancel() {
