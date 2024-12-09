@@ -52,13 +52,13 @@ export class FavoriteListsFeatureStateService extends StateService {
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    return combineLatest([this.featureFlagsApi.isUkLicenseFlag$, this.featureFlagsApi.featureTopazUserPricing$]).pipe(
-      switchMap(([isUKLicense, featureTopazUserPricing]) => {
+    return
+      this.featureFlagsApi.isUkLicenseFlag$.
+      pipe(
+      switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
 
-        const factory = featureTopazUserPricing
-          ? this.trimbleLibrarySearchConfigFactory
-          : this.topazComponentSearchConfigFactory;
+        const factory = this.trimbleLibrarySearchConfigFactory;
 
         if (isUKLicense) {
           configs.push(

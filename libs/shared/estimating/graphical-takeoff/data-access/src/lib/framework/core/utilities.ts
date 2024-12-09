@@ -307,42 +307,6 @@ export default class Utilities implements OnDestroy {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  static showAnnotations() {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
-
-    objects.forEach((object) => {
-      if (object.hidden !== true) {
-        object.set({ visible: true });
-
-        if (object.decorations) {
-          object.showDecorations(true);
-        }
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  /**
-   * hide annotations on canvas except provided group types.
-   * @param exceptGroupTypes except group types
-   */
-  hideAnnotations(exceptGroupTypes: string[]) {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
-
-    objects.forEach((object) => {
-      if (!exceptGroupTypes.includes(object.groupType)) {
-        object.set({ visible: false });
-
-        if (object.decorations) {
-          object.showDecorations(false);
-        }
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
   resetCursorForActiveMode() {
     const mode = this.sharedGraphicalTakeoffFacade.canvasMode();
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool();

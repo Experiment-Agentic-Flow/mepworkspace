@@ -218,7 +218,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byVerticalLengthTextFieldEditable);
       ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
-    } 
+    }
 
     #endregion Methods
   }
