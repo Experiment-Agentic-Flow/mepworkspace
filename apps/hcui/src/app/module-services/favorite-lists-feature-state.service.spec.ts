@@ -65,10 +65,6 @@ describe('FavoriteListsFeatureStateService', () => {
       isUkLicenseFlag$: new BehaviorSubject(false),
     });
 
-    licenseFacade = MockService(LicenseFacade, {
-      license$: of({ features: [] } as TrimbleLicense),
-    });
-
     itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(itemLibraryConfig),
     });
@@ -207,7 +203,6 @@ describe('FavoriteListsFeatureStateService', () => {
         itemLibraryConfig,
       ];
 
-      licenseFacade.license$ = new BehaviorSubject({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
       applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
         region: 'US',
       } as ApplicationSettings);
