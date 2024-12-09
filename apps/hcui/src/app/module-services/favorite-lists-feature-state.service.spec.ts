@@ -26,7 +26,6 @@ import {
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
@@ -55,7 +54,6 @@ describe('FavoriteListsFeatureStateService', () => {
   let itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory;
 
   let featureFlagsApi: FeatureFlagsApi;
-  let licenseFacade: LicenseFacade;
 
   beforeEach(() => {
     topazComponentContentProvider = MockService(TopazComponentContentProvider);
@@ -65,10 +63,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-    });
-
-    licenseFacade = MockService(LicenseFacade, {
-      license$: of({ features: [] } as TrimbleLicense),
     });
 
     itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
@@ -97,7 +91,6 @@ describe('FavoriteListsFeatureStateService', () => {
         { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
         { provide: TopazAssembliesSearchConfigFactory, useValue: topazAssembliesSearchConfigFactory },
         { provide: WorkbenchAssembliesSearchConfigFactory, useValue: workbenchAssembliesSearchConfigFactory },
-        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: TrimbleLibrarySearchConfigFactory, useValue: trimbleLibraryComponentSearchConfigFactory },
       ],
@@ -150,7 +143,12 @@ describe('FavoriteListsFeatureStateService', () => {
 
   describe('getSearchConfigs$', () => {
     it('should provide Trimble Library, Item Library and Assembly configuration for UK when the license is UK', () => {
-      const expectedConfigs = [trimbleLibrarySearchConfig, assembliesConfig, itemLibraryConfig];
+      const expectedConfigs = [
+        trimbleLibrarySearchConfig,
+        assembliesConfig,
+        workbenchAssembliesConfig,
+        itemLibraryConfig,
+      ];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
 
@@ -160,16 +158,23 @@ describe('FavoriteListsFeatureStateService', () => {
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.UK)
         .and.returnValue(of(assembliesConfig));
-
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs()
+        .and.returnValue(of(workbenchAssembliesConfig));
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
-      expect(actualConfigs.length).toEqual(3);
+      expect(actualConfigs.length).toEqual(4);
       expect(actualConfigs).toEqual(expectedConfigs);
     });
 
     it('should provide Trimble Library, Item Library and Assembly configuration for NA when the license is not UK', () => {
-      const expectedConfigs = [trimbleLibrarySearchConfig, assembliesConfig, itemLibraryConfig];
+      const expectedConfigs = [
+        trimbleLibrarySearchConfig,
+        assembliesConfig,
+        workbenchAssembliesConfig,
+        itemLibraryConfig,
+      ];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
 
@@ -179,11 +184,14 @@ describe('FavoriteListsFeatureStateService', () => {
       spyOn(topazAssembliesSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazAssembliesProvider.NA)
         .and.returnValue(of(assembliesConfig));
+      spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
+        .withArgs()
+        .and.returnValue(of(workbenchAssembliesConfig));
 
       let actualConfigs: ContentSearchProviderConfig[];
       subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
 
-      expect(actualConfigs.length).toEqual(3);
+      expect(actualConfigs.length).toEqual(4);
       expect(actualConfigs).toEqual(expectedConfigs);
     });
 
@@ -195,7 +203,6 @@ describe('FavoriteListsFeatureStateService', () => {
         itemLibraryConfig,
       ];
 
-      licenseFacade.license$ = new BehaviorSubject({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
       applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
         region: 'US',
       } as ApplicationSettings);
