@@ -35,7 +35,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
     private By _byFreehandHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasFreeHandHighlighter']");
     private By _byLengthAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLengthTakeoff']");
-    private By _byLineHighligherButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
+    private By _byLineHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
@@ -105,7 +105,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
 
         case "LineHighlighter":
-          ActionsHelper.Click(_byLineHighligherButton);
+          ActionsHelper.Click(_byLineHighlighterButton);
           break;
 
         case "LinkedView":
