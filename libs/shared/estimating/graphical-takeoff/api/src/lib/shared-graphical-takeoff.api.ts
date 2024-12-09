@@ -72,6 +72,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isInitializedCanvasManager: Signal<boolean>;
 
   /**
+   * Emits the current value indicating if annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden$: Observable<boolean>;
+
+  /**
    * The current value indicating if the annotations are hidden or visible.
    */
   abstract readonly areAnnotationsHidden: Signal<boolean>;
