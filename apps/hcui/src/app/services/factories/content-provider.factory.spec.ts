@@ -7,7 +7,7 @@ import {
   RecommendedItemsContentProvider,
   TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
-  TrimbleLibraryWorkbenchAssembliesContentProvider
+  TrimbleLibraryWorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
@@ -16,7 +16,6 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -29,12 +28,7 @@ describe('ContentProviderFactory ', () => {
   let trimbleLibraryContentProvider: TrimbleLibraryContentProvider;
   let trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider;
   let trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider;
-
   beforeEach(() => {
-    const licenseFacadeStub = {
-      license$: of({ features: [] } as TrimbleLicense),
-    };
-
     featureFlagsApiStub = {
       featureHvacIndustry$: of(false),
     } as FeatureFlagsApi;
@@ -54,7 +48,6 @@ describe('ContentProviderFactory ', () => {
       providers: [
         ContentProviderFactory,
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
         { provide: TrimbleLibraryContentProvider, useValue: trimbleLibraryContentProvider },
@@ -93,38 +86,34 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('assembliesContentProviders$', () => {
-    [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
-      it(`should return single assemblies provider for any region: TrimbleLibraryAssembliesContentProvider type`, () => {
-        trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+    it(`should return single assemblies provider for any region: TrimbleLibraryAssembliesContentProvider type`, () => {
+      trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
+      trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
 
-        const subject = TestBed.inject(ContentProviderFactory);
-        let assembliesProviders;
-        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+      const subject = TestBed.inject(ContentProviderFactory);
+      let assembliesProviders;
+      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-        expect(assembliesProviders).toEqual([trimbleLibraryAssembliesContentProvider]);
-      });
+      expect(assembliesProviders[0]).toEqual(trimbleLibraryAssembliesContentProvider);
+      expect(assembliesProviders[1]).toEqual(trimbleLibraryWorkbenchAssembliesContentProvider);
     });
+  });
 
-    [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
-      it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type`, () => {
-        trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
+  it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type`, () => {
+    trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
 
-        const subject = TestBed.inject(ContentProviderFactory);
-        let assembliesProviders;
-        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
+    const subject = TestBed.inject(ContentProviderFactory);
+    let assembliesProviders;
+    subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
 
-        expect(assembliesProviders).toEqual([
-          trimbleLibraryAssembliesContentProvider,
-          trimbleLibraryWorkbenchAssembliesContentProvider,
-        ]);
-      });
-    });
+    expect(assembliesProviders).toEqual([
+      trimbleLibraryAssembliesContentProvider,
+      trimbleLibraryWorkbenchAssembliesContentProvider,
+    ]);
   });
 
   describe('hvacContentProviders$', () => {
@@ -177,9 +166,6 @@ describe('ContentProviderFactory ', () => {
 
   describe('contentProviders$', () => {
     it('should return the trimbleLibraryContentProvider and  itemLibraryProvider as Providers', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
-
       const trimbleLibraryContentProvider = TestBed.inject(TrimbleLibraryContentProvider);
       trimbleLibraryContentProvider.providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
 

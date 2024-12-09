@@ -21,7 +21,6 @@ import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/esti
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
@@ -34,7 +33,6 @@ export class FavoriteListsFeatureStateService extends StateService {
 
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
@@ -54,11 +52,9 @@ export class FavoriteListsFeatureStateService extends StateService {
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    return combineLatest([
-      this.featureFlagsApi.isUkLicenseFlag$,
-      this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
-    ]).pipe(
-      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled]) => {
+    return this.featureFlagsApi.isUkLicenseFlag$.
+      pipe(
+      switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
 
         const factory = this.trimbleLibrarySearchConfigFactory;
@@ -79,12 +75,8 @@ export class FavoriteListsFeatureStateService extends StateService {
           );
         }
 
-        if (isWorkbenchAssembliesEnabled) {
-          configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
-        }
-
+        configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
         configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
-
         return forkJoin(configs);
       })
     );
