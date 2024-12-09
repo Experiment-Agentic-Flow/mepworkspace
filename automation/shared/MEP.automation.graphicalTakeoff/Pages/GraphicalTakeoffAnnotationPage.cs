@@ -27,7 +27,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byDimensionToolButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolDimensionLine']");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
-    private By _byDrawingLegend = By.Id("canvasToolLegend");
+    private By _byDrawingLegend = By.CssSelector("[data-test-id = \"canvasToolPointText\"]");
     private By _byDrawingLegendClicked = By.CssSelector("[class=\"btn btn-light btnactive active\"][title=\"Deactivate Drawing Legend\"]");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
