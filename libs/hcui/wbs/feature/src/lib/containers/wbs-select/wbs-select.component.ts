@@ -21,7 +21,8 @@ export class WbsSelectComponent {
 
   ngOnInit(): void {
     this.wbsStateService.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimateWbsTreeList) => {
-      this.workBreakdownTrees = estimateWbsTreeList.flat().sort((a, b) => b.name.localeCompare(a.name));
+      this.workBreakdownTrees = estimateWbsTreeList.sort((a, b) => b.name.localeCompare(a.name));
+      
     });
   }
 
