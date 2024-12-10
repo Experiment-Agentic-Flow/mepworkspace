@@ -102,7 +102,3 @@ export const setIsGridUpdated = createAction(
   '[MepGridViews] Set IsGridUpdated',
   props<{ isUpdated: boolean }>()
 );
-
-export const clearCreatedView = createAction(
-  '[MepGridViews] Clear Created View'
-)

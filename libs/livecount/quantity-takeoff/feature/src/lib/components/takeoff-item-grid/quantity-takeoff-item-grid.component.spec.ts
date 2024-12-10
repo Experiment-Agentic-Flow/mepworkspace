@@ -89,7 +89,6 @@ describe('TakeoffItemGridComponent', () => {
     isAnnotationGroupDeletionFailed$: EMPTY,
     isApplicationSettingsGroupExists$: EMPTY,
     selectedView$: EMPTY,
-    createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
@@ -953,7 +952,6 @@ describe('TakeoffItemGridComponent', () => {
     const successSpy = spyOn(toastService, 'success');
 
     const view: View = { id: 'view-id', name: 'view-name' };
-    stateService.createdView$ = of(view);
 
     component.ngOnInit();
 
