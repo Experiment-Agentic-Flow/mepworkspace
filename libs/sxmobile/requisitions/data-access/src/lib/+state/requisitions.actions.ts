@@ -61,3 +61,5 @@ export const setSelectedRequisitionId = createAction(
   '[Requisitions] Set Selected Requisition Id',
   props<{ requisitionId: string }>()
 );
+
+export const resetRequisitionDetails = createAction('[Requisitions] Reset Requisition Details');

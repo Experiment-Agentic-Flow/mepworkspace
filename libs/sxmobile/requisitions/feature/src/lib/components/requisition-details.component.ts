@@ -3,7 +3,7 @@ import { Observable, Subject, takeUntil, tap } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
+import { RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -15,7 +15,7 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   breadCrumbs$: Observable<Breadcrumb[]>;
   showSpinner: boolean = true;
   private readonly unsubscribe$ = new Subject<void>();
-  private selectedRequisition: RequisitionDetails;
+  selectedRequisition: RequisitionDetails;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -78,5 +78,9 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.selectedRequisition = null;
+    this.requisitionsFacade.resetRequisitionDetails();
   }
+
+  protected readonly RequisitionStatuses = RequisitionStatuses;
 }
