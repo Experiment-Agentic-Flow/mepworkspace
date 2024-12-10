@@ -10,7 +10,6 @@ export class MepGridViewsFacade {
   isPopupVisible$ = this.store.select(MepGridViewsSelectors.isPopupVisible);
   views$ = this.store.select(MepGridViewsSelectors.getViews);
   selectedView$ = this.store.select(MepGridViewsSelectors.getSelectedView);
-  createdView$ = this.store.select(MepGridViewsSelectors.getCreatedView);
   isGridViewUpdated$ = this.store.select(MepGridViewsSelectors.isGridViewUpdated);
   isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
   deletedView$ = this.store.select(MepGridViewsSelectors.getDeletedView);

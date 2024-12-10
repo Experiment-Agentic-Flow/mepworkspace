@@ -303,27 +303,4 @@ describe('MepGridViewsEffects', () => {
       expect(effects.setSelectedView$).toBeObservable(expected);
     });
   });
-
-  describe('when saveMepGridViewSuccess succeeds', () => {
-    it('should return clearCreatedView action', (done) => {
-      const completion = MepGridViewsActions.clearCreatedView();
-      const action = MepGridViewsActions.saveMepGridViewSuccess({
-        view: effects.settingsGroupToView({
-          id: '1',
-          settingName: 'test',
-          value: { gridConfig: {}, isDefaultView: false },
-        }),
-      });
-
-      actions$ = of(action);
-
-      effects.clearCreatedView$.subscribe(result => {
-        expect(result).toEqual(completion);
-      });
-
-      setTimeout(() => {
-        done();
-      }, 600);
-    });
-  });
 });

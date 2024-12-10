@@ -49,14 +49,6 @@ export class MepGridViewsEffects {
     )
   );
 
-  clearCreatedView$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepGridViewsActions.saveMepGridViewSuccess),
-      delay(500),
-      switchMap(() => of(MepGridViewsActions.clearCreatedView()))
-    )
-  );
-
   saveMepGridView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepGridViewsActions.saveMepGridView),
