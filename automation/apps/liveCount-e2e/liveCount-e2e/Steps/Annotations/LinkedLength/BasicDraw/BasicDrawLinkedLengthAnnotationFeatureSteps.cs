@@ -201,14 +201,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator locks the linked length annotation via the context menu")]
     public void WhenTheEstimatorLocksTheLinkedLengthAnnotationViaTheContextMenu()
     {
-      PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
-      PointCoords[] xyPointCoords1 = { new(85, 85) };
+      PointCoords[] drawCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] selectCoords = { new(200, 85) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
-      //_canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xyPointCoords, "lock");
-      //_canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(85, 85);
-      ////_canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(85, 85, "lock");
+      DrawBasicLinkedLengthAnnotation(drawCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]
