@@ -141,7 +141,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      spyOn(component.takeoffForm,"setControl");
+      jest.spyOn(component.takeoffForm,"setControl");
       fixture.detectChanges();     
 
       expect(component.takeoffForm.setControl).toHaveBeenCalledWith('dimensions', component.dimensionsForm);
@@ -196,7 +196,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
       const formBuilder = TestBed.inject(FormBuilder);
       const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });
-      spyOn(formBuilder, 'group').and.returnValue(formGroup);
+      jest.spyOn(formBuilder, 'group').mockReturnValue(formGroup);
 
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
