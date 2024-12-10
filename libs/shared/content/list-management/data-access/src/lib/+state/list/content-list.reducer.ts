@@ -207,12 +207,16 @@ export const contentListReducer = createReducer<ContentListState>(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(ContextActions.showSanitizedContent, ContextActions.clearSanitizedView, (state) => ({
-    ...state,
-    expandedListIds: [],
-    contentListTreeStatesByCategory: {},
-    selectedList: undefined,
-  })),
+  on(ContextActions.showSanitizedContent, ContextActions.clearSanitizedView, (state) => {
+    const rootLists = state.lists.filter((list) => list.parentId === null);
+    return {
+      ...state,
+      lists: [...rootLists],
+      expandedListIds: [],
+      contentListTreeStatesByCategory: {},
+      selectedList: undefined,
+    };
+  }),
   on(ContextActions.acceptAllSanitizedItems, (state) => ({
     ...state,
     isSpinnerVisible: true,

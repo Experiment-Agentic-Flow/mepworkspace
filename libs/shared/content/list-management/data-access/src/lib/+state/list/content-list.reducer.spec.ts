@@ -693,6 +693,16 @@ describe('ContentList Reducer', () => {
   });
 
   describe('showSanitizedContent', () => {
+    it('should show only root lists', () => {
+      const state = Object.freeze({
+        ...initialState,
+        lists: [{ id: 'id1', parentId: null } as ContentList, { id: 'id2', parentId: 'id1' } as ContentList],
+      });
+
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
+      expect(newState.lists).toEqual([{ id: 'id1', parentId: null } as ContentList]);
+    });
+
     it('should reset expandable list ids', () => {
       const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
 
@@ -719,6 +729,16 @@ describe('ContentList Reducer', () => {
   });
 
   describe('clearSanitizedView', () => {
+    it('should show only root lists', () => {
+      const state = Object.freeze({
+        ...initialState,
+        lists: [{ id: 'id1', parentId: null } as ContentList, { id: 'id2', parentId: 'id1' } as ContentList],
+      });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.lists).toEqual([{ id: 'id1', parentId: null } as ContentList]);
+    });
+
     it('should reset expandable list ids', () => {
       const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
 
@@ -746,7 +766,7 @@ describe('ContentList Reducer', () => {
 
   describe('acceptAllSanitizedItems', () => {
     it('should set isSpinnerVisible to true', () => {
-      const state = Object.freeze({ ...initialState});
+      const state = Object.freeze({ ...initialState });
 
       const newState = contentListReducer(state, ContextActions.acceptAllSanitizedItems());
       expect(newState).toEqual({
