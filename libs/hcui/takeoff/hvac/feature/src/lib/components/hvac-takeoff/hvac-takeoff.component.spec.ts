@@ -83,7 +83,7 @@ describe('HvacTakeoffComponent', () => {
 
     it('should call the facade with details of the item that was selected for takeoff', () => {
       const hvacFacade = TestBed.inject(HvacTakeoffFacade);
-      spyOn(hvacFacade, 'contentSelected');
+      jest.spyOn(hvacFacade, 'contentSelected');
 
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.detectChanges();
