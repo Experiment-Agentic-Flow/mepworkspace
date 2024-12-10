@@ -60,13 +60,14 @@ export class CheckboxDropdownComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     if (this.config?.id) {
-      this.targetClassName = this.config.id + '-target';
+      this.targetClassName = this.config.id;
     }
   }
 
   onClickOutside() {
     this.renderer.listen('window', 'click', (e: Event) => {
       if (
+        this.config.dropdownOpen &&
         e.target !== this.toggleBtnOuterWrapper.nativeElement &&
         e.target !== this.toggleBtnInnerWrapper.nativeElement &&
         e.target !== this.toggleBtnText.nativeElement &&
