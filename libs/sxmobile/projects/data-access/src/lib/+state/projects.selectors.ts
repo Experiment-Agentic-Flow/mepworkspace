@@ -34,6 +34,7 @@ const getFacetsMaterial = createSelector(getProductsFacets, (state) => state?.ma
 const getActiveMaterial = createSelector(getFacetsMaterial, (state) => getActiveFacets(state));
 const getFacetsSize = createSelector(getProductsFacets, (state) => state?.size);
 const getActiveSize = createSelector(getFacetsSize, (state) => getActiveFacets(state));
+const getActiveManufacturer = createSelector(getFacetsManufacturer, (state) => getActiveFacets(state));
 const getListDropdownButtons = createSelector(
   getFacetsMaterial,
   getFacetsSize,
@@ -93,6 +94,7 @@ export const projectsQuery = {
   getActiveMaterial,
   getFacetsSize,
   getActiveSize,
+  getActiveManufacturer,
   getListDropdownButtons,
   getProductsTotalItems,
   getProductsTotalPages,

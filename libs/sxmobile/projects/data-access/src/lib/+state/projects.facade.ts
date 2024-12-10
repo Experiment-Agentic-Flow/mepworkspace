@@ -30,6 +30,7 @@ export class SxmobileProjectsFacade {
   getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
   getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
   getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
+  getActiveManufacturer$ = this.store.select(projectsQuery.getActiveManufacturer);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
   allProductsItems$ = this.store.select(projectsQuery.getProductsItems);
   allProductsTotalItems$ = this.store.select(projectsQuery.getProductsTotalItems);
