@@ -13,7 +13,7 @@ import {
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 @Component({
@@ -54,14 +54,13 @@ export class AutocountDrawComponent implements OnDestroy {
     this.searchId = undefined;
     this.subSearchId = undefined;
     this.searchResult = undefined;
-    let initialized = false;
 
     this.autocountFacade.activeDrawingSearches$
       .pipe(
-        takeUntil(this.unsubscribe$),
         map((items) => items.find((item) => item.searchId === searchId)),
         distinctUntilChanged(),
-        filter((result) => Boolean(result))
+        filter((result) => Boolean(result)),
+        take(1)
       )
       .subscribe((activeDrawingSearchResult) => {
         this.searchId = activeDrawingSearchResult.searchId;
@@ -76,27 +75,23 @@ export class AutocountDrawComponent implements OnDestroy {
           this.searchResult = activeDrawingSearchResult;
         }
 
-        if (!initialized) {
-          if (this.searchResult.styleId) {
-            this.selectedAutoCountStyleId = this.searchResult.styleId;
-          } else {
-            this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((value) => {
-              this.selectedAutoCountStyleId = value;
-            });
-          }
-
-          if (this.searchResult.layerId) {
-            this.selectedAutoCountLayerId = this.searchResult.layerId;
-          } else {
-            this.layersFacade.activeLayerId$.pipe(take(1)).subscribe((layerId) => {
-              this.selectedAutoCountLayerId = layerId;
-            });
-          }
-
-          this.initializeSelectedMatches();
-
-          initialized = true;
+        if (this.searchResult.styleId) {
+          this.selectedAutoCountStyleId = this.searchResult.styleId;
+        } else {
+          this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((value) => {
+            this.selectedAutoCountStyleId = value;
+          });
         }
+
+        if (this.searchResult.layerId) {
+          this.selectedAutoCountLayerId = this.searchResult.layerId;
+        } else {
+          this.layersFacade.activeLayerId$.pipe(take(1)).subscribe((layerId) => {
+            this.selectedAutoCountLayerId = layerId;
+          });
+        }
+
+        this.initializeSelectedMatches();
       });
 
     this.selectAll(true);

@@ -40,6 +40,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   isInitializedCanvasManager$ = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$;
   isInitializedCanvasManager = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager;
 
+  areAnnotationsHidden$ = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden$;
   areAnnotationsHidden = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden;
 
   cancelRunSuccess$ = this.sharedGraphicalTakeoffFacade.cancelRunSuccess$;

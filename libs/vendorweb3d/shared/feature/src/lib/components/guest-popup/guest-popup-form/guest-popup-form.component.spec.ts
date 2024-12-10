@@ -36,7 +36,6 @@ describe('GuestPopupFormComponent', () => {
     const guestTermsServiceStub = MockService(GuestTermsService, {
       setGuestTerms: jest.fn(),
       setTermsComplete: jest.fn(),
-      getUserIp: jest.fn().mockReturnValue(of('127.0.0.1')),
     });
 
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -87,7 +86,7 @@ describe('GuestPopupFormComponent', () => {
       termsAgreement: true,
     });
     component.onSubmit();
-    expect(guestTermsService.setGuestTerms).toHaveBeenCalledWith({ ...GUEST_TERMS_MOCK, clientIP: null });
+    expect(guestTermsService.setGuestTerms).toHaveBeenCalledWith({ ...GUEST_TERMS_MOCK });
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Guest);
     expect(guestTermsFacade.setGuestTerms).toHaveBeenCalledWith(true);
     expect(guestTermsService.setTermsComplete).toHaveBeenCalledWith(true);

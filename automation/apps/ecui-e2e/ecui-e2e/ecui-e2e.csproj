@@ -1,16 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>ecui_e2e</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-
     <IsPackable>false</IsPackable>
-
     <IsPublishable>True</IsPublishable>
   </PropertyGroup>
-
   <ItemGroup>
     <Compile Remove="Features\CostLibraries\Items\**" />
     <EmbeddedResource Remove="Features\CostLibraries\Items\**" />
@@ -18,20 +14,17 @@
     <SpecFlowFeatureFiles Remove="Features\CostLibraries\Items\**" />
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\CostLibraries\Items\**" />
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="130.0.6723.5800" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="131.0.6778.8700" />
     <PackageReference Include="Shouldly" Version="4.2.1" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\..\MEP.automation.navigation\MEP.automation.navigation.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -67,16 +60,13 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
   <ItemGroup>
     <Compile Update="Pages\SystemLevelTables\CostTypeTablePage.cs">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Compile>
   </ItemGroup>
-
   <ItemGroup>
     <Folder Include="Features\Projects\" />
     <Folder Include="TestData\Images\" />
   </ItemGroup>
-
 </Project>
