@@ -176,13 +176,13 @@ export class SummaryComponent implements CanComponentDeactivate {
         ),
         tooltipText$: combineLatest([this.isGridEmpty$, this.isOldEstimate$]).pipe(
           map(([isGridEmpty, isOldEstimate]) => {
-            return this.translocoService.translate(
-              isOldEstimate === true
-                ? 'summaryFeature.sendBomOldEstimateTooltip'
-                : isGridEmpty === true
-                  ? 'summaryFeature.sendBomEmptyListTooltip'
-                  : 'summaryFeature.sendBomText'
-            );
+            if (isOldEstimate) {
+              return this.translocoService.translate('summaryFeature.sendBomOldEstimateTooltip');
+            }
+            if (isGridEmpty) {
+              return this.translocoService.translate('summaryFeature.sendBomEmptyListTooltip');
+            }
+            return this.translocoService.translate('summaryFeature.sendBomText');
           })
         ),
       }),
