@@ -718,6 +718,32 @@ describe('ContentList Reducer', () => {
     });
   });
 
+  describe('clearSanitizedView', () => {
+    it('should reset expandable list ids', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.expandedListIds).toEqual([]);
+    });
+
+    it('should reset contentListTreeStatesByCategory', () => {
+      const state = Object.freeze({
+        ...initialState,
+        contentListTreeStatesByCategory: { list1: { selectedListId: 'id1', expandedListIds: ['id2'] } },
+      });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.contentListTreeStatesByCategory).toEqual({});
+    });
+
+    it('should reset selected list', () => {
+      const state = Object.freeze({ ...initialState, selectedList: {} as ContentList });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.selectedList).toBeUndefined();
+    });
+  });
+
   describe('acceptAllSanitizedItems', () => {
     it('should set isSpinnerVisible to true', () => {
       const state = Object.freeze({ ...initialState});

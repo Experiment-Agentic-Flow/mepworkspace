@@ -1,17 +1,13 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
 import { EMPTY, Subject, of } from 'rxjs';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  DevextremeTestDoublesModule,
-  DxTreeListTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -24,6 +20,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { By } from '@angular/platform-browser';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OperationToastService } from '../../services/operation-toast.service';
+import { DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -69,7 +66,7 @@ describe('ContentListTreeComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DevextremeTestDoublesModule,
+        MockModule(DxTreeListModule),
       ],
       declarations: [
         ContentListTreeComponent,
@@ -1496,7 +1493,31 @@ describe('ContentListTreeComponent', () => {
     });
   });
 
+  describe('Tree List Items', () => {
+    it('should disable the tree list when sanitized items are shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initComponent();
+
+      fixture.detectChanges();
+
+      const treelist = fixture.debugElement
+        .query(By.directive(DxTreeListComponent))
+        .injector.get(DxTreeListComponent);
+      expect(treelist.disabled).toBeTruthy();
+    });
+  });
+
   describe('Accept All Sanitized Items', () => {
+    it('should not show sanitized items notification popup when accept all is clicke', () => {
+      initComponent();
+      component.isPopupVisible.set(true);
+
+      component.onAcceptAllSanitizedItemsClicked();
+
+      expect(component.isPopupVisible()).toBeFalsy();
+    });
+
     it('should send an action when accept all sanitized items is confirmed', () => {
       const contextFacade = TestBed.inject(ContextFacade);
       jest.spyOn(contextFacade, 'acceptAllSanitizedItems');
@@ -1508,28 +1529,19 @@ describe('ContentListTreeComponent', () => {
       expect(contextFacade.acceptAllSanitizedItems).toHaveBeenCalled();
     });
 
-    it('should not send an action when accept all sanitized items is cancelled', () => {
+    it('should show the sanitized items notification dialog when accept all sanitized items is cancelled', () => {
       const contextFacade = TestBed.inject(ContextFacade);
+      const divElement = document.createElement('div');
+      jest.spyOn(divElement, 'click');
+      jest.spyOn(document, 'querySelector').mockReturnValue(divElement);
       jest.spyOn(contextFacade, 'acceptAllSanitizedItems');
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
       initComponent();
 
       component.onAcceptAllSanitizedItemsClicked();
 
-      expect(contextFacade.acceptAllSanitizedItems).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Tree List Items', () => {
-    it('should disable the tree list when sanitized items are shown', () => {
-      const contextFacade = TestBed.inject(ContextFacade);
-      contextFacade.isSanitizedContentShown = signal(true);
-      initComponent();
-
-      const treelist = fixture.debugElement
-        .query(By.directive(DxTreeListTestDoubleComponent))
-        .injector.get(DxTreeListTestDoubleComponent);
-      expect(treelist.disabled).toBeTruthy();
+      expect(divElement.click).toHaveBeenCalled();
+      expect(document.querySelector).toHaveBeenCalledWith('#sanitizedItemsButton');
     });
   });
 });
