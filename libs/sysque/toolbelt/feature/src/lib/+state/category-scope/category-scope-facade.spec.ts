@@ -126,7 +126,6 @@ describe('CategoryScopeFacade', () => {
       updateDispatchLocalStorage: jest.fn(),
     };
     backendServiceMock = {
-      downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
       deleteItem: jest.fn(),
@@ -472,16 +471,31 @@ describe('CategoryScopeFacade', () => {
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
-  it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
+  it('should call backendService.downloadFitting with item and selected system when downloadFitting is called and release version is not 11.4', () => {
     // Arrange
     const itemId: string = '';
     const selectedSystem: string = 'selectedSystem';
+    const releasdeVersion: string = '11.4.1';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(Promise.resolve(true));
 
     // Act
-    facade.downloadFitting(itemId, selectedSystem);
+    facade.downloadFitting(itemId, releasdeVersion, selectedSystem);
 
     // Assert
-    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(itemId, selectedSystem);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadFitting, [itemId, selectedSystem]);
+  });
+
+  it('should call backendService.downloadFitting only with item when downloadFitting is called and release version is 11.4', () => {
+    // Arrange
+    const itemId: string = '';
+    const releasdeVersion: string = '11.4';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(Promise.resolve(true));
+
+    // Act
+    facade.downloadFitting(itemId, releasdeVersion);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadFitting, [itemId]);
   });
 
   it('should get tooltip item info', () => {
