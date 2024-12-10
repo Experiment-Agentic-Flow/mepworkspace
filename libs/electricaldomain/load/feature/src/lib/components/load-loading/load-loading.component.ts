@@ -6,12 +6,13 @@ import { Store } from '@ngrx/store';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { ActivatedRoute } from '@angular/router';
+
 import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setLoading, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
 import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { loader } from '../../transloco.scope';
-import { ActivatedRoute } from '@angular/router';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 
 @Component({
@@ -35,7 +36,6 @@ import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib
     }),
   ]
 })
-
 export class LoadLoadingComponent implements OnInit {
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
