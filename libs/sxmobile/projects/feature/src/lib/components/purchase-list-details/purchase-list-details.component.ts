@@ -37,10 +37,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private sortAscTxt = 'Sort by: A to Z';
   private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
+  dropdownButtons: CheckboxDropdownConfig[];
+  isClearFiltersButtonVisible;
   totalItems$: Observable<number>;
-  commodityFilters: FacetsItem[] = [];
-  materialDropdown: CheckboxDropdownConfig;
-  sizeDropdown: CheckboxDropdownConfig;
   toggleConfigs: ToggleConfigItem[] = [
     {
       active: true,
@@ -79,8 +78,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     updateCommodity: true,
     updateMaterial: true,
     updateSize: true,
+    updateManufacturer: true,
   };
-  private activeCommodity: boolean;
   private items: ProductItem[];
   private scrollEnd$ = new Subject<boolean>();
   private resize$ = new Subject<boolean>();
@@ -107,16 +106,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   get sortSecondBtnTxt() {
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
-  }
-
-  get isClearFiltersButtonVisible() {
-    const areAllMaterialItemsSelected = this.materialDropdown?.items?.every((item) => item.active);
-    const areAllSizeItemsSelected = this.sizeDropdown?.items?.every((item) => item.active);
-    const isMaterialFilterActive = this.materialDropdown && !areAllMaterialItemsSelected;
-    const isSizeFilterActive = this.sizeDropdown && !areAllSizeItemsSelected;
-    const isCommodityFilterActive = this.commodityFilters.some((item) => item.active);
-
-    return isCommodityFilterActive || isMaterialFilterActive || isSizeFilterActive;
   }
 
   constructor(
@@ -163,10 +152,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.showSpinner = false;
       this.productsLength = 0;
     });
-    this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
-      this.materialDropdown = dropdownButtons[0];
-      this.sizeDropdown = dropdownButtons[1];
-    });
     this.projectsFacade.searchText$
       .pipe(
         filter((searchText) => searchText !== undefined && searchText !== null),
@@ -186,17 +171,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
-    this.projectsFacade.getActiveCommodity$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((commodityFilters: string[]) => {
-        this.activeCommodity = !!commodityFilters?.length;
-      });
-
-    this.projectsFacade.commodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: FacetsItem[]) => {
-      this.commodityFilters = commodityFilters;
-    });
-
     this.subscribeToProducts();
+    this.subscribeOnDropdowns();
     this.subscribeOnScrollAndResize();
   }
 
@@ -211,6 +187,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     });
   }
 
+  subscribeOnDropdowns() {
+    this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
+      this.dropdownButtons = dropdownButtons;
+      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
+    });
+  }
+
   ngAfterViewInit() {
     this.projectsFacade.navigateFromProductDetails$
       .pipe(takeUntil(this.unsubscribe$))
@@ -222,13 +205,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
             this.productsGrid.initGrid();
           } else {
             this.setProductsGridConfig();
-            if (this.activeCommodity) {
-              this.updateFacets = {
-                updateCommodity: false,
-                updateMaterial: false,
-                updateSize: false,
-              };
-            }
             this.loadProducts();
           }
         }
