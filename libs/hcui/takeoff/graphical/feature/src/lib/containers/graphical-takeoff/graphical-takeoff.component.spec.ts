@@ -941,12 +941,12 @@ describe('GraphicalTakeoffComponent', () => {
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
           estimateLineItemId: 'takeoff-to-delete-id-1',
-          annotationGroupId: 'linked-group-to-delete-id-1',
+          annotationGroupIdList: ['linked-group-to-delete-id-1'],
           estimateId: 'estimate-id',
         });
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
           estimateLineItemId: 'takeoff-to-delete-id-2',
-          annotationGroupId: 'linked-group-to-delete-id-2',
+          annotationGroupIdList: ['linked-group-to-delete-id-2'],
           estimateId: 'estimate-id',
         });
 
@@ -1524,7 +1524,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
         estimateLineItemId: annotationGroupToDelete.estimateLineItemId,
-        annotationGroupId: annotationGroupToDelete.id,
+        annotationGroupIdList: [annotationGroupToDelete.id],
         estimateId: annotationGroupToDelete.estimateId,
       });
     });
