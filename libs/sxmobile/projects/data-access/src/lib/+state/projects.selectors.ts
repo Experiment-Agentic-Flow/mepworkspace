@@ -42,22 +42,18 @@ const getListDropdownButtons = createSelector(
   (material, size, commodity, manufacturer): CheckboxDropdownConfig[] => {
     return [
       {
-        text: Property.CAT,
         id: Property.C,
         items: commodity,
       },
       {
-        text: Property.M,
         id: Property.M,
         items: material,
       },
       {
-        text: Property.S,
         id: Property.S,
         items: size,
       },
       {
-        text: Property.MAN,
         id: Property.MAN,
         items: manufacturer,
       },

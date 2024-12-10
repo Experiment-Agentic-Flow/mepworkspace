@@ -9,6 +9,7 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
+  Property,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
@@ -37,7 +38,32 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private sortAscTxt = 'Sort by: A to Z';
   private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
-  dropdownButtons: CheckboxDropdownConfig[];
+  dropdownButtons: CheckboxDropdownConfig[] = [
+    {
+      text: Property.CAT,
+      id: Property.C,
+      items: [],
+      dropdownOpen: false
+    },
+    {
+      text: Property.M,
+      id: Property.M,
+      items: [],
+      dropdownOpen: false
+    },
+    {
+      text: Property.S,
+      id: Property.S,
+      items: [],
+      dropdownOpen: false
+    },
+    {
+      text: Property.MAN,
+      id: Property.MAN,
+      items: [],
+      dropdownOpen: false
+    },
+  ];
   isClearFiltersButtonVisible;
   totalItems$: Observable<number>;
   toggleConfigs: ToggleConfigItem[] = [
@@ -189,8 +215,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   subscribeOnDropdowns() {
     this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
-      this.dropdownButtons = dropdownButtons;
-      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
+      dropdownButtons?.forEach(dropdown => {
+        const index = this.dropdownButtons.findIndex(item => item.id === dropdown.id);
+        if (index > -1) {
+          this.dropdownButtons[index].items = dropdown.items;
+        }
+      })
+      // this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
     });
   }
 
@@ -308,6 +339,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateSize: false,
     };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
+  }
+
+  changeDropdownOpen(dropdownOpen: boolean, dropdownId: string) {
+    const index = this.dropdownButtons.findIndex(item => item.id === dropdownId);
+    if (index > -1) {
+      this.dropdownButtons[index].dropdownOpen = dropdownOpen;
+    }
   }
 
   handleToggleChange($event: string) {
