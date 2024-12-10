@@ -105,7 +105,7 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
     it('should return configuration with currency symbol from componentSearchConfig', () => {
       jest
         .spyOn(componentSearchConfigFactory, 'getSearchConfig')
-        .mockReturnValue(of({ currencySymbol: currencySymbol } as TopazComponentSearchConfig));
+        .mockReturnValue(of({ currencySymbol } as TopazComponentSearchConfig));
 
       let searchConfig: TrimbleLibrarySearchConfig;
       const subject = TestBed.inject(TrimbleLibrarySearchConfigFactory);
