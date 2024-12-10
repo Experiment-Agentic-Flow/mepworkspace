@@ -45,4 +45,8 @@ export class SxmobileRequisitionsFacade {
   setSelectedRequisitionId(requisitionId: string) {
     this.store.dispatch(RequisitionsActions.setSelectedRequisitionId({ requisitionId }));
   }
+
+  resetRequisitionDetails() {
+    this.store.dispatch(RequisitionsActions.resetRequisitionDetails());
+  }
 }

@@ -8,6 +8,7 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { RequisitionsComponent } from './containers/requisitions/requisitions.component';
 import { RequisitionDetailsComponent } from './components/requisition-details.component';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 
 export const requisitionsRoutes: Route[] = [
   {
@@ -31,6 +32,7 @@ export const requisitionsRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SxmobileSharedFeatureModule,
   ],
   declarations: [RequisitionsComponent, RequisitionDetailsComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -71,5 +71,11 @@ export const requisitionsReducer = createReducer(
       ...state,
       selectedRequisitionDetails: requisition,
     };
+  }),
+  on(requisitionsActions.resetRequisitionDetails, (state) => {
+    return {
+      ...state,
+      selectedRequisitionDetails: null,
+    };
   })
 );
