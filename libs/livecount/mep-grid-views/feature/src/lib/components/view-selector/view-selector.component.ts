@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-view-selector',
@@ -20,7 +21,8 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   constructor(
     private mepGridViewsFacade: MepGridViewsFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: MepToastService,
   ) {}
 
   ngOnInit(): void {
@@ -54,6 +56,13 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
       });
 
     this.isGridEdited$ = this.stateService.isGridEdited$;
+
+    this.mepGridViewsFacade.saveMepGridViewSuccessEvent$.pipe(takeUntil(this.unsubscribe$)).subscribe((createdView) => {
+      const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
+        viewName: createdView.name,
+      });
+      this.toastService.success(message);
+    });
   }
 
   ngOnDestroy(): void {

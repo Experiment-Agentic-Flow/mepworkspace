@@ -5,8 +5,6 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromMepGridViews from './+state/mep-grid-views.reducer';
 import { MepGridViewsEffects } from './+state/mep-grid-views.effects';
 import { MepGridViewsFacade } from './+state/mep-grid-views.facade';
-import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
-import { MepGridViewsApiService } from './api-services/mep-grid-views-api.service';
 
 @NgModule({
   imports: [
@@ -14,9 +12,6 @@ import { MepGridViewsApiService } from './api-services/mep-grid-views-api.servic
     StoreModule.forFeature(fromMepGridViews.MEP_GRID_VIEWS_FEATURE_KEY, fromMepGridViews.mepGridViewsReducer),
     EffectsModule.forFeature([MepGridViewsEffects]),
   ],
-  providers: [MepGridViewsFacade,
-    MepGridViewsApiService,
-    { provide: MepGridViewsApi, useExisting: MepGridViewsApiService }
-  ],
+  providers: [MepGridViewsFacade],
 })
 export class LivecountMepGridViewsDataAccessModule {}

@@ -4,9 +4,10 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
@@ -18,6 +19,7 @@ describe('ViewSelectorComponent', () => {
     mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
+      saveMepGridViewSuccessEvent$: EMPTY,
     });
     spyOnAllFunctions(mepGridViewsFacade);
 
@@ -42,6 +44,7 @@ describe('ViewSelectorComponent', () => {
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
         { provide: StateService, useValue: stateService },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     }).compileComponents();
   });
@@ -150,5 +153,27 @@ describe('ViewSelectorComponent', () => {
     component.toggleViewGroup(viewGroup);
 
     expect(viewGroup.expanded).toBe(false);
+  });
+
+  it('should show toast message when view is saved', () => {
+    const view = {
+      id: 'view-id',
+      name: 'User View',
+      isDefaultView: false,
+      gridConfig: {},
+    };
+    const translocoService = TestBed.inject(TranslocoService);
+    const toastService = TestBed.inject(MepToastService);
+    mepGridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
+
+    createComponent();
+
+    mepGridViewsFacade.saveMepGridViewSuccessEvent$.subscribe((view) => {
+    const message = translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
+        viewName: view.name,
+      });
+    expect(toastService.success).toHaveBeenCalledWith(message);
+      
+    })
   });
 });
