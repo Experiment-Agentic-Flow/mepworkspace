@@ -207,7 +207,7 @@ export const contentListReducer = createReducer<ContentListState>(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(ContextActions.showSanitizedContent, (state) => ({
+  on(ContextActions.showSanitizedContent, ContextActions.clearSanitizedView, (state) => ({
     ...state,
     expandedListIds: [],
     contentListTreeStatesByCategory: {},

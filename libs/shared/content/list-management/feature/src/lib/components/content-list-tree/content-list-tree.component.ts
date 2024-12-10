@@ -277,6 +277,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onAcceptAllSanitizedItemsClicked() {
+    this.isPopupVisible.set(false);
     const acceptAllDialog = `${featureScopeName}.sanitizedItemsNotification.acceptAllDialog`;
     const acceptAllDialogTitle = this.translocoService.translate(`${acceptAllDialog}.title`);
     const acceptAllDialogDescription = this.translocoService.translate(`${acceptAllDialog}.description`);
@@ -294,6 +295,9 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     result.afterClosed$.subscribe((acceptAllConfirmed) => {
       if (acceptAllConfirmed) {
         this.contextFacade.acceptAllSanitizedItems();
+      }
+      else {
+        (document.querySelector('#sanitizedItemsButton') as HTMLElement).click();
       }
     });
   }
