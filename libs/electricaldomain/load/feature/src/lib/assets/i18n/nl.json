@@ -41,12 +41,25 @@
         "isInvalidThirdHarmonic":
             "Third Harmonic must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} % ≤ Third Harmonic ≤ {{maxValue}} %."
     },
-    "details": {
-        "cableType": "TYPE",
-        "loadingSettings": "LOADING SETTINGS",
-        "designCurrent": "DESIGN CURRENT",
-        "truePower": "TRUE POWER",
+    "type": {
+        "type": "Type",
+        "domesticLightingCircuit": "Stroomkring voor huishoudelijke verlichting",
+        "socketUsedByInstructedOrSkilledPerson": "Gebruikt door voldoende onderrichte personen (BA4) of vakbekwame personen (BA5)  met een gedocumenteerde risico analyse.",
+        "socketNotInDwelling": "Niet in een woning en met gedocumenteerde risicoanalyse.",
+        "socketUsedUnderSupervision": "De contactdoos wordt gebruikt onder toezicht van of door adequaat opgeleide personen.",
+        "socketIsForSpecificEquipmentNen": "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat.",
+        "socketIsForSpecificEquipmentNotNen": "Aangewezen voor gebruik met een specifiek element of apparaat.",
+        "is30mARcdRequired": "30 mA-aardlekschakelaar: Vereist",
+        "is30mARcdNotRequired": "30 mA-aardlekschakelaar: Mogelijk niet vereist",
+        "installedInLocationWhichDoesNotRequireAfdd": "Niet in\n- Hoog risico woongebouw\n- Meergezinswoning\n- Studenten woongebouw\n- Verzorgingshuis",
+        "isAfddRequired": "AFDD: Vereist",
+        "isAfddNotRequired": "AFDD: Mogelijk niet vereist",
+        "lengthToFirstFitting": "Lengte tot aan eerste aansluiting (m)",
+        "isInvalidLengthToFirstFitting":
+        "Length to First Fitting must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}}m < Length to First Fitting ≤ {{maxValue}}m."
 
+    },
+    "details": {
         
         "euroClass": "Euroklasse",
         "euroClassToolTip": "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716. Class B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).        Classes B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).        Class Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.        Class Fca = Has not been included in Electricaldomain as it is not a valid cable option under electricaldomain",

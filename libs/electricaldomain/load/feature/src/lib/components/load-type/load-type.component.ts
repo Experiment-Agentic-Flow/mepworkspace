@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatSelectModule } from '@angular/material/select';
 import {
   LoadEntity, LoadFacade, LoadType, LoadTypeOptions,
@@ -15,17 +16,28 @@ import { Store } from '@ngrx/store';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { loader } from '../../transloco.scope';
+import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+
 @Component({
   selector: 'mep-load-type',
   standalone: true,
+  templateUrl: './load-type.component.html',
+  styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     FormsModule,
     MatSelectModule,
+    TranslocoDirective
   ],
-  templateUrl: './load-type.component.html',
-  styleUrls: ['./load-type.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'load',
+      loader: loader,
+    }),
+  ],
 })
 export class LoadTypeComponent implements OnInit {
   loadType: LoadType | undefined;
@@ -34,8 +46,22 @@ export class LoadTypeComponent implements OnInit {
   is30mARcdRequired: boolean | null | undefined;
   isAfddRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
+  socketIsForSpecificEquipmentMessage: string;
+  is30mARcdRequiredMessage: string;
+  isAfddRequiredMessage: string;
 
-  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(
+    private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>,
+    route: ActivatedRoute,
+    private translocoService: TranslocoService) {
+
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
+    setupTransloco(translocoService, lang);
+
+    this.socketIsForSpecificEquipmentMessage = this.translocoService.translate("load.type.SocketIsForSpecificEquipmentNotNenMessage");
+    this.is30mARcdRequiredMessage = this.translocoService.translate("load.type.is30mARcdRequired");
+    this.isAfddRequiredMessage = this.translocoService.translate("load.type.isAfddRequired");
+
     this.isValidLengthToFirstFitting = true;
     this.initialize();
   }
@@ -44,36 +70,51 @@ export class LoadTypeComponent implements OnInit {
 
   initialize(): void {
     //console.log('initialize in mep-load-type');
-    this.loadFacade.fetchedLoad$.pipe().subscribe((load => {
-      //console.log('%cIn fetchedLoad$.pipe() in mep-load-type', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoad$.subscribe((load => {
+      //console.log('%cIn fetchedLoad$ in mep-load-type', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.loadType = load.loadType;
       }
     }));
 
-    this.loadFacade.fetchedLoadTypeOptions$.pipe().subscribe(loadTypeOpts => {
-      //console.log('%cIn fetchedLoadTypeOptions$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoadTypeOptions$.subscribe(loadTypeOpts => {
+      //console.log('%cIn fetchedLoadTypeOptions$', 'background: black; color: LightGreen');
       if (loadTypeOpts !== null && loadTypeOpts !== undefined) {
         this.loadTypeOptions = loadTypeOpts;
         this.isValidLengthToFirstFitting = isNumberValid(this.lengthToFirstFitting, this.loadTypeOptions.lengthToFirstFitting);
       }
     });
     
-    this.loadFacade.fetchedRegulation$.pipe().subscribe(regulation => {
-      //console.log('%cIn fetchedRegulation$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedRegulation$.subscribe(regulation => {
+      //console.log('%cIn fetchedRegulation$', 'background: black; color: LightGreen');
       if (regulation !== null && regulation !== undefined) {
         this.regulation = regulation;
       }
+
+      this.socketIsForSpecificEquipmentMessage =
+        regulation == Regulation.Nen || regulation == Regulation.Nen2020
+          ? this.translocoService.translate("load.type.socketIsForSpecificEquipmentNen")
+          : this.translocoService.translate("load.type.socketIsForSpecificEquipmentNotNen");
     });
 
-    this.loadFacade.is30mARcdRequired$.pipe().subscribe(is30mARcdRequired => {
-      //console.log('%cIn is30mARcdRequired$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.is30mARcdRequired$.subscribe(is30mARcdRequired => {
+      //console.log('%cIn is30mARcdRequired$', 'background: black; color: LightGreen');
       this.is30mARcdRequired = is30mARcdRequired;
+
+      this.is30mARcdRequiredMessage =
+        is30mARcdRequired
+          ? this.translocoService.translate("load.type.is30mARcdRequired")
+          : this.translocoService.translate("load.type.is30mARcdNotRequired");
     });
     
-    this.loadFacade.isAfddRequired$.pipe().subscribe(isAfddRequired => {
-      //console.log('%cIn isAfddRequired$.pipe()', 'background: black; color: LightGreen');
+    this.loadFacade.isAfddRequired$.subscribe(isAfddRequired => {
+      //console.log('%cIn isAfddRequired$', 'background: black; color: LightGreen');
       this.isAfddRequired = isAfddRequired;
+
+      this.isAfddRequiredMessage =
+      isAfddRequired
+          ? this.translocoService.translate("load.type.isAfddRequired")
+          : this.translocoService.translate("load.type.isAfddNotRequired");
     });
   }
 
@@ -82,22 +123,19 @@ export class LoadTypeComponent implements OnInit {
   //
 
   showLoadTypeForm(): boolean {
-    return this.loadType !== undefined &&
-      this.loadTypeOptions !== undefined && this.loadTypeOptions.id !== undefined && this.loadTypeOptions.id.availableOptions !== undefined;
+    let showLoadTypeForm =
+      this.loadType !== undefined &&
+      this.loadTypeOptions !== undefined &&
+      this.loadTypeOptions.id !== undefined &&
+      this.loadTypeOptions.id.availableOptions !== undefined;
+    // console.log('%cshowLoadTypeForm = %s', 'background: black; color: LightGreen', showLoadTypeForm);
+    return showLoadTypeForm;
   }
 
   onUpdateLoadTypeId(): void {
     //console.log("Entered the \"onUpdateLoadType\" function");
     //console.log("Called the \"setLoadType\" action");
     this.store.dispatch(setLoadTypeId({ id: this.loadType!.id }));
-  }
-
-  getStringType(): string {
-    // en string
-    return "Type";
-
-    // nl string
-    //return "Type";
   }
 
   // 
@@ -119,14 +157,6 @@ export class LoadTypeComponent implements OnInit {
 
     //console.log("Called the \"setLoadTypeIsDomesticLighting\" action");
     this.store.dispatch(setLoadTypeIsDomesticLighting({ isDomesticLighting: this.loadType!.isDomesticLighting }));
-  }
-
-  getStringIsDomesticLighting(): string {
-    // en string
-    return "Domestic Lighting Circuit";
-
-    // nl string
-    //return "Stroomkring voor huishoudelijke verlichting";
   }
 
   // 
@@ -158,14 +188,6 @@ export class LoadTypeComponent implements OnInit {
     }
   }
 
-  getStringLengthToFirstFittingCircuit(): string {
-    // en string
-    return "Length to First Fitting (m)";
-
-    // nl string
-    //return "Lengte tot aan eerste aansluiting (m)";
-  }
-
   // 
   // InstalledInLocationWhichRequiresAfdd
   // Identifies whether the load type is installed in a location which requires an AFDD
@@ -194,22 +216,6 @@ export class LoadTypeComponent implements OnInit {
     this.store.dispatch(setLoadTypeInstalledInLocationWhichRequiresAfdd({ installedInLocationWhichRequiresAfdd: this.loadType!.installedInLocationWhichRequiresAfdd }));
   }
 
-  getStringInstalledInLocationWhichDoesNotRequireAfdd(): string {
-    // en string
-    return "Not in" +
-      "\n- Higher Risk Residential Buildings (HRRB)" +
-      "\n- House in Multiple Occupation (HMO)" +
-      "\n- Purpose-built student accomodation" +
-      "\n- Care homes";
-
-    // nl string
-    // return "Niet in" + 
-    // "\n- Hoog risico woongebouw" +
-    // "\n- Meergezinswoning" +
-    // "\n- Studenten woongebouw" +
-    // "\n- Verzorgingshuis";
-  }
-
   // 
   // SocketIsForSpecificEquipment
   // Identifies whether the socket is identified for use with a particular item of equipment.
@@ -231,18 +237,6 @@ export class LoadTypeComponent implements OnInit {
 
     //console.log("Called the \"setLoadTypeSocketIsForSpecificEquipment\" action");
     this.store.dispatch(setLoadTypeSocketIsForSpecificEquipment({ socketIsForSpecificEquipment: this.loadType!.socketIsForSpecificEquipment }));
-  }
-
-  getStringSocketIsForSpecificEquipment(): string {
-    // en string
-    return this.regulation == Regulation.Nen || this.regulation == Regulation.Nen2020
-      ? "The socket is only intended for the connection of a certain electrical appliance."
-      : "Identified for use with a particular item of equipment.";
-
-    // nl string
-    // return this.regulation == Regulation.Nen || this.regulation == Regulation.Nen2020
-    //   ? "De contactdoos wordt uitsluitend gebruikt voor het aansluiten van een specifiek elektrisch apparaat."
-    //   : "Aangewezen voor gebruik met een specifiek element of apparaat.";
   }
 
   // 
@@ -269,14 +263,6 @@ export class LoadTypeComponent implements OnInit {
     this.store.dispatch(setLoadTypeSocketUsedByInstructedOrSkilledPerson({ socketUsedByInstructedOrSkilledPerson: this.loadType!.socketUsedByInstructedOrSkilledPerson }));
   }
 
-  getStringSocketUsedByInstructedOrSkilledPerson(): string {
-    // en string
-    return "Used by instructed (BA4) or skilled (BA5) person and documented risk assessment.";
-
-    // nl string
-    //return "Gebruikt door voldoende onderrichte personen (BA4) of vakbekwame personen (BA5)  met een gedocumenteerde risico analyse.";
-  }
-
   // 
   // SocketUsedUnderSupervision
   // Identifies whether the socket is in use under the supervision of qualified or adequately instructed persons
@@ -298,14 +284,6 @@ export class LoadTypeComponent implements OnInit {
 
     //console.log("Called the \"setLoadTypeSocketUsedUnderSupervision\" action");
     this.store.dispatch(setLoadTypeSocketUsedUnderSupervision({ socketUsedUnderSupervision: this.loadType!.socketUsedUnderSupervision }));
-  }
-
-  getStringSocketUsedUnderSupervision(): string {
-    // en string
-    return "The socket is in use under the supervision of qualified or adequately instructed persons.";
-
-    // nl string
-    //return "De contactdoos wordt gebruikt onder toezicht van of door adequaat opgeleide personen.";
   }
 
   // 
@@ -332,14 +310,6 @@ export class LoadTypeComponent implements OnInit {
     this.store.dispatch(setLoadTypeSocketNotInDwelling({ socketNotInDwelling: this.loadType!.socketNotInDwelling }));
   }
 
-  getStringSocketNotInDwelling(): string {
-    // en string
-    return "Not in a dwelling and documented risk assessment.";
-
-    // nl string
-    //return "Niet in een woning en met gedocumenteerde risicoanalyse.";
-  }
-
   // 
   // 30mARcdIsRequiredMessage
   // Specify whether the "30mA RCD: Required/May not be required" message should be shown.
@@ -351,16 +321,6 @@ export class LoadTypeComponent implements OnInit {
       this.loadTypeOptions.show30mARcdIsRequiredMessage && this.is30mARcdRequired !== null;
   }
 
-  getString30mARcdIsRequiredMessage(): string {
-    // en string
-    let is30mARcdRequiredString = this.is30mARcdRequired ? "Required" : "May not be required";
-    return "30mA RCD: " + is30mARcdRequiredString;
-
-    // nl string
-    //let is30mARcdRequiredString = this.is30mARcdRequired ? "Vereist" : "Mogelijk niet vereist";
-    //return "30 mA-aardlekschakelaar: " + is30mARcdRequiredString;
-  }
-
   // 
   // AfddIsRequiredMessage
   // Specify whether the "AFDD: Required/May not be required" message should be shown.
@@ -370,15 +330,5 @@ export class LoadTypeComponent implements OnInit {
     return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
       this.loadTypeOptions.showAfddIsRequiredMessage !== undefined && this.isAfddRequired !== undefined &&
       this.loadTypeOptions.showAfddIsRequiredMessage && this.isAfddRequired !== null;
-  }
-
-  getStringAfddIsRequiredMessage(): string {
-    // en string
-    let isAfddRequiredString = this.isAfddRequired ? "Required" : "May not be required";
-    return "AFDD: " + isAfddRequiredString;
-
-    // nl string
-    //let isAfddRequiredString = this.isAfddRequired ? "Vereist" : "Mogelijk niet vereist";
-    //return "AFDD: " + isAfddRequiredString;
   }
 }
