@@ -1,0 +1,7 @@
+<div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
+<div class="purchase-list-details-header-container position-relative w-100 d-block">
+  <div class="breadcrumbs-container">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                    maxItemsShown="2"></mep-breadcrumb>
+  </div>
+</div>
