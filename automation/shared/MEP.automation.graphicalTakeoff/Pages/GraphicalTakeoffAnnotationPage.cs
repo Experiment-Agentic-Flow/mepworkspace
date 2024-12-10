@@ -27,7 +27,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byDimensionToolButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolDimensionLine']");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
-    private By _byDrawingLegend = By.Id("canvasToolLegend");
+    private By _byDrawingLegend = By.CssSelector("[data-test-id = \"canvasToolPointText\"]");
     private By _byDrawingLegendClicked = By.CssSelector("[class=\"btn btn-light btnactive active\"][title=\"Deactivate Drawing Legend\"]");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
@@ -35,7 +35,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
     private By _byFreehandHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasFreeHandHighlighter']");
     private By _byLengthAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLengthTakeoff']");
-    private By _byLineHighligherButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
+    private By _byLineHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
@@ -105,7 +105,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
 
         case "LineHighlighter":
-          ActionsHelper.Click(_byLineHighligherButton);
+          ActionsHelper.Click(_byLineHighlighterButton);
           break;
 
         case "LinkedView":

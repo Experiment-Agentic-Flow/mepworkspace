@@ -204,22 +204,23 @@ namespace liveCount_e2e.Helper
 
     public void UploadDrawingsForAutoCountRepeatSearch()
     {
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      if (_jobsPage.IsFirstJobDisplayed())
-      {
-        _jobsHelper.DeleteAllJobs();
-      }
+      int scale = 26;
+      var unitOfMeasure = "Imperial (feet, inches)";
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _jobsHelper.CreateJob("Imperial (feet, inches)");
+
+      //if (_jobsPage.IsFirstJobDisplayed())
+      //{
+      //  _jobsHelper.DeleteAllJobs();
+      //}
+
+      _jobsHelper.CreateJob(unitOfMeasure);
       _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
         (multiPageDrawings.autoCountDrawing1, FileExtension.Png),
         (multiPageDrawings.autoCountDrawing2, FileExtension.Png),
         (multiPageDrawings.autoCountDrawing3, FileExtension.Png)
       });
-      _drawingsHelper.SetSingleScaleMultipleDrawings(26);
+      _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
   }
