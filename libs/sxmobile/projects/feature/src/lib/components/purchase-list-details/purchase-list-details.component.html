@@ -38,6 +38,7 @@
     <ng-container *ngFor="let dropdown of dropdownButtons">
       <div class="filter-button" *ngIf="dropdown">
         <mep-checkbox-dropdown [config]="dropdown"
+                               (changeDropdownOpen)="changeDropdownOpen($event, dropdown.id)"
                                (selectionChange)="handleDropdownBtnClick($event, dropdown.id)"
                                (toggleSelection)="handleDropdownToggle($event, dropdown.id)"></mep-checkbox-dropdown>
       </div>
