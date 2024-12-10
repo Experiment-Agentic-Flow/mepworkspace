@@ -4,8 +4,7 @@ import {
   TopazComponentContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   ItemLibraryContentProvider,
@@ -29,6 +28,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { FavoriteListsFeatureStateService } from './favorite-lists-feature-state.service';
 import { signal } from '@angular/core';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 describe('FavoriteListsFeatureStateService', () => {
   const itemLibraryConfig = { providerKey: 'ItemLibrary' } as ContentSearchProviderConfig;
@@ -48,10 +48,10 @@ describe('FavoriteListsFeatureStateService', () => {
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
   let topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory;
   let workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory;
-  let applicationSettingsFacade: ApplicationSettingsFacade;
   let itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory;
 
   let featureFlagsApi: FeatureFlagsApi;
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
     topazComponentContentProvider = MockService(TopazComponentContentProvider);
@@ -70,9 +70,9 @@ describe('FavoriteListsFeatureStateService', () => {
     componentSearchConfigFactory = MockService(ComponentSearchConfigFactory);
     topazAssembliesSearchConfigFactory = MockService(TopazAssembliesSearchConfigFactory);
     workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory);
-    applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
-      applicationSettings$: new BehaviorSubject({} as any),
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
       region: signal<Region>('UK'),
+      applicationSettings$: of({ } as ApplicationSettings),
     });
     trimbleLibraryComponentSearchConfigFactory = MockService(TrimbleLibrarySearchConfigFactory, {
       getSearchConfig: () => of(trimbleLibrarySearchConfig),
@@ -85,7 +85,7 @@ describe('FavoriteListsFeatureStateService', () => {
         { provide: ItemLibraryContentProvider, useValue: itemLibraryProvider },
         { provide: AssembliesContentProvider, useValue: assembliesContentProvider },
         { provide: WorkbenchAssembliesContentProvider, useValue: workbenchAssembliesContentProvider },
-        { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ItemLibrarySearchConfigFactory, useValue: itemLibrarySearchConfigFactory },
         { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
         { provide: TopazAssembliesSearchConfigFactory, useValue: topazAssembliesSearchConfigFactory },
@@ -180,7 +180,7 @@ describe('FavoriteListsFeatureStateService', () => {
       ];
 
       featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(false);
-      spyOn(applicationSettingsFacade, 'region').and.returnValue('US');
+      spyOn(applicationSettingsApi, 'region').and.returnValue('US');
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')
@@ -210,7 +210,7 @@ describe('FavoriteListsFeatureStateService', () => {
         itemLibraryConfig,
       ];
 
-      spyOn(applicationSettingsFacade, 'region').and.returnValue('US');
+      spyOn(applicationSettingsApi, 'region').and.returnValue('US');
 
       spyOn(trimbleLibraryComponentSearchConfigFactory, 'getSearchConfig')
         .withArgs(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US')

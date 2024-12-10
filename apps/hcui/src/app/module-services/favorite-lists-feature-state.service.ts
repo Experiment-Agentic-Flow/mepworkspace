@@ -5,7 +5,7 @@ import {
   TopazComponentContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
@@ -31,7 +31,6 @@ export class FavoriteListsFeatureStateService extends StateService {
   isUkLicense$: Observable<boolean>;
 
   constructor(
-    private applicationSettingsFacade: ApplicationSettingsFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
@@ -40,12 +39,13 @@ export class FavoriteListsFeatureStateService extends StateService {
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
     private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {
     super();
     this.assemblyProviders$ = of([this.assembliesContentProvider, this.workbenchAssembliesContentProvider]);
     this.componentProviders$ = of([this.topazComponentContentProvider, this.itemLibraryProvider]);
-    this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
+    this.applicationSettings$ = this.applicationSettingsApi.applicationSettings$;
     this.isUkLicense$ = this.featureFlagsApi.isUkLicenseFlag$;
   }
 
@@ -54,7 +54,7 @@ export class FavoriteListsFeatureStateService extends StateService {
       pipe(
       switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
-        const region = this.applicationSettingsFacade.region();
+        const region = this.applicationSettingsApi.region();
 
         const factory = this.trimbleLibrarySearchConfigFactory;
 
