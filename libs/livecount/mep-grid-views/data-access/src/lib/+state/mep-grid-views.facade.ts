@@ -4,6 +4,8 @@ import * as MepGridViewsActions from './mep-grid-views.actions';
 import * as MepGridViewsSelectors from './mep-grid-views.selectors';
 import { MepGridViewsPartialState } from './mep-grid-views.reducer';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { Actions, ofType } from "@ngrx/effects";
+import { map } from 'rxjs';
 
 @Injectable()
 export class MepGridViewsFacade {
@@ -13,8 +15,10 @@ export class MepGridViewsFacade {
   isGridViewUpdated$ = this.store.select(MepGridViewsSelectors.isGridViewUpdated);
   isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
   deletedView$ = this.store.select(MepGridViewsSelectors.getDeletedView);
+  saveMepGridViewSuccessEvent$ = this.actions$.pipe(ofType(MepGridViewsActions.saveMepGridViewSuccess),map(action => action.view));
 
-  constructor(private store: Store<MepGridViewsPartialState>) {}
+
+  constructor(private store: Store<MepGridViewsPartialState>, private readonly actions$: Actions) {}
 
   async loadSelectedViewGridConfig() {
     if (this.store) {
