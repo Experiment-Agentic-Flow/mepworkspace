@@ -3311,7 +3311,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
       fixture.detectChanges();
 
-      component.deleteSelectedRow();
+      component.deleteSelectedRows();
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
@@ -3351,7 +3351,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
       fixture.detectChanges();
 
-      component.deleteSelectedRow();
+      component.deleteSelectedRows();
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
@@ -3395,7 +3395,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
       fixture.detectChanges();
 
-      component.deleteSelectedRow();
+      component.deleteSelectedRows();
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
