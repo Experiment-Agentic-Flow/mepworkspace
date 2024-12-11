@@ -5,7 +5,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-view-selector',
@@ -21,8 +20,7 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
   constructor(
     private mepGridViewsFacade: MepGridViewsFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {

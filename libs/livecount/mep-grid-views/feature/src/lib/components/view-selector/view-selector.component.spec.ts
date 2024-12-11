@@ -4,10 +4,9 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
@@ -18,8 +17,7 @@ describe('ViewSelectorComponent', () => {
   beforeEach(async () => {
     mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
-      selectedView$: EMPTY,
-      saveMepGridViewSuccessEvent$: EMPTY,
+      selectedView$: EMPTY
     });
     spyOnAllFunctions(mepGridViewsFacade);
 
@@ -44,7 +42,6 @@ describe('ViewSelectorComponent', () => {
       providers: [
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },
         { provide: StateService, useValue: stateService },
-        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     }).compileComponents();
   });

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, catchError, filter, tap, delay } from 'rxjs/operators';
+import { switchMap, catchError, filter } from 'rxjs/operators';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import {
   ApplicationSettingsGroup,
@@ -9,14 +9,12 @@ import {
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 @Injectable()
 export class MepGridViewsEffects {
   constructor(
     private actions$: Actions,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    private sessionStorage: SessionStorageService,
-    private toastService: MepToastService
+    private sessionStorage: SessionStorageService
   ) {}
 
   getAllMepGridViews$ = createEffect(() =>
