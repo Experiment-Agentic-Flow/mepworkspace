@@ -28,3 +28,5 @@ export const FILTER_INITIAL_STATE = {
   path: '',
   touched: false,
 };
+
+export const FERGUSON_FEATURED_LABEL = 'fergusonFeatured';
