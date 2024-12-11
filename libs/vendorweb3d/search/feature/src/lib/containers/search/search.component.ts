@@ -244,6 +244,7 @@ export class SearchComponent implements OnInit {
     const materials = this.getFilterData('materials', params['materials']);
     const installTypes = this.getFilterData('installTypes', params['installTypes']);
     const productTypes = this.getFilterData('productTypes', params['productTypes']);
+    const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
@@ -254,6 +255,11 @@ export class SearchComponent implements OnInit {
       productTypes,
       touched: true,
     };
+
+    if (fergusonFeatured) {
+      this.filtersState.fergusonFeatured = 'true';
+    }
+
     this.searchFacade.setFiltersState(this.filtersState);
   }
 
