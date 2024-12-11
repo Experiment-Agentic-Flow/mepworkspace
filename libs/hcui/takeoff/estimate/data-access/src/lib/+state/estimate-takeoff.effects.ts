@@ -78,7 +78,7 @@ export class EstimateTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.successDuplicate')
             );
-            return EstimateTakeoffActions.duplicateEstimateLineItemsSuccess({ lineItems: duplicateItems });
+            return EstimateTakeoffActions.duplicateEstimateLineItemsSuccess();
           }),
           catchError(() => {
             return of(EstimateTakeoffActions.estimateTakeoffError());

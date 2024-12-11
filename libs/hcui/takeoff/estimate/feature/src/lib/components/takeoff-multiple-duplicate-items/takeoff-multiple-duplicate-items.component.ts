@@ -4,7 +4,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-//import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-multiple-duplicate-items',
@@ -26,12 +25,6 @@ export class TakeoffMultipleDuplicateItemsComponent {
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
 
-  constructor() {    
-    // this.estimateTakeoffFacade.duplicateSelectedItems.pipe(takeUntilDestroyed()).subscribe((items) => {
-    //   console.log('Duplicate selected estimate line items ' + items);
-    // });
-  }
-
   closePopUp() {
     this.isPopUpOpen.emit(false);
   }
@@ -40,8 +33,8 @@ export class TakeoffMultipleDuplicateItemsComponent {
     const selectedEstimateLineItems = this.estimateTakeoffFacade.duplicateSelectedItems().items;
     selectedEstimateLineItems.forEach((item) => {
       console.log('Selected estimate line item ' + item.itemDescription);
-    })
-    
+    });
+
     this.estimateTakeoffFacade.duplicateEstimateLineItems(selectedEstimateLineItems);
     this.isPopUpOpen.emit(false);
   }

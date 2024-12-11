@@ -96,7 +96,7 @@ export const duplicateEstimateLineItems = createAction(
 
 export const duplicateEstimateLineItemsSuccess = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Items Success',
-  props<{ lineItems: EstimateLineItem[] }>()
+ // props<{ lineItems: EstimateLineItem[] }>()
 );
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');

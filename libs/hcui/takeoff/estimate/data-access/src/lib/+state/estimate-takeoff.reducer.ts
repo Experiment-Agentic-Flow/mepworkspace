@@ -107,6 +107,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type:
     case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
       state = {
         ...state,

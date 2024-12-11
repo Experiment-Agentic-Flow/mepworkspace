@@ -144,6 +144,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
+
+    effect(() => {
+      if (this.estimateTakeoffFacade.duplicateEstimateLineItemsSuccess()) {
+        this.clearRowSelection();
+        this.refreshGrid();
+      }
+    });
   }
 
   @HostListener('window:resize', ['$event'])
@@ -418,6 +425,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
+          //this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -889,7 +897,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
-    return cloneDeep(selectedRowsData);    
+    return cloneDeep(selectedRowsData);
   }
 
   ngOnDestroy() {
