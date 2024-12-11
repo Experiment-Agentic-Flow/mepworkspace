@@ -71,7 +71,7 @@ describe('SummaryComponent', () => {
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
     const manufacturerPriceUpdateService = MockService(ManufacturerPriceUpdateService, {
-      updateManufacturerPrices(manufacturerPrices) {
+      updateManufacturerPrices() {
         return EMPTY;
       },
     });
@@ -109,23 +109,23 @@ describe('SummaryComponent', () => {
     it('should set isGridEmpty$ to true if event is true', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.isGridEmpty$.next(false);
+      component.isGridEmpty.set(false);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(true);
 
-      expect(component.isGridEmpty$.value).toEqual(true);
+      expect(component.isGridEmpty()).toEqual(true);
     });
 
     it('should set isGridEmpty$ to false if event is false', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.isGridEmpty$.next(true);
+      component.isGridEmpty.set(true);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(false);
 
-      expect(component.isGridEmpty$.value).toEqual(false);
+      expect(component.isGridEmpty()).toEqual(false);
     });
   });
 
@@ -152,15 +152,14 @@ describe('SummaryComponent', () => {
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
-    component.toolbarItems[1].tooltipText$.subscribe((text) =>
-      expect(text).toEqual('summaryFeature.updatePricesTooltip')
-    );
+    expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesTooltip');
+
     expect(component.toolbarItems[2]).toEqual(
       expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
-        tooltipText: 'Upload Manufacturer Updated prices file',
         templateCssClass: 'ticons ticons-file_upload',
         iconOnly: true,
+        useSignals: true,
       })
     );
   });
@@ -177,10 +176,8 @@ describe('SummaryComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let emit: boolean;
-      component.toolbarItems[2].hideItem$.subscribe((hidden) => (emit = hidden));
-
-      expect(emit).toEqual(!acceptMockUpdatePrices);
+      let emit = component.toolbarItems[2].isVisible();
+      expect(emit).toEqual(acceptMockUpdatePrices);
     });
   });
 
@@ -194,14 +191,13 @@ describe('SummaryComponent', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.isGridEmpty$.next(input.gridEmpty);
-        component.isOldEstimate$.next(input.oldEstimate);
+        component.isGridEmpty.set(input.gridEmpty);
+        component.isSX10UnsupportedEstimate.set(input.oldEstimate);
 
         expect(component.toolbarItems.length).toBe(3);
-        component.toolbarItems[0].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
-        component.toolbarItems[0].disableItem$.subscribe((text) =>
-          expect(text).toEqual(input.gridEmpty || input.oldEstimate)
-        );
+        expect(component.toolbarItems[0].isVisible()).toEqual(true);
+        expect(component.toolbarItems[0].tooltip()).toEqual(input.tooltipText);
+        expect(component.toolbarItems[0].isDisabled()).toEqual(input.gridEmpty || input.oldEstimate);
       });
     });
 
@@ -269,25 +265,27 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(component.sendBomHidden$.value).toEqual(testCase.expected);
-        expect(component.isOldEstimate$.value).toEqual(true);
+        expect(component.sendBomHidden()).toEqual(testCase.expected);
+        expect(component.isSX10UnsupportedEstimate()).toEqual(true);
       });
     });
   });
 
   describe('update prices button', () => {
     [
-      { disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
-      { disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
+      { updatePriceHidden: true, disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
+      { updatePriceHidden: false, disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
     ].forEach((input) => {
       it('should set tooltipText based on button state ${enabled}', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.isGridEmpty$.next(input.disabled);
+        component.isGridEmpty.set(input.disabled);
+        component.updatePricesHidden.set(input.updatePriceHidden);
 
         expect(component.toolbarItems.length).toBe(3);
-        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        expect(component.toolbarItems[1].tooltip()).toEqual(input.tooltipText);
+        expect(component.toolbarItems[1].isVisible()).toEqual(!input.updatePriceHidden);
       });
     });
 

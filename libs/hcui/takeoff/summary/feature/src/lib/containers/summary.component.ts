@@ -1,7 +1,7 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, computed, signal, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 import {
   BomTransferService,
   CreateBomRequest,
@@ -36,10 +36,10 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
   styleUrls: ['./summary.component.scss'],
 })
 export class SummaryComponent implements CanComponentDeactivate {
-  sendBomHidden$ = new BehaviorSubject(false);
-  updatePricesHidden$ = new BehaviorSubject(false);
-  isGridEmpty$ = new BehaviorSubject(true);
-  isOldEstimate$ = new BehaviorSubject(false);
+  sendBomHidden = signal(false);
+  updatePricesHidden = signal(false);
+  isGridEmpty = signal(true);
+  isSX10UnsupportedEstimate = signal(false);
   cannotDeactivate = false;
   toolbarItems = [];
   estimateId: string;
@@ -70,11 +70,13 @@ export class SummaryComponent implements CanComponentDeactivate {
     private projectsFacade: ProjectsFacade
   ) {
     this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((selectedEstimate) => {
+      // Set this limit date for estimates because for older estimates, the messages were not sent correctly on the Kafka topic.
+      // The limit date is the release date when all issues related to messages on the Kafka topic were resolved.
       const limitDate: Date = new Date('2024-11-28');
-      const currentDate = new Date(selectedEstimate.createdDate);
+      const createdDate = new Date(selectedEstimate.createdDate);
 
-      if (currentDate < limitDate) {
-        this.isOldEstimate$.next(true);
+      if (createdDate < limitDate) {
+        this.isSX10UnsupportedEstimate.set(true);
       }
       const selectedEstimateIndustry = selectedEstimate.industry;
       const selectedEstimateRegion = selectedEstimate.region as Discriminator;
@@ -104,7 +106,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onGridEmptyStatusCheck(event: boolean) {
-    this.isGridEmpty$.next(event);
+    this.isGridEmpty.set(event);
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -133,9 +135,9 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   private setSendBomButtonState(selectedEstimateRegion: Discriminator) {
     if (selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) {
-      this.sendBomHidden$.next(false);
+      this.sendBomHidden.set(false);
     } else {
-      this.sendBomHidden$.next(true);
+      this.sendBomHidden.set(true);
     }
   }
 
@@ -151,9 +153,9 @@ export class SummaryComponent implements CanComponentDeactivate {
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
           selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
     ) {
-      this.updatePricesHidden$.next(false);
+      this.updatePricesHidden.set(false);
     } else {
-      this.updatePricesHidden$.next(true);
+      this.updatePricesHidden.set(true);
     }
   }
 
@@ -168,23 +170,18 @@ export class SummaryComponent implements CanComponentDeactivate {
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.sendBomText'),
         templateCssClass: 'theme-button-secondary btn-sm',
-        hideItem$: this.sendBomHidden$,
-        disableItem$: combineLatest([this.isGridEmpty$, this.isOldEstimate$]).pipe(
-          map(([isGridEmpty, isOldEstimate]) => {
-            return isGridEmpty || isOldEstimate;
-          })
-        ),
-        tooltipText$: combineLatest([this.isGridEmpty$, this.isOldEstimate$]).pipe(
-          map(([isGridEmpty, isOldEstimate]) => {
-            if (isOldEstimate) {
-              return this.translocoService.translate('summaryFeature.sendBomOldEstimateTooltip');
-            }
-            if (isGridEmpty) {
-              return this.translocoService.translate('summaryFeature.sendBomEmptyListTooltip');
-            }
-            return this.translocoService.translate('summaryFeature.sendBomText');
-          })
-        ),
+        isVisible: computed(() => !this.sendBomHidden()),
+        isDisabled: computed(() => this.isGridEmpty() || this.isSX10UnsupportedEstimate()),
+        tooltip: computed(() => {
+          if (this.isSX10UnsupportedEstimate()) {
+            return this.translocoService.translate('summaryFeature.sendBomOldEstimateTooltip');
+          }
+          if (this.isGridEmpty()) {
+            return this.translocoService.translate('summaryFeature.sendBomEmptyListTooltip');
+          }
+          return this.translocoService.translate('summaryFeature.sendBomText');
+        }),
+        useSignals: true,
       }),
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
@@ -195,23 +192,23 @@ export class SummaryComponent implements CanComponentDeactivate {
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
         templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
-        hideItem$: this.updatePricesHidden$,
-        disableItem$: this.isGridEmpty$,
-        tooltipText$: this.isGridEmpty$.asObservable().pipe(
-          map((isGridEmpty) => {
-            return this.translocoService.translate(
-              isGridEmpty === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
-            );
-          })
-        ),
+        isVisible: computed(() => !this.updatePricesHidden()),
+        isDisabled: this.isGridEmpty,
+        tooltip: computed(() => {
+          return this.translocoService.translate(
+            this.isGridEmpty() === true ? 'summaryFeature.updatePricesTooltip' : 'summaryFeature.updatePricesText'
+          );
+        }),
+        useSignals: true,
       }),
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'uploadManufacturerPricesButton',
-        hideItem$: this.updatePricesHidden$.pipe(map((hidden) => hidden || !this.featureTruEstDevTopazPriceUpdateMock)),
-        tooltipText: 'Upload Manufacturer Updated prices file',
+        isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock),
+        tooltip: signal('Upload Manufacturer Updated prices file'),
         templateCssClass: 'ticons ticons-file_upload',
         iconOnly: true,
+        useSignals: true,
       }),
     ] as MEPToolbarItem[];
   }
