@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsSelectComponent } from './wbs-select.component';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
-import { NEVER, of } from 'rxjs';
+import { of } from 'rxjs';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -15,7 +15,7 @@ describe('WbsSelectComponent', () => {
 
   beforeEach(() => {
     wbsStateService = MockService(WbsStateService);
-    wbsStateService.estimateWbsTreeList$ = NEVER;
+    wbsStateService.estimateWbsTreeList$ = of([]);
     TestBed.configureTestingModule({
       declarations: [MockComponent(WbsTagSelectComponent)],
       imports: [

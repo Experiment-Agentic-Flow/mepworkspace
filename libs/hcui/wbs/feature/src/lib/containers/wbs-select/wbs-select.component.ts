@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { Subject, takeUntil } from 'rxjs';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-wbs-select',
@@ -19,23 +19,17 @@ export class WbsSelectComponent {
     private translocoService: TranslocoService
   ) {}
 
-  private readonly unsubscribe$ = new Subject<void>();
+  private readonly estimateWbsTreeList = toSignal(this.wbsStateService.estimateWbsTreeList$);
   readonly translationKeysNode = 'workBreakdownStructure.treeNames';
   workBreakdownTrees: WorkBreakdownTree[] = [];
 
   ngOnInit(): void {
-    this.wbsStateService.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimateWbsTreeList) => {
-      this.workBreakdownTrees = estimateWbsTreeList.sort((a, b) =>
-        this.getTranslatedWorkBreakdownTreeName(a.name).localeCompare(this.getTranslatedWorkBreakdownTreeName(b.name))
-      );
-    });
+    this.workBreakdownTrees = this.estimateWbsTreeList().sort((a, b) =>
+      this.getTranslatedWorkBreakdownTreeName(a.name).localeCompare(this.getTranslatedWorkBreakdownTreeName(b.name))
+    );
   }
 
   getTranslatedWorkBreakdownTreeName(workBreakdownTreeName: string): string {
     return this.translocoService.translate(this.translationKeysNode + '.' + workBreakdownTreeName);
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }

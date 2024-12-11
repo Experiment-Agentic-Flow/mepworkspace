@@ -1,9 +1,9 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { Subject, takeUntil } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -12,21 +12,15 @@ import { Subject, takeUntil } from 'rxjs';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent implements OnInit, OnDestroy {
+export class WbsTagSelectComponent implements OnInit {
   @Input() workBreakdownTree: WorkBreakdownTree;
- 
-  private readonly unsubscribe$ = new Subject<void>();
-  wbsNodes: WbsNode[] = [];
-  
+
+  private readonly wbsNodes = toSignal(this.wbsFacade.wbsNodes$);
+  wbsNodesByTreeId: WbsNode[] = [];
+
   constructor(private wbsFacade: WbsFacade) {}
 
   ngOnInit(): void {
-    this.wbsFacade.wbsNodes$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsNodes) => {
-      this.wbsNodes = wbsNodes.filter((item) => item.treeId === this.workBreakdownTree.id);      
-    });
+    this.wbsNodesByTreeId = this.wbsNodes().filter((item) => item.treeId === this.workBreakdownTree.id);
   }
- 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }  
 }

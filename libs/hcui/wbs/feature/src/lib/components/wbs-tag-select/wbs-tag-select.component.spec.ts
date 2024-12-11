@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
-import { NEVER, of } from 'rxjs';
+import { of } from 'rxjs';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsTagSelectComponent', () => {
@@ -12,7 +12,7 @@ describe('WbsTagSelectComponent', () => {
 
   beforeEach(() => {
     wbsFacade = MockService(WbsFacade);
-    wbsFacade.wbsNodes$ = NEVER;
+    wbsFacade.wbsNodes$ = of([]);
 
     TestBed.configureTestingModule({
       imports: [WbsTagSelectComponent],
@@ -43,7 +43,7 @@ describe('WbsTagSelectComponent', () => {
       component.workBreakdownTree = { id: '1' } as WorkBreakdownTree;
       fixture.detectChanges();
 
-      expect(component.wbsNodes).toEqual(expectedWbsNodes);
+      expect(component.wbsNodesByTreeId).toEqual(expectedWbsNodes);
     });
   });
 });
