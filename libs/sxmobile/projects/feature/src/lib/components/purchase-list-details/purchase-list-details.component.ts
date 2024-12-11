@@ -190,6 +190,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
             updateCommodity: true,
             updateMaterial: true,
             updateSize: true,
+            updateManufacturer: true,
           };
           this.loadProducts();
         }
@@ -221,7 +222,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
           this.dropdownButtons[index].items = dropdown.items;
         }
       })
-      // this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
+      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
     });
   }
 
@@ -288,6 +289,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.projectsFacade.changeSelectedSortOrder($event);
     this.loadProducts();
@@ -298,27 +300,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: true,
       updateMaterial: true,
       updateSize: true,
+      updateManufacturer: true,
     };
     this.projectsFacade.changeSelectedIndustry($event);
-    this.loadProducts();
-  }
-
-  handleFilterButtonClick(button: FacetsItem) {
-    if (this.searchText) {
-      this.updateFacets = {
-        updateCommodity: true,
-        updateMaterial: true,
-        updateSize: true,
-      };
-    } else {
-      this.updateFacets = {
-        updateCommodity: false,
-        updateMaterial: true,
-        updateSize: true,
-      };
-    }
-
-    this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProducts();
   }
 
@@ -327,6 +311,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProducts();
@@ -337,6 +322,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
   }
@@ -412,6 +398,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
@@ -505,6 +492,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: true,
       updateMaterial: true,
       updateSize: true,
+      updateManufacturer: true,
     };
 
     this.projectsFacade.clearAllFilters();

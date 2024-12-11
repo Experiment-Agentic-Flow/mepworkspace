@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, Renderer2, ViewChild } from '@angular/core';
 import { CheckboxDropdownConfig, FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 import { isEqual } from 'lodash';
 
@@ -7,7 +7,7 @@ import { isEqual } from 'lodash';
   templateUrl: './checkbox-dropdown.component.html',
   styleUrl: './checkbox-dropdown.component.scss',
 })
-export class CheckboxDropdownComponent implements AfterViewInit {
+export class CheckboxDropdownComponent {
   allSelected: boolean = true;
   initialConfig: CheckboxDropdownConfig;
   @Input() config: CheckboxDropdownConfig;
@@ -19,11 +19,10 @@ export class CheckboxDropdownComponent implements AfterViewInit {
   @ViewChild('toggleBtnText') toggleBtnText: ElementRef;
   @ViewChild('toggleBtnIcon') toggleBtnIcon: ElementRef;
   @ViewChild('menu') menu: ElementRef;
-  targetClassName: string;
 
   get chevronIcon() {
     return (
-      this.targetClassName +
+      this.config?.id +
       ' chevron-icon ' +
       'chevron-down-' +
       (this.config.dropdownOpen ? 'white' : 'black') +
@@ -58,12 +57,6 @@ export class CheckboxDropdownComponent implements AfterViewInit {
     this.onClickOutside();
   }
 
-  ngAfterViewInit() {
-    if (this.config?.id) {
-      this.targetClassName = this.config.id;
-    }
-  }
-
   onClickOutside() {
     this.renderer.listen('window', 'click', (e: Event) => {
       if (
@@ -74,7 +67,7 @@ export class CheckboxDropdownComponent implements AfterViewInit {
         e.target !== this.toggleBtnIcon.nativeElement &&
         !this.eRef.nativeElement.contains(e.target) &&
         !this.menu?.nativeElement.contains(e.target) &&
-        [...e.target['classList']].findIndex((className) =>  className === this.targetClassName) === -1
+        [...e.target['classList']].findIndex((className) =>  className === this.config?.id) === -1
       ) {
         this.changeDropdownOpen.emit(false);
         if (this.hasChanges()) {

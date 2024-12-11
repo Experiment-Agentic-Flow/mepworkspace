@@ -130,10 +130,6 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
-  setCommodityActive(commodityFilter: string, active: boolean) {
-    this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
-  }
-
   applyDropdownFilter(items: FacetsItem[], dropdownId: string) {
     this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
   }
