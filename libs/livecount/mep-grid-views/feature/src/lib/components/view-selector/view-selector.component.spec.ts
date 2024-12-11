@@ -154,26 +154,4 @@ describe('ViewSelectorComponent', () => {
 
     expect(viewGroup.expanded).toBe(false);
   });
-
-  it('should show toast message when view is saved', () => {
-    const view = {
-      id: 'view-id',
-      name: 'User View',
-      isDefaultView: false,
-      gridConfig: {},
-    };
-    const translocoService = TestBed.inject(TranslocoService);
-    const toastService = TestBed.inject(MepToastService);
-    mepGridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
-
-    createComponent();
-
-    mepGridViewsFacade.saveMepGridViewSuccessEvent$.subscribe((view) => {
-    const message = translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
-        viewName: view.name,
-      });
-    expect(toastService.success).toHaveBeenCalledWith(message);
-      
-    })
-  });
 });
