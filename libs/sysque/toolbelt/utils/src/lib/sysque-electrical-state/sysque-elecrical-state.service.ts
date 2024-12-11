@@ -37,10 +37,12 @@ export class SysQueStateService {
 
   public setManageSrcState(state: SysqueElectricalState): void {
     this.manageSrcSubject.next({ ...state });
+    this.updateLocalStorage(state);
   }
 
   public setManageDestState(state: SysqueElectricalState): void {
     this.manageDestSubject.next({ ...state });
+    this.updateLocalStorage(state);
   }
 
   public updateProperty(propertyName: string, value: any): void {
