@@ -6,14 +6,12 @@ import { Store } from '@ngrx/store';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { ActivatedRoute } from '@angular/router';
 
 import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setLoading, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
 import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { loader } from '../../transloco.scope';
-import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 
 @Component({
   selector: 'mep-load-loading',
@@ -52,11 +50,7 @@ export class LoadLoadingComponent implements OnInit {
   constructor(
     private readonly loadFacade: LoadFacade,
     private readonly store: Store<LoadEntity>,
-    route: ActivatedRoute,
     private translocoService: TranslocoService) {
-
-    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
-    setupTransloco(translocoService, lang);
 
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
@@ -99,7 +93,7 @@ export class LoadLoadingComponent implements OnInit {
     return this.hasVoltage()
       ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
         this.truePowerOptions?.decimalPlaces!)
-      : this.translocoService.translate("load.loading.notApplicable");
+      : this.translocoService.translate("load.general.notApplicable");
   }
   set calculatedTruePower(calculatedTruePower: number){
     this.truePowerOptions!.calculatedTruePower = calculatedTruePower;

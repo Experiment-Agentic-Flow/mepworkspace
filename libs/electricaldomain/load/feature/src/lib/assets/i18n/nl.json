@@ -7,12 +7,13 @@
     "general": {
         "auto": "Automatisch",
         "manual": "Handmatig",
-        "fixed": "FIXED"
+        "fixed": "nl: FIXED",
+        "notApplicable": "N.v.t."
     },
     "navigation": {
         "details": "Details",
         "connection": "Aansluiten",
-        "voltageDrop": "VOLTAGE DROP"
+        "voltageDrop": "nl: VOLTAGE DROP"
     },
     "circuitCableSizing": {
         "loadCircuitCableSizing": "Kabeldimensionering belastingsstroomkring",
@@ -25,21 +26,20 @@
         "duty": "Actief",
         "standby": "Standby",
         "diversityFactorError":
-            "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
+            "nl: Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
     },
     "loading": {
-        "loadingSettings": "Loading Settings",
-        "designCurrent": "Design Current (A)",
-        "powerFactor": "Power Factor",
-        "thirdHarmonic": "Third Harmonic (%)",
-        "truePower": "True Power (W)",
-        "notApplicable": "N/A",
+        "loadingSettings": "nl: Loading Settings",
+        "designCurrent": "nl: Design Current (A)",
+        "powerFactor": "nl: Power Factor",
+        "thirdHarmonic": "nl: Third Harmonic (%)",
+        "truePower": "nl: True Power (W)",
         "isInvalidDesignCurrent":
-            "Design Current must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} A ≤ Design Current ≤ {{maxValue}} A.",
+            "nl: Design Current must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} A ≤ Design Current ≤ {{maxValue}} A.",
         "isInvalidPowerFactor":
-            "Power Factor must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} ≤ Power Factor ≤ {{maxValue}}.",
+            "nl: Power Factor must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} ≤ Power Factor ≤ {{maxValue}}.",
         "isInvalidThirdHarmonic":
-            "Third Harmonic must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} % ≤ Third Harmonic ≤ {{maxValue}} %."
+            "nl: Third Harmonic must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} % ≤ Third Harmonic ≤ {{maxValue}} %."
     },
     "type": {
         "type": "Type",
@@ -56,92 +56,16 @@
         "isAfddNotRequired": "AFDD: Mogelijk niet vereist",
         "lengthToFirstFitting": "Lengte tot aan eerste aansluiting (m)",
         "isInvalidLengthToFirstFitting":
-        "Length to First Fitting must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}}m < Length to First Fitting ≤ {{maxValue}}m."
-
+        "nl: Length to First Fitting must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}}m < Length to First Fitting ≤ {{maxValue}}m."
     },
-    "details": {
-        
-        "euroClass": "Euroklasse",
-        "euroClassToolTip": "Class Aca = A product applying for class Aca shall be tested in accordance with EN ISO 1716. Class B1ca = A product applying for class B1ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (30 kW flame source).        Classes B2ca, Cca, Dca = A product applying for class Dca, Cca or B2ca shall be tested in accordance with EN 60332-1-2. Products satisfying the EN 60332-1-2 criteria, shall additionally be tested in accordance with EN 50399 (20,5 kW flame source).        Class Eca = A product applying for class Eca shall be tested in accordance with EN 60332-1-2.        Class Fca = Has not been included in Electricaldomain as it is not a valid cable option under electricaldomain",
-        "smokeProduction": "Rook ontwikkeling",
-        "flamingDroplets": "Brandende Druppels",
-        "acidity": "Zuurgraad",
-        "neutralConductorSizing": "Dimenionering nulgeleider",
-        "method": "Methode",
-        "size": "Doorsnede",
-        "installationMethod": "Installatiemethode",
-        "groundTemp": "Grondtemp.",
-        "ambTemp": "Omgevingstemp.",
-        "designLength": "Ontwerplengte",
-        "cableLength": "Kabel lengte",
-        "designAllowance": "Ontwerptolerantie",
-        "meters": "meters",
-        "percentage": "percentage",
-        "overriddenDesignAllowance": "Overschreven ontwerptolerantie (m)",
-        "calcDesignAllowance": "Berekende ontwerptolerantie (m)",
-        "totalLength": "Totale lengte (m)",
-        "sizeRating": "Doorsnede & nominale waarde",
-        "depthOfLay": "Diepte van ligging",
-        "soilThermalRes": "Thermisch weerstandsvermogen bodem",
-        "complies2Reg": "Conformt met regulatie {{reg1}} and/or {{reg2}}",
-        "complies1Reg": "Conformt met regulatie {{reg1}}",
-        "concealCables": "Kabels geinstalleerde in ",
-        "cielingsOrFloors": "plafonds of vloeren",
-        "wallsOrPartitions": "wanden of afscheidingen",
-        "compliant": "Conform",
-        "nonCompliant": "Niet-Conform",
-        "distance": "Afstand",
-        "conduit": "Buis",
-        "trunking": "Kabelgoot",
-        "errors": {
-            "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
-            "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",
-            "soilThermalRes": "Thermisch weerstandsvermogen bodem moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
-            "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
-            "temperature": "Temperatuur moet een geheel getal tussen {{min}} °C en {{max}} °C zijn.",
-            "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
-            "distance": "Afstand moet tussen {{min}} m en {{max}} m zijn."
-        }
-    },
-    "connection": {
-        "phase": "Fase",
-        "earthFaultDiscLimit": "Grenswaarde voor afschakeling wegens aardlekstroom",
-        "fixed": "Vast"
-    },
-    "grouping": {
-        "parallelCables": "Parallelle kabels",
-        "noOfParallelCables": "Aantal kabels in parallel (geleiders per fase)",
-        "spacedMoreThan": "Met tussenruimtes van meer dan twee kabeldiameters (groepering niet toegepast)",
-        "noInGroup": "Groepering",
-        "totalNoGrpCkts": "Totaal aantal gegroepeerde stroomkringen",
-        "arrangement": "Rangschikking",
-        "spacing": "Tussenruimte",
-        "supports": "Aantal Dragers",
-        "supportsPerGroup": "Totaal aantal dragers per groep",
-        "simOverLoad": "Vatbaar voor gelijktijdige overbelasting",
-        "notApplicable": "N.v.t.",
-        "errors": {
-            "spacing": "Tussenruimte moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
-            "noInGroup": "Aantal in groep moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
-            "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
-        }
-    },
-    "cpc": {
-        "headerLabel": "Beveiligingsgeleider",
-        "separateConductor": "Afzonderlijke geleider",
-        "sheathedConductor": "Afscherming",
-        "armouredConductor": "Aardegeleider",
-        "integralConductor": "Geïntegreerde geleider",
-        "earthConductor": "Aardscherm",
-        "metallicConduitConductor": "Metalen buis",
-        "metallicTrunkingConductor": "Metalen kabelgoten",
-        "size": "Doorsnede",
-        "errors": {
-            "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
-            "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
-        }
-    },
-    "protection": {
-        "isNotConnectedUpstream": "Geen beveiligingstoestellen beschikbaar omdat de kabel niet verbonden is met een stroomopwaartse component."
+    "voltageDropLimit": {
+        "voltageDropLimit": "Grenswaarde spanningsverlies",
+        "applyGlobalLimit": "Grenswaarden van voeding toepassen",
+        "defineSpecificLimit": "Specifieke grenswaarde definiëren",
+        "limitVoltDropApplied": "Grenswaarde in actieve voeding (%)",
+        "wiringSystemLength": "Lengte bedradingssysteem (m)",
+        "extraAllowance": "Aanvullende tolerantie (%)",
+        "totalAllowance": "Tolerantie totale spanningsverlies (%)",
+        "localMinVoltage": "Minimale spanning bij aansluitklemmen verbruikers (V)"
     }
 }
