@@ -38,6 +38,9 @@ export class EstimateTakeoffFacade {
   duplicateSelectedItems = toSignal(
     this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateSelectedEstimateLineItems))
   );
+  duplicateEstimateLineItemsSuccess = toSignal(
+    this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateEstimateLineItemsSuccess))
+  );
 
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
