@@ -66,6 +66,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isOnSubmit = false;
+  isEnterPressed = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
   isMCAAValid: boolean;
@@ -103,6 +104,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((isActionResultSuccessfull) => {
         this.isPopUpVisible = !isActionResultSuccessfull;
       });
+
+    this.estimateFacade.createEstimateInformation$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((createEstimateInformation) => {
+        if(createEstimateInformation === undefined || !createEstimateInformation.success) {
+          this.isEnterPressed = false;
+        }
+      });
+
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
 
@@ -215,6 +225,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.currentStatus = null;
     this.currentLaborUnit = null;
     this.isOnSubmit = false;
+    this.isEnterPressed = false;
     this.isPopUpVisible = false;
   }
 
@@ -397,36 +408,41 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    this.isOnSubmit = true;
+      this.isOnSubmit = true;
+
     if (this.isEstimateDataFormInvalid()) {
       return;
     }
-    this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected =
-      this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-    if (isTemplateEstimateSelected || this.isNewEstimate) {
-      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
-        projectId: this.selectedProjectId,
-      } as any;
-      let generateNewProject = false;
-      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-        generateNewProject = true;
-        projectInfo.projectName = this.estimateViewModel.name;
-        projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
+    if (!this.isEnterPressed) {
+      this.isEnterPressed = true;
+      this.mapFormFieldsToViewModel();
+      let isTemplateEstimateSelected =
+        this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
+
+      if (isTemplateEstimateSelected || this.isNewEstimate) {
+        let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+          projectId: this.selectedProjectId,
+        } as any;
+        let generateNewProject = false;
+        if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+          generateNewProject = true;
+          projectInfo.projectName = this.estimateViewModel.name;
+          projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
+        }
+
+        this.estimateFacade.startCreateEstimate({
+          transactionId: Guid.create().toString(),
+          estimateViewModel: { ...this.estimateViewModel },
+          generateNewProject: generateNewProject,
+          projectInfo: projectInfo,
+          templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+          customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
+        });
+        this.storeSelectedIndustry();
+      } else {
+        this.estimateFacade.editEstimate(this.estimateViewModel);
       }
-
-      this.estimateFacade.startCreateEstimate({
-        transactionId: Guid.create().toString(),
-        estimateViewModel: { ...this.estimateViewModel },
-        generateNewProject: generateNewProject,
-        projectInfo: projectInfo,
-        templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-        customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
-      });
-      this.storeSelectedIndustry();
-    } else {
-      this.estimateFacade.editEstimate(this.estimateViewModel);
     }
   }
 
