@@ -669,7 +669,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         value: this.addFittingState.selectedSystem,
         event: 'rename',
     });
-}
+    this.cdr.markForCheck();
+  }
 
   /**
    * Handle the events for Delete System
