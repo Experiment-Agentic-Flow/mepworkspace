@@ -495,7 +495,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-
+  
     let renamedSystems: SystemInfo[] = [
       {
         name: 'test',
@@ -516,17 +516,19 @@ describe('ManageModeSrcPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
+    
     component.tempSystemList = systems;
     component.state.systemList = renamedSystems;
     component.systemInfo$ = of(systems);
-
+    component.selectedSystemIndex = 1;
+  
     // Act
     component.storageEventListener(event);
-
+  
     // Assert
     expect(component.state.selectedSystem).toBe('test3');
   });
-
+  
   it('should update fitting list', () => {
     const e: Item = {
       fittingType: 'testFittingType',

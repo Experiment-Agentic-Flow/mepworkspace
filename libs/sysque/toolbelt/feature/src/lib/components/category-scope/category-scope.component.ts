@@ -397,7 +397,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public downloadFittingLogic(item: Item, i: number): void {
     this.setDialogProperties(item.name);
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
 
     setTimeout(() => {
       this.isError = !this.categoryFacade.downloadFitting(item.id, this.releaseVersion, this.selectedSystem);
@@ -407,7 +407,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.setErrorDialogMessages();
       }
       this.isLoading = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
   }
 
@@ -500,7 +500,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState = this.categoryFacade.getDockedState();
 
     this.updateManageDest();
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   public caseNotAvailableDefault(itemName: string): void {
@@ -744,7 +744,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.tooltipShowTimeout = setTimeout(() => {
       this.fittingList[i].tooltipVisible = true;
       this.hoveredItemIndex = i;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }, 3000);
   }
 
@@ -754,7 +754,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       e?.relatedTarget?.classList?.contains('dx-popover-arrow') ||
       e?.relatedTarget?.closest('.sysque-tooltip')
     ) {
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       return;
     }
 
@@ -766,7 +766,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (this.hoveredItemIndex === i) {
         this.hoveredItemIndex = null;
       }
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }, 1000);
   }
 
@@ -781,7 +781,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (this.hoveredItemIndex !== null) {
         this.fittingList[this.hoveredItemIndex].tooltipVisible = false;
         this.hoveredItemIndex = null;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }, 1000);
   }

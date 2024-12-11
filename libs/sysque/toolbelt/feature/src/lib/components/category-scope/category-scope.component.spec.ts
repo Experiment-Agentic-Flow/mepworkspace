@@ -802,7 +802,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should set tooltipVisible to true for the fitting at index i after 3000ms', () => {
-    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
+    const cdrSpy = jest.spyOn(component.cdr, 'markForCheck');
     const i = 1;
     component.fittingList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
@@ -818,7 +818,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should hide tooltip for the specified fitting item on mouse leave', () => {
-    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
+    const cdrSpy = jest.spyOn(component.cdr, 'markForCheck');
     const event = {
       relatedTarget: {
         classList: {
@@ -836,7 +836,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should hide tooltip and clear hoveredItemIndex after timeout', () => {
-    const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
+    const cdrSpy = jest.spyOn(component.cdr, 'markForCheck');
     
     // Use fake timers to control the setTimeout function
     jest.useFakeTimers();
