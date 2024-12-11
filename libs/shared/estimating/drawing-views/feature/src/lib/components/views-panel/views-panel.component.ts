@@ -1,18 +1,15 @@
-import { AfterViewChecked, Component, EventEmitter, Input, OnInit, OnDestroy, Output, ViewChild } from '@angular/core';
-import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AfterViewChecked, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
-import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { ViewsFacade, ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ExtendedView } from '../../models/extended-view';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
-
-
+import { combineLatest, Observable, of, Subject } from 'rxjs';
+import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { ExtendedView } from '../../models/extended-view';
 
 @Component({
   selector: 'mep-views-panel',
@@ -40,13 +37,14 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     private canvasManager: CanvasManager,
     private viewsService: ViewsService,
     private drawingsApi: DrawingsApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
     this.initForm();
-    
+
     this.extendedViews$ = combineLatest([this.viewsFacade.allViews$, this.drawingsApi.allActiveDrawings$]).pipe(
       map(([views, drawings]) => {
         return views.map((view) => {
@@ -68,10 +66,9 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       }
       this.filterViews(this.filterValue);
     });
-    
+
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => (this.viewsLoaded = x));
-   
   }
 
   ngAfterViewChecked() {
@@ -144,7 +141,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     this.viewsFacade.createPinnedView(viewToAdd);
   }
- 
+
   filterViews(value) {
     this.filterValue = value;
     if (!value) {
@@ -153,7 +150,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.filteredViews = [...this.allViews.filter((view) => view.name.indexOf(value) !== -1)];
     }
     //sort alphabetically: symbols > numbers > letters(not case sensitive)
-    this.filteredViews.sort((a, b)=> a.name.localeCompare(b.name, undefined, {sensitivity: 'base'}));
+    this.filteredViews.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
   isViewNameUnique = (control: AbstractControl): Observable<ValidationErrors | null> => {
@@ -177,9 +174,11 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.toastService.success(message);
   }
 
-
   selectPinnedView(view: View) {
     this.selectedPinnedView = view;
-    this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
+    this.sharedGraphicalTakeoffApi.setNextDrawingViewport({
+      drawingId: view.drawingId,
+      viewport: view.viewport,
+    });
   }
 }

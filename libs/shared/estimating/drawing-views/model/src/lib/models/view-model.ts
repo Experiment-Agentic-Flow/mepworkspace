@@ -1,6 +1,6 @@
 export class View {
   id: string;
-  viewport: any;
+  viewport: { a: number; tx: number; ty: number };
   estimateJobId: string;
   companyId?: string;
   creationDate?: Date;
