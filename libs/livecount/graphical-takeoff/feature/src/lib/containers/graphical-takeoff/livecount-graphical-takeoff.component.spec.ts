@@ -19,6 +19,9 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { signal } from '@angular/core';
+import { DrawingCompareContext, DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -27,6 +30,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let navigationFacade: NavigationFacade;
   let toastService: ToastService;
+  let drawingCompareApi: DrawingCompareApi;
 
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
@@ -53,6 +57,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       },
     });
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      setDrawingCompareAlignmentMode() {},
+      setDrawingCompareConfig() {},
+      activeContext: signal<DrawingCompareContext>({ type: DrawingCompareContextType.None }),
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         LiveCountGraphicalTakeoffComponent,
@@ -68,6 +78,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
       ],
     }).compileComponents();
   });
@@ -135,36 +146,11 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: false,
-      } as DrawingCompareConfig;
-
+    it('should activate drawing compare mode, hide the nav sidebar, and show the loading spinner', () => {
       jest.spyOn(component, 'onToggleSpinner');
-      component.onActivateDrawingCompareMode(drawingConfig);
 
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(false);
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
-      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
-    });
+      component.onActivateDrawingCompareMode();
 
-    it('should activate drawing compare mode and set realignMode to true', () => {
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: true,
-      } as DrawingCompareConfig;
-
-      jest.spyOn(component, 'onToggleSpinner');
-      component.onActivateDrawingCompareMode(drawingConfig);
-
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -172,12 +158,15 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('onDeactivateDrawingCompareMode()', () => {
     it('should always set drawing compare mode to false, reset the drawings to use, show the nav sidebar, and hide the loading spinner', () => {
+      const drawingCompareApi = TestBed.inject(DrawingCompareApi);
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareAlignmentMode');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareConfig');
       jest.spyOn(component, 'onToggleSpinner');
 
       component.onDeactivateDrawingCompareMode(null);
 
-      expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.drawingCompareConfig).toBeFalsy();
+      expect(drawingCompareApi.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.Setup);
+      expect(drawingCompareApi.setDrawingCompareConfig).toHaveBeenCalledWith(null);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });

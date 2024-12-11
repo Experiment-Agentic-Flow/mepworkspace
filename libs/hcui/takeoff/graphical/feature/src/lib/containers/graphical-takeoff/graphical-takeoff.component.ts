@@ -61,7 +61,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
-  isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
 
@@ -649,12 +648,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onActivateDrawingCompareMode(): void {
     this.onToggleSpinner(true);
-    this.isDrawingCompareMode = true;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
-    this.isDrawingCompareMode = false;
     this.drawingCompareApi.setDrawingCompareAlignmentMode(DrawingCompareContextType.Setup);
     this.drawingCompareApi.setDrawingCompareConfig(null);
     this.navigationFacade.setIsSidebarShown(true);

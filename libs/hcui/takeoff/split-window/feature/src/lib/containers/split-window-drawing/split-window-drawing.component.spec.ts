@@ -29,6 +29,9 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContext, DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { signal } from '@angular/core';
 
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
@@ -41,6 +44,7 @@ describe('SplitWindowDrawingComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
   let annotationsApi: AnnotationsApi;
+  let drawingCompareApi: DrawingCompareApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
@@ -102,6 +106,12 @@ describe('SplitWindowDrawingComponent', () => {
       deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
     });
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      setDrawingCompareAlignmentMode() {},
+      setDrawingCompareConfig() {},
+      activeContext: signal<DrawingCompareContext>({ type: DrawingCompareContextType.None }),
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -116,6 +126,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -835,49 +846,28 @@ describe('SplitWindowDrawingComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode', () => {
-    it('should set the drawing config, set the spinner and drawing compare flag to true and disable Takeoff', () => {
+    it('should set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: false,
-      } as DrawingCompareConfig;
 
-      component.onActivateDrawingCompareMode(drawingConfig);
+      component.onActivateDrawingCompareMode();
 
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toEqual(false);
       expect(component.isSpinnerVisible).toEqual(true);
-      expect(component.isDrawingCompareMode).toEqual(true);
-      expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
-    });
-
-    it('should activate drawing compare mode and set realignMode to true', () => {
-      initComponent();
-      const drawingConfig = {
-        originalDrawing: { id: 'test1' },
-        revisedDrawing: { id: 'test2' },
-        realignMode: true,
-      } as DrawingCompareConfig;
-
-      component.onActivateDrawingCompareMode(drawingConfig);
-
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toEqual(true);
-      expect(component.isSpinnerVisible).toEqual(true);
-      expect(component.isDrawingCompareMode).toBe(true);
       expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
   describe('onDeactivateDrawingCompareMode', () => {
-    it('should set the drawing config to undefined, set the spinner and drawing compare flag to false and enable Takeoff', () => {
+    it('should set the spinner and drawing compare flag to false and enable Takeoff', () => {
+      const drawingCompareApi = TestBed.inject(DrawingCompareApi);
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareAlignmentMode');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareConfig');
+
       initComponent();
       component.onDeactivateDrawingCompareMode();
 
-      expect(component.drawingCompareConfig).toEqual(undefined);
+      expect(drawingCompareApi.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.Setup);
+      expect(drawingCompareApi.setDrawingCompareConfig).toHaveBeenCalledWith(null);
       expect(component.isSpinnerVisible).toEqual(false);
-      expect(component.isDrawingCompareMode).toEqual(false);
       expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(false);
     });
   });
@@ -1105,7 +1095,6 @@ describe('SplitWindowDrawingComponent', () => {
         } as SnackbarConfig;
         const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         fixture.detectChanges();
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1123,7 +1112,6 @@ describe('SplitWindowDrawingComponent', () => {
       } as SnackbarConfig;
       const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1137,7 +1125,6 @@ describe('SplitWindowDrawingComponent', () => {
 
       const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
 
@@ -1149,7 +1136,6 @@ describe('SplitWindowDrawingComponent', () => {
         drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
         const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
         fixture.detectChanges();
 

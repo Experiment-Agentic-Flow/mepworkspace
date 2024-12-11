@@ -14,12 +14,12 @@ export const toggleNewVersionToast = createAction(
 );
 
 export const setDrawingCompareAlignmentMode = createAction(
-  '[Drawing Compare] Drawing Compare Alignment Mode',
+  '[Drawing Compare] Set Drawing Compare Alignment Mode',
   props<{ drawingCompareContextType: DrawingCompareContextType }>()
 );
 
 export const setDrawingCompareMode = createAction(
-  '[Drawing Compare] Drawing Compare Mode',
+  '[Drawing Compare] Set Drawing Compare Mode',
   props<{ isActive: boolean }>()
 );
 

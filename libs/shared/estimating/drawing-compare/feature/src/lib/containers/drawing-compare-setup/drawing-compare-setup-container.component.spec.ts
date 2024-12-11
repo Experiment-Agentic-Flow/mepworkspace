@@ -14,6 +14,8 @@ import { By } from '@angular/platform-browser';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { DrawingCompareContext, DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 
 
 describe('DrawingCompareSetupContainerComponent ', () => {
@@ -25,13 +27,16 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
   beforeEach(async () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      showNewVersionToast$: EMPTY,
       setDrawingCompareMode: () => {},
+      setDrawingCompareConfig: () => {},
+      setDrawingCompareAlignmentMode: () => {},
       toggleNewVersionOverlay: () => {},
       toggleNewVersionToast: () => {},
-      get drawingCompareMode() {
-        return signal(false);
-      },
+      activeContext: signal<DrawingCompareContext>({ type: DrawingCompareContextType.None }),
+      drawingCompareMode: signal<boolean>(false),
+      drawingCompareConfig : signal<DrawingCompareConfig>(null),
+      realignDrawingOverlay : signal<DrawingOverlay>(null),
+      showNewVersionToast: signal<boolean>(false),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -154,9 +159,11 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       expect(component.startDrawingCompare).not.toHaveBeenCalled();
     });
 
-    it('should emit the drawings config if original and revised drawing are selected', () => {
+    it('should set the drawings config if original and revised drawing are selected', () => {
       createComponent();
       jest.spyOn(component.activateDrawingCompareMode, 'emit');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareConfig');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareAlignmentMode');
       component.activeDrawing = <any>{ id: 'abc' };
       component.revisedDrawingForCompare = <any>{ id: 'def' };
       const expected = {
@@ -167,7 +174,9 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       component.compareDrawings();
 
-      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
+      expect(drawingCompareFacade.setDrawingCompareConfig).toHaveBeenCalledWith(expected);
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
+      expect(drawingCompareFacade.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.AlignmentAuto);
     });
 
     [
@@ -206,40 +215,30 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   describe('New version toast', () => {
-    it('should show when showNewVersionToast$ is true', () => {
-      drawingCompareFacade.showNewVersionToast$ = of(true);
+    it('should show when showNewVersionToast is true', () => {
+      drawingCompareFacade.showNewVersionToast = signal(true);
 
       createComponent();
 
-      let toggleResult;
-      component.showNewVersionToast$.subscribe((value) => (toggleResult = value));
-
-      expect(toggleResult).toEqual(true);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeTruthy();
     });
 
-    it('should NOT show when showNewVersionToast$ is false', () => {
-      drawingCompareFacade.showNewVersionToast$ = of(false);
+    it('should NOT show when showNewVersionToast is false', () => {
+      drawingCompareFacade.showNewVersionToast = signal(false);
 
       createComponent();
-      let toggleResult;
-      component.showNewVersionToast$.subscribe((value) => (toggleResult = value));
 
-      expect(toggleResult).toEqual(false);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeFalsy();
     });
 
     it('should close when closeContext is selected', () => {
-      drawingCompareFacade.showNewVersionToast$ = of(false);
+      drawingCompareFacade.showNewVersionToast = signal(false);
       createComponent();
 
       component.closeContext();
-      let toggleResult;
-      component.showNewVersionToast$.subscribe((value) => (toggleResult = value));
 
-      expect(toggleResult).toEqual(false);
       const snackbarElement = fixture.debugElement.query(By.css('#newVersionSnackbar'));
       expect(snackbarElement).toBeFalsy();
     });
@@ -321,9 +320,11 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   });
 
   describe('realignDrawings', () => {
-    it('should emit the drawings config and realignMode', () => {
+    it('should set the drawings config and realignMode', () => {
       createComponent();
       jest.spyOn(component.activateDrawingCompareMode, 'emit');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareConfig');
+      jest.spyOn(drawingCompareFacade, 'setDrawingCompareAlignmentMode');
 
       const drawing1 = {
         id: 'abc',
@@ -345,6 +346,8 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         revisedDrawingId: 'def',
       } as DrawingOverlay;
 
+      drawingCompareFacade.realignDrawingOverlay = signal(overlay);
+
       const expected = {
         originalDrawing: drawing1,
         revisedDrawing: drawing2,
@@ -352,9 +355,11 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       };
 
       component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3];
-      component.realignDrawings(overlay);
+      component.realignDrawings();
 
-      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
+      expect(drawingCompareFacade.setDrawingCompareConfig).toHaveBeenCalledWith(expected);
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
+      expect(drawingCompareFacade.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.AlignmentRealign);
     });
   });
 
