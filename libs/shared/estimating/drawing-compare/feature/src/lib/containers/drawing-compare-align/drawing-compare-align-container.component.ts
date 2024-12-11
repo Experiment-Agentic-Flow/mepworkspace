@@ -1,4 +1,3 @@
-import { DrawingCompareFacade } from './../../../../../data-access/src/lib/+state/drawing-compare.facade';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, signal, ViewChild } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -28,6 +27,7 @@ import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @Component({
   selector: 'mep-drawing-compare-align-container',

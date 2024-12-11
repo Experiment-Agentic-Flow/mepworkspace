@@ -51,6 +51,9 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContext, DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { signal } from '@angular/core';
 
 export default class JestHelper {
   static spyOnAllFunctions(service: any) {
@@ -84,6 +87,7 @@ describe('GraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let annotationsApi: AnnotationsApi;
+  let drawingCompareApi: DrawingCompareApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -208,6 +212,12 @@ describe('GraphicalTakeoffComponent', () => {
       deleteLinkedGroupConfirmed$: new BehaviorSubject(null as AnnotationGroup),
     });
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      setDrawingCompareAlignmentMode() {},
+      setDrawingCompareConfig() {},
+      activeContext: signal<DrawingCompareContext>({ type: DrawingCompareContextType.None }),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -249,6 +259,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -790,7 +801,7 @@ describe('GraphicalTakeoffComponent', () => {
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
     ].forEach((testCase) => {
-      it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId} 
+      it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
@@ -1261,46 +1272,16 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
+    it('should activate drawing compare mode, hide the nav sidebar, and show the loading spinner', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       jest.spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: false,
-      } as DrawingCompareConfig;
 
       jest.spyOn(component, 'onToggleSpinner');
 
-      component.onActivateDrawingCompareMode(drawingConfig);
+      component.onActivateDrawingCompareMode();
 
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(false);
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
-      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
-    });
-
-    it('should activate drawing compare mode and set realignMode to true', () => {
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      jest.spyOn(navigationFacade, 'setIsSidebarShown');
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: true,
-      } as DrawingCompareConfig;
-
-      jest.spyOn(component, 'onToggleSpinner');
-
-      component.onActivateDrawingCompareMode(drawingConfig);
-
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -1309,15 +1290,18 @@ describe('GraphicalTakeoffComponent', () => {
   describe('onDeactivateDrawingCompareMode()', () => {
     it('should always set drawing compare mode to false, reset the drawings to use, show the nav sidebar, and hide the loading spinner', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
+      const drawingCompareApi = TestBed.inject(DrawingCompareApi);
       jest.spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       jest.spyOn(component, 'onToggleSpinner');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareAlignmentMode');
+      jest.spyOn(drawingCompareApi, 'setDrawingCompareConfig');
 
       component.onDeactivateDrawingCompareMode(null);
 
-      expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.drawingCompareConfig).toBeFalsy();
+      expect(drawingCompareApi.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.Setup);
+      expect(drawingCompareApi.setDrawingCompareConfig).toHaveBeenCalledWith(null);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });
@@ -1725,7 +1709,6 @@ describe('GraphicalTakeoffComponent', () => {
         } as SnackbarConfig;
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         fixture.detectChanges();
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1743,7 +1726,6 @@ describe('GraphicalTakeoffComponent', () => {
       } as SnackbarConfig;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
 
@@ -1757,7 +1739,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.isDrawingCompareMode = false;
       fixture.detectChanges();
       const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
 
@@ -1769,7 +1750,6 @@ describe('GraphicalTakeoffComponent', () => {
         drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        component.isDrawingCompareMode = false;
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
         fixture.detectChanges();
 

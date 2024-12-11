@@ -22,6 +22,7 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -32,7 +33,6 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
-  isDrawingCompareMode = false;
   isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
@@ -40,6 +40,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private selectedAnnotationGroup: AnnotationGroup;
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
+
+  readonly DrawingCompareContextType = DrawingCompareContextType;
+  readonly drawingCompareMode = this.drawingCompareApi.activeContext;
 
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
@@ -190,12 +193,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
   onActivateDrawingCompareMode(): void {
     this.isSpinnerVisible = true;
-    this.isDrawingCompareMode = true;
     this.splitWindowDrawingFacade.toggleTakeoff(true);
   }
 
   onDeactivateDrawingCompareMode(): void {
-    this.isDrawingCompareMode = false;
+    this.drawingCompareApi.setDrawingCompareAlignmentMode(DrawingCompareContextType.Setup);
     this.drawingCompareApi.setDrawingCompareConfig(null);
     this.isSpinnerVisible = false;
     this.splitWindowDrawingFacade.toggleTakeoff(false);
