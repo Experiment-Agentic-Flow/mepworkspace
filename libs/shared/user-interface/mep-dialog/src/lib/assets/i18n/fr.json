@@ -16,5 +16,7 @@
   "confirmation": "Confirmation",
   "discardChangesTitle": "Changements dans les rejets ?",
   "discardChangesMessage": "Les modifications apportées ne seront pas sauvegardées",
-  "discardButton": "Rejeter"
+  "discardButton": "Rejeter",
+  "permanentlyDeleteMultipleItems": "Supprimer la saisie",
+  "warningDeleteMultipleItems": "Êtes-vous sûr de vouloir supprimer le(s) élément(s) sélectionné(s) ?"
 }
