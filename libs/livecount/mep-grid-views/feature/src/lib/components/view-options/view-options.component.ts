@@ -68,6 +68,13 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         });
         this.toastService.success(message);
       });
+
+      this.mepGridViewsFacade.saveMepGridViewSuccessEvent$.pipe(takeUntil(this.unsubscribe$)).subscribe((createdView) => {
+        const message = this.translocoService.translate('mepGridViewsFeature.createView.successMessage', {
+          viewName: createdView.name,
+        });
+        this.toastService.success(message);
+      });
   }
 
   ngOnDestroy(): void {

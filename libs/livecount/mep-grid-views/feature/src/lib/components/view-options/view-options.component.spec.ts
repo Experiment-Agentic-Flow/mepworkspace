@@ -36,6 +36,7 @@ describe('ViewOptionsComponent', () => {
       views$: EMPTY,
       selectedView$: EMPTY,
       deletedView$: EMPTY,
+      saveMepGridViewSuccessEvent$: EMPTY
     });
     spyOnAllFunctions(mepGridViewsFacade);
 
@@ -166,5 +167,14 @@ describe('ViewOptionsComponent', () => {
     component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
 
     expect(mepGridViewsFacade.deleteMepGridView).toHaveBeenCalledWith('test-key', component.currentView.id);
+  });
+
+  it('should show toast message when view is saved', () => {
+    const view = { name: 'User View' } as View;
+    mepGridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
+
+    createComponent();
+
+    expect(toastService.success).toHaveBeenCalledWith('mepGridViewsFeature.createView.successMessage');
   });
 });

@@ -56,13 +56,6 @@ export class ViewSelectorComponent implements OnInit, OnDestroy {
       });
 
     this.isGridEdited$ = this.stateService.isGridEdited$;
-
-    this.mepGridViewsFacade.saveMepGridViewSuccessEvent$.pipe(takeUntil(this.unsubscribe$)).subscribe((createdView) => {
-      const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
-        viewName: createdView.name,
-      });
-      this.toastService.success(message);
-    });
   }
 
   ngOnDestroy(): void {
