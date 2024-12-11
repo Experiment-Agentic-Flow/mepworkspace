@@ -91,12 +91,6 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
     this.continue.emit(this.selectedProperties);
   }
 
-  public reset(): void {
-    this.selectedProperties = [];
-    this.uncheckAllCheckboxes();
-    this.mepGrid?.dxGrid?.instance?.deselectAll();
-  }
-
   public ngOnDestroy(): void {
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
@@ -115,9 +109,4 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
     elements.forEach((x) => x?.classList?.remove('dx-state-disabled'));
   }
 
-  private uncheckAllCheckboxes(): void {
-    const cssSelectorForSelectedCheckboxes = '#select-properties-grid dx-check-box.dx-checkbox-checked input';
-    const elements = this.mepGrid.dxGridElementRef.nativeElement?.querySelectorAll(cssSelectorForSelectedCheckboxes);
-    elements.forEach((x: HTMLElement) => x.click());
-  }
 }

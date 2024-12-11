@@ -5,9 +5,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace liveCount_e2e.Helper
+namespace MEP.automation.graphicalTakeoff.Helper
 {
-  public class DownloadHelper
+  public class FileDownloadHelper
   {
     public static long GetDownloadedFileSizeInKb(string downloadedFileName)
     {

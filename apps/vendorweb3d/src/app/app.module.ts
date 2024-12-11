@@ -34,9 +34,7 @@ import { loggerConfig } from './module-configs/logger.config';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
@@ -68,7 +66,7 @@ import { DxToastModule } from 'devextreme-angular';
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], {}),
+    RouterModule.forRoot([], { scrollPositionRestoration: 'enabled' }),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

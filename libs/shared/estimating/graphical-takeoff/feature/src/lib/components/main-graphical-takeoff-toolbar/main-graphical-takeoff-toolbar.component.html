@@ -32,9 +32,8 @@
   <div class="control-section right-separator">
     <mep-toolbar-buttons [dataSource]="nonTakeoffButtonsDataSource"></mep-toolbar-buttons>
   </div>
-  <div class="control-section right-separator" *ngIf="modeTools.length > 0">
-    <mep-canvas-toolbar [readOnly]="noScaleSet()" [tools]="modeTools" (toolSelectedEvent)="onToolSelected($event)">
-    </mep-canvas-toolbar>
+  <div class="control-section right-separator">
+    <mep-toolbar-buttons [dataSource]="modeButtonsDataSource"></mep-toolbar-buttons>
   </div>
   <div class="control-section" *ngIf="drawingTools.length > 0">
     <mep-canvas-toolbar [readOnly]="noScaleSet()" [tools]="drawingTools" (toolSelectedEvent)="onToolSelected($event)">
