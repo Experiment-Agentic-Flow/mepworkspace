@@ -25,7 +25,6 @@ import {
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Store } from '@ngrx/store';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -69,8 +68,7 @@ export class SearchComponent implements OnInit {
     private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
     private route: ActivatedRoute,
-    private popupControlService: PopupControlService,
-    private store: Store
+    private popupControlService: PopupControlService
   ) {}
   items: Product[] = [];
 

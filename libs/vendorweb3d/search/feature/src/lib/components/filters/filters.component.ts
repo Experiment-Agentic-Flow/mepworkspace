@@ -5,6 +5,7 @@ import {
   FilterData,
   Filters,
   DEFAULT_FILTER_VALUE,
+  FERGUSON_FEATURED_LABEL,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -52,7 +53,7 @@ export class FiltersComponent implements OnInit, OnChanges {
 
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
-      this.fergusonFilter = params['fergusonFeatured'];
+      this.fergusonFilter = params[FERGUSON_FEATURED_LABEL];
       this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
   }
@@ -61,9 +62,9 @@ export class FiltersComponent implements OnInit, OnChanges {
     this.fergusonFilter = value;
     this.searchControlService.setIgnoreToggle(false);
     if (this.fergusonFilter) {
-      this.queryParamsService.setFilterQuery('fergusonFeatured', this.fergusonFilter);
+      this.queryParamsService.setFilterQuery(FERGUSON_FEATURED_LABEL, this.fergusonFilter);
     } else {
-      this.queryParamsService.removeQueryParams(['fergusonFeatured']);
+      this.queryParamsService.removeQueryParams([FERGUSON_FEATURED_LABEL]);
     }
   }
   clearFilters(): void {
