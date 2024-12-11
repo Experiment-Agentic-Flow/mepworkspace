@@ -1,4 +1,3 @@
-export * from '../../data-access/src/lib/services/linked-view.service';
 export * from './lib/api-services/shared-estimating-graphical-takeoff-feature.api-service';
 export * from './lib/application-services/state.service';
 export * from './lib/components/add-image/add-image.component';

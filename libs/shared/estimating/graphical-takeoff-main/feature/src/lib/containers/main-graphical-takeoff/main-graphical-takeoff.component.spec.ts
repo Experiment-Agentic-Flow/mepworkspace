@@ -62,6 +62,7 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
+  LinkedViewService,
   SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -79,7 +80,6 @@ import {
   HoverPanelComponent,
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
-  LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   NotifyHandlerOptions,
   QuantityEventData,
