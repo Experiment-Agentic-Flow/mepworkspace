@@ -90,7 +90,7 @@ describe('AddFittingPanelFrameComponent', () => {
   };
 
   let cdr = {
-    detectChanges: jest.fn(),
+    markForCheck: jest.fn(),
   };
 
   const item1: Item = {
@@ -579,38 +579,39 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState.selectedSystem).toBe('test2');
   });
 
-  it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
+  it('should select the first system if the first system is deleted and key is SYSTEM_DELETED_SUCCESS', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true',
+        key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
+        newValue: 'true',
     });
     component.menuItems = [{}, { disabled: false }, { disabled: false }];
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     const system1: SystemInfo = {
-      name: 'test1',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
+        name: 'test1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
     };
     const system2: SystemInfo = {
-      name: 'test2',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
+        name: 'test2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
     };
     component.tempSystemList = [system1, system2];
-    const state : SysqueElectricalState = {
-      systemList: [system1, system2],
-      selectedSystem: 'test2',
-      selectedCategory: 'test'
+    const state: SysqueElectricalState = {
+        systemList: [system1, system2],
+        selectedSystem: 'test1', // Expecting the first system to remain selected
+        selectedCategory: 'test',
     } as unknown as SysqueElectricalState;
+
     const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
     jest.spyOn(component, 'onValueChanged');
     component.addFittingState = state;
@@ -621,61 +622,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
     // Assert
     expect(spy).toHaveBeenCalled();
-    expect(component.addFittingState.selectedSystem).toBe('test2');
-  });
-
-  it('should delete the last system and select the new last system from the updated list and key is SYSTEM_DELETED_SUCCESS', () => {
-    // Arrange
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true',
-    });
-    const system1: SystemInfo = {
-      name: 'test1',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    const system2: SystemInfo = {
-      name: 'test2',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    
-    const system3: SystemInfo = {
-      name: 'test3',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    component.menuItems = [{}, { disabled: false }, { disabled: false }];
-    component.tempSystemList = [system1, system2, system3];
-    const state : SysqueElectricalState = {
-      systemList: [system1, system2],
-      selectedSystem: 'test2',
-      selectedCategory: 'test'
-    } as unknown as SysqueElectricalState;
-    const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
-    jest.spyOn(component, 'onValueChanged');
-    component.addFittingState = state;
-    component.systemInfo$ = of([system1, system2]);
-
-    // Act
-    component.storageEventListener(event);
-
-    // Assert
-    expect(spy).toHaveBeenCalled();
-    expect(component.addFittingState.selectedSystem).toBe('test2');
+    expect(component.addFittingState.selectedSystem).toBe('test1');
   });
 
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
@@ -733,6 +680,65 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState.selectedSystem).toBe('test1');
   });
 
+  it('should delete the last system and select the new last system from the updated list and key is SYSTEM_DELETED_SUCCESS', () => {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      newValue: 'true',
+    });
+    const system1: SystemInfo = {
+      name: 'test1',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    const system2: SystemInfo = {
+      name: 'test2',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+    const system3: SystemInfo = {
+      name: 'test3',
+      unitType: '',
+      id: '',
+      inVisibility: '',
+      systemShape: '',
+      isHangerEnabled: false,
+      isClearance: false,
+    };
+  
+    component.menuItems = [{}, { disabled: false }, { disabled: false }];
+    component.tempSystemList = [system1, system2, system3];
+    const state: SysqueElectricalState = {
+      systemList: [system1, system2], // simulate system3 was deleted
+      selectedSystem: 'test2',
+      selectedCategory: 'test',
+    } as unknown as SysqueElectricalState;
+  
+    const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
+    jest.spyOn(component, 'onValueChanged');
+    
+    // Set the index of the system being deleted to the last one (system3 at index 2)
+    component.selectedSystemIndex = 2;
+  
+    component.addFittingState = state;
+    component.systemInfo$ = of([system1, system2]);
+  
+    // Act
+    component.storageEventListener(event);
+  
+    // Assert
+    expect(spy).toHaveBeenCalled();
+    expect(component.addFittingState.selectedSystem).toBe('test2'); // The new last system
+  });  
+
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
@@ -741,6 +747,7 @@ describe('AddFittingPanelFrameComponent', () => {
     });
     component.menuItems = [{}, { disabled: false }, { disabled: false }];
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
+    
     let systems: SystemInfo[] = [
       {
         name: 'test',
@@ -761,7 +768,7 @@ describe('AddFittingPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-
+  
     let renamedSystems: SystemInfo[] = [
       {
         name: 'test',
@@ -782,20 +789,25 @@ describe('AddFittingPanelFrameComponent', () => {
         isClearance: false,
       },
     ];
-    const state : SysqueElectricalState = {
+  
+    const state: SysqueElectricalState = {
       systemList: renamedSystems,
-      selectedCategory: 'test'
+      selectedCategory: 'test',
     } as unknown as SysqueElectricalState;
+  
     const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
     const onValueChangedSpy = jest.spyOn(component, 'onValueChanged');
+  
     component.systemInfo$ = of(systems);
-
     component.tempSystemList = systems;
     component.addFittingState.systemList = renamedSystems;
-
+  
+    // Set the selectedSystemIndex to the index of the renamed system (originally 'test2' at index 1)
+    component.selectedSystemIndex = 1;
+  
     // Act
     component.storageEventListener(event);
-
+  
     // Assert
     expect(spy).toHaveBeenCalled();
     expect(onValueChangedSpy).toHaveBeenCalledWith({

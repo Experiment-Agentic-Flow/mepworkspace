@@ -92,6 +92,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   private updateData(): void {
     this.systemInfo$ = of(this.state.systemList);
     this.system = this.state.selectedSystem;
+    this.defaultCategory = this.state.selectedCategory;
     this.categoryList$ = of(this.state.categoryList);
     this.fittingList$ = of(this.state.fittingList);
     const copiedItemList = this.copyPasteService.getCopiedItemsList();
@@ -106,7 +107,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingList = this.state.fittingList;
     this.defaultCategory = this.state.selectedCategory;
     this.state.selectedSystem = this.system;
-    this.cd.detectChanges();
+    this.cd.markForCheck();
   }
 
   public ngOnDestroy(): void {
@@ -172,7 +173,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
       this.sysqueStateService.updateDestProperty('fittingList', this.fittingList);
     });
    
-    this.cd.detectChanges();
+    this.cd.markForCheck();
   }
 
   public resetItemStyle(item: Item, isCancel: boolean): void {
