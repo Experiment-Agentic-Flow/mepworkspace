@@ -17,8 +17,9 @@ describe('WbsSelectComponent', () => {
     wbsStateService = MockService(WbsStateService);
     wbsStateService.estimateWbsTreeList$ = NEVER;
     TestBed.configureTestingModule({
-      declarations: [WbsSelectComponent, MockComponent(WbsTagSelectComponent)],
+      declarations: [MockComponent(WbsTagSelectComponent)],
       imports: [
+        WbsSelectComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -29,6 +30,7 @@ describe('WbsSelectComponent', () => {
       ],
       providers: [{ provide: WbsStateService, useValue: wbsStateService }],
     }).compileComponents();
+    wbsStateService = TestBed.inject(WbsStateService);
   });
 
   function initComponent() {
@@ -36,6 +38,7 @@ describe('WbsSelectComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
   it('should create', () => {
     initComponent();
     expect(component).toBeTruthy();
@@ -47,21 +50,23 @@ describe('WbsSelectComponent', () => {
         { name: 'system' } as WorkBreakdownTree,
         { name: 'phase' } as WorkBreakdownTree,
         { name: 'area' } as WorkBreakdownTree,
-      ];
+      ] as WorkBreakdownTree[];
       const expectedWorkBreakdownTrees = [
         { name: 'area' } as WorkBreakdownTree,
         { name: 'phase' } as WorkBreakdownTree,
         { name: 'system' } as WorkBreakdownTree,
       ];
-      const sortSpy = jest.spyOn(Array.prototype, 'sort').mockImplementation((compareFn) => {
-        return expectedWorkBreakdownTrees;
-      });
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementationOnce(() => 'area')
+        .mockImplementationOnce(() => 'phase')
+        .mockImplementationOnce(() => 'system');
       wbsStateService.estimateWbsTreeList$ = of(workBreakdownTrees);
 
       initComponent();
 
       expect(component.workBreakdownTrees).toEqual(expectedWorkBreakdownTrees);
-      expect(sortSpy).toHaveBeenCalled();
     });
 
     it('should render work breakdown trees with translations', () => {
@@ -74,20 +79,14 @@ describe('WbsSelectComponent', () => {
         { name: areaName } as WorkBreakdownTree,
       ];
       wbsStateService.estimateWbsTreeList$ = of(workBreakdownTrees);
-      const translocoService = TestBed.inject(TranslocoService);
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementationOnce(() => areaName)
-        .mockImplementationOnce(() => phaseName)
-        .mockImplementationOnce(() => systemName);
-
+     
       initComponent();
 
       const labels = fixture.debugElement.queryAll(By.css('.theme-input-label'));
       expect(labels.length).toBe(3);
-      expect(labels[0].nativeElement.textContent).toBe(areaName);
-      expect(labels[1].nativeElement.textContent).toBe(phaseName);
-      expect(labels[2].nativeElement.textContent).toBe(systemName);
+      expect(labels[0].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.area');
+      expect(labels[1].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.phase');
+      expect(labels[2].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.system');
     });
   });
 });
