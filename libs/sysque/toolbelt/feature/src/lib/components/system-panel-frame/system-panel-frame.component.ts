@@ -649,7 +649,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          console.log(this.selectedSystemIndex);
           this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState, this.selectedSystemIndex);
           this.cd.markForCheck();
         }

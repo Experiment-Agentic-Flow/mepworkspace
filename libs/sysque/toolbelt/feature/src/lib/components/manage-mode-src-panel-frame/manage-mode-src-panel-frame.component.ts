@@ -85,7 +85,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     localStorage.setItem(GlobalConstants.MANAGE_MODE_WINDOW, 'true');
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
+    this.sysqueStateService.setManageSrcState(this.sysqueStateService.getElectricalState());
+    this.sysqueStateService.manageSrc$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
         this.state = state;
         this.updateData();
@@ -120,8 +121,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingList$ = of(this.fittingList);
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RenameSystem, disabled: this.state.selectedSystem === '' },
+      { label: GlobalConstants.DeleteSystem, disabled: this.state.selectedSystem === '' },
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
@@ -176,9 +177,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     if (value === undefined || value === '') return;
 
     this.clearFittingsAndCategories();
-    this.sysqueStateService.updateProperty('selectedSystem', value);
+    this.sysqueStateService.updateSrcProperty('selectedSystem', value);
 
-    [1, 2].forEach((index) => (this.menuItems[index].disabled = this.system === ''));
+    [1, 2].forEach((index) => (this.menuItems[index].disabled = this.state.selectedSystem === ''));
 
     this.retrieveCategories(value as string);
     this.setDefaultCategoryAndFittingList();
@@ -197,7 +198,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.pipe(take(1)).subscribe((categories) => {
-      this.sysqueStateService.updateProperty('categoryList', categories);
+      this.sysqueStateService.updateSrcProperty('categoryList', categories);
       this.state.categoryList = categories;
     });
   }
@@ -209,7 +210,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         switchMap((categories) => {
           if (categories && categories.length > 0) {
             this.defaultCategory = categories[0].tabName;
-            this.sysqueStateService.updateProperty('selectedCategory', this.defaultCategory);
+            this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
 
             const isElectricalCategory = this.electricalCategoryNames.includes(this.defaultCategory.toLocaleLowerCase());
         
@@ -225,7 +226,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       )
       .subscribe((data) => {
         if (!data) {
-          this.sysqueStateService.updateProperty('fittingList', []);
+          this.sysqueStateService.updateSrcProperty('fittingList', []);
           this.fittingList = [];
           this.updateState();
         } else {
@@ -235,7 +236,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
               tooltipItems: this.facade.getTooltipItemInfo(item, this.defaultCategory),
             };
           });
-          this.sysqueStateService.updateProperty('fittingList', fittingList);
+          this.sysqueStateService.updateSrcProperty('fittingList', fittingList);
           this.fittingList = fittingList;
           this.updateState();
         }
@@ -247,9 +248,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.clearFittingsAndCategories();
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.sysqueStateService.updateProperty('fittingList', response);
+      this.sysqueStateService.updateSrcProperty('fittingList', response);
       this.fittingList = response;
-      this.sysqueStateService.updateProperty('selectedCategory', e.value);
+      this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
       this.defaultCategory = e.value;
       this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
         this.state.selectedCategory.toLocaleLowerCase()
@@ -338,7 +339,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE:
         const data = JSON.parse(event.newValue);
-        this.sysqueStateService.setElectricalState(data);
+        this.sysqueStateService.setManageSrcState(data);
         this.fittingList$ = of(this.state.fittingList);
         this.cd.detectChanges();
         break;
@@ -430,11 +431,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventCreateSystem(): void {
     // Select the newly created system
-    this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
+    this.state = this.sysqueStateService.getManageSrcState();
+    const newSystem = this.state.systemList[this.state.systemList.length - 1].name;
+    this.state.selectedSystem = newSystem;
 
     // Update the state
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
-    this.sysqueStateService.updateProperty('selectedSystem', this.state.selectedSystem);
     this.onValueChanged({
       value: this.state.selectedSystem,
       event: 'create',
@@ -456,7 +458,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   
     // Update the state and notify listeners
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
-    this.sysqueStateService.updateProperty('selectedSystem', this.state.selectedSystem);
     this.onValueChanged({
       value: this.state.selectedSystem,
       event: 'rename',
@@ -481,7 +482,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         this.state.selectedSystem = currentSystemList[0].name;
     }
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
-    this.sysqueStateService.updateProperty('selectedSystem', this.state.selectedSystem);
     // Update the state
     this.onValueChanged({
         value: this.state.selectedSystem,
