@@ -84,6 +84,7 @@
   .product-image {
     margin-right: 15px;
     max-width: 65px;
+    min-width: 70px;
 
     img {
       width: 100%;
@@ -95,7 +96,7 @@
   .product-info {
     overflow: hidden;
     white-space: nowrap;
-    width: 60%;
+    width: 100%;
 
     @media screen and (max-width: 767px) {
       @include fx-flex-width(70%);
@@ -155,6 +156,9 @@
   }
 
   .product-quantity-container {
+    color: $col_trimble_brand_neutral_gray;
+    font-weight: $font-weight-semi-bold;
+
     @media screen and (max-width: 767px) {
       display: none !important;
     }
