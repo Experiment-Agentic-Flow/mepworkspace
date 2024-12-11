@@ -330,7 +330,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     linkedViewService = MockService(LinkedViewService, {
       get linkingProgress$() {
         return of(LinkedViewStep.notStarted);
-      }
+      },
     });
     jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
 
@@ -647,7 +647,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       toolSignal.set({ name: AnnotationGroupType.image } as CanvasTool);
       fixture.detectChanges();
-      
+
       expect(component.isOpenAddImage).toBeTrue();
     });
   });
@@ -1706,35 +1706,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onNotifyUser(event);
 
           expect(adderModeSpy).toHaveBeenCalledWith(false);
-        });
-      });
-
-      describe('linkedViewPointPlaced Callback', () => {
-        it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
-        absolutePanY and zoomValue in the viewport and call linkAdded on the linkedViewService`, () => {
-          const annotationGroup = {
-            id: 'group_123',
-            drawingId: 'draw_123',
-          } as AnnotationGroup;
-          jest.spyOn(linkedViewService, 'linkAdded');
-          jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
-
-          createComponent();
-          component.activeDrawing = <any>{ id: 'draw_123' };
-          const event = {
-            name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
-            data: {
-              linkData: [{ id: 123456, groupId: 'group_123', groupType: 'linkedView' }],
-              viewport: { zoomValue: 123, absolutePanX: 456, absolutePanY: 789 },
-            },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-
-          expect(linkedViewService.linkAdded).toHaveBeenCalledWith(
-            expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }),
-            { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }
-          );
         });
       });
 

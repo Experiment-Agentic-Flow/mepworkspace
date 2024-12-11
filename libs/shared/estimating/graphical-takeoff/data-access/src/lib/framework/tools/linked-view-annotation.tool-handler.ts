@@ -1,14 +1,22 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  LinkedViewAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLinkedViewAnnotation,
   LinkedViewAnnotationTool,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { take } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import CallbackInvoker from '../core/callback-invoker';
+import { LinkedViewService } from '../../services/linked-view.service';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
@@ -17,9 +25,6 @@ import { CanvasToolHandler } from './tool.handler';
 /**
  * Creates a link between annotations on the same or different drawings. This tool creates a hover status for the link
  * point that is captured in the cursor events handler.
- *
- * Callbacks:
- *            CANVAS_CALLBACK_NAME.linkedViewPointPlaced
  */
 @Injectable({
   providedIn: 'root',
@@ -30,10 +35,19 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
   constructor(
     private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private annotationSerializer: AnnotationSerializer,
+    private annotationsApi: AnnotationsApi,
+    private linkedViewService: LinkedViewService,
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
+
+  private activeDrawing = this.drawingsApi.selectedDrawing;
+  private selectedEstimateId = this.estimatesApi.selectedEstimateId;
+  private selectedSubJob = this.estimatesApi.selectedSubJob;
 
   protected getDefaultOptions() {
     return {
@@ -74,9 +88,31 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     ActiveCanvas.canvas.add(linkedView);
     this.currentLinkAnnotations.push(linkedView);
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.linkedViewPointPlaced, {
-      linkData: [this.dataSerializer.serializeObject(linkedView)],
-      viewport: ActiveCanvas.backgroundCanvas.getCanvasPanZoom(),
+    const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+    const linkData = this.dataSerializer.serializeObject(linkedView);
+
+    this.annotationsApi.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
+      const existingGroup = annotationGroups.find(
+        (g) => g.id === linkData.groupId
+      ) as AnnotationGroup<LinkedViewAnnotation>;
+
+      this.linkedViewService.linkAdded(
+        this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
+          [linkData],
+          this.activeDrawing().id,
+          this.selectedEstimateId(),
+          this.selectedSubJob()?.id,
+          existingGroup
+        ),
+        {
+          a: viewport.zoomValue,
+          b: 0,
+          c: 0,
+          d: viewport.zoomValue,
+          tx: viewport.absolutePanX,
+          ty: viewport.absolutePanY,
+        }
+      );
     });
 
     ActiveCanvas.canvas.requestRenderAll();
