@@ -87,6 +87,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
     this.IsCopyCategory = false;
     this.updateData();
     this.facade.setManageModeDestinationState(this.state);
+    this.retrieveCategories(this.state.selectedSystem);
+    this.setDefaultCategoryAndFittingList();
   }
 
   private updateData(): void {

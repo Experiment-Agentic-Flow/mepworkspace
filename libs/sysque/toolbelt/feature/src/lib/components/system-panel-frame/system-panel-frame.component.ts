@@ -580,7 +580,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.facade.updateLocalStorage(GlobalConstants.ACRYLIC_SURFACE, true);
     this.acrylicSurfaceService.show();
     let sysquePopupConfig = new SysquePopupConfig();
-    console.log(this.dockedState);
     switch (item) {
       case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
@@ -638,12 +637,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.systemOperationsService.createSystem(this.stateSystemInfo$, this.dockedState);
+          this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
           this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState, this.selectedSystemIndex);
+          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState, (this.selectedSystemIndex - 1));
           this.cd.markForCheck();
         }
         break;

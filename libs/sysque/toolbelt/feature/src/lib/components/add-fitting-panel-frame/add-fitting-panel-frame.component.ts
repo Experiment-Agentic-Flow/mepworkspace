@@ -114,6 +114,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     this.tempSystemList = this.addFittingState.systemList;
     this.clearFittingsAndCategories();
+    this.retrieveCategories(this.addFittingState.selectedSystem);
     this.updateData();
     this.updateCopyPasteValues();
   }
