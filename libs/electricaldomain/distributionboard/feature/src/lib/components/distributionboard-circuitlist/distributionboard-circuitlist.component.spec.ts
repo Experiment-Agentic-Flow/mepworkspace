@@ -1,14 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DeviceCombinationEntityByLocationId, NavigationServiceAction, ProtectiveDevice, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombinationEntityByLocationId, ProtectiveDevice, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { MockService } from 'ng-mocks';
 import { getDeviceName } from '../../../../../../common/data-access/src/lib/common.functions';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DeviceNamePart, DistributionboardCircuitlistComponent } from './distributionboard-circuitlist.component';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 
 describe('DistributionboardCircuitlistComponent', () => {
   let component: DistributionboardCircuitlistComponent;
@@ -25,7 +26,14 @@ describe('DistributionboardCircuitlistComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         DistributionboardCircuitlistComponent,
-        RouterModule.forRoot([])
+        RouterModule.forRoot([]),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
       ],
       providers: [
         { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub },
