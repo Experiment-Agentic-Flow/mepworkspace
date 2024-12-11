@@ -14,7 +14,7 @@ export class RightClickMenuUpdater {
   private id = 0;
   private sysqueGaugeVariable = '';
   private releaseVersion = '';
-  private excludedVersion = '11.4';
+  private excludedVersions = [ '11.4', '11.4.1' ];
 
   public menuItemsUpdate(
     item: Item,
@@ -109,7 +109,7 @@ export class RightClickMenuUpdater {
       } else {
         this.dockableForSelectedShapes(item, defaultCategory, selectedCategory);
       }
-      if(this.releaseVersion && this.releaseVersion !== this.excludedVersion) {
+      if(this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion)) {
         this.menuItems.push({ text: 'Report Issue' })
       }
     }

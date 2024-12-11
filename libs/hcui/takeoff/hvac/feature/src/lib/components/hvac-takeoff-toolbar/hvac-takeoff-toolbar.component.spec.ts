@@ -69,7 +69,7 @@ describe('HvacTakeoffToolbarComponent', () => {
     it('should emit an activeToolbarOptionChange event with toolbar option clicked', () => {
       fixture = TestBed.createComponent(HvacTakeoffToolbarComponent);
       component = fixture.componentInstance;
-      spyOn(component.activeToolbarOptionChange, 'emit');
+      jest.spyOn(component.activeToolbarOptionChange, 'emit');
       fixture.detectChanges();
       
       component.onHvacTakeoffToolbarItemClick(HvacTakeoffToolbarOptions.Takeoff);
