@@ -12,7 +12,6 @@ import { estimatesQuery } from './estimates.selectors';
 })
 export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
-  loaded = toSignal(this.loaded$);
   allEstimatesInfo$ = this.store.select(estimatesQuery.getEstimatesInfo);
 
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
