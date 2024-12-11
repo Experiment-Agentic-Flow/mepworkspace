@@ -107,6 +107,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public wireSpecList: string[] = [];
   public hangerNeededLabel = GlobalConstants.HangerNeeded;
   public applyToSelectionButton = GlobalConstants.ApplyToSelection;
+  public selectedSystemIndex: number;
 
   //#region Copy/Paste members
 
@@ -227,6 +228,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.acrylicSurfaceService.hide();
+    this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
   }
 
   public async onHangerValueChanged(event: any): Promise<void> {
@@ -578,6 +580,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.facade.updateLocalStorage(GlobalConstants.ACRYLIC_SURFACE, true);
     this.acrylicSurfaceService.show();
     let sysquePopupConfig = new SysquePopupConfig();
+    console.log(this.dockedState);
     switch (item) {
       case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
@@ -640,13 +643,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState);
+          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState, this.selectedSystemIndex);
           this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState);
+          console.log(this.selectedSystemIndex);
+          this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState, this.selectedSystemIndex);
           this.cd.markForCheck();
         }
         break;
