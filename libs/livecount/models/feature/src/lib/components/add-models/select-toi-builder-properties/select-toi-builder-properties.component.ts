@@ -15,7 +15,6 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
   @Input() selectedProperties: PropertyInfo[];
   description: string;
   warningMessage: string;
-  properties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
 
   constructor(private translocoService: TranslocoService) {
@@ -24,7 +23,7 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
   }
 
   ngOnChanges() {
-    this.properties = this.selectedProperties;
+    this.reconcileSelectedProperties();
   }
 
   cancel() {
@@ -39,8 +38,11 @@ export class SelectToiBuilderPropertiesComponent implements OnChanges {
     this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
   }
 
-  public reset(): void {
-    this.selectedToiBuilderProperties = [];
+  //This is included to update the selectedTOIBuilderProperties if any changes are made to the selected properties using the back button.
+  reconcileSelectedProperties() {
+    this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((existingProperty) =>
+      this.selectedProperties.some((selectedProperty) => selectedProperty.id === existingProperty)
+    );
   }
 
 }
