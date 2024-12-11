@@ -68,9 +68,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator select items and open create typical dialog")]
     public void WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(2);
     }
 
@@ -101,9 +99,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator deletes an item from typical item grid")]
     public void WhenTheEstimatorDeletesAnItemFromTypicalItemGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(2);
       _typicalsHelper.DeleteItemFromTypicalItemsGrid(0,1);
     }
@@ -144,9 +140,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical")]
     public void WhenTheEstimatorCreatesATypical()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.CreateTypical(2, typicalsDataList[0], wbsAreaTag);
     }
 
@@ -170,9 +164,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void GivenTheEstimatorCreatesAnEstimateWithWbsTagAndItemsInFullScreen()
     {
       _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
-      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
-      _estimateWbsHelper.AddWBSTag(wbsAreaTag, 0);
-      _navigationMenuPage.ClickTakeoffLink();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0,wbsAreaTag);
     }
 
     [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
@@ -186,9 +178,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void GivenTheEstimatorCreatesAnEstimateWithItemsAndTypical()
     {
       _commonHelper.CommonStepsToCreateEstimateWithItems();
-      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
-      _estimateWbsHelper.AddWBSTag(wbsAreaTag, 0);
-      _navigationMenuPage.ClickTakeoffLink();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
       WhenTheEstimatorCreatesATypical();
     }
 
@@ -311,6 +301,86 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Phase", wbsPhaseTag, EstimateItemsDataList[1]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Given(@"the estimator creates an estimate with wbs,count only length only assembly items in full screen")]
+    public void GivenTheEstimatorCreatesAnEstimateWithWbsCountOnlyLengthOnlyAssemblyItemsInFullScreen()
+    {
+      _commonHelper.CommonStepsToCreateEstimateWithCountOnlyLengthOnlyAssemblyInFullscreen();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
+    }
+
+    [When(@"the estimator creates a typical with count only length only assembly items")]
+    public void WhenTheEstimatorCreatesATypicalWithCountOnlyLengthOnlyAssemblyItems()
+    {
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _typicalsHelper.CreateTypical(2, typicalsDataList[5], wbsAreaTag);
+    }
+
+    [Then(@"created typical with count only length only assembly item should be displayed in audit trail grid")]
+    public void ThenCreatedTypicalWithCountOnlyLengthOnlyAssemblyItemShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[5], 0);
+    }
+
+    [Given(@"the estimator creates an estimate with wbs,count only lnc assembly items in full screen")]
+    public void GivenTheEstimatorCreatesAnEstimateWithWbsCountOnlyLncAssemblyItemsInFullScreen()
+    {
+      _commonHelper.CommonStepsToCreateEstimateWithCountOnlyLnCAssemblyInFullscreen();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
+    }
+
+    [When(@"the estimator creates a typical with count only lnc assembly items")]
+    public void WhenTheEstimatorCreatesATypicalWithCountOnlyLncAssemblyItems()
+    {
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _typicalsHelper.CreateTypical(2, typicalsDataList[6], wbsAreaTag);
+    }
+
+    [Then(@"created typical with count only lnc assembly item should be displayed in audit trail grid")]
+    public void ThenCreatedTypicalWithCountOnlyLncAssemblyItemShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[6], 0);
+    }
+
+    [Given(@"the estimator creates an estimate with wbs,length only lnc assembly items in full screen")]
+    public void GivenTheEstimatorCreatesAnEstimateWithWbsLengthOnlyLncAssemblyItemsInFullScreen()
+    {
+      _commonHelper.CommonStepsToCreateEstimateWithLengthOnlyLnCAssemblyInFullscreen();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
+    }
+
+    [When(@"the estimator creates a typical with length only lnc assembly items")]
+    public void WhenTheEstimatorCreatesATypicalWithLengthOnlyLncAssemblyItems()
+    {
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _typicalsHelper.CreateTypical(2, typicalsDataList[7], wbsAreaTag);
+    }
+
+    [Then(@"created typical with length only lnc assembly item should be displayed in audit trail grid")]
+    public void ThenCreatedTypicalWithLengthOnlyLncAssemblyItemShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[7], 0);
+    }
+
+    [Given(@"the estimator creates a typical with assembly items in full screen")]
+    public void GivenTheEstimatorCreatesATypicalWithAssemblyItemsInFullScreen()
+    {
+      _commonHelper.CommonStepsToCreateEstimateWithAssemblyItemsInFullscreen();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
+      WhenTheEstimatorCreatesATypical();
+    }
+
+    [When(@"the estimator adds assembly item to existing typical")]
+    public void WhenTheEstimatorAddsAssemblyItemToExistingTypical()
+    {
+      _typicalsHelper.AddItemToExistingTypical(1, typicalsDataList[8]);
+    }
+
+    [Then(@"typical added with assembly should be updated in audit trail grid")]
+    public void ThenTypicalAddedWithAssemblyShouldBeUpdatedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[8], 0);
     }
   }
 }

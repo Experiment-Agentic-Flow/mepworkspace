@@ -677,7 +677,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.startDeleteTakeoff({
       estimateLineItemId: estimateLineItem.id,
-      annotationGroupId: estimateLineItem.annotationGroupId,
+      annotationGroupIdList: estimateLineItem.annotationGroupId ? [estimateLineItem.annotationGroupId] : null,
       estimateId: estimateLineItem.estimateId,
     });
     this.onToggleSpinner(true);

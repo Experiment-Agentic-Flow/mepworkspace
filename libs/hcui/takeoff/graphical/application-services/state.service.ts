@@ -35,7 +35,7 @@ export abstract class StateService {
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    annotationGroupIdList: string[];
     estimateId: string;
   });
 
