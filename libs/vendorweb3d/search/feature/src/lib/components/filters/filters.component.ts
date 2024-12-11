@@ -23,6 +23,7 @@ export class FiltersComponent implements OnInit, OnChanges {
   filtersData: FilterData[];
   showClearBtn = false;
   containerWidth: number;
+  fergusonFilter = false;
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -51,16 +52,20 @@ export class FiltersComponent implements OnInit, OnChanges {
 
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
-      this.showClearBtn = FILTERS_TYPES.some(
-        (type) =>
-          type in params &&
-          this.filtersData.some(
-            (filter) => filter.type === type && filter.data.some((filterItem) => filterItem.key === params[type])
-          )
-      );
+      this.fergusonFilter = params['fergusonFeatured'];
+      this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
   }
 
+  switchFergusonFilter(value: boolean): void {
+    this.fergusonFilter = value;
+    this.searchControlService.setIgnoreToggle(false);
+    if (this.fergusonFilter) {
+      this.queryParamsService.setFilterQuery('fergusonFeatured', this.fergusonFilter);
+    } else {
+      this.queryParamsService.removeQueryParams(['fergusonFeatured']);
+    }
+  }
   clearFilters(): void {
     this.searchControlService.setIgnoreToggle(false);
     this.queryParamsService.removeQueryParams(FILTERS_TYPES);
