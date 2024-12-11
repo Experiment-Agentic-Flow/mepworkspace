@@ -67,6 +67,11 @@
 
                 <!-- SocketIsForSpecificEquipment -->
                 <!-- Sometimes this property is named "SocketIdentified" -->
+                @let socketIsForSpecificEquipmentMessage =
+                    (loadFacade.fetchedRegulation$ | async) == REGULATION.Nen || regulation == REGULATION.Nen2020
+                    ? t('socketIsForSpecificEquipmentNen')
+                    : t('socketIsForSpecificEquipmentNotNen');
+
                 <div *ngIf="showSocketIsForSpecificEquipment()" style="padding-bottom:10px;">
                     <modus-checkbox id="socketIsForSpecificEquip" #socketIsForSpecificEquipment
                         [checked]="loadType!.socketIsForSpecificEquipment"
@@ -76,6 +81,11 @@
                 </div>
 
                 <!-- 30mARcdIsRequiredMessage -->
+                @let is30mARcdRequiredMessage =
+                    (loadFacade.is30mARcdRequired$ | async) == true || null || undefined
+                    ? t('is30mARcdRequired')
+                    : t('is30mARcdNotRequired');
+                
                 <div *ngIf="show30mARcdIsRequiredMessage()">
                     <div id="30mARcdIsRequiredMessage" class="protectionMessage">
                         {{is30mARcdRequiredMessage}}
@@ -104,6 +114,11 @@
                 </div>
 
                 <!-- AfddIsRequiredMessage -->
+                @let isAfddRequiredMessage =
+                    (loadFacade.isAfddRequired$ | async) == true || null || undefined
+                    ? t('isAfddRequired')
+                    : t('isAfddNotRequired');
+                
                 <div *ngIf="showAfddIsRequiredMessage()">
                     <div id="afddIsRequiredMessage" class="protectionMessage">
                         {{isAfddRequiredMessage}}

@@ -17,6 +17,7 @@ import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable, of } from 'rxjs';
 import { loader } from '../../transloco.scope';
+import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 
 defineCustomElements();
 @Component({
@@ -54,8 +55,7 @@ export class LoadComponent implements OnInit {
     private loadFacade: LoadFacade,
     private readonly store: Store<LoadEntity>,
     private route: ActivatedRoute,
-    translocoService: TranslocoService
-  ) {
+    translocoService: TranslocoService) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
@@ -63,18 +63,8 @@ export class LoadComponent implements OnInit {
     this.load = {} as ViewLoad;
     this.loadEntity = {} as LoadEntity;
 
-    let defaultLang = 'en';
-    translocoService.setDefaultLang(defaultLang);
-    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: defaultLang });
-
-    let lang = route.snapshot.queryParamMap.get('lang') ?? defaultLang;
-
-    if (!translocoService.isLang(lang)) {
-      console.log('Language does not exist:', lang);
-      lang = defaultLang;
-    }
-
-    translocoService.setActiveLang(lang);
+    let lang = route.snapshot.queryParamMap.get('lang') ?? "";
+    setupTransloco(translocoService, lang);
     console.log('Load Language set to: ', translocoService.getActiveLang());
   }
 

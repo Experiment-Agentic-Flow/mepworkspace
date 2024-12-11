@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
 import { MatSelectModule } from '@angular/material/select';
 import {
   LoadEntity, LoadFacade, LoadType, LoadTypeOptions,
@@ -15,10 +14,7 @@ import {
 import { Store } from '@ngrx/store';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { loader } from '../../transloco.scope';
-import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-load-type',
@@ -32,12 +28,6 @@ import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib
     MatSelectModule,
     TranslocoDirective
   ],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-    }),
-  ],
 })
 export class LoadTypeComponent implements OnInit {
   loadType: LoadType | undefined;
@@ -46,21 +36,11 @@ export class LoadTypeComponent implements OnInit {
   is30mARcdRequired: boolean | null | undefined;
   isAfddRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
-  socketIsForSpecificEquipmentMessage: string;
-  is30mARcdRequiredMessage: string;
-  isAfddRequiredMessage: string;
+
+  REGULATION = Regulation;
 
   constructor(
-    private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>,
-    route: ActivatedRoute,
-    private translocoService: TranslocoService) {
-
-    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
-    setupTransloco(translocoService, lang);
-
-    this.socketIsForSpecificEquipmentMessage = this.translocoService.translate("load.type.SocketIsForSpecificEquipmentNotNenMessage");
-    this.is30mARcdRequiredMessage = this.translocoService.translate("load.type.is30mARcdRequired");
-    this.isAfddRequiredMessage = this.translocoService.translate("load.type.isAfddRequired");
+    public loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
 
     this.isValidLengthToFirstFitting = true;
     this.initialize();
@@ -90,31 +70,16 @@ export class LoadTypeComponent implements OnInit {
       if (regulation !== null && regulation !== undefined) {
         this.regulation = regulation;
       }
-
-      this.socketIsForSpecificEquipmentMessage =
-        regulation == Regulation.Nen || regulation == Regulation.Nen2020
-          ? this.translocoService.translate("load.type.socketIsForSpecificEquipmentNen")
-          : this.translocoService.translate("load.type.socketIsForSpecificEquipmentNotNen");
     });
 
     this.loadFacade.is30mARcdRequired$.subscribe(is30mARcdRequired => {
       //console.log('%cIn is30mARcdRequired$', 'background: black; color: LightGreen');
       this.is30mARcdRequired = is30mARcdRequired;
-
-      this.is30mARcdRequiredMessage =
-        is30mARcdRequired
-          ? this.translocoService.translate("load.type.is30mARcdRequired")
-          : this.translocoService.translate("load.type.is30mARcdNotRequired");
     });
     
     this.loadFacade.isAfddRequired$.subscribe(isAfddRequired => {
       //console.log('%cIn isAfddRequired$', 'background: black; color: LightGreen');
       this.isAfddRequired = isAfddRequired;
-
-      this.isAfddRequiredMessage =
-      isAfddRequired
-          ? this.translocoService.translate("load.type.isAfddRequired")
-          : this.translocoService.translate("load.type.isAfddNotRequired");
     });
   }
 
