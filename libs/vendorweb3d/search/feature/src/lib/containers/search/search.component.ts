@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
-import { Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { CartViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
@@ -25,7 +25,6 @@ import {
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Store } from '@ngrx/store';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -40,6 +39,9 @@ export class SearchComponent implements OnInit {
   toggleTreeView$: Observable<boolean>;
   gridColumnCount$: Observable<number>;
 
+  cartViewTypes = CartViewTypes;
+  cartViewType: string = CartViewTypes.gridView;
+
   productListConfig: ProductListConfig = PRODUCT_SEARCH_CONFIG;
   pageNumber = 1;
   searchKey = '';
@@ -50,6 +52,7 @@ export class SearchComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
+  items: Product[] = [];
   filtersData: Filters;
   productDetails$: Observable<any>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -69,10 +72,8 @@ export class SearchComponent implements OnInit {
     private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
     private route: ActivatedRoute,
-    private popupControlService: PopupControlService,
-    private store: Store
+    private popupControlService: PopupControlService
   ) {}
-  items: Product[] = [];
 
   ngOnInit() {
     this.subscribeToFiltersData();
@@ -277,5 +278,9 @@ export class SearchComponent implements OnInit {
   showProductViewPopup(productDetails: ProductDetails): void {
     this.popupControlService.switchPopup(true, PopupType.Product);
     this.popupControlService.setData(productDetails);
+  }
+
+  toggleCartView(viewType: string): void {
+    this.cartViewType = viewType;
   }
 }

@@ -1,0 +1,19 @@
+<div class="list-item">
+  <div class="product-image">
+    <ng-container *ngIf="item.data.image; else emptyImage">
+      <img [src]="item.data.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="Product Image" />
+    </ng-container>
+
+    <ng-template #emptyImage>
+      <img [src]="DEFAULT_IMAGE" alt="No image available" />
+    </ng-template>
+  </div>
+
+  <div class="product-line">
+    <span>Product Line:</span> {{item.data.productLine}}
+  </div>
+
+  <div class="review">
+    <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+  </div>
+</div>

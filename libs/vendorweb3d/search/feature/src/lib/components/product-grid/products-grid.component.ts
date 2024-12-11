@@ -17,7 +17,7 @@ import {
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { CartViewTypes, FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
   selector: 'mep-products-grid',
@@ -31,6 +31,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   @Input() issetPages: boolean;
   @Input() transformedFilters: FilterParam[];
   @Input() config: ProductListConfig;
+  @Input() cartViewType: string;
   @Output() loadProducts = new EventEmitter<boolean>();
   @Output() productClicked = new EventEmitter<VirtualProduct>();
 
@@ -43,6 +44,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   startIndex = 0;
   endIndex = 0;
   scrollPadding = 18;
+  cartViewTypes = CartViewTypes;
   @ViewChild('productContainer') productContainer: ElementRef;
 
   protected readonly ProductTileType = ProductTileType;

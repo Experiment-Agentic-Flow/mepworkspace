@@ -7,6 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
+  CartViewTypes,
   FILTERS_DATA_MOCK,
   FILTERS_TYPES,
   GRID_COLUMN_COUNT_FOUR,
@@ -263,5 +264,13 @@ describe('SearchComponent', () => {
     component.fetchAndShowProductDetails(product);
     expect(productFacade.loadProductDetails).toHaveBeenCalledWith(VIRTUAL_PRODUCT_MOCK.data.id);
     expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
+  });
+
+  it('should change cart view', () => {
+    component.toggleCartView(CartViewTypes.gridView);
+    expect(component.cartViewType).toEqual(CartViewTypes.gridView)
+
+    component.toggleCartView(CartViewTypes.listView);
+    expect(component.cartViewType).toEqual(CartViewTypes.listView)
   });
 });

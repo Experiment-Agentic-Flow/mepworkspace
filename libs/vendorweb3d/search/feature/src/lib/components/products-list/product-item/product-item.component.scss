@@ -1,0 +1,26 @@
+@import 'ferguson-colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.list-item {
+  border: 1px solid $col_neutral_gray_0;
+  background-color: $primaty-prog-white;
+  height: 72px;
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  display: flex;
+
+  &:hover {
+    -webkit-box-shadow: 1px 1px 3px 2px #d4d4d4;
+    box-shadow: 1px 1px 3px 2px #d4d4d4;
+  }
+
+  .product-image {
+    img {
+      width: 72px;
+      height: 72px;
+      border-top-right-radius: 8px;
+    }
+  }
+}

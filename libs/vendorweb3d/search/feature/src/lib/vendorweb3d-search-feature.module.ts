@@ -29,6 +29,8 @@ import { NoResultsComponent } from './components/no-results/no-results.component
 import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
 import { FiltersResolverService } from './services/filters-resolver.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
+import { ProductsListComponent } from './components/products-list/products-list.component';
+import { ProductItemComponent } from './components/products-list/product-item/product-item.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -69,6 +71,8 @@ export const searchRoutes: Route[] = [
     NoResultsComponent,
     FilterItemComponent,
     ToolbarComponent,
+    ProductsListComponent,
+    ProductItemComponent
   ],
   exports: [],
   providers: [

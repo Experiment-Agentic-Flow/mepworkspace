@@ -8,3 +8,4 @@ export * from './lib/constants/product-search-config.constant';
 export * from './lib/mock-data/filters';
 export * from './lib/mock-data/schedule';
 export * from './lib/enums/search-load-types.enum';
+export * from './lib/enums/cart-view-types.enum';
