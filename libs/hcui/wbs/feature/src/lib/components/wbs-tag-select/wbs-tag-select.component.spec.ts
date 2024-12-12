@@ -3,7 +3,7 @@ import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -32,18 +32,18 @@ describe('WbsTagSelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    it('should get the wbs nodes of the provided work breakdown tree', () => {
-      const wbsNodes = [{ treeId: '1' } as WbsNode, { treeId: '2' } as WbsNode, { treeId: '1' } as WbsNode];
-      const expectedWbsNodes = [{ treeId: '1' } as WbsNode, { treeId: '1' } as WbsNode];
-      wbsFacade.wbsNodes$ = of(wbsNodes);
+  describe('onTagChange', () => {
+    it('should set the selectedWbsTag with the selected value', () => {
+      const wbsNode = { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode;
 
       fixture = TestBed.createComponent(WbsTagSelectComponent);
       component = fixture.componentInstance;
-      component.workBreakdownTree = { id: '1' } as WorkBreakdownTree;
+      component.selectedWbsTag = null;
       fixture.detectChanges();
 
-      expect(component.wbsNodesByTreeId).toEqual(expectedWbsNodes);
+      component.onTagChange(wbsNode);
+
+      expect(component.selectedWbsTag).toEqual(wbsNode);
     });
   });
 });
