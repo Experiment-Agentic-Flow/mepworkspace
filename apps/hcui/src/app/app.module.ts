@@ -66,7 +66,6 @@ import {
 import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import {
-  StateService as AppSettingsDataAccessStateServiceInterface,
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -158,7 +157,6 @@ import {
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
-import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
@@ -239,7 +237,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AssembliesStateService } from './module-services/assemblies-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
@@ -329,7 +326,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: EstimateTakeoffDataAccessStateServiceInterface, useExisting: EstimateTakeoffDataAccessStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
@@ -558,7 +554,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiSharedUtilBreadcrumbsModule,
     SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule,
     SharedEstimatingFavoriteListsFeatureModule,
-    SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
     HcuiTakeoffSplitDrawingFeatureModule,
     HcuiTakeoffSplitWindowFeatureModule,

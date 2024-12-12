@@ -5,11 +5,11 @@ import {
   ListSearchRequest,
   Paginated,
   PresetList,
-  ProcurementProject,
   Property,
   PurchaseList,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
 
@@ -58,7 +58,8 @@ export class SxmobileProjectsService {
     sortOrder: SortOrder,
     commodityFilters: string[],
     materialFilters: string[],
-    sizeFilters: string[]
+    sizeFilters: string[],
+    manufacturerFilters: string[],
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
@@ -80,6 +81,12 @@ export class SxmobileProjectsService {
       filters.push({
         property: Property.S,
         values: sizeFilters,
+      });
+    }
+    if (manufacturerFilters?.length) {
+      filters.push({
+        property: Property.MAN,
+        values: manufacturerFilters,
       });
     }
 

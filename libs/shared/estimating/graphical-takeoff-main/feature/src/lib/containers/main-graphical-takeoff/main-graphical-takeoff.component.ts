@@ -11,6 +11,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -28,7 +29,6 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
-  LinkedViewAnnotation,
   MeasurementReportRequest,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -36,12 +36,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import {
-  AutocountContextType,
-  MatchSelection,
-  PatternSearchArea,
-} from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { AutocountContextType, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -53,6 +48,7 @@ import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estima
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
+  LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -64,7 +60,6 @@ import {
   ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   KeyboardShortcutData,
-  LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
   ToolsProvider,
@@ -170,11 +165,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
 
   readonly filteredAnnotationGroups$ = combineLatest([
+    this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,
     this.annotationsApi.filteredAnnotationGroups$,
     this.activeDrawing$,
     this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
-    map(([filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+    map(([areAnnotationsHidden, filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+      if (areAnnotationsHidden) {
+        return [];
+      }
+
       filteredAnnotationGroups = [...filteredAnnotationGroups];
       filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id));
 
@@ -203,7 +203,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   activeCommand: CanvasCommand = null;
-  activeCanvasToolName: string;
 
   readonly isMultiPageRunInProgress = this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress;
   isMultiPageRunDrawingChanged = false;
@@ -255,7 +254,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
-  adderElevationMode = '';
+  adderElevationMode: '' | 'Elevation' | 'Adder' = '';
   adderOrElevationValue? = 0;
   canvasSettingsAdderValue = 0;
   isAddersAndElevationsEnabled = false;
@@ -357,7 +356,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
-    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
@@ -385,16 +383,40 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
+
     effect(() => {
       const active = this.sharedGraphicalTakeoffApi.mergeMode();
       this.snackbarService.toggleAnnotationMerge(active);
     });
+
     effect(() => {
       const active = this.sharedGraphicalTakeoffApi.splitMode();
       this.snackbarService.toggleAnnotationSplit(active);
     });
 
-    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntil(this.unsubscribe)).subscribe((multiPageRunInfo) => {
+    effect(() => {
+      const canvasToolName = this.sharedGraphicalTakeoffApi.canvasTool()?.name;
+      if (
+        canvasToolName === AnnotationGroupType.lengthTakeoff &&
+        this.adderElevationMode === 'Elevation' &&
+        this.adderOrElevationValue !== null &&
+        this.adderOrElevationValue !== 0
+      ) {
+        this.adderElevationPane?.enableCommitButton();
+      }
+
+      if (canvasToolName !== AnnotationGroupType.lengthTakeoff) {
+        this.toggleAdderElevationPane(false);
+        this.toggleAdderMode(false);
+      }
+    });
+
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
+    });
+
+    this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
       }
@@ -554,28 +576,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.canvasSettingsAdderValue = currentAdderOrElevationValue;
         }
         this.setDefaultAddersValue();
-      });
-
-    this.sharedGraphicalTakeoffApi.canvasTool$
-      .pipe(
-        filter((activeCanvasTool) => !!activeCanvasTool),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((activeCanvasTool) => {
-        this.activeCanvasToolName = activeCanvasTool.name;
-        if (
-          this.activeCanvasToolName == 'connectedLine' &&
-          this.adderElevationMode === 'Elevation' &&
-          this.adderOrElevationValue !== null &&
-          this.adderOrElevationValue !== 0
-        ) {
-          this.adderElevationPane?.enableCommitButton();
-        }
-
-        if (this.activeCanvasToolName !== 'connectedLine') {
-          this.toggleAdderElevationPane(false);
-          this.toggleAdderMode(false);
-        }
       });
 
     this.handleSymbolPointToolCancelled();
@@ -754,11 +754,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.addImage) {
-      this.isOpenAddImage = true;
-      return;
-    }
-
     if (command.command === COMMAND.downloadActiveDrawing) {
       this.downloadActiveDrawing();
       return;
@@ -781,10 +776,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.autocountApi.drawPrimarySearch();
       }
       return;
-    }
-
-    if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.beginLinkingViews();
     }
 
     this.processCommand(command);
@@ -905,21 +896,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
-      case CANVAS_CALLBACK_NAME.getCurrentRunCallBack: {
-        if (!event.data.currentRun?.length) {
-          // current run is empty when undoing last point, but not yet cancelling the run
-          this.annotationsFacade.resetCurrentAnnotationGroup();
-        } else {
-          const currentAnnotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
-            event.data.currentRun,
-            this.activeDrawing.id,
-            this.selectedEstimateId,
-            this.selectedSubJob?.id
-          );
-          this.annotationsFacade.setCurrentAnnotationGroup(currentAnnotationGroup);
-        }
-        break;
-      }
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.autocountFacade.toggleListingResults();
         break;
@@ -952,33 +928,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
-        break;
-      case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        this.annotationsApi.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
-          const existingGroup = annotationGroups.find(
-            (g) => g.id === event.data.linkData[0].groupId
-          ) as AnnotationGroup<LinkedViewAnnotation>;
-          this.linkedViewService.linkAdded(
-            this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
-              event.data.linkData,
-              this.activeDrawing.id,
-              this.selectedEstimateId,
-              this.selectedSubJob?.id,
-              existingGroup
-            ),
-            {
-              a: event.data.viewport.zoomValue,
-              b: 0,
-              c: 0,
-              d: event.data.viewport.zoomValue,
-              tx: event.data.viewport.absolutePanX,
-              ty: event.data.viewport.absolutePanY,
-            }
-          );
-        });
-        break;
-      case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
-        this.changeDrawing(event.data);
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -1211,13 +1160,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
 
       case LinkType.LinkedViewLink:
-        this.onNavigateToLinkedView(data);
+        this.displayHoverPanel = false;
+        this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(data);
         break;
     }
-  }
-
-  onNavigateToLinkedView(link) {
-    this.canvasManager.setDrawingView(link.drawingId, link.viewport);
   }
 
   changeDrawing(drawingId) {

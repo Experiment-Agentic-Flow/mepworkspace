@@ -5,13 +5,8 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import {
-  Paginated,
-  PresetList,
-  ProcurementProject,
-  ProductItem,
-  PurchaseList,
-} from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
 import {
   SxmobileRequisitionsService
@@ -149,9 +144,10 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedSortOrder$,
         this.projectsFacade.getActiveCommodity$,
         this.projectsFacade.getActiveMaterial$,
-        this.projectsFacade.getActiveSize$
+        this.projectsFacade.getActiveSize$,
+        this.projectsFacade.getActiveManufacturer$,
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters]) => {
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters]) => {
         return this.projectsService
           .getProducts(
             action.searchText.trim(),
@@ -162,14 +158,19 @@ export class SxmobileProjectsEffects {
             sortOrder,
             commodityFilters,
             materialFilters,
-            sizeFilters
+            sizeFilters,
+            manufacturerFilters,
           )
           .pipe(
             map((response) => {
               if (response.status === 204) {
                 return ProjectsActions.refreshProducts();
               }
-              return ProjectsActions.loadProductsSuccess({ products: response.body as any, mode: action.mode, updateFacets: action.updateFacets });
+              return ProjectsActions.loadProductsSuccess({
+                products: response.body as any,
+                mode: action.mode,
+                updateFacets: action.updateFacets,
+              });
             }),
             catchError((error) => {
               return of(
@@ -197,26 +198,6 @@ export class SxmobileProjectsEffects {
           catchError((error) => {
             return of(
               ProjectsActions.loadProjectByIdFailure({
-                errorMessage: error,
-              })
-            );
-          })
-        );
-      })
-    )
-  );
-
-  submitRequisition$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.submitQuickList),
-      switchMap(({ requisitionPayload }) => {
-        return this.requisitionsService.submitRequisition(requisitionPayload).pipe(
-          map(() => {
-            return ProjectsActions.submitQuickListSuccess({ projectId: requisitionPayload.projectId });
-          }),
-          catchError((error) => {
-            return of(
-              ProjectsActions.submitQuickListFailure({
                 errorMessage: error,
               })
             );

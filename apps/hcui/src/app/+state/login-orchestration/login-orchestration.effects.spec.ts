@@ -23,7 +23,6 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
@@ -48,12 +47,8 @@ import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-acce
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
-  let regionsIndustriesHelper: RegionsIndustriesHelper;
 
   beforeEach(() => {
-    regionsIndustriesHelper = MockService(RegionsIndustriesHelper);
-    spyOnAllFunctions(regionsIndustriesHelper);
-
     const router: Router = <any>{
       navigate() {},
     };
@@ -121,7 +116,6 @@ describe('LoginOrchestrationEffects', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
-        { provide: RegionsIndustriesHelper, useValue: regionsIndustriesHelper },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideMockActions(() => actions$),
       ],
@@ -503,7 +497,7 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('sendGainSightInfo', () => {
     it(`should setup the Gainsight with customer details and set the first name and last name with values from the token
-    and set isElectricalUser and isMechanicalUser based on the values in selectedIndustries`, () => {
+    and set isElectricalUser and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -513,8 +507,6 @@ describe('LoginOrchestrationEffects', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{
         region: 'region',
-        industry: '',
-        selectedIndustries: ['Electrical', 'Mechanical'],
       });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
@@ -553,8 +545,7 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
-      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to false
-      if selectedIndustries is Electrical`, () => {
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -564,8 +555,6 @@ describe('LoginOrchestrationEffects', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{
         region: 'region',
-        industry: '',
-        selectedIndustries: ['Electrical'],
       });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
@@ -590,7 +579,7 @@ describe('LoginOrchestrationEffects', () => {
             RegionNameCustom: 'region',
             BrowserLanguage: getBrowserCultureLang(),
             isElectricalUser: true,
-            isMechanicalUser: false,
+            isMechanicalUser: true,
           }),
           jasmine.objectContaining({
             id: 'accountId',
@@ -603,7 +592,7 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
-    and set isElectricalUser to false and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
+    and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -613,8 +602,6 @@ describe('LoginOrchestrationEffects', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{
         region: 'region',
-        industry: '',
-        selectedIndustries: ['Mechanical'],
       });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       spyOn(aptrinsicService, 'aptrinsicIdentify');
@@ -634,7 +621,7 @@ describe('LoginOrchestrationEffects', () => {
             subscriptionId: 'productSku',
             estimationmepSku:'productSku',
             RegionNameCustom: 'region',
-            isElectricalUser: false,
+            isElectricalUser: true,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),

@@ -15,7 +15,7 @@
       "executor": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/apps/sxmobile",
-        "index": "apps/sxmobile/src/index.html",
+        "index": "apps/sxmobile/src/index/index.default.html",
         "main": "apps/sxmobile/src/main.ts",
         "polyfills": "apps/sxmobile/src/polyfills.ts",
         "tsConfig": "apps/sxmobile/tsconfig.app.json",
@@ -84,6 +84,10 @@
               "with": "apps/sxmobile/src/environments/environment.dev.ts"
             }
           ],
+          "index": {
+            "input": "apps/sxmobile/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -105,6 +109,10 @@
               "with": "apps/sxmobile/src/environments/environment.stg.ts"
             }
           ],
+          "index": {
+            "input": "apps/sxmobile/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -126,6 +134,10 @@
               "with": "apps/sxmobile/src/environments/environment.prod-eu.ts"
             }
           ],
+          "index": {
+            "input": "apps/sxmobile/src/index/peod-eu/index.prod-eu.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,
@@ -147,6 +159,10 @@
               "with": "apps/sxmobile/src/environments/environment.prod.ts"
             }
           ],
+          "index": {
+            "input": "apps/sxmobile/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,

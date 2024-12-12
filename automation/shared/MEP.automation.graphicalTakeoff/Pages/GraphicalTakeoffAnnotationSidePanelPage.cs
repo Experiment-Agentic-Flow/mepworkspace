@@ -21,7 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
-    private By _byAdderValueField = By.Id("editAdderElevation");
+    private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
     private By _byAnnotationAdderValues = By.CssSelector("[class=\"annotation-details\"]");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
@@ -172,7 +172,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveHighlighterTransparencySlider(int transparencySliderValue)
     {
-      ActionsHelper.SafeClickWithOffset(_byTransparencySlider, -151, 0);
+      ActionsHelper.ClickWithOffset(_byTransparencySlider, -151, 0);
 
       for (int i = 0; i < transparencySliderValue; i++)
       {
@@ -183,7 +183,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveSidePanelTransparencySlider(int transparencySliderValue)
     {
-      ActionsHelper.SafeClickWithOffset(_byTransparencySlider, -153, 0);
+      ActionsHelper.ClickWithOffset(_byTransparencySlider, -153, 0);
 
       for (int i = 0; i < transparencySliderValue; i++)
       {

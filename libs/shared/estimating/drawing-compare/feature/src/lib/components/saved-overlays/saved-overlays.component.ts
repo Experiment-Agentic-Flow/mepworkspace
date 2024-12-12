@@ -27,7 +27,6 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
   currentToggledOnId : string;
-  featureRealignDrawingsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_RealignDrawings);
   showNewVersionOverlay: boolean = false;
   unsubscribe = new Subject<void>();
 

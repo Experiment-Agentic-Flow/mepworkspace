@@ -1026,7 +1026,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
         annotationGroupToDelete.estimateLineItemId,
-        annotationGroupToDelete.id,
+        [annotationGroupToDelete.id],
         annotationGroupToDelete.estimateId
       );
       expect(component.isSpinnerVisible).toEqual(true);

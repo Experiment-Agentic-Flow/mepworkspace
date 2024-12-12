@@ -14,7 +14,8 @@
       "enterName": "Entrez le nom de la vue",
       "nameRequired": "Le nom est requis",
       "saveView": "Enregistrer la vue",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "successMessage": "Votre vue \" {{ViewName}} \" a été enregistrée."
     },
     "discardDialog":{
       "discardChanges": "Annuler les modifications",

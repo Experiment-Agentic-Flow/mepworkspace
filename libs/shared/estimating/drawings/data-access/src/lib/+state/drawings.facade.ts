@@ -19,12 +19,13 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../drawings-flags';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
-  createDrawingVersion,
+  convertDrawings,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
@@ -44,6 +45,7 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
+  resetConvertDrawings,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -60,25 +62,23 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  convertDrawings,
-  resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlags } from '../../../../drawings-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
-
-  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales
+  );
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -86,6 +86,8 @@ export class DrawingsFacade {
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
+
+  selectedDrawing = toSignal(this.selectedDrawing$);
 
   isDigitalDrawing$ = this.store.select(drawingsQuery.getIsDigitalDrawing);
 
@@ -129,9 +131,6 @@ export class DrawingsFacade {
 
   busy$ = this.store.select(drawingsQuery.getBusy);
 
-  isDrawingSwapComplete$ = this.store.select(drawingsQuery.getIsDrawingSwapComplete);
-  isDrawingSwapError$ = this.store.select(drawingsQuery.getIsDrawingSwapError);
-
   isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
 
   activeSort$ = this.store.select(drawingsQuery.getActiveSort);
@@ -168,21 +167,23 @@ export class DrawingsFacade {
     estimateId: string
   ) {
     this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
-    
+
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
-      const runScaleDetection = await firstValueFrom(this.estimatesApi.selectedEstimate$.pipe(
-        map((estimate) => {
-          if (!this.runScaleDetectionFlag()) {
-            return RunScaleDetectionOption.No;
-          }
+      const runScaleDetection = await firstValueFrom(
+        this.estimatesApi.selectedEstimate$.pipe(
+          map((estimate) => {
+            if (!this.runScaleDetectionFlag()) {
+              return RunScaleDetectionOption.No;
+            }
 
-          return estimate?.measurementSystem === MeasurementSystem.MetricScale
-            ? RunScaleDetectionOption.YesMetric
-            : RunScaleDetectionOption.YesImperial;
-        })
-      ));
+            return estimate?.measurementSystem === MeasurementSystem.MetricScale
+              ? RunScaleDetectionOption.YesMetric
+              : RunScaleDetectionOption.YesImperial;
+          })
+        )
+      );
 
       this.saveDocumentToConvert(fileName, {
         estimateId,
@@ -289,10 +290,6 @@ export class DrawingsFacade {
     this.store.dispatch(editDrawingStatus({ drawingId, newStatus, oldStatus }));
   }
 
-  createDrawingVersion(originalDrawingId: string, revisedDrawingId: string, revisedDrawingMatrix: TransformMatrix) {
-    this.store.dispatch(createDrawingVersion({ originalDrawingId, revisedDrawingId, revisedDrawingMatrix }));
-  }
-
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.store.dispatch(saveCalibratedDrawingScale({ calibratedScale }));
   }
@@ -361,7 +358,7 @@ export class DrawingsFacade {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
   }
 
-  resetConvertDrawings(){
+  resetConvertDrawings() {
     this.store.dispatch(resetConvertDrawings());
   }
 }

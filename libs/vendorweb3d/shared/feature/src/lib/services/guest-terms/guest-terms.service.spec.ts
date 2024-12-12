@@ -70,26 +70,4 @@ describe('GuestTermsService', () => {
     expect(req.request.method).toBe('POST');
     req.flush(mockErrorResponse, { status: 400, statusText: 'Bad Request' });
   });
-
-  it('should retrieve user IP address successfully', () => {
-    const mockResponse: IpServiceResponse = { ip: '127.0.0.1' };
-
-    service.getUserIp().subscribe((response) => {
-      expect(response).toEqual(mockResponse);
-    });
-
-    const req = httpMock.expectOne(service.ipServiceUrl);
-    expect(req.request.method).toBe('GET');
-    req.flush(mockResponse);
-  });
-
-  it('should handle error when retrieving user IP address', () => {
-    service.getUserIp().subscribe((response) => {
-      expect(response).toEqual({ ip: null });
-    });
-
-    const req = httpMock.expectOne(service.ipServiceUrl);
-    expect(req.request.method).toBe('GET');
-    req.flush(null, { status: 500, statusText: 'Server Error' });
-  });
 });

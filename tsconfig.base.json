@@ -522,9 +522,6 @@
       "@hcworkspace/shared/estimating/user-interface/industry-toolbar": [
         "libs/shared/estimating/user-interface/industry-toolbar/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/utilities/regions-industries": [
-        "libs/shared/estimating/utilities/regions-industries/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/api": ["libs/shared/feature-flags/api/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
@@ -641,6 +638,7 @@
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
+      "@hcworkspace/sxmobile/shared/data-access": ["libs/sxmobile/shared/data-access/src/index.ts"],
       "@hcworkspace/sxmobile/shared/feature": ["libs/sxmobile/shared/feature/src/index.ts"],
       "@hcworkspace/sxmobile/shared/model": ["libs/sxmobile/shared/model/src/index.ts"],
       "@hcworkspace/sxmobile/projects/data-access": ["libs/sxmobile/projects/data-access/src/index.ts"],
@@ -651,6 +649,7 @@
       "@hcworkspace/sxmobile/requisitions/feature": ["libs/sxmobile/requisitions/feature/src/index.ts"],
       "@hcworkspace/sxmobile/requisitions/model": ["libs/sxmobile/requisitions/model/src/index.ts"],
       "@hcworkspace/sxmobile/requisitions/tokens": ["libs/sxmobile/requisitions/tokens.ts"],
+      "@hcworkspace/sxmobile/quick-list/feature": ["libs/sxmobile/quick-list/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/data-access": ["libs/sxui/job-analysis/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],
