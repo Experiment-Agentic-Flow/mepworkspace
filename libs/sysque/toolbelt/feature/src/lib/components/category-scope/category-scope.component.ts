@@ -17,7 +17,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { from, Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
@@ -137,7 +137,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
-  public onItemClick(item: Item): void {
+  public onItemClick(item: Item): Promise<void> {
     // If the active window from where the item was clicked is not Dockable return
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
       return;
@@ -174,7 +174,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     };
 
     this.acrylicSurfaceService.show();
-    this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    const result = this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    result.subscribe((response) => {
+      if(!response) {
+        this.acrylicSurfaceService.hide();
+      }
+    });
+
     this.takeOffLength = '';
   }
 

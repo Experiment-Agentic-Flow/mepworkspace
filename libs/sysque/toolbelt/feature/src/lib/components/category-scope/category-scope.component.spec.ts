@@ -48,7 +48,7 @@ describe('CategoryScopeComponent', () => {
 
   const facade = {
     registerControllers: jest.fn(),
-    sendDrawingOptions: jest.fn(),
+    sendDrawingOptions: jest.fn().mockReturnValue(of(true)),
     tooltipMouseEnter: jest.fn(),
     getLocalStorageUpdate: jest.fn().mockReturnValue(new BehaviorSubject<string>('test')),
     updateMenuItems: jest.fn(),
@@ -354,7 +354,7 @@ describe('CategoryScopeComponent', () => {
       centerRadius: '',
       height: ''
     };
-    const spy = jest.spyOn(facade, 'sendDrawingOptions');
+    const spy = jest.spyOn(facade, 'sendDrawingOptions').mockReturnValue(of(true));
 
     component.onItemClick(item);
 
@@ -451,7 +451,7 @@ describe('CategoryScopeComponent', () => {
     component.showTakeOffDialog = false;
     component.selectedTakeOffItem = item;
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
-    const spy = jest.spyOn(facade, 'sendDrawingOptions');
+    const spy = jest.spyOn(facade, 'sendDrawingOptions').mockReturnValue(of(true));
     jest.spyOn(facade, 'getSysqueConnectState').mockReturnValue(true);
     component.onItemClick(item);
 
