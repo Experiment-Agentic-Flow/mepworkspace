@@ -34,7 +34,7 @@ export class AddModelsComponent {
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
   selectedTemplate = "";
-  templateSetttingsGroupKey: string;
+  templates: Template[];
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
@@ -52,6 +52,12 @@ export class AddModelsComponent {
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
+  }
+
+  ngOnInit() {
+    this.modelsFacade.templates$.subscribe((templates) => {
+      this.templates = templates;
+    });
   }
 
   continueToAddItemTypes(selectedModelDetails: {

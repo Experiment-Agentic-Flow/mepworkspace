@@ -19,7 +19,9 @@ export enum ModelsActionTypes {
   LoadModelProperties = '[Models] Load Model Properties',
   ModelPropertiesLoaded = '[Models] Model Properties Loaded',
   saveTemplate = '[Models] Save Template',
-  saveTemplateSuccess = '[Models] Save Template Success'
+  saveTemplateSuccess = '[Models] Save Template Success',
+  getAllTemplates = '[Models] Get All Templates',
+  getAllTemplatesSuccess = '[Models] Get All Templates Success',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -57,3 +59,5 @@ export const saveTemplateSuccess = createAction(
   ModelsActionTypes.saveTemplateSuccess,
   props<{template: Template }>()
 );
+export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
+export const getAllTemplatesSuccess = createAction(ModelsActionTypes.getAllTemplatesSuccess, props<{templates: Template[] }>());

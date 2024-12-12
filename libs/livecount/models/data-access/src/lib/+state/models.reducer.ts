@@ -12,8 +12,8 @@ export interface ModelsState {
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
   properties: PropertyInfo[];
-  selectedTemplate: Template;
   templates: Template[];
+  templatesLoaded?: boolean;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -23,8 +23,8 @@ export const initialState: ModelsState = {
   model3DTakeoffItemsAdding: false,
   model3DTakeoffItemsAdded: undefined,
   properties: undefined,
-  selectedTemplate: undefined,
   templates: [],
+  templatesLoaded: false,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -103,5 +103,15 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.saveTemplateSuccess, (state, action) => ({
     ...state,
     templates: [...state.templates, action.template],
-  }))
+  })),
+on(ModelsActions.getAllTemplates, (state) => ({
+    ...state,
+    templatesLoaded: false,
+})),
+  on(ModelsActions.getAllTemplatesSuccess, (state, action) => ({
+    ...state,
+    templates: action.templates,
+    templatesLoaded: true,
+  })
+  )
 );

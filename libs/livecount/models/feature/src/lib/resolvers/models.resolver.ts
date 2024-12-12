@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/ro
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { take, mapTo, filter, switchMapTo,  } from 'rxjs/operators';
+import { take, mapTo, filter, switchMapTo, withLatestFrom,  } from 'rxjs/operators';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
 import { combineLatest, merge, of, throwError, switchMap } from 'rxjs';
 
@@ -23,6 +23,12 @@ export class ModelsResolver {
     .pipe(take(1)).subscribe(([loaded, models, estimate]) => {
       if (!loaded || models?.length === 0 || models?.[0]?.estimateId !== estimate.id) {
         this.modelsFacade.loadModels(estimate.id);
+      }
+    });
+
+    this.modelsFacade.templatesLoaded$.pipe(take(1)).subscribe((loaded) => {
+      if (!loaded) {
+        this.modelsFacade.getAllTemplates();
       }
     });
 

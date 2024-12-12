@@ -15,6 +15,8 @@ export class ModelsFacade {
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
+  templates$ = this.store.select(ModelsQuery.getTemplates);
+  templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
   constructor(private store: Store<any>) {}
 
   loadModels(estimateId: string) {
@@ -47,5 +49,9 @@ export class ModelsFacade {
 
   saveTemplate(template: Template) {
     this.store.dispatch(ModelsActions.saveTemplate({ template }));
+  }
+
+  getAllTemplates() {
+    this.store.dispatch(ModelsActions.getAllTemplates());
   }
 }
