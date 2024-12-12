@@ -488,10 +488,10 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
+        {},
         {
           description: 'Product 2',
         },
-        {},
       ]);
     });
 
@@ -503,7 +503,7 @@ describe('QuickListComponent', () => {
       expect(result).toEqual([]);
     });
 
-    it('should retain fields not included in the propertiesToRemove list and remove productName for non-custom items', () => {
+    it('should retain fields not included in the propertiesToRemove list and add description for custom items', () => {
       component.quickList = [
         {
           id: '1',
