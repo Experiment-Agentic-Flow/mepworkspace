@@ -51,7 +51,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
 
-  workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceData;
+  workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
