@@ -12,6 +12,7 @@ import {
   DxPopupModule,
   DxLoadIndicatorModule,
   DxTextBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -68,6 +69,7 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     DxTextBoxModule,
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
+    DxTooltipModule
   ],
   declarations: [
     ProductTileComponent,

@@ -11,7 +11,6 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -20,7 +19,6 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
@@ -29,7 +27,6 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-acce
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -66,7 +63,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  isAssembliesTakeoffEnabled$: Observable<boolean>;
   userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
@@ -101,8 +97,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private projectsFacade: ProjectsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
     private featureFlagsApi: FeatureFlagsApi,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory
@@ -167,25 +161,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
-
-    this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.estimatesFacade.selectedEstimateIndustry$,
-      this.applicationSettingsFacade.applicationSettings$,
-      this.featureFlagsApi.isNALicenseFlag$,
-      this.featureFlagsApi.isUkLicenseFlag$,
-    ]).pipe(
-      takeWhile(() => this.alive),
-      // TODO HON-26867 - according to the conversations with David (PM) we should always have assemblies takeoff enabled
-      // check if this can be removed completely or replaced with an actual licence check.
-      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
-        return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-          environment.workbenchRegionsIndustries,
-          applicationSettings.region,
-          [estimateIndustry]
-        );
-      })
-    );
-
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
@@ -227,7 +202,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
-  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 

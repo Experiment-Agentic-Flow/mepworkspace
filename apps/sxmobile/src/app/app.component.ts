@@ -1,3 +1,5 @@
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { combineLatest, debounceTime, Subject, takeUntil } from 'rxjs';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -12,6 +14,7 @@ import { filter, map, mergeMap } from 'rxjs/operators';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { environment } from '../environments/environment';
 
 validateDevExtremeLicense();
 
@@ -44,9 +47,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private router: Router,
     public navigationStateService: NavigationStateService,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
     private projectsService: ProjectsService,
+    private aptrinsicService: AptrinsicService,
     private activatedRoute: ActivatedRoute,
     public navigationFacade: NavigationFacade
   ) {}
@@ -60,6 +65,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
+      });
+
     this.tabletView = this.navigationStateService.tabletView;
     this.subscribeOnProjectId();
     this.subscribeOnProjectsItems();

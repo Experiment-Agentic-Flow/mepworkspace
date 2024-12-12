@@ -14,7 +14,6 @@ import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model'
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
-import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -49,17 +48,17 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
-  workspacesButtonsDataSource = [
+  readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
     this.toolbarButtonsConfig.polygonWorkspace,
   ];
 
-  takeoffButtonsDataSource: ToolbarButtonData[] = [
+  readonly takeoffButtonsDataSource = [
     this.toolbarButtonsConfig.lengthTakeoff,
     this.toolbarButtonsConfig.manualCountTakeoff,
   ];
 
-  nonTakeoffButtonsDataSource = [
+  readonly nonTakeoffButtonsDataSource = [
     this.toolbarButtonsConfig.polygon,
     this.toolbarButtonsConfig.rectangle,
     this.toolbarButtonsConfig.circle,
@@ -70,6 +69,14 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.dimension,
     this.toolbarButtonsConfig.linkedView,
     this.toolbarButtonsConfig.image,
+  ];
+
+  readonly modeButtonsDataSource = [
+    this.toolbarButtonsConfig.legend,
+    this.toolbarButtonsConfig.toggleAnnotations,
+    this.toolbarButtonsConfig.pointText,
+    this.toolbarButtonsConfig.crosshair,
+    this.toolbarButtonsConfig.polar,
   ];
 
   constructor(
@@ -106,14 +113,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     if (enableAutoCountTool) {
       this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
     }
-
-    effect(() => {
-      const drawing = this.activeDrawing();
-      const legendTool = this.modeTools.find((tool) => tool.command === COMMAND.toggleLegend);
-      if (legendTool) {
-        legendTool.state = Boolean(drawing?.legend?.active);
-      }
-    });
 
     effect(() => {
       const isDebugToolsEnabled = this.isDebugToolsEnabled();
