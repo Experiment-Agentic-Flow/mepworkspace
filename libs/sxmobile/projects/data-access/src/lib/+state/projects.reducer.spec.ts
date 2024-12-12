@@ -643,6 +643,24 @@ describe('Projects Reducer', () => {
       expect(newState.facets.size).toEqual(state.facets.size);
     });
 
+    it('should update facets when updateManufacturer flag is true', () => {
+      const action = ProjectsActions.loadProductsSuccess({
+        products: mockProducts,
+        mode: SearchLoadTypes.New,
+        updateFacets: {
+          updateCommodity: false,
+          updateMaterial: false,
+          updateSize: false,
+          updateManufacturer: true,
+        },
+      });
+
+      const newState = projectsReducer({ ...initialState, ...state }, action);
+
+      expect(newState.facets.commodity).toEqual(state.facets.commodity);
+      expect(newState.facets.material).toEqual(state.facets.material);
+      expect(newState.facets.size).toEqual(state.facets.size);
+    });
   });
 
   describe('Refresh Projects', () => {
@@ -787,6 +805,10 @@ describe('Projects Reducer', () => {
             { id: 1, name: 'Size 1', active: false },
             { id: 2, name: 'Size 2', active: true },
           ],
+          manufacturer: [
+            { id: 1, name: 'Manufacturer 1', active: true },
+            { id: 2, name: 'Manufacturer 2', active: false },
+          ],
         },
       } as any;
 
@@ -804,6 +826,11 @@ describe('Projects Reducer', () => {
       expect(newState.facets.size).toEqual([
         { id: 1, name: 'Size 1', active: true },
         { id: 2, name: 'Size 2', active: true },
+      ]);
+
+      expect(newState.facets.manufacturer).toEqual([
+        { id: 1, name: 'Manufacturer 1', active: true },
+        { id: 2, name: 'Manufacturer 2', active: true },
       ]);
     });
   });
