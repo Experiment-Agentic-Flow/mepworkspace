@@ -7,8 +7,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { Action } from '@ngrx/store';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -36,6 +36,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       multiPageRunInfo: signal(undefined),
       isMultiPageRunInProgress$: EMPTY,
       isMultiPageRunInProgress: signal(undefined),
+      workspaceData: signal(undefined),
       setMergeMode: jest.fn().mockName('setMergeMode'),
       setSplitMode: jest.fn().mockName('setSplitMode'),
       get mergeMode() {
@@ -115,6 +116,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('isMultiPageRunInProgress should be sharedGraphicalTakeoffFacade.isMultiPageRunInProgress', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.isMultiPageRunInProgress).toBe(sharedGraphicalTakeoffFacade.isMultiPageRunInProgress);
+  });
+
+  it('workspaceData should be sharedGraphicalTakeoffFacade.workspaceData', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.workspaceToCreate).toBe(sharedGraphicalTakeoffFacade.workspaceData);
   });
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {

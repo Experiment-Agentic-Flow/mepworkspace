@@ -94,7 +94,6 @@ describe('CalibrateScaleTool', () => {
 
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
@@ -288,7 +287,7 @@ describe('CalibrateScaleTool', () => {
   });
 
   describe('calculate', () => {
-    it('should call invokePresentCalibratedScaleCallBack with null if have undefined knownLength', () => {
+    it('should call presentCalibratedScale with null if have undefined knownLength', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -298,10 +297,10 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.presentCalibratedScale).toHaveBeenCalledWith(null);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with null if have null knownLength', () => {
+    it('should call presentCalibratedScale with null if have null knownLength', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -311,10 +310,10 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.presentCalibratedScale).toHaveBeenCalledWith(null);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with null if knownLength value is not entered', () => {
+    it('should call presentCalibratedScale with null if knownLength value is not entered', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -330,10 +329,10 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.presentCalibratedScale).toHaveBeenCalledWith(null);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with null if nothing was drawn', () => {
+    it('should call presentCalibratedScale with null if nothing was drawn', () => {
       ActiveCanvas.knownLength.uom = {
         abbreviation: 'ft',
         id: '57868145abcf3357ba547073',
@@ -344,10 +343,10 @@ describe('CalibrateScaleTool', () => {
 
       tool.calculateCalibration();
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.presentCalibratedScale).toHaveBeenCalledWith(null);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with a non null value', () => {
+    it('should call presentCalibratedScale with a non null value', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -372,7 +371,7 @@ describe('CalibrateScaleTool', () => {
         scaleType: ScaleType.Calibrated,
       };
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+      expect(sharedGraphicalTakeoffFacade.presentCalibratedScale).toHaveBeenCalledWith(calculatedScale);
     });
 
     it('should multiply the line with the value for cm', () => {
@@ -400,7 +399,7 @@ describe('CalibrateScaleTool', () => {
         scaleType: ScaleType.Calibrated,
       };
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+      expect(sharedGraphicalTakeoffFacade.presentCalibratedScale).toHaveBeenCalledWith(calculatedScale);
     });
   });
 });

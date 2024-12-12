@@ -12,9 +12,14 @@ import {
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CancelRunData,
+  TakeoffInProgress,
+  WorkspaceToCreate,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
@@ -52,6 +57,18 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
+  workspaceData = toSignal(
+    this.actions$.pipe(
+      ofType(SharedGraphicalTakeoffActions.setWorkspaceToCreate),
+      map(({ workspaceToCreate }) => workspaceToCreate)
+    )
+  );
+  presentCalculatedScale = toSignal(
+    this.actions$.pipe(
+      ofType(SharedGraphicalTakeoffActions.presentCalibratedScale),
+      map(({ calculatedScale }) => calculatedScale)
+    )
+  );
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -402,6 +419,20 @@ export class SharedGraphicalTakeoffFacade {
 
   toggleLegend() {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleLegend());
+  }
+
+  setWorkspaceToCreate(data: WorkspaceToCreate) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setWorkspaceToCreate({ workspaceToCreate: data }));
+  }
+
+  presentCalibratedScale(calculatedScale: {
+    screenLength: number;
+    screenUoM: UnitOfMeasure;
+    drawingLength: number;
+    drawingUoM: UnitOfMeasure;
+    scaleType: ScaleType;
+  }) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.presentCalibratedScale({ calculatedScale }));
   }
 
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();

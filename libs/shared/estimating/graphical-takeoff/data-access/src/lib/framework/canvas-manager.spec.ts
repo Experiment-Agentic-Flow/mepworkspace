@@ -44,7 +44,7 @@ import {
   MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
-  scaleCalibrationToolName
+  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -604,7 +604,9 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded , paused: false }));
+        .mockImplementation(
+          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false })
+        );
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.pauseActiveTool();
 
@@ -619,7 +621,9 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true }));
+        .mockImplementation(
+          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true })
+        );
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.resumeActiveTool();
 
@@ -2072,8 +2076,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
-    it('should callback to calibrate scale with updated calibrated detail scale', () => {
-      const invokeSpy = jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
+    it('should call setPendingCalibration to calibrate scale with updated calibrated detail scale', () => {
       groupObj2 = {
         groupId: 'gid2',
         id: 'go2',
@@ -2089,7 +2092,7 @@ describe('CanvasManager', () => {
       };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
-      expect(invokeSpy).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalled();
     });
   });
 

@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, computed, effect, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { defaultKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -21,15 +22,15 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
   templateUrl: './calibrate-scale.component.html',
   styleUrls: ['./calibrate-scale.component.scss'],
 })
-export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy {
-  paneForm: FormGroup;
-  paneInputAsNumber: number;
+export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
+  readonly paneForm = this.formBuilder.group({
+    paneInput: [undefined as number, [Validators.min(0.001), Validators.max(9999999999.999)]],
+  });
   activeDrawing: Drawing = null;
 
-  @Input() calculatedScale: any;
-  @Input() disableSubmit: boolean;
+  private calculatedScale: any;
+  private disableSubmit = computed(() => !this.sharedGraphicalTakeoffFacade.presentCalculatedScale());
 
-  @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChangeCancelled: EventEmitter<any> = new EventEmitter<any>();
 
   isSubmitDisabled = false;
@@ -38,7 +39,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
   knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
   titleText: string;
-  isInputRequired = true;
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly pendingWorkspaceCalibration$ = this.sharedGraphicalTakeoffFacade.getPendingCalibration$;
@@ -52,17 +52,24 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     private translocoService: TranslocoService,
     private annotationsFacade: AnnotationsFacade,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {}
+  ) {
+    const valueChanges = toSignal(this.paneForm.valueChanges);
 
-  ngOnInit() {
-    if (this.isInputRequired || this.disableSubmit) {
-      this.isSubmitDisabled = true;
-    }
-
-    this.paneForm = this.formBuilder.group({
-      paneInput: [this.paneInputAsNumber, [Validators.min(0.001), Validators.max(9999999999.999)]],
+    effect(() => {
+      this.calculatedScale = this.sharedGraphicalTakeoffFacade.presentCalculatedScale();
+      this.focusCalibratePaneInput();
     });
 
+    effect(() => {
+      if (this.disableSubmit()) {
+        this.isSubmitDisabled = true;
+      } else if (!this.disableSubmit() && valueChanges()) {
+        this.isSubmitDisabled = Boolean(this.paneInput.errors);
+      }
+    });
+  }
+
+  ngOnInit() {
     this.activeDrawing$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -97,12 +104,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
       .subscribe((scale) => (this.currentScale = scale));
   }
 
-  public ngOnChanges(changes: SimpleChanges) {
-    if (this.isInputRequired && !this.disableSubmit) {
-      this.isSubmitDisabled = !!(this.paneInput.value <= 0 || this.paneInput.errors);
-    }
-  }
-
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
@@ -113,29 +114,11 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
 
   clearPaneInput() {
     this.paneForm.reset();
-    this.inputChanged.emit(this.paneInputAsNumber);
-    this.onInputReset();
-  }
-
-  onInputReset() {
-    if (this.isInputRequired && !this.disableSubmit) {
-      if (this.paneInputAsNumber < 1 || this.paneInput.errors) {
-        this.isSubmitDisabled = true;
-      } else {
-        this.isSubmitDisabled = false;
-      }
-    }
   }
 
   onInputChanged($event) {
-    if (this.isInputRequired && !this.disableSubmit) {
-      if ($event.target.value.length == 0 || !$event.target.validity.valid) {
-        this.isSubmitDisabled = true;
-      } else {
-        this.isSubmitDisabled = false;
-      }
-    }
-    this.onCalibrateInputChanged($event.target.value);
+    this.knownLength.value = Number(($event.target as HTMLInputElement).value);
+    this.canvasManager.setCalibrateKnownLength(this.knownLength);
   }
 
   startCalibration() {
@@ -158,16 +141,11 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     this.disableCalibrateScaleMode();
   }
 
-  onCalibrateInputChanged = (knownLengthValue) => {
-    this.knownLength.value = knownLengthValue;
-    this.canvasManager.setCalibrateKnownLength(this.knownLength);
-  };
-
   onCalibrateComplete() {
     if (!this.calculatedScale) {
       return;
     }
-    
+
     this.paneForm.reset();
     this.setCalculatedScaleProperties();
 
@@ -248,6 +226,13 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
     this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
+  }
+
+  private focusCalibratePaneInput() {
+    setTimeout(() => {
+      const inputElement = document.getElementById('paneInput');
+      inputElement?.focus();
+    }, 5);
   }
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
