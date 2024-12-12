@@ -80,13 +80,17 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
+    this.sysqueStateService.setManageDestState(this.sysqueStateService.getElectricalState());
     this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe((state) => {
-      this.state = state;
-      this.updateData();
+      if(localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
+        this.state = state;
+        this.updateData();
+      }
      });
     this.IsCopyCategory = false;
+    this.clearFittingsAndCategories();
     this.updateData();
-    this.facade.setManageModeDestinationState(this.state);
+    // this.facade.setManageModeDestinationState(this.state);
     this.retrieveCategories(this.state.selectedSystem);
     this.setDefaultCategoryAndFittingList();
   }

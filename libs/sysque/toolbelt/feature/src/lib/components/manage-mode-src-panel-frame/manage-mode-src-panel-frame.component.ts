@@ -34,6 +34,7 @@ import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/compon
 import { ElectricalCategoryNames } from '../../../../../../shared/ui/src/lib/enums/electrical-category-names';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -65,14 +66,14 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public categories = SystemCategories.getSystemCategories().slice(2, 7);
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
   private readonly closed$ = new Subject<void>();
-  public tempSystemList: SystemInfo[];
   public selectedSystemIndex: number;
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
     private cd: ChangeDetectorRef,
     private sysqueStateService: SysQueStateService,
-    public copyPasteService: SysQueCopyPasteService
+    public copyPasteService: SysQueCopyPasteService,
+    private localStorageService: LocalStorageService
   ) {}
 
   public ngOnDestroy(): void {
@@ -90,11 +91,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
         this.state = state;
         this.updateData();
-        this.tempSystemList = this.state.systemList;
       }
     });
 
-    this.tempSystemList = this.state.systemList;
     this.clearFittingsAndCategories();
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setUniqueCopiedItemsList([]);
@@ -431,7 +430,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventCreateSystem(): void {
     // Select the newly created system
-    this.state = this.sysqueStateService.getManageSrcState();
+    this.state = this.localStorageService.getStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE);
     const newSystem = this.state.systemList[this.state.systemList.length - 1].name;
     this.state.selectedSystem = newSystem;
 
@@ -447,14 +446,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Rename System
    */
   private storageEventRenameSystem(): void {
+    this.state = this.localStorageService.getStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE);
     // Ensure the index is valid and points to the renamed system
     if (this.selectedSystemIndex >= 0 && this.selectedSystemIndex < this.state.systemList.length) {
       // Select the renamed system by using the updated name at this.selectedSystemIndex
       this.state.selectedSystem = this.state.systemList[this.selectedSystemIndex].name;
     }
-   
-    // Synchronize the tempSystemList with the updated list
-    this.tempSystemList = [...this.state.systemList];
   
     // Update the state and notify listeners
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
