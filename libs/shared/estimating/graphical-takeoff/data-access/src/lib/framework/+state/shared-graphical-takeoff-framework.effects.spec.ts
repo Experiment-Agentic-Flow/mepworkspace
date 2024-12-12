@@ -11,6 +11,7 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -95,6 +96,9 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       },
       get loadedAnnotations() {
         return signal([]);
+      },
+      get loadedDrawingId() {
+        return signal('loaded-drawing-Id');
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -500,6 +504,43 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
         expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('nextDrawingViewport$', () => {
+    it('should set drawing view port on canvasManager and change the selected drawing if loadedDrawing is different', () => {
+      const drawingViewport: DrawingViewport = {
+        drawingId: 'another-drawing-id',
+        viewport: { a: 1, tx: 1, ty: 1 },
+      };
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport: drawingViewport }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.nextDrawingViewport$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setDrawingView).toHaveBeenCalled();
+        expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('another-drawing-id');
+
+        expect(canvasManager.setDrawingView).toHaveBeenCalledBefore(drawingsApi.selectDrawing as jest.Mock);
+      });
+    });
+    it('should set drawing view port on canvasManager and not change the selected drawing if loadedDrawing is the same', () => {
+      const drawingViewport: DrawingViewport = {
+        drawingId: 'loaded-drawing-Id',
+        viewport: { a: 1, tx: 1, ty: 1 },
+      };
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport: drawingViewport }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.nextDrawingViewport$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setDrawingView).toHaveBeenCalled();
+        expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
       });
     });
   });

@@ -71,7 +71,7 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.startDeleteTakeoff({
         deleteItem: {
           estimateLineItemId: 'estimateLineItemId',
-          annotationGroupId: 'annotationGroupId',
+          annotationGroupIdList: ['annotationGroupId'],
           estimateId: 'estimateId',
         },
       }).type
@@ -83,7 +83,7 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.deleteTakeoff({
         deleteItem: {
           estimateLineItemIdList: ['estimateLineItemId'],
-          annotationGroupId: 'annoationGroupId',
+          annotationGroupIdList: ['annoationGroupId'],
           estimateId: 'estimateId',
         },
       }).type
@@ -93,7 +93,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return deleteTakeoffSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.deleteTakeoffSuccess({
-        deleteInformation: { success: true, annotationGroupId: 'test_id1' },
+        deleteInformation: { success: true, annotationGroupIdList: ['test_id1'] },
       }).type
     ).toBe('[TakeoffOrchestrator] Delete Takeoff Success');
   });
@@ -101,7 +101,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return deleteTakeoffFailed action', () => {
     expect(
       TakeoffOrchestratorActions.deleteTakeoffFailed({
-        deleteErrorInformation: { errorMessage: 'error', annotationGroupId: 'groupId' },
+        deleteErrorInformation: { errorMessage: 'error', annotationGroupIdList: ['groupId'] },
       }).type
     ).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
   });

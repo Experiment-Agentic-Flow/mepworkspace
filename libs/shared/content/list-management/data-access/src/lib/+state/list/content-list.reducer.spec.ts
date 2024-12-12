@@ -1,4 +1,5 @@
 import * as ContentListActions from './content-list.actions';
+import * as ContextActions from '../context/context.actions';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListState } from './content-list.reducer';
 import { contentListReducer } from './content-list.reducer';
@@ -684,6 +685,102 @@ describe('ContentList Reducer', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = contentListReducer(state, ContentListActions.listAddedDuplicateNameFailure());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
+  describe('showSanitizedContent', () => {
+    it('should show only root lists', () => {
+      const state = Object.freeze({
+        ...initialState,
+        lists: [{ id: 'id1', parentId: null } as ContentList, { id: 'id2', parentId: 'id1' } as ContentList],
+      });
+
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
+      expect(newState.lists).toEqual([{ id: 'id1', parentId: null } as ContentList]);
+    });
+
+    it('should reset expandable list ids', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
+
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
+      expect(newState.expandedListIds).toEqual([]);
+    });
+
+    it('should reset contentListTreeStatesByCategory', () => {
+      const state = Object.freeze({
+        ...initialState,
+        contentListTreeStatesByCategory: { list1: { selectedListId: 'id1', expandedListIds: ['id2'] } },
+      });
+
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
+      expect(newState.contentListTreeStatesByCategory).toEqual({});
+    });
+
+    it('should reset selected list', () => {
+      const state = Object.freeze({ ...initialState, selectedList: {} as ContentList });
+
+      const newState = contentListReducer(state, ContextActions.showSanitizedContent());
+      expect(newState.selectedList).toBeUndefined();
+    });
+  });
+
+  describe('clearSanitizedView', () => {
+    it('should show only root lists', () => {
+      const state = Object.freeze({
+        ...initialState,
+        lists: [{ id: 'id1', parentId: null } as ContentList, { id: 'id2', parentId: 'id1' } as ContentList],
+      });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.lists).toEqual([{ id: 'id1', parentId: null } as ContentList]);
+    });
+
+    it('should reset expandable list ids', () => {
+      const state = Object.freeze({ ...initialState, expandedListIds: ['id1', 'id2'] });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.expandedListIds).toEqual([]);
+    });
+
+    it('should reset contentListTreeStatesByCategory', () => {
+      const state = Object.freeze({
+        ...initialState,
+        contentListTreeStatesByCategory: { list1: { selectedListId: 'id1', expandedListIds: ['id2'] } },
+      });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.contentListTreeStatesByCategory).toEqual({});
+    });
+
+    it('should reset selected list', () => {
+      const state = Object.freeze({ ...initialState, selectedList: {} as ContentList });
+
+      const newState = contentListReducer(state, ContextActions.clearSanitizedView());
+      expect(newState.selectedList).toBeUndefined();
+    });
+  });
+
+  describe('acceptAllSanitizedItems', () => {
+    it('should set isSpinnerVisible to true', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = contentListReducer(state, ContextActions.acceptAllSanitizedItems());
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
+  describe('acceptAllSanitizedItemsFailure', () => {
+    it('should set isSpinnerVisible to false', () => {
+      const state = Object.freeze({ ...initialState, isSpinnerVisible: true });
+
+      const newState = contentListReducer(state, ContextActions.acceptAllSanitizedItemsFailure());
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,

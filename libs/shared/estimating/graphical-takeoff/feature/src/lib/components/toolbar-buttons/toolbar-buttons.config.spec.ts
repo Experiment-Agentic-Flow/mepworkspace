@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -5,15 +6,18 @@ import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/esti
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  LinkedViewService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
 describe('ToolbarButtonsConfig', () => {
@@ -41,6 +45,14 @@ describe('ToolbarButtonsConfig', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isDigitalDrawingLoaded$: of(false),
       canvasTool$: EMPTY,
+      loadedDrawing$: EMPTY,
+      areAnnotationsHidden$: EMPTY,
+      pointText$: EMPTY,
+      isCrossHairEnabled$: EMPTY,
+      polarMode$: EMPTY,
+      pointText: signal(false),
+      isCrossHairEnabled: signal(false),
+      polarMode: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -1917,6 +1929,548 @@ describe('ToolbarButtonsConfig', () => {
     it('should have correct dataTestId', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(config.dimension.dataTestId).toBe('canvasToolDimensionLine');
+    });
+  });
+
+  describe('legend', () => {
+    it('should toggle legend when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      config.legend.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleLegend).toHaveBeenCalled();
+    });
+
+    [
+      { active: true, description1: 'be active', description2: 'active' },
+      { active: false, description1: 'not be active', description2: 'not active' },
+    ].forEach((legend) => {
+      it(`should ${legend.description1} when legend is ${legend.description2}`, async () => {
+        sharedGraphicalTakeoffFacade.loadedDrawing$ = of({ legend: { active: legend.active } } as Drawing);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.legend.isActive$)).toBe(legend.active);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.legend.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when loadedDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.legend.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.legend.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.legend.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.legend.isDisabled$)).toBeFalse();
+    });
+
+    [
+      { active: true, tooltip: 'canvas.legend.hide' },
+      { active: false, tooltip: 'canvas.legend.show' },
+    ].forEach((legend) => {
+      it('should have the correct tooltip', async () => {
+        sharedGraphicalTakeoffFacade.loadedDrawing$ = of({ legend: { active: legend.active } } as Drawing);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.legend.tooltipText$)).toBe(legend.tooltip);
+      });
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.legend.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/legend.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.legend.dataTestId).toBe('canvasToolLegend');
+    });
+  });
+
+  describe('toggleAnnotations', () => {
+    it('should toggle toggleAnnotations when clicked', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      config.toggleAnnotations.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleAnnotations).toHaveBeenCalled();
+    });
+
+    [
+      { areAnnotationsHidden: true, description1: 'be active', description2: 'hidden' },
+      { areAnnotationsHidden: true, description1: 'not be active', description2: 'shown' },
+    ].forEach((toggleAnnotations) => {
+      it(`should ${toggleAnnotations.description1} when annotations are ${toggleAnnotations.description2}`, async () => {
+        sharedGraphicalTakeoffFacade.areAnnotationsHidden$ = of(toggleAnnotations.areAnnotationsHidden);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.toggleAnnotations.isActive$)).toBe(toggleAnnotations.areAnnotationsHidden);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when loadedDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.toggleAnnotations.isDisabled$)).toBeFalse();
+    });
+
+    [
+      { areAnnotationsHidden: true, tooltip: 'takeoff.footer.showAnnotations' },
+      { areAnnotationsHidden: false, tooltip: 'takeoff.footer.hideAnnotations' },
+    ].forEach((toggleAnnotations) => {
+      it('should have the correct tooltip', async () => {
+        sharedGraphicalTakeoffFacade.areAnnotationsHidden$ = of(toggleAnnotations.areAnnotationsHidden);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.toggleAnnotations.tooltipText$)).toBe(toggleAnnotations.tooltip);
+      });
+    });
+
+    [
+      { areAnnotationsHidden: true, icon: 'hide-annotations.svg' },
+      { areAnnotationsHidden: false, icon: 'show-annotations.svg' },
+    ].forEach((toggleAnnotations) => {
+      it('should have correct icon', async () => {
+        sharedGraphicalTakeoffFacade.areAnnotationsHidden$ = of(toggleAnnotations.areAnnotationsHidden);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.toggleAnnotations.icon$)).toEqual({
+          svgSrc: `/assets/estimation/images/${toggleAnnotations.icon}`,
+        });
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.toggleAnnotations.dataTestId).toBe('canvasToolToggleAnnotations');
+    });
+  });
+
+  describe('pointText', () => {
+    [{ enabled: true }, { enabled: false }].forEach((pointText) => {
+      it('should set pointText when clicked', () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(pointText.enabled);
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        config.pointText.onClick();
+
+        expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(!pointText.enabled);
+      });
+    });
+
+    [
+      { enabled: true, description1: 'be active', description2: 'enabled' },
+      { enabled: true, description1: 'not be active', description2: 'disabled' },
+    ].forEach((pointText) => {
+      it(`should ${pointText.description1} when pointText is ${pointText.description2}`, async () => {
+        sharedGraphicalTakeoffFacade.pointText$ = of(pointText.enabled);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.pointText.isActive$)).toBe(pointText.enabled);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.pointText.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when loadedDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.pointText.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.pointText.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.pointText.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.pointText.isDisabled$)).toBeFalse();
+    });
+
+    [
+      { enabled: true, tooltip: 'canvas.hidePointText' },
+      { enabled: false, tooltip: 'canvas.showPointText' },
+    ].forEach((pointText) => {
+      it('should have the correct tooltip', async () => {
+        sharedGraphicalTakeoffFacade.pointText$ = of(pointText.enabled);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.pointText.tooltipText$)).toBe(pointText.tooltip);
+      });
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.pointText.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/pointText.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.pointText.dataTestId).toBe('canvasToolPointText');
+    });
+  });
+
+  describe('crosshair', () => {
+    [{ enabled: true }, { enabled: false }].forEach((crosshair) => {
+      it('should toggle crosshair when clicked', () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled').mockReturnValue(crosshair.enabled);
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        config.crosshair.onClick();
+
+        expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!crosshair.enabled);
+      });
+    });
+
+    [
+      { enabled: true, description1: 'be active', description2: 'enabled' },
+      { enabled: true, description1: 'not be active', description2: 'disabled' },
+    ].forEach((crosshair) => {
+      it(`should ${crosshair.description1} when crosshair is ${crosshair.description2}`, async () => {
+        sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(crosshair.enabled);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.crosshair.isActive$)).toBe(crosshair.enabled);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when loadedDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.crosshair.isDisabled$)).toBeFalse();
+    });
+
+    [
+      { enabled: true, tooltip: 'takeoff.footer.deactivateCrosshair' },
+      { enabled: false, tooltip: 'takeoff.footer.activateCrosshair' },
+    ].forEach((crosshair) => {
+      it('should have the correct tooltip', async () => {
+        sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(crosshair.enabled);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.crosshair.tooltipText$)).toBe(crosshair.tooltip);
+      });
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.crosshair.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/crosshairs.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.crosshair.dataTestId).toBe('canvasToolCrosshair');
+    });
+
+    it('should have set keyboard shortcut', async () => {
+      const keyboardShortcuts: KeyboardShortcuts = {
+        crosshairs: 'H',
+      };
+      stateService.keyboardShortcuts$ = of(keyboardShortcuts);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.crosshair.keyboardShortcut.combo$)).toEqual(keyboardShortcuts.crosshairs);
+      expect(config.crosshair.keyboardShortcut.description).toEqual('takeoff.footer.activateCrosshair');
+    });
+  });
+  describe('polar', () => {
+    [{ enabled: true }, { enabled: false }].forEach((polarMode) => {
+      it('should set polar mode when clicked', () => {
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockReturnValue(polarMode.enabled);
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        config.polar.onClick();
+
+        expect(sharedGraphicalTakeoffFacade.setPolarMode).toHaveBeenCalledWith(!polarMode.enabled);
+      });
+    });
+
+    [
+      { enabled: true, description1: 'be active', description2: 'enabled' },
+      { enabled: true, description1: 'not be active', description2: 'disabled' },
+    ].forEach((polarMode) => {
+      it(`should ${polarMode.description1} when polar mode is ${polarMode.description2}`, async () => {
+        sharedGraphicalTakeoffFacade.polarMode$ = of(polarMode.enabled);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.polar.isActive$)).toBe(polarMode.enabled);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polar.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when loadedDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.polar.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polar.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polar.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polar.isDisabled$)).toBeFalse();
+    });
+
+    [
+      { enabled: true, tooltip: 'takeoff.footer.deactivatePolarMode' },
+      { enabled: false, tooltip: 'takeoff.footer.activatePolarMode' },
+    ].forEach((polarMode) => {
+      it('should have the correct tooltip', async () => {
+        sharedGraphicalTakeoffFacade.polarMode$ = of(polarMode.enabled);
+
+        const config = TestBed.inject(ToolbarButtonsConfig);
+
+        expect(await firstValueFrom(config.polar.tooltipText$)).toBe(polarMode.tooltip);
+      });
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.polar.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/polar.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.polar.dataTestId).toBe('canvasToolPolar');
     });
   });
 });

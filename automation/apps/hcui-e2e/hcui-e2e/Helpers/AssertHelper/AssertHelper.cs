@@ -235,5 +235,46 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       _itemsPage.IsCreateItemButtonEnabled();
     }
+
+    // This method is for handling any number of row pairs, whether it's a single row or multiple rows being duplicated.
+    public void AssertDuplicatedRowsMatchOriginals(List<int> originalRowIndices, List<int> duplicateRowIndices)
+    {
+      if (originalRowIndices.Count != duplicateRowIndices.Count)
+        throw new ArgumentException("The number of original rows and duplicated rows must be the same.");
+
+      var propertyGetters = new Func<int, string>[] {
+        _auditTrailPage.ReturnTextForCatalogNumber,
+        _auditTrailPage.ReturnTextForItemDescription,
+        _auditTrailPage.ReturnTextForSize,
+        _auditTrailPage.ReturnTextForManufacturer,
+        _auditTrailPage.ReturnTextForArea,
+        _auditTrailPage.ReturnTextForPhase,
+        _auditTrailPage.ReturnTextForSystem,
+        _auditTrailPage.ReturnTextForDrawing,
+        _auditTrailPage.ReturnTextForCount,
+        _auditTrailPage.ReturnTextForLength,
+        _auditTrailPage.ReturnTextForPrice,
+        _auditTrailPage.ReturnTextForDiscountMultiplier,
+        _auditTrailPage.ReturnTextForNetPrice,
+        _auditTrailPage.ReturnTextForLaborHrs,
+        _auditTrailPage.ReturnTextForPriceUnit,
+        _auditTrailPage.ReturnTextForLaborUnit,
+        _auditTrailPage.ReturnTextForTotalPrice,
+        _auditTrailPage.ReturnTextForTotalLaborHrs,
+        _auditTrailPage.ReturnTextForOrigin,
+        _auditTrailPage.ReturnTextForSource
+    };
+
+      for (int i = 0; i < originalRowIndices.Count; i++)
+      {
+        int originalRowIndex = originalRowIndices[i];
+        int duplicateRowIndex = duplicateRowIndices[i];
+
+        foreach (var propertyGetter in propertyGetters)
+        {
+          AssertHelper.Equals(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
+        }
+      }
+    }
   }
 }

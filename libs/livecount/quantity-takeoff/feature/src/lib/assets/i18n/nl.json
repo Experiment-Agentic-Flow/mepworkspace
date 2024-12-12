@@ -117,7 +117,6 @@
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
   "views": {
     "defaultView": "Standaard",
-    "viewSavedSuccessfully": "Uw weergave \"{{viewName}}\" is opgeslagen.",
     "viewUpdatedSuccessfully": "Wijzigingen zijn opgeslagen in \"{{viewName}}\" weergave."
   },
   "origin": {

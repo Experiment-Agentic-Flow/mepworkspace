@@ -815,7 +815,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('deleteSelectedRow()', () => {
-    it('should set annotationGroupId with null and call startDeleteTakeoff if the selected item is an automatic fitting and has an annotation', () => {
+    it('should set annotationGroupIdList with null and call startDeleteTakeoff if the selected item is an automatic fitting and has an annotation', () => {
       const stateService = TestBed.inject(StateService);
       const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -849,7 +849,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: null,
+        annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
 
@@ -3315,7 +3315,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: selectedRowData.annotationGroupId,
+        annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3355,7 +3355,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: undefined,
+        annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3399,7 +3399,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: null,
+        annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
 

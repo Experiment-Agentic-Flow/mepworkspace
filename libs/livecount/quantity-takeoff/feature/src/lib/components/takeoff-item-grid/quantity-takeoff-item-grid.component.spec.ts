@@ -89,7 +89,6 @@ describe('TakeoffItemGridComponent', () => {
     isAnnotationGroupDeletionFailed$: EMPTY,
     isApplicationSettingsGroupExists$: EMPTY,
     selectedView$: EMPTY,
-    createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
@@ -946,21 +945,6 @@ describe('TakeoffItemGridComponent', () => {
     expect(sessionStorageService.set).toHaveBeenCalledWith(USER_SELECTED_VIEW, 'view-name');
   });
 
-  it('should assign created view from state service', () => {
-    createComponent();
-    const translocoService = TestBed.inject(TranslocoService);
-    const toastService = TestBed.inject(MepToastService);
-    const successSpy = spyOn(toastService, 'success');
-
-    const view: View = { id: 'view-id', name: 'view-name' };
-    stateService.createdView$ = of(view);
-
-    component.ngOnInit();
-
-    expect(successSpy).toHaveBeenCalledWith(
-      translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully')
-    );
-  });
 
   it('should show toastbar on update success based on the flag from state service', () => {
     createComponent();

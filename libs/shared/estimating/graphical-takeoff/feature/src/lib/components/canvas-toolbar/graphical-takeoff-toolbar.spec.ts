@@ -7,12 +7,12 @@ import {
   COMMAND,
   CanvasCommand,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('GraphicalTakeoffToolbar', () => {
   let drawingCompareApi: DrawingCompareApi;
@@ -85,16 +85,6 @@ describe('GraphicalTakeoffToolbar', () => {
         enabled: true,
         active: false,
       },
-      {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleAnnotations,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        name: 'toggle annotations',
-        state: false,
-        enabled: true,
-        active: false,
-      },
     ];
 
     drawingTools = [
@@ -118,18 +108,6 @@ describe('GraphicalTakeoffToolbar', () => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
         return signal(undefined);
-      },
-      get polarMode() {
-        return signal(false);
-      },
-      get isCrossHairEnabled() {
-        return signal(false);
-      },
-      get pointText() {
-        return signal(false);
-      },
-      get areAnnotationsHidden() {
-        return signal(false);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -193,70 +171,6 @@ describe('GraphicalTakeoffToolbar', () => {
       canvasTool.set({ name: AnnotationGroupType.arrow });
       fixture.detectChanges();
       expect(annotationTool.state).toBeFalsy();
-    });
-
-    it('should change the state for polarTool', () => {
-      const polarTool = modeTools.find((tool) => tool.command === COMMAND.togglePolar);
-
-      const polarMode = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockImplementation(polarMode);
-
-      createComponent();
-
-      expect(polarTool.state).toEqual(false);
-
-      polarMode.set(true);
-      fixture.detectChanges();
-
-      expect(polarTool.state).toEqual(true);
-    });
-
-    it('should change the state for isCrossHairEnabled', () => {
-      const crosshairTool = modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
-
-      const isCrossHairEnabled = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled').mockImplementation(isCrossHairEnabled);
-
-      createComponent();
-
-      expect(crosshairTool.state).toEqual(false);
-
-      isCrossHairEnabled.set(true);
-      fixture.detectChanges();
-
-      expect(crosshairTool.state).toEqual(true);
-    });
-
-    it('should change the state for pointTextTool', () => {
-      const pointTextTool = modeTools.find((tool) => tool.command === COMMAND.togglePointText);
-
-      const isPointTextActive = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockImplementation(isPointTextActive);
-
-      createComponent();
-
-      expect(pointTextTool.state).toEqual(false);
-
-      isPointTextActive.set(true);
-      fixture.detectChanges();
-
-      expect(pointTextTool.state).toEqual(true);
-    });
-
-    it('should change the state for toggleAnnotationsTool', () => {
-      const toggleAnnotationsTool = modeTools.find((tool) => tool.command === COMMAND.toggleAnnotations);
-
-      const areAnnotationsHidden = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').mockImplementation(areAnnotationsHidden);
-
-      createComponent();
-
-      expect(toggleAnnotationsTool.state).toEqual(false);
-
-      areAnnotationsHidden.set(true);
-      fixture.detectChanges();
-
-      expect(toggleAnnotationsTool.state).toEqual(true);
     });
 
     it('should change the state for drawingCompare tool', () => {

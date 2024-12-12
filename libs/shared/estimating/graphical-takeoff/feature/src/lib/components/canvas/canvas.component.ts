@@ -143,7 +143,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
       this.stateService.showPointText$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPointText) => {
         const showPointText = selectedPointText === PointTexts.showAlways;
-        this.canvasManager.togglePointText(showPointText);
+        this.sharedGraphicalTakeoffFacade.setPointText(showPointText);
       });
 
       this.annotationReverter.annotationsReverted$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -268,10 +268,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (changes.activeAnnotations) {
       this.sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized(() => {
         this.canvasManager.loadAnnotations(changes.activeAnnotations.currentValue);
-
-        if (this.sharedGraphicalTakeoffFacade.areAnnotationsHidden()) {
-          this.canvasManager.hideAnnotations();
-        }
       });
     }
 
@@ -332,9 +328,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
 
     switch (canvasCommand.command) {
-      case COMMAND.toggleAnnotations:
-        this.toggleAnnotations(!canvasCommand.state);
-        break;
       case COMMAND.toggleShadows:
         this.canvasManager.toggleShadows(canvasCommand.state);
         break;
@@ -342,29 +335,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.changeMode(canvasCommand.commandArgs as MODES);
         break;
       case COMMAND.togglePolar:
-        this.canvasManager.setPolarMode(!canvasCommand.state);
+        this.sharedGraphicalTakeoffFacade.setPolarMode(!canvasCommand.state);
         break;
       case COMMAND.togglePointText:
-        this.canvasManager.togglePointText(!canvasCommand.state);
+        this.sharedGraphicalTakeoffFacade.setPointText(!canvasCommand.state);
         break;
 
       case COMMAND.toggleCrosshair:
-        this.canvasManager.toggleCrosshair(!canvasCommand.state);
-        break;
-      case COMMAND.toggleLegend:
-        this.sharedGraphicalTakeoffFacade.toggleLegend();
+        this.sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled(!canvasCommand.state);
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;
-    }
-  }
-
-  toggleAnnotations(state) {
-    if (state) {
-      this.canvasManager.hideAnnotations();
-    } else {
-      this.canvasManager.showAnnotations();
     }
   }
 
