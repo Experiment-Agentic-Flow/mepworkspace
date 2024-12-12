@@ -329,9 +329,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
-  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
