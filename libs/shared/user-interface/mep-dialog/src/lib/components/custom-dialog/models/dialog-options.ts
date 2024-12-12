@@ -31,6 +31,7 @@ export const defaultDeleteMultipleItemsConfirmationDialog: MEPDialogOptions = cr
   message: "warningDeleteMultipleItems",
   primaryButtonText: 'yesDelete',
   secondaryButtonText: 'cancelButton',
+  dialogWidth: "480px",
 });
 
 export const defaultDeleteConfirmationDialog: MEPDialogOptions = createDialogOptions({
