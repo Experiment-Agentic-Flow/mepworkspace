@@ -34,6 +34,7 @@ import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/compon
 import { ElectricalCategoryNames } from '../../../../../../shared/ui/src/lib/enums/electrical-category-names';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -65,13 +66,14 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public categories = SystemCategories.getSystemCategories().slice(2, 7);
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
   private readonly closed$ = new Subject<void>();
-  public tempSystemList: SystemInfo[];
+  public selectedSystemIndex: number;
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
     private cd: ChangeDetectorRef,
     private sysqueStateService: SysQueStateService,
-    public copyPasteService: SysQueCopyPasteService
+    public copyPasteService: SysQueCopyPasteService,
+    private localStorageService: LocalStorageService
   ) {}
 
   public ngOnDestroy(): void {
@@ -84,16 +86,14 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     localStorage.setItem(GlobalConstants.MANAGE_MODE_WINDOW, 'true');
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.sysqueStateService.electricalState$.pipe(takeUntil(this.closed$)).subscribe((state) => {
+    this.sysqueStateService.setManageSrcState(this.sysqueStateService.getElectricalState());
+    this.sysqueStateService.manageSrc$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       if (localStorage.getItem(GlobalConstants.MANAGE_MODE_WINDOW)) {
         this.state = state;
         this.updateData();
-        this.tempSystemList = this.state.systemList;
-        this.sysqueStateService.setManageSrcState(this.state);
       }
     });
 
-    this.tempSystemList = this.state.systemList;
     this.clearFittingsAndCategories();
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setUniqueCopiedItemsList([]);
@@ -120,8 +120,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingList$ = of(this.fittingList);
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
-      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
+      { label: GlobalConstants.RenameSystem, disabled: this.state.selectedSystem === '' },
+      { label: GlobalConstants.DeleteSystem, disabled: this.state.selectedSystem === '' },
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
@@ -176,9 +176,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     if (value === undefined || value === '') return;
 
     this.clearFittingsAndCategories();
-    this.sysqueStateService.updateProperty('selectedSystem', value);
+    this.sysqueStateService.updateSrcProperty('selectedSystem', value);
 
-    [1, 2].forEach((index) => (this.menuItems[index].disabled = this.system === ''));
+    [1, 2].forEach((index) => (this.menuItems[index].disabled = this.state.selectedSystem === ''));
 
     this.retrieveCategories(value as string);
     this.setDefaultCategoryAndFittingList();
@@ -197,7 +197,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.pipe(take(1)).subscribe((categories) => {
-      this.sysqueStateService.updateProperty('categoryList', categories);
+      this.sysqueStateService.updateSrcProperty('categoryList', categories);
       this.state.categoryList = categories;
     });
   }
@@ -209,7 +209,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         switchMap((categories) => {
           if (categories && categories.length > 0) {
             this.defaultCategory = categories[0].tabName;
-            this.sysqueStateService.updateProperty('selectedCategory', this.defaultCategory);
+            this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
 
             const isElectricalCategory = this.electricalCategoryNames.includes(this.defaultCategory.toLocaleLowerCase());
         
@@ -225,7 +225,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       )
       .subscribe((data) => {
         if (!data) {
-          this.sysqueStateService.updateProperty('fittingList', []);
+          this.sysqueStateService.updateSrcProperty('fittingList', []);
           this.fittingList = [];
           this.updateState();
         } else {
@@ -235,7 +235,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
               tooltipItems: this.facade.getTooltipItemInfo(item, this.defaultCategory),
             };
           });
-          this.sysqueStateService.updateProperty('fittingList', fittingList);
+          this.sysqueStateService.updateSrcProperty('fittingList', fittingList);
           this.fittingList = fittingList;
           this.updateState();
         }
@@ -247,9 +247,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.clearFittingsAndCategories();
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.sysqueStateService.updateProperty('fittingList', response);
+      this.sysqueStateService.updateSrcProperty('fittingList', response);
       this.fittingList = response;
-      this.sysqueStateService.updateProperty('selectedCategory', e.value);
+      this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
       this.defaultCategory = e.value;
       this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
         this.state.selectedCategory.toLocaleLowerCase()
@@ -263,6 +263,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
   public handleContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+    this.selectedSystemIndex = this.state.systemList.findIndex((x) => x.name === this.state.selectedSystem);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateSystem:
@@ -336,7 +337,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
     switch (event.key) {
       case GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE:
-        this.state = event.newValue && JSON.parse(event.newValue);
+        const data = JSON.parse(event.newValue);
+        this.sysqueStateService.setManageSrcState(data);
         this.fittingList$ = of(this.state.fittingList);
         this.cd.detectChanges();
         break;
@@ -428,9 +430,13 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventCreateSystem(): void {
     // Select the newly created system
-    this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
+    this.state = this.localStorageService.getStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE);
+    const newSystem = this.state.systemList[this.state.systemList.length - 1].name;
+    this.state.selectedSystem = newSystem;
 
     // Update the state
+    this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
+    this.sysqueStateService.updateDestProperty('selectedSystem', this.state.selectedSystem);
     this.onValueChanged({
       value: this.state.selectedSystem,
       event: 'create',
@@ -441,48 +447,57 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Rename System
    */
   private storageEventRenameSystem(): void {
-    // Select the renamed system
-    for (let index = 0; index < this.tempSystemList.length; index++) {
-      if (this.tempSystemList[index].name !== this.state.systemList[index].name) {
-        this.state.selectedSystem = this.state.systemList[index].name;
-        break;
-      }
+    const isSameSystemSelected = this.isSameSystemSelected();
+    this.state = this.localStorageService.getStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE);
+    // Ensure the index is valid and points to the renamed system
+    if (this.selectedSystemIndex >= 0 && this.selectedSystemIndex < this.state.systemList.length) {
+      // Select the renamed system by using the updated name at this.selectedSystemIndex
+      this.state.selectedSystem = this.state.systemList[this.selectedSystemIndex].name;
     }
-
-    // Update the state
+  
+    // Update the state and notify listeners
+    this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
+    if (isSameSystemSelected) {
+      this.sysqueStateService.updateDestProperty('selectedSystem', this.state.selectedSystem);
+    }
     this.onValueChanged({
       value: this.state.selectedSystem,
       event: 'rename',
     });
-  }
+    this.cd.detectChanges();
+  }  
 
   /**
    * Handle the events for Delete System
    */
   private storageEventDeleteSystem(): void {
-    // Select the first system in the list if the deleted system was the first one
-    // Otherwise, select the system that was before the deleted one
-    if (this.tempSystemList[0].name !== this.state.systemList[0].name) {
-      this.state.selectedSystem = this.state.systemList[0].name;
-    } else if (
-      this.tempSystemList[this.tempSystemList.length - 1].name !==
-      this.state.systemList[this.state.systemList.length - 1].name
-    ) {
-      this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
-    } else {
-      for (let index = 1; index < this.tempSystemList.length; index++) {
-        if (this.tempSystemList[index].name !== this.state.systemList[index].name) {
-          this.state.selectedSystem = this.state.systemList[index - 1].name;
-          break;
-        }
-      }
-    }
+    const isSameSystemSelected = this.isSameSystemSelected();
+    const currentSystemList = this.state.systemList;
 
+    // If no systems remain after deletion
+    if (currentSystemList.length === 0) {
+        this.state.selectedSystem = null;
+    } else if (this.selectedSystemIndex > 0) {
+        // If the deleted system wasn't the first one, select the previous system
+        this.state.selectedSystem = currentSystemList[this.selectedSystemIndex - 1].name;
+    } else {
+        // If the deleted system was the first one, select the new first system
+        this.state.selectedSystem = currentSystemList[0].name;
+    }
+    this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
+    if (isSameSystemSelected) {
+      this.sysqueStateService.updateDestProperty('selectedSystem', this.state.selectedSystem);
+    }
     // Update the state
     this.onValueChanged({
-      value: this.state.selectedSystem,
-      event: 'delete',
+        value: this.state.selectedSystem,
+        event: 'delete',
     });
+  }
+
+  private isSameSystemSelected(): boolean {
+    const destSelectedSystem = this.sysqueStateService.getManageDestState().selectedSystem;
+    return this.state.selectedSystem === destSelectedSystem;
   }
 
   //#endregion

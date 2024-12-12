@@ -7,35 +7,44 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { FaultLevelOptions, NumberOptions, PhaseConductorSizingMode, SelectionOptions, SystemEarthing, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, of } from 'rxjs';
+import { loader } from '../../transloco.scope';
 
 defineCustomElements();
 
 @Component({
   selector: 'mep-supply',
   templateUrl: './supply.component.html',
-  imports: [CommonModule,
-            FormsModule,
-            RouterModule,
-            MatToolbarModule,
-            MatSidenavModule,
-            MatListModule,
-            MatProgressSpinnerModule
-            ],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule,
+    MatToolbarModule,
+    MatSidenavModule,
+    MatListModule,
+    MatProgressSpinnerModule,
+    TranslocoDirective
+  ],
   styleUrls: ['./supply.component.scss'],
   standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
-
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  providers: [
+    provideTranslocoScope({
+      scope: 'supply',
+      loader: loader,
+    }),
+  ]
 })
 export class SupplyComponent implements OnInit {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
-    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService) {
+    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -44,6 +53,16 @@ export class SupplyComponent implements OnInit {
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+
+    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
+    translocoService.setDefaultLang('en');
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
+    if (!translocoService.isLang(lang)) {
+      console.log("Language does not exist:", lang);
+      lang = 'en';
+    }
+    translocoService.setActiveLang(lang);
+    console.log("Language set to: ", lang);
 
     // Proprieties used for Validation
     this.isValidPhase = true;

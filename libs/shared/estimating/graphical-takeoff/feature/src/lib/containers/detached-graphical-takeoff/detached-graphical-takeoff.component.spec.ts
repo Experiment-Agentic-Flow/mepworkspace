@@ -21,6 +21,7 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -41,7 +42,6 @@ import {
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -99,11 +99,13 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
-    jest.spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts').mockImplementation((shortcuts: KeyboardShortcutData[]) => {
-      return {
-        description: shortcuts.map((a) => a.description).join(' + '),
-      } as KeyboardShortcutData;
-    });
+    jest
+      .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
+      .mockImplementation((shortcuts: KeyboardShortcutData[]) => {
+        return {
+          description: shortcuts.map((a) => a.description).join(' + '),
+        } as KeyboardShortcutData;
+      });
 
     TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
       set: {
@@ -354,7 +356,9 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           component.onNotifyUser(event);
 
           expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
-          const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[(canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1][1] as NotifyHandlerOptions;
+          const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[
+            (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1
+          ][1] as NotifyHandlerOptions;
           expect(options).toBeDefined();
         });
       }
@@ -364,25 +368,12 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       it('should show warning toast', () => {
         createComponent();
         component.onNotifyUser({} as CanvasCallback);
-        const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[(canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1][1] as NotifyHandlerOptions;
+        const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[
+          (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1
+        ][1] as NotifyHandlerOptions;
         options.cannotDeleteMultiDrawingLinkCallback();
 
         expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
-      });
-    });
-
-    describe('changeDrawingCallBack', () => {
-      it('should update the selected drawing', () => {
-        createComponent();
-
-        fixture.detectChanges();
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
-          data: 'drawingId',
-        } as CanvasCallback);
-
-        expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawingId');
       });
     });
   });

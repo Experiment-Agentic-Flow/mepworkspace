@@ -13,7 +13,8 @@ export interface FiltersState {
   installTypes: string;
   productTypes: string;
   path: string;
-  touched: boolean;
+  fergusonFeatured?: string;
+  touched?: boolean;
 }
 
 export interface FilterData {

@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, DrawingViewport, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -70,6 +70,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * The current value indicating if canvas manager is initialized or not initialized.
    */
   abstract readonly isInitializedCanvasManager: Signal<boolean>;
+
+  /**
+   * Emits the current value indicating if annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden$: Observable<boolean>;
 
   /**
    * The current value indicating if the annotations are hidden or visible.
@@ -179,6 +184,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * Disable takeoff editing.
    */
   abstract disableTakeoffEditing(): void;
+
+  abstract setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void;
 }
 
 /**

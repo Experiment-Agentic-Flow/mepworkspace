@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, ViewChild } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { FeatureFlags } from '../../../../../drawing-compare-flags';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingOverlay,
@@ -15,7 +16,6 @@ import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/esti
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCommand,
-  ManualAlignStep,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -25,6 +25,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
@@ -61,6 +62,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   userId: string;
 
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationsConfig: AnnotationsConfig,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
@@ -80,6 +82,17 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+    });
+
+    this.annotationsApi.currentAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
+      if (this.manualAlignStep === ManualAlignStep.step1) {
+        this.manualAlignStep1Annotations = annotationGroup?.annotations || [];
+        this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
+      }
+      if (this.manualAlignStep === ManualAlignStep.step2) {
+        this.manualAlignStep2Annotations = annotationGroup?.annotations || [];
+        this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
+      }
     });
   }
 
@@ -120,7 +133,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           returnedMatrix.c = -returnedMatrix.c;
         }
 
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix).then((loaded) => {
+        //Create a new reference for the returned matrix to avoid changing the original matrix
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, {...returnedMatrix}).then((loaded) => {
           if (loaded) {
             this.toggleSpinner.emit(false);
           } else {
@@ -437,18 +451,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   onNotifyUser(event): void {
-    if (event?.data) {
-      //Only update if the notify event is a manualAlignStep
-      if (event.data.manualAlignStep === ManualAlignStep.step1) {
-        this.manualAlignStep1Annotations = event.data.currentRun || [];
-        this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
-      }
-      if (event.data.manualAlignStep === ManualAlignStep.step2) {
-        this.manualAlignStep2Annotations = event.data.currentRun || [];
-        this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
-      }
-    }
-
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
       this.onManualAlignNextClick();
     }

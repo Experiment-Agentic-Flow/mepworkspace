@@ -68,7 +68,7 @@ describe('ImportItemsComponent', () => {
     expect(component.invalidFileFormat).toBeFalsy();
   });
 
-  it('should show file uploader to choose or drop json file', () => {
+  it('should show file uploader to choose or drop zip file', () => {
     initComponent();
 
     const descriptionArea = fixture.nativeElement.querySelector('.description-area');
@@ -108,12 +108,12 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.multiple).toBeFalsy();
     });
 
-    it('should support json file format only', () => {
+    it('should support zip file format only', () => {
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
-      expect(fileUploader.accept).toEqual('.json');
+      expect(fileUploader.accept).toEqual('.zip');
     });
 
     it('should not show default file uploader', () => {
@@ -131,8 +131,8 @@ describe('ImportItemsComponent', () => {
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
-      const file = new File([''], 'test.json', {
-        type: 'application/json',
+      const file = new File([''], 'test.zip', {
+        type: 'application/x-zip-compressed',
       });
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
@@ -211,7 +211,7 @@ describe('ImportItemsComponent', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile = signal({
           id: '1',
-          file: new File([''], 'test.json'),
+          file: new File([''], 'test.zip'),
           progressValue: 0,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
@@ -237,7 +237,7 @@ describe('ImportItemsComponent', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile = signal({
           id: '1',
-          file: new File([''], 'test.json'),
+          file: new File([''], 'test.zip'),
           progressValue: 0,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
@@ -258,7 +258,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -277,7 +277,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -295,7 +295,7 @@ describe('ImportItemsComponent', () => {
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
       const selectedFile = {
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -320,7 +320,7 @@ describe('ImportItemsComponent', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile = signal({
           id: '1',
-          file: new File([''], 'test.json'),
+          file: new File([''], 'test.zip'),
           progressValue: 50,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
@@ -363,7 +363,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 50,
         estimatedTimeRemaining: 1,
         uploadStartTime: new Date().getTime(),
@@ -390,7 +390,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 50,
         estimatedTimeRemaining: 200,
         uploadStartTime: new Date().getTime(),
@@ -450,7 +450,7 @@ describe('ImportItemsComponent', () => {
     it('should emit event to signify the import should be cancelled when the delete button is clicked during processing', () => {
       const selectedFile = {
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),

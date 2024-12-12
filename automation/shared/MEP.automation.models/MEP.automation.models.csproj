@@ -1,14 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj" />
   </ItemGroup>
-
 </Project>

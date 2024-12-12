@@ -1,6 +1,14 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  DrawingCompareConfig,
+  DrawingCompareMode,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
@@ -16,7 +24,7 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME, ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -26,8 +34,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { signal } from '@angular/core';
-import { DrawingCompareAlignContainerComponent  } from './drawing-compare-align-container.component';
+import { DrawingCompareAlignContainerComponent } from './drawing-compare-align-container.component';
 
 function spyOnAllFunctions(obj: any) {
   for (const key in obj) {
@@ -38,11 +45,11 @@ function spyOnAllFunctions(obj: any) {
 }
 
 describe('DrawingCompareAlignContainerComponent ', () => {
-  let component: DrawingCompareAlignContainerComponent ;
-  let fixture: ComponentFixture<DrawingCompareAlignContainerComponent >;
+  let component: DrawingCompareAlignContainerComponent;
+  let fixture: ComponentFixture<DrawingCompareAlignContainerComponent>;
   let resetMatrixSpy;
   let drawingCompareSnackbarService: DrawingCompareSnackbarService;
-
+  let annotationsApi: AnnotationsApi;
   let annotationsConfig: AnnotationsConfig;
   let annotationsFacade: AnnotationsFacade;
   let canvasManager: CanvasManager;
@@ -63,6 +70,12 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       activateManualAlignmentMode() {},
       loadDrawingsForCompare() {},
     } as any;
+
+    annotationsApi = MockService(AnnotationsApi, {
+      get currentAnnotation$() {
+        return EMPTY;
+      },
+    });
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsConfig = <any>{
@@ -121,7 +134,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [
-        DrawingCompareAlignContainerComponent ,
+        DrawingCompareAlignContainerComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
@@ -130,6 +143,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       ],
       providers: [
         DrawingCompareSnackbarService,
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationsConfig, useValue: annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
@@ -153,7 +167,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent );
+    fixture = TestBed.createComponent(DrawingCompareAlignContainerComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
     fixture.detectChanges();
@@ -213,6 +227,104 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         null,
         -component.drawingCompareConfig.originalDrawing.rotation
       );
+    });
+
+    describe('manual align steps', () => {
+      let currentAnnotationGroupSubject: Subject<AnnotationGroup>;
+      let annotationGroup: AnnotationGroup;
+
+      beforeEach(() => {
+        currentAnnotationGroupSubject = new Subject<AnnotationGroup>();
+        jest
+          .spyOn(annotationsApi, 'currentAnnotation$', 'get')
+          .mockReturnValue(currentAnnotationGroupSubject.asObservable());
+
+        annotationGroup = {
+          annotations: [{ id: '1' } as Annotation, { id: '2' } as Annotation],
+        } as AnnotationGroup;
+      });
+
+      describe('when values are invalid', () => {
+        it('should not set annotation values or enable next buttons when there is no valid manualAlignStep', () => {
+          createComponent().manualAlignStep = null;
+
+          currentAnnotationGroupSubject.next(null);
+
+          expect(component.manualAlignStep1Annotations).toEqual([]);
+          expect(component.manualAlignStep2Annotations).toEqual([]);
+          expect(component.isNextBtnDisabled).toBe(true);
+        });
+      });
+
+      describe('when in manual align step 1', () => {
+        it('should store the reference point annotations from step 1', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step1;
+
+          currentAnnotationGroupSubject.next(annotationGroup);
+
+          expect(component.manualAlignStep1Annotations.length).toBe(2);
+          expect(component.manualAlignStep1Annotations).toEqual(annotationGroup.annotations);
+        });
+
+        it('should store an empty array if annotations from step 1 are falsy', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step1;
+          currentAnnotationGroupSubject.next({ annotations: null } as AnnotationGroup);
+
+          expect(component.manualAlignStep1Annotations.length).toBe(0);
+          expect(component.manualAlignStep1Annotations).toEqual([]);
+        });
+
+        it('should enable the next button to proceed to step 2 if there are two annotations', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step1;
+
+          currentAnnotationGroupSubject.next(annotationGroup);
+
+          expect(component.isNextBtnDisabled).toBe(false);
+        });
+
+        it('should NOT enable the next button to proceed to step 2 if there are not two annotations', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step1;
+
+          currentAnnotationGroupSubject.next({ annotations: [{ id: '1' } as Annotation] } as AnnotationGroup);
+
+          expect(component.isNextBtnDisabled).toBe(true);
+        });
+      });
+
+      describe('when in manual align step 2', () => {
+        it('should store the reference point annotations from step 2', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step2;
+
+          currentAnnotationGroupSubject.next(annotationGroup);
+
+          expect(component.manualAlignStep2Annotations.length).toBe(2);
+          expect(component.manualAlignStep2Annotations).toEqual(annotationGroup.annotations);
+        });
+
+        it('should store an empty array if annotations from step 2 are falsy', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step2;
+          currentAnnotationGroupSubject.next({ annotations: null } as AnnotationGroup);
+
+          expect(component.manualAlignStep2Annotations.length).toBe(0);
+          expect(component.manualAlignStep2Annotations).toEqual([]);
+          expect(component.isNextBtnDisabled).toBe(true);
+        });
+        it('should enable the next button to proceed beyond step 2 if there are two annotations', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step2;
+
+          currentAnnotationGroupSubject.next(annotationGroup);
+
+          expect(component.isNextBtnDisabled).toBe(false);
+        });
+
+        it('should NOT enable the next button to proceed beyond step 2 if there are not two annotations', () => {
+          createComponent().manualAlignStep = ManualAlignStep.step2;
+
+          currentAnnotationGroupSubject.next({ annotations: [{ id: '1' } as Annotation] } as AnnotationGroup);
+
+          expect(component.isNextBtnDisabled).toBe(true);
+        });
+      });
     });
   });
 
@@ -283,7 +395,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
        
         createComponent();
-        
+
         component.estimateId = 'Est_1234';
         component.refreshDrawingsInProgress = false;
         component.drawingCompareConfig = <any>{
@@ -954,7 +1066,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     let spinnerSpy;
     beforeEach(() => {
       mockNotifyEvent = {
-        data: { currentRun: <any>[{ id: '1' }, { id: '2' }], manualAlignStep: null },
         name: 'abc123',
       };
       createComponent();
@@ -975,97 +1086,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
           expect(component.isNextBtnDisabled).toBe(true);
           expect(spinnerSpy).not.toHaveBeenCalled();
         });
-      });
-
-      it('should not set annotation values or enable next buttons when there is no valid manualAlignStep', () => {
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.manualAlignStep1Annotations).toBeFalsy();
-        expect(component.manualAlignStep2Annotations).toBeFalsy();
-        expect(component.isNextBtnDisabled).toBe(true);
-      });
-
-      it('should not show the loading spinner if the callback is not drawingsLoadedForCompareCallBack', () => {
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(spinnerSpy).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when in manual align step 1', () => {
-      it('should store the reference point annotations from step 1', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.manualAlignStep1Annotations.length).toBe(2);
-        expect(component.manualAlignStep1Annotations).toEqual(mockNotifyEvent.data.currentRun);
-      });
-
-      it('should store an empty array if annotations from step 1 are falsy', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
-        mockNotifyEvent.data.currentRun = null;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.manualAlignStep1Annotations.length).toBe(0);
-        expect(component.manualAlignStep1Annotations).toEqual([]);
-      });
-
-      it('should enable the next button to proceed to step 2 if there are two annotations', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.isNextBtnDisabled).toBe(false);
-      });
-
-      it('should NOT enable the next button to proceed to step 2 if there are not two annotations', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step1;
-        mockNotifyEvent.data = { data: { currentRun: <any>[{ id: '1' }] } };
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.isNextBtnDisabled).toBe(true);
-      });
-    });
-
-    describe('when in manual align step 2', () => {
-      it('should store the reference point annotations from step 2', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.manualAlignStep2Annotations.length).toBe(2);
-        expect(component.manualAlignStep2Annotations).toEqual(mockNotifyEvent.data.currentRun);
-      });
-
-      it('should store an empty array if annotations from step 2 are falsy', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
-        mockNotifyEvent.data.currentRun = null;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.manualAlignStep2Annotations.length).toBe(0);
-        expect(component.manualAlignStep2Annotations).toEqual([]);
-        expect(component.isNextBtnDisabled).toBe(true);
-      });
-
-      it('should enable the next button to proceed beyond step 2 if there are two annotations', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.isNextBtnDisabled).toBe(false);
-      });
-
-      it('should NOT enable the next button to proceed beyond step 2 if there are not two annotations', () => {
-        mockNotifyEvent.data.manualAlignStep = ManualAlignStep.step2;
-        mockNotifyEvent = { data: { currentRun: <any>[{ id: '1' }] } };
-
-        component.onNotifyUser(mockNotifyEvent);
-
-        expect(component.isNextBtnDisabled).toBe(true);
       });
     });
 

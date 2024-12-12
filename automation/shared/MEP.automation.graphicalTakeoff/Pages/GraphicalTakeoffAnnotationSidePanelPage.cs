@@ -21,7 +21,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _annotationPropertiesSidePanel = By.Id("style-title");
-    private By _byAdderValueField = By.Id("editAdderElevation");
+    private By _byAdderValueField = By.CssSelector("[formcontrolname=\"editAdderOrElevationValue\"]");
     private By _byAnnotationAdderValues = By.CssSelector("[class=\"annotation-details\"]");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
