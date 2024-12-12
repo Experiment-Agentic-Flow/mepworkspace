@@ -1,6 +1,8 @@
-<div *transloco="let t; read: translationKeysNode">
-  <ng-container *ngFor="let workBreakdownTree of workBreakdownTrees; let i = index">
-    <label class="theme-input-label">{{ t(workBreakdownTree.name) }}</label>
-    <mep-wbs-tag-select [workBreakdownTree]="workBreakdownTree">></mep-wbs-tag-select>
+<div *transloco="let t; read: 'workBreakdownStructure.treeNames'">
+  <ng-container *ngFor="let wbsTree of wbsTreeList; let i = index">
+    <label class="theme-input-label">{{ t(wbsTree.name) }}</label>
+    <mep-wbs-tag-select [wbsTags]="wbsTagsByWbsTreeId.get(wbsTree.id)" [noWbsTagsFoundText]="noWbsTagsFoundText"
+      >></mep-wbs-tag-select
+    >
   </ng-container>
 </div>

@@ -1,9 +1,7 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -12,15 +10,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent implements OnInit {
-  @Input() workBreakdownTree: WorkBreakdownTree;
+export class WbsTagSelectComponent {
+  @Input() wbsTags: WbsNode[];
+  @Input() noWbsTagsFoundText: string;
+  selectedWbsTag: WbsNode;
 
-  private readonly wbsNodes = toSignal(this.wbsFacade.wbsNodes$);
-  wbsNodesByTreeId: WbsNode[] = [];
-
-  constructor(private wbsFacade: WbsFacade) {}
-
-  ngOnInit(): void {
-    this.wbsNodesByTreeId = this.wbsNodes().filter((item) => item.treeId === this.workBreakdownTree.id);
+  onTagChange(event: WbsNode) {
+    this.selectedWbsTag = event;
   }
 }
