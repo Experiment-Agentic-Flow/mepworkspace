@@ -229,4 +229,19 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       ),
     { dispatch: false }
   );
+
+  nextDrawingViewport$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.nextDrawingViewport),
+        tap(({ nextDrawingViewport }) => {
+          this.canvasManager.setDrawingView(nextDrawingViewport);
+
+          if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== nextDrawingViewport.drawingId) {
+            this.drawingsApi.selectDrawing(nextDrawingViewport.drawingId);
+          }
+        })
+      ),
+    { dispatch: false }
+  );
 }
