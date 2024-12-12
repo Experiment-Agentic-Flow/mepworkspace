@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
-import { WbsSelectComponent } from 'libs/hcui/wbs/feature/src/lib/containers/wbs-select/wbs-select.component';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @Component({
   selector: 'mep-takeoff-multiple-duplicate-items',
