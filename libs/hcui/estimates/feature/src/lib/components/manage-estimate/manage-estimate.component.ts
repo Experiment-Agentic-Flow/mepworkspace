@@ -108,7 +108,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateFacade.createEstimateInformation$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((createEstimateInformation) => {
-        if(createEstimateInformation === undefined || !createEstimateInformation.success) {
+        if (!createEstimateInformation?.success) {
           this.isEnterPressed = false;
         }
       });
@@ -408,41 +408,40 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-      this.isOnSubmit = true;
+    this.isOnSubmit = true;
 
-    if (this.isEstimateDataFormInvalid()) {
+    if (this.isEstimateDataFormInvalid() || this.isEnterPressed) {
       return;
     }
 
-    if (!this.isEnterPressed) {
-      this.isEnterPressed = true;
-      this.mapFormFieldsToViewModel();
-      let isTemplateEstimateSelected =
-        this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
+    this.isEnterPressed = true;
 
-      if (isTemplateEstimateSelected || this.isNewEstimate) {
-        let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
-          projectId: this.selectedProjectId,
-        } as any;
-        let generateNewProject = false;
-        if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-          generateNewProject = true;
-          projectInfo.projectName = this.estimateViewModel.name;
-          projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
-        }
+    this.mapFormFieldsToViewModel();
+    let isTemplateEstimateSelected =
+      this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-        this.estimateFacade.startCreateEstimate({
-          transactionId: Guid.create().toString(),
-          estimateViewModel: { ...this.estimateViewModel },
-          generateNewProject: generateNewProject,
-          projectInfo: projectInfo,
-          templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-          customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
-        });
-        this.storeSelectedIndustry();
-      } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
+    if (isTemplateEstimateSelected || this.isNewEstimate) {
+      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+        projectId: this.selectedProjectId,
+      } as any;
+      let generateNewProject = false;
+      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+        generateNewProject = true;
+        projectInfo.projectName = this.estimateViewModel.name;
+        projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
       }
+
+      this.estimateFacade.startCreateEstimate({
+        transactionId: Guid.create().toString(),
+        estimateViewModel: { ...this.estimateViewModel },
+        generateNewProject: generateNewProject,
+        projectInfo: projectInfo,
+        templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+        customerForest: `${this.WBS_CUSTOMER_KEY}_${this.customerId}_${this.environmentType}`,
+      });
+      this.storeSelectedIndustry();
+    } else {
+      this.estimateFacade.editEstimate(this.estimateViewModel);
     }
   }
 
