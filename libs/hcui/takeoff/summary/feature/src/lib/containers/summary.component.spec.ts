@@ -183,21 +183,21 @@ describe('SummaryComponent', () => {
 
   describe('send bom button SX 1.0', () => {
     [
-      { gridEmpty: true, oldEstimate: true, tooltipText: 'summaryFeature.sendBomOldEstimateTooltip' },
-      { gridEmpty: true, oldEstimate: false, tooltipText: 'summaryFeature.sendBomEmptyListTooltip' },
-      { gridEmpty: false, oldEstimate: false, tooltipText: 'summaryFeature.sendBomText' },
+      { gridEmpty: true, isSX10UnsupportedEstimate: true, tooltipText: 'summaryFeature.sendBomOldEstimateTooltip' },
+      { gridEmpty: true, isSX10UnsupportedEstimate: false, tooltipText: 'summaryFeature.sendBomEmptyListTooltip' },
+      { gridEmpty: false, isSX10UnsupportedEstimate: false, tooltipText: 'summaryFeature.sendBomText' },
     ].forEach((input) => {
       it('should set tooltipText based on button state ${enabled}', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
         component.isGridEmpty.set(input.gridEmpty);
-        component.isSX10UnsupportedEstimate.set(input.oldEstimate);
+        component.isSX10UnsupportedEstimate.set(input.isSX10UnsupportedEstimate);
 
         expect(component.toolbarItems.length).toBe(3);
         expect(component.toolbarItems[0].isVisible()).toEqual(true);
         expect(component.toolbarItems[0].tooltip()).toEqual(input.tooltipText);
-        expect(component.toolbarItems[0].isDisabled()).toEqual(input.gridEmpty || input.oldEstimate);
+        expect(component.toolbarItems[0].isDisabled()).toEqual(input.gridEmpty || input.isSX10UnsupportedEstimate);
       });
     });
 
