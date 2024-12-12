@@ -162,7 +162,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         },
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.sendBomText'),
-        templateCssClass: 'theme-button-secondary btn-sm',
+        templateClass: signal('theme-button-secondary btn-sm'),
         isVisible: computed(() => !this.sendBomHidden()),
         isDisabled: computed(() => this.isGridEmpty() || this.isSX10UnsupportedEstimate()),
         tooltip: computed(() => {
@@ -184,7 +184,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         },
         iconOnly: false,
         text: this.translocoService.translate('summaryFeature.updatePricesText'),
-        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
+        templateClass: signal('theme-button-secondary btn-sm ticons ticons-autorenew'),
         isVisible: computed(() => !this.updatePricesHidden()),
         isDisabled: this.isGridEmpty,
         tooltip: computed(() => {
@@ -199,7 +199,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         id: 'uploadManufacturerPricesButton',
         isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock),
         tooltip: signal('Upload Manufacturer Updated prices file'),
-        templateCssClass: 'ticons ticons-file_upload',
+        templateClass: signal('ticons ticons-file_upload'),
         iconOnly: true,
         useSignals: true,
       }),
