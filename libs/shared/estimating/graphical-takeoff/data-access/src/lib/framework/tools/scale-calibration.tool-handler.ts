@@ -12,7 +12,6 @@ import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import { PolarUtils } from '../core/utilities.polar';
@@ -20,8 +19,6 @@ import { CanvasToolHandler } from './tool.handler';
 
 /**
  * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
- *
- * @fires CALLBACK.presentCalibratedScaleCallBack
  */
 @Injectable({
   providedIn: 'root',
@@ -140,7 +137,7 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
   private calculate() {
     const uom = ActiveCanvas.knownLength?.uom;
     if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(this.line?.rawLength > 0)) {
-      CallbackInvoker.invokePresentCalibratedScaleCallBack(null);
+      this.sharedGraphicalTakeoffFacade.presentCalibratedScale(null);
       return;
     }
 
@@ -168,6 +165,6 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
 
     this.canvas.requestRenderAll();
 
-    CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
+    this.sharedGraphicalTakeoffFacade.presentCalibratedScale(calculatedScale);
   }
 }

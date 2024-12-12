@@ -57,7 +57,6 @@ import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
-import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
@@ -80,6 +79,7 @@ import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provide
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
+import { WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 
@@ -1176,8 +1176,7 @@ export class CanvasManager {
         obj.dirty = true;
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-          const data: SaveWorkspaceCallbackData = {
-            workspace: obj,
+          this.sharedGraphicalTakeoffFacade.setPendingCalibration({
             saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
               if (detailScale) {
                 obj.detailScale = detailScale;
@@ -1187,8 +1186,7 @@ export class CanvasManager {
             cancelCallback: () => {
               this.clearSelection();
             },
-          };
-          CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
+          });
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);

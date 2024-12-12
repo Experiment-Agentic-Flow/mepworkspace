@@ -1,9 +1,9 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SaveWorkspaceCallbackData } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
@@ -38,10 +38,11 @@ export class CreateWorkspacePopupComponent implements OnInit {
   }
 
   constructor(
+    private scalesService: ScalesService,
     private sessionStorage: SessionStorageService,
-    translocoService: TranslocoService,
-    scalesService: ScalesService,
-    stateService: StateService
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {
     this.form = new FormGroup({
       label: new FormControl('', [Validators.required]),
@@ -51,16 +52,24 @@ export class CreateWorkspacePopupComponent implements OnInit {
 
     const calibratedScale = {
       id: SCALE_TO_BE_CALIBRATED_ID,
-      name: translocoService.translate('canvas.calibratedScaleName'),
+      name: this.translocoService.translate('canvas.calibratedScaleName'),
     } as Scale;
 
-    this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
+    this.scales$ = this.scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
 
-    stateService.isCurrentDrawingScaleIsometric$.pipe(takeUntilDestroyed()).subscribe((isIsometric) => {
+    this.stateService.isCurrentDrawingScaleIsometric$.pipe(takeUntilDestroyed()).subscribe((isIsometric) => {
       if (isIsometric) {
         this.detailScale.disable();
       } else {
         this.detailScale.enable();
+      }
+    });
+
+    effect(() => {
+      const data = this.sharedGraphicalTakeoffApi.workspaceToCreate();
+
+      if (data) {
+        this.display(data);
       }
     });
   }
@@ -69,7 +78,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.reset();
   }
 
-  display(data: SaveWorkspaceCallbackData) {
+  private display(data: WorkspaceToCreate) {
     this.workspace = data.workspace;
     this.label.setValue(this.workspace.label);
     this.setDetailScaleValue(this.workspace.detailScale);
@@ -101,6 +110,18 @@ export class CreateWorkspacePopupComponent implements OnInit {
       .subscribe((scale) => {
         this.detailScale.setValue(scale);
       });
+  }
+
+  private disableDetailScale(detailScale: Scale) {
+    if (detailScale?.scaleType === ScaleType.NoScale) {
+      this.scalesData$ = this.scales$;
+    } else {
+      this.scalesData$ = this.scales$.pipe(
+        map((scales) => {
+          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+        })
+      );
+    }
   }
 
   onContentReady(e) {
@@ -145,18 +166,6 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.cancelCallback = null;
 
     this.isFormSubmitted = false;
-  }
-
-  disableDetailScale(detailScale: Scale) {
-    if (detailScale?.scaleType === ScaleType.NoScale) {
-      this.scalesData$ = this.scales$;
-    } else {
-      this.scalesData$ = this.scales$.pipe(
-        map((scales) => {
-          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
-        })
-      );
-    }
   }
 
   onShown() {

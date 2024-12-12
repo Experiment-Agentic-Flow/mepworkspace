@@ -14,12 +14,16 @@ import {
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CancelRunData,
+  TakeoffInProgress,
+  WorkspaceToCreate,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -492,15 +496,26 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      subject.canvasTool = signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false });
+      subject.canvasTool = signal({
+        name: AnnotationGroupType.linkedView,
+        currentStep: LinkedViewStep.firstLinkAdded,
+        paused: false,
+      });
       jest.spyOn(subject, 'cancelRun');
 
-      subject.setCanvasTool({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true }, false);
+      subject.setCanvasTool(
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
+        false
+      );
 
       expect(subject.cancelRun).not.toHaveBeenCalled();
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({
-          canvasTool: { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded,paused: true },
+          canvasTool: {
+            name: AnnotationGroupType.linkedView,
+            currentStep: LinkedViewStep.firstLinkAdded,
+            paused: true,
+          },
         })
       );
     });
@@ -1207,6 +1222,42 @@ describe('SharedGraphicalTakeoffFacade', () => {
       subject.setDpi(96);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setDpi({ dpi: 96 }));
+    });
+  });
+
+  describe('setWorkspaceToCreate', () => {
+    it('should dispatch action to set the workspace to create', () => {
+      const data = {} as WorkspaceToCreate;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setWorkspaceToCreate(data);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setWorkspaceToCreate({ workspaceToCreate: data })
+      );
+    });
+  });
+
+  describe('presentCalibratedScale', () => {
+    it('should dispatch action to present the calibrated scale', () => {
+      const calculatedScale = {} as {
+        screenLength: number;
+        screenUoM: UnitOfMeasure;
+        drawingLength: number;
+        drawingUoM: UnitOfMeasure;
+        scaleType: ScaleType;
+      };
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.presentCalibratedScale(calculatedScale);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.presentCalibratedScale({ calculatedScale })
+      );
     });
   });
 

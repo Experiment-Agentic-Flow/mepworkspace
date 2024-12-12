@@ -7,9 +7,7 @@ export type CanvasCallback = {
 
 export enum CANVAS_CALLBACK_NAME {
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
-  calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
-  createWorkspaceCallback = 'createWorkspaceCallback',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
@@ -18,7 +16,6 @@ export enum CANVAS_CALLBACK_NAME {
   linkedViewPointPlaced = 'linkedViewPointPlaced',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
-  presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',

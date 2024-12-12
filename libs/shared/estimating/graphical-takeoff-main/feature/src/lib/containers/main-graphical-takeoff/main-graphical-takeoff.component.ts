@@ -37,10 +37,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import {
-  AutocountContextType,
-  PatternSearchArea
-} from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountContextType, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
@@ -99,7 +96,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
-  @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
@@ -224,7 +220,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isScaleSet = false;
   isMetric = defaultKnownLength.uom.isMetric;
   isCalibratePaneVisible = false;
-  calculatedScale: any;
 
   layers: LayerNode[];
   annotationLayers: LayerNode[] = [];
@@ -881,19 +876,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  private focusCalibratePaneInput() {
-    setTimeout(() => {
-      const inputElement = document.getElementById('paneInput');
-      inputElement?.focus();
-    }, 5);
-  }
-
   onNotifyUser(event: CanvasCallback) {
     switch (event?.name) {
-      case CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack:
-        this.calculatedScale = event.data.calculatedScale;
-        this.focusCalibratePaneInput();
-        break;
       case CANVAS_CALLBACK_NAME.endRunCallBack:
         this.canvasCallback.emit(event);
         break;
@@ -1058,21 +1042,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       );
     });
     this.toggleQuantityPopup(false);
-  }
-
-  onCanvasInputRequiredEvent(event: CanvasCallback) {
-    switch (event?.name) {
-      case CANVAS_CALLBACK_NAME.createWorkspaceCallback:
-        this.createWorkspacePopupComponent.display(event.data);
-        break;
-      case CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback:
-        //we use graphical takeoff facade until we move the callbacks to graphical takeoff data-access
-        this.sharedGraphicalTakeoffFacade.setPendingCalibration({
-          saveCallback: event.data.saveCallback,
-          cancelCallback: event.data.cancelCallback,
-        });
-        break;
-    }
   }
 
   private getDefaultUserSettings() {
