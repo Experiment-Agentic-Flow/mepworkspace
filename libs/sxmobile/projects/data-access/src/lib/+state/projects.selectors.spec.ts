@@ -394,8 +394,17 @@ describe('Projects Selectors', () => {
     });
   });
 
-  it('getActiveMainRoute should return active main state', () => {
-    const result = projectsQuery.getActiveMainRoute(storeState);
-    expect(result).toEqual(storeState.projects.activeMainRoute);
+  describe('getActiveMainRoute', () => {
+    it('should return active main state', () => {
+      const result = projectsQuery.getActiveMainRoute(storeState);
+      expect(result).toEqual(storeState.projects.activeMainRoute);
+    });
+  });
+
+  describe('getActiveManufacturer', () => {
+    it('should return empty array when there is no active manufacturer', () => {
+      const result = projectsQuery.getActiveManufacturer(storeState);
+      expect(result).toEqual([]);
+    });
   });
 });
