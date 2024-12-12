@@ -60,12 +60,12 @@ export const broadcastChangeMeasureType = createAction(
 
 export const broadcastStartDeleteTakeoff = createAction(
   '[Split Window Drawing Broadcast] Start DeleteTakeoff',
-  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
+  (payload: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string }) => ({ payload })
 );
 
 export const broadcastDeleteTakeoffFailed = createAction(
   '[Split Window Drawing Broadcast] Delete Takeoff Failed',
-  (payload: { annotationGroupId: string }) => ({ payload })
+  (payload: { annotationGroupIdList: string[] }) => ({ payload })
 );
 
 export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
@@ -166,7 +166,7 @@ export const broadcastLinkLineItemAnnotationSuccess = createAction(
 
 export const broadcastDeleteTakeoffSuccess = createAction(
   '[Split Window Drawing Broadcast] Delete Takeoff Success',
-  props<{ annotationGroupId: string }>()
+  props<{ annotationGroupIdList: string[] }>()
 );
 
 export const SplitWindowBroadcastActions = {

@@ -9,6 +9,7 @@ import {
   FacetsItem,
   IndustryType,
   PresetList,
+  Property,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
@@ -37,10 +38,34 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private sortAscTxt = 'Sort by: A to Z';
   private sortDescTxt = 'Sort by: Z to A';
   breadCrumbs$: Observable<Breadcrumb[]>;
+  dropdownButtons: CheckboxDropdownConfig[] = [
+    {
+      text: Property.CAT,
+      id: Property.C,
+      items: [],
+      dropdownOpen: false
+    },
+    {
+      text: Property.M,
+      id: Property.M,
+      items: [],
+      dropdownOpen: false
+    },
+    {
+      text: Property.S,
+      id: Property.S,
+      items: [],
+      dropdownOpen: false
+    },
+    {
+      text: Property.MAN,
+      id: Property.MAN,
+      items: [],
+      dropdownOpen: false
+    },
+  ];
+  isClearFiltersButtonVisible;
   totalItems$: Observable<number>;
-  commodityFilters: FacetsItem[] = [];
-  materialDropdown: CheckboxDropdownConfig;
-  sizeDropdown: CheckboxDropdownConfig;
   toggleConfigs: ToggleConfigItem[] = [
     {
       active: true,
@@ -79,8 +104,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     updateCommodity: true,
     updateMaterial: true,
     updateSize: true,
+    updateManufacturer: true,
   };
-  private activeCommodity: boolean;
   private items: ProductItem[];
   private scrollEnd$ = new Subject<boolean>();
   private resize$ = new Subject<boolean>();
@@ -107,16 +132,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   get sortSecondBtnTxt() {
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
-  }
-
-  get isClearFiltersButtonVisible() {
-    const areAllMaterialItemsSelected = this.materialDropdown?.items?.every((item) => item.active);
-    const areAllSizeItemsSelected = this.sizeDropdown?.items?.every((item) => item.active);
-    const isMaterialFilterActive = this.materialDropdown && !areAllMaterialItemsSelected;
-    const isSizeFilterActive = this.sizeDropdown && !areAllSizeItemsSelected;
-    const isCommodityFilterActive = this.commodityFilters.some((item) => item.active);
-
-    return isCommodityFilterActive || isMaterialFilterActive || isSizeFilterActive;
   }
 
   constructor(
@@ -163,10 +178,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.showSpinner = false;
       this.productsLength = 0;
     });
-    this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
-      this.materialDropdown = dropdownButtons[0];
-      this.sizeDropdown = dropdownButtons[1];
-    });
     this.projectsFacade.searchText$
       .pipe(
         filter((searchText) => searchText !== undefined && searchText !== null),
@@ -179,6 +190,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
             updateCommodity: true,
             updateMaterial: true,
             updateSize: true,
+            updateManufacturer: true,
           };
           this.loadProducts();
         }
@@ -186,17 +198,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
-    this.projectsFacade.getActiveCommodity$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((commodityFilters: string[]) => {
-        this.activeCommodity = !!commodityFilters?.length;
-      });
-
-    this.projectsFacade.commodity$.pipe(takeUntil(this.unsubscribe$)).subscribe((commodityFilters: FacetsItem[]) => {
-      this.commodityFilters = commodityFilters;
-    });
-
     this.subscribeToProducts();
+    this.subscribeOnDropdowns();
     this.subscribeOnScrollAndResize();
   }
 
@@ -211,6 +214,18 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     });
   }
 
+  subscribeOnDropdowns() {
+    this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
+      dropdownButtons?.forEach(dropdown => {
+        const index = this.dropdownButtons.findIndex(item => item.id === dropdown.id);
+        if (index > -1) {
+          this.dropdownButtons[index].items = dropdown.items;
+        }
+      })
+      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
+    });
+  }
+
   ngAfterViewInit() {
     this.projectsFacade.navigateFromProductDetails$
       .pipe(takeUntil(this.unsubscribe$))
@@ -222,13 +237,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
             this.productsGrid.initGrid();
           } else {
             this.setProductsGridConfig();
-            if (this.activeCommodity) {
-              this.updateFacets = {
-                updateCommodity: false,
-                updateMaterial: false,
-                updateSize: false,
-              };
-            }
             this.loadProducts();
           }
         }
@@ -281,6 +289,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.projectsFacade.changeSelectedSortOrder($event);
     this.loadProducts();
@@ -291,27 +300,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: true,
       updateMaterial: true,
       updateSize: true,
+      updateManufacturer: true,
     };
     this.projectsFacade.changeSelectedIndustry($event);
-    this.loadProducts();
-  }
-
-  handleFilterButtonClick(button: FacetsItem) {
-    if (this.searchText) {
-      this.updateFacets = {
-        updateCommodity: true,
-        updateMaterial: true,
-        updateSize: true,
-      };
-    } else {
-      this.updateFacets = {
-        updateCommodity: false,
-        updateMaterial: true,
-        updateSize: true,
-      };
-    }
-
-    this.projectsFacade.setCommodityActive(button.value, !button.active);
     this.loadProducts();
   }
 
@@ -320,6 +311,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProducts();
@@ -330,8 +322,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
+  }
+
+  changeDropdownOpen(dropdownOpen: boolean, dropdownId: string) {
+    const index = this.dropdownButtons.findIndex(item => item.id === dropdownId);
+    if (index > -1) {
+      this.dropdownButtons[index].dropdownOpen = dropdownOpen;
+    }
   }
 
   handleToggleChange($event: string) {
@@ -398,6 +398,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     };
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
@@ -491,6 +492,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateCommodity: true,
       updateMaterial: true,
       updateSize: true,
+      updateManufacturer: true,
     };
 
     this.projectsFacade.clearAllFilters();

@@ -123,7 +123,7 @@ describe('CurateSearchComponent', () => {
 
   it('should return true if release version is valid', () => {
     // Arrange
-    component.releaseVersion = '11.4.1';
+    component.releaseVersion = '11.4.2';
 
     // Act
     const result = component.isReleaseVersionValid();

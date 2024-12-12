@@ -180,6 +180,7 @@ describe('Projects Reducer', () => {
           commodity: [],
           material: [],
           size: [],
+          manufacturer: [],
         },
         activeMainRoute: null,
       },
@@ -567,6 +568,7 @@ describe('Projects Reducer', () => {
         commodity: [],
         material: [],
         size: [],
+        manufacturer: [],
       },
     };
 
@@ -577,6 +579,7 @@ describe('Projects Reducer', () => {
         commodity: MOCK_FACETS.commodity,
         material: MOCK_FACETS.material,
         size: MOCK_FACETS.size,
+        manufacturer: MOCK_FACETS.manufacturer,
       },
     };
 
@@ -596,7 +599,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer({ ...initialState, ...state }, action);
 
       expect(newState.products.items).toEqual(mockProducts.items);
-      expect(newState.facets.commodity).toEqual(mapFacets(mockProducts.facets.commodity, false));
+      expect(newState.facets.commodity).toEqual(mapFacets(mockProducts.facets.commodity, true));
       expect(newState.facets.material).toEqual(mapFacets(mockProducts.facets.material, true));
       expect(newState.facets.size).toEqual(state.facets.size);
     });
@@ -629,6 +632,7 @@ describe('Projects Reducer', () => {
           updateCommodity: false,
           updateMaterial: false,
           updateSize: false,
+          updateManufacturer: false,
         },
       });
 
@@ -639,35 +643,6 @@ describe('Projects Reducer', () => {
       expect(newState.facets.size).toEqual(state.facets.size);
     });
 
-    it('should maintain active status of existing commodities when updating', () => {
-      const stateWithActiveCommodities = {
-        ...state,
-        facets: {
-          commodity: MOCK_FACETS.commodity,
-          material: MOCK_FACETS.material,
-          size: MOCK_FACETS.size,
-        },
-      };
-
-      const action = ProjectsActions.loadProductsSuccess({
-        products: mockProducts,
-        mode: SearchLoadTypes.New,
-        updateFacets: {
-          updateCommodity: true,
-          updateMaterial: false,
-          updateSize: false,
-        },
-      });
-
-      const newState = projectsReducer({ ...initialState, ...stateWithActiveCommodities }, action);
-
-      expect(newState.facets.commodity).toEqual(
-        mapFacets(mockProducts.facets.commodity, false).map((item) => ({
-          ...item,
-          active: item.name === 'Steel',
-        }))
-      );
-    });
   });
 
   describe('Refresh Projects', () => {
@@ -733,37 +708,6 @@ describe('Projects Reducer', () => {
       const state = projectsReducer(initialState, action);
 
       expect(state.searchText).toBe(searchText);
-    });
-  });
-
-  describe('setCommodityActive', () => {
-    it('should update the active state of a commodity filter', () => {
-      const initialFacets = {
-        ...initialState.facets,
-        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
-      };
-      const action = ProjectsActions.setCommodityActive({
-        commodityFilter: MOCK_FACETS.commodity[0].value,
-        active: true,
-      });
-      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
-
-      expect(state.facets.commodity[0].active).toBe(true);
-    });
-
-    it('should work correctly when there is no value equal to active commodity filter', () => {
-      const commodityValue = 'test';
-      const initialFacets = {
-        ...initialState.facets,
-        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
-      };
-      const action = ProjectsActions.setCommodityActive({
-        commodityFilter: commodityValue,
-        active: true,
-      });
-      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
-
-      expect(state.facets.commodity[0].active).toBe(false);
     });
   });
 
@@ -850,8 +794,8 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(currentState, action);
 
       expect(newState.facets.commodity).toEqual([
-        { id: 1, name: 'Commodity 1', active: false },
-        { id: 2, name: 'Commodity 2', active: false },
+        { id: 1, name: 'Commodity 1', active: true },
+        { id: 2, name: 'Commodity 2', active: true },
       ]);
       expect(newState.facets.material).toEqual([
         { id: 1, name: 'Material 1', active: true },

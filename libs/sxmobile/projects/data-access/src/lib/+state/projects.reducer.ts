@@ -98,6 +98,7 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
+    manufacturer: [],
   },
   activeMainRoute: null,
 };
@@ -227,13 +228,6 @@ export const projectsReducer = createReducer(
     ...state,
     searchText: initialState.searchText,
   })),
-  on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
-    ...state,
-    facets: {
-      ...state?.facets,
-      commodity: state?.facets?.commodity.map((item) => (commodityFilter === item.value ? { ...item, active } : item)),
-    },
-  })),
   on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => ({
     ...state,
     facets: {
@@ -259,17 +253,9 @@ export const projectsReducer = createReducer(
     let commodity;
     let material;
     let size;
+    let manufacturer;
     if (action.updateFacets.updateCommodity) {
-      commodity = mapFacets(action.products?.facets?.commodity, false);
-      const activeCommodity = state.facets?.commodity?.filter((item) => item.active);
-      commodity = commodity?.map((item) => {
-        /* istanbul ignore next */
-        const index = activeCommodity.findIndex((i) => i.name === item.name);
-        return {
-          ...item,
-          active: index > -1,
-        };
-      });
+      commodity = mapFacets(action.products?.facets?.commodity, true);
     } else {
       commodity = state.facets?.commodity;
     }
@@ -282,6 +268,11 @@ export const projectsReducer = createReducer(
       size = mapFacets(action.products?.facets?.size, true);
     } else {
       size = state.facets?.size;
+    }
+    if (action.updateFacets.updateManufacturer) {
+      manufacturer = mapFacets(action.products?.facets?.manufacturer, true);
+    } else {
+      manufacturer = state.facets?.manufacturer;
     }
     return {
       ...state,
@@ -297,6 +288,7 @@ export const projectsReducer = createReducer(
         commodity,
         material,
         size,
+        manufacturer,
       },
     };
   }),
@@ -324,9 +316,10 @@ export const projectsReducer = createReducer(
     ...state,
     facets: {
       ...state?.facets,
-      commodity: state?.facets?.commodity.map((item) => (item.active ? { ...item, active: false } : item)),
+      commodity: state?.facets?.commodity?.map((item) => (!item.active ? { ...item, active: true } : item)),
       material: state?.facets?.material?.map((item) => (!item.active ? { ...item, active: true } : item)),
       size: state?.facets?.size?.map((item) => (!item.active ? { ...item, active: true } : item)),
+      manufacturer: state?.facets?.manufacturer?.map((item) => (!item.active ? { ...item, active: true } : item)),
     },
   }))
 );

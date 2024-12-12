@@ -21,10 +21,8 @@ import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/esti
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsFeatureStateService extends StateService {
@@ -35,7 +33,6 @@ export class FavoriteListsFeatureStateService extends StateService {
 
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
@@ -55,18 +52,12 @@ export class FavoriteListsFeatureStateService extends StateService {
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
-    return combineLatest([
-      this.featureFlagsApi.isUkLicenseFlag$,
-      this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
-      this.applicationSettingsFacade.applicationSettings$,
-      this.featureFlagsApi.featureTopazUserPricing$,
-    ]).pipe(
-      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled, settings, featureTopazUserPricing]) => {
+    return this.featureFlagsApi.isUkLicenseFlag$.
+      pipe(
+      switchMap((isUKLicense) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
 
-        const factory = featureTopazUserPricing
-          ? this.trimbleLibrarySearchConfigFactory
-          : this.topazComponentSearchConfigFactory;
+        const factory = this.trimbleLibrarySearchConfigFactory;
 
         if (isUKLicense) {
           configs.push(
@@ -84,16 +75,8 @@ export class FavoriteListsFeatureStateService extends StateService {
           );
         }
 
-        if (isWorkbenchAssembliesEnabled) {
-          const region = environment.workbenchRegionsIndustries.find((region) => region.region === settings.region);
-
-          if (region != null) {
-            configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
-          }
-        }
-
+        configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
         configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
-
         return forkJoin(configs);
       })
     );

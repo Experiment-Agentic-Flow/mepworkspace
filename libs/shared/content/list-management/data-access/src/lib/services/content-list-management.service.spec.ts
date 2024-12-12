@@ -217,7 +217,39 @@ describe('ContentListManagementService', () => {
 
       subject.loadListItems(listId).subscribe((response) => emits.push(response));
 
-      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/${listId}/items`);
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/${listId}/items?`
+      );
+      testRequest.flush({ data });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(data);
+    });
+  });
+
+  describe('loadSanitizedListItems', () => {
+    it('should load sanitized list items', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+
+      const data = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
+
+      subject.loadSanitizedListItems().subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/sanitized`
+      );
       testRequest.flush({ data });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -440,6 +472,26 @@ describe('ContentListManagementService', () => {
 
       expect(testRequest.request.method).toEqual('GET');
       expect(emits[0]).toEqual(5);
+    });
+  });
+
+  describe('acceptAllSanitizedItems', () => {
+    it('should call the specified URI to accept all sanitized items', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      const categories = ['category1', 'category2'];
+      subject.acceptAllSanitizedItems(categories).subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/unsetSanitizedProperties`
+      );
+      testRequest.flush(5);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.body).toEqual({ categories });
+      expect(emits[0]).toBeTruthy();
     });
   });
 });

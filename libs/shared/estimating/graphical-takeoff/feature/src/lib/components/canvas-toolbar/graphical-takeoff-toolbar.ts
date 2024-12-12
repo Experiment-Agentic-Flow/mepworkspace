@@ -25,46 +25,6 @@ export abstract class GraphicalTakeoffToolbar {
     this.drawingTools = toolsService.getDrawingTools();
 
     effect(() => {
-      const isPolarModeActive = this.sharedGraphicalTakeoffFacade.polarMode();
-
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePolar) {
-          tool.state = isPolarModeActive;
-        }
-      });
-    });
-
-    effect(() => {
-      const isCrossHairEnabled = this.sharedGraphicalTakeoffFacade.isCrossHairEnabled();
-
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleCrosshair) {
-          tool.state = isCrossHairEnabled;
-        }
-      });
-    });
-
-    effect(() => {
-      const isPointTextActive = this.sharedGraphicalTakeoffFacade.pointText();
-
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePointText) {
-          tool.state = isPointTextActive;
-        }
-      });
-    });
-
-    effect(() => {
-      const areAnnotationsHidden = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden();
-
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleAnnotations) {
-          tool.state = areAnnotationsHidden;
-        }
-      });
-    });
-
-    effect(() => {
       const isDrawingCompareModeActive = this.drawingCompareApi.drawingCompareMode();
 
       this.drawingTools.forEach((tool) => {

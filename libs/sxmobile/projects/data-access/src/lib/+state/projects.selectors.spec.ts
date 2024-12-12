@@ -206,14 +206,20 @@ describe('Projects Selectors', () => {
     const result = projectsQuery.getListDropdownButtons(storeState);
     expect(result).toEqual([
       {
-        text: Property.M,
+        id: Property.C,
+        items: mockProductsResponse.facets.commodity,
+      },
+      {
         id: Property.M,
         items: mockProductsResponse.facets.material,
       },
       {
-        text: Property.S,
         id: Property.S,
         items: mockProductsResponse.facets.size,
+      },
+      {
+        id: Property.MAN,
+        items: mockProductsResponse.facets.manufacturer,
       },
     ]);
   });

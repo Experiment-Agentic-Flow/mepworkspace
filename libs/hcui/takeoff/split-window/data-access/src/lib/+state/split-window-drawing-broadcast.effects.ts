@@ -90,7 +90,7 @@ export class SplitWindowDrawingBroadcastEffects {
           this.broadcastService.publish(
             SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
               estimateLineItemId: action.payload.estimateLineItemId,
-              annotationGroupId: action.payload.annotationGroupId,
+              annotationGroupIdList: action.payload.annotationGroupIdList,
               estimateId: action.payload.estimateId,
             })
           )
