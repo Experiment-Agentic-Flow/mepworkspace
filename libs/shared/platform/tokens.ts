@@ -13,9 +13,18 @@ export const ENVIRONMENT_TYPE = new InjectionToken<'dev' | 'stg' | 'prod'>('ENVI
 export const ENVIRONMENT_REGION = new InjectionToken<'NA' | 'EU'>('ENVIRONMENT_REGION');
 
 /**
- * The current application ID
+ * The application ID of the current application
  */
-export const ENVIRONMENT_APPLICATION_ID = new InjectionToken<string>('ENVIRONMENT_APPLICATION_ID');
+export const ENVIRONMENT_APPLICATION_ID = new InjectionToken<string>('ENVIRONMENT_APPLICATION_ID', {
+  providedIn: 'root',
+  factory: () => {
+    const applicationId = inject(ENVIRONMENT_APPLICATION_ID);
+    if (!applicationId) {
+      throw new Error('Application ID is not set');
+    }
+    return applicationId;
+  }
+});
 
 /**
   URI for making requests to platform services

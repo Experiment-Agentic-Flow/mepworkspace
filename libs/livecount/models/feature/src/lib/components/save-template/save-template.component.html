@@ -22,7 +22,7 @@
     <button class="btn btn-secondary modal-button" id="modalCancel" type="button" (click)="onCancel()">
       {{ t('saveTemplate.continueWithoutSavingBtn') }}
     </button>
-    <button class="btn btn-primary modal-button" id="modalSave" type="button" (click)="onSave()">
+    <button class="btn btn-primary modal-button" id="modalSave" type="button" [disabled]="!templateName" (click)="onSave()">
       {{ t('saveTemplate.saveTemplateBtn') }}
     </button>
   </div>

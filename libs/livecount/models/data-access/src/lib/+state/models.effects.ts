@@ -1,16 +1,15 @@
-import { inject, Injectable } from '@angular/core';
+import { Inject, inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
-import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, concatMap, map, switchMap, take } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MODELS_FEATURE_KEY } from './models.reducer';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
@@ -98,27 +97,6 @@ export class ModelsEffects {
     )
   );
 
-  saveTemplate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.saveTemplate),
-      switchMap((_action) =>
-        this.generateGroupKey().pipe(
-          switchMap((groupKey) => {
-            if (groupKey) {
-              return this.applicationSettingsGroupService
-                .saveApplicationSettingsGroup(groupKey, this.mapTemplateToSettingsGroup(_action.template))
-                .pipe(
-                  map((response) =>
-                    ModelsActions.saveTemplateSuccess({ template: this.mapSettingsGroupToTemplate(response) })
-                  )
-                );
-            }
-          })
-        )
-      )
-    )
-  );
-
   private modelProperties(modelId: string): Observable<PropertyInfo[]> {
     return this.modelsService.loadModelProperties(modelId).pipe(
       map((psetDefinition) => {
@@ -140,14 +118,34 @@ export class ModelsEffects {
     );
   }
 
+  saveTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplate),
+      switchMap((_action) =>
+        this.generateGroupKey().pipe(
+          switchMap((groupKey) => {
+            if (groupKey) {
+              return this.applicationSettingsGroupService
+                .saveApplicationSettingsGroup(groupKey, this.mapTemplateToSettingsGroup(_action.template))
+                .pipe(
+                  map((response) =>
+                    ModelsActions.saveTemplateSuccess({ template: this.mapSettingsGroupToTemplate(response) })
+                  )
+                );
+            }
+          })
+        )
+      )
+    )
+  );
+
   private generateGroupKey() {
     return this.licenseApi.licenseAccountId$.pipe(
       take(1),
       map((accountId) => {
         if (accountId) {
           const customerId = accountId;
-          const applicationId = inject(ENVIRONMENT_APPLICATION_ID);
-          return `${customerId}.${applicationId}.${MODELS_FEATURE_KEY}`;
+          return `${customerId}.${this.applicationId}.${MODELS_FEATURE_KEY}`;
         }
         return null;
       })
@@ -158,7 +156,8 @@ export class ModelsEffects {
     private actions$: Actions,
     private licenseApi: LicenseApi,
     private modelsService: ModelsService,
-    private applicationSettingsGroupService: ApplicationSettingsGroupService
+    private applicationSettingsGroupService: ApplicationSettingsGroupService,
+    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string
   ) {}
 
   //#region Helper Methods

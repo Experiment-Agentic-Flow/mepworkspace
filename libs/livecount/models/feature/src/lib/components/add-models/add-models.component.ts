@@ -107,6 +107,7 @@ export class AddModelsComponent {
         };
         this.modelsFacade.saveTemplate(template);
         this.processModel();
+        return;
       }
       this.processModel();
     });
