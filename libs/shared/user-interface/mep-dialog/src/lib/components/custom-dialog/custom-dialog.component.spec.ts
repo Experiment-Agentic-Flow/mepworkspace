@@ -70,7 +70,7 @@ describe('CustomDialogComponent', () => {
 
   describe('afterViewInit', () => {
     it('should set focus to the submit button', () => {
-      const focusSpy = spyOn(component.submitButton.nativeElement, 'focus');
+      const focusSpy = jest.spyOn(component.submitButton.nativeElement, 'focus');
 
       component.ngAfterViewInit();
 
