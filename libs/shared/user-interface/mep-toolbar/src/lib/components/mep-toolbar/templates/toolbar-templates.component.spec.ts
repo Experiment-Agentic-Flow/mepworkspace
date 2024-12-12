@@ -1,4 +1,4 @@
-import { Component, EventEmitter, ViewChild } from '@angular/core';
+import { Component, EventEmitter, signal, ViewChild } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxToolbarModule } from 'devextreme-angular';
 import { of } from 'rxjs';
@@ -32,7 +32,7 @@ describe('ToolbarTemplatesComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxToolbarModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes([]), 
+        imports: [DxToolbarModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes([]),
         MockModule(AngularSvgIconModule),
           TranslocoTestingModule.forRoot({
             translocoConfig: {
@@ -397,7 +397,8 @@ describe('ToolbarTemplatesComponent', () => {
         fixture.detectChanges();
 
         const targetComponent = fixture.componentInstance.targetComponent;
-        targetComponent.onActionPopupHidden();
+        const isPopupVisible = signal(false);
+        targetComponent.onActionPopupHidden({isPopupVisible: isPopupVisible});
         fixture.detectChanges();
 
         expect(targetComponent.activeItemId).toBeUndefined();

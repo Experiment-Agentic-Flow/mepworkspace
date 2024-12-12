@@ -12,20 +12,28 @@ import { SupportComponent } from './containers/support/support.component';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { HelpComponent } from './components/help/help.component';
-import { DxButtonModule } from 'devextreme-angular';
-import { HelpTextBlockComponent } from './components/help/help-text-block/help-text-block.component';
+import { DxAccordionModule, DxButtonModule, DxTextAreaModule, DxTextBoxModule } from 'devextreme-angular';
+import { ContactUsComponent } from './components/contact-us/contact-us.component';
+import { ContactUsBlockComponent } from './components/contact-us/contact-us-block/contact-us-block.component';
+import { ContactUsFormComponent } from './components/contact-us/contact-us-form/contact-us-form.component';
+import { LetterListPipe } from './pipes/letter-list.pipe';
 
 export const supportRoutes: Route[] = [
   {
     path: '',
     component: SupportComponent,
-    children: [{ path: 'help', component: HelpComponent }],
+    children: [
+      { path: 'help', component: HelpComponent },
+      { path: 'contact-us', component: ContactUsComponent },
+    ],
   },
 ];
 @NgModule({
   imports: [
     CommonModule,
     RouterModule.forChild(supportRoutes),
+    DxTextBoxModule,
+    DxTextAreaModule,
     SharedMepAuthenticateDataAccessModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
@@ -37,8 +45,16 @@ export const supportRoutes: Route[] = [
     Vendorweb3dSharedFeatureModule,
     Vendorweb3dHomePageFeatureModule,
     DxButtonModule,
+    DxAccordionModule,
   ],
-  declarations: [SupportComponent, HelpComponent, HelpTextBlockComponent],
+  declarations: [
+    SupportComponent,
+    HelpComponent,
+    ContactUsComponent,
+    ContactUsBlockComponent,
+    ContactUsFormComponent,
+    LetterListPipe,
+  ],
   exports: [],
   providers: [
     {

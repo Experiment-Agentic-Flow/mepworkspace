@@ -59,8 +59,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.freehandHighlighterAnnotation);
     tools.push(this.toolsProvider.dimensionAnnotation);
 
-    !detached && tools.push(this.toolsProvider.linkedViewAnnotation);
-
     if (this.enableAddImageTool) {
       tools.push(this.toolsProvider.addImage);
     }
@@ -95,8 +93,10 @@ export class ToolsService {
   getModeTools(detached = false): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 
-    !detached && tools.push(this.toolsProvider.legend);
-    tools.push(this.toolsProvider.toggleAnnotations);
+    if (!detached) {
+      return;
+    }
+
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
     tools.push(this.toolsProvider.polar);

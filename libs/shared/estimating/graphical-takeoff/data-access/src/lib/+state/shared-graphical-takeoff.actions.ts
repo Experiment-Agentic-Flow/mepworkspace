@@ -3,7 +3,12 @@ import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  DrawingViewport,
+  MODES,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
@@ -38,8 +43,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Set Elevation Value': props<{ elevationValue: number }>(),
     'Set Pending Calibration': props<{ calibration: PendingCalibration }>(),
     'Set Point Text': props<{ isActive: boolean }>(),
-    'Show Annotations': emptyProps(),
-    'Hide Annotations': emptyProps(),
+    'Toggle Annotations': emptyProps(),
     'Enable Takeoff Editing': emptyProps(),
     'Disable Takeoff Editing': emptyProps(),
     'Set Polar Mode': props<{ isActive: boolean }>(),
@@ -58,5 +62,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Toggle Legend': emptyProps(),
     'Set Merge Mode': props<{ isMerged: boolean }>(),
     'Set Split Mode': props<{ isSplit: boolean }>(),
+    'Calculate Canvas View Port': emptyProps(),
+    nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
   },
 });

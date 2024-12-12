@@ -153,7 +153,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
       const action = SplitWindowDrawingActions.startDeleteTakeoff({
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        annotationGroupIdList: ['annotationGroupId'],
         estimateId: 'estimateId',
       });
 
@@ -164,7 +164,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
             estimateLineItemId: 'estimateLineItemId',
-            annotationGroupId: 'annotationGroupId',
+            annotationGroupIdList: ['annotationGroupId'],
             estimateId: 'estimateId',
           })
         );

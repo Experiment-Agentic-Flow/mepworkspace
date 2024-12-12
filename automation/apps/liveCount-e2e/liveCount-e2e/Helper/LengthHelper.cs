@@ -78,7 +78,7 @@ namespace liveCount_e2e.Helper
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(RightClickX, RightClickY, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
     }
 
     public void UpdateLengthStyleAndPointProperties()
