@@ -93,6 +93,6 @@ describe('MEPDialogOptions', () => {
     expect(item.isCloseDisabled).toBeFalsy();
     expect(item.dialogHeight).toEqual('auto');
     expect(item.dialogMinHeight).toEqual('120px');
-    expect(item.dialogWidth).toEqual('auto');
+    expect(item.dialogWidth).toEqual('480px');
   });
 });
