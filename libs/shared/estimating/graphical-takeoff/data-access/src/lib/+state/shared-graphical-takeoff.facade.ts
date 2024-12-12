@@ -58,7 +58,7 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  workspaceData = toSignal(
+  workspaceToCreate = toSignal(
     this.actions$.pipe(
       ofType(SharedGraphicalTakeoffActions.setWorkspaceToCreate),
       map(({ workspaceToCreate }) => workspaceToCreate)

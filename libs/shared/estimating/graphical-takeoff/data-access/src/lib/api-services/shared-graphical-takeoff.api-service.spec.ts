@@ -38,7 +38,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       multiPageRunInfo: signal(undefined),
       isMultiPageRunInProgress$: EMPTY,
       isMultiPageRunInProgress: signal(undefined),
-      workspaceData: signal(undefined),
+      workspaceToCreate: signal(undefined),
       setMergeMode: jest.fn().mockName('setMergeMode'),
       setSplitMode: jest.fn().mockName('setSplitMode'),
       get mergeMode() {
@@ -125,9 +125,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.isMultiPageRunInProgress).toBe(sharedGraphicalTakeoffFacade.isMultiPageRunInProgress);
   });
 
-  it('workspaceData should be sharedGraphicalTakeoffFacade.workspaceData', () => {
+  it('workspaceToCreate should be sharedGraphicalTakeoffFacade.workspaceToCreate', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.workspaceToCreate).toBe(sharedGraphicalTakeoffFacade.workspaceData);
+    expect(api.workspaceToCreate).toBe(sharedGraphicalTakeoffFacade.workspaceToCreate);
   });
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
