@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -647,17 +647,23 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
+    // Arrange
     const drawingObject: DockableDrawingObject = {
       systemSelected: 'test1',
       categorySelected: 'test2',
       itemName: 'item',
     };
 
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(of(true));
 
-    facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
+    // Act
+    const result = facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 
+    // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, [drawingObject]);
+    result.subscribe((res) => {
+      expect(res).toBeTruthy();
+    });
   }); 
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
