@@ -66,7 +66,7 @@ describe('Requisitions Selectors', () => {
     expect(result).toEqual(mockedRequisitionId);
   });
 
-  it('getRequisitionDetails should return if of the selected requisition', () => {
+  it('getRequisitionDetails should return of the selected requisition', () => {
     const result = requisitionsQuery.getRequisitionDetails(storeState);
     expect(result).toEqual(mockRequisitions[0]);
   });
