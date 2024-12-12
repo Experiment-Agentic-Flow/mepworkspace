@@ -1,7 +1,7 @@
-import { REQUISITIONS_FEATURE_KEY, SxmobileRequisitionsState } from "./requisitions.reducer";
-import { mockRequisitions } from "../assets/constants/mock-requisition-items.const";
-import { Paginated, RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
-import { getRequisitionsState, requisitionsQuery } from "@hcworkspace/sxmobile/requisitions/data-access";
+import { REQUISITIONS_FEATURE_KEY, SxmobileRequisitionsState } from './requisitions.reducer';
+import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
+import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
+import { getRequisitionsState, requisitionsQuery } from '@hcworkspace/sxmobile/requisitions/data-access';
 
 describe('Requisitions Selectors', () => {
   let storeState: {
@@ -12,6 +12,9 @@ describe('Requisitions Selectors', () => {
     storeState = {
       requisitions: {
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
+        requisitionBreadcrumbs: null,
+        selectedRequisitionId: null,
+        selectedRequisitionDetails: null,
       },
     };
   });
@@ -20,6 +23,9 @@ describe('Requisitions Selectors', () => {
     it('should select the feature state', () => {
       const mockRequisitionsState: SxmobileRequisitionsState = {
         requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
+        requisitionBreadcrumbs: null,
+        selectedRequisitionId: null,
+        selectedRequisitionDetails: null,
       };
       const state = {
         [REQUISITIONS_FEATURE_KEY]: mockRequisitionsState,
