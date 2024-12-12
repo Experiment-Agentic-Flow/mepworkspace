@@ -34,23 +34,23 @@
         <div class="result-and-view-controls">
           <ng-container *ngIf="this.items.length">
             <p class="total-result-count">{{ totalResultCount }} results</p>
+            <div class="view-toggle-container">
+              <div
+                class="cart-view"
+                [ngClass]="{ selected: cartViewType === cartViewTypes.gridView }"
+                (click)="toggleCartView(cartViewTypes.gridView)"
+              >
+                <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
+              </div>
+              <div
+                class="list-view"
+                [ngClass]="{ selected: cartViewType === cartViewTypes.listView }"
+                (click)="toggleCartView(cartViewTypes.listView)"
+              >
+                <img [src]="'/assets/images/icons/list-view-icon.svg'" />
+              </div>
+            </div>
           </ng-container>
-          <div class="view-toggle-container">
-            <div
-              class="cart-view"
-              [ngClass]="{ selected: cartViewType === cartViewTypes.gridView }"
-              (click)="toggleCartView(cartViewTypes.gridView)"
-            >
-              <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
-            </div>
-            <div
-              class="list-view"
-              [ngClass]="{ selected: cartViewType === cartViewTypes.listView }"
-              (click)="toggleCartView(cartViewTypes.listView)"
-            >
-              <img [src]="'/assets/images/icons/list-view-icon.svg'" />
-            </div>
-          </div>
         </div>
 
         <mep-products-grid
