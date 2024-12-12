@@ -175,11 +175,11 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     [Then(@"the estimator validates the count of draw secondary results by Review On Drawing")]
     public void ThenTheEstimatorValidatesTheCountOfDrawSecondaryResultsByReviewOnDrawing()
     {
-      int[] xyCoords = { -425, 95 };
+      PointCoords[] xyPointCoords = { new(1266, 500) };
       _expectedStyleData = _customStyleData;
 
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
