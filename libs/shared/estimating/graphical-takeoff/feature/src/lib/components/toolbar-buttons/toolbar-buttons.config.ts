@@ -4,11 +4,13 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  LinkedViewService,
+  SharedGraphicalTakeoffFacade,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
 @Injectable({
