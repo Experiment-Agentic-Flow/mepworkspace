@@ -107,6 +107,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public wireSpecList: string[] = [];
   public hangerNeededLabel = GlobalConstants.HangerNeeded;
   public applyToSelectionButton = GlobalConstants.ApplyToSelection;
+  public selectedSystemIndex: number;
 
   //#region Copy/Paste members
 
@@ -227,6 +228,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.acrylicSurfaceService.hide();
+    this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
   }
 
   public async onHangerValueChanged(event: any): Promise<void> {
@@ -633,20 +635,24 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         localStorage.removeItem(GlobalConstants.CONFIGURATION_LOCATION);
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.DockableKey)) {
           this.systemOperationsService.createSystem(this.stateSystemInfo$, this.dockedState);
+          this.selectedSystemIndex = this.dockedState.systemList.findIndex((x) => x.name === this.dockedState.selectedSystem);
           this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState);
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.DockableKey)) {
+          this.systemOperationsService.deleteSystem(this.stateSystemInfo$, this.dockedState, (this.selectedSystemIndex - 1));
           this.cd.markForCheck();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState);
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.DockableKey)) {
+          this.systemOperationsService.renameSystem(this.stateSystemInfo$, this.dockedState, this.selectedSystemIndex);
           this.cd.markForCheck();
         }
         break;
