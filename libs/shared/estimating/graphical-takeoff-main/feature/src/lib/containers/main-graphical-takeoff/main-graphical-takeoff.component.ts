@@ -267,8 +267,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   previousAnnotationQuantity = 0;
   quantityEventData: QuantityEventData;
 
-  readonly renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
-
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffApi.takeoffEditingDisabled;
   readonly showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
     map((value) => value.length !== 0),
@@ -420,6 +418,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
+      }
+    });
+
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      if (tool?.name === 'downloadActiveDrawing') {
+        this.downloadActiveDrawing();
+        return;
       }
     });
   }
@@ -739,30 +745,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onToolSelected(command: CanvasCommand) {
     if (command.callback) {
       command.callback();
-      return;
-    }
-
-    if (command.command === COMMAND.renameCurrentDrawing) {
-      this.autoRenameApi.cancelAutoRename();
-      this.drawingsApi.renameContext$.pipe(take(1)).subscribe((renameDrawingContext) => {
-        this.drawingsApi.setRenameDrawingContext(renameDrawingContext === 'none' ? 'chooseManualOrAuto' : 'none');
-      });
-      return;
-    }
-
-    if (command.command === COMMAND.manualRenameCurrentDrawing) {
-      this.drawingsApi.setRenameDrawingContext('manual');
-      return;
-    }
-
-    if (command.command === COMMAND.downloadActiveDrawing) {
-      this.downloadActiveDrawing();
-      return;
-    }
-
-    if (command.command === COMMAND.measurementSummary) {
-      const measurementReportRequestObject: MeasurementReportRequest = this.buildMeasurementReportRequestObject();
-      this.annotationsFacade.getMeasurementReportData(measurementReportRequestObject, this.selectedEstimateName);
       return;
     }
 
@@ -1124,6 +1106,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .catch((err) => {
         this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
       });
+    this.sharedGraphicalTakeoffFacade.resetActiveTool();
   }
 
   toggleAdderMode(state: boolean): void {
@@ -1204,21 +1187,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog();
-  }
-
-  private buildMeasurementReportRequestObject() {
-    let layersIdsNames = Object.assign({}, ...this.layers.map((x) => ({ [x.id]: x.nodeName })));
-    let drawingsInfo = Object.assign(
-      {},
-      ...this.allDrawings.map((x) => ({ [x.id]: { name: x.name, unitOfMeasure: x.scale?.drawingUoM?.name } }))
-    );
-
-    const measurementReportRequestObject: MeasurementReportRequest = {
-      estimateId: this.selectedEstimateId,
-      drawings: drawingsInfo,
-      layers: layersIdsNames,
-    };
-    return measurementReportRequestObject;
   }
 
   private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
