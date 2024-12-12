@@ -75,7 +75,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       const limitDate: Date = new Date('2024-11-28');
       const createdDate = new Date(selectedEstimate.createdDate);
 
-      if (createdDate < limitDate) {
+      if (createdDate <= limitDate) {
         this.isSX10UnsupportedEstimate.set(true);
       }
       const selectedEstimateIndustry = selectedEstimate.industry;
@@ -85,7 +85,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       this.estimateName = selectedEstimate.name;
 
       this.setSendBomButtonState(selectedEstimateRegion);
-      this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
+      this.setUpdatePricesButtonState(selectedEstimateIndustry);
     });
 
     this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
@@ -141,17 +141,10 @@ export class SummaryComponent implements CanComponentDeactivate {
     }
   }
 
-  private setUpdatePricesButtonState(
-    selectedEstimateIndustry: DiscriminatorIndustry,
-    selectedEstimateRegion: Discriminator
-  ) {
+  private setUpdatePricesButtonState(selectedEstimateIndustry: DiscriminatorIndustry) {
     if (
-      ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
-        (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-          selectedEstimateIndustry === DiscriminatorIndustry.Mechanical)) ||
-      (selectedEstimateRegion === Discriminator.UK &&
-        (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-          selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
+      selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
+      selectedEstimateIndustry === DiscriminatorIndustry.Mechanical
     ) {
       this.updatePricesHidden.set(false);
     } else {
