@@ -8,12 +8,12 @@ import { isEqual } from 'lodash';
   styleUrl: './checkbox-dropdown.component.scss',
 })
 export class CheckboxDropdownComponent {
-  dropdownOpen = false;
   allSelected: boolean = true;
   initialConfig: CheckboxDropdownConfig;
   @Input() config: CheckboxDropdownConfig;
   @Output() selectionChange: EventEmitter<FacetsItem[]> = new EventEmitter<FacetsItem[]>();
   @Output() toggleSelection: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() changeDropdownOpen: EventEmitter<boolean> = new EventEmitter<boolean>();
   @ViewChild('toggleBtnOuterWrapper') toggleBtnOuterWrapper: ElementRef;
   @ViewChild('toggleBtnInnerWrapper') toggleBtnInnerWrapper: ElementRef;
   @ViewChild('toggleBtnText') toggleBtnText: ElementRef;
@@ -22,10 +22,11 @@ export class CheckboxDropdownComponent {
 
   get chevronIcon() {
     return (
-      'chevron-icon ' +
+      this.config?.id +
+      ' chevron-icon ' +
       'chevron-down-' +
-      (this.dropdownOpen ? 'white' : 'black') +
-      (this.dropdownOpen ? ' chevron-icon-up' : '')
+      (this.config.dropdownOpen ? 'white' : 'black') +
+      (this.config.dropdownOpen ? ' chevron-icon-up' : '')
     );
   }
 
@@ -59,21 +60,16 @@ export class CheckboxDropdownComponent {
   onClickOutside() {
     this.renderer.listen('window', 'click', (e: Event) => {
       if (
-        this.dropdownOpen &&
+        this.config.dropdownOpen &&
         e.target !== this.toggleBtnOuterWrapper.nativeElement &&
         e.target !== this.toggleBtnInnerWrapper.nativeElement &&
         e.target !== this.toggleBtnText.nativeElement &&
         e.target !== this.toggleBtnIcon.nativeElement &&
         !this.eRef.nativeElement.contains(e.target) &&
-        !this.menu.nativeElement.contains(e.target) &&
-        [...e.target['classList']].findIndex(
-          (className) =>
-            className === 'dropdown-checkbox-icon' ||
-            className === 'checkbox-dropdown-item-text' ||
-            className === 'checkbox-dropdown-item'
-        ) === -1
+        !this.menu?.nativeElement.contains(e.target) &&
+        [...e.target['classList']].findIndex((className) =>  className === this.config?.id) === -1
       ) {
-        this.dropdownOpen = false;
+        this.changeDropdownOpen.emit(false);
         if (this.hasChanges()) {
           this.selectionChange.emit(this.config.items);
         }
@@ -97,10 +93,11 @@ export class CheckboxDropdownComponent {
   }
 
   dropdownBtnClick() {
-    this.dropdownOpen = !this.dropdownOpen;
-    if (!this.dropdownOpen && this.hasChanges()) {
+    const dropdownOpen = !this.config.dropdownOpen;
+    this.changeDropdownOpen.emit(dropdownOpen);
+    if (!dropdownOpen && this.hasChanges()) {
       this.selectionChange.emit(this.config.items);
     }
-    this.initialConfig = {...this.config};
+    this.initialConfig = { ...this.config };
   }
 }

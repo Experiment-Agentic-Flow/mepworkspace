@@ -182,24 +182,6 @@ describe(SelectModelPropertiesGridComponent.name, () => {
     });
   });
 
-  describe('reset', () => {
-    beforeEach(function(this: TestSubject) {
-        this.component.mepGrid = mepGridMock as any;
-        this.component.selectedProperties = [ { id: 'id', name: 'name', setName: 'setName', type: 'type' } ];
-        mepGridDeselectAllSpy.deselectAll.calls.reset();
-    });
-
-    it('should clear the selected properties and unselect all the checkboxes', function(this: TestSubject) {
-        const uncheckAllCheckboxesSpy = spyOn(this.component as any, 'uncheckAllCheckboxes').and.callThrough();
-
-        this.component.reset();
-
-        expect(this.component.selectedProperties).toEqual([]);
-        expect(uncheckAllCheckboxesSpy).toHaveBeenCalled();
-        expect(mepGridDeselectAllSpy.deselectAll).toHaveBeenCalled();
-    });
-  });
-
   describe('ngOnDestroy', () => {
     it('should emit a value on the observable used to unsubscribe all subscriptions', function(this: TestSubject) {
         const nextCall = spyOn(this.component[`unsubscribe$`], 'next').and.callThrough();

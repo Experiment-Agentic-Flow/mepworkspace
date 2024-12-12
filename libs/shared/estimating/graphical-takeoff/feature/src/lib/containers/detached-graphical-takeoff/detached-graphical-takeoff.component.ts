@@ -10,12 +10,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -191,10 +186,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showToastMultiRunDeleteWarning();
       },
     });
-
-    if (event?.name === CANVAS_CALLBACK_NAME.changeDrawingCallBack) {
-      this.drawingViewerStore.updateSelectedDrawing(event.data);
-    }
   }
 
   private showToastMultiRunDeleteWarning() {
