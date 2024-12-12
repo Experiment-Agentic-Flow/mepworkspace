@@ -13,7 +13,7 @@ import {
   DxTreeViewModule,
   DxPopupModule,
   DxButtonModule,
-  DxTextBoxModule,
+  DxTextBoxModule, DxSwitchModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -60,6 +60,7 @@ export const searchRoutes: Route[] = [
     Vendorweb3dSharedFeatureModule,
     Vendorweb3dSharedDataAccessModule,
     DxTextBoxModule,
+    DxSwitchModule,
   ],
   declarations: [
     SearchComponent,

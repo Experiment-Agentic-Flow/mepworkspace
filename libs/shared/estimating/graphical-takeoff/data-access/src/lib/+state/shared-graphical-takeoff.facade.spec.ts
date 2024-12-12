@@ -24,7 +24,12 @@ import {
   TakeoffInProgress,
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ISO_IMPERIAL_SCALE_ID, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  DrawingViewport,
+  ISO_IMPERIAL_SCALE_ID,
+  MODES,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -758,25 +763,14 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('showAnnotations', () => {
+  describe('toggleAnnotations', () => {
     it('should dispatch action to show the annotations', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.showAnnotations();
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.showAnnotations());
-    });
-  });
-
-  describe('hideAnnotations', () => {
-    it('should dispatch action to hide the annotations', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.hideAnnotations();
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.hideAnnotations());
+      subject.toggleAnnotations();
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.toggleAnnotations());
     });
   });
 
@@ -1531,6 +1525,22 @@ describe('SharedGraphicalTakeoffFacade', () => {
       );
       expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
       expect(annotationsApi.setCurrentAnnotationGroup).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('setNextDrawingViewport()', () => {
+    it('should dispatch action to set next drawing viewport', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      const nextDrawingViewport = { drawingId: 'drawingId' } as DrawingViewport;
+      facade.setNextDrawingViewport(nextDrawingViewport);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport })
+      );
     });
   });
 });

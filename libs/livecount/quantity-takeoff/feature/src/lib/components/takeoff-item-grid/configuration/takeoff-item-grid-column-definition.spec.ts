@@ -168,6 +168,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
     const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
     const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
 
+    expect(columnConfigurations.width).toEqual(85);
     expect(columnConfigurations.dataField).toEqual(columnName);
     expect(columnConfigurations.name).toEqual(columnName);
     expect(columnConfigurations.dataType).toEqual('string');

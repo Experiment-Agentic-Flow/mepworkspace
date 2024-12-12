@@ -30,11 +30,8 @@ import {
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  DrawingCanvasSnackbarService,
-  LinkedViewService,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -941,12 +938,12 @@ describe('GraphicalTakeoffComponent', () => {
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
           estimateLineItemId: 'takeoff-to-delete-id-1',
-          annotationGroupId: 'linked-group-to-delete-id-1',
+          annotationGroupIdList: ['linked-group-to-delete-id-1'],
           estimateId: 'estimate-id',
         });
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
           estimateLineItemId: 'takeoff-to-delete-id-2',
-          annotationGroupId: 'linked-group-to-delete-id-2',
+          annotationGroupIdList: ['linked-group-to-delete-id-2'],
           estimateId: 'estimate-id',
         });
 
@@ -1524,7 +1521,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
         estimateLineItemId: annotationGroupToDelete.estimateLineItemId,
-        annotationGroupId: annotationGroupToDelete.id,
+        annotationGroupIdList: [annotationGroupToDelete.id],
         estimateId: annotationGroupToDelete.estimateId,
       });
     });

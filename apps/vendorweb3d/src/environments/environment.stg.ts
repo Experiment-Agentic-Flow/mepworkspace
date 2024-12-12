@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   productId: '58fa4534-8938-47e1-a877-35e0a2c9d436',
   production: false,
-  redirectUrl: 'https://stg-vendorweb3d.trimbleplatform.ninja/login',
+  redirectUrl: 'https://stg-vendorweb3d.mepdevelopment.net/login',
   region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',

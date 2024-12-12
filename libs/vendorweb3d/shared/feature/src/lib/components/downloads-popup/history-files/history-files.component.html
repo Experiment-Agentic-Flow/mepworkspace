@@ -28,7 +28,7 @@
             <ng-template #emptyImage>
               <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image"/>
             </ng-template>
-            <div class="file-name">{{ mkc.data.fileName }}</div>
+            <div class="file-name" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
             <div *ngIf="mkc.data.isUpdateAvailable" class="update">
               <img [src]="'/assets/images/icons/stars-icon.svg'" alt="Stars Image" />
               <span>Update available</span>

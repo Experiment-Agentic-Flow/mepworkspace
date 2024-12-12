@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -30,6 +31,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       takeoffEditingDisabled: signal(undefined),
       isInitializedCanvasManager$: EMPTY,
       isInitializedCanvasManager: signal(undefined),
+      areAnnotationsHidden$: EMPTY,
       areAnnotationsHidden: signal(undefined),
       cancelRunSuccess$: EMPTY,
       multiPageRunInfo$: EMPTY,
@@ -86,6 +88,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('isInitializedCanvasManager should be sharedGraphicalTakeoffFacade.isInitializedCanvasManager', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.isInitializedCanvasManager).toBe(sharedGraphicalTakeoffFacade.isInitializedCanvasManager);
+  });
+
+  it('areAnnotationsHidden$ should be sharedGraphicalTakeoffFacade.areAnnotationsHidden$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.areAnnotationsHidden$).toBe(sharedGraphicalTakeoffFacade.areAnnotationsHidden$);
   });
 
   it('areAnnotationsHidden should be sharedGraphicalTakeoffFacade.areAnnotationsHidden', () => {
@@ -265,5 +272,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.disableTakeoffEditing();
 
     expect(sharedGraphicalTakeoffFacade.disableTakeoffEditing).toHaveBeenCalled();
+  });
+
+  describe('setNextDrawingViewport()', () => {
+    it('should call facade with nextDrawingViewport', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const nextDrawingViewport: DrawingViewport = { drawingId: 'drawingId', viewport: { a: 1, tx: 1, ty: 1 } };
+
+      api.setNextDrawingViewport(nextDrawingViewport);
+
+      expect(sharedGraphicalTakeoffFacade.setNextDrawingViewport).toHaveBeenCalledWith(nextDrawingViewport);
+    });
   });
 });
