@@ -17,6 +17,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   MODES,
@@ -474,5 +475,9 @@ export class SharedGraphicalTakeoffFacade {
       this.selectedSubJob()?.id
     );
     this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
+  }
+
+  setNextDrawingViewport(nextDrawingViewport: DrawingViewport) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport }));
   }
 }
