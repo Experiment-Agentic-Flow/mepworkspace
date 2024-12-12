@@ -151,7 +151,7 @@ describe('ContentListTreeComponent', () => {
 
       initComponent();
 
-      expect(component.selectedList).toEqual(expectedList);
+      expect(component.selectedList()).toEqual(expectedList);
     });
 
     it('should set expandedRowKeys', () => {
@@ -1240,7 +1240,7 @@ describe('ContentListTreeComponent', () => {
         jest.spyOn(contentListFacade, 'listSelected');
         initComponent();
         component.isSelectionChangeDisabled = true;
-        component.selectedList = { id: '1' } as any;
+        component.selectedList = signal({ id: '1' } as any);
         fixture.detectChanges();
 
         const args = {
