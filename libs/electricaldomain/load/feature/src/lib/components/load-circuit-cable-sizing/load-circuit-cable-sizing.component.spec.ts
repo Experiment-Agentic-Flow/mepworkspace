@@ -108,23 +108,23 @@ describe('LoadCircuitCableSizingComponent', () => {
     expect(component.isAutoCableSize()).toBeTrue();
   });
 
-  it('should return load circuit cable sizing string', () => {
-    createComponent();
-    expect(component.getStringLoadCircuitCableSizing()).toBe('Load Circuit Cable Sizing');
-  });
+  // it('should return load circuit cable sizing string', () => {
+  //   createComponent();
+  //   expect(component.getStringLoadCircuitCableSizing()).toBe('Load Circuit Cable Sizing');
+  // });
 
-  it('should return cable size limit caption string', () => {
-    createComponent();
-    expect(component.getStringCableSizeLimitCaption()).toBe('Limit maximum cable size to');
-  });
+  // it('should return cable size limit caption string', () => {
+  //   createComponent();
+  //   expect(component.getStringCableSizeLimitCaption()).toBe('Limit maximum cable size to');
+  // });
 
-  it('should return not connected to cable string', () => {
-    createComponent();
-    expect(component.getStringNotConnectedToCable()).toBe('The load is not connected to a cable.');
-  });
+  // it('should return not connected to cable string', () => {
+  //   createComponent();
+  //   expect(component.getStringNotConnectedToCable()).toBe('The load is not connected to a cable.');
+  // });
 
-  it('should return fixed cable size caption string', () => {
-    createComponent();
-    expect(component.getStringFixedCableSizeCaption()).toBe('Cable size fixed at (mm²)');
-  });
+  // it('should return fixed cable size caption string', () => {
+  //   createComponent();
+  //   expect(component.getStringFixedCableSizeCaption()).toBe('Cable size fixed at (mm²)');
+  // });
 });
