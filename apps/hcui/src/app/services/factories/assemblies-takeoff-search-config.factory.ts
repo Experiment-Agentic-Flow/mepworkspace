@@ -6,9 +6,7 @@ import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimati
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
 import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
-import * as env from '../../../environments/environment';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 
 @Injectable({ providedIn: 'root' })
@@ -22,7 +20,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {}
 
   getSearchConfigs() {
@@ -53,8 +50,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     estimateIndustry: DiscriminatorIndustry,
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
-    const regionsIndustries = env.environment.workbenchRegionsIndustries;
-
     if (
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) &&
       estimateIndustry === DiscriminatorIndustry.Electrical
@@ -82,14 +77,8 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       }
     }
 
-    if (this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
-        estimateIndustry,
-      ])
-    ) {
-      contentSearchProviderConfigs.push(
-        this.workbenchAssembliesSearchConfigFactory.getSearchConfig()
-      );
-    }
+    contentSearchProviderConfigs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
+    
     return contentSearchProviderConfigs;
   }
 

@@ -1311,18 +1311,53 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
 
-    public void CommonStepsToCreateATypicalInAnEstimate()
+    public void CommonStepsToCreateEstimateWithItems()
     {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
+      CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
+    }
+
+    public void CommonStepsToCreateEstimateWithCountOnlyLengthOnlyAssemblyInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      Takeoff(_countBasedAssembly, quantity, true);
       _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[1],"Area 1");
+      _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      Takeoff(_lengthBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToCreateEstimateWithCountOnlyLnCAssemblyInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      Takeoff(_countBasedAssembly, quantity, true);
+      _contentSearchPage.ClickAuditTrailLink();
+      _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      Takeoff(_lengthAndCountBasedAssembly, quantity, true);
+    }
+    public void CommonStepsToCreateEstimateWithLengthOnlyLnCAssemblyInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      Takeoff(_lengthBasedAssembly, quantity, true);
+      _contentSearchPage.ClickAuditTrailLink();
+      _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      Takeoff(_lengthAndCountBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToCreateEstimateWithAssemblyItemsInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
+      Takeoff(_lengthAndCountBasedAssembly, quantity, true);
+      _contentSearchPage.ClickAuditTrailLink();
+      _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
+      Takeoff(_lengthBasedAssembly, quantity, true);
+      _contentSearchPage.ClickAuditTrailLink();
+      _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      Takeoff(_countBasedAssembly, quantity, true);
     }
   }
 }

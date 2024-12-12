@@ -25,8 +25,8 @@ export class MapQuantitiesComponent implements OnChanges {
   }
 
   ngOnChanges() {
-    this.quantityProperties = this.selectedProperties.filter(property =>
-      !this.excludedTypes.includes(property.type));
+    this.quantityProperties = this.selectedProperties.filter((property) => !this.excludedTypes.includes(property.type));
+    this.reconcileSelectedProperties();
   }
 
   cancel() {
@@ -54,6 +54,15 @@ export class MapQuantitiesComponent implements OnChanges {
       }
     })
   }
+  
+  //This is included to update the map quantities if any changes are made to the selected properties using the back button.
+  reconcileSelectedProperties() {
+    Object.keys(this.mappedQuantities).forEach((key) => {
+      this.mappedQuantities[key] = this.mappedQuantities[key].filter((quantityId) =>
+        this.quantityProperties.some((property) => property.id === quantityId)
+      );
+    });
+  }
 
   deleteField(quantityFieldId: string) {
     this.selectedQuantityFields = this.selectedQuantityFields.filter((item) => item.id !== quantityFieldId);
@@ -67,9 +76,4 @@ export class MapQuantitiesComponent implements OnChanges {
     }
   }
 
-  public reset(): void {
-    this.selectedQuantityFields = [];
-    this.mappedQuantities = {};
-    this.showMessage = true;
-  }
 }

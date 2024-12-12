@@ -1,23 +1,30 @@
-import { Component, computed, EventEmitter, Input, OnChanges, Output, Signal, SimpleChanges } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  Signal,
+  SimpleChanges,
+} from '@angular/core';
 import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { map } from 'rxjs';
 
 @Component({
   selector: 'mep-import-items',
   templateUrl: './import-items.component.html',
   styleUrls: ['./import-items.component.scss'],
 })
-export class ImportItemsComponent implements OnChanges{
+export class ImportItemsComponent implements OnChanges {
   @Input() isPopupVisible: boolean;
   @Output() cancelClicked: EventEmitter<void> = new EventEmitter();
   @Output() importClicked: EventEmitter<void> = new EventEmitter();
 
-  selectedFile: UploadFile;
+  selectedFile: Signal<UploadFile>;
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
@@ -26,42 +33,29 @@ export class ImportItemsComponent implements OnChanges{
   ImportStatus = ImportItemsStatus;
 
   constructor(private importItemFacade: ImportItemsFacade) {
-    this.isFileProcessing = toSignal(
-      this.importItemFacade.importStatus$.pipe(
-        takeUntilDestroyed(),
-        map((status) => status > ImportItemsStatus.fileUploadCompleted)
-      )
+    this.isFileProcessing = computed(
+      () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
     );
 
-    this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
-      this.selectedFile = file;
-    });
+    this.selectedFile = this.importItemFacade.selectedFile;
 
     this.importStatusMessageKey = computed(() =>
       this.isFileProcessing() ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading'
     );
 
-    this.errorMessageKey = toSignal(
-      this.importItemFacade.importStatus$.pipe(
-        map((status) => {
-          if (status === ImportItemsStatus.dataAlreadyExtracted) {
-            return 'dataAlreadyExtractedError';
-          }
-          return this.isFileProcessing() ? 'errorProcessing' : 'errorUploading';
-        })
-      )
+    this.errorMessageKey = computed(() =>
+      this.importItemFacade.importStatus() === ImportItemsStatus.dataAlreadyExtracted
+        ? 'dataAlreadyExtractedError'
+        : this.isFileProcessing()
+          ? 'errorProcessing'
+          : 'errorUploading'
     );
 
-    this.isImportEnabled = toSignal(
-      this.importItemFacade.importStatus$.pipe(
-        takeUntilDestroyed(),
-        map((status) => status >= ImportItemsStatus.dataStaged)
-      )
-    );
+    this.isImportEnabled = computed(() => this.importItemFacade.importStatus() >= ImportItemsStatus.dataStaged);
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes['isPopupVisible'] && !this.isPopupVisible ){
+    if (changes['isPopupVisible'] && !this.isPopupVisible) {
       this.invalidFileFormat = false;
     }
   }
@@ -69,7 +63,7 @@ export class ImportItemsComponent implements OnChanges{
   onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = event.value[0].type !== 'application/json';
+    this.invalidFileFormat = event.value[0].type !== 'application/x-zip-compressed';
     if (this.invalidFileFormat) return;
 
     this.importItemFacade.startImport(event.value[0]);

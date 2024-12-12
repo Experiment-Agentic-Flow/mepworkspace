@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductsGridComponent } from './products-grid.component';
 import { ElementRef } from '@angular/core';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
-import { ProductItem } from '@hcworkspace/sxmobile/projects/model';
+import { ProductItem } from '@hcworkspace/sxmobile/shared/model';
 
 const PER_PAGE = 50;
 const ITEM_HEIGHT = 200;

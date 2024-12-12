@@ -213,8 +213,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator validates the returned primary search result count")]
     public void ThenTheEstimatorValidatesTheReturnedPrimarySearchResultCount()
     {
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
+      _waitHelper.PowerNap("medium");
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }
 

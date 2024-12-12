@@ -29,10 +29,6 @@ describe('CheckboxDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize dropdownOpen as false', () => {
-    expect(component.dropdownOpen).toBeFalsy();
-  });
-
   it('should correctly identify when all items are active', () => {
     component.config = {
       id: '1',
@@ -128,22 +124,7 @@ describe('CheckboxDropdownComponent', () => {
     };
 
     component.handleItemClick(item);
-    expect(component.selectionChange.emit).toHaveBeenCalledWith({ ...item, active: true });
-  });
-
-  it('should toggle dropdownOpen state when button is clicked', () => {
-    const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
-    component.config = {
-      id: 'id',
-      text: 'Dropdown',
-      items: [item],
-    };
-    fixture.detectChanges();
-    const button = fixture.debugElement.query(By.css('#id'));
-
-    expect(component.dropdownOpen).toBeFalsy();
-    button.triggerEventHandler('click', null);
-    expect(component.dropdownOpen).toBeTruthy();
+    expect(component.config.items[0].active).toBeTruthy();
   });
 
   it('should select all items if not all are active', () => {
@@ -154,5 +135,60 @@ describe('CheckboxDropdownComponent', () => {
 
     expect(component.allSelected).toBe(true);
     expect(emitSpy).toHaveBeenCalledWith(true);
+  });
+
+  describe('onClickOutside', () => {
+    let renderer: Renderer2;
+
+    beforeEach(async () => {
+      renderer = fixture.debugElement.injector.get(Renderer2);
+      const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
+      component.config = {
+        id: 'id',
+        text: 'Dropdown',
+        items: [item],
+        dropdownOpen: true
+      };
+      fixture.detectChanges();
+    });
+
+    it('should close dropdown and emit selectionChange when clicking outside', () => {
+      const changeDropdownOpenSpy = jest.spyOn(component.changeDropdownOpen, 'emit');
+      const outsideClickEvent = new MouseEvent('click');
+      const outsideElement = document.createElement('div');
+      Object.defineProperty(outsideElement, 'classList', {
+        value: ['some-other-class'],
+      });
+      Object.defineProperty(outsideClickEvent, 'target', {
+        value: outsideElement,
+        writable: false
+      });
+      jest.spyOn(component.selectionChange, 'emit');
+      jest.spyOn(component['eRef'].nativeElement, 'contains').mockReturnValue(false);
+      jest.spyOn(renderer, 'listen').mockImplementation((_, __, callback) => {
+        callback(outsideClickEvent);
+        return () => {};
+      });
+
+      component.menu = {
+        nativeElement: document.createElement('div'),
+        contains: jest.fn().mockReturnValue(false), // Mock contains method
+      } as ElementRef;
+      component.onClickOutside();
+      expect(changeDropdownOpenSpy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  it('should toggle dropdownOpen and emit changeDropdownOpen', () => {
+    const changeDropdownOpenSpy = jest.spyOn(component.changeDropdownOpen, 'emit');
+    const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
+    component.config = {
+      id: 'id',
+      text: 'Dropdown',
+      items: [item],
+      dropdownOpen: false
+    };
+    component.dropdownBtnClick();
+    expect(changeDropdownOpenSpy).toHaveBeenCalledWith(true);
   });
 });

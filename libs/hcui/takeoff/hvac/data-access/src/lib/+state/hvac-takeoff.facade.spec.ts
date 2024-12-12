@@ -28,7 +28,7 @@ describe('AssemblyTakeoffFacade', () => {
   describe('takeoffContentSelected', () => {
     it('should dispatch the content selected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(HvacTakeoffFacade);
       subject.contentSelected('catalog', 'item-id');
@@ -42,7 +42,7 @@ describe('AssemblyTakeoffFacade', () => {
   describe('takeoffCommitted', () => {
     it('should dispatch the content committed action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(HvacTakeoffFacade);
       subject.takeoffCommitted();

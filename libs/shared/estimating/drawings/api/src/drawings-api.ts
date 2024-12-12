@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
@@ -38,6 +39,11 @@ export abstract class DrawingsApi {
    * Current active drawing for the currently selected estimate
    */
   selectedDrawing$: Observable<Drawing | undefined>;
+
+  /**
+   * Current active drawing for the currently selected estimate
+   */
+  selectedDrawing: Signal<Drawing | undefined>;
 
   /**
    * Current active drawing scale
@@ -100,8 +106,6 @@ export abstract class DrawingsApi {
   abstract selectDrawing(drawingId: string): void;
 
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
-
-  abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix): void;
 
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean): void;
 

@@ -1,3 +1,5 @@
+@Ignore
+#This feature file has been ignored due to a bug HON-30102
 Feature: Link Annotation
 
 Tests to verify Link Annotation

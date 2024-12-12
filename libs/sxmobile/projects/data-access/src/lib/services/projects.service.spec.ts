@@ -2,14 +2,10 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { SxmobileProjectsService } from './projects.service';
 import { MockModule } from 'ng-mocks';
-import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsDataAccessModule } from '../sxmobile-projects-data-access.module';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
-import {
-  IndustryType,
-  ProcurementProject,
-  Property,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
+import { IndustryType, Property, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { HttpResponse } from '@angular/common/http';
 
 describe('ProjectsService', () => {
@@ -132,6 +128,7 @@ describe('ProjectsService', () => {
       const mockCommodityFilters = ['commodity1'];
       const mockMaterialFilters = ['material1'];
       const mockSizeFilters = ['size1'];
+      const mockManufacturerFilters = ['manufacturer1'];
 
       service
         .getProducts(
@@ -143,7 +140,8 @@ describe('ProjectsService', () => {
           mockSortOrder,
           mockCommodityFilters,
           mockMaterialFilters,
-          mockSizeFilters
+          mockSizeFilters,
+          mockManufacturerFilters,
         )
         .subscribe();
 
@@ -159,6 +157,7 @@ describe('ProjectsService', () => {
           { property: Property.C, values: mockCommodityFilters },
           { property: Property.M, values: mockMaterialFilters },
           { property: Property.S, values: mockSizeFilters },
+          { property: Property.MAN, values: mockManufacturerFilters },
         ],
         sortOrder: mockSortOrder,
         returnFacets: true,
@@ -185,7 +184,8 @@ describe('ProjectsService', () => {
           mockSortOrder,
           [],
           [],
-          []
+          [],
+          [],
         )
         .subscribe();
 

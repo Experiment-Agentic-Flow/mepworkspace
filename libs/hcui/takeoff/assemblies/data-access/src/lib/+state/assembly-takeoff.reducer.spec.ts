@@ -66,7 +66,7 @@ describe('AssemblyTakeoffReducer ', () => {
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.assemblyItems[0]).toEqual(
-        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 1 })
+        expect.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 1 })
       );
     });
 
@@ -84,10 +84,10 @@ describe('AssemblyTakeoffReducer ', () => {
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.assemblyItems[0]).toEqual(
-        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 2 })
+        expect.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 2 })
       );
       expect(result.assemblyItems[1]).toEqual(
-        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 100, laborQuantity: 1 })
+        expect.objectContaining({ totalQuantity: 0, priceQuantity: 100, laborQuantity: 1 })
       );
     });
 
@@ -129,7 +129,7 @@ describe('AssemblyTakeoffReducer ', () => {
         );
         expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
         expect(result.assemblyItems[0]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             measureType: testCase.measureType,
             calculationBase: testCase.expectedCalculationBase,
           })
@@ -272,7 +272,7 @@ describe('AssemblyTakeoffReducer ', () => {
           })
         );
         expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-        expect(result.assemblyItems[0]).toEqual(jasmine.objectContaining({ totalQuantity: testCase.expectedResult }));
+        expect(result.assemblyItems[0]).toEqual(expect.objectContaining({ totalQuantity: testCase.expectedResult }));
       });
     });
   });
@@ -649,14 +649,14 @@ describe('AssemblyTakeoffReducer ', () => {
       it('should set isExistingAssembly to false', () => {
         const result = assemblyTakeoffReducer(state, testAction({} as any));
 
-        expect(result.isExistingAssembly).toBeFalse();
+        expect(result.isExistingAssembly).toBe(false);
       });
 
       it('should set isRecommendedAssembly to false', () => {
         state.isRecommendedAssembly = true;
         const result = assemblyTakeoffReducer(state, testAction({} as any));
 
-        expect(result.isRecommendedAssembly).toBeFalse();
+        expect(result.isRecommendedAssembly).toBe(false);
       });
     });
   });
@@ -665,14 +665,14 @@ describe('AssemblyTakeoffReducer ', () => {
     it('should set isExistingAssembly to true', () => {
       const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({} as any));
 
-      expect(result.isExistingAssembly).toBeTrue();
+      expect(result.isExistingAssembly).toBe(true);
     });
 
     it('should set isRecommendedAssembly to false', () => {
       state.isRecommendedAssembly = true;
       const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({} as any));
 
-      expect(result.isRecommendedAssembly).toBeFalse();
+      expect(result.isRecommendedAssembly).toBe(false);
     });
   });
 
@@ -680,14 +680,14 @@ describe('AssemblyTakeoffReducer ', () => {
     it('should set isRecommendedAssembly to true', () => {
       const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly({} as any));
 
-      expect(result.isRecommendedAssembly).toBeTrue();
+      expect(result.isRecommendedAssembly).toBe(true);
     });
 
     it('should set isExistingAssembly to false', () => {
       state.isExistingAssembly = true;
       const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.takeoffRecommendedAssembly({} as any));
 
-      expect(result.isExistingAssembly).toBeFalse();
+      expect(result.isExistingAssembly).toBe(false);
     });
   });
 

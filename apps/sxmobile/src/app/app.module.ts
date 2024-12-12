@@ -45,9 +45,7 @@ import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/s
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import {
   SharedApplicationSettingsDataAccessModule,
-  StateService as AppSettingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import {
@@ -66,6 +64,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SidebarComponent } from "./sidebar/sidebar.component";
 import { SxmobileRequisitionsDataAccessModule } from "@hcworkspace/sxmobile/requisitions/data-access";
 import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisitions/feature";
+import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
 
 @NgModule({
   declarations: [
@@ -113,6 +112,7 @@ import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisi
     SxmobileProjectsFeatureModule,
     SxmobileRequisitionsDataAccessModule,
     SxmobileRequisitionsFeatureModule,
+    SxmobileQuickListFeatureModule,
     DxSelectBoxModule,
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
@@ -141,7 +141,6 @@ import { SxmobileRequisitionsFeatureModule } from "@hcworkspace/sxmobile/requisi
     }),
     provideTranslocoLocale(),
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
