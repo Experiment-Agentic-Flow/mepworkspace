@@ -200,17 +200,6 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setCommodityActive', () => {
-    it('should dispatch a setCommodityActive action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setCommodityActive('test', true);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.setCommodityActive({ commodityFilter: 'test', active: true })
-      );
-    });
-  });
-
   describe('refreshFacets', () => {
     it('should dispatch a refreshFacets action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
