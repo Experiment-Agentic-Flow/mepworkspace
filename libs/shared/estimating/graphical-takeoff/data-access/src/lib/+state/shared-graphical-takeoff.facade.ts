@@ -404,6 +404,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleLegend());
   }
 
+  renameCurrentDrawing() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.renameCurrentDrawing());
+  }
+
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();
 
   async waitDrawingLoadedForAnnotations(annotations: UngroupedAnnotation[]) {
@@ -460,6 +464,14 @@ export class SharedGraphicalTakeoffFacade {
 
   calculateCanvasViewPort() {
     this.store.dispatch(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
+  }
+
+  downloadActiveDrawing() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.downloadActiveDrawing());
+  }
+
+  measurementSummary() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.measurementSummary());
   }
 
   setCurrentRunAnnotationGroup(serializedAnnotationObjects: SerializedAnnotationObject[]): void {
