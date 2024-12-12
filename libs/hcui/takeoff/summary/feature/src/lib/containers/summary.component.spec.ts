@@ -247,22 +247,17 @@ describe('SummaryComponent', () => {
     });
 
     [
-      { region: 'UK', sx10Enabled: true, expected: true },
-      { region: 'CA', sx10Enabled: false, expected: true },
-      { region: 'US', sx10Enabled: true, expected: false },
-      { region: 'UK', sx10Enabled: false, expected: true },
-      { region: 'CA', sx10Enabled: true, expected: false },
-      { region: 'US', sx10Enabled: false, expected: true },
+      { region: 'UK', expected: true },
+      { region: 'CA', expected: false },
+      { region: 'US', expected: false },
     ].forEach((testCase) => {
-      it('should set sendBomHidden$ based on selected estimate region and access to sx10 procurement feature', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      it('should set sendBomHidden$ based on selected estimate region', () => {
         const stateService = TestBed.inject(StateService);
         const selectedEstimate = {
           region: testCase.region,
           industry: 'Mechanical',
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.sx10Enabled));
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;

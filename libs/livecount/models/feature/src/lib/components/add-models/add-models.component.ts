@@ -5,10 +5,7 @@ import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { filter, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
-import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
-import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
 import { DialogRef, DialogService } from '@ngneat/dialog';
@@ -21,9 +18,6 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
-  @ViewChild(SelectModelPropertiesGridComponent) private propertiesSelectionComponent: SelectModelPropertiesGridComponent;
-  @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
-  @ViewChild(SelectToiBuilderPropertiesComponent) private toiBuilderComponent: SelectToiBuilderPropertiesComponent;
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -154,26 +148,7 @@ export class AddModelsComponent {
   }
 
   public moveToPreviousStep(): void {
-    if(this.currentStep > AddModelSteps.ItemTypeSelection) {
-      switch (this.currentStep) {
-        case AddModelSteps.TOIBuilder:
-          this.selectedToiBuilderProperties = [];
-          this.toiBuilderComponent?.reset();
-          break;
-        case AddModelSteps.QuantityMappings:
-          this.mappedQuantities = [];
-          this.quantityMappingComponent?.reset();
-          break;
-        case AddModelSteps.PropertiesSelection:
-          this.selectedProperties = [];
-          this.propertiesSelectionComponent?.reset();
-          break;
-        default:
-          break;
-      }
-
-      this.currentStep -= 1;
-    }
+    this.currentStep -= 1;
   }
 
   private moveToNextStep(): void {

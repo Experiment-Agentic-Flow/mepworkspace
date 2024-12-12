@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ItemLibraryToolbarComponent } from './item-library-toolbar.component';
-import { StateService } from '../../application-services/state.service';
+import { CommonModule } from '@angular/common';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { StateService } from '../../application-services/state.service';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { By } from '@angular/platform-browser';
-import { DxToolbarModule } from 'devextreme-angular';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CommonModule } from '@angular/common';
-import { validateDevExtremeLicense } from 'devextreme-validator';
+import { ItemLibraryToolbarComponent } from './item-library-toolbar.component';
 
 validateDevExtremeLicense();
 describe('ItemLibraryToolbarComponent', () => {
@@ -21,7 +21,6 @@ describe('ItemLibraryToolbarComponent', () => {
 
   beforeEach(async () => {
     stateService = MockService(StateService);
-    stateService.featureTopazUserPricing$ = new Subject<boolean>();
     stateService.isUkLicenseFlag$ = new Subject<boolean>();
 
     await TestBed.configureTestingModule({
@@ -50,7 +49,7 @@ describe('ItemLibraryToolbarComponent', () => {
           {
             provide: StateService,
             useValue: stateService,
-          }
+          },
         ],
         imports: [TranslocoTestingModule, DxToolbarModule, AngularSvgIconModule, CommonModule],
       },
@@ -66,37 +65,6 @@ describe('ItemLibraryToolbarComponent', () => {
   });
 
   describe('constructor', () => {
-    [
-      { featureTopazUserPricing: true,  visibility: 'visible' },
-      { featureTopazUserPricing: false,  visibility: 'not visible' }
-    ].forEach((testCase) => {
-      it(`should set Trimble Library tab ${testCase.visibility} if featureTopazUserPricing is ${testCase.featureTopazUserPricing}`, () => {
-        (stateService.featureTopazUserPricing$ as Subject<boolean>).next(testCase.featureTopazUserPricing);
-
-        const expectedVisibility = testCase.featureTopazUserPricing
-
-        expect(component.showTrimbleLibrary).toBe(expectedVisibility);
-      });
-    });
-
-    [
-      {
-        featureTopazUserPricing: true,
-        library: 'TrimbleLibrary',
-        libraryValue: 'trimble-library',
-      },
-      {
-        featureTopazUserPricing: false,
-        library: 'CustomLibrary',
-        libraryValue: 'custom-library',
-      },
-    ].forEach((testCase) => {
-      it(`should set activeToolbarItem to ${testCase.library} if featureTopazUserPricing is ${testCase.featureTopazUserPricing}`, () => {
-        (stateService.featureTopazUserPricing$ as Subject<boolean>).next(testCase.featureTopazUserPricing);
-        expect(component.activeToolbarItem).toBe(testCase.libraryValue);
-      });
-    });
-
     [true, false].forEach((isUkLicense) => {
       it(`should set isUkLicense from stateService.isUkLicenseFlag$ on ${isUkLicense}`, () => {
         (stateService.isUkLicenseFlag$ as Subject<boolean>).next(isUkLicense);
@@ -106,8 +74,7 @@ describe('ItemLibraryToolbarComponent', () => {
   });
 
   describe('Tab item visibility', () => {
-    it('should show Trimble Library tab when showTrimbleLibrary is on true', async () => {
-      component.showTrimbleLibrary = true;
+    it('should show Trimble Library tab', async () => {
       fixture.detectChanges();
       await fixture.whenStable();
 
@@ -115,15 +82,7 @@ describe('ItemLibraryToolbarComponent', () => {
       expect(trimbleLibraryTab).toBeTruthy();
     });
 
-    it('should not show Trimble Library tab when showTrimbleLibrary is on false', () => {
-      component.showTrimbleLibrary = false;
-      fixture.detectChanges();
-
-      const trimbleLibraryTab = fixture.debugElement.query(By.css('#trimbleLibrary'));
-      expect(trimbleLibraryTab).toBeFalsy();
-    });
-
-    it('should always show Custom Library tab', () => {
+    it('should show Custom Library tab', () => {
       const debugElement = fixture.debugElement;
       const customLibraryTab = debugElement.query(By.css('#customLibrary'));
       expect(customLibraryTab).toBeTruthy();
@@ -131,8 +90,7 @@ describe('ItemLibraryToolbarComponent', () => {
   });
 
   describe('SetActiveToolbarItem', () => {
-    it('should set Trimble Library as active toolbar item when Trimble Library is visible and active toolbar item is TrimbleLibrary', async () => {
-      component.showTrimbleLibrary = true;
+    it('should set Trimble Library as active toolbar item when active toolbar item is TrimbleLibrary', async () => {
       component.activeToolbarItem = ItemLibraryToolbarOptions.TrimbleLibrary;
       fixture.detectChanges();
 

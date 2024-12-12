@@ -17,6 +17,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   MODES,
@@ -61,7 +62,8 @@ export class SharedGraphicalTakeoffFacade {
     .pipe(map((enabled) => !enabled));
   takeoffEditingDisabled = toSignal(this.takeoffEditingDisabled$);
 
-  polarMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode));
+  polarMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getPolarMode);
+  polarMode = toSignal(this.polarMode$);
 
   isInitializedCanvasManager$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsInitializedCanvasManager);
   isInitializedCanvasManager = toSignal(this.isInitializedCanvasManager$);
@@ -71,11 +73,13 @@ export class SharedGraphicalTakeoffFacade {
   isCrossHairEnabled$ = this.store.select(SharedGraphicalTakeoffSelectors.getIsCrossHairEnabled);
   isCrossHairEnabled = toSignal(this.isCrossHairEnabled$);
 
-  pointText = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getPointText));
+  pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
+  pointText = toSignal(this.pointText$);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
-  areAnnotationsHidden = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden));
+  areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
+  areAnnotationsHidden = toSignal(this.areAnnotationsHidden$);
 
   mergeMode = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMergeMode)));
 
@@ -348,12 +352,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPointText({ isActive }));
   }
 
-  showAnnotations() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.showAnnotations());
-  }
-
-  hideAnnotations() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.hideAnnotations());
+  toggleAnnotations() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleAnnotations());
   }
 
   openLayerSelector() {
@@ -475,5 +475,9 @@ export class SharedGraphicalTakeoffFacade {
       this.selectedSubJob()?.id
     );
     this.annotationsApi.setCurrentAnnotationGroup(annotationGroup);
+  }
+
+  setNextDrawingViewport(nextDrawingViewport: DrawingViewport) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport }));
   }
 }

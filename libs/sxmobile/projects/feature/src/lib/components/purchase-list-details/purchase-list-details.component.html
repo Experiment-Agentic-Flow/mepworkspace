@@ -34,33 +34,15 @@
       </div>
     </div>
   </div>
-  <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let code of commodityFilters">
-      <div
-        [id]="code.id"
-        class="mobile-btn-outlined"
-        (click)="handleFilterButtonClick(code)"
-        [ngClass]="{'filter-button-active':code.active}"
-      >
-        <div class="button-content">
-          <span [ngClass]="{'filter-button-active-text':code.active}">
-            {{ code.name }}
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
   <div class="filter-buttons d-flex align-items-center">
-    <div class="filter-button" *ngIf="materialDropdown">
-      <mep-checkbox-dropdown [config]="materialDropdown"
-                             (selectionChange)="handleDropdownBtnClick($event, materialDropdown.id)"
-                             (toggleSelection)="handleDropdownToggle($event, materialDropdown.id)"></mep-checkbox-dropdown>
-    </div>
-    <div class="filter-button" *ngIf="sizeDropdown">
-      <mep-checkbox-dropdown [config]="sizeDropdown"
-                             (selectionChange)="handleDropdownBtnClick($event, sizeDropdown.id)"
-                             (toggleSelection)="handleDropdownToggle($event, sizeDropdown.id)"></mep-checkbox-dropdown>
-    </div>
+    <ng-container *ngFor="let dropdown of dropdownButtons">
+      <div class="filter-button" *ngIf="dropdown">
+        <mep-checkbox-dropdown [config]="dropdown"
+                               (changeDropdownOpen)="changeDropdownOpen($event, dropdown.id)"
+                               (selectionChange)="handleDropdownBtnClick($event, dropdown.id)"
+                               (toggleSelection)="handleDropdownToggle($event, dropdown.id)"></mep-checkbox-dropdown>
+      </div>
+    </ng-container>
     <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonVisible">
       <dx-button
         stylingMode="text"

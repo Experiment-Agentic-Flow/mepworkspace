@@ -37,11 +37,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import {
-  AutocountContextType,
-  PatternSearchArea
-} from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { AutocountContextType, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -170,11 +166,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
 
   readonly filteredAnnotationGroups$ = combineLatest([
+    this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,
     this.annotationsApi.filteredAnnotationGroups$,
     this.activeDrawing$,
     this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
-    map(([filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+    map(([areAnnotationsHidden, filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+      if (areAnnotationsHidden) {
+        return [];
+      }
+
       filteredAnnotationGroups = [...filteredAnnotationGroups];
       filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id));
 
@@ -356,7 +357,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
-    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
@@ -412,15 +412,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
+    });
+
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
       }
-    });
-
-    effect(() => {
-      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-      this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
     });
   }
 
@@ -954,9 +954,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           );
         });
         break;
-      case CANVAS_CALLBACK_NAME.changeDrawingCallBack:
-        this.changeDrawing(event.data);
-        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -1188,13 +1185,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
 
       case LinkType.LinkedViewLink:
-        this.onNavigateToLinkedView(data);
+        this.displayHoverPanel = false;
+        this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(data);
         break;
     }
-  }
-
-  onNavigateToLinkedView(link) {
-    this.canvasManager.setDrawingView(link.drawingId, link.viewport);
   }
 
   changeDrawing(drawingId) {
