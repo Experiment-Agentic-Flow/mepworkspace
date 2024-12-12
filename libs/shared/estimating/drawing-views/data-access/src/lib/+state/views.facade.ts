@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { select, Store, Action } from '@ngrx/store';
-
+import { Store } from '@ngrx/store';
 import * as ViewsActions from './views.actions';
 import { viewsQuery } from './views.selectors';
-import * as ViewsSelectors from './views.selectors';
 
 @Injectable()
 export class ViewsFacade {
