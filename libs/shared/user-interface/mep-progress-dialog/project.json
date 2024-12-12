@@ -18,7 +18,6 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-progress-dialog/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-progress-dialog/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/mep-progress-dialog/jest.config.ts"
       },
