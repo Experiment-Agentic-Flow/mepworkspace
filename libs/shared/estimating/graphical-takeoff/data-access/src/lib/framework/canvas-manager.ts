@@ -81,7 +81,6 @@ import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provide
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
-import { WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 
