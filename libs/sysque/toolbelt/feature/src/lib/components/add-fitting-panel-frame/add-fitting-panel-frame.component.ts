@@ -557,19 +557,19 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem(GlobalConstants.AddFittings)) {
+          localStorage.getItem(GlobalConstants.AddFittingsKey)) {
           this.storageEventCreateSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem(GlobalConstants.AddFittings)) {
+          localStorage.getItem(GlobalConstants.AddFittingsKey)) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
-          localStorage.getItem(GlobalConstants.AddFittings)) {
+          localStorage.getItem(GlobalConstants.AddFittingsKey)) {
           this.storageEventRenameSystem();
         }
         break;
