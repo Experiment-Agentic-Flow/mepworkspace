@@ -109,7 +109,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
       }
     });
   }
-
+    this.retrieveCategories(this.state.selectedSystem);
     this.fittingList = this.state.fittingList;
     this.defaultCategory = this.state.selectedCategory;
     this.state.selectedSystem = this.system;

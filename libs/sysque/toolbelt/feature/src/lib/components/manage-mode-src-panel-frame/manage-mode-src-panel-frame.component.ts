@@ -436,6 +436,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
     // Update the state
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
+    this.sysqueStateService.updateDestProperty('selectedSystem', this.state.selectedSystem);
     this.onValueChanged({
       value: this.state.selectedSystem,
       event: 'create',
@@ -446,6 +447,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Rename System
    */
   private storageEventRenameSystem(): void {
+    const isSameSystemSelected = this.isSameSystemSelected();
     this.state = this.localStorageService.getStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE);
     // Ensure the index is valid and points to the renamed system
     if (this.selectedSystemIndex >= 0 && this.selectedSystemIndex < this.state.systemList.length) {
@@ -455,6 +457,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   
     // Update the state and notify listeners
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
+    if (isSameSystemSelected) {
+      this.sysqueStateService.updateDestProperty('selectedSystem', this.state.selectedSystem);
+    }
     this.onValueChanged({
       value: this.state.selectedSystem,
       event: 'rename',
@@ -466,6 +471,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    * Handle the events for Delete System
    */
   private storageEventDeleteSystem(): void {
+    const isSameSystemSelected = this.isSameSystemSelected();
     const currentSystemList = this.state.systemList;
 
     // If no systems remain after deletion
@@ -479,12 +485,20 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         this.state.selectedSystem = currentSystemList[0].name;
     }
     this.sysqueStateService.updateSrcProperty('selectedSystem', this.state.selectedSystem);
+    if (isSameSystemSelected) {
+      this.sysqueStateService.updateDestProperty('selectedSystem', this.state.selectedSystem);
+    }
     // Update the state
     this.onValueChanged({
         value: this.state.selectedSystem,
         event: 'delete',
     });
-}
+  }
+
+  private isSameSystemSelected(): boolean {
+    const destSelectedSystem = this.sysqueStateService.getManageDestState().selectedSystem;
+    return this.state.selectedSystem === destSelectedSystem;
+  }
 
   //#endregion
 
