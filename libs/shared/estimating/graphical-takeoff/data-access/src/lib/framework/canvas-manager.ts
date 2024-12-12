@@ -31,6 +31,7 @@ import {
   CANVAS_CALLBACK_NAME,
   CanvasToolSource,
   ConnectableLine,
+  DrawingViewport,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -39,6 +40,7 @@ import {
   MODES,
   MiscFabricGroupType,
   ObjectConnection,
+  Viewport,
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -103,7 +105,7 @@ export class CanvasManager {
     })
   );
 
-  private nextView: { a: number; tx: number; ty: number };
+  private nextViewport: Viewport;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
@@ -418,16 +420,15 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
   }
 
-  setDrawingView(drawingId: string, viewport: { a: number; tx: number; ty: number }) {
-    if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== drawingId) {
-      this.nextView = viewport; // When the drawing has finished loading, this view will be applied
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.changeDrawingCallBack, drawingId);
+  setDrawingView(drawingViewport: DrawingViewport) {
+    if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== drawingViewport.drawingId) {
+      this.nextViewport = drawingViewport.viewport; // When the drawing has finished loading, this view will be applied
     } else {
-      this.setView(viewport);
+      this.setView(drawingViewport.viewport);
     }
   }
 
-  setView(viewport: { a: number; tx: number; ty: number }) {
+  setView(viewport: Viewport) {
     ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
@@ -471,9 +472,9 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(drawing);
 
     if (backgroundLoaded) {
-      if (this.nextView) {
-        this.setView(this.nextView);
-        this.nextView = null;
+      if (this.nextViewport) {
+        this.setView(this.nextViewport);
+        this.nextViewport = null;
       } else {
         this.fitToViewport();
       }

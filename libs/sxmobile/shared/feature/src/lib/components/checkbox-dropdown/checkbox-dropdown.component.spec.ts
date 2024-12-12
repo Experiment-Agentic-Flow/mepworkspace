@@ -29,10 +29,6 @@ describe('CheckboxDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize dropdownOpen as false', () => {
-    expect(component.dropdownOpen).toBeFalsy();
-  });
-
   it('should correctly identify when all items are active', () => {
     component.config = {
       id: '1',
@@ -131,21 +127,6 @@ describe('CheckboxDropdownComponent', () => {
     expect(component.config.items[0].active).toBeTruthy();
   });
 
-  it('should toggle dropdownOpen state when button is clicked', () => {
-    const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
-    component.config = {
-      id: 'id',
-      text: 'Dropdown',
-      items: [item],
-    };
-    fixture.detectChanges();
-    const button = fixture.debugElement.query(By.css('#id'));
-
-    expect(component.dropdownOpen).toBeFalsy();
-    button.triggerEventHandler('click', null);
-    expect(component.dropdownOpen).toBeTruthy();
-  });
-
   it('should select all items if not all are active', () => {
     jest.spyOn(component, 'allItemsActive', 'get').mockReturnValue(false);
     const emitSpy = jest.spyOn(component.toggleSelection, 'emit');
@@ -156,7 +137,7 @@ describe('CheckboxDropdownComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(true);
   });
 
-  describe('MockComponent', () => {
+  describe('onClickOutside', () => {
     let renderer: Renderer2;
 
     beforeEach(async () => {
@@ -166,12 +147,13 @@ describe('CheckboxDropdownComponent', () => {
         id: 'id',
         text: 'Dropdown',
         items: [item],
+        dropdownOpen: true
       };
       fixture.detectChanges();
     });
 
     it('should close dropdown and emit selectionChange when clicking outside', () => {
-      component.dropdownOpen = true;
+      const changeDropdownOpenSpy = jest.spyOn(component.changeDropdownOpen, 'emit');
       const outsideClickEvent = new MouseEvent('click');
       const outsideElement = document.createElement('div');
       Object.defineProperty(outsideElement, 'classList', {
@@ -193,7 +175,20 @@ describe('CheckboxDropdownComponent', () => {
         contains: jest.fn().mockReturnValue(false), // Mock contains method
       } as ElementRef;
       component.onClickOutside();
-      expect(component.dropdownOpen).toBe(false);
+      expect(changeDropdownOpenSpy).toHaveBeenCalledWith(false);
     });
+  });
+
+  it('should toggle dropdownOpen and emit changeDropdownOpen', () => {
+    const changeDropdownOpenSpy = jest.spyOn(component.changeDropdownOpen, 'emit');
+    const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
+    component.config = {
+      id: 'id',
+      text: 'Dropdown',
+      items: [item],
+      dropdownOpen: false
+    };
+    component.dropdownBtnClick();
+    expect(changeDropdownOpenSpy).toHaveBeenCalledWith(true);
   });
 });

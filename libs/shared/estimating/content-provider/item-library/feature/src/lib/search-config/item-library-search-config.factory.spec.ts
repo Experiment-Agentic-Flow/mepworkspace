@@ -12,20 +12,21 @@ import {
   ListManagementSearchAdapterFactory,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { amberCellNotificationOption } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
-  let featureFlagsApi : FeatureFlagsApi ;
+  let featureFlagsApi: FeatureFlagsApi;
 
-  featureFlagsApi = MockService(FeatureFlagsApi );
+  featureFlagsApi = MockService(FeatureFlagsApi);
   featureFlagsApi.getFlagStatus = () => signal(false);
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -38,7 +39,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       ],
       providers: [
         ItemLibrarySearchConfigFactory,
-        { provide: FeatureFlagsApi , useValue: featureFlagsApi  },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: ListManagementSearchAdapterFactory,
           useFactory: () =>
@@ -126,14 +127,12 @@ describe('ItemLibrarySearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
-        of([{ dataField: 'column-a', caption: '' }])
-      );
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
 
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));    
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
-     expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-     expect(columnFactory.getColumns).toHaveBeenCalled();
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+      expect(columnFactory.getColumns).toHaveBeenCalled();
     });
 
     [
@@ -146,7 +145,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
         let searchConfig: ContentSearchProviderConfig;
         featureFlagsApi.getFlagStatus = () => signal(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-        
+
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
 
         subject.getSearchConfig(testCase.region).subscribe((result) => (searchConfig = result));
@@ -167,7 +166,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
         let searchConfig: ContentSearchProviderConfig;
         featureFlagsApi.getFlagStatus = () => signal(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-        
+
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
 
         subject.getSearchConfig(testCase.region).subscribe((result) => (searchConfig = result));
@@ -177,7 +176,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
         );
       });
     });
-    
+
     [
       { laborUnit: LaborUnits.TrimbleLabor },
       { laborUnit: LaborUnits.Labor2 },
@@ -188,10 +187,10 @@ describe('ItemLibrarySearchConfigFactory', () => {
         let searchConfig: ContentSearchProviderConfig;
         featureFlagsApi.getFlagStatus = () => signal(true);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-        
-        jest.spyOn(columnFactory, "getColumns");
 
-        subject.getSearchConfig("US", testCase.laborUnit).subscribe((result) => (searchConfig = result));
+        jest.spyOn(columnFactory, 'getColumns');
+
+        subject.getSearchConfig('US', testCase.laborUnit).subscribe((result) => (searchConfig = result));
 
         expect(columnFactory.getColumns).toHaveBeenCalledWith(testCase.laborUnit);
       });
@@ -221,5 +220,117 @@ describe('ItemLibrarySearchConfigFactory', () => {
     subject.getSearchConfig().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  describe('Grid Options', () => {
+    it('should return configuration with showCellNotification method', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification
+      ).toBeDefined();
+    });
+
+    it('should NOT show an amber notification when the import feature flag is not enabled', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      var cellInfo = { data: { sanitizedProps: { propA: 'sanitized' } }, column: { dataField: 'propA' } };
+      var notification =
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
+          cellInfo
+        );
+
+      expect(notification).toBeUndefined();
+    });
+
+    it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      var cellInfo = { data: { sanitizedProps: { propA: 'sanitized' } }, column: { dataField: 'propA' } };
+      var notification =
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
+          cellInfo
+        );
+
+      expect(notification.visible).toBeTruthy();
+      expect(notification.iconImageUrl).toEqual(amberCellNotificationOption().iconImageUrl);
+      expect(notification.tooltip).toEqual('itemLibraryContentProvider.columns.sanitizedDataTooltip');
+    });
+
+    it('should NOT show an amber notification with tooltip when sanitized data does not exists for the current field', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      var cellInfo = { data: { sanitizedProps: { propB: 'sanitized' } }, column: { dataField: 'propA' } };
+      var notification =
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
+          cellInfo
+        );
+
+      expect(notification).toBeUndefined();
+    });
+
+    it('should NOT show an amber notification when sanitized data does not exist', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
+      var notification =
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
+          cellInfo
+        );
+
+      expect(notification).toBeUndefined();
+    });
+
+    it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of([{ dataField: 'column-a', caption: '' }]));
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
+      var notification =
+        searchConfig.components.resultsComponent.componentConfig.gridOptions.extensionMethods.showCellNotification(
+          cellInfo
+        );
+
+      expect(notification).toBeUndefined();
+    });
   });
 });

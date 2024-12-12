@@ -6,12 +6,17 @@ import { of } from 'rxjs';
 import * as MepGridViewsActions from './mep-grid-views.actions';
 import { MepGridViewsFacade } from './mep-grid-views.facade';
 import { MepGridViewsPartialState } from './mep-grid-views.reducer';
+import { Actions } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('MepGridViewsFacade', () => {
   let store: MockStore<MepGridViewsPartialState>;
+  let actions$: Actions;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MepGridViewsFacade, provideMockStore({})],
+      providers: [MepGridViewsFacade, provideMockStore({}),
+      provideMockActions(() => actions$)
+      ],
     });
 
     store = TestBed.inject(Store) as MockStore<MepGridViewsPartialState>;
@@ -97,5 +102,17 @@ describe('MepGridViewsFacade', () => {
     const facade = TestBed.inject(MepGridViewsFacade);
     facade.setIsGridUpdated(true);
     expect(store.dispatch).toHaveBeenCalledWith(MepGridViewsActions.setIsGridUpdated({ isUpdated: true }));
+  });
+
+  it('should emit saveMepGridViewSuccessEvent$', () => {
+    const facade = TestBed.inject(MepGridViewsFacade);
+    const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
+    const mockAction = MepGridViewsActions.saveMepGridViewSuccess({ view: mockView });
+    actions$ = of(mockAction);
+
+    facade.saveMepGridViewSuccessEvent$.subscribe((action) => {
+      
+      expect(action).toEqual(mockAction.view);
+    });
   });
 });
