@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-wbs-select',
@@ -15,21 +15,33 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class WbsSelectComponent {
   constructor(
-    private wbsStateService: WbsStateService,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private wbsFacade: WbsFacade,
     private translocoService: TranslocoService
   ) {}
-
-  private readonly estimateWbsTreeList = toSignal(this.wbsStateService.estimateWbsTreeList$);
-  readonly translationKeysNode = 'workBreakdownStructure.treeNames';
-  workBreakdownTrees: WorkBreakdownTree[] = [];
+  wbsTreeList: WorkBreakdownTree[] = [];
+  wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
+  noWbsTagsFoundText: string;
+  readonly wbsNodes = this.wbsFacade.wbsNodes();
 
   ngOnInit(): void {
-    this.workBreakdownTrees = this.estimateWbsTreeList().sort((a, b) =>
-      this.getTranslatedWorkBreakdownTreeName(a.name).localeCompare(this.getTranslatedWorkBreakdownTreeName(b.name))
-    );
+    this.wbsTreeList = this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
+    this.wbsTreeList.forEach((wbsTree) => {
+      this.wbsTagsByWbsTreeId.set(wbsTree.id, this.getWbsTagsByWbsTreeId(wbsTree.id));
+    });
   }
 
-  getTranslatedWorkBreakdownTreeName(workBreakdownTreeName: string): string {
-    return this.translocoService.translate(this.translationKeysNode + '.' + workBreakdownTreeName);
+  private getTranslatedWbsTreeName(wbsTreeName: string): string {
+    return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
+  }
+
+  getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
+    const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
+    if (wbsTags.length === 0) {
+      this.noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
+    }
+    return wbsTags;
   }
 }
