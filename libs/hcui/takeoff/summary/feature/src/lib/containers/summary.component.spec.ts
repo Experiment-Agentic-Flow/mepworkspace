@@ -141,27 +141,28 @@ describe('SummaryComponent', () => {
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.sendBomText',
-        templateCssClass: 'theme-button-secondary btn-sm',
       })
     );
+    expect(component.toolbarItems[0].templateClass()).toBe('theme-button-secondary btn-sm');
+
     expect(component.toolbarItems[1]).toEqual(
       expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.updatePricesText',
-        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
+    expect(component.toolbarItems[1].templateClass()).toEqual('theme-button-secondary btn-sm ticons ticons-autorenew');
     expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesTooltip');
 
     expect(component.toolbarItems[2]).toEqual(
       expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
-        templateCssClass: 'ticons ticons-file_upload',
         iconOnly: true,
         useSignals: true,
       })
     );
+    expect(component.toolbarItems[2].templateClass()).toBe('ticons ticons-file_upload');
   });
 
   [true, false].forEach((acceptMockUpdatePrices) => {
