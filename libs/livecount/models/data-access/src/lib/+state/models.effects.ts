@@ -139,6 +139,27 @@ export class ModelsEffects {
     )
   );
 
+  getAllTemplates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.getAllTemplates),
+      switchMap(() =>
+        this.generateGroupKey().pipe(
+          switchMap((groupKey) => {
+            if (groupKey) {
+              return this.applicationSettingsGroupService
+                .getAllApplicationSettingsGroups(groupKey)
+                .pipe(
+                  map((response) =>
+                    ModelsActions.getAllTemplatesSuccess({ templates: response.map(this.mapSettingsGroupToTemplate) })
+                  )
+                );
+            }
+          })
+        )
+      )
+    )
+  );
+
   private generateGroupKey() {
     return this.licenseApi.licenseAccountId$.pipe(
       take(1),
