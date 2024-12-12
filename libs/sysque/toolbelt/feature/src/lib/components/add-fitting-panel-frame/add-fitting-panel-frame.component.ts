@@ -242,7 +242,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public onCategoryChanged({ value }: { value: any; event?: any }): void {
-    if (value === undefined) return;
+    if (value === undefined) {
+      return;
+    };
 
     this.fittingList = [];
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, value);
@@ -554,17 +556,20 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         }
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.AddFittings)) {
           this.storageEventCreateSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.AddFittings)) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase() &&
+          localStorage.getItem(GlobalConstants.AddFittings)) {
           this.storageEventRenameSystem();
         }
         break;
