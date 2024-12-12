@@ -7,8 +7,8 @@ import * as ContentListActions from './content-list.actions';
 
 @Injectable({providedIn: 'root'})
 export class ContentListFacade {
-  selectedList$ = this.store.select(ContentListSelectors.getSelectedList);
-  listsLoaded$ = this.store.select(ContentListSelectors.getListsLoadedStatus);
+  selectedList = this.store.selectSignal(ContentListSelectors.getSelectedList);
+  listsLoaded = this.store.selectSignal(ContentListSelectors.getListsLoadedStatus);
   listAddedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listAddedSuccess));
   listAddedFailure$ = this.actions$.pipe(ofType(ContentListActions.listAddedFailure));
   listDeletedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listDeletedSuccess));
@@ -20,10 +20,10 @@ export class ContentListFacade {
   );
   listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listRenamedSuccess));
   listRenamedFailure$ = this.actions$.pipe(ofType(ContentListActions.listRenamedFailure));
-  lists$ = this.store.select(ContentListSelectors.getLists);
-  expandedListIds$ = this.store.select(ContentListSelectors.getExpandedListIds);
-  categories$ = this.store.select(ContentListSelectors.getCategories);
-  isSpinnerVisible$ = this.store.select(ContentListSelectors.getIsSpinnerVisible);
+  lists = this.store.selectSignal(ContentListSelectors.getLists);
+  expandedListIds = this.store.selectSignal(ContentListSelectors.getExpandedListIds);
+  categories = this.store.selectSignal(ContentListSelectors.getCategories);
+  isSpinnerVisible = this.store.selectSignal(ContentListSelectors.getIsSpinnerVisible);
   isListNotUnique$ = this.actions$.pipe(
     ofType(ContentListActions.listAddedDuplicateNameFailure, ContentListActions.listRenamedDuplicateNameFailure)
   );
