@@ -67,6 +67,7 @@ export class FiltersComponent implements OnInit, OnChanges {
       this.queryParamsService.removeQueryParams([FERGUSON_FEATURED_LABEL]);
     }
   }
+
   clearFilters(): void {
     this.searchControlService.setIgnoreToggle(false);
     this.queryParamsService.removeQueryParams(FILTERS_TYPES);
