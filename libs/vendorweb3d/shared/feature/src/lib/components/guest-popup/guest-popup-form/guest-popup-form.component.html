@@ -52,6 +52,15 @@
       </div>
     </div>
 
+    <altcha-widget
+      challengeurl="{{challengeUrl}}"
+      formControlName="altcha"
+      ngDefaultControl
+      floating
+      style="--altcha-max-width:100%"
+      (statechange)="onAltchaComplete($event)"
+    ></altcha-widget>
+
     <dx-button
       class="btn btn-submit"
       text="Continue as a Guest"
