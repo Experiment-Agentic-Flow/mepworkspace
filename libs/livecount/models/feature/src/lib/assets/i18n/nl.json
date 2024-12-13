@@ -18,6 +18,7 @@
     "canSelectMoreFiles": ". Er kan slechts één model tegelijk worden toegevoegd.",
     "modelName": "Modelnaam",
     "cancel": "Annuleren",
+    "addModelBtn": "Model toevoegen",
     "close": "Sluiten",
     "delete": "Verwijderen",
     "continue": "Doorgaan",

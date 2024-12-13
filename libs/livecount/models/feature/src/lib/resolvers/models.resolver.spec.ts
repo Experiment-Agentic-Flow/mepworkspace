@@ -22,6 +22,8 @@ describe('ModelsResolver', () => {
       loadModels() {},
       models$: of([]),
       modelsLoaded$: of(false),
+      templatesLoaded$: of(false),
+      getAllTemplates() {},
       get modelsLoadError$() {
         return 'true';
       },
@@ -55,6 +57,28 @@ describe('ModelsResolver', () => {
   it('should be created', () => {
     expect(subject).toBeTruthy();
   });
+
+  it('should load templates if not loaded', fakeAsync(() => {
+    spyOn(modelsFacadeStub, 'getAllTemplates');
+    modelsFacadeStub.templatesLoaded$ = of(false);
+
+    const route: ActivatedRouteSnapshot = <any>{};
+    subject.resolve(route, <any>{}).subscribe();
+
+    flush();
+    expect(modelsFacadeStub.getAllTemplates).toHaveBeenCalled();
+  }));
+
+  it('should not load templates if already loaded', fakeAsync(() => {
+    spyOn(modelsFacadeStub, 'getAllTemplates');
+    modelsFacadeStub.templatesLoaded$ = of(true);
+
+    const route: ActivatedRouteSnapshot = <any>{};
+    subject.resolve(route, <any>{}).subscribe();
+
+    flush();
+    expect(modelsFacadeStub.getAllTemplates).not.toHaveBeenCalled();
+  }));
   
   it('should load models if not loaded', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });

@@ -104,14 +104,13 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     templates: [...state.templates, action.template],
   })),
-on(ModelsActions.getAllTemplates, (state) => ({
+  on(ModelsActions.getAllTemplates, (state) => ({
     ...state,
     templatesLoaded: false,
-})),
+  })),
   on(ModelsActions.getAllTemplatesSuccess, (state, action) => ({
     ...state,
     templates: action.templates,
     templatesLoaded: true,
-  })
-  )
+  }))
 );

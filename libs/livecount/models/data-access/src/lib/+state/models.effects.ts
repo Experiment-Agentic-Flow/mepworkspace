@@ -1,4 +1,4 @@
-import { Inject, inject, Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
@@ -160,7 +160,7 @@ export class ModelsEffects {
     )
   );
 
-  private generateGroupKey() {
+  generateGroupKey() {
     return this.licenseApi.licenseAccountId$.pipe(
       take(1),
       map((accountId) => {
