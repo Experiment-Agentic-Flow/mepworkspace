@@ -3,7 +3,12 @@ import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  DrawingViewport,
+  MODES,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
@@ -58,5 +63,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Set Merge Mode': props<{ isMerged: boolean }>(),
     'Set Split Mode': props<{ isSplit: boolean }>(),
     'Calculate Canvas View Port': emptyProps(),
+    nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
   },
 });

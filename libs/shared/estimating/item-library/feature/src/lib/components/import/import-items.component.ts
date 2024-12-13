@@ -63,7 +63,7 @@ export class ImportItemsComponent implements OnChanges {
   onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = event.value[0].type !== 'application/json';
+    this.invalidFileFormat = event.value[0].type !== 'application/x-zip-compressed';
     if (this.invalidFileFormat) return;
 
     this.importItemFacade.startImport(event.value[0]);

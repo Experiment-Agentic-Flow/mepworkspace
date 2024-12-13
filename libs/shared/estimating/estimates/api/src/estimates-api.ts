@@ -14,6 +14,7 @@ export abstract class EstimatesApi {
   selectedEstimateId: Signal<string>;
   selectedEstimate$: Observable<Estimate>;
   selectedSubJob$: Observable<SubJob>;
+  selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
   abstract readonly loaded: Signal<boolean>;

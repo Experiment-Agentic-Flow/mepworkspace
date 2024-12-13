@@ -16,6 +16,8 @@ import {
   getDeleteToolbarItem,
   getEditToolbarItem,
   getAddToolbarItem,
+  getDefaultCustomHtmlToolbarItem,
+  getDefaultCustomButtonToolbarItem,
 } from './toolbar-item';
 
 describe('MEPToolbarItem', () => {
@@ -119,9 +121,29 @@ describe('MEPToolbarItem', () => {
     });
   });
 
-  describe('getCustomButtonToolbarItem', () => {
+  describe('getDefaultCustomHtmlToolbarItem', () => {
+    it('should return a custom HTML toolbar item', () => {
+      const toolbarItem = getDefaultCustomHtmlToolbarItem({});
+
+      expect(toolbarItem.template).toEqual(defaultCustomHtmlToolbarItem.template);
+    });
+
+    it('should return the item configured with specified options', () => {
+      const options = {
+        id: 'id',
+        isDisabled: signal(true),
+        tooltip: signal('tooltip'),
+        isVisible: signal(false),
+      };
+      const toolbarItem = getDefaultCustomHtmlToolbarItem(options);
+
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+    });
+  });
+
+  describe('getDefaultCustomButtonToolbarItem ', () => {
     it('should return a custom button toolbar item', () => {
-      const toolbarItem = defaultCustomButtonToolbarItem;
+      const toolbarItem = getDefaultCustomButtonToolbarItem({});
 
       expect(toolbarItem.template).toEqual('customAction');
     });
@@ -133,7 +155,7 @@ describe('MEPToolbarItem', () => {
         tooltip: signal('tooltip'),
         isVisible: signal(false),
       };
-      const toolbarItem = { ...defaultCustomButtonToolbarItem, ...options };
+      const toolbarItem = getDefaultCustomButtonToolbarItem(options);
 
       expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
     });
