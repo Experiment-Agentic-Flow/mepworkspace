@@ -91,12 +91,12 @@ export const duplicateEstimateLineItemSuccess = createAction(
 
 export const duplicateEstimateLineItems = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Items',
-  props<{ lineItems: EstimateLineItem[] }>()
+  props<{ estimateId: string; lineItems: EstimateLineItem[] }>()
 );
 
 export const duplicateEstimateLineItemsSuccess = createAction(
-  '[EstimateTakeoff] Duplicate Estimate Line Items Success',
- // props<{ lineItems: EstimateLineItem[] }>()
+  '[EstimateTakeoff] Duplicate Estimate Line Items Success'
+  // props<{ lineItems: EstimateLineItem[] }>()
 );
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');

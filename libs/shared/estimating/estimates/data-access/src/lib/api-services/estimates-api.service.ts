@@ -25,6 +25,7 @@ export class EstimatesApiService implements EstimatesApi {
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
   readonly loaded: Signal<boolean>;
+  readonly selectedEstimateId: Signal<string>;
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
@@ -32,6 +33,7 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
 
     this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));
+    this.selectedEstimateId = toSignal(this.selectedEstimateId$);
 
     this.laborUnits$ = this.selectedEstimate$.pipe(
       map((selectedEstimate) =>
