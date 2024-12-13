@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable, Subject, takeUntil, tap } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
@@ -55,18 +55,12 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
     });
 
     this.requisitionsFacade.isRequisitionByIdLoaSuccess$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        tap(() => (this.showSpinner = false))
-      )
-      .subscribe();
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => (this.showSpinner = false));
 
     this.requisitionsFacade.isRequisitionByIdLoadFailure$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        tap(() => (this.showSpinner = false))
-      )
-      .subscribe();
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(() => (this.showSpinner = false));
   }
 
   setBreadCrumbs() {
