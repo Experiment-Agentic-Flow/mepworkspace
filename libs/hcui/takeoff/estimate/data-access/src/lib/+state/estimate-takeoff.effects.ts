@@ -73,7 +73,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.duplicateEstimateLineItems),
       concatMap((action) =>
-        this.estimateItemService.duplicateEstimateLineItems(action.lineItems).pipe(
+        this.estimateItemService.duplicateEstimateLineItems(action.lineItems[0].estimateId, action.lineItems).pipe(
           map((duplicateItems) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.successDuplicate')
