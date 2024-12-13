@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
+import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -22,10 +23,23 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   styleUrls: ['./annotation-style-inputs.component.scss'],
 })
 export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('angleInput') angleInputCtrl: ElementRef<HTMLInputElement>;
+
   private readonly unsubscribe$ = new Subject<void>();
   private selectedAnnotationGroup: AnnotationGroup;
+  private calculatePositionForDegreeSymbolTimeoutId: number;
 
-  updateAnnotationStyleForm: FormGroup;
+  updateAnnotationStyleForm: FormGroup<{
+    radius: FormControl<number>;
+    angle: FormControl<number>;
+    pointText: FormControl<string>;
+    linePattern: FormControl<LinePatternType>;
+    strokeWidth: FormControl<number>;
+    transparency: FormControl<number>;
+    fontFamily: FormControl<string>;
+    fontSize: FormControl<string>;
+    fontWeight: FormControl<string>;
+  }>;
   selectedAnnotationIds: string[];
   groupId: string;
   currentLinePattern: any;
@@ -68,9 +82,22 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     })
   );
 
+  degreeSymbolStyle: { left: string; hidden: boolean } = { left: '0px', hidden: true };
+
   get formControls(): { [key: string]: AbstractControl } {
     return this.updateAnnotationStyleForm.controls;
   }
+
+  canApplyPointAngle$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
+    filter(([annotationGroupType, selectedAnnotations]) => {
+      return Boolean(selectedAnnotations);
+    }),
+    map(([annotationGroupType, selectedAnnotations]) => {
+      return [AnnotationGroupType.manualCountTakeoff, AnnotationGroupType.autoCountTakeoff].includes(
+        annotationGroupType
+      );
+    })
+  );
 
   canApplyPointSize$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
     filter(([annotationGroupType, selectedAnnotations]) => {
@@ -231,14 +258,17 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     private linePatternsOptions: LinePatternProvider
   ) {
     this.linePatterns = this.linePatternsOptions.getLinePatterns('stylesFeature');
-  }
 
-  ngOnInit(): void {
     this.updateAnnotationStyleForm = new FormGroup({
       radius: new FormControl({ value: 0, disabled: false }, [
         Validators.required,
         Validators.min(1),
         Validators.max(200),
+      ]),
+      angle: new FormControl({ value: 0, disabled: false }, [
+        Validators.required,
+        Validators.min(0),
+        Validators.max(359),
       ]),
       pointText: new FormControl({ value: '', disabled: false }),
       linePattern: new FormControl({ value: this.linePatterns[0].linePatternType, disabled: false }, [
@@ -254,9 +284,19 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       fontSize: new FormControl('', [Validators.required]),
       fontWeight: new FormControl('', [Validators.required]),
     });
+  }
 
+  ngOnInit(): void {
     this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
       if (selectedAnnotations && selectedAnnotations.length > 0) {
+        const areDifferentValuesForAngle = selectedAnnotations.some(
+          (annotation) => annotation.angle !== selectedAnnotations[0].angle
+        );
+        this.angleInputCtrl.nativeElement.placeholder = areDifferentValuesForAngle
+          ? this.transLoco.translate('sharedAnnotations.annotationDetails.multipleValues')
+          : '';
+
+        this.calculatePositionForDegreeSymbol(!areDifferentValuesForAngle);
         this.groupId = selectedAnnotations[0].groupId;
         this.selectedAnnotation = selectedAnnotations[0];
 
@@ -283,6 +323,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           this.updateAnnotationStyleForm.setValue(
             {
               radius: ('radius' in this.selectedAnnotation && this.selectedAnnotation.radius) || null,
+              angle:
+                'angle' in this.selectedAnnotation && !areDifferentValuesForAngle
+                  ? this.selectedAnnotation.angle
+                  : null,
               pointText: ('pointText' in this.selectedAnnotation && this.selectedAnnotation.pointText) || null,
               linePattern: LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
                 'baseStrokeDashArray' in this.selectedAnnotation ? this.selectedAnnotation.baseStrokeDashArray : null
@@ -313,31 +357,31 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           return !invalidControls;
         }),
         map((values) => {
-          const newValues = { ...values };
+          const linePattern =
+            values.linePattern > -1
+              ? LinePatternProvider.getLinePatternFromLinePatternType(values.linePattern)
+              : undefined;
 
-          Object.keys(newValues).forEach((key: string) => {
-            if (newValues[key] === null || newValues[key] === undefined) {
-              delete newValues[key];
+          const propsToUpdate: Partial<AnnotationPropertiesToUpdate> = {
+            ...values,
+            linePattern,
+            baseStrokeDashArray: linePattern?.strokeDashArray,
+          };
+
+          Object.keys(propsToUpdate).forEach((key: string) => {
+            if (propsToUpdate[key] === null || propsToUpdate[key] === undefined) {
+              delete propsToUpdate[key];
             }
           });
 
-          if (newValues.linePattern > -1) {
-            const linePatternType = newValues.linePattern;
-            const linePattern = LinePatternProvider.getLinePatternFromLinePatternType(linePatternType);
-            newValues.linePattern = linePattern;
-            newValues.baseStrokeDashArray = linePattern.strokeDashArray;
-          } else {
-            delete newValues.linePattern;
+          if (values.transparency > -1) {
+            propsToUpdate.opacity =
+              values.transparency <= 100 && values.transparency >= 0 ? (100 - values.transparency) / 100 : 1;
+
+            delete propsToUpdate['transparency'];
           }
 
-          if (newValues.transparency > -1) {
-            newValues.opacity =
-              newValues.transparency <= 100 && newValues.transparency >= 0 ? (100 - newValues.transparency) / 100 : 1;
-
-            delete newValues.transparency;
-          }
-
-          return newValues;
+          return propsToUpdate;
         }),
         filter((values) => {
           // because the form is reset when the selected annotation changes, we need to check if there are any values to update
@@ -370,7 +414,58 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
+  onAngleInputChange(event: Event) {
+    const inputElement = event.target as HTMLInputElement;
+    this.calculatePositionForDegreeSymbol(inputElement.value !== '');
+  }
+
   private opacityToTransparency(opacity: number) {
     return opacity < 1 && opacity >= 0 ? +((1 - opacity) * 100).toFixed(0) : 0;
+  }
+
+  private calculatePositionForDegreeSymbol(show: boolean) {
+    clearTimeout(this.calculatePositionForDegreeSymbolTimeoutId);
+
+    // we need to wait for the next tick to calculate the correct position of the degree symbol
+    this.calculatePositionForDegreeSymbolTimeoutId = setTimeout(() => {
+      if (show) {
+        this.degreeSymbolStyle.hidden = false;
+
+        const distanceBetweenChars = 1;
+        const computedStyle = window.getComputedStyle(this.angleInputCtrl.nativeElement);
+
+        this.degreeSymbolStyle.left =
+          this.convertTextToPixelsFromElement(this.angleInputCtrl.nativeElement) +
+          parseInt(computedStyle.paddingLeft.replace('px', '')) +
+          distanceBetweenChars +
+          'px';
+      } else {
+        this.degreeSymbolStyle.hidden = true;
+      }
+    });
+  }
+
+  private convertTextToPixelsFromElement(htmlElement: HTMLInputElement) {
+    const computedStyle = window.getComputedStyle(htmlElement);
+
+    return this.convertTextToPixels(
+      htmlElement.value,
+      computedStyle.fontSize || '16px',
+      computedStyle.fontFamily || 'Arial'
+    );
+  }
+
+  private convertTextToPixels(text: string, fontSize: string, fontFamily: string): number {
+    const element = document.createElement('span');
+    element.style.visibility = 'hidden';
+    element.style.position = 'absolute';
+    element.style.fontSize = fontSize;
+    element.style.fontFamily = fontFamily;
+    element.innerHTML = text;
+    document.body.appendChild(element);
+    const pixels = element.offsetWidth;
+    document.body.removeChild(element);
+
+    return pixels;
   }
 }
