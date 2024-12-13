@@ -6,7 +6,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { provideTranslocoScope, TranslocoDirective } from '@ngneat/transloco';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '../../../../../data-access/src/lib/common.models';
+import { loader } from '../transloco.scope';
 
 @Component({
   selector: 'mep-earth-fault-disconnection-limit',
@@ -19,9 +21,16 @@ import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDis
     MatInputModule,
     MatSelectModule,
     MatTooltipModule,
+    TranslocoDirective
   ],
   templateUrl: './earth-fault-disconnection-limit.component.html',
   styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],
+  providers: [
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
+  ]
 })
 export class EarthFaultDisconnectionLimitComponent implements OnInit {
   @Input() earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
@@ -93,27 +102,11 @@ export class EarthFaultDisconnectionLimitComponent implements OnInit {
   // "Strings" region
   //
 
-  getStringEarthFaultDisconnectionLimit(): string {
-    // en string
-    return "Earth Fault Disconnection Limit";
-
-    // nl string
-    //return "Grenswaarde voor afschakeling wegens aardlekstroom";
-  }
-
   getStringAuto(): string {
     return this.earthFaultDisconnectionTimeOptions!.maxDisconnectionTimeMode.availableOptions[0].displayValue!;
   }
 
   getStringFixed(): string {
     return this.earthFaultDisconnectionTimeOptions!.maxDisconnectionTimeMode.availableOptions[1].displayValue!;
-  }
-
-  getStringEarthFaultTable(): string {
-    // en string
-    return "Table 41.1";
-
-    // nl string
-    //return "Tabel 41.1";
   }
 }
