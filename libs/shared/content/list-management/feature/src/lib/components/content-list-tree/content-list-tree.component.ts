@@ -9,12 +9,17 @@ import {
   SimpleChanges,
   TemplateRef,
   ViewChild,
+  WritableSignal,
   computed,
   input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ContentListFacade, ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import {
+  ContentListFacade,
+  ContentListItemFacade,
+  ContextFacade,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -66,6 +71,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
   isSpinnerVisible$: Observable<boolean>;
+  isPopupVisible: WritableSignal<boolean> = signal(false);
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
@@ -75,12 +82,12 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
     private contentListFacade: ContentListFacade,
-    private contentListItemFacade: ContentListItemFacade
+    private contentListItemFacade: ContentListItemFacade,
+    private contextFacade: ContextFacade
   ) {
     this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
-
     this.contentListFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
       this.contentListTreeDataSource = new DataSource({
         store: new ArrayStore({
@@ -157,6 +164,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
 
     this.sanitizedItemsCount = this.contentListItemFacade.sanitizedItemsCount;
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   ngOnInit(): void {
@@ -230,6 +238,11 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         return;
       }
 
+      if (this.isListManagementDisabledSignal()) {
+        e.cancel = true;
+        return;
+      }
+
       if (sourceList.isSeeded || destinationList?.isSeeded) {
         this.toastService.error(
           this.translocoService.translate(
@@ -258,6 +271,37 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     return rowData.isSeeded ? 0 : rowData.description;
   }
 
+  onViewSanitizedItemsClicked() {
+    this.contextFacade.showSanitizedContent();
+    this.isPopupVisible.set(false);
+  }
+
+  onAcceptAllSanitizedItemsClicked() {
+    this.isPopupVisible.set(false);
+    const acceptAllDialog = `${featureScopeName}.sanitizedItemsNotification.acceptAllDialog`;
+    const acceptAllDialogTitle = this.translocoService.translate(`${acceptAllDialog}.title`);
+    const acceptAllDialogDescription = this.translocoService.translate(`${acceptAllDialog}.description`);
+    const acceptAllDialogPrimaryButtonText = this.translocoService.translate(`${acceptAllDialog}.yesAccept`);
+    const acceptAllDialogSecondaryButtonText = this.translocoService.translate(`${acceptAllDialog}.cancel`);
+
+    const dialogOptions = createDialogOptions({
+      title: acceptAllDialogTitle,
+      message: acceptAllDialogDescription,
+      primaryButtonText: acceptAllDialogPrimaryButtonText,
+      secondaryButtonText: acceptAllDialogSecondaryButtonText,
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((acceptAllConfirmed) => {
+      if (acceptAllConfirmed) {
+        this.contextFacade.acceptAllSanitizedItems();
+      }
+      else {
+        (document.querySelector('#sanitizedItemsButton') as HTMLElement).click();
+      }
+    });
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
       getDefaultCustomButtonToolbarItem({
@@ -265,6 +309,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         location: 'before',
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)),
+        isDisabled: this.isListManagementDisabledSignal,
         isVisible: this.isImportEnabled,
         templateCssClass: 'ticons ticons-content_export',
         itemClicked: () => this.importItemsClicked.emit(),
@@ -277,8 +322,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
         isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
         templateCssClass: 'ticons ticons-warning',
+        templateClass: computed(() => this.contextFacade.isSanitizedContentShown() ? 'santitized-items-active' : ''),
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,
+        isPopupVisible: this.isPopupVisible,
       }),
 
       getDeleteToolbarItem({

@@ -1,19 +1,19 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { ViewsPanelComponent } from './views-panel.component';
-import { MockDirectives, MockService } from 'ng-mocks';
-import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of, throwError } from 'rxjs';
-import { hot } from 'jasmine-marbles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
+import { ViewsFacade, ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ExtendedView } from '../../models/extended-view';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
+import { MockDirectives, MockService } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
+import { ExtendedView } from '../../models/extended-view';
+import { ViewsPanelComponent } from './views-panel.component';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -21,10 +21,7 @@ describe('ViewsPanelComponent', () => {
   let canvasManager: CanvasManager;
   let drawingsApi: DrawingsApi;
   let toastService: MepToastService;
-
-  drawingsApi = MockService(DrawingsApi, {
-    allActiveDrawings$: of([]),
-  });
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   const allDrawingsMockData = <Drawing[]>[
     {
@@ -168,12 +165,21 @@ describe('ViewsPanelComponent', () => {
     },
   ];
 
-  beforeEach(async () => {
+  beforeEach(() => {
+    canvasManager = MockService(CanvasManager);
+    spyOn(canvasManager, 'getViewportTransform').and.returnValue([11, 22, 33, 44, 55, 66]);
+
+    drawingsApi = MockService(DrawingsApi, {
+      allActiveDrawings$: of([]),
+    });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      setNextDrawingViewport: jasmine.createSpy('SharedGraphicalTakeoffApi.setNextDrawingViewport'),
+    });
+
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
-    canvasManager = MockService(CanvasManager);
-    canvasManager.getViewportTransform = () => [11, 22, 33, 44, 55, 66];
     const viewsFacadeStub = {
       allViews$: of([]),
       loadViewsForEstimate: (estimateId) => {},
@@ -184,14 +190,15 @@ describe('ViewsPanelComponent', () => {
 
     const viewsService = MockService(ViewsService);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [ViewsPanelComponent, MockDirectives(SpinnerDirective)],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: MepToastService, useValue: toastService },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
         { provide: ViewsService, useValue: viewsService },
-        { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: MepToastService, useValue: toastService},
       ],
       imports: [
         ReactiveFormsModule,
@@ -444,11 +451,11 @@ describe('ViewsPanelComponent', () => {
       component.filterViews('');
 
       const expected = [
-        {...allViewsMockData[3], drawingName: 'DrawingName2'},
-        {...allViewsMockData[4], drawingName: 'DrawingName2'},
-        {...allViewsMockData[0], drawingName: 'DrawingName1'},
-        {...allViewsMockData[1], drawingName: 'DrawingName1'},
-        {...allViewsMockData[2], drawingName: 'DrawingName1'},
+        { ...allViewsMockData[3], drawingName: 'DrawingName2' },
+        { ...allViewsMockData[4], drawingName: 'DrawingName2' },
+        { ...allViewsMockData[0], drawingName: 'DrawingName1' },
+        { ...allViewsMockData[1], drawingName: 'DrawingName1' },
+        { ...allViewsMockData[2], drawingName: 'DrawingName1' },
       ] as ExtendedView[];
 
       const result = component.filteredViews;
@@ -554,18 +561,18 @@ describe('ViewsPanelComponent', () => {
       component.deletePinnedView(view);
 
       expect(viewsFacade.deletePinnedView).toHaveBeenCalledWith(view);
-      expect(toastService.success).toHaveBeenCalledWith('sharedViews.deleteDialog.viewDeleted')
+      expect(toastService.success).toHaveBeenCalledWith('sharedViews.deleteDialog.viewDeleted');
     });
   });
 
   describe('selectPinnedView', () => {
-    it('should call setDrawingView on canvasManager', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const setSpy = spyOn(canvasManager, 'setDrawingView');
-
+    it('should call setNextDrawingViewport on sharedGraphicalTakeoffApi', () => {
       component.selectPinnedView(allViewsMockData[0]);
 
-      expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport);
+      expect(sharedGraphicalTakeoffApi.setNextDrawingViewport).toHaveBeenCalledWith({
+        drawingId: allViewsMockData[0].drawingId,
+        viewport: allViewsMockData[0].viewport,
+      });
     });
   });
 

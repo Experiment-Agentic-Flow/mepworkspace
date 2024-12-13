@@ -11,10 +11,10 @@
   >
     <ng-template #notificationActions>
       <div class="notification-actions">
-        <button id="acceptAllBtn" class="theme-button-outline">
+        <button id="acceptAllBtn" class="theme-button-outline" (click)="onAcceptAllClicked()">
           {{ t('acceptAll') }}
         </button>
-        <button id="viewSanitizedItemsBtn" class="theme-button-secondary">
+        <button id="viewBtn" class="theme-button-secondary" (click)="onViewClicked()">
           {{ t('view') }}
         </button>
       </div>

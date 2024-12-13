@@ -32,7 +32,7 @@ export interface ICategoryScopeFacade {
   deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
   getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
   createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
-  sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;
+  sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): Observable<boolean>;
   getSysqueConnectState(): boolean;
   getManageSrcState(): SysqueElectricalState;
   updateManageSrcStateFittingListProperty(srcState : SysqueElectricalState): void;

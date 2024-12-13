@@ -40,7 +40,6 @@ describe('PurchaseListDetailsComponent', () => {
     getActiveCommodity$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
-    setCommodityActive: jest.fn(),
     commodity$: EMPTY,
   });
 
@@ -192,24 +191,6 @@ describe('PurchaseListDetailsComponent', () => {
     });
   });
 
-  describe('handleFilterButtonClick', () => {
-    it('should toggle button active state and update productsVisible to false when some buttons are active', () => {
-      const loadProductsSpy = jest.spyOn(component, 'loadProducts');
-      const button: FacetsItem = {
-        count: 2,
-        name: 'Wire, Cord & Cable',
-        value: 'Wire, Cord & Cable',
-        id: 0,
-        active: false,
-      };
-
-      component.handleFilterButtonClick(button);
-
-      expect(projectsFacadeStub.setCommodityActive).toHaveBeenCalledWith(button.value, !button.active);
-      expect(loadProductsSpy).toHaveBeenCalled();
-    });
-  });
-
   it('should update productsLength when getProductsItemsLength$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const length = 5;
@@ -259,16 +240,6 @@ describe('PurchaseListDetailsComponent', () => {
     tick();
 
     expect(component.showSpinner).toBeFalsy();
-  }));
-
-  it('should set materialDropdown and sizeDropdown when dropdownButtons$ emits', fakeAsync(() => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.dropdownButtons$ = of(PURCHASE_LIST_DROPDOWN_BUTTONS) as any;
-    component.ngOnInit();
-    tick();
-
-    expect(component.materialDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[0]);
-    expect(component.sizeDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[1]);
   }));
 
   it('should update searchText when searchText$ emits a value', fakeAsync(() => {
@@ -467,6 +438,7 @@ describe('PurchaseListDetailsComponent', () => {
       updateCommodity: false,
       updateMaterial: false,
       updateSize: false,
+      updateManufacturer: false,
     });
     expect(component.pageNumber).toBe(2);
   });
@@ -510,14 +482,14 @@ describe('PurchaseListDetailsComponent', () => {
     it('should clear selected filters ', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false };
+      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false, updateManufacturer: false };
 
       jest.spyOn(projectsFacade, 'clearAllFilters');
       jest.spyOn(component, 'loadProducts');
 
       component.clearAllFilters();
 
-      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true });
+      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true, updateManufacturer: true });
       expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
       expect(projectsFacade.loadProducts).toHaveBeenCalled();
     });
