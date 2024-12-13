@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { FormValidTypes, GuestTerms, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { GuestTermsService } from '../../../services/guest-terms/guest-terms.service';
 import { PopupControlService } from '../../../services/popup/popup-control.service';
 import { Vendorweb3dGuestTermsFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { switchMap } from 'rxjs';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 @Component({
   selector: 'mep-guest-popup-form',
@@ -15,6 +15,7 @@ export class GuestPopupFormComponent implements OnInit {
   guestForm: FormGroup;
   protected readonly offerTermsLink = 'https://www.trimble.com/en/legal/offering-terms';
   protected readonly FormValidTypes = FormValidTypes;
+  challengeUrl: string;
 
   get fullName(): FormControl {
     return this.guestForm.get('fullName') as FormControl;
@@ -32,15 +33,27 @@ export class GuestPopupFormComponent implements OnInit {
     return this.guestForm.get('termsAgreement') as FormControl;
   }
 
+  get altcha(): FormControl {
+    return this.guestForm.get('altcha') as FormControl;
+  }
+
   constructor(
     private formBuilder: FormBuilder,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private popupControlService: PopupControlService,
-    private guestTermsService: GuestTermsService
+    private guestTermsService: GuestTermsService,
+    @Inject(CONTENT_BASE_URI) private baseUri: string
   ) {}
 
   ngOnInit() {
     this.setupForm();
+    this.challengeUrl = this.baseUri + '/challenge';
+  }
+
+  onAltchaComplete(event: any) {
+    if (event?.detail?.state === 'verified') {
+      this.guestForm.get('altcha').setValue(event.detail.payload);
+    }
   }
 
   setupForm(): void {
@@ -49,12 +62,13 @@ export class GuestPopupFormComponent implements OnInit {
       email: ['', [Validators.required, Validators.maxLength(256), Validators.email]],
       companyName: ['', Validators.maxLength(128)],
       termsAgreement: [false, Validators.requiredTrue],
+      altcha: [null],
     });
   }
 
   onSubmit() {
-    const { fullName, email, companyName } = this.guestForm.value;
-    const guestTerms: GuestTerms = { fullName, email, companyName };
+    const { fullName, email, companyName, altcha } = this.guestForm.value;
+    const guestTerms: GuestTerms = { fullName, email, companyName, altcha };
     this.guestTermsService.setGuestTerms(guestTerms).subscribe((response) => {
       if (response.status === 202) {
         this.popupControlService.switchPopup(false, PopupType.Guest);
