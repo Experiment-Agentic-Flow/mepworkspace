@@ -10,7 +10,7 @@ import { getIsAddItemSpinnerVisible, getSanitizedItemsCount } from './content-li
 export class ContentListItemFacade {
   itemAddedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   itemAddedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
-  isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
+  isAddItemSpinnerVisible = this.store.selectSignal(getIsAddItemSpinnerVisible);
   sanitizedItemsCount = this.store.selectSignal(getSanitizedItemsCount);
 
   itemDeletedSuccess$ = this.actions$.pipe(
