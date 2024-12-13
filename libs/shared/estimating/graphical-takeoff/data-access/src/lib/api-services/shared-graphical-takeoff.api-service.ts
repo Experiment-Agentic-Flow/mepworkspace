@@ -106,4 +106,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void {
     this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(nextDrawingViewport);
   }
+
+  resetWorkspaceToCreate(): void {
+    this.sharedGraphicalTakeoffFacade.resetWorkspaceToCreate();
+  }
 }

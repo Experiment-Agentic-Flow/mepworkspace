@@ -41,6 +41,7 @@ describe('CreateWorkspacePopupComponent', () => {
       get workspaceToCreate() {
         return signal(undefined);
       },
+      resetWorkspaceToCreate: jest.fn(),
     });
 
     stateService = MockService(StateService, {
@@ -86,7 +87,7 @@ describe('CreateWorkspacePopupComponent', () => {
 
   describe('constructor', () => {
     describe('workspaceToCreate', () => {
-      it('should display the create workspace popup', async () => {
+      it('should display the create workspace popup', () => {
         const scale1 = { id: 'workspace-detail-scale-id-1', scaleType: ScaleType.Metric } as Scale;
         const scale2 = { id: 'workspace-detail-scale-id-2', scaleType: ScaleType.Metric } as Scale;
         scalesServiceStub.scales$ = of([scale1, scale2]);
@@ -100,10 +101,10 @@ describe('CreateWorkspacePopupComponent', () => {
 
         createComponent();
 
-        expect(component.workspace).toEqual(data.workspace);
+        expect(component.workspaceToCreate()).toEqual(data);
         expect(component.label.value).toBe('workspace-label');
         expect(component.detailScale.value).toEqual(scale1);
-        expect(await firstValueFrom(component.scalesData$)).toEqual([
+        expect(component.scalesData()).toEqual([
           scale1,
           scale2,
           { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
@@ -119,22 +120,18 @@ describe('CreateWorkspacePopupComponent', () => {
 
         createComponent();
 
-        expect(component.workspace).toBeFalsy();
+        expect(component.workspaceToCreate()).toBeFalsy();
         expect(component.label.value).toBeFalsy();
         expect(component.detailScale.value).toBeFalsy();
-        expect(component.scalesData$).toBeFalsy();
       });
     });
   });
 
-  it('should include all state scales + calibrated scale', (done) => {
-    createComponent().scales$.subscribe((scales) => {
-      expect(scales).toEqual(<Scale[]>[
-        { id: 'test' },
-        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
-      ]);
-      done();
-    });
+  it('should include all state scales + calibrated scale', () => {
+    expect(createComponent().scalesData()).toEqual(<Scale[]>[
+      { id: 'test' },
+      { id: SCALE_TO_BE_CALIBRATED_ID, name: 'canvas.calibratedScaleName' },
+    ]);
   });
 
   it('should not be visible initially', () => {
@@ -365,7 +362,7 @@ describe('CreateWorkspacePopupComponent', () => {
       it('should reset', () => {
         const saveCallback = () => {};
         const saveMock = jest.fn(saveCallback);
-        const data = {
+        const data = signal({
           workspace: {
             label: 'testLabel',
             detailScale: { id: 'test' },
@@ -373,8 +370,11 @@ describe('CreateWorkspacePopupComponent', () => {
           },
           saveCallback: saveMock as any,
           cancelCallback: () => {},
-        } as WorkspaceToCreate;
-        jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockReturnValue(data);
+        } as WorkspaceToCreate);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockImplementation(data);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'resetWorkspaceToCreate').mockImplementation(() => {
+          data.set(undefined);
+        });
 
         createComponent().save();
 
@@ -483,12 +483,15 @@ describe('CreateWorkspacePopupComponent', () => {
       it('should reset', () => {
         const cancelCallback = () => {};
         const cancelMock = jest.fn(cancelCallback);
-        const data = {
+        const data = signal({
           workspace: {},
           saveCallback: () => {},
-          cancelCallback: jest.fn() as any,
-        } as WorkspaceToCreate;
-        jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockReturnValue(data);
+          cancelCallback: cancelMock as any,
+        } as WorkspaceToCreate);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockImplementation(data);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'resetWorkspaceToCreate').mockImplementation(() => {
+          data.set(undefined);
+        });
 
         createComponent().cancel();
 
@@ -499,26 +502,6 @@ describe('CreateWorkspacePopupComponent', () => {
         cancelMock.mockReset();
         component.cancel();
         expect(cancelMock).not.toHaveBeenCalled();
-      });
-      it('should cancel and reset when dx-popup is hidden', () => {
-        const cancelCallback = () => {};
-        let cancelMock = jest.fn(cancelCallback);
-        const data = {
-          workspace: {},
-          saveCallback: () => {},
-          cancelCallback: cancelMock as any,
-        } as WorkspaceToCreate;
-        jest.spyOn(sharedGraphicalTakeoffApi, 'workspaceToCreate').mockReturnValue(data);
-
-        createComponent();
-
-        // workspace is bound to dx-popup's visibility, and dx-popup sets it to false when Escape is pressed
-        component.workspace = false;
-        const dxPopupComponent = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
-        dxPopupComponent.onHiding.emit();
-
-        fixture.detectChanges();
-        expect(cancelMock).toHaveBeenCalled();
       });
 
       it(`should NOT set skip value in session storage`, () => {

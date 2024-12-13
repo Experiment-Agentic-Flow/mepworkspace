@@ -1,4 +1,5 @@
 import { SCALE_TO_BE_CALIBRATED_ID, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
@@ -44,7 +45,7 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.requestRenderAll();
   }
 
-  private buildCallbackData(workspace: FabricWorkspaceAnnotation) {
+  private buildCallbackData(workspace: FabricWorkspaceAnnotation): WorkspaceToCreate {
     return {
       workspace,
       saveCallback: (detailScale?: WorkspaceAnnotation['detailScale']) => this.save(workspace, detailScale),

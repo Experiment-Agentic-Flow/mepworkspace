@@ -1,4 +1,4 @@
-import { computed, Injectable, Signal } from '@angular/core';
+import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -58,12 +58,6 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  workspaceToCreate = toSignal(
-    this.actions$.pipe(
-      ofType(SharedGraphicalTakeoffActions.setWorkspaceToCreate),
-      map(({ workspaceToCreate }) => workspaceToCreate)
-    )
-  );
   presentCalculatedScale = toSignal(
     this.actions$.pipe(
       ofType(SharedGraphicalTakeoffActions.presentCalibratedScale),
@@ -161,6 +155,8 @@ export class SharedGraphicalTakeoffFacade {
   canvasTool = toSignal(this.canvasTool$);
 
   isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
+
+  readonly workspaceToCreate = signal<WorkspaceToCreate>(undefined);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -422,7 +418,11 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   setWorkspaceToCreate(data: WorkspaceToCreate) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setWorkspaceToCreate({ workspaceToCreate: data }));
+    this.workspaceToCreate.set(data);
+  }
+
+  resetWorkspaceToCreate() {
+    this.workspaceToCreate.set(undefined);
   }
 
   presentCalibratedScale(calculatedScale: {
