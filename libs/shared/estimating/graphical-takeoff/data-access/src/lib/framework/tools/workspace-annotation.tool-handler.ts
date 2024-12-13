@@ -30,6 +30,7 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
       this.sharedGraphicalTakeoffFacade.setPendingCalibration({
         saveCallback: data.saveCallback,
         cancelCallback: data.cancelCallback,
+        scale: undefined,
       });
     } else {
       this.canvas.fire(Constants.EVENTS.newObjectAdded, workspace);

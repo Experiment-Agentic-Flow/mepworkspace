@@ -145,7 +145,7 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   onCalibrateClicked() {
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration({ drawingId: this.activeDrawing().id });
+    this.sharedGraphicalTakeoffFacade.setPendingCalibration({ drawingId: this.activeDrawing().id, scale: undefined });
   }
 
   openScaleSelector() {

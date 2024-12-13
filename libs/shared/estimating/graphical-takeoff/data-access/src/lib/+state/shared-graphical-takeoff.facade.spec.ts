@@ -14,7 +14,7 @@ import {
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -39,7 +39,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { PendingCalibration } from './shared-graphical-takeoff.reducer';
+import { PendingCalibration, PendingCalibrationScale } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 describe('SharedGraphicalTakeoffFacade', () => {
@@ -672,11 +672,39 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const calibration = { drawingId: 'drawingId' } as PendingCalibration;
+      const calibration = {
+        drawingId: 'drawingId',
+        scale: {
+          drawingUoM: {
+            isMetric: false,
+          },
+          drawingLength: 12.34,
+        } as PendingCalibrationScale,
+      } as PendingCalibration;
 
-      subject.setPendingCalibration({ drawingId: 'drawingId' });
+      subject.setPendingCalibration(calibration);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
+    });
+  });
+
+  describe('setPendingCalibrationScale', () => {
+    it('should dispatch action to set the pending calibration scale', () => {
+      const pendingCalibrationScale = {
+        drawingUoM: {
+          isMetric: false,
+        },
+        drawingLength: 12.34,
+      } as PendingCalibrationScale;
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setPendingCalibrationScale(pendingCalibrationScale);
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setPendingCalibrationScale({ pendingCalibrationScale })
+      );
     });
   });
 
@@ -1234,31 +1262,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
     it('should reset the workspace to create', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.setWorkspaceToCreate({} as WorkspaceToCreate);
       subject.resetWorkspaceToCreate();
 
       expect(subject.workspaceToCreate()).toEqual(undefined);
-    });
-  });
-
-  describe('presentCalibratedScale', () => {
-    it('should dispatch action to present the calibrated scale', () => {
-      const calculatedScale = {} as {
-        screenLength: number;
-        screenUoM: UnitOfMeasure;
-        drawingLength: number;
-        drawingUoM: UnitOfMeasure;
-        scaleType: ScaleType;
-      };
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.presentCalibratedScale(calculatedScale);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.presentCalibratedScale({ calculatedScale })
-      );
     });
   });
 

@@ -273,6 +273,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
       drawingId: component.activeDrawing().id,
+      scale: undefined,
     });
   });
 

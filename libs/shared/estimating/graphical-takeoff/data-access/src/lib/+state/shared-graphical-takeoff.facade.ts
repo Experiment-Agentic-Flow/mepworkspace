@@ -12,7 +12,6 @@ import {
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
@@ -34,7 +33,7 @@ import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
-import { PendingCalibration } from './shared-graphical-takeoff.reducer';
+import { PendingCalibration, PendingCalibrationScale } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 @Injectable({
@@ -58,12 +57,6 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  presentCalculatedScale = toSignal(
-    this.actions$.pipe(
-      ofType(SharedGraphicalTakeoffActions.presentCalibratedScale),
-      map(({ calculatedScale }) => calculatedScale)
-    )
-  );
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -337,6 +330,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
   }
 
+  setPendingCalibrationScale(pendingCalibrationScale: PendingCalibrationScale) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibrationScale({ pendingCalibrationScale }));
+  }
+
   enableTakeoffEditing() {
     this.store.dispatch(SharedGraphicalTakeoffActions.enableTakeoffEditing());
   }
@@ -423,16 +420,6 @@ export class SharedGraphicalTakeoffFacade {
 
   resetWorkspaceToCreate() {
     this.workspaceToCreate.set(undefined);
-  }
-
-  presentCalibratedScale(calculatedScale: {
-    screenLength: number;
-    screenUoM: UnitOfMeasure;
-    drawingLength: number;
-    drawingUoM: UnitOfMeasure;
-    scaleType: ScaleType;
-  }) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.presentCalibratedScale({ calculatedScale }));
   }
 
   private waitDrawingLoadedForAnnotationsRequested = new Subject<void>();

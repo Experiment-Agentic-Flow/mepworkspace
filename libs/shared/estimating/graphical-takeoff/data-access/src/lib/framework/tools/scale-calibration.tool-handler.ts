@@ -137,7 +137,7 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
   private calculate() {
     const uom = ActiveCanvas.knownLength?.uom;
     if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(this.line?.rawLength > 0)) {
-      this.sharedGraphicalTakeoffFacade.presentCalibratedScale(null);
+      this.sharedGraphicalTakeoffFacade.setPendingCalibrationScale(undefined);
       return;
     }
 
@@ -165,6 +165,6 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
 
     this.canvas.requestRenderAll();
 
-    this.sharedGraphicalTakeoffFacade.presentCalibratedScale(calculatedScale);
+    this.sharedGraphicalTakeoffFacade.setPendingCalibrationScale(calculatedScale);
   }
 }
