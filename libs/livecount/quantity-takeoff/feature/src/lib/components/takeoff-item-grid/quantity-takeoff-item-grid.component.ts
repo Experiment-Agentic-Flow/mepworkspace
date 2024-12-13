@@ -40,7 +40,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { updateItemType } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -245,18 +244,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.selectedView = selectedView;
         this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
         this.updateGridState();
-      });
-
-    this.stateService.createdView$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((createdView) => !!createdView && createdView.id !== this.defaultView.id)
-      )
-      .subscribe((createdView) => {
-        const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
-          viewName: createdView.name,
-        });
-        this.toastService.success(message);
       });
 
     this.stateService.isGridViewUpdated$

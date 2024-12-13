@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListItemFacade,
+  ContextFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
@@ -54,6 +55,10 @@ describe('ContentListItemsGridComponent', () => {
       region: signal('US' as Region),
     });
 
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -99,6 +104,10 @@ describe('ContentListItemsGridComponent', () => {
         {
           provide: RegionService,
           useValue: MockService(RegionService),
+        },
+        {
+          provide: ContextFacade,
+          useFactory: () => contextFacade,
         },
       ],
     })
@@ -373,6 +382,18 @@ describe('ContentListItemsGridComponent', () => {
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isVisible()).toEqual(false);
     });
+
+    it('should disable add item when sanitization filter is applied', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initializeComponent(false, {
+        isAddItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      const addItemToolbarItem = queryAddToolbarItem();
+      expect(addItemToolbarItem.isDisabled()).toBeTruthy();
+    });
   });
 
   describe('Create list Item', () => {
@@ -442,6 +463,18 @@ describe('ContentListItemsGridComponent', () => {
         // Act
         isNewRowActive.set(true);
 
+        expect(createButton.isDisabled()).toBeTruthy();
+      });
+
+      it('should disable create item when sanitization filter is applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+        initializeComponent(false, {
+          isAddItemEnabled: signal(true),
+        });
+        fixture.detectChanges();
+
+        const createButton = queryCreateToolbarItem();
         expect(createButton.isDisabled()).toBeTruthy();
       });
 
@@ -918,6 +951,33 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Clear sanitized filter', () => {
+    const queryClearSanitizedFilterToolbarItem = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'clearSanitizedFilter');
+
+    describe('Toolbar button', () => {
+      it('should show the clear sanitized filter button when the sanitized filter is applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+        initializeComponent();
+
+        const clearSanitizedFilterToolbarItem = queryClearSanitizedFilterToolbarItem();
+
+        expect(clearSanitizedFilterToolbarItem.isVisible()).toEqual(true);
+      });
+
+      it('should hide the clear sanitized filter button when the sanitized filter is not applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(false);
+        initializeComponent();
+
+        const clearSanitizedFilterToolbarItem = queryClearSanitizedFilterToolbarItem();
+
+        expect(clearSanitizedFilterToolbarItem.isVisible()).toEqual(false);
+      });
+    });
+  });
+
   describe('Grid view', () => {
     const mepGridElementQuery = () => {
       return fixture.debugElement.query(By.css('#itemsGrid')).nativeElement as HTMLElement;
@@ -950,6 +1010,18 @@ describe('ContentListItemsGridComponent', () => {
           errorRowEnabled: false,
         })
       );
+    });
+  });
+
+  describe('Show Sanitized Items', () => {
+    it('should show sanitized items', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent));
+      expect(mepGrid).not.toBeNull();
     });
   });
 
@@ -1126,7 +1198,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propB: 'santized' } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when sanitized data does not exist', () => {
@@ -1134,7 +1206,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
@@ -1142,7 +1214,19 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
+    });
+  });
+
+  describe('Clear sanitized filter', () => {
+    it('should clear the sanitized filter when the clear sanitized filter button is clicked', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'clearSanitizedView');
+      initializeComponent();
+
+      component.clearFilter();
+
+      expect(contextFacade.clearSanitizedView).toHaveBeenCalled();
     });
   });
 });

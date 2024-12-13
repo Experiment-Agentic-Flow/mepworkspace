@@ -2,7 +2,8 @@
   "summary": "Aperçu",
   "pickSuppliers": "Sélectionner les fournisseurs",
   "sendBomText": "Envoyer à Supplier Xchange",
-  "sendBomTooltip": "Pour envoyer au Fournisseur Xchange, le devis doit contenir des éléments",
+  "sendBomEmptyListTooltip": "Pour envoyer au Fournisseur Xchange, le devis doit contenir des éléments",
+  "sendBomOldEstimateTooltip": "Les estimations plus anciennes ne peuvent pas être envoyées",
   "updatePricesText": "Mettre à jour les prix",
   "updatePricesTooltip": "Pour mettre à jour les prix, le devis doit contenir des articles",
   "grid": {
