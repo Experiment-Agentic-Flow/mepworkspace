@@ -7,6 +7,8 @@ import { Action } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import {
   initialSharedGraphicalTakeoffState,
+  PendingCalibration,
+  PendingCalibrationScale,
   sharedGraphicalTakeoffReducer,
   SharedGraphicalTakeoffState,
 } from './shared-graphical-takeoff.reducer';
@@ -89,7 +91,14 @@ describe('SharedGraphicalTakeoff Reducer', () => {
 
   describe('setPendingCalibration', () => {
     it('should set showAddImageNoProjectPopup to drawingID', () => {
-      const calibration = { drawingId: 'drawingId' };
+      const calibration = {
+        drawingId: 'drawingId',
+        scale: {
+          drawingLength: 12.34,
+          drawingUoM: { isMetric: true },
+          screenLength: 3.56,
+        } as PendingCalibrationScale,
+      };
       const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
 
       const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
@@ -97,31 +106,19 @@ describe('SharedGraphicalTakeoff Reducer', () => {
         action
       );
 
-      expect(result.setPendingCalibration).toEqual(calibration);
-    });
-
-    describe('setMergeMode', () => {
-      it('should set merge mode', () => {
-        const result = sharedGraphicalTakeoffReducer(
-          initialSharedGraphicalTakeoffState,
-          SharedGraphicalTakeoffActions.setMergeMode({ isMerged: true })
-        );
-        expect(result.mergeMode).toBe(true);
-      });
-    });
-
-    describe('setSplitMode', () => {
-      it('should set merge mode', () => {
-        const result = sharedGraphicalTakeoffReducer(
-          initialSharedGraphicalTakeoffState,
-          SharedGraphicalTakeoffActions.setSplitMode({ isSplit: true })
-        );
-        expect(result.splitMode).toBe(true);
-      });
+      expect(result.pendingCalibration).toEqual(calibration);
     });
 
     it('should set showAddImageNoProjectPopup to save and cancel callbacks', () => {
-      const calibration = { saveCallback: () => {}, cancelCallback: () => {} };
+      const calibration = {
+        saveCallback: () => {},
+        cancelCallback: () => {},
+        scale: {
+          drawingLength: 12.34,
+          drawingUoM: { isMetric: true },
+          screenLength: 3.56,
+        } as PendingCalibrationScale,
+      };
       const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
 
       const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
@@ -129,7 +126,68 @@ describe('SharedGraphicalTakeoff Reducer', () => {
         action
       );
 
-      expect(result.setPendingCalibration).toEqual(calibration);
+      expect(result.pendingCalibration).toEqual(calibration);
+    });
+  });
+
+  describe('setPendingCalibrationScale', () => {
+    it('should set pending calibration scale if pending calibration is set', () => {
+      const pendingCalibrationScale = {
+        drawingLength: 12.34,
+        drawingUoM: { isMetric: true },
+        screenLength: 3.56,
+      } as PendingCalibrationScale;
+      const result = sharedGraphicalTakeoffReducer(
+        {
+          ...initialSharedGraphicalTakeoffState,
+          pendingCalibration: {
+            drawingId: 'drawingId',
+            scale: {
+              drawingUoM: {
+                isMetric: false,
+              },
+              drawingLength: 12.34,
+            } as PendingCalibrationScale,
+          } as PendingCalibration,
+        },
+        SharedGraphicalTakeoffActions.setPendingCalibrationScale({
+          pendingCalibrationScale,
+        })
+      );
+      expect(result.pendingCalibration.scale).toBe(pendingCalibrationScale);
+    });
+    it('should not set pending calibration scale if pending calibration is not set', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        { ...initialSharedGraphicalTakeoffState, pendingCalibration: undefined },
+        SharedGraphicalTakeoffActions.setPendingCalibrationScale({
+          pendingCalibrationScale: {
+            drawingLength: 12.34,
+            drawingUoM: { isMetric: true },
+            screenLength: 3.56,
+          } as PendingCalibrationScale,
+        })
+      );
+      expect(result.pendingCalibration?.scale).toBe(undefined);
+    });
+  });
+
+  describe('setMergeMode', () => {
+    it('should set merge mode', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        SharedGraphicalTakeoffActions.setMergeMode({ isMerged: true })
+      );
+      expect(result.mergeMode).toBe(true);
+    });
+  });
+
+  describe('setSplitMode', () => {
+    it('should set merge mode', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        SharedGraphicalTakeoffActions.setSplitMode({ isSplit: true })
+      );
+      expect(result.splitMode).toBe(true);
     });
   });
 

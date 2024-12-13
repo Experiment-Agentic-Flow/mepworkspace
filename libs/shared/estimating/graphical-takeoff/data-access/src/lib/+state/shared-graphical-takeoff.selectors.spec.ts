@@ -1,13 +1,15 @@
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   initialSharedGraphicalTakeoffState,
+  PendingCalibration,
+  PendingCalibrationScale,
   SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
   SharedGraphicalTakeoffPartialState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoff Selectors', () => {
   let state: SharedGraphicalTakeoffPartialState;
@@ -19,7 +21,15 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         isMigratingCompanyStylesInProgress: true,
         showAddImageNoProjectPopup: true,
         canvasMode: MODES.select,
-        setPendingCalibration: { drawingId: 'drawingId' },
+        pendingCalibration: {
+          drawingId: 'drawingId',
+          scale: {
+            drawingUoM: {
+              isMetric: false,
+            },
+            drawingLength: 12.34,
+          } as PendingCalibrationScale,
+        } as PendingCalibration,
         loadedDrawing: {
           id: 'drawingId',
           name: 'drawingName',
@@ -72,7 +82,15 @@ describe('SharedGraphicalTakeoff Selectors', () => {
 
   it('getPendingCalibration() should return showScaleCalibratePane value', () => {
     const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
-    expect(result).toEqual({ drawingId: 'drawingId' });
+    expect(result).toEqual({
+      drawingId: 'drawingId',
+      scale: {
+        drawingUoM: {
+          isMetric: false,
+        },
+        drawingLength: 12.34,
+      } as PendingCalibrationScale,
+    } as PendingCalibration);
   });
 
   it('getTakeoffEditingEnabled() should return takeoffEditingEnabled value', () => {

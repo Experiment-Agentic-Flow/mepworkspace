@@ -1196,6 +1196,7 @@ export class CanvasManager {
             cancelCallback: () => {
               this.clearSelection();
             },
+            scale: undefined,
           });
         } else {
           canSave = true;

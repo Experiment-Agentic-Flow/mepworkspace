@@ -1,4 +1,5 @@
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -11,12 +12,22 @@ export type PendingCalibration =
   | undefined
   | {
       drawingId: string;
+      scale: PendingCalibrationScale;
     }
   | PendingWorkspaceCalibration;
 
 export type PendingWorkspaceCalibration = {
+  scale: PendingCalibrationScale;
   saveCallback: (detailScale?: any) => void;
   cancelCallback: () => void;
+};
+
+export type PendingCalibrationScale = {
+  screenLength: number;
+  screenUoM: UnitOfMeasure;
+  drawingLength: number;
+  drawingUoM: UnitOfMeasure;
+  scaleType: ScaleType;
 };
 
 export interface SharedGraphicalTakeoffState {
@@ -25,7 +36,7 @@ export interface SharedGraphicalTakeoffState {
   canvasMode: MODES;
   canvasTool: CanvasTool;
   elevationValue: number;
-  setPendingCalibration: PendingCalibration;
+  pendingCalibration: PendingCalibration;
   loadedDrawing: Drawing;
   dpi: number;
   takeoffEditingEnabled: boolean;
@@ -52,7 +63,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   canvasMode: MODES.select,
   canvasTool: undefined,
   elevationValue: 0,
-  setPendingCalibration: undefined,
+  pendingCalibration: undefined,
   loadedDrawing: null,
   dpi: 96,
   takeoffEditingEnabled: true,
@@ -126,7 +137,15 @@ const reducer = createReducer(
     return { ...state, elevationValue: action.elevationValue };
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
-    return { ...state, setPendingCalibration: action.calibration };
+    return { ...state, pendingCalibration: action.calibration };
+  }),
+  on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
+    if (!state.pendingCalibration) {
+      return state;
+    }
+
+    const pendingCalibration = { ...state.pendingCalibration, scale: action.pendingCalibrationScale };
+    return { ...state, pendingCalibration };
   }),
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };

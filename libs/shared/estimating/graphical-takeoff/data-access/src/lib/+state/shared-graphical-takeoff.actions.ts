@@ -1,13 +1,8 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  CancelRunData,
-  TakeoffInProgress,
-  WorkspaceToCreate,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   DrawingViewport,
@@ -15,7 +10,7 @@ import {
   MultiPageRunInfo,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { PendingCalibration } from './shared-graphical-takeoff.reducer';
+import { PendingCalibration, PendingCalibrationScale } from './shared-graphical-takeoff.reducer';
 
 export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
 
@@ -65,14 +60,8 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
     'Set Dpi': props<{ dpi: number }>(),
     'Toggle Legend': emptyProps(),
-    'Present Calibrated Scale': props<{
-      calculatedScale: {
-        screenLength: number;
-        screenUoM: UnitOfMeasure;
-        drawingLength: number;
-        drawingUoM: UnitOfMeasure;
-        scaleType: ScaleType;
-      };
+    'Set Pending Calibration Scale': props<{
+      pendingCalibrationScale: PendingCalibrationScale;
     }>(),
     'Set Merge Mode': props<{ isMerged: boolean }>(),
     'Set Split Mode': props<{ isSplit: boolean }>(),

@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -15,6 +14,7 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoConfig, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
+import { PendingCalibrationScale } from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/+state/shared-graphical-takeoff.reducer';
 import { MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CalibrateScalePaneComponent } from './calibrate-scale.component';
@@ -56,7 +56,7 @@ describe('CalibrateDrawingPaneComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade, {});
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       getPendingCalibration$: EMPTY,
-      presentCalculatedScale: signal(undefined),
+      pendingCalibration: signal(undefined),
     });
     sharedGraphicalTakeoffFacade.pendingCalibration = signal({
       saveCallback: (detailScale) => {},
@@ -121,49 +121,39 @@ describe('CalibrateDrawingPaneComponent', () => {
       expect(element.focus).toHaveBeenCalled();
     }));
 
-    it('should set isSubmitDisabled to true if disableSubmit returns true', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue(null);
+    it('should set isSubmitDisabled to true when no calculated scale', () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration')
+        .mockReturnValue({ scale: undefined as PendingCalibrationScale } as PendingCalibration);
 
       createComponent();
 
-      expect(component.isSubmitDisabled).toBe(true);
+      expect(component.isSubmitDisabled()).toBe(true);
     });
 
     [{ paneInput: 10000000000 }, { paneInput: 0.0001 }, { paneInput: 0 }, { paneInput: -1 }].forEach((value) => {
-      it('should set isSubmitDisabled to true if disableSubmit is false and the input is not valid', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue(
-          {} as {
-            screenLength: number;
-            screenUoM: UnitOfMeasure;
-            drawingLength: number;
-            drawingUoM: UnitOfMeasure;
-            scaleType: ScaleType;
-          }
-        );
+      it('should set isSubmitDisabled to true if input is not valid', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration')
+          .mockReturnValue({ scale: {} as PendingCalibrationScale } as PendingCalibration);
 
         createComponent();
         component.paneForm.setValue(value);
         fixture.detectChanges();
 
-        expect(component.isSubmitDisabled).toBe(true);
+        expect(component.isSubmitDisabled()).toBe(true);
       });
     });
 
-    it('should set isSubmitDisabled to false if disableSubmit is false and the input is valid', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue(
-        {} as {
-          screenLength: number;
-          screenUoM: UnitOfMeasure;
-          drawingLength: number;
-          drawingUoM: UnitOfMeasure;
-          scaleType: ScaleType;
-        }
-      );
+    it('should set isSubmitDisabled to false if input is valid and have calculated scale', () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration')
+        .mockReturnValue({ scale: {} as PendingCalibrationScale } as PendingCalibration);
 
       createComponent();
       component.paneForm.setValue({ paneInput: 123 });
 
-      expect(component.isSubmitDisabled).toBe(false);
+      expect(component.isSubmitDisabled()).toBe(false);
     });
   });
 
@@ -263,7 +253,9 @@ describe('CalibrateDrawingPaneComponent', () => {
 
     describe('onCalibrateComplete()', () => {
       it('should do nothing if calculatedScale is not set', () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue(null);
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration')
+          .mockReturnValue({ scale: undefined as PendingCalibrationScale } as PendingCalibration);
         component.isCalibratePaneVisible = true;
 
         component.onCalibrateComplete();
@@ -278,18 +270,13 @@ describe('CalibrateDrawingPaneComponent', () => {
             id: 'activeDrawingId',
             scaleId: 'originalScaleId',
           } as Drawing;
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue({
-            drawingUoM: { isMetric: true },
-            screenLength: 3.56,
-            drawingLength: 12.34,
-          } as {
-            screenLength: number;
-            screenUoM: UnitOfMeasure;
-            drawingLength: number;
-            drawingUoM: UnitOfMeasure;
-            scaleType: ScaleType;
-          });
-
+          jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
+            scale: {
+              drawingUoM: { isMetric: true },
+              screenLength: 3.56,
+              drawingLength: 12.34,
+            } as PendingCalibrationScale,
+          } as PendingCalibration);
           jest.spyOn(component, 'calculateScaleMultiplierRatio').mockImplementation();
         });
 
@@ -302,19 +289,17 @@ describe('CalibrateDrawingPaneComponent', () => {
           });
 
           it('should set a metric detail scale and save', () => {
-            const calibration = sharedGraphicalTakeoffFacade.pendingCalibration();
             const setPendingCalibrationSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setPendingCalibration');
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue({
-              drawingLength: 12.34,
-              drawingUoM: { isMetric: true },
-              screenLength: 3.56,
-            } as {
-              screenLength: number;
-              screenUoM: UnitOfMeasure;
-              drawingLength: number;
-              drawingUoM: UnitOfMeasure;
-              scaleType: ScaleType;
-            });
+            jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
+              scale: {
+                drawingLength: 12.34,
+                drawingUoM: { isMetric: true },
+                screenLength: 3.56,
+              } as PendingCalibrationScale,
+              saveCallback: (detailScale) => {},
+              cancelCallback: () => {},
+            } as PendingCalibration);
+            const calibration = sharedGraphicalTakeoffFacade.pendingCalibration();
             let saveSpy: jest.SpyInstance;
             if ('saveCallback' in calibration) {
               saveSpy = jest.spyOn(calibration, 'saveCallback').mockImplementation();
@@ -335,19 +320,17 @@ describe('CalibrateDrawingPaneComponent', () => {
           });
 
           it('should set an imperial detail scale and save', () => {
-            const calibration = sharedGraphicalTakeoffFacade.pendingCalibration();
             const setPendingCalibrationSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setPendingCalibration');
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue({
-              drawingLength: 12.34,
-              drawingUoM: { isMetric: false },
-              screenLength: 3.56,
-            } as {
-              screenLength: number;
-              screenUoM: UnitOfMeasure;
-              drawingLength: number;
-              drawingUoM: UnitOfMeasure;
-              scaleType: ScaleType;
-            });
+            jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
+              scale: {
+                drawingLength: 12.34,
+                drawingUoM: { isMetric: false },
+                screenLength: 3.56,
+              } as PendingCalibrationScale,
+              saveCallback: (detailScale) => {},
+              cancelCallback: () => {},
+            } as PendingCalibration);
+            const calibration = sharedGraphicalTakeoffFacade.pendingCalibration();
             let saveSpy: jest.SpyInstance;
             if ('saveCallback' in calibration) {
               saveSpy = jest.spyOn(calibration, 'saveCallback').mockImplementation();
@@ -373,18 +356,12 @@ describe('CalibrateDrawingPaneComponent', () => {
             drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
             jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
               drawingId: 'activeDrawingId',
+              scale: {
+                drawingLength: 12.34,
+                drawingUoM: { isMetric: true },
+                screenLength: 3.56,
+              } as PendingCalibrationScale,
             } as PendingCalibration);
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue({
-              drawingLength: 12.34,
-              drawingUoM: { isMetric: true },
-              screenLength: 3.56,
-            } as {
-              screenLength: number;
-              screenUoM: UnitOfMeasure;
-              drawingLength: number;
-              drawingUoM: UnitOfMeasure;
-              scaleType: ScaleType;
-            });
 
             createComponent();
             const updateSpy = jest.spyOn(component, 'updateAnnotationsForScaleChange').mockReturnValue(null);
@@ -403,19 +380,13 @@ describe('CalibrateDrawingPaneComponent', () => {
             drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
             jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
               drawingId: 'activeDrawingId',
+              scale: {
+                drawingUoM: {
+                  isMetric: false,
+                },
+                drawingLength: 12.34,
+              } as PendingCalibrationScale,
             } as PendingCalibration);
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue({
-              drawingUoM: {
-                isMetric: false,
-              },
-              drawingLength: 12.34,
-            } as {
-              screenLength: number;
-              screenUoM: UnitOfMeasure;
-              drawingLength: number;
-              drawingUoM: UnitOfMeasure;
-              scaleType: ScaleType;
-            });
 
             createComponent();
             const updateSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
@@ -434,20 +405,14 @@ describe('CalibrateDrawingPaneComponent', () => {
             drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1', scale: 1 });
             jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
               drawingId: 'activeDrawingId',
+              scale: {
+                drawingUoM: {
+                  isMetric: false,
+                },
+                drawingLength: 12.34,
+                screenLength: 12.34,
+              } as PendingCalibrationScale,
             } as PendingCalibration);
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'presentCalculatedScale').mockReturnValue({
-              drawingUoM: {
-                isMetric: false,
-              },
-              drawingLength: 12.34,
-              screenLength: 12.34,
-            } as {
-              screenLength: number;
-              screenUoM: UnitOfMeasure;
-              drawingLength: number;
-              drawingUoM: UnitOfMeasure;
-              scaleType: ScaleType;
-            });
 
             createComponent();
             component.currentScale = {

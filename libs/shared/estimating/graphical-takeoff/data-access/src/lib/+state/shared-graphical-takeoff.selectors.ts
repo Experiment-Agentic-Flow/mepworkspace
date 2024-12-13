@@ -29,7 +29,7 @@ export const getElevationValue = createSelector(getSharedGraphicalTakeoffState, 
 
 export const getPendingCalibration = createSelector(
   getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.setPendingCalibration
+  (state: SharedGraphicalTakeoffState) => state.pendingCalibration
 );
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
