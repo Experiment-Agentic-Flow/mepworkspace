@@ -14,7 +14,6 @@ export enum CANVAS_CALLBACK_NAME {
   deletePreventedCallBack = 'deletePreventedCallBack',
   displayTooltipCallBack = 'displayTooltipCallBack',
   endRunCallBack = 'endRunCallBack',
-  linkedViewPointPlaced = 'linkedViewPointPlaced',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
