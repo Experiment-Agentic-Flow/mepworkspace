@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -12,7 +13,7 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-db-circuitlist',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoDirective],
   templateUrl: './distributionboard-circuitlist.component.html',
   styleUrls: ['./distributionboard-circuitlist.component.scss'],
 })

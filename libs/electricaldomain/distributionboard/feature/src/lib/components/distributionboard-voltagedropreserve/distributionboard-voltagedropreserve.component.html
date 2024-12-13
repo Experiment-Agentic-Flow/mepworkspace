@@ -1,13 +1,14 @@
+<ng-container *transloco="let t">
 <div *ngIf="{setting: diversity | async, opts: diversityOptions | async} as dbdiversity">
     <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.opts !== undefined &&
                 dbdiversity.setting !== null && dbdiversity.opts !== null">
         <div *ngIf="isVoltageDropReserveAvailable(dbdiversity.setting!.diversityMode, dbdiversity.opts!.voltageDropReserveInPercent)">
             <div>
-                <label class="common-content-area-section-header-text">Voltage Drop Reserve</label>
+                <label class="common-content-area-section-header-text">{{t('distributionboard.voltageDropReserve.voltageDropReserve')}}</label>
             </div>
             <div class="common-nav-list-item" style="padding: 0px 0px 15px 0px;">
                 <div class="modus-text-input" style="padding-top:8px; padding-left:25px; width: 170px;">
-                    <label class="label-text-normal">Percentage (%)</label>
+                    <label class="label-text-normal">{{t('distributionboard.voltageDropReserve.percentage')}} (%)</label>
                     <div class="input-container medium"
                         [ngClass]="{'error' : checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent.valueAsNumber, dbdiversity.opts!.voltageDropReserveInPercent!) === false }">
                         <input #voltageDropReserveInPercent inputmode="numeric" maxlength="10" type="number"
@@ -17,11 +18,12 @@
                     </div>
                     <label
                         *ngIf="!checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent.valueAsNumber, dbdiversity.opts!.voltageDropReserveInPercent!)"
-                        class="sub-text error">{{getvoltageDropReserveInPercentError('Voltage Drop Reserve', voltageDropReserveInPercent.valueAsNumber,
-                                                dbdiversity.opts!.voltageDropReserveInPercent!)}}</label>
+                        class="sub-text error">
+                        {{getvoltageDropReserveInPercentError(t('distributionboard.voltageDropReserve.voltageDropReserve'),
+                        voltageDropReserveInPercent.valueAsNumber, dbdiversity.opts!.voltageDropReserveInPercent!)}}</label>
                 </div>
                 <div class="modus-text-input" style="padding-top:8px; padding-left:10px; width: 170px;">
-                    <label class="label-text-normal">Voltage (V)</label>
+                    <label class="label-text-normal">{{t('distributionboard.voltageDropReserve.voltage')}} (V)</label>
                     <div class="input-container medium modus-text-input-custom">
                         <input #voltageDropReserveInVolts inputmode="numeric" maxlength="10" type="number"
                             name="voltageDropReserveInVolts" id="voltageDropReserveInVolts" [readonly]="true"
@@ -32,3 +34,4 @@
         </div>
     </div>
 </div>
+</ng-container>

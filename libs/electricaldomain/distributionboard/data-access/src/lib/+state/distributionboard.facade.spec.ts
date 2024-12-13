@@ -1,10 +1,11 @@
+import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { readFirst } from '@nx/angular/testing';
 import { DbDataAccessConfig } from '../config/db.config';
-
 import { DistributionBoardEffects } from './distributionboard.effects';
 import { DistributionBoardFacade } from './distributionboard.facade';
 import {
@@ -12,8 +13,6 @@ import {
   DistributionBoardState,
   distributionBoardReducer,
 } from './distributionboard.reducer';
-import * as DistributionboardSelectors from './distributionboard.selectors';
-import { HttpClientModule } from '@angular/common/http';
 
 interface TestSchema {
   distributionboard: DistributionBoardState;
@@ -40,7 +39,18 @@ describe('DistributionboardFacade', () => {
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
+        imports: [
+          StoreModule.forRoot({}),
+          EffectsModule.forRoot([]),
+          CustomFeatureModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          })
+        ],
         providers:[DbDataAccessConfig]
       })
       class RootModule {}
