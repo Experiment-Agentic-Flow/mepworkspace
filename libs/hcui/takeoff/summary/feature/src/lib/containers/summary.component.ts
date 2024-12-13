@@ -200,6 +200,7 @@ export class SummaryComponent implements CanComponentDeactivate {
         isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock),
         tooltip: signal('Upload Manufacturer Updated prices file'),
         templateClass: signal('ticons ticons-file_upload'),
+        isDisabled:signal(false),
         iconOnly: true,
         useSignals: true,
       }),
