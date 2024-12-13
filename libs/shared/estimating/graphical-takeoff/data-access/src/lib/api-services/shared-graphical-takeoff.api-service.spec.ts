@@ -284,4 +284,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(sharedGraphicalTakeoffFacade.setNextDrawingViewport).toHaveBeenCalledWith(nextDrawingViewport);
     });
   });
+
+  describe('resetWorkspaceToCreate()', () => {
+    it('should call resetWorkspaceToCreate from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      api.resetWorkspaceToCreate();
+
+      expect(sharedGraphicalTakeoffFacade.resetWorkspaceToCreate).toHaveBeenCalled();
+    });
+  });
 });

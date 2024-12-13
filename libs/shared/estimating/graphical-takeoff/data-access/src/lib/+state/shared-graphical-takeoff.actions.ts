@@ -65,9 +65,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
     'Set Dpi': props<{ dpi: number }>(),
     'Toggle Legend': emptyProps(),
-    'Set Workspace To Create': props<{
-      workspaceToCreate: WorkspaceToCreate;
-    }>(),
     'Present Calibrated Scale': props<{
       calculatedScale: {
         screenLength: number;

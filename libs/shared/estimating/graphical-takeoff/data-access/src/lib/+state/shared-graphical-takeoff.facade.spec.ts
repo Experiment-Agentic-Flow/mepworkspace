@@ -1220,17 +1220,24 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('setWorkspaceToCreate', () => {
-    it('should dispatch action to set the workspace to create', () => {
+    it('should set the workspace to create', () => {
       const data = {} as WorkspaceToCreate;
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       subject.setWorkspaceToCreate(data);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.setWorkspaceToCreate({ workspaceToCreate: data })
-      );
+
+      expect(subject.workspaceToCreate()).toEqual(data);
+    });
+  });
+
+  describe('resetWorkspaceToCreate', () => {
+    it('should reset the workspace to create', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setWorkspaceToCreate({} as WorkspaceToCreate);
+      subject.resetWorkspaceToCreate();
+
+      expect(subject.workspaceToCreate()).toEqual(undefined);
     });
   });
 

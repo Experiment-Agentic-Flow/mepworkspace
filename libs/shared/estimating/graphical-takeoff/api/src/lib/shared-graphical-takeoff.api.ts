@@ -196,6 +196,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract disableTakeoffEditing(): void;
 
   abstract setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void;
+
+  /**
+   * Resets the workspace to create.
+   */
+  abstract resetWorkspaceToCreate(): void;
 }
 
 /**
