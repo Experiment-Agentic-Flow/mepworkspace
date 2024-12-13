@@ -351,23 +351,4 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([testCase.expectedResult]);
     });
   });
-
-  [
-    { featureFlagData: { TruEst_DEV_TypicalsGraphicalTakeoff: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureDevTypicalsGraphicalTakeoff$ should return TruEst_DEV_TypicalsGraphicalTakeoff FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-       if (selector === featureFlagsQuery.getFlagsData) {
-         return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureDevTypicalsGraphicalTakeoff$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
 });
