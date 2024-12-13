@@ -18,6 +18,7 @@
     "canSelectMoreFiles": ". Only one model can be added at a time.",
     "modelName": "Model Name",
     "cancel": "Cancel",
+    "addModelBtn": "Add Model",
     "close": "Close",
     "delete": "Delete",
     "continue": "Continue",
