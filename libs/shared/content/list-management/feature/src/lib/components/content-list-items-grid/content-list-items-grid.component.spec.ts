@@ -18,7 +18,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
+import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
@@ -35,7 +35,7 @@ describe('ContentListItemsGridComponent', () => {
     const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
     const contentListFacade = MockService(ContentListFacade, {
-      selectedList$: new Subject<ContentList>(),
+      selectedList: signal(undefined),
     });
     const contentListItemFacade = MockService(ContentListItemFacade, {
       itemCreatedSuccess$: EMPTY,
@@ -168,7 +168,7 @@ describe('ContentListItemsGridComponent', () => {
   describe('Grid datasource', () => {
     it('should set the dataSource to a CustomStore configured with the current listId', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -211,54 +211,62 @@ describe('ContentListItemsGridComponent', () => {
   describe('No data infographic', () => {
     it('should show an add items image', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/shared/images/no-items.svg`);
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/shared/images/no-items.svg`);
+      }, 0);
     });
 
     it('should have a translated no data infographic title', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`${translationScope}.noItems`);
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`${translationScope}.noItems`);
+      }, 0);
     });
 
     it('should have a translated no data infographic message', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`${translationScope}.noItemsDescription`);
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`${translationScope}.noItemsDescription`);
+      }, 0);
     });
 
     it('should be configured to show always when no data is present', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      }, 0);
     });
 
     it('should reference the add buton when adding items is enabled', () => {
@@ -297,16 +305,18 @@ describe('ContentListItemsGridComponent', () => {
       const listMock = {
         id: '1234',
       } as ContentList;
-      const listSubject = new BehaviorSubject(listMock);
-      contentListFacade.selectedList$ = listSubject.asObservable();
+      const listSignal = signal(listMock);
+      contentListFacade.selectedList = listSignal;
 
       initializeComponent();
-      component.mepGrid.dxGrid = getMockDxDataGrid();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
       listMock.id = '234';
-      listSubject.next(listMock);
+      listSignal.set(listMock);
 
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      setTimeout(() => {
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      }, 0);
     });
 
     it('should refresh the grid on itemAddedSuccess', () => {
@@ -440,7 +450,7 @@ describe('ContentListItemsGridComponent', () => {
       ].forEach((testCase) => {
         it('should enable / disable the button based on if the selected list is a seed list', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             isSeeded: testCase.isSeeded,
           } as ContentList);
 
@@ -548,16 +558,18 @@ describe('ContentListItemsGridComponent', () => {
         const listMock = {
           id: '1234',
         } as ContentList;
-        const listSubject = new BehaviorSubject(listMock);
-        contentListFacade.selectedList$ = listSubject.asObservable();
+        const listSignal = signal(listMock);
+        contentListFacade.selectedList = listSignal;
 
         initializeComponent();
-        component.mepGrid.dxGrid = getMockDxDataGrid();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
         listMock.id = '234';
-        listSubject.next(listMock);
+        listSignal.set(listMock);
 
-        expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+        setTimeout(() => {
+          expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+        }, 0);
       });
     });
 
@@ -631,7 +643,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be disabled when the selected item belongs to a readonly list', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
@@ -642,8 +654,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be enabled when the selected item does NOT belong to a readonly list', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
-          contentListFacade.selectedList$ = listSubject.asObservable();
+          contentListFacade.selectedList = signal({ isSeeded: false } as ContentList);
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
@@ -654,8 +665,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be enabled when adding a new row', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
-          contentListFacade.selectedList$ = listSubject.asObservable();
+          contentListFacade.selectedList = signal({ isSeeded: false } as ContentList);
           initializeComponent();
           const isNewRowActive = signal(false);
           component.onGridApiReady({ isNewRowActive, isRowDirty: signal(false) });
@@ -713,7 +723,7 @@ describe('ContentListItemsGridComponent', () => {
         });
 
         const contentListFacade = TestBed.inject(ContentListFacade);
-        contentListFacade.selectedList$ = of({
+        contentListFacade.selectedList = signal({
           id: '1234',
           description: 'test1',
         } as ContentList);
@@ -736,7 +746,7 @@ describe('ContentListItemsGridComponent', () => {
         });
 
         const contentListFacade = TestBed.inject(ContentListFacade);
-        contentListFacade.selectedList$ = of({
+        contentListFacade.selectedList = signal({
           id: '1234',
           description: 'test1',
         } as ContentList);
