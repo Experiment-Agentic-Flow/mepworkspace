@@ -27,7 +27,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     this.removeLeafNode(value);
   }
 
-  @Input() categorySearchLevel : 'all' | 'leaf';
+  @Input() categorySearchLevel: 'all' | 'leaf';
 
   @Output() selectionChanged = new EventEmitter<string[]>();
   @Output() itemExpanded = new EventEmitter<string>();
@@ -36,6 +36,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
 
   dataSource: DataSource;
   expandedNodeKeys: string[] = [];
+  selectedRowKeys: string[] = [];
 
   constructor() {}
 
@@ -49,7 +50,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     const lastSelectedKey = e.key;
     this.expandedNodeKeys.push(lastSelectedKey);
     let currentNode = this.treeList.instance.getNodeByKey(lastSelectedKey);
-    
+
     while (this.categorySearchLevel !== 'all' && currentNode.hasChildren && currentNode.children?.length === 1) {
       currentNode = currentNode.children[0];
       this.expandedNodeKeys.push(currentNode.key);
@@ -63,6 +64,8 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   }
 
   onCellClick(e: Node) {
+    this.selectedRowKeys = [e.key];
+
     const currentNode = this.treeList.instance.getNodeByKey(e.key);
     this.expandedNodeKeys.includes(currentNode.key)
       ? this.treeList.instance.collapseRow(currentNode.key)
@@ -71,6 +74,11 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     if (!currentNode?.hasChildren && this.expandedNodeKeys[this.expandedNodeKeys.length - 1] !== e.key) {
       this.selectionChanged.emit([...this.expandedNodeKeys, e.key]);
     }
+  }
+
+  isRowSelected(currentRowKey: string) {
+
+    return this.selectedRowKeys.includes(currentRowKey);
   }
 
   private updateExpandedNodeKeys(e: Node) {

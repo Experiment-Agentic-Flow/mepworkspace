@@ -286,8 +286,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectWSCoords = { new(90, 90) };
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
-      _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
 
+      _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("21.44 m");
       ValidateDimensionAnnotationForPolygonWorkspace("14.29 m");
       ValidateCircleAnnotationForPolygonWorkspace("160.42 m", "44.90 m");
@@ -304,6 +306,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
 
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");
