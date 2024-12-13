@@ -81,6 +81,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public tempSystemList: SystemInfo[] = [];
   public copiedItems: Item[] = [];
   public selectedSystemIndex: number;
+  public selectedCategoryIndex: number;
   private readonly closed$ = new Subject<void>();
 
   constructor(
@@ -245,7 +246,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     if (value === undefined) {
       return;
     };
-
+    setTimeout(() => {
+      this.selectedCategoryIndex = this.addFittingState.categoryList.findIndex((x) => x.tabName === value);
+    }, 0);
     this.fittingList = [];
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, value);
 
@@ -611,9 +614,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      this.addFittingState.selectedCategory = this.addFittingState.categoryList[0].tabName;
+      this.addFittingState.selectedCategory = this.addFittingState.categoryList[this.selectedCategoryIndex].tabName;
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
+    } else if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
+      this.addFittingState.selectedCategory = this.addFittingState.categoryList[this.addFittingState.categoryList.length - 1].tabName;
     }
 
     this.selectedCategory = this.addFittingState.selectedCategory;
