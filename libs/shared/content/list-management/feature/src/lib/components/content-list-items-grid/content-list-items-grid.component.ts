@@ -61,7 +61,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
-  private readonly isReadonlyContentList = signal(false);
+  private isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
   private isDeleteInProgress = false;
 
@@ -125,15 +125,18 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.listItemOptions.canComponentDeactivate = () => this.canComponentDeactivate();
     this.configureGridOptions();
 
-    this.contentListFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
-      this.mepGrid?.dxGrid.instance.cancelEditData();
-      this.selectedListId = list?.id;
-      this.isReadonlyContentList.set(list?.isSeeded);
-      this.reloadGrid();
-    });
+    this.isReadonlyContentList = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
 
-    this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.reloadGrid();
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        this.selectedListId = this.contentListFacade.selectedList()?.id;
+        this.mepGrid?.dxGrid?.instance.cancelEditData();
+        this.reloadGrid();
+      });
+
+      this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.reloadGrid();
+      });
     });
 
     this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;

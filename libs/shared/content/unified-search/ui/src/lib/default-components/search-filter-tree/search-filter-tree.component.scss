@@ -5,26 +5,53 @@
   overflow: hidden;
 }
 
-.panel-header-title {  
+.panel-header-title {
   font-weight: $font-weight-bold;
   font-size: $font-size-14;
   margin: 20px 0px 0px 28px;
 }
 
 :host ::ng-deep #categoryTreeList {
-  .dx-treelist-container {
-    background-color: transparent;
-  }
-
   .dx-treelist-rowsview {
-    background-color: transparent;
-    
+    .dx-row:hover {
+      & > td {
+        background-color: $col_gray_0;
+      }
+    }
+    .dx-row {
+      &:has(.cell-highlighted) {
+        border-left: 3px solid $col_blue;
+      }
+    }
+
     .dx-scrollable-container {
-      padding: 8px;
+      padding-left: $spacing-02;
+      padding-top: $spacing-02;
+      .dx-scrollable-content {
+        padding-bottom: 0px;
+      }
+
+      .dx-selection.dx-row:not(.dx-row-focused),
+      .dx-selection.dx-row:not(.dx-row-focused):hover {
+        & > td {
+          background-color: $col_blue_pale;
+          & div.dx-template-wrapper {
+            background-color: $col_blue_pale;
+          }
+        }
+      }
+      .ticons.ticons-check {
+        color: $col_blue_dark;
+        position: absolute;
+        right: $spacing-02;
+        margin-top: 2px;
+        font-weight: $font-weight-semi-bold;
+        font-size: $font-size-16;
+      }
     }
 
     .dx-treelist-content {
-      background-color: $col_neutral_gray_light;
+      background-color: $col_neutral_white;
     }
 
     .dx-row {
@@ -56,7 +83,7 @@
 
     // Following the upgrade to DevExtreme 24.1 an additional margin was added to .dx-treelist-rowsview .dx-treelist-collapsed/expanded
     // which also affects the indendation of the tree icon nodes. The following rule is added to remove the margin.
-    .dx-treelist-icon-container {  
+    .dx-treelist-icon-container {
       .dx-treelist-empty-space {
         margin-right: 0;
       }
