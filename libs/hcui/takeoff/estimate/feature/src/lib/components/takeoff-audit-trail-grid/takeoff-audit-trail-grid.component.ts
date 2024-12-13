@@ -52,6 +52,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -130,7 +131,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
     private viewContainerRef: ViewContainerRef,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private dialogService: MepDialogService
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
@@ -439,7 +441,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedRow();
+          if(this.isMultipleDeleteEnabled()){
+            const deleteDialog = this.dialogService.deleteMultipleItemsConfirmation();
+
+            deleteDialog.afterClosed$.subscribe((dialogResult) => {
+            if(dialogResult) {
+              this.deleteSelectedRows();
+              } 
+            })
+          } 
+          else{
+          this.deleteSelectedRows();
+          }
         },
       },
     ];
@@ -652,7 +665,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedItemIds = e.selectedRowsData.map((row) => row.id);
   }
 
-  deleteSelectedRow() {
+  deleteSelectedRows() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
