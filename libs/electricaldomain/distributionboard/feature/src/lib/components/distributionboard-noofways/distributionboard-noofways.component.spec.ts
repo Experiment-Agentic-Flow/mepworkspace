@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { MockService } from 'ng-mocks';
+import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
+import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
 
 describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
@@ -11,7 +12,16 @@ describe('DistributionboardNoofwaysComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardNoofwaysComponent],      
+      imports: [
+        DistributionboardNoofwaysComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
          provideMockStore()
