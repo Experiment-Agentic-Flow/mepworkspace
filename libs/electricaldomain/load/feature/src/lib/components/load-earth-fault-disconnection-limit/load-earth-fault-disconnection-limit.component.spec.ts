@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LoadEarthFaultDisconnectionLimitComponent } from './load-earth-fault-disconnection-limit.component';
-import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
-import { MockService } from 'ng-mocks';
-import { provideMockStore } from '@ngrx/store/testing';
 import { RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
+import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
+import { LoadEarthFaultDisconnectionLimitComponent } from './load-earth-fault-disconnection-limit.component';
 
 describe('LoadEarthFaultDisconnectionLimitComponent', () => {
   let component: LoadEarthFaultDisconnectionLimitComponent;
@@ -17,7 +18,16 @@ describe('LoadEarthFaultDisconnectionLimitComponent', () => {
     loadFacadeStub.earthFaultDisconnectionTimeOptions$ = EMPTY;
     spyOnAllFunctions(loadFacadeStub);
     await TestBed.configureTestingModule({
-      imports: [LoadEarthFaultDisconnectionLimitComponent, RouterModule.forRoot([])],
+      imports: [
+        LoadEarthFaultDisconnectionLimitComponent,
+        RouterModule.forRoot([]),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })],
       providers: [{provide: LoadFacade, useValue: loadFacadeStub}, provideMockStore()]
     }).compileComponents();
   });
