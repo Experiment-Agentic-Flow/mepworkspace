@@ -23,8 +23,9 @@
   </mep-takeoff-duplicate-item>
 
   <mep-takeoff-multiple-duplicate-items
-    [(visible)]="isMultipleDuplicateItemsPopUpVisible"
+    [visible]="isMultipleDuplicateItemsPopUpVisible"
     (isPopUpOpen)="onMultipleDuplicateItemsPopUpVisible($event)"
+    (duplicationSuccess)="onDuplicationSuccess()"    
   ></mep-takeoff-multiple-duplicate-items>
 
   <mep-takeoff-duplicate-assembly-item

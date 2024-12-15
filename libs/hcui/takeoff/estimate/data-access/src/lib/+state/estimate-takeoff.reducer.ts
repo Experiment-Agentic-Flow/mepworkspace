@@ -16,7 +16,6 @@ export interface EstimateTakeoffState {
   isLineItemDescriptionUniqueError: boolean;
   isLineItemQuantitiesUpdated: boolean;
   isEstimateItemReplaced: boolean;
-  selectedItems: EstimateLineItem[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -36,7 +35,6 @@ export const initialState: EstimateTakeoffState = {
   isAuditTrailLoaded: false,
   isLineItemQuantitiesUpdated: false,
   isEstimateItemReplaced: false,
-  selectedItems: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -107,11 +105,26 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type:
     case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
+        isEstimateItemDuplicated: true,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.duplicateEstimateLineItems.type: {
+      state = {
+        ...state,
+        isEstimateItemDuplicated: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type: {
+      state = {
+        ...state,
         isEstimateItemDuplicated: true,
         isEstimateItemError: false,
       };

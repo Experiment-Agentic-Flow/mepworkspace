@@ -21,6 +21,7 @@ export class EstimateTakeoffFacade {
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
+  isDuplicatedSuccessfully  = toSignal(this.isLineItemDuplicated$); 
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
@@ -35,12 +36,12 @@ export class EstimateTakeoffFacade {
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
-  duplicateSelectedItems = toSignal(
-    this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateSelectedEstimateLineItems))
-  );
+
   duplicateEstimateLineItemsSuccess = toSignal(
     this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateEstimateLineItemsSuccess))
   );
+
+  startDuplicateEstimateLineItems = toSignal(this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateEstimateLineItems)));
 
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
@@ -69,9 +70,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 
-  duplicateSelectedEstimateLineItems(items: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.duplicateSelectedEstimateLineItems({ items }));
-  }
 
   duplicateAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
