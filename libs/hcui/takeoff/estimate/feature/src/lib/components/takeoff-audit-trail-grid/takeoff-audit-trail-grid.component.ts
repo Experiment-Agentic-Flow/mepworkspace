@@ -15,7 +15,7 @@ import {
   effect,
   inject,
   runInInjectionContext,
-  Signal,
+  Signal,  
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -52,6 +52,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+//import { toObservable } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -143,12 +144,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.createGridOptions();
     });
 
-    effect(() => {
-      if (this.estimateTakeoffFacade.duplicateEstimateLineItemsSuccess()) {
-        this.clearRowSelection();
-        this.refreshGrid();
-      }
-    });
+    // effect(() => {
+    //   if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
+    //     //this.onToggleSpinner(false);
+    //     this.clearRowSelection();
+    //     this.refreshGrid();        
+    //   }
+    // });
+
+    // effect(() => {
+    //   if (this.estimateTakeoffFacade.startDuplicateEstimateLineItems()) {
+    //     this.onToggleSpinner(true);
+    //   }
+    // });
+
+    // const isDuplicateInProgress = computed(() => this.estimateTakeoffFacade.isDuplicateInProgress());
+    // this.isSpinnerVisible$ = toObservable(isDuplicateInProgress);
   }
 
   @HostListener('window:resize', ['$event'])
@@ -887,7 +898,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private duplicateMultipleItems() {
     const selectedItems = this.cloneSelectedRows();
-    this.estimateTakeoffFacade.duplicateSelectedEstimateLineItems(selectedItems);
+    this.selectedItemsSignalService.setSelectedItems(selectedItems);
+    //this.estimateTakeoffFacade.duplicateSelectedEstimateLineItems(selectedItems);
     this.isMultipleDuplicateItemsPopUpVisible.emit(true);
   }
 
