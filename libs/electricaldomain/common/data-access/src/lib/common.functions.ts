@@ -278,10 +278,9 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
  * Gets the name of the device.
  * @param device Data about a device.
  * @param auto The string that represents that the device has an auto rating.
- * @param translocoService The service that provides the string translations
  * @returns Returns the name of the device.
  */
-export const getDeviceName = (device: ProtectiveDevice | null, translocoService: TranslocoService): string => {
+export const getDeviceName = (device: ProtectiveDevice | null, auto: string): string => {
   if (device == null) {
     return "";
   }
@@ -328,7 +327,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, translocoService:
 
   if (!namesAreFalsy && !ratingIsFalsy) {
     pdName += device.isAutoRating
-      ? translocoService.translate("common.device.auto")
+      ? auto
       : (device.rating + " A");
   }
 
