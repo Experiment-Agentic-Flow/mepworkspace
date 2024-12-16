@@ -17,7 +17,11 @@
         "phase": "Fase",
         "circuitId": "ID van stroomkring",
         "circuitComponentDiscriminator": "Stroomkringcomponentdiscriminator",
-        "protectiveDevice": "Beveiligingstoestel"
+        "protectiveDevice": "Beveiligingstoestel",
+        "l123": "L123",
+        "l1": "L1",
+        "l2": "L2",
+        "l3": "L3"
     },
     "diversity": {
         "loadDiversityMethod": "Methode gelijktijdigheid",

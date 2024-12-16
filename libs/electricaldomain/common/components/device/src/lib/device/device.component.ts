@@ -133,7 +133,7 @@ export class DeviceComponent implements OnInit {
   }
 
   getDeviceName(): string {
-    return getDeviceName(this.device, this.translocoService.translate("common.device.auto"));
+    return getDeviceName(this.device, this.translocoService);
   }
 
   changeDevice(): void {

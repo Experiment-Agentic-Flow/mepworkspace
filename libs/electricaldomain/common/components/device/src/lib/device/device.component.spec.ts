@@ -1,6 +1,6 @@
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -10,6 +10,7 @@ describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let translocoService: TranslocoService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,6 +26,7 @@ describe('DeviceComponent', () => {
     fixture = TestBed.createComponent(DeviceComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+    translocoService = TestBed.inject(TranslocoService);
 
     fixture.detectChanges();
   });
@@ -333,12 +335,12 @@ describe('DeviceComponent', () => {
       isAutoRating: false
     } as ProtectiveDevice;
     let deviceName = component.getDeviceName();
-    let deviceNameFromCommon = getDeviceName(component.device, "common.device.auto");
+    let deviceNameFromCommon = getDeviceName(component.device, translocoService);
     expect(deviceName).toBe(deviceNameFromCommon);
 
     component.device.isAutoRating = true;
     deviceName = component.getDeviceName();
-    deviceNameFromCommon = getDeviceName(component.device, "common.device.auto");
+    deviceNameFromCommon = getDeviceName(component.device, translocoService);
     expect(deviceName).toBe(deviceNameFromCommon);
   });
 
