@@ -1,30 +1,32 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
-<div class="requisition-container position-relative w-100 d-block" *ngIf="!showSpinner">
-  <div class="breadcrumbs-container">
-    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
-                    maxItemsShown="2"></mep-breadcrumb>
-  </div>
-  <div class="requisition-details">
-    <div class="d-flex flex-row justify-content-between">
-      <div class="flex-column">
-        <h5 class="item-name">
-          <p> {{ selectedRequisition?.requisitionName }}</p>
-          <span class="badge badge-text-tertiary"
-                [ngClass]="{'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
+<div class="requisition-container position-relative w-100" *ngIf="!showSpinner">
+  <div class="requisition-container-header position-fixed">
+    <div class="breadcrumbs-container">
+      <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                      maxItemsShown="2"></mep-breadcrumb>
+    </div>
+    <div class="requisition-details">
+      <div class="d-flex flex-row justify-content-between">
+        <div class="flex-column">
+          <h5 class="item-name">
+            <p> {{ selectedRequisition?.requisitionName }}</p>
+            <span class="badge badge-text-tertiary"
+                  [ngClass]="{'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
                         'badge-success': selectedRequisition?.status === RequisitionStatuses.Approved,
                         'badge-danger': selectedRequisition?.status === RequisitionStatuses.Rejected}">
                     {{ selectedRequisition.status }}
                   </span>
-        </h5>
-        <div class="item-description-container flex-row flex-wrap d-flex">
-          <div class="item-description flex-row align-items-center d-flex">
-            <span class="item-description-value pl-0">{{ selectedRequisition?.projectName }}</span>
+          </h5>
+          <div class="item-description-container flex-row flex-wrap d-flex">
+            <div class="item-description flex-row align-items-center d-flex">
+              <span class="item-description-value pl-0">{{ selectedRequisition?.projectName }}</span>
+            </div>
           </div>
-        </div>
-        <div class="item-description-container flex-row flex-wrap d-flex">
-          <div class="item-description flex-row align-items-center d-flex">
-            <span class="item-description-label">Created:</span>
-            <span class="item-description-value">{{ selectedRequisition?.createdAt | date: 'MM/dd/yyyy' }}</span>
+          <div class="item-description-container flex-row flex-wrap d-flex">
+            <div class="item-description flex-row align-items-center d-flex">
+              <span class="item-description-label">Created:</span>
+              <span class="item-description-value">{{ selectedRequisition?.createdAt | date: 'MM/dd/yyyy' }}</span>
+            </div>
           </div>
         </div>
       </div>
