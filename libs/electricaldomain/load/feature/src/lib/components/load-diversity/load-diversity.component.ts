@@ -59,14 +59,16 @@ export class LoadDiversityComponent implements OnInit {
 
     this.decimalPlaces = this.diversityOptions?.diversityFactor.decimalPlaces ?? 0;
 
+    console.log('param1 %d', this.diversityOptions?.diversityFactor?.minValue ?? 0);
+    console.log('param2 %d', this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0);
     this.minDiversity = decimalPlaceFormatter(
-      this.diversityOptions?.diversityFactor.minValue ?? 0,
-      this.diversityOptions?.diversityFactor.decimalPlaces ?? 0
+      this.diversityOptions?.diversityFactor?.minValue ?? 0,
+      this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0
     );
 
     this.maxDiversity = decimalPlaceFormatter(
-      this.diversityOptions?.diversityFactor.maxValue ?? 0,
-      this.diversityOptions?.diversityFactor.decimalPlaces ?? 0
+      this.diversityOptions?.diversityFactor?.maxValue ?? 0,
+      this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0
     );
   }
 
@@ -140,8 +142,4 @@ export class LoadDiversityComponent implements OnInit {
       this.store!.dispatch(setDiversityFactor({ diversityFactor: this.diversity!.diversityFactor }));
     }
   }
-
-  //
-  // "Strings" region
-  //
 }

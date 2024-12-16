@@ -277,10 +277,6 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
       : "";
   }
 
-  //
-  // "Strings" region
-  //
-
   getStringError(propertyName: string, numberOpts: NumberOptions): string {
     return numberValidationErrorShort(propertyName, numberOpts);
   }

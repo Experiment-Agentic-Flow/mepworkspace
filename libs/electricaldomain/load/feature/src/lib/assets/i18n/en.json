@@ -8,7 +8,8 @@
         "auto": "Auto",
         "manual": "Manual",
         "fixed": "Fixed",
-        "notApplicable": "N/A"
+        "notApplicable": "N/A",
+        "numberRangeError": "{{propertyName}} must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },
     "navigation": {
         "details": "Details",
@@ -24,22 +25,14 @@
     "diversity": {
         "diversity": "Diversity",
         "duty": "Duty",
-        "standby": "Standby",
-        "diversityFactorError":
-         "Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}}  ≤ Diversity ≤ {{maxDiversity}}"
+        "standby": "Standby"
     },
     "loading": {
         "loadingSettings": "Loading Settings",
-        "designCurrent": "Design Current (A)",
+        "designCurrent": "Design Current",
         "powerFactor": "Power Factor",
-        "thirdHarmonic": "Third Harmonic (%)",
-        "truePower": "True Power (W)",
-        "isInvalidDesignCurrent":
-            "Design Current must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} A ≤ Design Current ≤ {{maxValue}} A.",
-        "isInvalidPowerFactor":
-            "Power Factor must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} ≤ Power Factor ≤ {{maxValue}}.",
-        "isInvalidThirdHarmonic":
-            "Third Harmonic must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} % ≤ Third Harmonic ≤ {{maxValue}} %."
+        "thirdHarmonic": "Third Harmonic",
+        "truePower": "True Power"
     },
     "type": {
         "type": "Type",
@@ -54,9 +47,7 @@
         "installedInLocationWhichDoesNotRequireAfdd": "Not in\n- Higher Risk Residential Buildings (HRRB)\n- House in Multiple Occupation (HMO)\n- Purpose-built student accomodation\n- Care homes",
         "isAfddRequired": "AFDD: Required",
         "isAfddNotRequired": "AFDD: May not be required",
-        "lengthToFirstFitting": "Length to First Fitting (m)",
-        "isInvalidLengthToFirstFitting":
-        "Length to First Fitting must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}}m < Length to First Fitting ≤ {{maxValue}}m."
+        "lengthToFirstFitting": "Length to First Fitting"
     },
     "voltageDropLimit": {
         "voltageDropLimit": "Voltage Drop Limit",

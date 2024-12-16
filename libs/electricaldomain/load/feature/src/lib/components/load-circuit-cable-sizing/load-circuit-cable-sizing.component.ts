@@ -92,8 +92,4 @@ export class LoadCircuitCableSizingComponent implements OnInit {
     //console.log("Called the \"setMaxCableSize\" action");
     this.store!.dispatch(setMaxCableSize({ maxCableSize: this.cableSizing!.maxCableSize }));
   }
-
-  //
-  // "Strings" region
-  //
 }

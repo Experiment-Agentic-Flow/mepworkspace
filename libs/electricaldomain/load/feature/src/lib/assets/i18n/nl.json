@@ -8,7 +8,8 @@
         "auto": "Automatisch",
         "manual": "Handmatig",
         "fixed": "nl: FIXED",
-        "notApplicable": "N.v.t."
+        "notApplicable": "N.v.t.",
+        "numberRangeError": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },
     "navigation": {
         "details": "Details",
@@ -24,22 +25,14 @@
     "diversity": {
         "diversity": "Gelijktijdigheid",
         "duty": "Actief",
-        "standby": "Standby",
-        "diversityFactorError":
-            "nl: Diversity must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minDiversity}} ≤ Diversity ≤ {{maxDiversity}}"
+        "standby": "Standby"
     },
     "loading": {
         "loadingSettings": "nl: Loading Settings",
-        "designCurrent": "nl: Design Current (A)",
+        "designCurrent": "nl: Design Current",
         "powerFactor": "nl: Power Factor",
-        "thirdHarmonic": "nl: Third Harmonic (%)",
-        "truePower": "nl: True Power (W)",
-        "isInvalidDesignCurrent":
-            "nl: Design Current must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} A ≤ Design Current ≤ {{maxValue}} A.",
-        "isInvalidPowerFactor":
-            "nl: Power Factor must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} ≤ Power Factor ≤ {{maxValue}}.",
-        "isInvalidThirdHarmonic":
-            "nl: Third Harmonic must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}} % ≤ Third Harmonic ≤ {{maxValue}} %."
+        "thirdHarmonic": "nl: Third Harmonic",
+        "truePower": "nl: True Power"
     },
     "type": {
         "type": "Type",
@@ -54,9 +47,7 @@
         "installedInLocationWhichDoesNotRequireAfdd": "Niet in\n- Hoog risico woongebouw\n- Meergezinswoning\n- Studenten woongebouw\n- Verzorgingshuis",
         "isAfddRequired": "AFDD: Vereist",
         "isAfddNotRequired": "AFDD: Mogelijk niet vereist",
-        "lengthToFirstFitting": "Lengte tot aan eerste aansluiting (m)",
-        "isInvalidLengthToFirstFitting":
-        "nl: Length to First Fitting must be a number with a maximum of {{decimalPlaces}} decimal places, such that {{minValue}}m < Length to First Fitting ≤ {{maxValue}}m."
+        "lengthToFirstFitting": "Lengte tot aan eerste aansluiting"
     },
     "voltageDropLimit": {
         "voltageDropLimit": "Grenswaarde spanningsverlies",
