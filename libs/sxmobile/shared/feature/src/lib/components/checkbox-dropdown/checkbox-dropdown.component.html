@@ -1,3 +1,4 @@
+<!--<pre>{{ getLeftPosition | json }}</pre>-->
 <div
   #toggleBtnOuterWrapper
   [id]="config?.id"
@@ -16,7 +17,7 @@
     <span [class]="chevronIcon" #toggleBtnIcon></span>
   </div>
 </div>
-<div class="checkbox-dropdown-items-wrapper {{ config.id }}" *ngIf="config.dropdownOpen" #menu>
+<div class="checkbox-dropdown-items-wrapper {{ config.id }}" *ngIf="config.dropdownOpen" #menu [style.left.px]="getLeftPosition">
   <div class="checkbox-dropdown-item {{ config.id }}"
        [ngClass]="{'checkbox-dropdown-item-active': allItemsActive}"
        (click)="toggleItemsSelection()"
