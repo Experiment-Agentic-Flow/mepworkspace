@@ -762,16 +762,4 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(true);
   });
-
-  it('should return isTypicalsGraphicalTakeoffEnabled$ from LicenseFacade', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevTypicalsGraphicalTakeoff$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isTypicalsGraphicalTakeoffEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
 });

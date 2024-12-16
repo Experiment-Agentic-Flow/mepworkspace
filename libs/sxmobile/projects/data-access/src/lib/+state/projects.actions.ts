@@ -101,11 +101,6 @@ export const changeSelectedSortOrder = createAction(
 export const setSearchText = createAction('[Projects] Set search text', props<{ searchText: string }>());
 export const resetSearchText = createAction('[Projects] Reset search text');
 
-export const setCommodityActive = createAction(
-  '[Projects] Set commodity active',
-  props<{ commodityFilter: string; active: boolean }>()
-);
-
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
   props<{ items: FacetsItem[]; dropdownId: string }>()

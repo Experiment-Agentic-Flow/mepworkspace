@@ -4,6 +4,17 @@
     [filters]="filter.data"
     [filterType]="filter.type"
   ></mep-filter-item>
+
+  <div class="ferguson-switch-filter" [ngClass]="{'active': fergusonFilter}">
+    <div>Ferguson Featured</div>
+    <dx-switch
+      [value]="fergusonFilter"
+      switchedOnText=""
+      switchedOffText=""
+      (onValueChanged)="switchFergusonFilter($event.value)"
+    ></dx-switch>
+  </div>
+
   <ng-container *ngIf="showClearBtn">
     <dx-button
       icon="/assets/images/icons/close-bold-outline.svg"

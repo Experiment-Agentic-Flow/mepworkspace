@@ -33,6 +33,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public systemName = '';
   public systemOrCategoryName = '';
   public oldSystemName = '';
+  public oldCategoryName = '';
   public isCreateButtonDisabled = true;
   public alertMessage: string;
   public alertStatus: AlertStatus = AlertStatus.Info;
@@ -403,6 +404,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
    */
   public requestCategoryOptions(): Observable<SysQueCategoryOperationsResult> {
     // If the category name is a cable tray or conduit base, show an alert
+    this.oldCategoryName = this.systemState?.selectedCategory;
     if (this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())) {
       const result = new SysQueCategoryOperationsResult();
       result.returnCode = CategoryOptionsReturnCodes.GenericTab;
@@ -421,7 +423,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       requestName,
       this.systemOrCategoryName,
       this.systemName,
-      this.systemShape
+      this.oldCategoryName
     );
   }
 
