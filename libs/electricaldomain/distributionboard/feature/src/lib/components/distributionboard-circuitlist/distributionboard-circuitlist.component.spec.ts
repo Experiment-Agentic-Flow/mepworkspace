@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { DeviceCombinationEntityByLocationId, ProtectiveDevice, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -17,7 +17,6 @@ describe('DistributionboardCircuitlistComponent', () => {
   const dbFacadeStub = MockService(DistributionBoardFacade);
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
-  let translocoService: TranslocoService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
@@ -45,7 +44,6 @@ describe('DistributionboardCircuitlistComponent', () => {
 
     fixture = TestBed.createComponent(DistributionboardCircuitlistComponent);
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
-    translocoService = TestBed.inject(TranslocoService);
 
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -172,7 +170,7 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -201,7 +199,7 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -230,7 +228,7 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -268,10 +266,10 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
       expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -309,10 +307,10 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
       expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -350,10 +348,10 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
       expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -400,13 +398,13 @@ describe('DistributionboardCircuitlistComponent', () => {
 
       const expected: DeviceNamePart[] = [];
       expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
       expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
       expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, translocoService), isBold: false });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });

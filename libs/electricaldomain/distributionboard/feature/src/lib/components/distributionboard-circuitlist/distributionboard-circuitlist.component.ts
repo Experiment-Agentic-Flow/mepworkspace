@@ -60,7 +60,7 @@ export class DistributionboardCircuitlistComponent implements OnInit {
     const ocpd = deviceCombinationEntity.currentState?.ocpd;
     if (ocpd) {
       devicesName.push({ text: `${this.translocoService.translate("common.protection.overcurrentProtectiveDevice")}: `, isBold: true });
-      devicesName.push({ text: getDeviceName(ocpd, this.translocoService), isBold: false });
+      devicesName.push({ text: getDeviceName(ocpd, this.translocoService.translate("common.device.auto")), isBold: false });
     }
 
     const rcd = deviceCombinationEntity.currentState?.rcd;
@@ -69,7 +69,7 @@ export class DistributionboardCircuitlistComponent implements OnInit {
         devicesName.push({ text: "\n", isBold: false });
       }
       devicesName.push({ text: `${this.translocoService.translate("common.protection.residualCurrentDevice")}: `, isBold: true });
-      devicesName.push({ text: getDeviceName(rcd, this.translocoService), isBold: false });
+      devicesName.push({ text: getDeviceName(rcd, this.translocoService.translate("common.device.auto")), isBold: false });
     }
 
     const afdd = deviceCombinationEntity.currentState?.afdd;
@@ -78,7 +78,7 @@ export class DistributionboardCircuitlistComponent implements OnInit {
         devicesName.push({ text: "\n", isBold: false });
       }
       devicesName.push({ text: `${this.translocoService.translate("common.protection.arcFaultDetectionDevice")}: `, isBold: true });
-      devicesName.push({ text: getDeviceName(afdd, this.translocoService), isBold: false });
+      devicesName.push({ text: getDeviceName(afdd, this.translocoService.translate("common.device.auto")), isBold: false });
     }
 
     return devicesName;
