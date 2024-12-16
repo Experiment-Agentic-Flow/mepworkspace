@@ -38,7 +38,7 @@ import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { LocalStorageService } from 'libs/sysque/toolbelt/utils/src/lib/local-storage/local-storage.service';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 
 @Component({
   selector: 'sysque-add-fitting-panel-frame',

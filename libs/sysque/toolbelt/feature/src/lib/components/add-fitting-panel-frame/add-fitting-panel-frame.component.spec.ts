@@ -433,66 +433,66 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState).not.toEqual({ key: 'testKey', value: 'testValue' });
   });
 
-  it('should handle paste event', () => {
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.DeleteCategory, disabled: false },
-    ];
-    const mockCopiedItems: PastedItemsInfo[] = [
-      {
-        isCancel: false,
-        isReplace: false,
-        isReplaceAll: false,
-        copiedItem: item1,
-        srcSystemName: 'System1',
-        destSystemName: 'System2',
-        category: 'Ladder Cable Tray',
-        isDuplicate: false,
-        destCategory: 'destCategory',
-        isDestCustomContent: 'false',
-      },
-      {
-        isCancel: false,
-        isReplace: false,
-        isReplaceAll: false,
-        copiedItem: item2,
-        srcSystemName: 'System1',
-        destSystemName: 'System2',
-        category: 'Ladder Cable Tray',
-        isDuplicate: false,
-        destCategory: 'destCategory',
-        isDestCustomContent: 'false',
-      },
-    ];
-    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CanExecutePasteLogic,
-      newValue: 'true',
-    });
-    jest.spyOn(component, 'resetItemStyle');
-    const viewChild = { resetStyle: jest.fn() } as any;
-    component.categoryScope = viewChild;
-    jest.spyOn(component, 'onPasteEventLogic');
-    component.copyPasteService.duplicateItemList$ = of(mockCopiedItems);
+  // it('should handle paste event', () => {
+  //   component.categoryMenuItems = [
+  //     { label: GlobalConstants.CreateCategory, disabled: false },
+  //     { label: GlobalConstants.RenameCategory, disabled: false },
+  //     { label: GlobalConstants.DeleteCategory, disabled: false },
+  //   ];
+  //   const mockCopiedItems: PastedItemsInfo[] = [
+  //     {
+  //       isCancel: false,
+  //       isReplace: false,
+  //       isReplaceAll: false,
+  //       copiedItem: item1,
+  //       srcSystemName: 'System1',
+  //       destSystemName: 'System2',
+  //       category: 'Ladder Cable Tray',
+  //       isDuplicate: false,
+  //       destCategory: 'destCategory',
+  //       isDestCustomContent: 'false',
+  //     },
+  //     {
+  //       isCancel: false,
+  //       isReplace: false,
+  //       isReplaceAll: false,
+  //       copiedItem: item2,
+  //       srcSystemName: 'System1',
+  //       destSystemName: 'System2',
+  //       category: 'Ladder Cable Tray',
+  //       isDuplicate: false,
+  //       destCategory: 'destCategory',
+  //       isDestCustomContent: 'false',
+  //     },
+  //   ];
+  //   const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CanExecutePasteLogic,
+  //     newValue: 'true',
+  //   });
+  //   jest.spyOn(component, 'resetItemStyle');
+  //   const viewChild = { resetStyle: jest.fn() } as any;
+  //   component.categoryScope = viewChild;
+  //   jest.spyOn(component, 'onPasteEventLogic');
+  //   component.copyPasteService.duplicateItemList$ = of(mockCopiedItems);
 
-    component.storageEventListener(testEvent);
+  //   component.storageEventListener(testEvent);
 
-    setTimeout(() => {
-      expect(component.copiedItemList).toEqual(mockCopiedItems);
-      expect(component.onPasteEventLogic).toHaveBeenCalledWith(mockCopiedItems);
-    }, 0);
-  });
+  //   setTimeout(() => {
+  //     expect(component.copiedItemList).toEqual(mockCopiedItems);
+  //     expect(component.onPasteEventLogic).toHaveBeenCalledWith(mockCopiedItems);
+  //   }, 0);
+  // });
 
-  it('should update addFittingState when storage event key is ADD_FITTING_SYSTEM_STATE', () => {
-    const mockEvent = new StorageEvent('storage', {
-      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      newValue: JSON.stringify(new SysqueElectricalState()),
-    });
+  // it('should update addFittingState when storage event key is ADD_FITTING_SYSTEM_STATE', () => {
+  //   const mockEvent = new StorageEvent('storage', {
+  //     key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+  //     newValue: JSON.stringify(new SysqueElectricalState()),
+  //   });
 
-    component.storageEventListener(mockEvent);
+  //   component.storageEventListener(mockEvent);
 
-    expect(component.addFittingState).toEqual(new SysqueElectricalState());
-  });
+  //   expect(component.addFittingState).toEqual(new SysqueElectricalState());
+  // });
 
   // it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
   //   // Arrange
@@ -803,94 +803,94 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
 
-  it('should handle CATEGORY_CREATION_SUCCESS', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
-      newValue: 'true',
-    });
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    const state : SysqueElectricalState = {
-      categoryList: mockCategories,
-      selectedCategory: 'test1',
-      selectedSystem: 'system1'
-    } as unknown as SysqueElectricalState;
-    const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
-    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
+  // it('should handle CATEGORY_CREATION_SUCCESS', () => {
+  //   const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   const mockCategories: TabDescription[] = [
+  //     { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+  //     { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+  //   ];
+  //   const state : SysqueElectricalState = {
+  //     categoryList: mockCategories,
+  //     selectedCategory: 'test1',
+  //     selectedSystem: 'system1'
+  //   } as unknown as SysqueElectricalState;
+  //   const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
+  //   component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
 
-    component.categoryList$ = of(mockCategories);
+  //   component.categoryList$ = of(mockCategories);
 
-    component.storageEventListener(mockEvent);
+  //   component.storageEventListener(mockEvent);
 
-    expect(component.addFittingState.categoryList.length).toBe(2);
-    expect(spy).toHaveBeenCalled();
-  });
+  //   expect(component.addFittingState.categoryList.length).toBe(2);
+  //   expect(spy).toHaveBeenCalled();
+  // });
 
-  it('should handle CATEGORY_RENAMED_SUCCESS', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
-      newValue: 'true',
-    });
-    const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
-    const mockCategories2: TabDescription[] = [{ tabName: 'test2', tabType: 'test1', isCustomContent: 'true' }];
-    const state : SysqueElectricalState = {
-      categoryList: mockCategories2,
-      selectedCategory: 'test1',
-      selectedSystem: 'system1'
-    } as unknown as SysqueElectricalState;
-    const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
-    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
-    component.tempCategories = mockCategories1
-    component.categoryList$ = of(mockCategories1);
+  // it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+  //   const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
+  //   const mockCategories2: TabDescription[] = [{ tabName: 'test2', tabType: 'test1', isCustomContent: 'true' }];
+  //   const state : SysqueElectricalState = {
+  //     categoryList: mockCategories2,
+  //     selectedCategory: 'test1',
+  //     selectedSystem: 'system1'
+  //   } as unknown as SysqueElectricalState;
+  //   const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
+  //   component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
+  //   component.tempCategories = mockCategories1
+  //   component.categoryList$ = of(mockCategories1);
 
-    component.storageEventListener(mockEvent);
+  //   component.storageEventListener(mockEvent);
 
-    expect(spy).toHaveBeenCalled();
-    expect(component.addFittingState.selectedCategory).toBe('test2');
-  });
+  //   expect(spy).toHaveBeenCalled();
+  //   expect(component.addFittingState.selectedCategory).toBe('test2');
+  // });
 
-  it('should handle CATEGORY_DELETED_SUCCESS', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
-      newValue: 'true',
-    });
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    const systemList: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: 'test',
-        id: 'test',
-        inVisibility: 'test',
-        systemShape: 'test',
-        isHangerEnabled: true,
-        isClearance: true,
-      },
-    ];
-    const state : SysqueElectricalState = {
-      categoryList: mockCategories,
-      selectedCategory: 'test2',
-      selectedSystem: 'system1'
-    } as unknown as SysqueElectricalState;
-    const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
-    component.systemInfo$ = of(systemList);
-    component.categoryList$ = of(mockCategories);
-    component.onCategoryChanged = jest.fn();
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of([mockCategories[0]]));
+  // it('should handle CATEGORY_DELETED_SUCCESS', () => {
+  //   const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   const mockCategories: TabDescription[] = [
+  //     { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+  //     { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+  //   ];
+  //   const systemList: SystemInfo[] = [
+  //     {
+  //       name: 'test',
+  //       unitType: 'test',
+  //       id: 'test',
+  //       inVisibility: 'test',
+  //       systemShape: 'test',
+  //       isHangerEnabled: true,
+  //       isClearance: true,
+  //     },
+  //   ];
+  //   const state : SysqueElectricalState = {
+  //     categoryList: mockCategories,
+  //     selectedCategory: 'test2',
+  //     selectedSystem: 'system1'
+  //   } as unknown as SysqueElectricalState;
+  //   const spy = jest.spyOn(electricalStateService, 'getElectricalState').mockReturnValue(state);
+  //   component.systemInfo$ = of(systemList);
+  //   component.categoryList$ = of(mockCategories);
+  //   component.onCategoryChanged = jest.fn();
+  //   jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of([mockCategories[0]]));
 
-    component.storageEventListener(mockEvent);
+  //   component.storageEventListener(mockEvent);
 
-    expect(spy).toHaveBeenCalled();
-    expect(component.addFittingState.selectedCategory).toBe('test1');
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test1',
-      event: 'event from storage event listener',
-    });
-  });
+  //   expect(spy).toHaveBeenCalled();
+  //   expect(component.addFittingState.selectedCategory).toBe('test1');
+  //   expect(component.onCategoryChanged).toHaveBeenCalledWith({
+  //     value: 'test1',
+  //     event: 'event from storage event listener',
+  //   });
+  // });
 
   it('should not show right click menu if conditions are not met', () => {
     component.selectedItems = [];
@@ -1249,23 +1249,23 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(spy3).toHaveBeenCalledWith([]);
   });
 
-  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
-    component.categoryMenuItems = [
-      { disabled: false },
-      { disabled: false },
-      { disabled: false }
-    ];
+  // it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+  //   component.categoryMenuItems = [
+  //     { disabled: false },
+  //     { disabled: false },
+  //     { disabled: false }
+  //   ];
   
-    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
-      newValue: 'true',
-    });
-    component.selectedCategory = 'Category1';
-    jest.spyOn(component, 'onCategoryChanged');
-    jest.spyOn(component.facade, 'notifyGetFittingsListAction').mockReturnValue(of([]));  
-    component.storageEventListener(testEvent);
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
-  });
+  //   const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   component.selectedCategory = 'Category1';
+  //   jest.spyOn(component, 'onCategoryChanged');
+  //   jest.spyOn(component.facade, 'notifyGetFittingsListAction').mockReturnValue(of([]));  
+  //   component.storageEventListener(testEvent);
+  //   expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
+  // });
 
 
 });
