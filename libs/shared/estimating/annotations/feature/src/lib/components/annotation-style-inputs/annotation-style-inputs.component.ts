@@ -27,7 +27,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   private readonly unsubscribe$ = new Subject<void>();
   private selectedAnnotationGroup: AnnotationGroup;
-  private calculatePositionForDegreeSymbolTimeoutId: number;
+  private calculatePositionForDegreeSymbolTimeoutId: ReturnType<typeof setTimeout>;
 
   updateAnnotationStyleForm: FormGroup<{
     radius: FormControl<number>;
