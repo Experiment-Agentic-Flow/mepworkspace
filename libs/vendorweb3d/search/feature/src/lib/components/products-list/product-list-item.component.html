@@ -1,13 +1,20 @@
-<div class="list-item">
-  <div class="product-image">
-    <ng-container *ngIf="item.data.image; else emptyImage">
-      <img [src]="item.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" />
-    </ng-container>
+<div
+  class="list-item"
+  [style.transform]="'translateY(' + item.offsetTop + 'px)'"
+  [style.height.px]="itemHeight"
+  [style.position]="position"
+  (click)="handleProductClick(item)"
+>
+  <div class="product-main-info-container" [style.height.px]="itemHeight">
+    <div class="product-image">
+      <ng-container *ngIf="item.data.image; else emptyImage">
+        <img [src]="item.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" />
+      </ng-container>
 
-    <ng-template #emptyImage>
-      <img [src]="DEFAULT_IMAGE" alt="No image available" />
-    </ng-template>
-  </div>
+      <ng-template #emptyImage>
+        <img [src]="DEFAULT_IMAGE" alt="No image available" />
+      </ng-template>
+    </div>
 
     <div class="product-info">
       <div class="manufacturers">{{ item.data.manufacturer }}</div>
@@ -24,8 +31,12 @@
         </span>
       </dx-tooltip>
     </div>
+  </div>
 
-  <div class="product-line"><span>Product Line:</span> {{ item.data.productLine }}</div>
+  <div class="product-line">
+    <span>Product Line:</span>
+    <span>{{ item.data.productLine }}</span>
+  </div>
 
   <div>
     <ng-container *ngIf="item.data.isFergusonApproved">

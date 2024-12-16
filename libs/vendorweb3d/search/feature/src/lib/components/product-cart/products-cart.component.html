@@ -1,9 +1,9 @@
-<div class="main" [style.width.px]="containerWidth">
+<div class="main" [style.width.px]="width">
   <div
     class="product-container"
     #productContainer
     [style.height.px]="containerHeight"
-    [style.width.px]="containerWidth"
+    [style.width.px]="width"
     [ngClass]="{ disable: isLoading }"
     (scroll)="onScroll($event)"
   >
@@ -13,7 +13,7 @@
           *ngFor="let item of virtualItems"
           [item]="item"
           [type]="ProductTileType.Search"
-          [position]="ProductTilePosition.Absolute"
+          [position]="ProductCartPosition.Absolute"
           [itemHeight]="config.itemHeight"
           [margin]="config.margin"
           (productClicked)="onProductClick($event)"
@@ -21,7 +21,14 @@
       </ng-container>
 
       <ng-container *ngIf="cartViewType === cartViewTypes.listView">
-        <mep-product-item *ngFor="let item of virtualItems" [item]="item"></mep-product-item>
+        <mep-product-list-item
+          *ngFor="let item of virtualItems"
+          [item]="item"
+          [position]="ProductCartPosition.Absolute"
+          [itemHeight]="config.itemHeight"
+          [margin]="config.margin"
+          (productClicked)="onProductClick($event)"
+        ></mep-product-list-item>
       </ng-container>
     </div>
   </div>

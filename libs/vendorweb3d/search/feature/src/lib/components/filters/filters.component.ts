@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import {
   FilterItem,
   FILTERS_TYPES,
@@ -16,13 +16,11 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
 })
-export class FiltersComponent implements OnInit, OnChanges {
-  @Input() columns: number;
-  @Input() itemWidth: number;
-  @Input() margin: number;
+export class FiltersComponent implements OnInit {
+  @Input() width: number;
   filtersData: FilterData[];
   showClearBtn = false;
-  containerWidth: number;
+
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -31,12 +29,6 @@ export class FiltersComponent implements OnInit, OnChanges {
     private searchControlService: SearchControlService,
     private activatedRoute: ActivatedRoute
   ) {}
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.columns) {
-      this.calculateContainerWidth();
-    }
-  }
 
   ngOnInit() {
     this.subscribeToFiltersData();
@@ -100,9 +92,6 @@ export class FiltersComponent implements OnInit, OnChanges {
     });
 
     return data;
-  }
-  private calculateContainerWidth(): void {
-    this.containerWidth = this.columns * this.itemWidth + this.margin * (this.columns - 1);
   }
 
   private capitalizeFirstLetter(string: string): string {
