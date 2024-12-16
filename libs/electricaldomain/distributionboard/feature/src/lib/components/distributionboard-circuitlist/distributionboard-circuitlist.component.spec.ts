@@ -169,8 +169,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const ocpd = deviceCombinationEntity.currentState?.ocpd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "OCPD: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -198,8 +198,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const rcd = deviceCombinationEntity.currentState?.rcd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "RCD: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -227,8 +227,8 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "AFDD: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -265,11 +265,11 @@ describe('DistributionboardCircuitlistComponent', () => {
       const rcd = deviceCombinationEntity.currentState?.rcd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "OCPD: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "RCD: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -306,11 +306,11 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "OCPD: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "AFDD: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -347,11 +347,11 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "RCD: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "AFDD: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -397,14 +397,14 @@ describe('DistributionboardCircuitlistComponent', () => {
       const afdd = deviceCombinationEntity.currentState?.afdd;
 
       const expected: DeviceNamePart[] = [];
-      expected.push({ text: "OCPD: ", isBold: true });
-      expected.push({ text: getDeviceName(ocpd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.overcurrentProtectiveDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(ocpd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "RCD: ", isBold: true });
-      expected.push({ text: getDeviceName(rcd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.residualCurrentDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(rcd!, "common.device.auto"), isBold: false });
       expected.push({ text: "\n", isBold: false });
-      expected.push({ text: "AFDD: ", isBold: true });
-      expected.push({ text: getDeviceName(afdd!, "Auto"), isBold: false });
+      expected.push({ text: "common.protection.arcFaultDetectionDevice: ", isBold: true });
+      expected.push({ text: getDeviceName(afdd!, "common.device.auto"), isBold: false });
 
       expect(result).toEqual(expected);
     });
@@ -413,20 +413,20 @@ describe('DistributionboardCircuitlistComponent', () => {
   it('getPhaseDisplayName', () => {
     let circuit = { isThreePhase: true, specificPhase: null } as Circuit;
     let result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("L123");
+    expect(result).toBe("distributionboard.circuitList.l123");
 
     circuit.isThreePhase = false;
     circuit.specificPhase = SpecificPhase.SingleA;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("L1");
+    expect(result).toBe("distributionboard.circuitList.l1");
 
     circuit.specificPhase = SpecificPhase.SingleB;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("L2");
+    expect(result).toBe("distributionboard.circuitList.l2");
 
     circuit.specificPhase = SpecificPhase.SingleC;
     result = component.getPhaseDisplayName(circuit);
-    expect(result).toBe("L3");
+    expect(result).toBe("distributionboard.circuitList.l3");
 
     circuit.specificPhase = undefined;
     result = component.getPhaseDisplayName(circuit);
