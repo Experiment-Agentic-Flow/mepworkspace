@@ -9,6 +9,7 @@ describe('ContentListItemFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [ContentListItemFacade, provideMockStore({}), provideMockActions(() => actions$)],

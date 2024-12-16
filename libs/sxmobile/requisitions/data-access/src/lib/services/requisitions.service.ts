@@ -33,4 +33,10 @@ export class SxmobileRequisitionsService {
       }
     );
   }
+
+  getRequisitionById(id: string): Observable<HttpResponse<RequisitionDetails>> {
+    return this.httpClient.get<RequisitionDetails>(`${this.baseUri}/requisitions/${id}`, {
+      observe: 'response',
+    });
+  }
 }
