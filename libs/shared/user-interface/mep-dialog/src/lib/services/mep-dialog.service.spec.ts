@@ -27,6 +27,7 @@ describe('MepDialogService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
