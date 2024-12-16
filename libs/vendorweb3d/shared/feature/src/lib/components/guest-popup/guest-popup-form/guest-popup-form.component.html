@@ -54,9 +54,11 @@
 
     <altcha-widget
       challengeurl="{{challengeUrl}}"
-      formControlName="altcha"
+      formControlName="challenge"
       ngDefaultControl
       floating
+      hidelogo
+      hidefooter
       style="--altcha-max-width:100%"
       (statechange)="onAltchaComplete($event)"
     ></altcha-widget>

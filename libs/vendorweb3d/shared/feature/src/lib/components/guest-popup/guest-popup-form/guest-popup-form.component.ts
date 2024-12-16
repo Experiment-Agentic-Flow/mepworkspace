@@ -33,8 +33,8 @@ export class GuestPopupFormComponent implements OnInit {
     return this.guestForm.get('termsAgreement') as FormControl;
   }
 
-  get altcha(): FormControl {
-    return this.guestForm.get('altcha') as FormControl;
+  get challenge(): FormControl {
+    return this.guestForm.get('challenge') as FormControl;
   }
 
   constructor(
@@ -52,7 +52,7 @@ export class GuestPopupFormComponent implements OnInit {
 
   onAltchaComplete(event: any) {
     if (event?.detail?.state === 'verified') {
-      this.guestForm.get('altcha').setValue(event.detail.payload);
+      this.guestForm.get('challenge').setValue(event.detail.payload);
     }
   }
 
@@ -62,13 +62,13 @@ export class GuestPopupFormComponent implements OnInit {
       email: ['', [Validators.required, Validators.maxLength(256), Validators.email]],
       companyName: ['', Validators.maxLength(128)],
       termsAgreement: [false, Validators.requiredTrue],
-      altcha: [null],
+      challenge: [null],
     });
   }
 
   onSubmit() {
-    const { fullName, email, companyName, altcha } = this.guestForm.value;
-    const guestTerms: GuestTerms = { fullName, email, companyName, altcha };
+    const { fullName, email, companyName, challenge } = this.guestForm.value;
+    const guestTerms: GuestTerms = { fullName, email, companyName, challenge };
     this.guestTermsService.setGuestTerms(guestTerms).subscribe((response) => {
       if (response.status === 202) {
         this.popupControlService.switchPopup(false, PopupType.Guest);
