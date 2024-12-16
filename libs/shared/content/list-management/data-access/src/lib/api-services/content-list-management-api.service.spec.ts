@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, take } from 'rxjs';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApiService } from './content-list-management-api.service';
 import { ContentListFacade } from '../+state/list/content-list.facade';
@@ -15,13 +15,13 @@ describe('ContentListManagementApiService', () => {
         {
           provide: ContentListFacade,
           useValue: {
-            selectedList$: of({id: '1'} as ContentList),
-            lists$: of([{id: '1'} as ContentList] as ContentList[])
-          }
-        }
-      ]
+            selectedList$: of({ id: '1' } as ContentList),
+            lists$: of([{ id: '1' } as ContentList] as ContentList[]),
+          },
+        },
+      ],
     });
-    
+
     service = TestBed.inject(ContentListManagementApiService);
     contentListFacade = TestBed.inject(ContentListFacade);
   });
@@ -31,10 +31,10 @@ describe('ContentListManagementApiService', () => {
   });
 
   it('should have selectedList$ observable', () => {
-    expect(service.selectedList$).toBe(contentListFacade.selectedList$);
+    service.selectedList$.pipe(take(1)).subscribe((list) => expect(list).toEqual(contentListFacade.selectedList()));
   });
 
   it('should have lists$ observable', () => {
-    expect(service.lists$).toBe(contentListFacade.lists$);
+    service.lists$.pipe(take(1)).subscribe((lists) => expect(lists).toEqual(contentListFacade.lists()));
   });
 });

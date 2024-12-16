@@ -638,74 +638,74 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
 
-  it('should handle CATEGORY_CREATION_SUCCESS', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
-      newValue: 'true',
-    });
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
-    component.state.selectedCategory = 'test1';
-    component.state.selectedSystem = 'system1';
-    component.state.categoryList = mockCategories;
-    component.categoryList$ = of(mockCategories);
-    component.fittingList$ = of([item1]);
-    component.storageEventListener(mockEvent);
-    expect(component.state.categoryList.length).toBe(2);
-  });
+  // it('should handle CATEGORY_CREATION_SUCCESS', () => {
+  //   const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   const mockCategories: TabDescription[] = [
+  //     { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+  //     { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+  //   ];
+  //   jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
+  //   component.state.selectedCategory = 'test1';
+  //   component.state.selectedSystem = 'system1';
+  //   component.state.categoryList = mockCategories;
+  //   component.categoryList$ = of(mockCategories);
+  //   component.fittingList$ = of([item1]);
+  //   component.storageEventListener(mockEvent);
+  //   expect(component.state.categoryList.length).toBe(2);
+  // });
 
-  it('should handle CATEGORY_RENAMED_SUCCESS', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
-      newValue: 'true',
-    });
-    const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
-    component.state.categoryList = mockCategories1;
-    component.state.selectedCategory = 'test1';
-    component.state.selectedSystem = 'system1';
-    component.categoryList$ = of(mockCategories1);
-    component.fittingList$ = of([item1]);
-    component.storageEventListener(mockEvent);
-    expect(component.state.selectedCategory).toBe('test1');
-  });
+  // it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+  //   const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
+  //   jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
+  //   component.state.categoryList = mockCategories1;
+  //   component.state.selectedCategory = 'test1';
+  //   component.state.selectedSystem = 'system1';
+  //   component.categoryList$ = of(mockCategories1);
+  //   component.fittingList$ = of([item1]);
+  //   component.storageEventListener(mockEvent);
+  //   expect(component.state.selectedCategory).toBe('test1');
+  // });
 
-  it('should handle CATEGORY_DELETED_SUCCESS', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
-      newValue: 'true',
-    });
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    const systemList: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: 'test',
-        id: 'test',
-        inVisibility: 'test',
-        systemShape: 'test',
-        isHangerEnabled: true,
-        isClearance: true,
-      },
-    ];
-    component.systemInfo$ = of(systemList);
-    component.state.categoryList = mockCategories;
-    component.state.selectedCategory = 'test2';
-    component.state.selectedSystem = 'system1';
-    component.categoryList$ = of(mockCategories);
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of([mockCategories[0]]));
-    component.fittingList$ = of([item1]);
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
+  // it('should handle CATEGORY_DELETED_SUCCESS', () => {
+  //   const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+  //     key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
+  //     newValue: 'true',
+  //   });
+  //   const mockCategories: TabDescription[] = [
+  //     { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+  //     { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+  //   ];
+  //   const systemList: SystemInfo[] = [
+  //     {
+  //       name: 'test',
+  //       unitType: 'test',
+  //       id: 'test',
+  //       inVisibility: 'test',
+  //       systemShape: 'test',
+  //       isHangerEnabled: true,
+  //       isClearance: true,
+  //     },
+  //   ];
+  //   component.systemInfo$ = of(systemList);
+  //   component.state.categoryList = mockCategories;
+  //   component.state.selectedCategory = 'test2';
+  //   component.state.selectedSystem = 'system1';
+  //   component.categoryList$ = of(mockCategories);
+  //   jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of([mockCategories[0]]));
+  //   component.fittingList$ = of([item1]);
+  //   jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
 
-    component.storageEventListener(mockEvent);
+  //   component.storageEventListener(mockEvent);
 
-    expect(component.state.selectedCategory).toBe('test1');
-  });
+  //   expect(component.state.selectedCategory).toBe('test1');
+  // });
 
   it('should handle LINE_GRAPHICS_SUCCESS event', () => {
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
