@@ -1,4 +1,3 @@
-export enum ProductTilePosition {
+export enum ProductCartPosition {
   Absolute = 'absolute',
-  Relative = 'relative'
 }

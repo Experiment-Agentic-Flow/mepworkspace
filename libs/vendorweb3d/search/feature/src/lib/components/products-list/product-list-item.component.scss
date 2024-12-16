@@ -5,8 +5,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 72px;
-  width: 100%;
+  width: 99%;
   border: 1px solid $col_neutral_gray_0;
   background-color: $primaty-prog-white;
   padding: 0 24px;
@@ -46,5 +45,20 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     line-height: 1.7;
+  }
+
+  .product-line {
+    display: flex;
+    flex-direction: column;
+    span {
+      font-size: $font-size-12;
+      line-height: 18px;
+    }
+  }
+
+  .product-main-info-container {
+    display: flex;
+    align-items: center;
+    width: 377px;
   }
 }

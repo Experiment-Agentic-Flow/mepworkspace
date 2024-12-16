@@ -4,7 +4,7 @@ import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { of } from 'rxjs';
 import { FILTER_DATA_ADAPTED_MOCK, FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
-import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
 describe('FiltersComponent', () => {
@@ -44,22 +44,6 @@ describe('FiltersComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should calculate container width on changes', () => {
-    component.columns = 3;
-    component.itemWidth = 100;
-    component.margin = 10;
-    const changes: SimpleChanges = {
-      columns: {
-        currentValue: 3,
-        previousValue: 2,
-        firstChange: false,
-        isFirstChange: () => false,
-      },
-    };
-    component.ngOnChanges(changes);
-    expect(component.containerWidth).toBe(320);
   });
 
   it('should show clear button if query params match filter data', () => {

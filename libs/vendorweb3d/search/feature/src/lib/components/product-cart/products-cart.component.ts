@@ -11,35 +11,43 @@ import {
 } from '@angular/core';
 import {
   Product,
-  ProductListConfig,
-  ProductTilePosition,
+  ProductCartConfig,
+  ProductCartPosition,
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { CartViewTypes, FilterParam, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  CartViewTypes,
+  FilterParam,
+  GRID_COLUMN_COUNT_FOUR,
+  GRID_COLUMN_COUNT_THREE,
+  PRODUCT_GRID_VIEW_SEARCH_CONFIG,
+  PRODUCT_LIST_VIEW_SEARCH_CONFIG,
+} from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
-  selector: 'mep-products-grid',
-  templateUrl: './products-grid.component.html',
-  styleUrl: './products-grid.component.scss',
+  selector: 'mep-products-cart',
+  templateUrl: './products-cart.component.html',
+  styleUrl: './products-cart.component.scss',
 })
-export class ProductsGridComponent implements OnInit, OnChanges {
+export class ProductsCartComponent implements OnInit, OnChanges {
   @Input() items: Product[] = [];
   @Input() columns: number;
   @Input() searchKey: string;
   @Input() issetPages: boolean;
   @Input() transformedFilters: FilterParam[];
-  @Input() config: ProductListConfig;
   @Input() cartViewType: string;
+  @Input() containerWidth: number;
   @Output() loadProducts = new EventEmitter<boolean>();
   @Output() productClicked = new EventEmitter<VirtualProduct>();
 
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
+  config: ProductCartConfig;
 
   containerHeight = 0;
-  containerWidth = 0;
+  width = 0;
   totalHeight = 0;
   startIndex = 0;
   endIndex = 0;
@@ -48,15 +56,16 @@ export class ProductsGridComponent implements OnInit, OnChanges {
   @ViewChild('productContainer') productContainer: ElementRef;
 
   protected readonly ProductTileType = ProductTileType;
-  protected readonly ProductTilePosition = ProductTilePosition;
+  protected readonly ProductCartPosition = ProductCartPosition;
   constructor(private productListScrollService: ProductListScrollService) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.endIndex = this.config.rows * this.columns;
   }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes.columns) {
+      this.updateConfig();
       this.recalculateGridIndex(changes.columns.previousValue);
       this.initGrid();
       if (this.productContainer) {
@@ -74,15 +83,19 @@ export class ProductsGridComponent implements OnInit, OnChanges {
         this.productContainer.nativeElement.scrollTo(0, 0);
       }
     }
+
+    if(changes.containerWidth) {
+      this.buildContainer();
+    }
   }
 
-  initGrid() {
+  initGrid(): void {
     this.isLoading = false;
     this.productListScrollService.init(this.config, this.items.length, this.columns);
     this.buildContainer();
   }
 
-  onScroll(event: Event) {
+  onScroll(event: Event): void {
     if (!this.isLoading) {
       const viewport = event.target as HTMLElement;
       const scrollTop = viewport.scrollTop;
@@ -97,7 +110,8 @@ export class ProductsGridComponent implements OnInit, OnChanges {
       }
     }
   }
-  setVirtualItems(startIndex: number, endIndex: number) {
+
+  setVirtualItems(startIndex: number, endIndex: number): void {
     this.virtualItems = [];
     for (let index = startIndex; index < endIndex; index++) {
       const row = this.productListScrollService.getRow(index);
@@ -115,7 +129,8 @@ export class ProductsGridComponent implements OnInit, OnChanges {
       this.loadNext(index);
     }
   }
-  loadNext(index: number) {
+
+  loadNext(index: number): void {
     const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
     const isLoadNext = index + 1 === nextItems && this.issetPages;
 
@@ -125,14 +140,14 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     }
   }
 
-  buildContainer() {
+  buildContainer(): void {
     this.totalHeight = this.productListScrollService.getTotalHeight();
-    this.containerWidth = this.productListScrollService.getContainerWidth(this.scrollPadding);
     this.containerHeight = this.productListScrollService.getContainerHeight();
+    this.width = this.productListScrollService.getContainerWidth(this.scrollPadding, this.containerWidth);
     this.setVirtualItems(this.startIndex, this.endIndex);
   }
 
-  recalculateGridIndex(previousValue: number) {
+  recalculateGridIndex(previousValue: number): void {
     if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
       this.endIndex = this.config.rows * this.columns;
     }
@@ -145,7 +160,7 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     }
   }
 
-  recalculateGridPositions() {
+  recalculateGridPositions(): void {
     const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
     const blockDifference = this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR);
 
@@ -157,7 +172,14 @@ export class ProductsGridComponent implements OnInit, OnChanges {
     }
   }
 
-  onProductClick(product: VirtualProduct) {
+  onProductClick(product: VirtualProduct): void {
     this.productClicked.emit(product);
+  }
+
+  updateConfig(): void {
+    this.config =
+      this.cartViewType === this.cartViewTypes.gridView
+        ? PRODUCT_GRID_VIEW_SEARCH_CONFIG
+        : PRODUCT_LIST_VIEW_SEARCH_CONFIG;
   }
 }

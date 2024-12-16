@@ -9,7 +9,7 @@
     </mep-search-bar>
   </mep-general-page-header>
   <div class="search-view-container">
-    <div *ngIf="toggleTreeView$ | async" class="tree-container">
+    <div *ngIf="toggleTreeView" class="tree-container">
       <mep-tree-view></mep-tree-view>
     </div>
     <div class="categories-container">
@@ -22,16 +22,12 @@
 
           <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
         </div>
-        <mep-filters
-          [columns]="gridColumnCount$ | async"
-          [itemWidth]="productListConfig.itemWidth"
-          [margin]="productListConfig.margin"
-        ></mep-filters>
+        <mep-filters [width]="containerWidth"></mep-filters>
         <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
         </div>
 
-        <div class="result-and-view-controls">
+        <div class="result-and-view-controls" [style.width.px]="containerWidth">
           <ng-container *ngIf="this.items.length">
             <p class="total-result-count">{{ totalResultCount }} results</p>
             <div class="view-toggle-container">
@@ -52,18 +48,17 @@
             </div>
           </ng-container>
         </div>
-
-        <mep-products-grid
+        <mep-products-cart
           [items]="items"
           [cartViewType]="cartViewType"
-          [columns]="gridColumnCount$ | async"
+          [columns]="columnsCount"
+          [containerWidth]="containerWidth"
           [searchKey]="searchKey"
           [issetPages]="issetPages"
           [transformedFilters]="transformedFilters"
-          [config]="productListConfig"
           (loadProducts)="onLoadNextProducts()"
           (productClicked)="fetchAndShowProductDetails($event)"
-        ></mep-products-grid>
+        ></mep-products-cart>
       </div>
     </div>
   </div>
