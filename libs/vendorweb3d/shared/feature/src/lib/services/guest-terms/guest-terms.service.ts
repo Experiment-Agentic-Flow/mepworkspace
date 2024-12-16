@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@angular/core';
-import { catchError, Observable, of, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
-import { GuestTerms, IpServiceResponse } from '@hcworkspace/vendorweb3d/shared/model';
+import { GuestTerms } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',

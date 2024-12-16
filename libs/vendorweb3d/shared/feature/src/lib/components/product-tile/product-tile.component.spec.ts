@@ -2,7 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
 import { ProductTileType, VirtualProduct, ProductTilePosition } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 const MOCK_ITEM: VirtualProduct = {
   data: {
@@ -28,6 +29,7 @@ describe('ProductTileComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductTileComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
