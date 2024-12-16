@@ -72,7 +72,7 @@ describe('ViewsEffects', () => {
   describe('loadViews$', () => {
     it('should dispatch an action which contains a list of views as payload when the service returns an observable of views', () => {
       effects = TestBed.inject(ViewsEffects);
-      const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
+      const viewsService = TestBed.inject(ViewsService) as jest.Mocked<ViewsService>;
       const views: View[] = testViews;
 
       const action = ViewsActions.loadViews({ estimateJobId: 'estimate-1' });
@@ -80,7 +80,7 @@ describe('ViewsEffects', () => {
 
       actions$ = hot('-a', { a: action });
       const response = cold('-a|', { a: views });
-      spyOn(viewsService, 'getViewsForEstimate').and.returnValue(response);
+      jest.spyOn(viewsService, 'getViewsForEstimate').mockReturnValue(response);
 
       const expected = cold('--b', { b: outcome });
       expect(effects.loadViews$).toBeObservable(expected);
@@ -88,14 +88,14 @@ describe('ViewsEffects', () => {
 
     it('should dispatch a load views failure action when the service returns an error', () => {
       effects = TestBed.inject(ViewsEffects);
-      const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
+      const viewsService = TestBed.inject(ViewsService) as jest.Mocked<ViewsService>;
       const action = ViewsActions.loadViews({ estimateJobId: 'estimate-1' });
       const error = 'Network communication error';
       const outcome = ViewsActions.loadViewsFailure();
 
       actions$ = hot('-a', { a: action });
       const response = cold('-#|', {}, error);
-      spyOn(viewsService, 'getViewsForEstimate').and.returnValue(response);
+      jest.spyOn(viewsService, 'getViewsForEstimate').mockReturnValue(response);
 
       const expected = cold('--b', { b: outcome });
       expect(effects.loadViews$).toBeObservable(expected);
@@ -108,7 +108,7 @@ describe('ViewsEffects', () => {
       const mockView = testViews[0];
       const mockCreatedView = testViews[0];
       actions$ = hot('a', { a: ViewsActions.createPinnedView({ view: mockView }) });
-      const serviceSpy = spyOn(viewsService, 'createPinnedView').and.returnValue(<any>of(mockCreatedView));
+      const serviceSpy = jest.spyOn(viewsService, 'createPinnedView').mockReturnValue(<any>of(mockCreatedView));
       effects = TestBed.inject(ViewsEffects);
 
       expect(effects.savePinnedView$).toBeObservable(
@@ -123,7 +123,7 @@ describe('ViewsEffects', () => {
 
     it('should dispatch a save view failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(ViewsEffects);
-      const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
+      const viewsService = TestBed.inject(ViewsService) as jest.Mocked<ViewsService>;
 
       const view: View = testViews[0];
       const error = 'Network communication error';
@@ -133,7 +133,7 @@ describe('ViewsEffects', () => {
       const response = cold('-#|', {}, error);
       const expected = cold('--b', { b: outcome });
 
-      spyOn(viewsService, 'createPinnedView').and.returnValue(response);
+      jest.spyOn(viewsService, 'createPinnedView').mockReturnValue(response);
 
       expect(effects.savePinnedView$).toBeObservable(expected);
     });
@@ -145,7 +145,7 @@ describe('ViewsEffects', () => {
       const mockView = testViews[0];
       const mockCreatedView = testViews;
       actions$ = hot('a', { a: ViewsActions.deletePinnedView({ view: mockView }) });
-      const serviceSpy = spyOn(viewsService, 'deletePinnedView').and.returnValue(of(mockCreatedView));
+      const serviceSpy = jest.spyOn(viewsService, 'deletePinnedView').mockReturnValue(of(mockCreatedView));
       effects = TestBed.inject(ViewsEffects);
 
       expect(effects.deletePinnedView$).toBeObservable(
@@ -160,7 +160,7 @@ describe('ViewsEffects', () => {
 
     it('should dispatch a delete pinned view failure action when service returns an error and should notify the user', () => {
       effects = TestBed.inject(ViewsEffects);
-      const viewsService = TestBed.inject(ViewsService) as jasmine.SpyObj<ViewsService>;
+      const viewsService = TestBed.inject(ViewsService) as jest.Mocked<ViewsService>;
 
       const view: View = <any>testViews;
       const error = 'Network communication error';
@@ -170,7 +170,7 @@ describe('ViewsEffects', () => {
       const response = cold('-#|', {}, error);
       const expected = cold('--b', { b: outcome });
 
-      spyOn(viewsService, 'deletePinnedView').and.returnValue(response);
+      jest.spyOn(viewsService, 'deletePinnedView').mockReturnValue(response);
 
       expect(effects.deletePinnedView$).toBeObservable(expected);
     });
