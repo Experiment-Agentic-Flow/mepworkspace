@@ -40,7 +40,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { updateItemType } from 'libs/livecount/quantity-takeoff/data-access/src/lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -245,18 +244,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.selectedView = selectedView;
         this.sessionStorage.set(USER_SELECTED_VIEW, selectedView.name);
         this.updateGridState();
-      });
-
-    this.stateService.createdView$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((createdView) => !!createdView && createdView.id !== this.defaultView.id)
-      )
-      .subscribe((createdView) => {
-        const message = this.translocoService.translate('quantityTakeoffFeature.views.viewSavedSuccessfully', {
-          viewName: createdView.name,
-        });
-        this.toastService.success(message);
       });
 
     this.stateService.isGridViewUpdated$
@@ -728,11 +715,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private handlePropertiesColumnConfigurations(currentVisibleColumns: string[], visibleListColumn: string[]) {
-    let propertiesToRemove = currentVisibleColumns.filter((columnName) => columnName.includes(','));
+    const propertiesToRemove = currentVisibleColumns.filter(
+      (columnName) => !visibleListColumn.includes(columnName)  && is3DProperty(columnName));
     if (propertiesToRemove.length > 0) {
       this.removeColumnConfiguration(propertiesToRemove);
     }
-    let propertiesToAdd = visibleListColumn.filter((columnName) => columnName.includes(','));
+
+    const propertiesToAdd = visibleListColumn.filter(
+      (columnName) => !currentVisibleColumns.includes(columnName)  && is3DProperty(columnName));
     if (propertiesToAdd.length > 0) {
       this.addColumnConfiguration(propertiesToAdd);
     }
@@ -807,7 +797,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let visibleColumnsInView = this.selectedView.gridConfig?.columns
         .filter((col) => col.visible)
         .map((column) => {
-          return { text: column.name.includes(',') ? column.name : column.caption, id: column.name };
+          return { text: is3DProperty(column.name) ? column.name : column.caption, id: column.name };
         });
       this.visibleColumnsListChange$.next(visibleColumnsInView);
     } else {
@@ -889,4 +879,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
     });
   }
+}
+
+function is3DProperty(property?: string): boolean {
+  return property?.includes(',') ?? false;
 }

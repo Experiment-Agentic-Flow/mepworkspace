@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject, takeUntil, tap } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
-import { SxmobileRequisitionsFacade } from "@hcworkspace/sxmobile/requisitions/data-access";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
+import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-requisitions',
@@ -32,8 +33,10 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
 
-  constructor(private requisitionsFacade: SxmobileRequisitionsFacade,
-              private projectFacade: SxmobileProjectsFacade
+  constructor(
+    private requisitionsFacade: SxmobileRequisitionsFacade,
+    private projectFacade: SxmobileProjectsFacade,
+    private router: Router
   ) {
     this.requisitionItems$ = this.requisitionsFacade.getRequisitionItems$;
   }
@@ -94,5 +97,11 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.paginationDetails.pageNumber = event.detail;
 
     this.loadRequisitions();
+  }
+
+  onItemClick(requisitionId: string) {
+    this.requisitionsFacade.setSelectedRequisitionId(requisitionId);
+
+    this.router.navigate(['requisitions', requisitionId]);
   }
 }
