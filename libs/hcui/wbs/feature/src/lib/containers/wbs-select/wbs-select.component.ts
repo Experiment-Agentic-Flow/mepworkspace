@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -14,15 +14,14 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
-  constructor(
-    private hcuiEstimatesApi: HcuiEstimatesApi,
-    private wbsFacade: WbsFacade,
-    private translocoService: TranslocoService
-  ) {}
+  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private wbsFacade = inject(WbsFacade);
+  private translocoService = inject(TranslocoService);
+  private readonly wbsNodes = this.wbsFacade.wbsNodes();
+
   wbsTreeList: WorkBreakdownTree[] = [];
   wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
   noWbsTagsFoundText: string;
-  readonly wbsNodes = this.wbsFacade.wbsNodes();
 
   ngOnInit(): void {
     this.wbsTreeList = this.hcuiEstimatesApi
@@ -37,7 +36,7 @@ export class WbsSelectComponent {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
   }
 
-  getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
+  private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
     const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
     if (wbsTags.length === 0) {
       this.noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
