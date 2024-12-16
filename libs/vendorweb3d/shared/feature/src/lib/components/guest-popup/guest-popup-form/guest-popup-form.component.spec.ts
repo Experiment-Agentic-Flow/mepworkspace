@@ -81,7 +81,7 @@ describe('GuestPopupFormComponent', () => {
     expect(component.email).toBeDefined();
     expect(component.companyName).toBeDefined();
     expect(component.termsAgreement).toBeDefined();
-    expect(component.altcha).toBeDefined();
+    expect(component.challenge).toBeDefined();
   });
 
   it('should submit the form and handle response', () => {
@@ -103,7 +103,7 @@ describe('GuestPopupFormComponent', () => {
       email: 'invalid-email',
       companyName: '',
       termsAgreement: false,
-      altcha: '',
+      challenge: '',
     });
     guestTermsService.setGuestTerms.mockReturnValue(of(mockHttpErrorResponse));
     component.onSubmit();
@@ -112,15 +112,15 @@ describe('GuestPopupFormComponent', () => {
     expect(guestTermsService.setTermsComplete).not.toHaveBeenCalled();
   });
 
-  it('should set altcha value when onAltchaComplete is called with verified state', () => {
+  it('should set challenge value when onAltchaComplete is called with verified state', () => {
     const event = { detail: { state: 'verified', payload: 'test-payload' } };
     component.onAltchaComplete(event);
-    expect(component.altcha.value).toBe('test-payload');
+    expect(component.challenge.value).toBe('test-payload');
   });
 
-  it('should not set altcha value when onAltchaComplete is called with non-verified state', () => {
+  it('should not set challenge value when onAltchaComplete is called with non-verified state', () => {
     const event = { detail: { state: 'unverified', payload: 'test-payload' } };
     component.onAltchaComplete(event);
-    expect(component.altcha.value).toBeNull();
+    expect(component.challenge.value).toBeNull();
   });
 });
