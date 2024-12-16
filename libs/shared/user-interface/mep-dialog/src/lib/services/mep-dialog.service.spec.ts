@@ -28,6 +28,7 @@ describe('MepDialogService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -56,7 +57,7 @@ describe('MepDialogService', () => {
 
   describe('customDialog', () => {
     it('should call open on the dialog service with given options', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
       const options: MEPDialogOptions = {
         title: 'title',
         message: 'message',
@@ -94,7 +95,7 @@ describe('MepDialogService', () => {
 
   describe('deleteConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.deleteConfirmation();
 
@@ -121,7 +122,7 @@ describe('MepDialogService', () => {
 
   describe('quitEditingConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.quitEditingConfirmation();
 
@@ -148,7 +149,7 @@ describe('MepDialogService', () => {
 
   describe('quitCreatingConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.quitCreatingConfirmation();
 
@@ -175,7 +176,7 @@ describe('MepDialogService', () => {
 
   describe('cancelWarningConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.cancelWarningConfirmation();
 
@@ -202,7 +203,7 @@ describe('MepDialogService', () => {
 
   describe('discardChangesConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.discardChangesConfirmation();
 
