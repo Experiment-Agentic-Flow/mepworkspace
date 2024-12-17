@@ -356,25 +356,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'attachments',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              rows?.length > 0
-                ? this.translocoService.translate('estimateTakeoffFeature.attachmentsButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledAttachmentsButtonTooltip')
-            )
-          ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.openAttachmentsPanel();
-        },
-        visible: false,
-        templateCssClass: 'theme-input-icon ticons ticons-attach_file action-icon',
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
         id: 'replace',
         disableItem$: this.selectedRows
           .asObservable()
