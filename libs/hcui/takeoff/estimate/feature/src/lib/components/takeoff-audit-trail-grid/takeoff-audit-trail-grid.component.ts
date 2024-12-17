@@ -52,7 +52,6 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
-//import { toObservable } from '@angular/core/rxjs-interop';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
@@ -145,23 +144,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
-
-    // effect(() => {
-    //   if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
-    //     //this.onToggleSpinner(false);
-    //     this.clearRowSelection();
-    //     this.refreshGrid();        
-    //   }
-    // });
-
-    // effect(() => {
-    //   if (this.estimateTakeoffFacade.startDuplicateEstimateLineItems()) {
-    //     this.onToggleSpinner(true);
-    //   }
-    // });
-
-    // const isDuplicateInProgress = computed(() => this.estimateTakeoffFacade.isDuplicateInProgress());
-    // this.isSpinnerVisible$ = toObservable(isDuplicateInProgress);
   }
 
   @HostListener('window:resize', ['$event'])
@@ -435,8 +417,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
-          //this.duplicateSelectedRow();
+          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();          
         },
         visible: this.isDuplicateRowAuditTrail,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -911,8 +892,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private duplicateMultipleItems() {
     const selectedItems = this.cloneSelectedRows();
-    this.selectedItemsSignalService.setSelectedItems(selectedItems);
-    //this.estimateTakeoffFacade.duplicateSelectedEstimateLineItems(selectedItems);
+    this.selectedItemsSignalService.setSelectedItems(selectedItems);    
     this.isMultipleDuplicateItemsPopUpVisible.emit(true);
   }
 

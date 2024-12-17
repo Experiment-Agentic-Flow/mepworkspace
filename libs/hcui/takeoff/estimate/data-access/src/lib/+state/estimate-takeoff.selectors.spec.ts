@@ -21,7 +21,7 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getIsLineItemDuplicated() should return the value of 'isEstimateItemDuplicated'", () => {
+  it("getIsDuplicateSuccessfully() should return the value of 'isEstimateItemDuplicated'", () => {
     const storeState = { estimateTakeoff: { isDuplicateSuccessfully: true } };
     const result = estimateTakeoffQuery.getIsDuplicateSuccessfully(storeState);
 
