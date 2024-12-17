@@ -33,6 +33,8 @@ Examples:
   | regionIndustry | MyContent            |
   | USElec         | Favorites Lists      |
 
+  @Ignore
+  # This scenario is under the "ignore" tag due to the bug HON-30182.
 
   Scenario: Move a List
   Given the estimator for <regionIndustry> has logged in

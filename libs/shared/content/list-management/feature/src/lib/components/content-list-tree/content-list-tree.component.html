@@ -2,7 +2,7 @@
 <div class="separator"></div>
 <mep-manage-content-list
   *ngIf="isManageListPopUpVisible"
-  [selectedList]="selectedList"
+  [selectedList]="selectedList()"
   [isEditModeEnabled]="isEditModeEnabled"
   (closePopup)="onClosePopup()"
   (listAdded)="onListAdded($event)"
@@ -11,14 +11,14 @@
 </mep-manage-content-list>
 <div
   id="contentListTreeView"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="isSpinnerVisible()"
   mepSpinnerSize="medium"
   mepSpinnerPosition="centre"
 >
   <dx-tree-list
     #treeList
     id="contentListTree"
-    [dataSource]="contentListTreeDataSource"
+    [dataSource]="contentListTreeDataSource()"
     [noDataText]="noDataText"
     [disabled]="isSanitizedContentShown()"
     keyExpr="id"
@@ -26,7 +26,7 @@
     hasItemsExpr="hasChildren"
     [showColumnHeaders]="false"
     [autoNavigateToFocusedRow]="true"
-    [selectedRowKeys]="selectedRowKeys"
+    [selectedRowKeys]="selectedRowKeys()"
     [expandedRowKeys]="expandedRowKeys"
     focusedRowEnabled="true"
     (onSelectionChanged)="onSelectionChanged($event)"

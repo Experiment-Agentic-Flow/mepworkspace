@@ -26,7 +26,6 @@ export abstract class FeatureFlagsApi {
   featureCalculationsStateMachine$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
-  featureDevTypicalsGraphicalTakeoff$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys

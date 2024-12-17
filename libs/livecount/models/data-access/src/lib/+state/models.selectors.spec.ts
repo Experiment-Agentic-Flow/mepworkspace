@@ -1,6 +1,7 @@
 import { cloneDeep } from 'lodash';
 import { MODELS_FEATURE_KEY, ModelsState, initialState } from './models.reducer';
 import { ModelsQuery } from './models.selectors';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('models selectors', () => {
   let modelsState: ModelsState;
@@ -97,5 +98,60 @@ describe('models selectors', () => {
     ];
     const results = ModelsQuery.getModel3DProperties(storeState);
     expect(results).toEqual(modelsState.properties);
+  });
+  it('getTemplates() should return the list of templates', () => {
+    modelsState.templates = [
+      {
+        id: 'templateId1',
+        name: 'templateName1',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: MappingQuantities.netVolume,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: MappingQuantities.bottomSurfaceArea,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      },
+      {
+        id: 'templateId2',
+        name: 'templateName2',
+        itemTypes: ['floor'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: MappingQuantities.netVolume,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: MappingQuantities.bottomSurfaceArea,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      },
+    ];
+    const results = ModelsQuery.getTemplates(storeState);
+    expect(results.length).toBe(2);
+    expect(results).toEqual(modelsState.templates);
+  });
+
+  it('getTemplatesLoaded() should return the templates load status', () => {
+    modelsState.templatesLoaded = true;
+    const results = ModelsQuery.getTemplatesLoaded(storeState);
+    expect(results).toBe(true);
   });
 });
