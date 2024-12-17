@@ -8,7 +8,6 @@ import { TransformMatrix } from "./drawing-model"
     transformMatrix?: TransformMatrix;
     estimateId: string;
     status?: VersionDrawingRequestStatus;
-    originalDrawingRotation?: number;
 }
 
 export enum VersionDrawingRequestStatus {
