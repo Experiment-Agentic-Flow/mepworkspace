@@ -563,7 +563,7 @@ export class RepriceCostLibraryItem {
     valueToTextMap?: any,
     displayAsIcon?: boolean
   ): ColumnInfo {
-    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, format);
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, "", format);
 
     columnInfo.label = label;
     columnInfo.valueToTextMap = valueToTextMap;

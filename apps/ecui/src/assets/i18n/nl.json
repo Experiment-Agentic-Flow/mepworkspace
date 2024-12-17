@@ -540,6 +540,14 @@
       "noCostLibrariesFound": "nl - No other Cost Libraries found",
       "merge": "nl - Merge"
     },
+    "variableChoices": {
+      "columns": {
+        "value": "nl - Value",
+        "name": "Naam"
+      },
+      "choiceTableTitle": "nl - Choices (optional)",
+      "addChoiceButton": "nl - Add Choice"
+    },    
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "nl - Assembly Members",
@@ -564,6 +572,7 @@
       "initialValueColumnLabel": "nl - Init",
       "minimumColumnLabel": "nl - Min",
       "maximumColumnLabel": "nl - Max",
+      "choicesColumnLabel": "nl - Choices",      
       "addMemberButtonText": "nl - Add Member",
       "addVariableButtonText": "nl - Add Variable",
       "assemblyNamePlaceholder": "nl - Name your assembly",

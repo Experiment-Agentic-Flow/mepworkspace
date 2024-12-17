@@ -904,7 +904,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData = 'formula 1';
+    component.assembly.formulaMetaData = '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
 
     let member1 = new AssemblyMember();
     member1.id = undefined;
