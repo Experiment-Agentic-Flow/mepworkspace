@@ -9,7 +9,6 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable } from 'rxjs';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
@@ -20,8 +19,8 @@ export class EstimateTakeoffFacade {
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
-  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
-  isDuplicatedSuccessfully  = toSignal(this.isLineItemDuplicated$); 
+  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicateSuccessfully);
+  isDuplicateSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicateSuccessfully);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
@@ -36,12 +35,6 @@ export class EstimateTakeoffFacade {
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
-
-  duplicateEstimateLineItemsSuccess = toSignal(
-    this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateEstimateLineItemsSuccess))
-  );
-
-  startDuplicateEstimateLineItems = toSignal(this.actions$.pipe(ofType(EstimateTakeoffActions.duplicateEstimateLineItems)));
 
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
@@ -69,7 +62,6 @@ export class EstimateTakeoffFacade {
   deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
-
 
   duplicateAssembly(assembly: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));

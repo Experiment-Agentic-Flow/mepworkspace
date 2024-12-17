@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimateTakeoffState } from './estimate-takeoff.reducer';
+import { get } from 'jquery';
 
 // Lookup the 'EstimateTakeoff' feature state managed by NgRx
 export const getEstimateTakeoffState = createFeatureSelector<EstimateTakeoffState>('estimateTakeoff');
@@ -14,9 +15,9 @@ export const getIsLineItemCreated = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemCreated
 );
 
-export const getIsLineItemDuplicated = createSelector(
+export const getIsDuplicateSuccessfully = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isEstimateItemDuplicated
+  (state: EstimateTakeoffState) => state.isDuplicateSuccessfully
 );
 
 export const getIsLineItemQuantityUpdated = createSelector(
@@ -64,7 +65,7 @@ export const estimateTakeoffQuery = {
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,
-  getIsLineItemDuplicated,
+  getIsDuplicateSuccessfully,
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,

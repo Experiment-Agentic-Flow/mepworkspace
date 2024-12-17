@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, inject, Input, Output, signal } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -25,27 +25,25 @@ export class TakeoffMultipleDuplicateItemsComponent {
   @Input() visible: boolean;
   @Output() isPopUpOpen = new EventEmitter<boolean>();
   @Output() duplicationSuccess = new EventEmitter();
-  // isBusy = false;
-  //isBusy = computed(() => this.estimateTakeoffFacade.isDuplicatedSuccessfully());
+  private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
+  private readonly estimateApi = inject(EstimatesApi);
+  private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
+  //isBusy = signal(false);
 
   isBusy = computed(() => {
-    const isDuplicated = this.estimateTakeoffFacade.isDuplicatedSuccessfully();
+    const isDuplicated = this.estimateTakeoffFacade.isDuplicateSuccessfully();
     if (isDuplicated) {
       console.log('Duplicated successfully');
       this.closePopUp();
       this.duplicationSuccess.emit();
     }
-    return !isDuplicated;
+    return !isDuplicated && this.visible;
   });
-
-  private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
-  private readonly estimateApi = inject(EstimatesApi);
-  private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
 
   constructor() {
     // effect(() => {
     //   if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
-    //     this.isBusy = true;
+    //     this.isBusy.set(false);
     //     this.closePopUp();
     //     this.duplicationSuccess.emit();
     //   }
@@ -66,6 +64,8 @@ export class TakeoffMultipleDuplicateItemsComponent {
       this.estimateApi.selectedEstimateId(),
       selectedEstimateLineItems
     );
+
+    //this.isBusy.set(true);
     // this.isBusy = true;
     //this.isPopUpOpen.emit(false);
   }

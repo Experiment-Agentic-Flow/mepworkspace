@@ -10,7 +10,7 @@ export interface EstimateTakeoffState {
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
-  isEstimateItemDuplicated: boolean;
+  isDuplicateSuccessfully: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
@@ -28,7 +28,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
-  isEstimateItemDuplicated: false,
+  isDuplicateSuccessfully: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
@@ -83,7 +83,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.duplicateAssembly.type: {
       state = {
         ...state,
-        isEstimateItemDuplicated: false,
+        isDuplicateSuccessfully: false,
         isEstimateItemError: false,
       };
       break;
@@ -92,40 +92,26 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        isEstimateItemDuplicated: true,
+        isDuplicateSuccessfully: true,
         isEstimateItemError: false,
       };
       break;
     }
+    case EstimateTakeoffActions.duplicateEstimateLineItems.type:
     case EstimateTakeoffActions.duplicateEstimateLineItem.type: {
       state = {
         ...state,
-        isEstimateItemDuplicated: false,
+        isDuplicateSuccessfully: false,
         isEstimateItemError: false,
       };
       break;
     }
+    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type:
     case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        isEstimateItemDuplicated: true,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateEstimateLineItems.type: {
-      state = {
-        ...state,
-        isEstimateItemDuplicated: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type: {
-      state = {
-        ...state,
-        isEstimateItemDuplicated: true,
+        isDuplicateSuccessfully: true,
         isEstimateItemError: false,
       };
       break;
