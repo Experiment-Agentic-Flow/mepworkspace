@@ -21,7 +21,7 @@ export class WbsSelectComponent {
 
   wbsTreeList: WorkBreakdownTree[] = [];
   wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
-  noWbsTagsFoundText: string;
+  noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
 
   ngOnInit(): void {
     this.wbsTreeList = this.hcuiEstimatesApi
@@ -38,9 +38,6 @@ export class WbsSelectComponent {
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
     const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
-    if (wbsTags.length === 0) {
-      this.noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
-    }
     return wbsTags;
   }
 }
