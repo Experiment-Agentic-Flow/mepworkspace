@@ -111,7 +111,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   onShowOverlayClicked(e) {
     const overlay = e.show === true ? this.overlaysForDrawing.find((x) => x.id === e.overlayId) : null;
-    
     this.setCurrentOverlay(overlay ? overlay : null);
   }
 
