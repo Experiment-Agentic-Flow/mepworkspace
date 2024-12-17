@@ -20,7 +20,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import * as $ from 'jquery';
+import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
