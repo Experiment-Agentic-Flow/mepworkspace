@@ -410,6 +410,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     this.isOnSubmit = true;
 
+    //checking if the form is invalid or the "Enter" key was already pressed to not create multiple estimates
     if (this.isEstimateDataFormInvalid() || this.isEnterPressed) {
       return;
     }
