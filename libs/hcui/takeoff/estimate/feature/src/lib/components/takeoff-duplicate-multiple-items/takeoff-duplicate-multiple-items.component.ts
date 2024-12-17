@@ -8,11 +8,11 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({
-  selector: 'mep-takeoff-multiple-duplicate-items',
+  selector: 'mep-takeoff-duplicate-multiple-items',
   standalone: true,
   imports: [CommonModule, DxPopupModule, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
-  templateUrl: './takeoff-multiple-duplicate-items.component.html',
-  styleUrl: './takeoff-multiple-duplicate-items.component.scss',
+  templateUrl: './takeoff-duplicate-multiple-items.component.html',
+  styleUrl: './takeoff-duplicate-multiple-items.component.scss',
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -21,7 +21,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
     },
   ],
 })
-export class TakeoffMultipleDuplicateItemsComponent {
+export class TakeoffDuplicateMultipleItemsComponent {
   @Input() visible: boolean;
   @Output() isPopUpOpen = new EventEmitter<boolean>();
   @Output() duplicationSuccess = new EventEmitter();

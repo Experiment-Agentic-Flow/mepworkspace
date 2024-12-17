@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffMultipleDuplicateItemsComponent } from './takeoff-multiple-duplicate-items.component';
+import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-multiple-items.component';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -8,9 +8,9 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { signal } from '@angular/core';
 
-describe('TakeoffMultipleDuplicateItemsComponent', () => {
-  let component: TakeoffMultipleDuplicateItemsComponent;
-  let fixture: ComponentFixture<TakeoffMultipleDuplicateItemsComponent>;
+describe('TakeoffDuplicateMultipleItemsComponent', () => {
+  let component: TakeoffDuplicateMultipleItemsComponent;
+  let fixture: ComponentFixture<TakeoffDuplicateMultipleItemsComponent>;
   let estimateTakeoffFacade: EstimateTakeoffFacade;
   let estimateApi: EstimatesApi;
   let selectedItemsSignalService: SelectedItemsSignalService;
@@ -49,7 +49,7 @@ describe('TakeoffMultipleDuplicateItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TakeoffMultipleDuplicateItemsComponent,
+        TakeoffDuplicateMultipleItemsComponent,
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
@@ -61,7 +61,7 @@ describe('TakeoffMultipleDuplicateItemsComponent', () => {
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(TakeoffMultipleDuplicateItemsComponent);
+    fixture = TestBed.createComponent(TakeoffDuplicateMultipleItemsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }

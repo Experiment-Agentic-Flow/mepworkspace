@@ -14,8 +14,8 @@ import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/esti
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { TakeoffMultipleDuplicateItemsComponent } from '../takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -89,7 +89,7 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(TakeoffAuditTrailAttachmentsComponent),
         MockComponent(EditAssemblyPanelComponent),
-        MockComponent(TakeoffMultipleDuplicateItemsComponent),
+        MockComponent(TakeoffDuplicateMultipleItemsComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
@@ -360,8 +360,8 @@ describe('TakeoffAuditTrailComponent', () => {
         fixture.detectChanges();
 
         const multipleDuplicateItemsPopUp = fixture.debugElement
-          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
-          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+          .query(By.directive(TakeoffDuplicateMultipleItemsComponent))
+          .injector.get(TakeoffDuplicateMultipleItemsComponent);
 
         expect(multipleDuplicateItemsPopUp.visible).toBeTruthy();
       });
@@ -374,8 +374,8 @@ describe('TakeoffAuditTrailComponent', () => {
         fixture.detectChanges();
 
         const multipleDuplicateItemsPopUp = fixture.debugElement
-          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
-          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+          .query(By.directive(TakeoffDuplicateMultipleItemsComponent))
+          .injector.get(TakeoffDuplicateMultipleItemsComponent);
 
         expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
       });
@@ -400,8 +400,7 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(clearRowSelectionSpy).toHaveBeenCalled();
       expect(takeoffFacade.resetDuplicateSuccessfully).toHaveBeenCalled();
     });
-
-  })
+  });
 
   describe('Replace takeoff', () => {
     it('should refresh audit trail item grid and clear the row selection when onReplacementSuccess() is called', () => {
