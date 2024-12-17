@@ -1,3 +1,3 @@
-export enum ProductCartPosition {
+export enum ProductCardPosition {
   Absolute = 'absolute',
 }

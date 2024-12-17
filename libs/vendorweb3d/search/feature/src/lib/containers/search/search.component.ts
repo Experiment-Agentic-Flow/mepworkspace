@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
-import { CartViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductsViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
@@ -42,8 +42,8 @@ export class SearchComponent implements OnInit {
   listColumnCount: number = LIST_COLUMN_COUNT;
   columnsCount: number;
 
-  cartViewTypes = CartViewTypes;
-  cartViewType: string = CartViewTypes.gridView;
+  productsViewTypes = ProductsViewTypes;
+  productsViewType: string = ProductsViewTypes.GridView;
   containerWidth: number;
 
   pageNumber = 1;
@@ -297,8 +297,8 @@ export class SearchComponent implements OnInit {
     this.popupControlService.setData(productDetails);
   }
 
-  toggleCartView(viewType: string): void {
-    this.cartViewType = viewType;
+  toggleProductsView(viewType: string): void {
+    this.productsViewType = viewType;
     this.getColumnCount();
   }
 
@@ -307,6 +307,6 @@ export class SearchComponent implements OnInit {
   }
 
   private getColumnCount(): void {
-    this.columnsCount = this.cartViewType === this.cartViewTypes.gridView ? this.gridColumnCount : this.listColumnCount;
+    this.columnsCount = this.productsViewType === this.productsViewTypes.GridView ? this.gridColumnCount : this.listColumnCount;
   }
 }

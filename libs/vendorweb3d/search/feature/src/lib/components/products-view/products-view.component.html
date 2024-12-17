@@ -8,23 +8,23 @@
     (scroll)="onScroll($event)"
   >
     <div [style.height.px]="totalHeight" class="grid-container">
-      <ng-container *ngIf="cartViewType === cartViewTypes.gridView">
+      <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
         <mep-product-tile
           *ngFor="let item of virtualItems"
           [item]="item"
           [type]="ProductTileType.Search"
-          [position]="ProductCartPosition.Absolute"
+          [position]="ProductCardPosition.Absolute"
           [itemHeight]="config.itemHeight"
           [margin]="config.margin"
           (productClicked)="onProductClick($event)"
         ></mep-product-tile>
       </ng-container>
 
-      <ng-container *ngIf="cartViewType === cartViewTypes.listView">
+      <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
         <mep-product-list-item
           *ngFor="let item of virtualItems"
           [item]="item"
-          [position]="ProductCartPosition.Absolute"
+          [position]="ProductCardPosition.Absolute"
           [itemHeight]="config.itemHeight"
           [margin]="config.margin"
           (productClicked)="onProductClick($event)"

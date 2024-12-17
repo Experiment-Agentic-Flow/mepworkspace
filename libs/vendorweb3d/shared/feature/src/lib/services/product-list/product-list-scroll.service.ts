@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProductCartConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductCardConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +12,7 @@ export class ProductListScrollService {
   private margin: number;
   private itemsLength: number;
 
-  public init(config: ProductCartConfig, itemsLength: number, columns: number) {
+  public init(config: ProductCardConfig, itemsLength: number, columns: number) {
     this.itemHeight = config.itemHeight + config.margin;
     this.itemWidth = config.itemWidth;
     this.columns = columns;

@@ -20,7 +20,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
-import { ProductsCartComponent } from './components/product-cart/products-cart.component';
+import { ProductsViewComponent } from './components/products-view/products-view.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -67,7 +67,7 @@ export const searchRoutes: Route[] = [
     SearchComponent,
     TreeViewComponent,
     FiltersComponent,
-    ProductsCartComponent,
+    ProductsViewComponent,
     NoResultsComponent,
     FilterItemComponent,
     ToolbarComponent,
