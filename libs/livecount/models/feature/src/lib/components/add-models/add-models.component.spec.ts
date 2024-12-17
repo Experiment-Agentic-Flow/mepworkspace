@@ -10,15 +10,17 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { of } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
+import { FeatureFlags } from 'libs/livecount/models/models-flags';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
   let modelsFacade: jasmine.SpyObj<ModelsFacade>;
   let estimatesApiStub = MockService(EstimatesApi);
+  let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
@@ -33,9 +35,9 @@ describe(AddModelsComponent.name, () => {
     modelsFacade = MockService(ModelsFacade) as jasmine.SpyObj<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
-
+    featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
+      getFlagStatus: () => featureFlagSignalMock,
     });
 
     await TestBed.configureTestingModule({
@@ -76,39 +78,7 @@ describe(AddModelsComponent.name, () => {
     createComponent();
     expect(component).toBeTruthy();
   });
-
-  it('should set templates from modelsFacade on ngOnInit', () => {
-    const mockTemplates = [
-      {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: MappingQuantities.netVolume,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: MappingQuantities.bottomSurfaceArea,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      },
-    ];
-    modelsFacade.templates$ = of(mockTemplates);
-
-    createComponent();
-    component.ngOnInit();
-
-    expect(component.templates).toEqual(mockTemplates);
-  });
-
+  
   describe('addModel()', () => {
     it('should read the selected file and add model', fakeAsync(() => {
       createComponent();
@@ -158,62 +128,55 @@ describe(AddModelsComponent.name, () => {
       processModelSpy = spyOn(component, 'processModel');
     });
 
-    it('should be shown when add model is clicked',  async () => {
-      await component.addModel(['Assembly Code,Identity Data']);
-
-      expect(dialogSpy).toHaveBeenCalledWith(SaveTemplateComponent, { width: '550px' });
-    });
-
-    describe('when "Save Template" button is clicked (indicates a truthy value being returned from prompt)', () => {
-      const templateName = 'templateName';
+    describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is disabled`, () => {
       beforeEach(() => {
-        dialogSpy.and.returnValue({ afterClosed$: of(templateName) } as DialogRef);
-        component.selectedItemTypes = ['wall'];
-        component.selectedProperties = [
-          {
-            id: 'Assembly Code,Identity Data',
-            name: 'Assembly Code',
-            setName: 'Identity Data',
-            type: 'string',
-          },
-          {
-            id: 'NetSurfaceArea,Trimble Connect Quantity Data',
-            name: 'NetSurfaceArea',
-            setName: 'Trimble Connect Quantity Data',
-            type: 'areaMeasure',
-          },
-          {
-            id: 'NetVolume,Trimble Connect Quantity Data',
-            name: 'NetVolume',
-            setName: 'Trimble Connect Quantity Data',
-            type: 'volumeMeasure',
-          },
-        ];
-        component.mappedQuantities = [
-          {
-            quantityName: MappingQuantities.netVolume,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: MappingQuantities.bottomSurfaceArea,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ];
+        featureFlagSignalMock.set(false);
       });
 
-      it('should save template', async () => {
+      it(`should NOT be shown when add model is clicked`,  async () => {
         await component.addModel(['Assembly Code,Identity Data']);
+  
+        expect(dialogSpy).not.toHaveBeenCalled();
+      });
+    });
 
-        expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
-          id: null,
-          name: templateName,
-          itemTypes: ['wall'],
-          modelProperties: [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
-          ],
-          quantityMappings: [
+    describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is enabled`, () => {
+      beforeEach(() => {
+        featureFlagSignalMock.set(true);
+      });
+
+      it(`should be shown when add model is clicked`,  async () => {
+        await component.addModel(['Assembly Code,Identity Data']);
+  
+        expect(dialogSpy).toHaveBeenCalledWith(SaveTemplateComponent, { width: '550px' });
+      });
+  
+      describe('when "Save Template" button is clicked (indicates a truthy value being returned from prompt)', () => {
+        const templateName = 'templateName';
+        beforeEach(() => {
+          dialogSpy.and.returnValue({ afterClosed$: of(templateName) } as DialogRef);
+          component.selectedItemTypes = ['wall'];
+          component.selectedProperties = [
+            {
+              id: 'Assembly Code,Identity Data',
+              name: 'Assembly Code',
+              setName: 'Identity Data',
+              type: 'string',
+            },
+            {
+              id: 'NetSurfaceArea,Trimble Connect Quantity Data',
+              name: 'NetSurfaceArea',
+              setName: 'Trimble Connect Quantity Data',
+              type: 'areaMeasure',
+            },
+            {
+              id: 'NetVolume,Trimble Connect Quantity Data',
+              name: 'NetVolume',
+              setName: 'Trimble Connect Quantity Data',
+              type: 'volumeMeasure',
+            },
+          ];
+          component.mappedQuantities = [
             {
               quantityName: MappingQuantities.netVolume,
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
@@ -222,35 +185,62 @@ describe(AddModelsComponent.name, () => {
               quantityName: MappingQuantities.bottomSurfaceArea,
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
+          ];
+        });
+  
+        it('should save template', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
+            id: null,
+            name: templateName,
+            itemTypes: ['wall'],
+            modelProperties: [
+              'Assembly Code,Identity Data',
+              'NetSurfaceArea,Trimble Connect Quantity Data',
+              'NetVolume,Trimble Connect Quantity Data',
+            ],
+            quantityMappings: [
+              {
+                quantityName: MappingQuantities.netVolume,
+                mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+              },
+              {
+                quantityName: MappingQuantities.bottomSurfaceArea,
+                mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+              },
+            ],
+            groupProperties: ['Assembly Code,Identity Data'],
+          });
+        });
+  
+        it('should process the model', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(processModelSpy).toHaveBeenCalled();
         });
       });
-
-      it('should process the model', async () => {
-        await component.addModel(['Assembly Code,Identity Data']);
-
-        expect(processModelSpy).toHaveBeenCalled();
+  
+      describe('When "Continue without saving" button is clicked (indicates a falsy value being returned from prompt)', () => {
+        beforeEach(async () => {
+          dialogSpy.and.returnValue({ afterClosed$: of(undefined) } as DialogRef);
+        })
+  
+        it('should NOT save template', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(modelsFacade.saveTemplate).not.toHaveBeenCalled();
+        });
+  
+        it('should still process the model', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(processModelSpy).toHaveBeenCalled();
+        });
       });
-    });
+    })
 
-    describe('When "Continue without saving" button is clicked (indicates a falsy value being returned from prompt)', () => {
-      beforeEach(async () => {
-        dialogSpy.and.returnValue({ afterClosed$: of(undefined) } as DialogRef);
-      })
-
-      it('should NOT save template', async () => {
-        await component.addModel(['Assembly Code,Identity Data']);
-
-        expect(modelsFacade.saveTemplate).not.toHaveBeenCalled();
-      });
-
-      it('should still process the model', async () => {
-        await component.addModel(['Assembly Code,Identity Data']);
-
-        expect(processModelSpy).toHaveBeenCalled();
-      });
-    });
+    
   })
 
   describe('Add Model Template Dropdown', () => {

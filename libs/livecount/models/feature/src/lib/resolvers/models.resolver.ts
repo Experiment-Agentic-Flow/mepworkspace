@@ -26,12 +26,6 @@ export class ModelsResolver {
       }
     });
 
-    this.modelsFacade.templatesLoaded$.pipe(take(1)).subscribe((loaded) => {
-      if (!loaded) {
-        this.modelsFacade.getAllTemplates();
-      }
-    });
-
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
       this.router.getCurrentNavigation();
     if (!waitForResolver) return of(true);
