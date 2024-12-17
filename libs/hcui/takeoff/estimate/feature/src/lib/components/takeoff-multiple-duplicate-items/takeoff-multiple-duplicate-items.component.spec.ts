@@ -1,12 +1,44 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffMultipleDuplicateItemsComponent } from './takeoff-multiple-duplicate-items.component';
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { signal } from '@angular/core';
 
 describe('TakeoffMultipleDuplicateItemsComponent', () => {
   let component: TakeoffMultipleDuplicateItemsComponent;
   let fixture: ComponentFixture<TakeoffMultipleDuplicateItemsComponent>;
+  let estimateTakeoffFacade: EstimateTakeoffFacade;
+  let estimateApi: EstimatesApi;
+  let selectedItemsSignalService: SelectedItemsSignalService;
 
   beforeEach(async () => {
+    estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
+      get isDuplicateSuccessfully() {
+        return signal(null);
+      },
+    });
+    spyOnAllFunctions(estimateTakeoffFacade);
+
+    estimateApi = MockService(EstimatesApi, {
+      get selectedEstimateId() {
+        return signal(null);
+      },
+    });
+
+    spyOnAllFunctions(estimateApi);
+
+    selectedItemsSignalService = MockService(SelectedItemsSignalService, {
+      get getSelectedItems() {
+        return signal([]);
+      },
+    });
+
+    spyOnAllFunctions(selectedItemsSignalService);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoModule,
@@ -19,7 +51,12 @@ describe('TakeoffMultipleDuplicateItemsComponent', () => {
         }),
         TakeoffMultipleDuplicateItemsComponent,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' }],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
+        { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: EstimatesApi, useValue: estimateApi },
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+      ],
     }).compileComponents();
   });
 
@@ -34,12 +71,62 @@ describe('TakeoffMultipleDuplicateItemsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should close popup', () => {
-    createComponent();
-    const spy = jest.spyOn(component.isPopUpOpen, 'emit');
+  describe('onClosePopUp', () => {
+    it('should close popup', () => {
+      createComponent();
+      const spy = jest.spyOn(component.isPopUpOpen, 'emit');
 
-    component.closePopUp();
+      component.closePopUp();
 
-    expect(spy).toHaveBeenCalledWith(false);
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onSubmit', () => {
+    it('should call duplicateEstimateLineItems', () => {
+      createComponent();
+
+      jest.spyOn(estimateApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
+      jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue([
+        { id: '1', quantity: 10 },
+        { id: '2', quantity: 20 },
+      ] as EstimateLineItem[]);
+
+      component.onSubmit();
+
+      expect(estimateTakeoffFacade.duplicateEstimateLineItems).toHaveBeenLastCalledWith('estimate_123', [
+        { id: '1', quantity: 10 },
+        { id: '2', quantity: 20 },
+      ]);
+    });
+
+    it('should call close popup when is duplicate successfully', () => {
+      const isDuplicateSuccessfully = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
+
+      createComponent();
+
+      const spy = jest.spyOn(component.isPopUpOpen, 'emit');
+
+      isDuplicateSuccessfully.set(true);
+
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit duplicationSuccess when is duplicate successfully', () => {
+      const isDuplicateSuccessfully = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
+
+      createComponent();
+
+      const spy = jest.spyOn(component.duplicationSuccess, 'emit');
+      isDuplicateSuccessfully.set(true);
+
+      fixture.detectChanges();
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 });
