@@ -1,8 +1,9 @@
+<ng-container *transloco="let t">
 <div *ngIf="{ ways: noOfWays | async, opts: noOfWaysOption | async  } as noOfWaysSettings">
     <div class="modus-text-input"
         *ngIf="noOfWaysSettings.ways !== undefined && noOfWaysSettings.opts !== undefined && noOfWaysSettings.opts !== null">
         <div>
-            <label class="label-text-normal" style="line-height: 32px;">Number Of Ways</label>
+            <label class="label-text-normal" style="line-height: 32px;">{{t('distributionboard.noOfWays.numberOfWays')}}</label>
         </div>
         
         <div class="input-container medium"
@@ -14,6 +15,7 @@
                 onkeypress="return event.charCode >= 48 && event.charCode <= 57"/>
         </div>
         <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
-                class="sub-text error"> {{getNoOfWaysError('Number of ways', noOfWaysSettings.opts!)}}</label>
+                class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts!)}}</label>
     </div>
 </div>
+</ng-container>

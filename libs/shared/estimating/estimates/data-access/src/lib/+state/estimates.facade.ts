@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
@@ -16,6 +17,7 @@ export class EstimatesFacade {
   selectedEstimateLoaded$ = this.store.select(estimatesQuery.getSelectedEstimateLoaded);
   selectedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
+  selectedEstimateId = toSignal(this.selectedEstimateId$);
 
   /**
    * This is the selected estimate's project id.
@@ -41,6 +43,7 @@ export class EstimatesFacade {
   isMetric$ = this.store.select(estimatesQuery.getIsMetric);
   selectedEstimateSubJobs$ = this.store.select(estimatesQuery.getSubJobs);
   selectedSubJob$ = this.store.select(estimatesQuery.getSelectedSubJob);
+  selectedSubJob = toSignal(this.selectedSubJob$);
 
   pendingUpdate$ = this.store.select(estimatesQuery.getPendingUpdate);
   nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);

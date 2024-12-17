@@ -21,6 +21,7 @@ export class ToolbarTemplatesComponent {
 
       if (action.showPopupOnClick) {
         this.activeActionPopupTarget = actionElement;
+        action.isPopupVisible.set(true);
       }
     }
 
@@ -31,9 +32,10 @@ export class ToolbarTemplatesComponent {
     this.toolbarItemClicked.emit(key);
   };
 
-  onActionPopupHidden() {
+  onActionPopupHidden(action: MEPToolbarItem) {
     this.activeItemId = undefined;
     this.activeActionPopupTarget = undefined;
+    action.isPopupVisible.set(false);
   }
 
   onActionPopupShowing(e) {

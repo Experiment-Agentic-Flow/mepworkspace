@@ -2,7 +2,8 @@
   "summary": "Zusammenfassung",
   "pickSuppliers": "Lieferanten auswählen",
   "sendBomText": "Send To Supplier Xchange",
-  "sendBomTooltip": "To send to Supplier Xchange, the estimate must contain items",
+  "sendBomEmptyListTooltip": "To send to Supplier Xchange, the estimate must contain items",
+  "sendBomOldEstimateTooltip": "Older estimates cannot currently be sent to Supplier Xchange",
   "updatePricesText": "Update Prices",
   "updatePricesTooltip": "To update prices, the estimate must contain items",
   "grid": {

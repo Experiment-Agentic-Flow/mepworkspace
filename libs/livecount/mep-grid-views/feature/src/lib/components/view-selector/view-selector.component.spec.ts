@@ -17,7 +17,7 @@ describe('ViewSelectorComponent', () => {
   beforeEach(async () => {
     mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
-      selectedView$: EMPTY,
+      selectedView$: EMPTY
     });
     spyOnAllFunctions(mepGridViewsFacade);
 
