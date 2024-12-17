@@ -8,7 +8,12 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { RequestOptions, EstimateLineItemService, FilterOptions, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import {
+  RequestOptions,
+  EstimateLineItemService,
+  FilterOptions,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -164,7 +169,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  onDuplicationSuccess() {
+  onDuplicationSuccess() {    
     this.auditTrailGrid.clearRowSelection();
     this.refreshAuditTrail();
     this.takeoffFacade.resetDuplicateSuccessfully();

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, effect, EventEmitter, inject, Input, Output, signal, Signal } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -28,29 +28,27 @@ export class TakeoffMultipleDuplicateItemsComponent {
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
+  isBusy: Signal<boolean> = signal(false);
 
-  // isBusy = computed(() => {
-  //   const isDuplicated = this.estimateTakeoffFacade.isDuplicateSuccessfully();
-  //   if (isDuplicated) {
-  //     this.closePopUp();
-  //     this.duplicationSuccess.emit();
-  //   }
-  //   return !isDuplicated ; //&& this.visible
-  // });
+  constructor() {
+    effect(() => {
+      if (this.estimateTakeoffFacade.isDuplicateSuccessfully()) {
+        this.closePopUp();
+        this.duplicationSuccess.emit();
+      }
+    });
+  }
 
   closePopUp() {
     this.isPopUpOpen.emit(false);
   }
 
   onSubmit(): void {
-    const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();    
+    const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
       this.estimateApi.selectedEstimateId(),
       selectedEstimateLineItems
     );
-
-    this.closePopUp();
-    this.duplicationSuccess.emit();
   }
 }
