@@ -18,7 +18,7 @@
   <dx-tree-list
     #treeList
     id="contentListTree"
-    [dataSource]="contentListTreeDataSource"
+    [dataSource]="contentListTreeDataSource()"
     [noDataText]="noDataText"
     [disabled]="isSanitizedContentShown()"
     keyExpr="id"
