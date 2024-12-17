@@ -114,6 +114,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _navigationHelper.SwitchBowserTabs(0);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinners.WaitForBackgroundSpinnerToBeInvisible();
     }
 
     public void NavigateToPrimaryDrawingWindow()
