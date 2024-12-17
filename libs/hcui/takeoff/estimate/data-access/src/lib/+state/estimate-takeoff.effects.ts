@@ -13,7 +13,7 @@ export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
     private estimateItemService: EstimateLineItemService,
-    private toastService: ToastService,
+    private toastService: ToastService,    
     private translocoService: TranslocoService
   ) {}
 
@@ -73,8 +73,8 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.duplicateEstimateLineItems),
       concatMap((action) =>
-        this.estimateItemService.duplicateEstimateLineItems(action.lineItems[0].estimateId, action.lineItems).pipe(
-          map((duplicateItems) => {
+        this.estimateItemService.duplicateEstimateLineItems(action.estimateId, action.lineItems).pipe(
+          map((_) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.successDuplicate')
             );
