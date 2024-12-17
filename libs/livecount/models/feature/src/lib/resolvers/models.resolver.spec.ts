@@ -1,7 +1,7 @@
 import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
 import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { TestBed, fakeAsync } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
@@ -57,28 +57,6 @@ describe('ModelsResolver', () => {
   it('should be created', () => {
     expect(subject).toBeTruthy();
   });
-
-  it('should load templates if not loaded', fakeAsync(() => {
-    spyOn(modelsFacadeStub, 'getAllTemplates');
-    modelsFacadeStub.templatesLoaded$ = of(false);
-
-    const route: ActivatedRouteSnapshot = <any>{};
-    subject.resolve(route, <any>{}).subscribe();
-
-    flush();
-    expect(modelsFacadeStub.getAllTemplates).toHaveBeenCalled();
-  }));
-
-  it('should not load templates if already loaded', fakeAsync(() => {
-    spyOn(modelsFacadeStub, 'getAllTemplates');
-    modelsFacadeStub.templatesLoaded$ = of(true);
-
-    const route: ActivatedRouteSnapshot = <any>{};
-    subject.resolve(route, <any>{}).subscribe();
-
-    flush();
-    expect(modelsFacadeStub.getAllTemplates).not.toHaveBeenCalled();
-  }));
   
   it('should load models if not loaded', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });

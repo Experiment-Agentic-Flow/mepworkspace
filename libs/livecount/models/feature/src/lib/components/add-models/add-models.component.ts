@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, Signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
@@ -16,7 +16,7 @@ import { SaveTemplateComponent } from '../save-template/save-template.component'
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
 })
-export class AddModelsComponent {
+export class AddModelsComponent implements OnInit {
   @Output() close = new EventEmitter();
   isMetricJob: boolean = false;
   selectedModelDetails: {
@@ -34,10 +34,11 @@ export class AddModelsComponent {
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
   selectedTemplate = "";
-  templates: Template[];
+  templates$ = this.modelsFacade.templates$;
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
+  
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
@@ -53,11 +54,9 @@ export class AddModelsComponent {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
   }
-
-  ngOnInit() {
-    this.modelsFacade.templates$.subscribe((templates) => {
-      this.templates = templates;
-    });
+  
+  public ngOnInit(): void {
+    this.modelsFacade.getAllTemplates();
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -97,9 +96,11 @@ export class AddModelsComponent {
   }
 
   private async checkAndSaveTemplate(): Promise<void> {
-    const template = await firstValueFrom(this.showSaveTemplatePrompt());
-    if (template) {
-      this.modelsFacade.saveTemplate(template);
+    if (this.isTemplateFlagEnabled()) {
+      const template = await firstValueFrom(this.showSaveTemplatePrompt());
+      if (template) {
+        this.modelsFacade.saveTemplate(template);
+      }
     }
   }
 

@@ -48,7 +48,7 @@
     <div class="add-model-template-dropdown" *ngIf="isTemplateFlagEnabled()">
       <label class="template-dropdown-label">{{ t('newModelList.addModelTemplate.templateDropdownLabel') }}</label>
       <ng-select
-        [items]="templates"
+        [items]="templates$ | async"
         bindLabel="name"
         bindValue="id"
         [virtualScroll]="true"
