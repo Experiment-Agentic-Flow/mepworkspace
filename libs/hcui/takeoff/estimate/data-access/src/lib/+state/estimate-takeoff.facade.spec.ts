@@ -82,6 +82,14 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('resetDuplicateSuccessfully() should dispatch a resetDuplicateSuccessfully() action to reset the duplicate success flag', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.resetDuplicateSuccessfully();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetDuplicateSuccessfully());
+  });
+
   describe('editAssemblySuccess$', () => {
     it('should emit when edit assembly was successful', () => {
       const emits = [];

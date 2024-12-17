@@ -29,28 +29,28 @@ export class TakeoffMultipleDuplicateItemsComponent {
   private readonly estimateApi = inject(EstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
 
-  isBusy = computed(() => {
-    const isDuplicated = this.estimateTakeoffFacade.isDuplicateSuccessfully();
-    if (isDuplicated) {
-      this.closePopUp();
-      this.duplicationSuccess.emit();
-    }
-    return !isDuplicated && this.visible;
-  });
+  // isBusy = computed(() => {
+  //   const isDuplicated = this.estimateTakeoffFacade.isDuplicateSuccessfully();
+  //   if (isDuplicated) {
+  //     this.closePopUp();
+  //     this.duplicationSuccess.emit();
+  //   }
+  //   return !isDuplicated ; //&& this.visible
+  // });
 
   closePopUp() {
     this.isPopUpOpen.emit(false);
   }
 
   onSubmit(): void {
-    const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
-    selectedEstimateLineItems.forEach((item) => {
-      console.log('Selected estimate line item ' + item.itemDescription);
-    });
+    const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();    
 
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
       this.estimateApi.selectedEstimateId(),
       selectedEstimateLineItems
     );
+
+    this.closePopUp();
+    this.duplicationSuccess.emit();
   }
 }
