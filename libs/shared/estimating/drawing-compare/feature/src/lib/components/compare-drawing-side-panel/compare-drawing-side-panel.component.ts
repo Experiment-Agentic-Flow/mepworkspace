@@ -111,6 +111,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   onShowOverlayClicked(e) {
     const overlay = e.show === true ? this.overlaysForDrawing.find((x) => x.id === e.overlayId) : null;
+    
     this.setCurrentOverlay(overlay ? overlay : null);
   }
 
@@ -246,6 +247,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         activeColor: this.activeDrawingColor,
         overlayOpacity: overlayOpacity,
         activeOpacity: activeOpacity,
+        overlayRotation: drawingOverlay.initialDrawingRotation,
       })
       .catch(() => {
         console.error('Setting overlay image on canvas failed.');
