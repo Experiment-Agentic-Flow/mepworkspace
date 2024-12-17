@@ -1,14 +1,14 @@
-import { Component, EventEmitter, Output, ViewChild, Signal } from '@angular/core';
+import { Component, EventEmitter, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { filter, take } from 'rxjs';
+import { filter, firstValueFrom, map, Observable, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
-import { DialogRef, DialogService } from '@ngneat/dialog';
+import { DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
 
 @Component({
@@ -89,28 +89,35 @@ export class AddModelsComponent {
     this.moveToNextStep();
   }
 
-  addModel(selectedToiBuilderProperties: string[]) {
+  async addModel(selectedToiBuilderProperties: string[]): Promise<void> {
     this.selectedToiBuilderProperties = selectedToiBuilderProperties;
     this.emitClose();
-    const dialog = this.dialog.open(SaveTemplateComponent, {
-      width: '550px'
-    });
-    dialog.afterClosed$.subscribe((result) => {
-      if (result) {
-        const template: Template = {
-          id: null,
-          name: result,
-          itemTypes: this.selectedItemTypes,
-          modelProperties: this.selectedProperties.map((property) => property.id),
-          quantityMappings: this.mappedQuantities,
-          groupProperties: this.selectedToiBuilderProperties
-        };
-        this.modelsFacade.saveTemplate(template);
-        this.processModel();
-        return;
-      }
-      this.processModel();
-    });
+    await this.checkAndSaveTemplate();
+    this.processModel();
+  }
+
+  private async checkAndSaveTemplate(): Promise<void> {
+    const template = await firstValueFrom(this.showSaveTemplatePrompt());
+    if (template) {
+      this.modelsFacade.saveTemplate(template);
+    }
+  }
+
+  private showSaveTemplatePrompt(): Observable<Template | null> {
+    return this.dialog.open(SaveTemplateComponent, { width: '550px' }).afterClosed$.pipe(
+      map((templateName) => {
+        return !templateName
+          ? null
+          : {
+              id: null,
+              name: templateName,
+              itemTypes: this.selectedItemTypes,
+              modelProperties: this.selectedProperties.map((property) => property.id),
+              quantityMappings: this.mappedQuantities,
+              groupProperties: this.selectedToiBuilderProperties,
+            };
+      })
+    );
   }
 
   processModel(): void {

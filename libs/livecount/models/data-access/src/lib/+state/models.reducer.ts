@@ -3,6 +3,7 @@ import * as ModelsActions from './models.actions';
 import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
 
 export const MODELS_FEATURE_KEY = 'models';
+export const MODELS_TEMPLATE_APP_SETTING_KEY = 'ModelTemplates';
 
 export interface ModelsState {
   modelsList: Model3D[];
