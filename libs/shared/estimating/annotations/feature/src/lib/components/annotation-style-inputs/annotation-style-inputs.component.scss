@@ -11,7 +11,18 @@
   }
 }
 
+#angle-input-container {
+  display: inline-block;
+  position: relative;
+}
 
+.degree-symbol {
+  position: absolute;
+  line-height: $spacing-05;
+  pointer-events: none;
+  user-select: none; /* Standard property to prevent selection */
+  -webkit-user-select: none; /* WebKit specific property to prevent selection */
+}
 
 .point-style-colors-container {
   justify-content: center;
