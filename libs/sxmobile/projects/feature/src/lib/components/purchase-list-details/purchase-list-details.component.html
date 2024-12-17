@@ -36,7 +36,7 @@
   </div>
   <div class="filter-buttons d-flex align-items-center">
     <ng-container *ngFor="let dropdown of dropdownButtons">
-      <div class="filter-button" *ngIf="dropdown">
+      <div class="filter-button" *ngIf="dropdown && dropdown.items?.length">
         <mep-checkbox-dropdown [config]="dropdown"
                                (changeDropdownOpen)="changeDropdownOpen($event, dropdown.id)"
                                (selectionChange)="handleDropdownBtnClick($event, dropdown.id)"
