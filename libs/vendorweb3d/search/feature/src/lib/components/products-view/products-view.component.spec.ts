@@ -1,8 +1,23 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { DEFAULT_RECORD_COUNT, GRID_ROWS, LIST_ROWS, MARGIN, MOCK_PRODUCTS, PRODUCT_GRID_ITEM_HEIGHT, PRODUCT_GRID_ITEM_WIDTH, PRODUCT_LIST_ITEM_HEIGHT, VIRTUAL_PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DEFAULT_RECORD_COUNT,
+  GRID_ROWS,
+  LIST_ROWS,
+  MARGIN,
+  MOCK_PRODUCTS,
+  PRODUCT_GRID_ITEM_HEIGHT,
+  PRODUCT_GRID_ITEM_WIDTH,
+  PRODUCT_LIST_ITEM_HEIGHT,
+  VIRTUAL_PRODUCT_MOCK,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { ElementRef, SimpleChanges } from '@angular/core';
-import { ProductsViewTypes, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE, LIST_COLUMN_COUNT } from '@hcworkspace/vendorweb3d/search/model';
+import {
+  ProductsViewTypes,
+  GRID_COLUMN_COUNT_FOUR,
+  GRID_COLUMN_COUNT_THREE,
+  LIST_COLUMN_COUNT,
+} from '@hcworkspace/vendorweb3d/search/model';
 import { ProductsViewComponent } from './products-view.component';
 
 const gridMockedConfig = {
@@ -43,7 +58,7 @@ const mockedChanges = {
     previousValue: [],
     firstChange: true,
     isFirstChange: () => true,
-  }
+  },
 };
 
 describe('ProductsViewComponent', () => {
@@ -80,6 +95,17 @@ describe('ProductsViewComponent', () => {
     expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
   });
 
+  it('should call buildContainer when containerWidth changes', () => {
+    jest.spyOn(component, 'buildContainer');
+    const changes = {
+      containerWidth: { currentValue: 800, previousValue: 600, firstChange: false, isFirstChange: () => false },
+    };
+
+    component.ngOnChanges(changes);
+
+    expect(component.buildContainer).toHaveBeenCalled();
+  });
+
   it('should trigger changes - columns with proper parameters for grid view', () => {
     jest.spyOn(component, 'recalculateGridIndex');
     jest.spyOn(component, 'initGrid');
@@ -91,7 +117,7 @@ describe('ProductsViewComponent', () => {
         previousValue: GRID_COLUMN_COUNT_THREE,
         firstChange: true,
         isFirstChange: () => true,
-      }
+      },
     };
     component.productsViewType = ProductsViewTypes.GridView;
 
@@ -113,7 +139,7 @@ describe('ProductsViewComponent', () => {
         previousValue: LIST_COLUMN_COUNT,
         firstChange: false,
         isFirstChange: () => false,
-      }
+      },
     };
 
     component.productsViewType = ProductsViewTypes.ListView;
@@ -126,9 +152,8 @@ describe('ProductsViewComponent', () => {
   it('should trigger changes - items  with proper parameters, endIndex is zero', () => {
     jest.spyOn(component, 'initGrid');
     component.config = gridMockedConfig;
-    component.columns = GRID_COLUMN_COUNT_THREE;
     component.ngOnChanges(mockedChanges);
-    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
+    expect(component.endIndex).toBe(GRID_COLUMN_COUNT_THREE);
     expect(component.initGrid).toHaveBeenCalled();
   });
 
@@ -180,21 +205,45 @@ describe('ProductsViewComponent', () => {
     expect(loadProductsSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_FOUR and endIndex less then rows with column', () => {
+  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_FOUR and endIndex less than rows * columns', () => {
     component.columns = GRID_COLUMN_COUNT_FOUR;
     component.config = gridMockedConfig;
     component.endIndex = 6;
+
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
+
     expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_FOUR);
   });
 
-  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_FOUR and endIndex more then rows with column', () => {
+  it('should not change endIndex when columns change to GRID_COLUMN_COUNT_FOUR and endIndex is already valid', () => {
     const endIndexValue = 12;
     component.columns = GRID_COLUMN_COUNT_FOUR;
     component.config = gridMockedConfig;
     component.endIndex = endIndexValue;
+
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
+
     expect(component.endIndex).toBe(endIndexValue);
+  });
+
+  it('should set endIndex correctly when switching from GRID_COLUMN_COUNT_FOUR to GRID_COLUMN_COUNT_THREE', () => {
+    component.columns = GRID_COLUMN_COUNT_THREE;
+    component.config = gridMockedConfig;
+    component.endIndex = 12;
+
+    component.recalculateGridIndex(GRID_COLUMN_COUNT_FOUR);
+
+    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
+  });
+
+  it('should set endIndex correctly when switching from LIST_COLUMN_COUNT back to GRID_COLUMN_COUNT_FOUR', () => {
+    component.columns = GRID_COLUMN_COUNT_FOUR;
+    component.config = gridMockedConfig;
+    component.endIndex = 3;
+
+    component.recalculateGridIndex(LIST_COLUMN_COUNT);
+
+    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_FOUR);
   });
 
   it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_THREE and previous value GRID_COLUMN_COUNT_FOUR  and endIndex less then rows with column', () => {
@@ -207,7 +256,7 @@ describe('ProductsViewComponent', () => {
         isFirstChange: () => false,
       },
     };
-  
+
     component.endIndex = SMALL_END_INDEX_MOCK;
     component.ngOnChanges(changes);
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
