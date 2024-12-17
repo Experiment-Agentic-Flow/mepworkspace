@@ -26,7 +26,7 @@
                 <!-- 1st row when the load's cable has a size which is NOT SET to auto -->
                 <div *ngIf="!isAutoCableSize()" class="row">
                     <!-- 1st column -->
-                    <label class="col basicFont">{{ t('cableSizeFixedAt') }}</label>
+                    <label class="col basicFont">{{ t('cableSizeFixedAt')}} (mm²)</label>
                     <!-- 2nd column -->
                     <div class="col modus-text-input" style="padding-left: 8px; width: 120px" [ngClass]="{ disabled: true }">
                         <div class="input-container medium">

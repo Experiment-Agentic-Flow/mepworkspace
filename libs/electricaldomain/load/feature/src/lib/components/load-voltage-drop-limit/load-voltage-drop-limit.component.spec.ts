@@ -377,22 +377,22 @@ describe('LoadVoltageDropLimitComponent', () => {
 
   it('should return N/A for ui limit volt drop applied', ()=>{
     createComponent();
-    expect(component.uiLimitVoltDropApplied(true, null, 2)).toBe('N/A');
+    expect(component.uiLimitVoltDropApplied(true, null, 2)).toBe('load.general.notApplicable');
   });
 
   it('should return N/A for ui wiring system length', ()=>{
     createComponent();
-    expect(component.uiWiringSystemLength(null, 2)).toBe('N/A');
+    expect(component.uiWiringSystemLength(null, 2)).toBe('load.general.notApplicable');
   });
 
   it('should return N/A for ui extra allowance', ()=>{
     createComponent();
-    expect(component.uiExtraAllowance(true, null, 2)).toBe('N/A');
+    expect(component.uiExtraAllowance(true, null, 2)).toBe('load.general.notApplicable');
   });
 
   it('should return N/A for ui total allowance', ()=>{
     createComponent();
-    expect(component.uiTotalAllowance(true, null, 2)).toBe('N/A');
+    expect(component.uiTotalAllowance(true, null, 2)).toBe('load.general.notApplicable');
   });
 
   it('should return valid local min voltage', ()=>{

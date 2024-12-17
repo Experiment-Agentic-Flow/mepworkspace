@@ -19,7 +19,7 @@
     "circuitCableSizing": {
         "loadCircuitCableSizing": "Load Circuit Cable Sizing",
         "limitMaxCableSizeTo": "Limit maximum cable size to",
-        "cableSizeFixedAt": "Cable size fixed at (mm²)",
+        "cableSizeFixedAt": "Cable size fixed at",
         "loadIsNotConnectedToCable": "The load is not connected to a cable."
     },
     "diversity": {
@@ -53,10 +53,10 @@
         "voltageDropLimit": "Voltage Drop Limit",
         "applyGlobalLimit": "Apply Global Limit",
         "defineSpecificLimit": "Define Specific Limit",
-        "limitVoltDropApplied": "Limit in active supply (%)",
-        "wiringSystemLength": "Wiring System Length (m)",
-        "extraAllowance": "Extra Allowance (%)",
-        "totalAllowance": "Total Voltage Drop Allowance (%)",
-        "localMinVoltage": "Minimum Voltage at Load Terminals (V)"
+        "limitVoltDropApplied": "Limit in active supply",
+        "wiringSystemLength": "Wiring System Length",
+        "extraAllowance": "Extra Allowance",
+        "totalAllowance": "Total Voltage Drop Allowance",
+        "localMinVoltage": "Minimum Voltage at Load Terminals"
     }
 }
