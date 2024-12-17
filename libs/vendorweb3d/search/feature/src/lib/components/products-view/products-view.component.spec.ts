@@ -1,23 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductsGridComponent } from './products-grid.component';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { MOCK_PRODUCTS, VIRTUAL_PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
+import { DEFAULT_RECORD_COUNT, GRID_ROWS, LIST_ROWS, MARGIN, MOCK_PRODUCTS, PRODUCT_GRID_ITEM_HEIGHT, PRODUCT_GRID_ITEM_WIDTH, PRODUCT_LIST_ITEM_HEIGHT, VIRTUAL_PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
 import { ElementRef, SimpleChanges } from '@angular/core';
-import { GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductsViewTypes, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE, LIST_COLUMN_COUNT } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductsViewComponent } from './products-view.component';
 
-const PER_PAGE = 60;
-const ITEM_HEIGHT = 200;
-const ITEM_WIDTH = 100;
-const COLUMNS = 3;
-const ROWS = 2;
-const MARGIN = 10;
+const gridMockedConfig = {
+  perPage: DEFAULT_RECORD_COUNT,
+  itemHeight: PRODUCT_GRID_ITEM_HEIGHT,
+  itemWidth: PRODUCT_GRID_ITEM_WIDTH,
+  rows: GRID_ROWS,
+  margin: MARGIN,
+};
 
-const mockedConfig = {
-  perPage: PER_PAGE,
-  itemHeight: ITEM_HEIGHT,
-  itemWidth: ITEM_WIDTH,
-  columns: COLUMNS,
-  rows: ROWS,
+const listMockedConfig = {
+  perPage: DEFAULT_RECORD_COUNT,
+  itemHeight: PRODUCT_LIST_ITEM_HEIGHT,
+  rows: LIST_ROWS,
   margin: MARGIN,
 };
 
@@ -25,11 +24,11 @@ const END_INDEX_MOCK = 20;
 const SCROLL_TOP_MOCK = 200;
 
 const START_INDEX_MOCK = 0;
-const SMALL_END_INDEX_MOCK = 5;
+const SMALL_END_INDEX_MOCK = 9;
 
 const BLOCK_DIFFERENCE_MOCK =
   END_INDEX_MOCK / GRID_COLUMN_COUNT_THREE - Math.ceil(END_INDEX_MOCK / GRID_COLUMN_COUNT_FOUR);
-const SCROLL_POSITION_MOCK = SCROLL_TOP_MOCK - mockedConfig.itemHeight * BLOCK_DIFFERENCE_MOCK;
+const SCROLL_POSITION_MOCK = SCROLL_TOP_MOCK - gridMockedConfig.itemHeight * BLOCK_DIFFERENCE_MOCK;
 
 const elementRefStub = {
   nativeElement: {
@@ -44,23 +43,17 @@ const mockedChanges = {
     previousValue: [],
     firstChange: true,
     isFirstChange: () => true,
-  },
-  config: {
-    currentValue: mockedConfig,
-    previousValue: [],
-    firstChange: true,
-    isFirstChange: () => true,
-  },
+  }
 };
 
-describe('ProductsGridComponent', () => {
-  let component: ProductsGridComponent;
-  let fixture: ComponentFixture<ProductsGridComponent>;
+describe('ProductsViewComponent', () => {
+  let component: ProductsViewComponent;
+  let fixture: ComponentFixture<ProductsViewComponent>;
   let productListScrollService: ProductListScrollService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProductsGridComponent],
+      declarations: [ProductsViewComponent],
       providers: [
         ProductListScrollService,
         {
@@ -70,7 +63,7 @@ describe('ProductsGridComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProductsGridComponent);
+    fixture = TestBed.createComponent(ProductsViewComponent);
     component = fixture.componentInstance;
     component.productContainer = TestBed.inject(ElementRef);
     productListScrollService = TestBed.inject(ProductListScrollService);
@@ -81,38 +74,61 @@ describe('ProductsGridComponent', () => {
   });
 
   it('should trigger ngOnInit', () => {
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.columns = GRID_COLUMN_COUNT_THREE;
     component.ngOnInit();
-    expect(component.endIndex).toBe(ROWS * COLUMNS);
+    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
   });
 
-  it('should trigger changes - columns with proper parameters', () => {
+  it('should trigger changes - columns with proper parameters for grid view', () => {
     jest.spyOn(component, 'recalculateGridIndex');
     jest.spyOn(component, 'initGrid');
     jest.spyOn(component, 'recalculateGridPositions');
     const changes: SimpleChanges = {
       ...mockedChanges,
       columns: {
-        currentValue: [],
+        currentValue: GRID_COLUMN_COUNT_THREE,
         previousValue: GRID_COLUMN_COUNT_THREE,
         firstChange: true,
         isFirstChange: () => true,
-      },
+      }
     };
-    component.config = mockedConfig;
+    component.productsViewType = ProductsViewTypes.GridView;
+
     component.ngOnChanges(changes);
+    expect(component.config).toEqual(gridMockedConfig);
     expect(component.recalculateGridIndex).toHaveBeenCalledWith(GRID_COLUMN_COUNT_THREE);
+    expect(component.initGrid).toHaveBeenCalled();
+    expect(component.recalculateGridPositions).toHaveBeenCalled();
+  });
+
+  it('should trigger changes - columns with proper parameters for list view', () => {
+    jest.spyOn(component, 'recalculateGridIndex');
+    jest.spyOn(component, 'initGrid');
+    jest.spyOn(component, 'recalculateGridPositions');
+    const changes: SimpleChanges = {
+      ...mockedChanges,
+      columns: {
+        currentValue: LIST_COLUMN_COUNT,
+        previousValue: LIST_COLUMN_COUNT,
+        firstChange: false,
+        isFirstChange: () => false,
+      }
+    };
+
+    component.productsViewType = ProductsViewTypes.ListView;
+    component.ngOnChanges(changes);
+    expect(component.config).toEqual(listMockedConfig);
     expect(component.initGrid).toHaveBeenCalled();
     expect(component.recalculateGridPositions).toHaveBeenCalled();
   });
 
   it('should trigger changes - items  with proper parameters, endIndex is zero', () => {
     jest.spyOn(component, 'initGrid');
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.columns = GRID_COLUMN_COUNT_THREE;
     component.ngOnChanges(mockedChanges);
-    expect(component.endIndex).toBe(ROWS * GRID_COLUMN_COUNT_THREE);
+    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
     expect(component.initGrid).toHaveBeenCalled();
   });
 
@@ -127,7 +143,7 @@ describe('ProductsGridComponent', () => {
       },
     };
     component.endIndex = END_INDEX_MOCK;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.columns = GRID_COLUMN_COUNT_THREE;
     component.ngOnChanges(changes);
     expect(component.endIndex).toBe(END_INDEX_MOCK);
@@ -136,7 +152,7 @@ describe('ProductsGridComponent', () => {
 
   it('should set virtual items', () => {
     component.items = MOCK_PRODUCTS;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.setVirtualItems(START_INDEX_MOCK, SMALL_END_INDEX_MOCK);
     expect(component.virtualItems.length).toBe(SMALL_END_INDEX_MOCK);
   });
@@ -146,7 +162,7 @@ describe('ProductsGridComponent', () => {
     jest.spyOn(productListScrollService, 'getStartIndex').mockReturnValue(SMALL_END_INDEX_MOCK);
     jest.spyOn(productListScrollService, 'getEndIndex').mockReturnValue(SMALL_END_INDEX_MOCK * 2);
     component.isLoading = false;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.columns = GRID_COLUMN_COUNT_FOUR;
     component.items = MOCK_PRODUCTS;
     component.endIndex = SMALL_END_INDEX_MOCK;
@@ -157,52 +173,51 @@ describe('ProductsGridComponent', () => {
   it('should set isLoading to true and emit loadProducts when isLoadNext is true', () => {
     const loadProductsSpy = jest.spyOn(component.loadProducts, 'emit');
     component.items = MOCK_PRODUCTS;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.issetPages = true;
-    component.loadNext(PER_PAGE - 1);
+    component.loadNext(DEFAULT_RECORD_COUNT - 1);
     expect(component.isLoading).toBe(true);
     expect(loadProductsSpy).toHaveBeenCalledWith(true);
   });
 
   it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_FOUR and endIndex less then rows with column', () => {
     component.columns = GRID_COLUMN_COUNT_FOUR;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.endIndex = 6;
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
-    expect(component.endIndex).toBe(ROWS * GRID_COLUMN_COUNT_FOUR);
+    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_FOUR);
   });
 
   it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_FOUR and endIndex more then rows with column', () => {
     const endIndexValue = 12;
     component.columns = GRID_COLUMN_COUNT_FOUR;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.endIndex = endIndexValue;
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
     expect(component.endIndex).toBe(endIndexValue);
   });
 
   it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_THREE and previous value GRID_COLUMN_COUNT_FOUR  and endIndex less then rows with column', () => {
-    component.columns = GRID_COLUMN_COUNT_THREE;
     const changes: SimpleChanges = {
       ...mockedChanges,
       columns: {
-        currentValue: [],
+        currentValue: GRID_COLUMN_COUNT_THREE,
         previousValue: GRID_COLUMN_COUNT_FOUR,
-        firstChange: true,
-        isFirstChange: () => true,
+        firstChange: false,
+        isFirstChange: () => false,
       },
     };
-    component.config = mockedConfig;
+  
     component.endIndex = SMALL_END_INDEX_MOCK;
     component.ngOnChanges(changes);
     component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
-    expect(component.endIndex).toBe(ROWS * GRID_COLUMN_COUNT_THREE);
+    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
   });
 
   it('should scroll correctly for GRID_COLUMN_COUNT_FOUR', () => {
     component.columns = GRID_COLUMN_COUNT_FOUR;
     component.endIndex = END_INDEX_MOCK;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.productContainer.nativeElement.scrollTop = SCROLL_TOP_MOCK;
     component.recalculateGridPositions();
     expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, SCROLL_POSITION_MOCK);
@@ -211,7 +226,7 @@ describe('ProductsGridComponent', () => {
   it('should scroll correctly for GRID_COLUMN_COUNT_THREE', () => {
     component.columns = GRID_COLUMN_COUNT_THREE;
     component.endIndex = END_INDEX_MOCK;
-    component.config = mockedConfig;
+    component.config = gridMockedConfig;
     component.productContainer.nativeElement.scrollTop = SCROLL_TOP_MOCK;
     component.recalculateGridPositions();
     expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, SCROLL_POSITION_MOCK);
