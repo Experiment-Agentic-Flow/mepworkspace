@@ -31,12 +31,15 @@
                                 [(ngModel)]="diversityFactor" (change)="onUpdateDiversityFactor()"/>
                         </div>
                         @if (!isValidDiversityFactor) {
+                            @let maxDecimalPlaces = 8;
+                            @let decimalPlaces = diversityOptions?.diversityFactor?.decimalPlaces ?? maxDecimalPlaces;
+                            @let decimalPlacesFormat = '1.0-' + decimalPlaces;
                             <label class="sub-text error">
                                 {{t('load.general.numberRangeError', {
                                     propertyName: t('load.diversity.diversity'),
-                                    decimalPlaces: decimalPlaces,
-                                    min: minDiversity, minComparison: '≤',
-                                    max: maxDiversity, maxComparison: '≤',
+                                    decimalPlaces: diversityOptions?.diversityFactor?.decimalPlaces ?? 0,
+                                    min: diversityOptions?.diversityFactor?.minValue ?? 0 | number: decimalPlacesFormat, minComparison: '≤',
+                                    max: diversityOptions?.diversityFactor?.maxValue ?? 0 | number: decimalPlacesFormat, maxComparison: '≤',
                                     measurementUnit: ''})}}
                             </label>
                         }

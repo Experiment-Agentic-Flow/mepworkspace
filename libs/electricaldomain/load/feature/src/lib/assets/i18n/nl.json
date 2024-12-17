@@ -1,25 +1,23 @@
 {
     "window": {
-        "headerTitle": "Instellingen kabel",
-        "applyBtn": "Toepassen",
-        "applyingState": "Aan het toepassen"
+        "headerTitle": "Instellingen belasting"
     },
     "general": {
         "auto": "Automatisch",
         "manual": "Handmatig",
-        "fixed": "nl: FIXED",
+        "fixed": "Vast",
         "notApplicable": "N.v.t.",
         "numberRangeError": "{{propertyName}} moet een getal zijn met maximaal {{decimalPlaces}} decimalen, zodat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },
     "navigation": {
         "details": "Details",
         "connection": "Aansluiten",
-        "voltageDrop": "nl: VOLTAGE DROP"
+        "voltageDrop": "Spanningsverlies"
     },
     "circuitCableSizing": {
         "loadCircuitCableSizing": "Kabeldimensionering belastingsstroomkring",
         "limitMaxCableSizeTo": "Maximale kabeldoorsnede beperkt tot",
-        "cableSizeFixedAt": "Kabeldoorsnede gefixeerd op (mm²)",
+        "cableSizeFixedAt": "Kabeldoorsnede gefixeerd op",
         "loadIsNotConnectedToCable": "De belasting is niet aangesloten op een kabel."
     },
     "diversity": {
@@ -28,11 +26,11 @@
         "standby": "Standby"
     },
     "loading": {
-        "loadingSettings": "nl: Loading Settings",
-        "designCurrent": "nl: Design Current",
-        "powerFactor": "nl: Power Factor",
-        "thirdHarmonic": "nl: Third Harmonic",
-        "truePower": "nl: True Power"
+        "loadingSettings": "Instellingen aan het laden",
+        "designCurrent": "Ontwerpstroom",
+        "powerFactor": "Arbeidsfactor",
+        "thirdHarmonic": "3de harmonische",
+        "truePower": "Werkelijk vermogen"
     },
     "type": {
         "type": "Type",
@@ -53,10 +51,10 @@
         "voltageDropLimit": "Grenswaarde spanningsverlies",
         "applyGlobalLimit": "Grenswaarden van voeding toepassen",
         "defineSpecificLimit": "Specifieke grenswaarde definiëren",
-        "limitVoltDropApplied": "Grenswaarde in actieve voeding (%)",
-        "wiringSystemLength": "Lengte bedradingssysteem (m)",
-        "extraAllowance": "Aanvullende tolerantie (%)",
-        "totalAllowance": "Tolerantie totale spanningsverlies (%)",
-        "localMinVoltage": "Minimale spanning bij aansluitklemmen verbruikers (V)"
+        "limitVoltDropApplied": "Grenswaarde in actieve voeding",
+        "wiringSystemLength": "Lengte bedradingssysteem",
+        "extraAllowance": "Aanvullende tolerantie",
+        "totalAllowance": "Tolerantie totale spanningsverlies",
+        "localMinVoltage": "Minimale spanning bij aansluitklemmen verbruikers"
     }
 }

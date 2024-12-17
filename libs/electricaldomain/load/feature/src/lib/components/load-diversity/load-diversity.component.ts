@@ -30,10 +30,6 @@ export class LoadDiversityComponent implements OnInit {
 
   isValidDiversityFactor: boolean;
 
-  decimalPlaces: number = 0;
-  minDiversity: number = 0;
-  maxDiversity: number = 0;
-
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();
 
@@ -57,19 +53,8 @@ export class LoadDiversityComponent implements OnInit {
       this.diversityOptions = diversityOpts;
     });
 
-    this.decimalPlaces = this.diversityOptions?.diversityFactor.decimalPlaces ?? 0;
-
     console.log('param1 %d', this.diversityOptions?.diversityFactor?.minValue ?? 0);
     console.log('param2 %d', this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0);
-    this.minDiversity = decimalPlaceFormatter(
-      this.diversityOptions?.diversityFactor?.minValue ?? 0,
-      this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0
-    );
-
-    this.maxDiversity = decimalPlaceFormatter(
-      this.diversityOptions?.diversityFactor?.maxValue ?? 0,
-      this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0
-    );
   }
 
   //

@@ -1,4 +1,5 @@
 @if (showLoadLoadingForm()) {
+    @let maxDecimalPlaces = 8;
     <div class="common-content-area" *transloco="let t">
         <div class="common-content-area-section-header-text">
             <label>{{t('load.loading.loadingSettings')}}</label>&nbsp;
@@ -20,21 +21,23 @@
                 </div>
                 <!-- Next: -->
                 @if (!isValidDesignCurrent) {
+                    @let decimalPlaces = loadingOptions?.current?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlacesFormat = '1.0-'+ decimalPlaces;
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
                             propertyName: t('load.loading.designCurrent'),
-                            decimalPlaces: loadingOptions!.current.decimalPlaces,
-                            min: loadingOptions!.current.minValue | number: '1.2-2', minComparison: '≤',
-                            max: loadingOptions!.current.maxValue | number: '1.2-2', maxComparison: '≤',
+                            decimalPlaces: decimalPlaces,
+                            min: loadingOptions!.current.minValue | number: decimalPlacesFormat, minComparison: '≤',
+                            max: loadingOptions!.current.maxValue | number: decimalPlacesFormat, maxComparison: '≤',
                             measurementUnit: 'A'})}}
                     </label>
                 }
                 </div>
     
             <!--True Power-->
-            <div class="modus-text-input" style="width:160px;" [ngClass]="{'disabled': !hasVoltage()}">
+            <div id="truePowerBlock" class="modus-text-input" [ngClass]="{'disabled': !hasVoltage()}">
               <div>
-                <label class="common-content-area-section-header-text">{{t('load.loading.truePower') + ' (W)'}}</label>
+                <label class="common-content-area-section-header-text">{{t('load.loading.truePower')}} (W)</label>
               </div>
               <div class="input-container medium" [ngClass]="{'error' : !isValidTruePower && hasVoltage()}">
                 <input id="truePower" name="calculatedTruePower" placeholder="True Power" [(ngModel)]="calculatedTruePower"
@@ -54,12 +57,14 @@
                 </div>
                 <!-- And: -->
                 @if (!isValidPowerFactor) {
+                    @let decimalPlaces = loadingOptions?.powerFactor?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
                             propertyName: t('load.loading.powerFactor'),
-                            decimalPlaces: loadingOptions!.powerFactor.decimalPlaces,
-                            min: loadingOptions!.powerFactor.minValue | number: '1.2-2', minComparison: '≤',
-                            max: loadingOptions!.powerFactor.maxValue | number: '1.2-2', maxComparison: '≤',
+                            decimalPlaces: decimalPlaces,
+                            min: loadingOptions!.powerFactor.minValue | number: decimalPlacesFormat, minComparison: '≤',
+                            max: loadingOptions!.powerFactor.maxValue | number: decimalPlacesFormat, maxComparison: '≤',
                             measurementUnit: ''})}}
                     </label>
                 }
@@ -68,7 +73,7 @@
             <!--Third Harmonic-->
             <div class="modus-text-input" style="width:170px;">
                 <div>
-                    <label class="common-content-area-section-header-text">{{t('load.loading.thirdHarmonic') + ' (%)'}}</label>
+                    <label class="common-content-area-section-header-text">{{t('load.loading.thirdHarmonic')}} (%)</label>
                 </div>
                 <div class="input-container medium" [ngClass]="{'error' : isValidThirdHarmonic === false }">
                     <input id="thirdHarmonicPercentage" inputmode="numeric" type="number" maxlength="10" [placeholder]="t('load.loading.thirdHarmonic')"
@@ -76,12 +81,14 @@
                 </div>
                 <!-- And: -->
                  @if (!isValidThirdHarmonic) {
+                    @let decimalPlaces = loadingOptions?.thirdHarmonic?.decimalPlaces ?? maxDecimalPlaces;
+                    @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
                     <label class="sub-text error">
                         {{t('load.general.numberRangeError', {
                             propertyName: t('load.loading.thirdHarmonic'),
-                            decimalPlaces: loadingOptions!.thirdHarmonic.decimalPlaces,
-                            min: loadingOptions!.thirdHarmonic.minValue | number: '1.2-2', minComparison: '≤',
-                            max: loadingOptions!.thirdHarmonic.maxValue | number: '1.2-2', maxComparison: '≤',
+                            decimalPlaces: decimalPlaces,
+                            max: loadingOptions!.thirdHarmonic.maxValue | number: decimalPlacesFormat, maxComparison: '≤',
+                            min: loadingOptions!.thirdHarmonic.minValue | number: decimalPlacesFormat, minComparison: '≤',
                             measurementUnit: '%'})}}
                     </label>
                  }
