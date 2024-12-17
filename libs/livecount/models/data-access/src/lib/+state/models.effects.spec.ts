@@ -1,5 +1,5 @@
-import { Observable, of, throwError } from 'rxjs';
-import { ModelsEffects } from './models.effects';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
 import { ModelsService } from '../services/models.service';
 import { EffectsModule } from '@ngrx/effects';
 import { TestBed } from '@angular/core/testing';
@@ -8,12 +8,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as ModelsActions from './models.actions';
 import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
-import { ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { ApplicationSettingsGroup, ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
-import { MODELS_FEATURE_KEY } from './models.reducer';
+import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
@@ -53,14 +53,14 @@ describe(ModelsEffects.name, () => {
     isMetricJob: true,
   };
   const applicationId = 'test-application-id';
+  const customerId = 'customerId';
+  const licenseApi$ = new BehaviorSubject(customerId);
   beforeEach(() => {
     service = MockService(ModelsService);
     applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
-    licenseApi = MockService(LicenseApi, {
-      get licenseAccountId$() {
-        return of(null);
-      },
-    });
+    licenseApi = {
+      get licenseAccountId$() {return licenseApi$}
+    };
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -227,119 +227,36 @@ describe(ModelsEffects.name, () => {
 
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {
-      const groupKey = 'customerId.test-application-id.MODELS_FEATURE_KEY';
-      const template = {
-        id: 'templateId',
-        name: 'templateName',
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: MappingQuantities.netVolume,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: MappingQuantities.bottomSurfaceArea,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-      const response = {
-        id: 'responseId',
-        settingName: 'responseName',
-        value: {
-          itemTypes: ['wall'],
-          modelProperties: [
-            'Assembly Code,Identity Data',
-            'NetSurfaceArea,Trimble Connect Quantity Data',
-            'NetVolume,Trimble Connect Quantity Data',
-          ],
-          quantityMappings: [
-            {
-              quantityName: MappingQuantities.netVolume,
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-            {
-              quantityName: MappingQuantities.bottomSurfaceArea,
-              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-            },
-          ],
-          groupProperties: ['Assembly Code,Identity Data'],
-        },
-      };
-
-      spyOn<any>(effects, 'generateGroupKey').and.returnValue(of(groupKey));
+      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
       const saveSpy = spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup').and.returnValue(of(response));
+
       actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.saveTemplateSuccess({ template: effects.mapSettingsGroupToTemplate(response) }),
+        a: ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
       });
 
       expect(effects.saveTemplate$).toBeObservable(expected);
-      expect(saveSpy).toHaveBeenCalledTimes(1);
+      expect(saveSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        mapTemplateToSettingsGroup(template)
+      );
     });
   });
 
   describe('getAllTemplates$', () => {
     it('should dispatch getAllTemplatesSuccess', () => {
-      const groupKey = 'customerId.test-application-id.MODELS_FEATURE_KEY';
-      const response = [{ id: 'responseId', settingName: 'responseName', value: {
-        itemTypes: ['wall'],
-        modelProperties: [
-          'Assembly Code,Identity Data',
-          'NetSurfaceArea,Trimble Connect Quantity Data',
-          'NetVolume,Trimble Connect Quantity Data',
-        ],
-        quantityMappings: [
-          {
-            quantityName: MappingQuantities.netVolume,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-          {
-            quantityName: MappingQuantities.bottomSurfaceArea,
-            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
-          },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      } }];
+      const groupKey = `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`;
+      const { template, appSetting } = getSampleTemplateAndAppSettingData();
+      const response = [appSetting];
 
-      spyOn<any>(effects, 'generateGroupKey').and.returnValue(of(groupKey));
       const getAllSpy = spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups').and.returnValue(of(response));
       actions = hot('-a-|', { a: ModelsActions.getAllTemplates() });
       const expected = hot('-a-|', {
-        a: ModelsActions.getAllTemplatesSuccess({ templates: response.map(effects.mapSettingsGroupToTemplate) }),
+        a: ModelsActions.getAllTemplatesSuccess({ templates: [template] }),
       });
 
       expect(effects.getAllTemplates$).toBeObservable(expected);
-      expect(getAllSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('generateGroupKey', () => {
-    it('should return a valid group key when accountId is valid', () => {
-      const accountId = 'customerId';
-      const expectedGroupKey = `${accountId}.${applicationId}.${MODELS_FEATURE_KEY}`;
-
-      spyOnProperty(licenseApi, 'licenseAccountId$').and.returnValue(of(accountId));
-
-      effects.generateGroupKey().subscribe((groupKey) => {
-        expect(groupKey).toEqual(expectedGroupKey);
-      });
-    });
-
-    it('should return null when accountId is null', () => {
-      const accountId = null;
-
-      spyOnProperty(licenseApi, 'licenseAccountId$').and.returnValue(of(accountId));
-
-      effects.generateGroupKey().subscribe((groupKey) => {
-        expect(groupKey).toBeNull();
-      });
+      expect(getAllSpy).toHaveBeenCalledWith(groupKey);
     });
   });
 
@@ -378,3 +295,31 @@ describe(ModelsEffects.name, () => {
     });
   });
 });
+
+function getSampleTemplateAndAppSettingData(): { template: Template, appSetting: ApplicationSettingsGroup } {
+  const template: Template = {
+    id: 'templateId',
+    name: 'templateName',
+    itemTypes: ['wall'],
+    modelProperties: [
+      'Assembly Code,Identity Data',
+      'NetSurfaceArea,Trimble Connect Quantity Data',
+      'NetVolume,Trimble Connect Quantity Data',
+    ],
+    quantityMappings: [
+      {
+        quantityName: MappingQuantities.netVolume,
+        mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+      },
+      {
+        quantityName: MappingQuantities.bottomSurfaceArea,
+        mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+      },
+    ],
+    groupProperties: ['Assembly Code,Identity Data'],
+  };
+
+  const appSetting = mapTemplateToSettingsGroup(template);
+
+  return { template, appSetting };
+}

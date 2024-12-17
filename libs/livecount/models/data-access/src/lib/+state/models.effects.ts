@@ -2,15 +2,15 @@ import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, map, switchMap, take } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { MODELS_FEATURE_KEY } from './models.reducer';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable()
@@ -118,92 +118,65 @@ export class ModelsEffects {
     );
   }
 
+  private readonly templateGroupKey$: Observable<string> = this.licenseApi.licenseAccountId$.pipe(
+    filter((customerId) => Boolean(customerId)),
+    map((customerId) => `${customerId}.${this.applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`)
+  );
+
   saveTemplate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.saveTemplate),
-      switchMap((_action) =>
-        this.generateGroupKey().pipe(
-          switchMap((groupKey) => {
-            if (groupKey) {
-              return this.applicationSettingsGroupService
-                .saveApplicationSettingsGroup(groupKey, this.mapTemplateToSettingsGroup(_action.template))
-                .pipe(
-                  map((response) =>
-                    ModelsActions.saveTemplateSuccess({ template: this.mapSettingsGroupToTemplate(response) })
-                  )
-                );
-            }
-          })
+      withLatestFrom(this.templateGroupKey$),
+      switchMap(([action, groupKey]) =>
+        this.applicationSettingsGroupService.saveApplicationSettingsGroup(
+          groupKey,
+          mapTemplateToSettingsGroup(action.template)
         )
-      )
+      ),
+      map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }))
     )
   );
 
   getAllTemplates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.getAllTemplates),
-      switchMap(() =>
-        this.generateGroupKey().pipe(
-          switchMap((groupKey) => {
-            if (groupKey) {
-              return this.applicationSettingsGroupService
-                .getAllApplicationSettingsGroups(groupKey)
-                .pipe(
-                  map((response) =>
-                    ModelsActions.getAllTemplatesSuccess({ templates: response.map(this.mapSettingsGroupToTemplate) })
-                  )
-                );
-            }
-          })
-        )
-      )
+      withLatestFrom(this.templateGroupKey$),
+      switchMap(([_, groupKey]) => this.applicationSettingsGroupService.getAllApplicationSettingsGroups(groupKey)),
+      map((response) => ModelsActions.getAllTemplatesSuccess({ templates: response.map(mapSettingsGroupToTemplate) }))
     )
   );
 
-  generateGroupKey() {
-    return this.licenseApi.licenseAccountId$.pipe(
-      take(1),
-      map((accountId) => {
-        if (accountId) {
-          const customerId = accountId;
-          return `${customerId}.${this.applicationId}.${MODELS_FEATURE_KEY}`;
-        }
-        return null;
-      })
-    );
-  }
-
   constructor(
     private actions$: Actions,
-    private licenseApi: LicenseApi,
     private modelsService: ModelsService,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string
+    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
+    private readonly licenseApi: LicenseApi
   ) {}
-
-  //#region Helper Methods
-  mapSettingsGroupToTemplate(settingsGroup: ApplicationSettingsGroup): Template {
-    return {
-      id: settingsGroup.id,
-      name: settingsGroup.settingName,
-      itemTypes: settingsGroup.value.itemTypes,
-      modelProperties: settingsGroup.value.modelProperties,
-      quantityMappings: settingsGroup.value.quantityMappings,
-      groupProperties: settingsGroup.value.groupProperties,
-    };
-  }
-
-  mapTemplateToSettingsGroup(template: Template): ApplicationSettingsGroup {
-    return {
-      id: template.id,
-      settingName: template.name,
-      value: {
-        itemTypes: template.itemTypes,
-        modelProperties: template.modelProperties,
-        quantityMappings: template.quantityMappings,
-        groupProperties: template.groupProperties,
-      },
-    };
-  }
-  //#endregion
 }
+
+//#region Helper Functions
+export function mapSettingsGroupToTemplate(settingsGroup: ApplicationSettingsGroup): Template {
+  return {
+    id: settingsGroup.id,
+    name: settingsGroup.settingName,
+    itemTypes: settingsGroup.value.itemTypes,
+    modelProperties: settingsGroup.value.modelProperties,
+    quantityMappings: settingsGroup.value.quantityMappings,
+    groupProperties: settingsGroup.value.groupProperties,
+  };
+}
+
+export function mapTemplateToSettingsGroup(template: Template): ApplicationSettingsGroup {
+  return {
+    id: template.id,
+    settingName: template.name,
+    value: {
+      itemTypes: template.itemTypes,
+      modelProperties: template.modelProperties,
+      quantityMappings: template.quantityMappings,
+      groupProperties: template.groupProperties,
+    },
+  };
+}
+//#endregion
