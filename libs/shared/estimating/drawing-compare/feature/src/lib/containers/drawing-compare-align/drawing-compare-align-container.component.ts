@@ -237,7 +237,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           transformMatrix: this.currentMatrix,
           estimateId: this.estimateId,
           status: null,
-          originalDrawingRotation: originalDrawing.rotation,
         },
       ]);
     } else {
