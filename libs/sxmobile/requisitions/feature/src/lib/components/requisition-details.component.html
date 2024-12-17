@@ -7,7 +7,7 @@
     </div>
     <div class="requisition-details">
       <div class="d-flex flex-row justify-content-between">
-        <div class="flex-column">
+        <div class="flex-column d-flex w-100">
           <div class="requisition-name-info">
             <p class="item-name"> {{ selectedRequisition?.requisitionName }}</p>
             <span class="badge badge-text-tertiary"
@@ -17,7 +17,7 @@
                     {{ selectedRequisition.status }}
                   </span>
           </div>
-          <div class="item-description-container flex-row flex-wrap d-flex">
+          <div class="item-description-container flex-row flex-wrap d-flex project-description-container">
             <div class="item-description flex-row align-items-center d-flex">
               <span class="item-description-value pl-0">{{ selectedRequisition?.projectName }}</span>
             </div>
@@ -95,7 +95,7 @@
             </div>
           </div>
           <div class="d-flex comment-wrapper w-100" *ngIf="product?.comment?.length">
-            <div class="d-flex w-100 comment-text-container align-items-center">
+            <div class="d-flex w-100 comment-text-container">
               <i class="d-inline-block icon icon-comment mr-2"></i>
               <span class="comment-text">{{ product?.comment }}</span>
             </div>
