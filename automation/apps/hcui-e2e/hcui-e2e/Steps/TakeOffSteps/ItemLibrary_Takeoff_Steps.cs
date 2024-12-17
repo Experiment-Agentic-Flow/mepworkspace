@@ -37,7 +37,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
       _itemLibraryHelper = itemLibraryHelper;
-      _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();

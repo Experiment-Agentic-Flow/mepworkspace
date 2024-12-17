@@ -27,7 +27,8 @@ export class TrimbleLibrarySearchConfigFactory {
           TOPAZ_COMPONENT_PROVIDER_KEY,
           discoverySearchConfig.providerName,
           this.adapterFactory.createTrimbleLibrarySearchAdapter(discoverySearchConfig.searchAdapter),
-          columns
+          columns,
+          discoverySearchConfig.currencySymbol
         );
       })
     );
