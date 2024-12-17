@@ -310,12 +310,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
   });
 
-  attachments = createColumnOptions({
-    dataField: 'attachments',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.attachments'),
-    allowSorting: true,
-    allowFiltering: false,
-  });
 
   origin = createColumnOptions({
     dataField: 'origin',
