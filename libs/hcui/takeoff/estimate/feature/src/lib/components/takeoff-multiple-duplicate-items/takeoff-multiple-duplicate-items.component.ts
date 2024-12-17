@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, EventEmitter, inject, Input, Output, signal } from '@angular/core';
+import { Component, computed, EventEmitter, inject, Input, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -28,34 +28,22 @@ export class TakeoffMultipleDuplicateItemsComponent {
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
-  //isBusy = signal(false);
 
   isBusy = computed(() => {
     const isDuplicated = this.estimateTakeoffFacade.isDuplicateSuccessfully();
     if (isDuplicated) {
-      console.log('Duplicated successfully');
       this.closePopUp();
       this.duplicationSuccess.emit();
     }
     return !isDuplicated && this.visible;
   });
 
-  constructor() {
-    // effect(() => {
-    //   if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
-    //     this.isBusy.set(false);
-    //     this.closePopUp();
-    //     this.duplicationSuccess.emit();
-    //   }
-    // });
-  }
-
   closePopUp() {
     this.isPopUpOpen.emit(false);
   }
 
   onSubmit(): void {
-    const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems(); //this.estimateTakeoffFacade.selectEstimateLineItemsForDuplicate().items;
+    const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
     selectedEstimateLineItems.forEach((item) => {
       console.log('Selected estimate line item ' + item.itemDescription);
     });
@@ -64,9 +52,5 @@ export class TakeoffMultipleDuplicateItemsComponent {
       this.estimateApi.selectedEstimateId(),
       selectedEstimateLineItems
     );
-
-    //this.isBusy.set(true);
-    // this.isBusy = true;
-    //this.isPopUpOpen.emit(false);
   }
 }
