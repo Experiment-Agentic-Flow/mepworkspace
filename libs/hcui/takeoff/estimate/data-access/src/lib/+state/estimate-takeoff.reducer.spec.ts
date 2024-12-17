@@ -421,6 +421,19 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.isEstimateItemError).toBe(false);
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
     });
+
+    it('should reset the isDuplicateSuccessfully flag when resetDuplicateSuccessfully is called', () => {
+      const action = EstimateTakeoffActions.resetDuplicateSuccessfully();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isDuplicateSuccessfully: true,
+      };
+
+      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(resultState.isDuplicateSuccessfully).toBe(false);
+    });
+    
   });
 
   describe('updateLineItemQuantities', () => {
