@@ -1,4 +1,4 @@
-import { DataEntryMode, DataType, FieldPath, FieldUtils, FormatParse, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { DataEntryMode, DataType, AlignText, FieldPath, FieldUtils, FormatParse, ValueToText } from "@hcworkspace/ecui/utils-common";
 // import { Item as ItemVM } from "libs/twine-libraries/src/lib/models/viewmodel/item";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { SearchProvider, UnitSearchProvider, SuggestionSelection, FormulaSearchProvider, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from "libs/ecui/ui-common/src/lib/components/autoComplete/search-providers"
@@ -497,7 +497,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     fieldName: string;
     fieldDisplayName: string;
     dataType: DataType;
-    align: string;
+    align: AlignText;
     width: any;
     format: string;
     isReadOnly: boolean;
@@ -516,7 +516,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         dataType: DataType,
         fieldDisplayName: string,
         width: any = 60,
-        align: string = "left",
+        align: AlignText = "left",
         format?: string,
         textInputRules?: TextInputRules,
         isReadOnly: boolean = false,

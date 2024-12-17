@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 //import { ViewColumnInfo } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic, TextInputValidator } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ColumnInfo, DataType, FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, AlignText, FieldFormat, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatMode, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ViewColumnInfo } from './view/view-info';
 
 @Component({
@@ -119,7 +119,7 @@ export class ColumnPopupComponent implements OnDestroy {
 
   yesReplace = false;
 
-  columnInfoAlign: string;
+  columnInfoAlign: AlignText;
 
   constructor(public translation: TranslocoService/*, public readonly transition: Transition*/) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -427,7 +427,7 @@ export class ColumnPopupComponent implements OnDestroy {
     }
   }
 
-  formatAlignmentChanged(key: string) {
+  formatAlignmentChanged(key: AlignText) {
     if (this.operation === ColumnInfoOperations.EditColumnFormat) {
       if (this.allFormatAlignments.map(entry => entry.id).indexOf(key) >= 0) {
         this.columnInfoAlign = key; 

@@ -5,7 +5,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsContainerComponent';
+import { ItemsContainerComponent, Expanded, TestCollectionField, CostTypeIconUtils } from './ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM,
@@ -949,4 +949,54 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.deleteItemRow).toHaveBeenCalled();
   });
 
+  it('should CostTypeIconUtils', () => {
+    const ct = [new CostTypeVM(), new CostTypeVM(), new CostTypeVM(), new CostTypeVM(), new CostTypeVM()];
+    ct[0].code = "Labor";
+    ct[1].code = "Mat";
+    ct[2].code = "Equip";
+    ct[3].code = "Subs";
+    ct[4].code = "Other";
+    ct[0].name = "Labor namme";
+    ct[1].name = "Mat namme";
+    ct[2].name = "Equip namme";
+    ct[3].name = "Subs namme";
+    ct[4].name = "Other namme"; 
+    ct[0].iconName = CostTypeVM.iconNames.Labor;
+    ct[1].iconName = CostTypeVM.iconNames.Material;
+    ct[2].iconName = CostTypeVM.iconNames.Equipment;
+    ct[3].iconName = CostTypeVM.iconNames.Subcontractor;
+    ct[4].iconName = CostTypeVM.iconNames.Other;
+    
+    const utils = new CostTypeIconUtils(ct);
+
+    let costItems: CostItem[] = [ {costType: ct[0]} as CostItem, {costType: ct[4]} as CostItem];
+    let icons = utils.iconsFromCostItemsByCode({ Labor: costItems[0], Other: costItems[1]});
+    expect(icons[0]).toBe(ct[0].iconName);
+    expect(icons[1]).toBe("");
+    expect(icons[2]).toBe("");
+    expect(icons[3]).toBe("");
+    expect(icons[4]).toBe(ct[4].iconName);
+
+    icons = utils.iconsFromCostItems(costItems);
+    expect(icons[0]).toBe(ct[0].iconName);
+    expect(icons[1]).toBe("");
+    expect(icons[2]).toBe("");
+    expect(icons[3]).toBe("");
+    expect(icons[4]).toBe(ct[4].iconName);
+
+    let itemRow = { item: { costItemsByCode: { Labor: costItems[0], Other: costItems[1]}}} as unknown as ItemRow;
+    
+    comp.costTypeIconUtil = utils;
+    icons = comp.costTypesIcons(itemRow);
+
+    expect(icons[0]).toBe(ct[0].iconName);
+    expect(icons[1]).toBe("");
+    expect(icons[2]).toBe("");
+    expect(icons[3]).toBe("");
+    expect(icons[4]).toBe(ct[4].iconName);
+
+    let names = comp.costTypesText(itemRow);
+    expect(names).toBe(ct[0].name + "," + ct[4].name );
+
+  });
 });

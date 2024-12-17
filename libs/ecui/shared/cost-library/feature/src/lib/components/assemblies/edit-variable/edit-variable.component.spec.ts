@@ -1,6 +1,6 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, VariableChoice } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   UnitOfMeasureAndMetadata,
   UnitRepository
@@ -8,13 +8,12 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-import { EditVariableComponent } from './edit-variable.component';
-//import { UnitSearchType, SuggestionSelection } from 'libs/ui-common/src/lib/components/autoComplete/SearchProviders';
-//import { TextInputLogic } from 'libs/ui-common/src/lib/components/textinput/logic/TextInputLogic';
-import { FormsModule } from '@angular/forms';
+import { EditVariableComponent, VariableChoiceRow } from './edit-variable.component';
+import { UnitSearchType, SuggestionSelection, TextInputLogic, MoreComponent, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent, MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { AutoCompleteComponent, InputLabelComponent, MoreComponent, SuggestionSelection, TabComponent, TabsComponent, TextInputComponent, TextInputErrorComponent, TextInputLogic, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
+import { FormsModule } from '@angular/forms';
+import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 describe('EditVariableComponent', () => {
   let component: EditVariableComponent;
@@ -28,12 +27,20 @@ describe('EditVariableComponent', () => {
   unit.code =  'meter';
   units.uom.push(unit);
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
-  //   const unitsFacadeStub = <any>{
-  //     get allUnitOfMeasureAndMetadata$() {
-  //       return of(units);
-  //     },
-  //     loadAllUnitOfMeasureAndMetadata() {}
-  //   };
+
+  const vc1 = new VariableChoice();
+  vc1.code = 1;
+  vc1.name = "name 1";
+  vc1.order = 1;
+  
+  const vc2 = new VariableChoice();
+
+  vc2.code = 2;
+  vc2.name = "name 2";
+  vc2.order = 2;
+
+  const vcRow1 = new VariableChoiceRow(vc1);
+  const vcRow2 = new VariableChoiceRow(vc2);
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
@@ -74,6 +81,14 @@ describe('EditVariableComponent', () => {
     fixture = TestBed.createComponent(EditVariableComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    vc1.code = 1;
+    vc1.name = "name 1";
+    vc1.order = 1;
+ 
+    vc2.code = 2;
+    vc2.name = "name 2";
+    vc2.order = 2;
   });
 
   it('should create', () => {
@@ -174,7 +189,6 @@ describe('EditVariableComponent', () => {
     selection.suggestion = new UnitSearchType(v, v.code);
     component.unitSearchProvider.setItems([u1, u2]);
 
-    component.onFocus();
     expect(component.unitSearchProvider.suggestions.length).toBe(2);
 
     component.onUnitSelected(selection);
@@ -344,4 +358,160 @@ describe('EditVariableComponent', () => {
   //   component.validateNumberOnKey(component.initialValueLogic);
   //   expect(component.initialValueLogic.hasError).toBeFalsy();
   // })
+
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+
+    const vc = vc1;
+    const row = new VariableChoiceRow(vc);
+    expect(row.code).toBe(vc1.code);
+    expect(row.name).toBe(vc.name);
+
+    row.code = 2;
+    row.name = 'test2';
+    expect(row.code).toBe(vc.code);
+    expect(row.name).toBe(vc.name);
+  });
+
+  it('should deleteChoice', () => {
+    const variable = new Variable("111", "name", "ft");
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+    component.deleteChoice(vcRow1);
+    expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+    component.deleteChoice(vcRow1);
+    expect(component.selectedVariableChoiceRow).toBe(vcRow2);
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+    component.deleteChoice(vcRow2);
+    expect(component.selectedVariableChoiceRow).toBe(vcRow1);
+
+    // coverage
+    component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Delete });
+  });
+
+  it('should duplicateChoice', () => {
+    const variable = new Variable("111", "name", "ft", [vc1, vc2]);
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+    
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+    component.duplicateChoice(vcRow1);
+    expect(component.selectedVariableChoiceRow.order).toBe(3);
+    
+    // coverage
+    component.invokeCommandOnChoice({ row: vcRow1, menuItem: MoreKeys.Duplicate });
+  });
+
+  it('should createChoiceColumnInfos', () => {
+    component.createChoiceColumnInfos();
+    expect(component.choicesColumnInfos.length).toBeGreaterThan(0);
+  });
+
+  it('should onTextEditChanged', () => {
+    const variable = new Variable("111", "name", "ft");
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+
+    vcRow2.code = 3;
+
+    vcRow1.code = 1;
+    vcRow1.codeLogic.setValueDirect(2); 
+    component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
+    expect(vcRow1.code).toBe(2);
+
+    vcRow1.codeLogic.setValueDirect(3); 
+    component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'code', newValueUnused: '' });
+    expect(vcRow1.code).toBe(2);
+    expect(vcRow1.codeLogic.errorCode).toBe("codeAlreadyExists2");
+
+    vcRow1.nameLogic.setValueDirect("name 4 "); 
+    component.onChoiceTextEditChanged({ row: vcRow1, fieldName: 'name', newValueUnused: '' });
+    expect(vcRow1.name).toBe("name 4");
+    
+  });
+
+  it('should createVariableChoice', () => {
+    const variable = new Variable("111", "name", "ft");
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+
+    component.createVariableChoice(new VariableChoice());
+    expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
+
+    component.onChoiceRowClick({ row: vcRow1, textInputFieldName: 'name' });
+    expect(component.selectedVariableChoiceRow === vcRow1).toBeTruthy();
+
+    component.onNonChoiceRowClick();
+    expect(component.selectedVariableChoiceRow === vcRow1).toBeFalsy();
+  });
+
+
+  it('should validateChoiceFieldChange', () => {
+    const variable = new Variable("111", "name", "ft");
+    const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
+    
+    variable.choices = [vc1, vc2];
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+
+    vcRow1.isNewItem = true;
+    let error = component.validateChoiceFieldChange(vcRow1, codeFieldName, "2");
+    expect(error.errorCode).toBe("codeAlreadyExists2");
+
+    vcRow2.isNewItem = false;
+    error = component.validateChoiceFieldChange(vcRow2, codeFieldName, "");
+    expect(error.errorCode).toBe("fieldIsRequired");
+  });
+
+  it('should validateInitialValue', () => {
+    const variable = new Variable("111", "name", "ft");
+    const codeFieldName = FieldPath.nameof<VariableChoiceRow>("code");
+    
+    variable.choices = [vc1, vc2];
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+    
+    component.variableToEdit.initialValue = 5;
+    component.validateInitialValue();
+    expect(component.variableToEdit.initialValue).toBe(0);
+  });
+
+  it('should choiceOrderChange', () => {
+    const variable = new Variable("111", "name", "ft");
+    
+    variable.choices = [vc1, vc2];
+    component.variableToEdit = variable;
+    component.allVariables = [variable];
+
+    component.variableChoiceRows = [vcRow1, vcRow2];
+    component.selectedVariableChoiceRow = vcRow1;
+    
+    component.choiceOrderChanged({previousIndex:0, currentIndex: 1, updatedTableRows: [vcRow2, vcRow1], })
+
+    expect(component.selectedVariableChoiceRow).toBe(component.variableChoiceRows[1]);
+    expect(component.variableToEdit.choices[0].code).toBe(2);
+  });
+
 });

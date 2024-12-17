@@ -36,13 +36,16 @@ export class ValueToText {
   }
 }
 
+// catch some parameter type errors
+export type AlignText = "" | "left" | "center" | "right";
+
 // FieldInfo is like WinEst FieldInfo + SpreadCol
 
 export class FieldInfo implements FieldInfoBase {
     fieldName: string;
     fieldDisplayName: string;
     dataType: DataType;
-    align: string;
+    align: AlignText;
     width: number;
     format: string;
     /*wordWrap: boolean; // for strings */  //this is incredibly expensive for a grid to do whe the number of rows gets large.  Removing for now.
@@ -63,7 +66,7 @@ export class FieldInfo implements FieldInfoBase {
     // valueToTextMap = [{ value: "left", "left_icon" }, { value: "right", "right_icon" }, { value: "center", "middle_icon" }, ];
     valueToTextMap: ValueToText[];
 
-    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: string, width?: number, format?: string, readOnly: boolean = false) {
+    constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: AlignText, width?: number, format?: string, readOnly: boolean = false) {
         this.fieldName = fieldName;
         this.fieldDisplayName = fieldDisplayName;
         this.dataType = dataType;
