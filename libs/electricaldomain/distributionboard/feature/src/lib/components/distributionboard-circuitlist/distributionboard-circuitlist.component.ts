@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
@@ -12,7 +13,7 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-db-circuitlist',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoDirective],
   templateUrl: './distributionboard-circuitlist.component.html',
   styleUrls: ['./distributionboard-circuitlist.component.scss'],
 })
@@ -26,7 +27,7 @@ export class DistributionboardCircuitlistComponent implements OnInit {
   deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
 
   constructor(distributionBoardFacade: DistributionBoardFacade, private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService, private translocoService: TranslocoService) {
     this.circuits$ = distributionBoardFacade.circuits$;
     this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
 
@@ -58,8 +59,8 @@ export class DistributionboardCircuitlistComponent implements OnInit {
 
     const ocpd = deviceCombinationEntity.currentState?.ocpd;
     if (ocpd) {
-      devicesName.push({ text: "OCPD: ", isBold: true });
-      devicesName.push({ text: getDeviceName(ocpd, "Auto"), isBold: false });
+      devicesName.push({ text: `${this.translocoService.translate("common.protection.overcurrentProtectiveDevice")}: `, isBold: true });
+      devicesName.push({ text: getDeviceName(ocpd, this.translocoService.translate("common.device.auto")), isBold: false });
     }
 
     const rcd = deviceCombinationEntity.currentState?.rcd;
@@ -67,8 +68,8 @@ export class DistributionboardCircuitlistComponent implements OnInit {
       if (devicesName.length > 0) {
         devicesName.push({ text: "\n", isBold: false });
       }
-      devicesName.push({ text: "RCD: ", isBold: true });
-      devicesName.push({ text: getDeviceName(rcd, "Auto"), isBold: false });
+      devicesName.push({ text: `${this.translocoService.translate("common.protection.residualCurrentDevice")}: `, isBold: true });
+      devicesName.push({ text: getDeviceName(rcd, this.translocoService.translate("common.device.auto")), isBold: false });
     }
 
     const afdd = deviceCombinationEntity.currentState?.afdd;
@@ -76,8 +77,8 @@ export class DistributionboardCircuitlistComponent implements OnInit {
       if (devicesName.length > 0) {
         devicesName.push({ text: "\n", isBold: false });
       }
-      devicesName.push({ text: "AFDD: ", isBold: true });
-      devicesName.push({ text: getDeviceName(afdd, "Auto"), isBold: false });
+      devicesName.push({ text: `${this.translocoService.translate("common.protection.arcFaultDetectionDevice")}: `, isBold: true });
+      devicesName.push({ text: getDeviceName(afdd, this.translocoService.translate("common.device.auto")), isBold: false });
     }
 
     return devicesName;
@@ -85,16 +86,16 @@ export class DistributionboardCircuitlistComponent implements OnInit {
 
   getPhaseDisplayName(circuit: Circuit): string {
     if (circuit.isThreePhase) {
-      return "L123";
+      return this.translocoService.translate("distributionboard.circuitList.l123");
     }
 
     switch (circuit.specificPhase) {
       case SpecificPhase.SingleA:
-        return "L1";
+        return this.translocoService.translate("distributionboard.circuitList.l1");
       case SpecificPhase.SingleB:
-        return "L2";
+        return this.translocoService.translate("distributionboard.circuitList.l2");
       case SpecificPhase.SingleC:
-        return "L3";
+        return this.translocoService.translate("distributionboard.circuitList.l3");
       default:
         return "";
     }

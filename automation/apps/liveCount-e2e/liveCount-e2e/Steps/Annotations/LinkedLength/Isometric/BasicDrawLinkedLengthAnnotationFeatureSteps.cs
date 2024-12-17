@@ -51,6 +51,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private JobsHelper _jobsHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private LengthHelper _lengthHelper;
 
     #endregion Private Variables
@@ -67,7 +68,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      JobsHelper jobsHelper,
      LC_AssertHelper assertHelper,
-     LengthHelper lengthHelper
+     LengthHelper lengthHelper,
+     LeftHandNavigationPanelPage leftHandNavigationPanelPage
      )
     {
       _assertHelper = assertHelper;
@@ -79,6 +81,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _jobsHelper = jobsHelper;
       _lengthHelper = lengthHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _expectedLinkState = common[13];
       _defaultStyleData = common[15];
       _customStyleData = common[16];
@@ -104,8 +107,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
       _expectedStyleData = _customStyleData;
       _expectedIsometricData = _expectedMetricData;
 
-      _jobsHelper.CreateIsometricJob();
+      _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawBasicLinkedIsometricLength();
     }
@@ -116,8 +121,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
       _expectedStyleData = _defaultStyleData;
       _expectedIsometricData = _expectedImperialData;
 
-      _jobsHelper.CreateIsometricJob();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateIsometricJobUploadDrawing("SinglePage");
       DrawBasicLinkedIsometricLength();
     }
 

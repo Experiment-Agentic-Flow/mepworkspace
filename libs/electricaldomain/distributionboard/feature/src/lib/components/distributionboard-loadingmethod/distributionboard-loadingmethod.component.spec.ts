@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionBoardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
-import { StoreModule } from '@ngrx/store';
 import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
+import { DistributionBoardLoadingMethodComponent } from './distributionboard-loadingmethod.component';
 
 describe('DistributionboardLoadingMethodComponent', () => {
   let component: DistributionBoardLoadingMethodComponent;
@@ -11,7 +12,17 @@ describe('DistributionboardLoadingMethodComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionBoardLoadingMethodComponent, StoreModule.forRoot({})],
+      imports: [
+        DistributionBoardLoadingMethodComponent,
+        StoreModule.forRoot({}),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [ { provide: DistributionBoardFacade, useFactory: () => dbFacadeStub } ]
     }).compileComponents();
 
