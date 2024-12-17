@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductListScrollService } from '../../../../../feature/src/lib/services/product-list/product-list-scroll.service';
-import { ProductListConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductCardConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ProductListScrollService', () => {
   let service: ProductListScrollService;
@@ -12,7 +12,7 @@ describe('ProductListScrollService', () => {
   const ROWS = 10;
   const MARGIN = 10;
   const SCROLL_PADDING = 20;
-  const CONFIG: ProductListConfig = {
+  const CONFIG: ProductCardConfig = {
     perPage: PER_PAGE,
     itemHeight: ITEM_HEIGHT,
     itemWidth: ITEM_WIDTH,
@@ -27,6 +27,7 @@ describe('ProductListScrollService', () => {
   const INDEX = 12;
   const COL = 3;
   const ROW = 2;
+  const CONTAINER_WIDTH = 800;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
@@ -61,8 +62,8 @@ describe('ProductListScrollService', () => {
 
   it('should return correct container width', () => {
     service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
-    const containerWidth = service.getContainerWidth(SCROLL_PADDING);
-    expect(containerWidth).toBe(ITEM_WIDTH * COLUMNS + (COLUMNS - 1) * MARGIN + SCROLL_PADDING);
+    const containerWidth = service.getContainerWidth(SCROLL_PADDING, CONTAINER_WIDTH);
+    expect(containerWidth).toBe(CONTAINER_WIDTH + SCROLL_PADDING);
   });
 
   it('should return correct container height', () => {
