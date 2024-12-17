@@ -8,7 +8,7 @@ export interface Product {
   isFergusonApproved: boolean;
 }
 
-export interface ProductCartConfig {
+export interface ProductCardConfig {
   perPage: number;
   itemHeight: number;
   itemWidth?: number;

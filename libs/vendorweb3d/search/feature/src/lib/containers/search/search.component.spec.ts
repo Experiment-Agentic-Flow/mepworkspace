@@ -7,7 +7,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
-  CartViewTypes,
+  ProductsViewTypes,
   FILTERS_DATA_MOCK,
   FILTERS_TYPES,
   GRID_COLUMN_COUNT_FOUR,
@@ -267,11 +267,11 @@ describe('SearchComponent', () => {
     expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
   });
 
-  it('should change cart view', () => {
-    component.toggleCartView(CartViewTypes.gridView);
-    expect(component.cartViewType).toEqual(CartViewTypes.gridView)
+  it('should change products view', () => {
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView)
 
-    component.toggleCartView(CartViewTypes.listView);
-    expect(component.cartViewType).toEqual(CartViewTypes.listView)
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView)
   });
 });

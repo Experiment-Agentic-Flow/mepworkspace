@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductsCartComponent } from './products-cart.component';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DEFAULT_RECORD_COUNT, GRID_ROWS, LIST_ROWS, MARGIN, MOCK_PRODUCTS, PRODUCT_GRID_ITEM_HEIGHT, PRODUCT_GRID_ITEM_WIDTH, PRODUCT_LIST_ITEM_HEIGHT, VIRTUAL_PRODUCT_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
 import { ElementRef, SimpleChanges } from '@angular/core';
-import { CartViewTypes, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE, LIST_COLUMN_COUNT } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductsViewTypes, GRID_COLUMN_COUNT_FOUR, GRID_COLUMN_COUNT_THREE, LIST_COLUMN_COUNT } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductsViewComponent } from './products-view.component';
 
 const gridMockedConfig = {
   perPage: DEFAULT_RECORD_COUNT,
@@ -46,14 +46,14 @@ const mockedChanges = {
   }
 };
 
-describe('ProductsCartComponent', () => {
-  let component: ProductsCartComponent;
-  let fixture: ComponentFixture<ProductsCartComponent>;
+describe('ProductsViewComponent', () => {
+  let component: ProductsViewComponent;
+  let fixture: ComponentFixture<ProductsViewComponent>;
   let productListScrollService: ProductListScrollService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProductsCartComponent],
+      declarations: [ProductsViewComponent],
       providers: [
         ProductListScrollService,
         {
@@ -63,7 +63,7 @@ describe('ProductsCartComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProductsCartComponent);
+    fixture = TestBed.createComponent(ProductsViewComponent);
     component = fixture.componentInstance;
     component.productContainer = TestBed.inject(ElementRef);
     productListScrollService = TestBed.inject(ProductListScrollService);
@@ -93,7 +93,7 @@ describe('ProductsCartComponent', () => {
         isFirstChange: () => true,
       }
     };
-    component.cartViewType = CartViewTypes.gridView;
+    component.productsViewType = ProductsViewTypes.GridView;
 
     component.ngOnChanges(changes);
     expect(component.config).toEqual(gridMockedConfig);
@@ -116,7 +116,7 @@ describe('ProductsCartComponent', () => {
       }
     };
 
-    component.cartViewType = CartViewTypes.listView;
+    component.productsViewType = ProductsViewTypes.ListView;
     component.ngOnChanges(changes);
     expect(component.config).toEqual(listMockedConfig);
     expect(component.initGrid).toHaveBeenCalled();

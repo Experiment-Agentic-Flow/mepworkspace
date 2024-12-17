@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductListScrollService } from '../../../../../feature/src/lib/services/product-list/product-list-scroll.service';
-import { ProductCartConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductCardConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ProductListScrollService', () => {
   let service: ProductListScrollService;
@@ -12,7 +12,7 @@ describe('ProductListScrollService', () => {
   const ROWS = 10;
   const MARGIN = 10;
   const SCROLL_PADDING = 20;
-  const CONFIG: ProductCartConfig = {
+  const CONFIG: ProductCardConfig = {
     perPage: PER_PAGE,
     itemHeight: ITEM_HEIGHT,
     itemWidth: ITEM_WIDTH,

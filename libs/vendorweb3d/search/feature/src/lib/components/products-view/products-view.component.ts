@@ -11,14 +11,14 @@ import {
 } from '@angular/core';
 import {
   Product,
-  ProductCartConfig,
-  ProductCartPosition,
+  ProductCardConfig,
+  ProductCardPosition,
   ProductTileType,
   VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
-  CartViewTypes,
+  ProductsViewTypes,
   FilterParam,
   GRID_COLUMN_COUNT_FOUR,
   GRID_COLUMN_COUNT_THREE,
@@ -27,24 +27,25 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
-  selector: 'mep-products-cart',
-  templateUrl: './products-cart.component.html',
-  styleUrl: './products-cart.component.scss',
+  selector: 'mep-products-view',
+  templateUrl: './products-view.component.html',
+  styleUrl: './products-view.component.scss',
 })
-export class ProductsCartComponent implements OnInit, OnChanges {
+export class ProductsViewComponent implements OnInit, OnChanges {
+  @ViewChild('productContainer') productContainer: ElementRef;
   @Input() items: Product[] = [];
   @Input() columns: number;
   @Input() searchKey: string;
   @Input() issetPages: boolean;
   @Input() transformedFilters: FilterParam[];
-  @Input() cartViewType: string;
+  @Input() productsViewType: string;
   @Input() containerWidth: number;
   @Output() loadProducts = new EventEmitter<boolean>();
   @Output() productClicked = new EventEmitter<VirtualProduct>();
 
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
-  config: ProductCartConfig;
+  config: ProductCardConfig;
 
   containerHeight = 0;
   width = 0;
@@ -52,11 +53,12 @@ export class ProductsCartComponent implements OnInit, OnChanges {
   startIndex = 0;
   endIndex = 0;
   scrollPadding = 18;
-  cartViewTypes = CartViewTypes;
-  @ViewChild('productContainer') productContainer: ElementRef;
+  productsViewTypes = ProductsViewTypes;
+
 
   protected readonly ProductTileType = ProductTileType;
-  protected readonly ProductCartPosition = ProductCartPosition;
+  protected readonly ProductCardPosition = ProductCardPosition;
+
   constructor(private productListScrollService: ProductListScrollService) {}
 
   ngOnInit(): void {
@@ -178,7 +180,7 @@ export class ProductsCartComponent implements OnInit, OnChanges {
 
   updateConfig(): void {
     this.config =
-      this.cartViewType === this.cartViewTypes.gridView
+      this.productsViewType === this.productsViewTypes.GridView
         ? PRODUCT_GRID_VIEW_SEARCH_CONFIG
         : PRODUCT_LIST_VIEW_SEARCH_CONFIG;
   }

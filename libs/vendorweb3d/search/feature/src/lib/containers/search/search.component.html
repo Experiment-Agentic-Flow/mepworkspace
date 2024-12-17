@@ -32,25 +32,25 @@
             <p class="total-result-count">{{ totalResultCount }} results</p>
             <div class="view-toggle-container">
               <div
-                class="cart-view"
-                [ngClass]="{ selected: cartViewType === cartViewTypes.gridView }"
-                (click)="toggleCartView(cartViewTypes.gridView)"
+                class="card-view"
+                [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
+                (click)="toggleProductsView(productsViewTypes.GridView)"
               >
                 <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
               </div>
               <div
                 class="list-view"
-                [ngClass]="{ selected: cartViewType === cartViewTypes.listView }"
-                (click)="toggleCartView(cartViewTypes.listView)"
+                [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
+                (click)="toggleProductsView(productsViewTypes.ListView)"
               >
                 <img [src]="'/assets/images/icons/list-view-icon.svg'" />
               </div>
             </div>
           </ng-container>
         </div>
-        <mep-products-cart
+        <mep-products-view
           [items]="items"
-          [cartViewType]="cartViewType"
+          [productsViewType]="productsViewType"
           [columns]="columnsCount"
           [containerWidth]="containerWidth"
           [searchKey]="searchKey"
@@ -58,7 +58,7 @@
           [transformedFilters]="transformedFilters"
           (loadProducts)="onLoadNextProducts()"
           (productClicked)="fetchAndShowProductDetails($event)"
-        ></mep-products-cart>
+        ></mep-products-view>
       </div>
     </div>
   </div>
