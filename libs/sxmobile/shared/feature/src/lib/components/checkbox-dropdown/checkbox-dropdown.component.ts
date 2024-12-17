@@ -50,6 +50,10 @@ export class CheckboxDropdownComponent {
     return this.config?.items?.filter((item) => item.active);
   }
 
+  get getLeftPosition() {
+    return this.eRef?.nativeElement?.getBoundingClientRect()?.left;
+  }
+
   constructor(
     private renderer: Renderer2,
     private eRef: ElementRef

@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardVoltagedropreserveComponent } from './distributionboard-voltagedropreserve.component';
-import { MockService } from 'ng-mocks';
 import { DistributionBoardFacade, DiversityMode } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { DistributionboardVoltagedropreserveComponent } from './distributionboard-voltagedropreserve.component';
 
 describe('DistributionboardVoltagedropreserveComponent', () => {
   let component: DistributionboardVoltagedropreserveComponent;
@@ -23,7 +24,16 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardVoltagedropreserveComponent],      
+      imports: [
+        DistributionboardVoltagedropreserveComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
          provideMockStore()
@@ -72,7 +82,7 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   it('should give voltage drop reserve error message', () => {
     voltageDropReserveInPercent = 108; 
     var errorMessage = component.getvoltageDropReserveInPercentError('Voltage Drop Reserve', voltageDropReserveInPercent, voltageDropReserveInPercentOptions );
-    expect(errorMessage).toBe('Voltage Drop Reserve must be greater than or equal to 0 and less than 100.');
+    expect(errorMessage).toBe("common.error.error");
   });
 
   it('should update voltage drop reserve', () => {

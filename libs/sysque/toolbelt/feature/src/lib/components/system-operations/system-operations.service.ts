@@ -33,6 +33,7 @@ export class SystemOperationsService {
       console.error("Invalid or undefined selectedSystemIndex.");
       return;
     }
+    stateSystemInfo = of(dockedState.systemList);
     stateSystemInfo.pipe(take(1)).subscribe((systemsList) => {
       if (!systemsList || systemsList.length === 0) {
         return;
@@ -43,7 +44,7 @@ export class SystemOperationsService {
       const selectedSystem = systemsList[selectedSystemIndex];
       const dockedSystem = dockedState.systemList[selectedSystemIndex];
   
-      if (selectedSystem.name !== dockedSystem.name) {
+      if (dockedState.name !== dockedSystem.name) {
         dockedState.selectedSystem = dockedSystem.name;
       }
     });
