@@ -12,15 +12,14 @@ namespace hcui_e2e.Helpers.AuditTrail
 {
   public class AuditTrailHelper
   {
+    private AssertHelper.AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
-    private Spinners _spinner;
-    private WaitHelper _waitHelper;
-    private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
-
+    private Spinners _spinner;
+    private WaitHelper _waitHelper;
     public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner, WaitHelper waitHelper, AssertHelper.AssertHelper assertHelper, ScenarioContext scenarioContext, ProjectHelper projectHelper)
     {
       _auditTrailPage = auditTrailPage;
@@ -33,78 +32,20 @@ namespace hcui_e2e.Helpers.AuditTrail
       _projectHelper = projectHelper;
     }
 
-    public void DeleteItemFromAuditTrail(int index)
+    public void ClickAuditTrailAndWait()
     {
-      _auditTrailPage.ClickOnLineItem(index);
-      _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
-      _auditTrailPage.ClickOnDeleteIcon();
+      _auditTrailPage.ClickAuditTrailLink();
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
-      _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
 
-    public void EditCountQuantityFromAuditTrail(string quantity, int index)
+    public void ClickDuplicateButtonForGraphicalTakeoff(int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.ClickOnCountQuantity(index);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.EnterCountInCountQuantityTextbox(quantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    public void EditLengthQuantityFromAuditTrail(string quantity, int index)
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.ClickOnLengthQuantity(index);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.EnterLengthInCountQuantityTextbox(quantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    public void EditWbsFromAuditTrail(string newWbs)
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.SelectWbs(newWbs);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    public void EditCountAndLengthQuantityFromAuditTrail(string countQuantity, string lengthQuantity, int index)
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.ClickOnCountQuantity(index);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.ClickOnLengthQuantity(index);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.EnterCountInCountQuantityTextbox(countQuantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.EnterLengthInCountQuantityTextbox(lengthQuantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    public void SelectAnItemToReplace(int index)
-    {
+      _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnLineItem(index);
-      _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
-      _auditTrailPage.ClickOnReplaceIcon();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
-
-    public void SelectAnAssemblyToEdit(int index)
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailPage.ClickOnLineItem(index);
-      _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();
-      _auditTrailPage.ClickEditAssemblyIcon();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.IsDuplicateItemPanelDisplayed();
     }
 
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
@@ -157,6 +98,102 @@ namespace hcui_e2e.Helpers.AuditTrail
       }
     }
 
+    public void DeleteItemFromAuditTrail(int index)
+    {
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnDeleteIcon();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
+    }
+
+    public void EditCountAndLengthQuantityFromAuditTrail(string countQuantity, string lengthQuantity, int index)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnCountQuantity(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.ClickOnLengthQuantity(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.EnterCountInCountQuantityTextbox(countQuantity);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.EnterLengthInCountQuantityTextbox(lengthQuantity);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void EditCountForADuplicateAssembly(string quantity)
+    {
+      _auditTrailPage.EnterCountInDuplicateAssemblyTextbox(quantity);
+    }
+
+    public void EditCountQuantityFromAuditTrail(string quantity, int index)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnCountQuantity(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.EnterCountInCountQuantityTextbox(quantity);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void EditLengthForADuplicateAssembly(string quantity)
+    {
+      _auditTrailPage.EnterLengthInDuplicateAssemblyTextbox(quantity);
+    }
+
+    public void EditLengthQuantityFromAuditTrail(string quantity, int index)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnLengthQuantity(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.EnterLengthInCountQuantityTextbox(quantity);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void EditWbsFromAuditTrail(string newWbs)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.SelectWbs(newWbs);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+    public void NavigateToAuditTrailAndWait()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void SelectAnAssemblyToEdit(int index)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();
+      _auditTrailPage.ClickEditAssemblyIcon();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void SelectAnItemToReplace(int index)
+    {
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnReplaceIcon();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+    public void SelectDrawingFromDuplicateAssembly(string drawing)
+    {
+      _auditTrailPage.WaitForDrawingListDropdownOnDuplaicteToBeVisible();
+      _auditTrailPage.ClickDrawingListDropdownOnDuplicate();
+      _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing, 2);
+    }
+
     public void VerifyRowInTheAuditTrailGrid(EstimateLineItemData estimateLineItemDataList)
     {
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
@@ -164,21 +201,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList, 0);
       _projectHelper.DeleteAllProjects();
-    }
-
-    public void ClickAuditTrailAndWait()
-    {
-      _auditTrailPage.ClickAuditTrailLink();
-      _contentSearchPage.ClickColumnPicker();
-      _contentSearchPage.ClickColumnPicker();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void NavigateToAuditTrailAndWait()
-    {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
   }
 }
