@@ -1,10 +1,8 @@
 export interface IFeatureToggle {
   PriceSummary: boolean;
-  IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
-  TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
@@ -49,12 +47,9 @@ export interface IFeatureToggle {
 
 export class FeatureToggleData implements IFeatureToggle {
   PriceSummary: boolean;
-  IndirectLabor: boolean;
   BreakdownFactor: boolean;
-  TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
-  TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
@@ -108,12 +103,9 @@ export class FeatureToggleData implements IFeatureToggle {
 
 export const initialFeatureData: FeatureToggleData = {
   PriceSummary: false,
-  IndirectLabor: false,
   BreakdownFactor: false,
-  TruestEventLog: false,
   TruEst_UKLicense: false,
   TruEst_MCAA_Labor: false,
-  TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_LMP: false,
   TruEst_ImportFavourites: false,
