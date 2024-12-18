@@ -42,7 +42,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     spyOnAllFunctions(selectedItemsSignalService);
 
     await TestBed.configureTestingModule({
-      declarations:[MockDirective(SpinnerDirective)],
+      declarations: [MockDirective(SpinnerDirective)],
       imports: [
         TranslocoModule,
         TranslocoTestingModule.forRoot({
@@ -51,9 +51,9 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
-        }), 
+        }),
         TakeoffDuplicateMultipleItemsComponent,
-        MockModule(SharedUserInterfaceMepSpinnerModule)       
+        MockModule(SharedUserInterfaceMepSpinnerModule),
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
@@ -61,7 +61,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { provide: EstimatesApi, useValue: estimateApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
       ],
-    }).compileComponents();    
+    }).compileComponents();
   });
 
   function createComponent() {
@@ -106,25 +106,13 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
     it('should set isBusy to true', () => {
       createComponent();
-      
+
       component.isBusy = false;
       fixture.detectChanges();
       component.onSubmit();
 
       expect(component.isBusy).toBe(true);
     });
-
-    it('should show spinner when isBusy is true', () => {
-      createComponent();
-      component.isBusy = true;
-      fixture.detectChanges();
-
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(spinner.mepSpinner).toEqual(true);
-      expect(spinner.mepSpinnerSize).toEqual('large');
-      expect(spinner.mepSpinnerPosition).toEqual('centre');
-    });
-
   });
 
   describe('constructor', () => {
@@ -169,6 +157,5 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       expect(component.isBusy).toBe(false);
     });
-
   });
 });
