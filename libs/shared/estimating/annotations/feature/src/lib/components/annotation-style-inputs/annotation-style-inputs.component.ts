@@ -24,6 +24,7 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
 })
 export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('angleInput') angleInputCtrl: ElementRef<HTMLInputElement>;
+  @ViewChild('pointTextInput') pointTextInputCtrl: ElementRef<HTMLInputElement>;
 
   private readonly unsubscribe$ = new Subject<void>();
   private selectedAnnotationGroup: AnnotationGroup;
@@ -297,6 +298,17 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           : '';
 
         this.calculatePositionForDegreeSymbol(!areDifferentValuesForAngle);
+
+        const areDifferentValuesForPointText = selectedAnnotations.some(
+          (annotation) =>
+            'pointText' in annotation &&
+            'pointText' in selectedAnnotations[0] &&
+            annotation.pointText !== selectedAnnotations[0].pointText
+        );
+        this.pointTextInputCtrl.nativeElement.placeholder = areDifferentValuesForPointText
+          ? this.transLoco.translate('sharedAnnotations.annotationDetails.multipleValues')
+          : '';
+
         this.groupId = selectedAnnotations[0].groupId;
         this.selectedAnnotation = selectedAnnotations[0];
 
@@ -327,7 +339,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
                 'angle' in this.selectedAnnotation && !areDifferentValuesForAngle
                   ? this.selectedAnnotation.angle
                   : null,
-              pointText: ('pointText' in this.selectedAnnotation && this.selectedAnnotation.pointText) || null,
+              pointText:
+                'pointText' in this.selectedAnnotation && !areDifferentValuesForPointText
+                  ? this.selectedAnnotation.pointText
+                  : null,
               linePattern: LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
                 'baseStrokeDashArray' in this.selectedAnnotation ? this.selectedAnnotation.baseStrokeDashArray : null
               ),
