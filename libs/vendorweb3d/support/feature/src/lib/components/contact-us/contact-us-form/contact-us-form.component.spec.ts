@@ -84,13 +84,21 @@ describe('ContactUsFormComponent', () => {
   });
 
   it('should set challenge value when onAltchaComplete is called with verified state', () => {
-    const event = { detail: { state: 'verified', payload: 'test-payload' } };
+    const event = new CustomEvent('altchaComplete', {
+      detail: { state: 'verified', payload: 'test-payload' },
+      bubbles: true,
+      cancelable: true,
+    });
     component.onAltchaComplete(event);
     expect(component.challenge.value).toBe('test-payload');
   });
 
   it('should not set challenge value when onAltchaComplete is called with non-verified state', () => {
-    const event = { detail: { state: 'unverified', payload: 'test-payload' } };
+    const event = new CustomEvent('altchaComplete', {
+      detail: { state: 'not-verified', payload: 'test-payload' },
+      bubbles: true,
+      cancelable: true,
+    });
     component.onAltchaComplete(event);
     expect(component.challenge.value).toBeNull();
   });
