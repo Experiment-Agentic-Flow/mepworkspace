@@ -17,7 +17,6 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
-    private EstimateLineItemData _companyValueItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[43];
     private List<AssemblyLibraryData> _assemblyData = JsonConvert.DeserializeObject<List<AssemblyLibraryData>>
       (File.ReadAllText(@"TestData/AssemblyLibrary/AssemblyLibraryData.json"));
 
@@ -46,12 +45,12 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void AddItemCompanyValues(string itemName)
+    public void AddItemCompanyValues(string itemName, string catalogNumber)
     {
       _assemblyBuilderPage.SearchItem(itemName);
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblyBuilderPage.SelectItemByCatalogNumber(_companyValueItem.CatalogNumber);
+      _assemblyBuilderPage.SelectItemByCatalogNumber(catalogNumber);
       _assemblyBuilderPage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
