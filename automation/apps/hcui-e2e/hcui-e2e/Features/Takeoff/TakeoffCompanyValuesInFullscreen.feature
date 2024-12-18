@@ -37,15 +37,12 @@ Scenario: Takeoff Assembly Library item with company net price in full screen wi
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
   And the estimator adds company value for net price for a Trade Service item
-  And selects the menu from <MyContent>
-  And the estimator creates an Assembly Library with a Trade Service item with company net price
-  And the estimator creates a project, estimate and clicks the takeoff without drawings button
-  When the estimator searches and takeoff for Assembly Library item with company net price
+  And the estimator creates an Assembly Library with a Trade Service item with company net price  
+  When the estimator creates and estimate and takeoff an Assembly Library with an item with company net price
   Then the Audit Trail Grid contains the Assembly Library item with company net price
+  And the estimator deletes the Assembly
   And selects the menu from Item Library-Trade Service <MyContent>
-  And the estimator adds back the initial value for labor for a Trade Service item
-  And the estimator selects the menu from Assembly Library <MyContent>
-  And the estimator deletes the Assembly Library item with company net price
+  And the estimator adds back the initial value for net price for a Trade Service item
 
    Examples:
   | regionIndustry | MyContent          |

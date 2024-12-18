@@ -38,14 +38,12 @@ Scenario: Takeoff Assembly Library item with company discount multiplier in grap
   And selects the menu from <MyContent>
   And the estimator adds company value for discount multiplier for a Trade Service item
   And the estimator creates an Assembly Library with a Trade Service item with company discount multiplier
-  And the estimator creates a project, estimate and uploads a drawing
-  When the estimator searches and takes off in canvas the Assembly Library item with company discount multiplier
+  When the estimator creates an estimate and takes off in canvas the Assembly Library item with company discount multiplier
   Then the Audit Trail Grid contains the Assembly Library item with company discount multiplier
+  And the estimator deletes the Assembly
   And selects the menu from Item Library-Trade Service <MyContent>
   And the estimator adds back the initial value for discount multiplier for a Trade Service item
-  And the estimator selects the menu from Assembly Library <MyContent>
-  And the estimator deletes the Assembly Library item with company discount multiplier
 
   Examples:
-  | regionIndustry | 
-  | USElec         |
+  | regionIndustry | MyContent          |
+  | USElec         | Item Library-Trade Service  |
