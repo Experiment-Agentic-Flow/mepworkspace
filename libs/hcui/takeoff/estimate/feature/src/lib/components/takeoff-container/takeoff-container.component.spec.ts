@@ -24,18 +24,22 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffContainerComponent } from './takeoff-container.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
   let stateService: StateService;
   let coreTakeoffFacade: CoreTakeoffFacade;
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(),
-      hvacIndustryEnabled$: EMPTY,
       selectedEstimate$: of({} as Estimate),
       featureRecommendedTakeoff$: EMPTY,
     });
@@ -68,6 +72,7 @@ describe('TakeoffContainerComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     }).compileComponents();
   });
@@ -94,7 +99,8 @@ describe('TakeoffContainerComponent', () => {
 
     describe('showHvacTakeoff$', () => {
       it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
-        stateService.hvacIndustryEnabled$ = of(true);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.HVAC } as Estimate);
 
         createComponent();

@@ -45,7 +45,7 @@ export class ContentProviderFactory {
   ) {
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
-    this.hvacContentProviders$ = of(this.isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : []);
+    this.hvacContentProviders$ = of(this.isHvacFeatureEnabled() ? [this.hvacRectangularProvider, this.hvacRoundProvider] : []);
 
     this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
