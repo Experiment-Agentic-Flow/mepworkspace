@@ -123,7 +123,14 @@
     <div class="properties-container">
       <div class="form-group">
         <label class="theme-input-label">{{ t('pointText') }}</label>
-        <input type="text" class="theme-input" placeholder="" formControlName="pointText" maxlength="26" />
+        <input
+          #pointTextInput
+          type="text"
+          class="theme-input"
+          placeholder=""
+          formControlName="pointText"
+          maxlength="26"
+        />
       </div>
     </div>
 

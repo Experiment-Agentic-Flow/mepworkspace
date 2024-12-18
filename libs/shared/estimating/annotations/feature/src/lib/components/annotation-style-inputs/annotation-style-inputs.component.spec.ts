@@ -78,8 +78,13 @@ describe('AnnotationStyleInputsComponent', () => {
     fixture = TestBed.createComponent(AnnotationStyleInputsComponent);
     component = fixture.componentInstance;
     component.angleInputCtrl = { nativeElement: { value: '123.45' } } as any;
+    // set the point text control because it is not rendered when we have the directive *ngIf="canApplyPointLabel$
+    // ViewChild is not initialized when we have the directive *ngIf
+    component.pointTextInputCtrl = { nativeElement: { value: 'point-text' } } as any;
 
     fixture.detectChanges();
+    // set again the point text control because the pointText control is not rendered after detectChanges
+    component.pointTextInputCtrl = { nativeElement: { value: 'point-text' } } as any;
 
     return component;
   }
@@ -120,6 +125,7 @@ describe('AnnotationStyleInputsComponent', () => {
             radius: 5,
             opacity: 0.7,
             strokeWidth: 8,
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -133,6 +139,7 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('Text');
       expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(8);
       expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(30);
+      expect(component.updateAnnotationStyleForm.controls.angle.value).toEqual(123.45);
     });
 
     it('should populate the input style formGroup with the style of the selected line annotation', () => {
@@ -171,6 +178,7 @@ describe('AnnotationStyleInputsComponent', () => {
             fontFamily: 'font Family',
             fontSize: '12',
             fontWeight: 'font Weight',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -236,6 +244,7 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            type: AnnotationType.circle,
           },
         ],
       } as AnnotationGroup);
@@ -247,7 +256,7 @@ describe('AnnotationStyleInputsComponent', () => {
 
       component.ngOnInit();
 
-      jest.spyOn(component.updateAnnotationStyleForm, 'reset');
+      jest.spyOn(component.updateAnnotationStyleForm, 'reset').mockImplementation();
 
       selectedAnnotationIdsSubject.next(['id_1']);
 
@@ -276,6 +285,30 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
       expect(component.updateAnnotationStyleForm.controls.angle.value).toEqual(123.45);
+    });
+
+    it('should populate the pointText input with the pointText of the selected circle annotation when is selected only one annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('Text');
     });
 
     it('should set placeholder for angle input when are selected multiple annotations with different angles', () => {
@@ -314,6 +347,44 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
       expect(component.updateAnnotationStyleForm.controls.angle.value).toEqual(null);
+    });
+
+    it('should set placeholder for the point text input when are selected multiple annotations with different point text values', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text 1',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+          {
+            id: 'id_2',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text 2',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.46,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_2']);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.pointTextInputCtrl.nativeElement.placeholder).toEqual(
+        'sharedAnnotations.annotationDetails.multipleValues'
+      );
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual(null);
     });
 
     it('should calculate position of degree symbol for angle input', () => {
@@ -501,6 +572,7 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -525,6 +597,7 @@ describe('AnnotationStyleInputsComponent', () => {
         linePattern: { name: 'Solid', strokeDashArray: null, label: 'style.solid', linePatternType: 0 },
         strokeWidth: 8,
         opacity: 1,
+        angle: 123.45,
       });
     }));
 
@@ -538,6 +611,7 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -561,6 +635,7 @@ describe('AnnotationStyleInputsComponent', () => {
         linePattern: { name: 'Solid', strokeDashArray: null, label: 'style.solid', linePatternType: 0 },
         strokeWidth: 8,
         opacity: 1,
+        angle: 123.45,
       });
     }));
 
@@ -573,6 +648,7 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             baseStrokeDashArray: null,
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -595,6 +671,7 @@ describe('AnnotationStyleInputsComponent', () => {
         strokeWidth: 8,
         baseStrokeDashArray: [10, 3],
         opacity: 1,
+        angle: 123.45,
       });
     }));
 
@@ -607,6 +684,7 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             baseStrokeDashArray: [10, 3],
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -629,6 +707,7 @@ describe('AnnotationStyleInputsComponent', () => {
         strokeWidth: 15,
         baseStrokeDashArray: [10, 3],
         opacity: 1,
+        angle: 123.45,
       });
     }));
 
@@ -641,6 +720,7 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             baseStrokeDashArray: [10, 3],
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -663,6 +743,7 @@ describe('AnnotationStyleInputsComponent', () => {
         strokeWidth: 8,
         baseStrokeDashArray: [10, 3],
         opacity: 0.2,
+        angle: 123.45,
       });
     }));
 
@@ -677,6 +758,7 @@ describe('AnnotationStyleInputsComponent', () => {
             fontSize: '12',
             fontWeight: 'font Weight',
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -706,6 +788,7 @@ describe('AnnotationStyleInputsComponent', () => {
         fontFamily: 'font Family',
         fontSize: '12',
         fontWeight: 'font Weight',
+        angle: 123.45,
       });
     }));
   });
