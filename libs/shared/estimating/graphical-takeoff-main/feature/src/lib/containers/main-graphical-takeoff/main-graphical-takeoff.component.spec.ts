@@ -159,13 +159,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as CanvasCommand,
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
       polar: { id: 'polar' } as CanvasCommand,
-      drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
       lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
       manualCountTakeoffAnnotation: {
         id: 'manual-count-takeoff-annotation',
         command: COMMAND.manualRenameCurrentDrawing,
       } as CanvasCommand,
-      renameCurrentDrawing: { id: 'rename-current-drawing', command: COMMAND.renameCurrentDrawing } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -1397,20 +1395,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        it('should set the selected estimate on ngOnInit', () => {
-          const estimate: Estimate = <any>{
-            id: 'id',
-            name: 'estimateName',
-            measurementSystem: MeasurementSystem.MetricScale,
-          };
-
-          estimatesApi.selectedEstimate$ = of(estimate);
-          component.selectedEstimateName = null;
-          component.ngOnInit();
-          fixture.detectChanges();
-          expect(component.selectedEstimateName).toEqual('estimateName');
         });
 
         describe('autoCountSearch tool', () => {

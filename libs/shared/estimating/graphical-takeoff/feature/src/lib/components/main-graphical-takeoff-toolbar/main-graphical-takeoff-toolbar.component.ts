@@ -43,7 +43,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }>();
   @Output() toolSelected = new EventEmitter<any>();
 
-  readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;

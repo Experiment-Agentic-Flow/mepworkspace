@@ -29,8 +29,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
-  MeasurementReportRequest,
-  defaultKnownLength,
+  defaultKnownLength
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -62,16 +61,15 @@ import {
   KeyboardShortcutData,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
-  ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
   CanvasToolSource,
   LinkType,
-  patternSearchToolName,
+  downloadActiveDrawingToolName,
+  patternSearchToolName
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -237,7 +235,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   styleLevel: StyleLevel = StyleLevel.Job;
 
   selectedEstimateId: string = null;
-  selectedEstimateName: string = null;
   private selectedSubJob: SubJob;
 
   userId: string = null;
@@ -367,7 +364,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private symbolPointsFacade: SymbolPointsFacade,
     private toastService: MepToastService,
-    private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -422,7 +418,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     effect(() => {
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-      if (tool?.name === 'downloadActiveDrawing') {
+      if (tool?.name === downloadActiveDrawingToolName ) {
         this.downloadActiveDrawing();
         return;
       }
@@ -445,10 +441,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.startSubscriptions();
-
-    this.drawingsApi.allActiveDrawings$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
       .pipe(takeUntil(this.unsubscribe), distinctUntilChanged())
@@ -614,7 +606,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      this.selectedEstimateName = selectedEstimate.name;
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
     });
 

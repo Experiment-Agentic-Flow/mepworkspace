@@ -64,7 +64,6 @@ export type ImageAnnotationTool = { name: AnnotationGroupType.image };
 
 // not annotations
 export const patternSearchToolName = 'patternSearch';
-export const downloadActiveDrawingToolName = 'downloadActiveDrawing';
 export type PatternSearchTool = { name: typeof patternSearchToolName } & (
   | { source: CanvasToolSource.autoCountSearch; secondarySearchArea: SecondarySearchArea }
   | { source: CanvasToolSource.autoRenameDrawing }
@@ -72,6 +71,8 @@ export type PatternSearchTool = { name: typeof patternSearchToolName } & (
 );
 export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
 export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
+
+export const downloadActiveDrawingToolName = 'downloadActiveDrawing';
 export type DownloadActiveDrawingTool = { name: typeof downloadActiveDrawingToolName };
 
 export const scaleCalibrationToolName = 'scaleCalibration';

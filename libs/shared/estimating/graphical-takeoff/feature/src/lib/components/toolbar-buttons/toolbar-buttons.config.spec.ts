@@ -46,7 +46,7 @@ describe('ToolbarButtonsConfig', () => {
     });
 
     drawingCompareApi = MockService(DrawingCompareApi, {
-      drawingCompareMode: signal(false),
+      drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(drawingCompareApi);
 
@@ -2487,10 +2487,10 @@ describe('ToolbarButtonsConfig', () => {
   describe('drawingCompare', () => {
     [
       { enabled: true, description1: 'be active', description2: 'enabled' },
-      { enabled: true, description1: 'not be active', description2: 'disabled' },
+      { enabled: false, description1: 'not be active', description2: 'disabled' },
     ].forEach((drawingCompareMode) => {
       it(`should ${drawingCompareMode.description1} when drawing compare mode is ${drawingCompareMode.description2}`, async () => {
-        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockReturnValue(drawingCompareMode.enabled);
+        drawingCompareApi.drawingCompareMode$ = of(drawingCompareMode.enabled);
 
         const config = TestBed.inject(ToolbarButtonsConfig);
 
@@ -2500,6 +2500,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
@@ -2508,6 +2509,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should be disabled when loadedDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
@@ -2516,6 +2518,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.ReviewingOnDrawing,
@@ -2530,6 +2533,7 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
         of({
           type: AutocountContextType.AddingMissedSymbols,
@@ -2542,19 +2546,20 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
     });
 
-    it('should be disabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is disabled', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled').mockReturnValue(true);
+    it('should be disabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeFalse();
+      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
     });
 
     it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
       drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 
