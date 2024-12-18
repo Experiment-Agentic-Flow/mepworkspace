@@ -75,9 +75,6 @@
     "noDrawing": "No drawing",
     "origin": "Origin"
   },
-  "auditTrailAttachments": {
-    "title": "Attachments"
-  },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
     "successDeleteGeneric": "Successfully deleted",

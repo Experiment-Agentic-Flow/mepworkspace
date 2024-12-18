@@ -63,9 +63,6 @@
     "noDrawing": "Keine Zeichnung",
     "origin": "Ursprung"
   },
-  "auditTrailAttachments": {
-    "title": "Anhänge"
-  },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
     "successDeleteGeneric": "Erfolgreich gelöscht",
