@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, EventEmitter, inject, Input, Output, signal, Signal } from '@angular/core';
+import { Component, effect, EventEmitter, inject, Input, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -28,11 +28,12 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
-  isBusy: Signal<boolean> = signal(false);
+  isBusy = false;
 
   constructor() {
     effect(() => {
       if (this.estimateTakeoffFacade.isDuplicateSuccessfully()) {
+        this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();
       }
@@ -44,6 +45,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
   }
 
   onSubmit(): void {
+    this.isBusy = true;
     const selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
     this.estimateTakeoffFacade.duplicateEstimateLineItems(
