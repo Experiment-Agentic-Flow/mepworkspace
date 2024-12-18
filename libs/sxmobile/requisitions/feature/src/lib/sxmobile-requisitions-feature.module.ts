@@ -5,14 +5,22 @@ import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authentic
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
-import { RequisitionsComponent } from "./containers/requisitions/requisitions.component";
+import { RequisitionsComponent } from './containers/requisitions/requisitions.component';
+import { RequisitionDetailsComponent } from './components/requisition-details.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 
 export const requisitionsRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: RequisitionsComponent,
-  }
+  },
+  {
+    path: 'requisitions/:requisitionId',
+    canActivate: [MepAuthenticateGuard],
+    component: RequisitionDetailsComponent,
+  },
 ];
 
 @NgModule({
@@ -23,10 +31,10 @@ export const requisitionsRoutes: Route[] = [
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepCardModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SxmobileSharedFeatureModule,
   ],
-  declarations: [
-    RequisitionsComponent,
-  ],
+  declarations: [RequisitionsComponent, RequisitionDetailsComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SxmobileRequisitionsFeatureModule {}

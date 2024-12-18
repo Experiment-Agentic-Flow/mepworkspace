@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListFacade } from '../+state/list/content-list.facade';
+import { toObservable } from '@angular/core/rxjs-interop';
 
 /**
  * `ContentListManagementApiService`
@@ -18,7 +19,7 @@ export class ContentListManagementApiService implements ContentListManagementApi
   lists$: Observable<ContentList[]>;
 
   constructor(private contentListFacade: ContentListFacade) {
-    this.selectedList$ = this.contentListFacade.selectedList$;
-    this.lists$ = this.contentListFacade.lists$;
+    this.selectedList$ = toObservable(this.contentListFacade.selectedList);
+    this.lists$ = toObservable(this.contentListFacade.lists);
   }
 }

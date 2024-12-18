@@ -1,10 +1,11 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import {
   FilterItem,
   FILTERS_TYPES,
   FilterData,
   Filters,
   DEFAULT_FILTER_VALUE,
+  FERGUSON_FEATURED_LABEL,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -16,13 +17,11 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
 })
-export class FiltersComponent implements OnInit, OnChanges {
-  @Input() columns: number;
-  @Input() itemWidth: number;
-  @Input() margin: number;
+export class FiltersComponent implements OnInit {
+  @Input() width: number;
   filtersData: FilterData[];
   showClearBtn = false;
-  containerWidth: number;
+  fergusonFilter = false;
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -31,12 +30,6 @@ export class FiltersComponent implements OnInit, OnChanges {
     private searchControlService: SearchControlService,
     private activatedRoute: ActivatedRoute
   ) {}
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.columns) {
-      this.calculateContainerWidth();
-    }
-  }
 
   ngOnInit() {
     this.subscribeToFiltersData();
@@ -51,14 +44,19 @@ export class FiltersComponent implements OnInit, OnChanges {
 
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
-      this.showClearBtn = FILTERS_TYPES.some(
-        (type) =>
-          type in params &&
-          this.filtersData.some(
-            (filter) => filter.type === type && filter.data.some((filterItem) => filterItem.key === params[type])
-          )
-      );
+      this.fergusonFilter = params[FERGUSON_FEATURED_LABEL];
+      this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
+  }
+
+  switchFergusonFilter(value: boolean): void {
+    this.fergusonFilter = value;
+    this.searchControlService.setIgnoreToggle(false);
+    if (this.fergusonFilter) {
+      this.queryParamsService.setFilterQuery(FERGUSON_FEATURED_LABEL, this.fergusonFilter);
+    } else {
+      this.queryParamsService.removeQueryParams([FERGUSON_FEATURED_LABEL]);
+    }
   }
 
   clearFilters(): void {
@@ -100,9 +98,6 @@ export class FiltersComponent implements OnInit, OnChanges {
     });
 
     return data;
-  }
-  private calculateContainerWidth(): void {
-    this.containerWidth = this.columns * this.itemWidth + this.margin * (this.columns - 1);
   }
 
   private capitalizeFirstLetter(string: string): string {

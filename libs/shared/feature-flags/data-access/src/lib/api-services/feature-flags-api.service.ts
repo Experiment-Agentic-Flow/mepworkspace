@@ -36,7 +36,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
 
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
-  featureDevTypicalsGraphicalTakeoff$ = this.featureFlagsFacade.featureDevTypicalsGraphicalTakeoff$;
 
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 

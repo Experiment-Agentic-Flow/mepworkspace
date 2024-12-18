@@ -36,7 +36,6 @@ describe('mepGridViewsReducer', () => {
 
     expect(state.views).toEqual([newView]);
     expect(state.selectedView).toEqual(newView);
-    expect(state.createdView).toEqual(newView);
   });
 
   it('should update MEP grid view success', () => {

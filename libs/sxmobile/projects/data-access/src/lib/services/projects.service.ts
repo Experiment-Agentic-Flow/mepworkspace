@@ -58,7 +58,8 @@ export class SxmobileProjectsService {
     sortOrder: SortOrder,
     commodityFilters: string[],
     materialFilters: string[],
-    sizeFilters: string[]
+    sizeFilters: string[],
+    manufacturerFilters: string[],
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
@@ -80,6 +81,12 @@ export class SxmobileProjectsService {
       filters.push({
         property: Property.S,
         values: sizeFilters,
+      });
+    }
+    if (manufacturerFilters?.length) {
+      filters.push({
+        property: Property.MAN,
+        values: manufacturerFilters,
       });
     }
 
