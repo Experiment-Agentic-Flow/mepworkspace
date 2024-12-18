@@ -7,15 +7,16 @@ import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
+  ProductsViewTypes,
   FILTERS_DATA_MOCK,
   FILTERS_TYPES,
   GRID_COLUMN_COUNT_FOUR,
   MOCKED_SCHEDULE,
-  PRODUCT_SEARCH_CONFIG,
   Schedule,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
+  DEFAULT_RECORD_COUNT,
   ProductDetails,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -151,13 +152,12 @@ describe('SearchComponent', () => {
     const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
     searchFacade.filtersState$ = of({ ...FILTER_INITIAL_STATE, touched: true });
     component.searchKey = SEARCH_KEY_MOCK;
-    component.productListConfig = PRODUCT_SEARCH_CONFIG;
     component.subscribeToFilters();
     expect(component.pageNumber).toBe(1);
     expect(loadProductsSpy).toHaveBeenCalledWith(
       SearchLoadTypes.New,
       SEARCH_KEY_MOCK,
-      PRODUCT_SEARCH_CONFIG.perPage,
+      DEFAULT_RECORD_COUNT,
       1,
       component.transformedFilters
     );
@@ -219,7 +219,7 @@ describe('SearchComponent', () => {
     expect(searchFacade.loadProducts).toHaveBeenCalledWith(
       SearchLoadTypes.New,
       searchKey,
-      component.productListConfig.perPage,
+      DEFAULT_RECORD_COUNT,
       1,
       component.transformedFilters
     );
@@ -239,17 +239,10 @@ describe('SearchComponent', () => {
     expect(searchFacade.loadProducts).toHaveBeenCalledWith(
       SearchLoadTypes.Next,
       component.searchKey,
-      component.productListConfig.perPage,
+      DEFAULT_RECORD_COUNT,
       2,
       component.transformedFilters
     );
-  });
-
-  it('should call setGridColumnCount with four grid columns', () => {
-    const setGridColumnCountSpy = jest.spyOn(searchFacade, 'setGridColumnCount');
-    component.toggleTreeView$ = of(false);
-    component.subscribeToToggleTreeView();
-    expect(setGridColumnCountSpy).toHaveBeenCalledWith(GRID_COLUMN_COUNT_FOUR);
   });
 
   it('should transform filters correctly', () => {
@@ -272,5 +265,13 @@ describe('SearchComponent', () => {
     component.fetchAndShowProductDetails(product);
     expect(productFacade.loadProductDetails).toHaveBeenCalledWith(VIRTUAL_PRODUCT_MOCK.data.id);
     expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
+  });
+
+  it('should change products view', () => {
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView)
+
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView)
   });
 });

@@ -4,6 +4,7 @@ import { WorkBreakdownTree } from "@hcworkspace/hcui/wbs/model";
 import { HcuiEstimatesFacade } from "../+state/estimates.facade";
 import { EMPTY, of } from "rxjs";
 import { Currency } from "@hcworkspace/shared/legacy/utils-common";
+import { signal } from "@angular/core";
 
 describe('HcuiEstimatesApiService', () => {
     beforeEach(() => {
@@ -51,6 +52,23 @@ describe('HcuiEstimatesApiService', () => {
       subject.currencySymbol$.subscribe((res) => currencySymbol = res);
   
       expect(currencySymbol).toEqual('$');
+    });
+
+    it('should set estimateWbsTreeList signal with the value from HcuiEstimatesFacade', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const wbsTreeListExpected = [
+        <WorkBreakdownTree>{
+          id: 'id1',
+          name: 'Work Breakdown',
+          color: 'red',
+        },
+      ];
+      estimatesFacade.wbsTreeList = signal(wbsTreeListExpected);
+  
+      const subject = TestBed.inject(HcuiEstimatesApiService);
+      subject.alive = true;     
+  
+      expect(subject.estimateWbsTreeList()).toEqual(wbsTreeListExpected);
     });
   });
   

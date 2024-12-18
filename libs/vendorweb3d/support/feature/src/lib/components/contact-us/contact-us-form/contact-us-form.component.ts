@@ -39,7 +39,7 @@ export class ContactUsFormComponent implements OnInit {
       email: ['', [Validators.required, Validators.maxLength(256), Validators.email]],
       companyName: ['', Validators.maxLength(128)],
       jobTitle: ['', Validators.maxLength(128)],
-      message: ['', [Validators.required]],
+      message: ['', [Validators.required, Validators.maxLength(1024)]],
     });
   }
 }
