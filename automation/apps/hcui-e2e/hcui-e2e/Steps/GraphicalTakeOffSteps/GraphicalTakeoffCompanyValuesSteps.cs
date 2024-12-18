@@ -103,7 +103,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     public void GivenTheEstimatorCreatesAnAssemblyLibraryWithATradeServiceItemWithCompanyDiscountMultiplier()
     {
       _navigationMenuPage.ClickAssemblyLibraryLink();
-      _assembliesHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber);
+      _assembliesHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber);
     }
 
     [When(@"the estimator searches and takes off in canvas the Trade Service item with company discount multiplier")]
