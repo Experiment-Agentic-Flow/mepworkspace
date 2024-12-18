@@ -9,6 +9,7 @@ import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+stat
 import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { setDiversityFactor, setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-diversity',
@@ -29,6 +30,7 @@ export class LoadDiversityComponent implements OnInit {
   diversityOptions: DiversityOptions | undefined;
 
   isValidDiversityFactor: boolean;
+  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();

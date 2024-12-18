@@ -1,5 +1,8 @@
 @let connType = {val: connectionType$ | async, opts:connectionTypeOptions$ | async };
-<mep-electricaldomain-connection-type *ngIf="connType.val && connType.opts && connType.opts.available" 
-    [connectionType]="connType.val"
-    [connectionTypeOptions]="connType.opts.availableOptions" (outConnectionType)="onClickConnectionType($event)">
-</mep-electricaldomain-connection-type>
+@if((connType.val !== null && connType.val !== undefined) && connType.opts && connType.opts.available) {
+    <mep-electricaldomain-connection-type
+        [connectionType]="connType.val"
+        [connectionTypeOptions]="connType.opts.availableOptions"
+        (outConnectionType)="onClickConnectionType($event)">
+    </mep-electricaldomain-connection-type>
+}
