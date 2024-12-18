@@ -24,6 +24,7 @@ import {
   GRID_COLUMN_COUNT_THREE,
   PRODUCT_GRID_VIEW_SEARCH_CONFIG,
   PRODUCT_LIST_VIEW_SEARCH_CONFIG,
+  LIST_COLUMN_COUNT,
 } from '@hcworkspace/vendorweb3d/search/model';
 
 @Component({
@@ -55,7 +56,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   scrollPadding = 18;
   productsViewTypes = ProductsViewTypes;
 
-
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductCardPosition = ProductCardPosition;
 
@@ -76,7 +76,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     }
 
     if (changes.items || changes.transformedFilters) {
-      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows * this.columns;
+      this.endIndex = this.endIndex !== 0 ? this.endIndex : this.config.rows;
       this.initGrid();
     }
 
@@ -86,7 +86,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
       }
     }
 
-    if(changes.containerWidth) {
+    if (changes.containerWidth) {
       this.buildContainer();
     }
   }
@@ -164,14 +164,16 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
   recalculateGridPositions(): void {
     const currentScrollPosition = this.productContainer.nativeElement.scrollTop;
-    const blockDifference = this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR);
+    const blockDifference =
+      this.config.itemHeight *
+      (this.endIndex / GRID_COLUMN_COUNT_THREE - Math.ceil(this.endIndex / GRID_COLUMN_COUNT_FOUR));
 
-    if (this.columns === GRID_COLUMN_COUNT_FOUR) {
-      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition - this.config.itemHeight * blockDifference);
-    }
-    if (this.columns === GRID_COLUMN_COUNT_THREE) {
-      this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + this.config.itemHeight * blockDifference);
-    }
+    const scrollAdjustment =
+      this.columns === GRID_COLUMN_COUNT_FOUR || this.columns === LIST_COLUMN_COUNT
+        ? -blockDifference
+        : blockDifference;
+
+    this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + scrollAdjustment);
   }
 
   onProductClick(product: VirtualProduct): void {
