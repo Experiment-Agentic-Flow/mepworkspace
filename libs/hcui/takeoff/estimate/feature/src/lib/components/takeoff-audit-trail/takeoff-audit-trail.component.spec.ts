@@ -26,10 +26,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get selectedEstimateId$() {
       return of('test');
     },
-    toggleAttachmentsSlider() {},
-    get currencySymbol$() {
-      return of('US');
-    },
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
