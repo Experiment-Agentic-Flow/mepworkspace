@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
 import { MEPGridHelperService } from './mep-grid-helper.service';
+import { TemplateRef, ViewContainerRef } from '@angular/core';
 
 describe('MEPGridHelperService', () => {
   let service: MEPGridHelperService;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
-      providers: [
-        MEPGridHelperService
-      ],
+      providers: [MEPGridHelperService],
     });
     service = TestBed.inject(MEPGridHelperService);
   });
@@ -19,8 +19,22 @@ describe('MEPGridHelperService', () => {
   });
 
   it('should apply given template into the no data span from inside dxGrid', () => {
-    const mockViewContainerRef = jasmine.createSpyObj('ViewContainerRef', ['createEmbeddedView']);
-    const mockTemplateRef = jasmine.createSpyObj('TemplateRef', ['']);
+    const createEmbeddedViewMock = jest.fn();
+    const mockViewContainerRef: ViewContainerRef = {
+      createEmbeddedView: createEmbeddedViewMock,
+      element: null,
+      injector: null,
+      parentInjector: null,
+      clear: jest.fn(),
+      get: jest.fn(),
+      insert: jest.fn(),
+      move: jest.fn(),
+      indexOf: jest.fn(),
+      remove: jest.fn(),
+      detach: jest.fn(),
+      length: 0
+  } as unknown as ViewContainerRef;
+    const mockTemplateRef = {} as TemplateRef<any>;
     const mockGrid = {
       element: () => {
         const grid = document.createElement('div');
@@ -35,11 +49,11 @@ describe('MEPGridHelperService', () => {
     const templateView = document.createElement('div');
     templateView.innerHTML = '<p>Template content</p>';
 
-    mockViewContainerRef.createEmbeddedView.and.returnValue({ rootNodes: [templateView] });
+    createEmbeddedViewMock.mockReturnValue({ rootNodes: [templateView] });
 
     service.replaceNoDataElement(mockGrid, mockViewContainerRef, mockTemplateRef);
 
     const noDataSpan = document.body.querySelector('.dx-datagrid-nodata');
-    expect(noDataSpan.textContent).toEqual("Template content");
+    expect(noDataSpan.textContent).toEqual('Template content');
   });
 });
