@@ -20,7 +20,6 @@ export abstract class FeatureFlagsApi {
   featureAutomaticFittings$: Observable<boolean>;
   featureImproveFavorites$: Observable<boolean>;
   featureHvacIndustry$: Observable<boolean>;
-  featureHvacDynamicForms$: Observable<boolean>;
   featureDevRecommendedTakeoff$: Observable<boolean>;
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
