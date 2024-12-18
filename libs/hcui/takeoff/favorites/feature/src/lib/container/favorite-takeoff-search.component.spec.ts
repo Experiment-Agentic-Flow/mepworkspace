@@ -10,8 +10,8 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AssemblyTakeoffPanelComponent } from './../../../../../assemblies/feature/src/lib/components/assembly-takeoff-panel/assembly-takeoff-panel.component';
-import { LibraryTakeoffPanelComponent } from './../../../../../library/feature/src/lib/components/library-takeoff-panel/library-takeoff-panel.component';
+import { AssemblyTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { LibraryTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TakeoffFavoritesFeatureStateServiceInterface } from '../application-services/state.service';
