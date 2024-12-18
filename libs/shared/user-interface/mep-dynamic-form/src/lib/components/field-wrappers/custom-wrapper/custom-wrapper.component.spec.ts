@@ -11,8 +11,7 @@ describe('CustomFieldWrapperComponent', () => {
      TestBed.configureTestingModule({
       declarations: [
         CustomFieldWrapperComponent,
-      ],
-      schemas: [NO_ERRORS_SCHEMA]
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CustomFieldWrapperComponent);

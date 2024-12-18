@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomNumberInputFieldTypeComponent } from './number-input.component';
-import { DxNumberBoxComponent } from 'devextreme-angular';
+import { DxNumberBoxComponent, DxNumberBoxModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('CustomNumberInputFieldTypeComponent', () => {
   let component: CustomNumberInputFieldTypeComponent;
@@ -13,8 +12,7 @@ describe('CustomNumberInputFieldTypeComponent', () => {
       declarations: [
         CustomNumberInputFieldTypeComponent,
         MockComponent(DxNumberBoxComponent),
-      ],
-      schemas: [NO_ERRORS_SCHEMA]
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CustomNumberInputFieldTypeComponent);
