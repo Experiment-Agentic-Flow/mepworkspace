@@ -15,9 +15,9 @@ export const getIsLineItemCreated = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemCreated
 );
 
-export const getIsDuplicateSuccessfully = createSelector(
+export const getIsDuplicatedSuccessfully = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isDuplicateSuccessfully
+  (state: EstimateTakeoffState) => state.isDuplicatedSuccessfully
 );
 
 export const getIsLineItemQuantityUpdated = createSelector(
@@ -65,7 +65,7 @@ export const estimateTakeoffQuery = {
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,
-  getIsDuplicateSuccessfully,
+  getIsDuplicatedSuccessfully,
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,

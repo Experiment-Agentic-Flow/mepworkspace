@@ -10,7 +10,7 @@ export interface EstimateTakeoffState {
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
-  isDuplicateSuccessfully: boolean;
+  isDuplicatedSuccessfully: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
@@ -28,7 +28,7 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
-  isDuplicateSuccessfully: false,
+  isDuplicatedSuccessfully: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
@@ -83,7 +83,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.duplicateAssembly.type: {
       state = {
         ...state,
-        isDuplicateSuccessfully: false,
+        isDuplicatedSuccessfully: false,
         isEstimateItemError: false,
       };
       break;
@@ -92,7 +92,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        isDuplicateSuccessfully: true,
+        isDuplicatedSuccessfully: true,
         isEstimateItemError: false,
       };
       break;
@@ -101,7 +101,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.duplicateEstimateLineItem.type: {
       state = {
         ...state,
-        isDuplicateSuccessfully: false,
+        isDuplicatedSuccessfully: false,
         isEstimateItemError: false,
       };
       break;
@@ -111,16 +111,16 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        isDuplicateSuccessfully: true,
+        isDuplicatedSuccessfully: true,
         isEstimateItemError: false,
       };
       break;
     }
-    case EstimateTakeoffActions.resetDuplicateSuccessfully.type: {
+    case EstimateTakeoffActions.resetIsDuplicatedSuccessfully.type: {
       state = {
         ...state,
-        isDuplicateSuccessfully: false,
-      }
+        isDuplicatedSuccessfully: false,
+      };
       break;
     }
     case EstimateTakeoffActions.updateLineItemQuantity.type: {
