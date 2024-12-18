@@ -59,13 +59,13 @@ export class ContactUsFormComponent implements OnInit {
     });
   }
 
-  onAltchaComplete(event: any) {
+  onAltchaComplete(event: CustomEvent): void {
     if (event?.detail?.state === 'verified') {
       this.contactUsForm.get('challenge').setValue(event.detail.payload);
     }
   }
 
-  onSubmit() {
+  onSubmit(): void {
     const { fullName, email, companyName, challenge, jobTitle, message } = this.contactUsForm.value;
     const contactUs: ContactUs = { fullName, email, companyName, challenge, jobTitle, message };
     this.contactUsService.sendContactUs(contactUs).subscribe((response) => {
