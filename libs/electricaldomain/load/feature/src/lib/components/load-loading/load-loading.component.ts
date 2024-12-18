@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Store } from '@ngrx/store';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 
@@ -39,19 +39,16 @@ export class LoadLoadingComponent implements OnInit {
   isValidPowerFactor: boolean;
   isValidThirdHarmonic: boolean;
   isValidTruePower: boolean;
-  loading: Loading | null | undefined
+  loading: Loading | null | undefined;
   loadingOptions: LoadingOptions | null | undefined;
-  truePowerOptions: TruePowerOptions | undefined
-
-  getStringCalculatedTruePowerError(): string {
-    return numberValidationErrorShort(this.calculatedTruePower, this.truePowerOptions!);
-  }
+  truePowerOptions: TruePowerOptions | undefined;
+  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
 
   constructor(
     private readonly loadFacade: LoadFacade,
     private readonly store: Store<LoadEntity>,
-    private translocoService: TranslocoService) {
-
+    private translocoService: TranslocoService
+  ) {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;

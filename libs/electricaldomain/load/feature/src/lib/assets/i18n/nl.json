@@ -1,6 +1,8 @@
 {
     "window": {
-        "headerTitle": "Instellingen belasting"
+        "headerTitle": "Instellingen belasting",
+        "applyBtn": "Toepassen",
+        "applyingState": "Aan het toepassen"
     },
     "general": {
         "auto": "Automatisch",

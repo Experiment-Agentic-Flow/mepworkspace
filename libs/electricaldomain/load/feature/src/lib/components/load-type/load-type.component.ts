@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/electricaldomain/load/data-access';
 import { Store } from '@ngrx/store';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
@@ -37,6 +37,7 @@ export class LoadTypeComponent implements OnInit {
   isAfddRequired: boolean | null | undefined;
   isValidLengthToFirstFitting: boolean;
 
+  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
   REGULATION = Regulation;
 
   constructor(
