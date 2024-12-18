@@ -3,10 +3,11 @@ import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-mult
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { signal } from '@angular/core';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let component: TakeoffDuplicateMultipleItemsComponent;
@@ -40,6 +41,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     spyOnAllFunctions(selectedItemsSignalService);
 
     await TestBed.configureTestingModule({
+      declarations:[MockDirective(SpinnerDirective)],
       imports: [
         TranslocoModule,
         TranslocoTestingModule.forRoot({
@@ -48,8 +50,9 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
-        }),
+        }), 
         TakeoffDuplicateMultipleItemsComponent,
+        MockModule(SharedUserInterfaceMepSpinnerModule)       
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
@@ -57,7 +60,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { provide: EstimatesApi, useValue: estimateApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
       ],
-    }).compileComponents();
+    }).compileComponents();    
   });
 
   function createComponent() {
@@ -100,6 +103,18 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
       ]);
     });
 
+    it('should set isBusy to true', () => {
+      createComponent();
+      
+      component.isBusy = false;
+      fixture.detectChanges();
+      component.onSubmit();
+
+      expect(component.isBusy).toBe(true);
+    });
+  });
+
+  describe('constructor', () => {
     it('should call close popup when is duplicate successfully', () => {
       const isDuplicateSuccessfully = signal(false);
       jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
@@ -128,5 +143,19 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       expect(spy).toHaveBeenCalled();
     });
+
+    it('should set isBusy to false when is duplicate successfully', () => {
+      const isDuplicateSuccessfully = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
+
+      createComponent();
+
+      isDuplicateSuccessfully.set(true);
+      component.isBusy = true;
+      fixture.detectChanges();
+
+      expect(component.isBusy).toBe(false);
+    });
+
   });
 });
