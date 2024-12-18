@@ -53,6 +53,8 @@ namespace hcui_e2e.Helpers.Common
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private ContentSearchPage _contentSearchPage;
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private EstimateLineItemData _countBasedAssemblyCompanyNetprice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
+    private EstimateLineItemData _countBasedAssemblyDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[57];
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     private EstimateLineItemData _countBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
@@ -112,13 +114,15 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData naElecItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
     private string quantity = "  10  ";
-    private List<CloseoutLineItemData> rentalEquipmentDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
+    private string quantityAssembly = "  1  ";
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private List<CloseoutLineItemData> subcontractorDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private List<EstimateLineItemData> typicalsDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Typicals.json"));
+    private List<CloseoutLineItemData> rentalEquipmentDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
+
     public CommonHelper(
       AuditTrailPage auditTrailPage, hcui_e2e.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -788,12 +792,30 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedAssembly, quantity, true);
     }
 
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _assembliesHelper.SearchForAssembly(_countBasedAssemblyCompanyNetprice.Source, _countBasedAssemblyCompanyNetprice.SearchString);
+      _waitHelper.PowerNap("large");
+      Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);
+    }
+
     public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical()
     {
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+
+    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphicalWithDiscountMultipliers()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssemblyDiscountMultiplier.Source, _countBasedAssemblyDiscountMultiplier.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
