@@ -67,7 +67,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   voltageDropSettings: VoltageDropSettings | undefined
   voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
   nominalSinglePhaseVoltage: number | undefined;
-  nom1pVoltage$: Observable<number|undefined>;
+  nom1pVoltage$: Observable<number| undefined>;
   subscriptions: Array<Subscription> = [] ;
 
   @Output() changeIsValidVoltageLimitPercent = new EventEmitter();
@@ -99,9 +99,10 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
 
     this.supply$ = this.supplyFacade.fetchedSupply$;
+    this.nom1pVoltage$ = this.supplyFacade.nominalSinglePhaseVoltage$;
     this.voltageDropSettingsOptions$ = this.supplyFacade.fetchedVoltageDropSettingOptions$;
     this.subscriptions.push(this.supply$.subscribe(x => this.voltageDropChips = this.generateVoltageDropChips(x?.voltageDropSettings!))); //Possible double subscription :(
-    this.subscriptions.push(this.nom1pVoltage$.subscribe(x => this.reCalculateUserDefinedVoltageDrops(x!, this.voltageDropSettings!, this.voltageDropSettingsOptions!) ));
+    this.subscriptions.push(this.nom1pVoltage$?.subscribe(x => this.reCalculateUserDefinedVoltageDrops(x!, this.voltageDropSettings!, this.voltageDropSettingsOptions!) ));
   }
 
   ngOnDestroy(): void {
