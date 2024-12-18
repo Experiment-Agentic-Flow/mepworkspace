@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, effect, EventEmitter, inject, Input, Output } from '@angular/core';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
-import { featureScopeFactory } from '../../transloco.scope';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -13,13 +12,6 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
   imports: [CommonModule, DxPopupModule, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './takeoff-duplicate-multiple-items.component.html',
   styleUrl: './takeoff-duplicate-multiple-items.component.scss',
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
 })
 export class TakeoffDuplicateMultipleItemsComponent {
   @Input() visible: boolean;

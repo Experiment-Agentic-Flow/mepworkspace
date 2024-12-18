@@ -8,6 +8,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { signal } from '@angular/core';
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let component: TakeoffDuplicateMultipleItemsComponent;
@@ -112,6 +113,18 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
       expect(component.isBusy).toBe(true);
     });
+
+    it('should show spinner when isBusy is true', () => {
+      createComponent();
+      component.isBusy = true;
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+
   });
 
   describe('constructor', () => {
