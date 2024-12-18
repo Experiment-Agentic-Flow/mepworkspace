@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'estimateTakeoffFeature'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+<div *transloco="let t; read: 'estimateTakeoffFeature'">
   <dx-popup
     [height]="'auto'"
     [width]="448"
@@ -10,7 +10,7 @@
     title="{{ t('multipleDuplicateItems.title') }}"
     id="multipleDuplicatePopup"
     [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'custom-configuration' }"          
+    [wrapperAttr]="{ class: 'custom-configuration' }"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeMultipleDuplicateItemsPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -18,8 +18,8 @@
       </button>
     </dxi-toolbar-item>
 
-    <div *dxTemplate="let data of 'content'">
-      <mep-wbs-select></mep-wbs-select>      
+    <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+      <mep-wbs-select></mep-wbs-select>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -28,7 +28,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <dxi-toolbar-item toolbar="bottom" location="after">      
+    <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnDuplicateMultipleItems" (click)="onSubmit()">
         {{ t('multipleDuplicateItems.duplicateItems') }}
       </button>
