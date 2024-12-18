@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, of } from 'rxjs';
-import { switchMap, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
+import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+
 
 @Injectable()
 export class EstimatesProjectGuard {
   constructor(private router: Router,
-    private stateService: StateService,
+    private projectsApi: ProjectsApi,
   ) { }
 
   buildTree(url: string): Observable<UrlTree> {
@@ -17,9 +19,18 @@ export class EstimatesProjectGuard {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.stateService.allUserProjects$.pipe(
+
+    this.projectsApi.isProjectsLoaded$.pipe(take(1))
+    .subscribe(isLoaded => {
+      if (!isLoaded) {
+        this.projectsApi.loadCustomerProjects();
+      }
+    });
+
+    return combineLatest([this.projectsApi.allProjects$, this.projectsApi.isProjectsLoaded$]).pipe(
+      filter(([allProjects, isLoaded]) => isLoaded),
       withLatestFrom(
-        this.stateService.selectedProject$,
+        this.projectsApi.selectedProject$,
       ),
       switchMap(([allProjects, selectedProject]) => {
         const projectId = next.params?.projectId ?? selectedProject.id;
@@ -28,7 +39,7 @@ export class EstimatesProjectGuard {
           return of(true);
         }
 
-        const canActivateRoute = allProjects.some(project => project.id === projectId) || selectedProject.access === 'NO_ACCESS';
+        const canActivateRoute = allProjects[0].some(project => project.id === projectId) || selectedProject.access === 'NO_ACCESS';
 
         return canActivateRoute ? of(true) : this.buildTree('');
       }));
