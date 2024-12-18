@@ -3,14 +3,28 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ProjectsActions from '../+state/projects.actions';
 import { projectsQuery } from '../+state/projects.selectors';
 import { ProjectsApiService } from './projects-api.service';
+import { MockService } from 'ng-mocks';
+import { ProjectsFacade } from '../+state/projects.facade';
+import { of } from 'rxjs';
 
 describe('ProjectsApiService', () => {
   let store: MockStore;
   let projectsApiService: ProjectsApiService;
+  let projectsFacade: ProjectsFacade;
 
   beforeEach(() => {
+    projectsFacade = MockService(ProjectsFacade,
+      {
+        selectedProject$: of(<any>{id: 'testId'}),
+      } 
+    );
+
     TestBed.configureTestingModule({
-      providers: [ProjectsApiService, provideMockStore()],
+      providers: [
+        ProjectsApiService, 
+        provideMockStore(),
+        { provide: ProjectsFacade, useValue: projectsFacade },
+      ],
     });
     store = TestBed.inject(MockStore);
     projectsApiService = TestBed.inject(ProjectsApiService);
@@ -29,6 +43,15 @@ describe('ProjectsApiService', () => {
 
       projectsApiService.deletedProjectsIds$.subscribe((result) => {
         expect(result).toEqual(deletedProjectsIds);
+        done();
+      });
+    });
+  });
+
+  describe('selectedProject$', () => {
+    it('should return the selectedProject from the projects facade', (done) => {
+      projectsApiService.selectedProject$.subscribe((result) => {
+        expect(result).toEqual({id: 'testId'});
         done();
       });
     });
@@ -59,6 +82,28 @@ describe('ProjectsApiService', () => {
       projectsApiService.setProjectWithoutAccess('testId');
 
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setProjectWithoutAccess('testId'));
+    });
+  });
+
+  describe('loadCustomerProjects', () => {
+    it('should call loadCustomerProjects on the projects facade', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      jest.spyOn(projectsFacade, 'loadCustomerProjects').mockImplementation(() => {});
+      
+      projectsApiService.loadCustomerProjects();
+
+      expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
+    });
+  });
+
+  describe('selectProject', () => {
+    it('should call selectProject on the projects facade', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      jest.spyOn(projectsFacade, 'selectProject').mockImplementation(() => {});
+      
+      projectsApiService.selectProject("123456");
+
+      expect(projectsFacade.selectProject).toHaveBeenCalledWith("123456");
     });
   });
 

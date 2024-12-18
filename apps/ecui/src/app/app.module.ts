@@ -190,6 +190,8 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -221,6 +223,10 @@ const env = browserWindow['__environment'] || {};
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,
     }),
+    {
+      provide: EstimatesApi,
+      useClass: EstimatesApiService,
+    },
     provideTranslocoLocale(),
     ApplicationSettingsFacade,
     { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },
