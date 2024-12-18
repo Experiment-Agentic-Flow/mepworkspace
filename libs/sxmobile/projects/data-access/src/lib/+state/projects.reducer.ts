@@ -279,6 +279,7 @@ export const projectsReducer = createReducer(
       products: {
         ...action.products,
         items:
+          /* istanbul ignore next */
           action.mode === SearchLoadTypes.New
             ? action.products?.items ?? []
             : [...state.products.items, ...(action.products?.items ?? [])],

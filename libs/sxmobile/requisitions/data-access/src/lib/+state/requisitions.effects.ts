@@ -4,10 +4,7 @@ import * as RequisitionsActions from './requisitions.actions';
 import { catchError, concatMap, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileRequisitionsService } from '../services/requisitions.service';
-import {
-  Paginated,
-  RequisitionDetails,
-} from '@hcworkspace/sxmobile/requisitions/model';
+import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 
 const emptyRequisitionResponse = {
   items: [],
@@ -43,6 +40,31 @@ export class SxmobileRequisitionsEffects {
           catchError((error) => {
             return of(
               RequisitionsActions.loadRequisitionsFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  loadRequisitionById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RequisitionsActions.loadRequisitionById),
+      concatMap((action) => {
+        return this.requisitionsService.getRequisitionById(action.id).pipe(
+          map((response) => {
+            if (response.status === 204) {
+              return RequisitionsActions.loadRequisitionByIdSuccess({
+                requisition: null,
+              });
+            }
+            return RequisitionsActions.loadRequisitionByIdSuccess({ requisition: response.body });
+          }),
+          catchError((error) => {
+            return of(
+              RequisitionsActions.loadRequisitionByIdFailure({
                 errorMessage: error,
               })
             );

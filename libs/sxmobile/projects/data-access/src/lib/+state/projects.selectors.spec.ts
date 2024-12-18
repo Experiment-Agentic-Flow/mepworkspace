@@ -91,7 +91,7 @@ describe('Projects Selectors', () => {
         facets: mockProductsResponse.facets,
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
-        activeMainRoute: null
+        activeMainRoute: null,
       },
     };
   });
@@ -227,6 +227,11 @@ describe('Projects Selectors', () => {
   it('getProductsTotalItems should return the current list of products TotalItems', () => {
     const result = projectsQuery.getProductsTotalItems(storeState);
     expect(result).toEqual(mockProductsResponse.totalItems);
+  });
+
+  it('getProductsTotalPages should return products total pages', () => {
+    const result = projectsQuery.getProductsTotalPages(storeState);
+    expect(result).toEqual(mockProductsResponse.totalPages);
   });
 
   it('getSelectedProject should return the selected project', () => {
@@ -386,6 +391,20 @@ describe('Projects Selectors', () => {
       storeState.projects.searchText = '';
       const result = projectsQuery.getSearchText(storeState);
       expect(result).toEqual('');
+    });
+  });
+
+  describe('getActiveMainRoute', () => {
+    it('should return active main state', () => {
+      const result = projectsQuery.getActiveMainRoute(storeState);
+      expect(result).toEqual(storeState.projects.activeMainRoute);
+    });
+  });
+
+  describe('getActiveManufacturer', () => {
+    it('should return empty array when there is no active manufacturer', () => {
+      const result = projectsQuery.getActiveManufacturer(storeState);
+      expect(result).toEqual([]);
     });
   });
 });
