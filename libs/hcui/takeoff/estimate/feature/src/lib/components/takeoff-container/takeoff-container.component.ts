@@ -1,10 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../takeoff-flags';
 
 @Component({
   selector: 'mep-takeoff-container',
@@ -25,6 +27,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
   summaryRouterLink = '/summary';
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   activeToolbarItem: ToolbarOptions;
@@ -34,7 +37,11 @@ export class TakeoffContainerComponent implements OnInit {
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   showRecommendedTakeoff$: Observable<boolean>;
 
-  constructor(private stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
+  constructor(
+    private stateService: StateService, 
+    coreTakeoffFacade: CoreTakeoffFacade,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
       map(([drawing, estimateId]) => {
@@ -56,13 +63,8 @@ export class TakeoffContainerComponent implements OnInit {
   ngOnInit() {
     this.setInitialActiveToolbarItem();
 
-    this.showHvacTakeoff$ = combineLatest([
-      this.stateService.hvacIndustryEnabled$,
-      this.stateService.selectedEstimate$,
-    ]).pipe(
-      map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC;
-      })
+    this.showHvacTakeoff$ = this.stateService.selectedEstimate$.pipe(
+      map((selectedEstimate) => this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
     );
 
     this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
