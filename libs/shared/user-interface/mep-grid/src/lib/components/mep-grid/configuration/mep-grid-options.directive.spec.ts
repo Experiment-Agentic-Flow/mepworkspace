@@ -15,6 +15,7 @@ class WrapperComponent {
 }
 describe('MEPGridOptionsDirective', () => {
   beforeEach(waitForAsync(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       declarations: [WrapperComponent, MEPGridOptionsDirective],
@@ -26,7 +27,7 @@ describe('MEPGridOptionsDirective', () => {
     fixture.componentInstance.gridOptions = { stateStoring: {} };
     const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
       .componentInstance as DxDataGridTestDoubleComponent;
-    dxGrid.instance.option = jasmine.createSpy('option');
+    dxGrid.instance.option = jest.fn().mockName('option');
     fixture.detectChanges();
 
     expect(dxGrid.instance.option).toHaveBeenCalled();
@@ -62,10 +63,16 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true };
-        window.localStorage.getItem = jasmine
-          .createSpy('getItem')
-          .withArgs('storage-key')
-          .and.returnValue(JSON.stringify(storedGridState));
+
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest
+              .fn()
+              .mockImplementation(() => 'storage-key')
+              .mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
+
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -85,7 +92,13 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
+
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -105,7 +118,13 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true, columns: [] };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
+
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -126,10 +145,12 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true };
-        window.localStorage.getItem = jasmine
-          .createSpy('getItem')
-          .withArgs('storage-key')
-          .and.returnValue(JSON.stringify(storedGridState));
+
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockImplementation(() => 'storage-key').mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -149,7 +170,11 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }] };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -169,7 +194,11 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }] };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -189,7 +218,11 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }] };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -208,8 +241,11 @@ describe('MEPGridOptionsDirective', () => {
           },
         };
         fixture.componentInstance.gridOptions = gridOptions;
-        const storedGridState = { showBorders: true, columns: [{ dataField: 'field-1' }, { dataField: 'field-2' }] };
-        window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(null);
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest.fn().mockReturnValue(null),
+          },
+        });
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -228,11 +264,17 @@ describe('MEPGridOptionsDirective', () => {
           },
         };
         fixture.componentInstance.gridOptions = gridOptions;
+
         const storedGridState = { showBorders: true, pageIndex: 10 };
-        window.localStorage.getItem = jasmine
-          .createSpy('getItem')
-          .withArgs('storage-key')
-          .and.returnValue(JSON.stringify(storedGridState));
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            getItem: jest
+              .fn()
+              .mockImplementation(() => 'storage-key')
+              .mockReturnValue(JSON.stringify(storedGridState)),
+          },
+        });
+
         fixture.detectChanges();
 
         const gridState = gridOptions.stateStoring.customLoad();
@@ -252,7 +294,12 @@ describe('MEPGridOptionsDirective', () => {
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
 
-        window.localStorage.setItem = jasmine.createSpy('setItem');
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            setItem: jest.fn(),
+          },
+        });
+
         gridOptions.stateStoring.customSave({ showBorders: true });
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
       });
@@ -271,7 +318,12 @@ describe('MEPGridOptionsDirective', () => {
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
 
-        window.localStorage.setItem = jasmine.createSpy('setItem');
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            setItem: jest.fn(),
+          },
+        });
+
         gridOptions.stateStoring.customSave({ showBorders: true });
         expect(window.localStorage.setItem).not.toHaveBeenCalledWith(
           'storage-key',
@@ -290,7 +342,12 @@ describe('MEPGridOptionsDirective', () => {
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
 
-        window.localStorage.setItem = jasmine.createSpy('setItem');
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            setItem: jest.fn(),
+          },
+        });
+
         gridOptions.stateStoring.customSave({ showBorders: true, selectedRowKeys: [] });
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
       });
@@ -306,7 +363,12 @@ describe('MEPGridOptionsDirective', () => {
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
 
-        window.localStorage.setItem = jasmine.createSpy('setItem');
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            setItem: jest.fn(),
+          },
+        });
+
         gridOptions.stateStoring.customSave({ showBorders: true, searchText: [] });
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
       });
@@ -322,7 +384,12 @@ describe('MEPGridOptionsDirective', () => {
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
 
-        window.localStorage.setItem = jasmine.createSpy('setItem');
+        Object.defineProperty(window, 'localStorage', {
+          value: {
+            setItem: jest.fn(),
+          },
+        });
+
         gridOptions.stateStoring.customSave({ showBorders: true, pageIndex: 10 });
         expect(window.localStorage.setItem).toHaveBeenCalledWith('storage-key', JSON.stringify({ showBorders: true }));
       });
