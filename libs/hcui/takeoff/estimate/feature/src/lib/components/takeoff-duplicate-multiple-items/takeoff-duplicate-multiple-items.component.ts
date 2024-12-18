@@ -5,11 +5,12 @@ import { DxPopupModule } from 'devextreme-angular';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
   standalone: true,
-  imports: [CommonModule, DxPopupModule, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
+  imports: [WbsSelectComponent, DxPopupModule, TranslocoModule, SharedUserInterfaceMepSpinnerModule],
   templateUrl: './takeoff-duplicate-multiple-items.component.html',
   styleUrl: './takeoff-duplicate-multiple-items.component.scss',
 })
