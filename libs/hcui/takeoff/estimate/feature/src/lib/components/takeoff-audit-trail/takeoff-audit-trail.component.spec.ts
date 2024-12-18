@@ -10,7 +10,6 @@ import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
-import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
@@ -82,7 +81,6 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffDuplicateItemComponent),
         MockComponent(TakeoffDuplicateAssemblyItemComponent),
         MockComponent(TakeoffReplaceItemComponent),
-        MockComponent(TakeoffAuditTrailAttachmentsComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffMultipleDuplicateItemsComponent),
       ],
