@@ -16,6 +16,7 @@ export class DrawingCompareApiService implements DrawingCompareApi {
   showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$; //TODO: Remove since it does not need to be public HON-29716
 
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
+  drawingCompareMode$ = this.drawingCompareFacade.drawingCompareMode$;
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 

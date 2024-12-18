@@ -1503,4 +1503,42 @@ describe('SharedGraphicalTakeoffFacade', () => {
       );
     });
   });
+  describe('renameCurrentDrawing()', () => {
+    it('should dispatch action to rename current drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.renameCurrentDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.renameCurrentDrawing());
+    });
+  });
+
+  describe('downloadActiveDrawing()', () => {
+    it('should dispatch action to download active drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.downloadActiveDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing());
+    });
+  });
+
+  describe('measurementSummary()', () => {
+    it('should dispatch action measurementSummary', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.measurementSummary();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.measurementSummary());
+    });
+  });
 });

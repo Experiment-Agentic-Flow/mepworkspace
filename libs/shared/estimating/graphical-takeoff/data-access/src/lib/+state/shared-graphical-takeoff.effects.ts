@@ -297,7 +297,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         map(([_, renameContext]) => {
           this.autoRenameApi.cancelAutoRename();
           this.drawingsFacade.setRenameDrawingContext(renameContext === 'none' ? 'chooseManualOrAuto' : 'none');
-          //this.drawingsFacade.renameDrawing(activeDrawing);
         })
       ),
     { dispatch: false }
