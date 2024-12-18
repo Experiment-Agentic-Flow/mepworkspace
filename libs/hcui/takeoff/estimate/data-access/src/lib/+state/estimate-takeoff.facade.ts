@@ -19,8 +19,8 @@ export class EstimateTakeoffFacade {
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
-  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicateSuccessfully);
-  isDuplicateSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicateSuccessfully);
+  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
@@ -75,8 +75,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
   }
 
-  resetDuplicateSuccessfully() {
-    this.store.dispatch(EstimateTakeoffActions.resetDuplicateSuccessfully());
+  resetIsDuplicatedSuccessfully() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsDuplicatedSuccessfully());
   }
 
   setSelectedLineItem(item: EstimateLineItem) {

@@ -25,7 +25,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   constructor() {
     effect(() => {
-      if (this.estimateTakeoffFacade.isDuplicateSuccessfully()) {
+      if (this.estimateTakeoffFacade.isDuplicatedSuccessfully()) {
         this.isBusy = false;
         this.closePopUp();
         this.duplicationSuccess.emit();

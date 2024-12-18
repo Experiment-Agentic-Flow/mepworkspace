@@ -19,7 +19,7 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
   beforeEach(async () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
-      get isDuplicateSuccessfully() {
+      get isDuplicatedSuccessfully() {
         return signal(null);
       },
     });
@@ -117,14 +117,14 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
 
   describe('constructor', () => {
     it('should call close popup when is duplicate successfully', () => {
-      const isDuplicateSuccessfully = signal(false);
-      jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
+      const isDuplicatedSuccessfully = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicatedSuccessfully').mockImplementation(isDuplicatedSuccessfully);
 
       createComponent();
 
       const spy = jest.spyOn(component.isPopUpOpen, 'emit');
 
-      isDuplicateSuccessfully.set(true);
+      isDuplicatedSuccessfully.set(true);
 
       fixture.detectChanges();
 
@@ -132,13 +132,13 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
 
     it('should emit duplicationSuccess when is duplicate successfully', () => {
-      const isDuplicateSuccessfully = signal(false);
-      jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
+      const isDuplicatedSuccessfully = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicatedSuccessfully').mockImplementation(isDuplicatedSuccessfully);
 
       createComponent();
 
       const spy = jest.spyOn(component.duplicationSuccess, 'emit');
-      isDuplicateSuccessfully.set(true);
+      isDuplicatedSuccessfully.set(true);
 
       fixture.detectChanges();
 
@@ -146,12 +146,12 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
 
     it('should set isBusy to false when is duplicate successfully', () => {
-      const isDuplicateSuccessfully = signal(false);
-      jest.spyOn(estimateTakeoffFacade, 'isDuplicateSuccessfully').mockImplementation(isDuplicateSuccessfully);
+      const isDuplicatedSuccessfully = signal(false);
+      jest.spyOn(estimateTakeoffFacade, 'isDuplicatedSuccessfully').mockImplementation(isDuplicatedSuccessfully);
 
       createComponent();
 
-      isDuplicateSuccessfully.set(true);
+      isDuplicatedSuccessfully.set(true);
       component.isBusy = true;
       fixture.detectChanges();
 

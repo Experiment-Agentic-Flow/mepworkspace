@@ -398,7 +398,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
       expect(clearRowSelectionSpy).toHaveBeenCalled();
-      expect(takeoffFacade.resetDuplicateSuccessfully).toHaveBeenCalled();
+      expect(takeoffFacade.resetIsDuplicatedSuccessfully).toHaveBeenCalled();
     });
   });
 

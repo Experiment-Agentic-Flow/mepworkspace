@@ -93,9 +93,7 @@ export const duplicateEstimateLineItemsSuccess = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Items Success'
 );
 
-export const resetDuplicateSuccessfully = createAction(
-  '[EstimateTakeoff] Reset Duplicate Successfully',
-);
+export const resetIsDuplicatedSuccessfully = createAction('[EstimateTakeoff] Reset Is Duplicated Successfully');
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -173,14 +171,14 @@ const estimateTakeoffActions = union({
   deleteLineItemsByAnnotations,
   deleteLineItemsByAnnotationsSuccess,
   deleteLineItemsByAnnotationGroup,
-  deleteLineItemsByAnnotationGroupSuccess,  
+  deleteLineItemsByAnnotationGroupSuccess,
   duplicateAssembly,
   duplicateAssemblySuccess,
   duplicateEstimateLineItem,
   duplicateEstimateLineItemSuccess,
   duplicateEstimateLineItems,
   duplicateEstimateLineItemsSuccess,
-  resetDuplicateSuccessfully,
+  resetIsDuplicatedSuccessfully,
   estimateTakeoffError,
   setSelectedLineItem,
   updateLineItemQuantity,

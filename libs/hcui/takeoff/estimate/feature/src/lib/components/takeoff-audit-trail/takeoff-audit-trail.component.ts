@@ -169,10 +169,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  onDuplicationSuccess() {    
+  onDuplicationSuccess() {
     this.auditTrailGrid.clearRowSelection();
     this.refreshAuditTrail();
-    this.takeoffFacade.resetDuplicateSuccessfully();
+    this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
   onReplacementSuccess() {

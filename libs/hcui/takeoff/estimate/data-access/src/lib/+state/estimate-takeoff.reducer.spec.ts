@@ -350,7 +350,7 @@ describe('EstimateTakeoff Reducer', () => {
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
-      expect(result.isDuplicateSuccessfully).toBe(false);
+      expect(result.isDuplicatedSuccessfully).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
 
@@ -365,7 +365,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(resultState).toBeDefined();
 
-      expect(resultState.isDuplicateSuccessfully).toBe(true);
+      expect(resultState.isDuplicatedSuccessfully).toBe(true);
       expect(resultState.isEstimateItemError).toBe(false);
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
     });
@@ -377,7 +377,7 @@ describe('EstimateTakeoff Reducer', () => {
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
-      expect(result.isDuplicateSuccessfully).toBe(false);
+      expect(result.isDuplicatedSuccessfully).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
 
@@ -392,7 +392,7 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(resultState).toBeDefined();
 
-      expect(resultState.isDuplicateSuccessfully).toBe(true);
+      expect(resultState.isDuplicatedSuccessfully).toBe(true);
       expect(resultState.isEstimateItemError).toBe(false);
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
     });
@@ -402,7 +402,7 @@ describe('EstimateTakeoff Reducer', () => {
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
-      expect(result.isDuplicateSuccessfully).toBe(false);
+      expect(result.isDuplicatedSuccessfully).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
 
@@ -417,23 +417,22 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(resultState).toBeDefined();
 
-      expect(resultState.isDuplicateSuccessfully).toBe(true);
+      expect(resultState.isDuplicatedSuccessfully).toBe(true);
       expect(resultState.isEstimateItemError).toBe(false);
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
     });
 
-    it('should reset the isDuplicateSuccessfully flag when resetDuplicateSuccessfully is called', () => {
-      const action = EstimateTakeoffActions.resetDuplicateSuccessfully();
+    it('should reset the isDuplicatedSuccessfully flag when resetIsDuplicatedSuccessfully is called', () => {
+      const action = EstimateTakeoffActions.resetIsDuplicatedSuccessfully();
       const currentState: EstimateTakeoffState = {
         ...initialState,
-        isDuplicateSuccessfully: true,
+        isDuplicatedSuccessfully: true,
       };
 
       const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
-      expect(resultState.isDuplicateSuccessfully).toBe(false);
+      expect(resultState.isDuplicatedSuccessfully).toBe(false);
     });
-    
   });
 
   describe('updateLineItemQuantities', () => {
