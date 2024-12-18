@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, DrawingViewport, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -184,6 +184,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * Disable takeoff editing.
    */
   abstract disableTakeoffEditing(): void;
+
+  abstract setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void;
 }
 
 /**

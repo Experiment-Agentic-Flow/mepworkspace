@@ -10,7 +10,7 @@
           <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure')
             }}</label>
           <div class="add-models-tag-box">
-            <dx-tag-box [dataSource]="properties" valueExpr="id" displayExpr="name" [searchEnabled]="true"
+            <dx-tag-box [dataSource]="selectedProperties" valueExpr="id" displayExpr="name" [searchEnabled]="true"
               placeholder="Select property..." [(value)]="selectedToiBuilderProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
               <div *dxTemplate="let propertyData of 'tag'">
                 <mep-chip [id]="propertyData.id" [text]="propertyData.name" [backgroundColor]="'transparent'"
@@ -29,12 +29,12 @@
         </div>
       </div>
       <div class="buttons-section">
-        <button id="add-models-cancel" class="theme-button-outline" (click)="cancel()">
+        <button id="add-model-cancel" class="theme-button-outline" (click)="cancel()">
           {{ t('newModelList.cancel') }}
         </button>
-        <button id="continue-confirm" class="theme-button-primary btn-primary"
+        <button id="add-model-confirm" class="theme-button-primary btn-primary"
           [disabled]="selectedToiBuilderProperties.length < 1" (click)="continueToAddModel()">
-          {{ t('newModelList.continue') }}
+          {{ t('newModelList.addModelBtn') }}
         </button>
       </div>
     </div>

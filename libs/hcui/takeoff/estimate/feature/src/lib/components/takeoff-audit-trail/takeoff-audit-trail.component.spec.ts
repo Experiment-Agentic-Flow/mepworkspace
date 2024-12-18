@@ -40,9 +40,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get isTypicalsEnabled$() {
       return of(false);
     },
-    get isMultipleDeleteEnabled$() {
-      return of(false);
-    },
   };
 
   const typicalsApiStub: TypicalsApi = {

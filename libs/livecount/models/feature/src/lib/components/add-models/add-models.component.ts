@@ -1,27 +1,23 @@
-import { Component, EventEmitter, Output, ViewChild, Signal } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, Signal } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, PropertyInfo, QuantityMappingDetail, Template } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { filter, take } from 'rxjs';
+import { filter, firstValueFrom, map, Observable, take } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { MapQuantitiesComponent } from './map-quantities/map-quantities.component';
-import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties/select-toi-builder-properties.component';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
-import { SelectModelPropertiesGridComponent } from './select-model-properties-grid/select-model-properties-grid.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '@hcworkspace/livecount/models/feature';
+import { DialogService } from '@ngneat/dialog';
+import { SaveTemplateComponent } from '../save-template/save-template.component';
 
 @Component({
   selector: 'mep-add-models',
   templateUrl: './add-models.component.html',
   styleUrls: ['./add-models.component.scss'],
 })
-export class AddModelsComponent {
+export class AddModelsComponent implements OnInit {
   @Output() close = new EventEmitter();
-  @ViewChild(SelectModelPropertiesGridComponent) private propertiesSelectionComponent: SelectModelPropertiesGridComponent;
-  @ViewChild(MapQuantitiesComponent) private quantityMappingComponent: MapQuantitiesComponent;
-  @ViewChild(SelectToiBuilderPropertiesComponent) private toiBuilderComponent: SelectToiBuilderPropertiesComponent;
   isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -37,14 +33,17 @@ export class AddModelsComponent {
   selectedProperties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
+  selectedTemplate = "";
+  templates$ = this.modelsFacade.templates$;
   public currentStep: AddModelSteps = AddModelSteps.ModelSelection;
   public addModelSteps = AddModelSteps;
-  selectedTemplate = "";
   public readonly isTemplateFlagEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_AddModelTemplate);
+  
   constructor(
     private modelsFacade: ModelsFacade,
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
+    private dialog: DialogService,
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -54,6 +53,10 @@ export class AddModelsComponent {
       .subscribe((selectedEstimate) => {
         this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       });
+  }
+  
+  public ngOnInit(): void {
+    this.modelsFacade.getAllTemplates();
   }
 
   continueToAddItemTypes(selectedModelDetails: {
@@ -85,9 +88,40 @@ export class AddModelsComponent {
     this.moveToNextStep();
   }
 
-  addModel(selectedToiBuilderProperties: string[]) {
+  async addModel(selectedToiBuilderProperties: string[]): Promise<void> {
     this.selectedToiBuilderProperties = selectedToiBuilderProperties;
     this.emitClose();
+    await this.checkAndSaveTemplate();
+    this.processModel();
+  }
+
+  private async checkAndSaveTemplate(): Promise<void> {
+    if (this.isTemplateFlagEnabled()) {
+      const template = await firstValueFrom(this.showSaveTemplatePrompt());
+      if (template) {
+        this.modelsFacade.saveTemplate(template);
+      }
+    }
+  }
+
+  private showSaveTemplatePrompt(): Observable<Template | null> {
+    return this.dialog.open(SaveTemplateComponent, { width: '550px' }).afterClosed$.pipe(
+      map((templateName) => {
+        return !templateName
+          ? null
+          : {
+              id: null,
+              name: templateName,
+              itemTypes: this.selectedItemTypes,
+              modelProperties: this.selectedProperties.map((property) => property.id),
+              quantityMappings: this.mappedQuantities,
+              groupProperties: this.selectedToiBuilderProperties,
+            };
+      })
+    );
+  }
+
+  processModel(): void {
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -128,26 +162,7 @@ export class AddModelsComponent {
   }
 
   public moveToPreviousStep(): void {
-    if(this.currentStep > AddModelSteps.ItemTypeSelection) {
-      switch (this.currentStep) {
-        case AddModelSteps.TOIBuilder:
-          this.selectedToiBuilderProperties = [];
-          this.toiBuilderComponent?.reset();
-          break;
-        case AddModelSteps.QuantityMappings:
-          this.mappedQuantities = [];
-          this.quantityMappingComponent?.reset();
-          break;
-        case AddModelSteps.PropertiesSelection:
-          this.selectedProperties = [];
-          this.propertiesSelectionComponent?.reset();
-          break;
-        default:
-          break;
-      }
-
-      this.currentStep -= 1;
-    }
+    this.currentStep -= 1;
   }
 
   private moveToNextStep(): void {

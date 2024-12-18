@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('ModelsFacade', () => {
@@ -245,6 +245,50 @@ describe('ModelsFacade', () => {
       subject.resetModel3DTakeoffItemsAdded();
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.resetModel3DTakeoffItemsAdded());
+    });
+  });
+
+  describe('saveTemplate', () => {
+    it('should dispatch a saveTemplate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const template: Template = {
+        id: 'templateId',
+        name: 'templateName',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: MappingQuantities.netVolume,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: MappingQuantities.bottomSurfaceArea,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      };
+      subject.saveTemplate(template);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.saveTemplate({ template }));
+    });
+  });
+
+  describe('getAllTemplates', () => {
+    it('should dispatch a getAllTemplates action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+
+      subject.getAllTemplates();
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.getAllTemplates());
     });
   });
 });

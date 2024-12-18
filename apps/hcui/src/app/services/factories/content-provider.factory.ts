@@ -12,7 +12,6 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 
@@ -32,7 +31,6 @@ export class ContentProviderFactory {
   recommendedItemsContentProviders$: Observable<ContentProvider[]>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
@@ -59,15 +57,7 @@ export class ContentProviderFactory {
         return this.getLibraryContentProviders();
       })
     );
-
-    this.assembliesContentProviders$ = this.licenseFacade.license$.pipe(
-      filter((license) => !!license),
-      map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1),
-      takeUntil(this.unsubscribe$),
-      map((isWorkbenchAssembliesEnabled) => {
-        return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled);
-      })
-    );
+    this.assembliesContentProviders$ = of(this.getAssembliesContentProviders());
 
     this.libraryContentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
@@ -93,14 +83,12 @@ export class ContentProviderFactory {
     return contentProviders;
   }
 
-  private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean) {
+  private getAssembliesContentProviders() {
     const contentProviders: ContentProvider[] = [];
 
     contentProviders.push(this.trimbleLibraryAssembliesContentProvider);
 
-    if (isWorkbenchAssembliesEnabled) {
-      contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
-    }
+    contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
 
     return contentProviders;
   }
