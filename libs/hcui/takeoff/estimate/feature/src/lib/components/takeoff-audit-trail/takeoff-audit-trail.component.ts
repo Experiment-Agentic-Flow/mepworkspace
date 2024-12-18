@@ -145,11 +145,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowAttachments(_: any) {
-    // add logic to provide estimate line item data to slider panel
-    this.stateService.toggleAttachmentsSlider(true);
-  }
-
   onCancelForm() {
     this.stateService.toggleAttachmentsSlider(false);
   }

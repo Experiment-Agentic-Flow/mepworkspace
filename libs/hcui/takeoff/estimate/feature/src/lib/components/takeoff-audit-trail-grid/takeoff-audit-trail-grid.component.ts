@@ -110,7 +110,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
 
@@ -692,13 +691,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     ) {
       return AnnotationGroupType.lengthTakeoff;
     }
-  }
-
-  openAttachmentsPanel() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
-    this.showAttachments.emit(selectedRowsData[0]);
   }
 
   openCreateTypicalsDialog() {

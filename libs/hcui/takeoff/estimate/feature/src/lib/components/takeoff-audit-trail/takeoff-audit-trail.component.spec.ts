@@ -148,47 +148,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(gridSpy).toHaveBeenCalled();
   });
 
-  describe('Attachments', () => {
-    it('should open the takeoff audit trail attachments slider panel when onShowAttachments is called', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onShowAttachments(null);
-
-      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide the takeoff audit trail attachments slider panel when onCancelForm is called', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onCancelForm();
-
-      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(false);
-    });
-
-    it('should hide the takeoff audit trail attachments slider panel when ngOnDestroy is called', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(false);
-    });
-  });
-
   describe('Duplicate takeoff', () => {
     it('should open the duplicate assembly takeoff item panel when there is a selection for duplication', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);

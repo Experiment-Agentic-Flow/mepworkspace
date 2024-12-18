@@ -1751,39 +1751,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('openAttachmentsPanel', () => {
-    it('should get selected Rows Data and emit a showAttachments event', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
-      const openAttachmentsSpy = jest.spyOn(component.showAttachments, 'emit');
-      fixture.detectChanges();
-
-      component.openAttachmentsPanel();
-
-      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(openAttachmentsSpy).toHaveBeenCalledWith({ id: '123456' });
-    });
-  });
 
   describe('onOptionChanged', () => {
     it('should deselect row while applying grid filter', () => {
