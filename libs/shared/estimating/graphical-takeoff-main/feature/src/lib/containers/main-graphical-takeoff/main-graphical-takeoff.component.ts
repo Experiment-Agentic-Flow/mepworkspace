@@ -29,7 +29,6 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
-  LinkedViewAnnotation,
   MeasurementReportRequest,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -49,6 +48,7 @@ import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estima
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
+  LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -60,7 +60,6 @@ import {
   ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   KeyboardShortcutData,
-  LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
   ToolsProvider,
@@ -911,30 +910,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
         this.toggleHoverPanel(event.data.tooltipInfo);
-        break;
-      case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        this.annotationsApi.annotationGroups$.pipe(take(1)).subscribe((annotationGroups) => {
-          const existingGroup = annotationGroups.find(
-            (g) => g.id === event.data.linkData[0].groupId
-          ) as AnnotationGroup<LinkedViewAnnotation>;
-          this.linkedViewService.linkAdded(
-            this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup<LinkedViewAnnotation>(
-              event.data.linkData,
-              this.activeDrawing.id,
-              this.selectedEstimateId,
-              this.selectedSubJob?.id,
-              existingGroup
-            ),
-            {
-              a: event.data.viewport.zoomValue,
-              b: 0,
-              c: 0,
-              d: event.data.viewport.zoomValue,
-              tx: event.data.viewport.absolutePanX,
-              ty: event.data.viewport.absolutePanY,
-            }
-          );
-        });
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
