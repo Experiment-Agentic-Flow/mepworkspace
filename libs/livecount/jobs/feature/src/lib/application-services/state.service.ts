@@ -8,7 +8,6 @@ export abstract class StateService {
   abstract allEstimates$: Observable<EstimateInfo[]>;
   abstract loadAllEstimates();
   abstract createEstimate(estimate: Estimate);
-  abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract hasProjectsFeatureOnLC$: Observable<boolean>;
   abstract isSpinnerVisible$: Observable<boolean>;
   abstract selectedProjectId$: Observable<string>;

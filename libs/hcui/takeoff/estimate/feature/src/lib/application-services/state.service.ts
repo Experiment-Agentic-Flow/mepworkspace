@@ -34,7 +34,6 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;
-  abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureLineItemAttachments$: Observable<boolean>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
