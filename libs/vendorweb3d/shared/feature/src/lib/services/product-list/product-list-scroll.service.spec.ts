@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ProductListScrollService } from '../../../../../feature/src/lib/services/product-list/product-list-scroll.service';
 import { ProductCardConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { LIST_COLUMN_COUNT } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('ProductListScrollService', () => {
   let service: ProductListScrollService;
@@ -60,6 +61,18 @@ describe('ProductListScrollService', () => {
     expect(startIndex).toBe(Math.floor(RANGE_START / ITEM_HEIGHT) * COLUMNS);
   });
 
+  it('should return correct end index for list view', () => {
+    service.init(CONFIG, ITEMS_LENGTH, LIST_COLUMN_COUNT);
+    const endIndex = service.getEndIndex(RANGE_END);
+    expect(endIndex).toBe(Math.ceil(RANGE_END / ITEM_HEIGHT));
+  });
+
+  it('should return correct start index for list view', () => {
+    service.init(CONFIG, ITEMS_LENGTH, LIST_COLUMN_COUNT);
+    const startIndex = service.getStartIndex(RANGE_START);
+    expect(startIndex).toBe(Math.floor(RANGE_START / ITEM_HEIGHT));
+  });
+
   it('should return correct container width', () => {
     service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const containerWidth = service.getContainerWidth(SCROLL_PADDING, CONTAINER_WIDTH);
@@ -78,11 +91,24 @@ describe('ProductListScrollService', () => {
     expect(totalHeight).toBe((ITEMS_LENGTH / COLUMNS) * (ITEM_HEIGHT + MARGIN));
   });
 
+  it('should return correct total height for list view', () => {
+    service.init(CONFIG, ITEMS_LENGTH, LIST_COLUMN_COUNT);
+    const totalHeight = service.getTotalHeight();
+    const expectedHeight = ITEMS_LENGTH * (ITEM_HEIGHT + MARGIN);
+    expect(totalHeight).toBe(expectedHeight);
+  });
+
   it('should return correct offset left', () => {
     service.init(CONFIG, ITEMS_LENGTH, GRID_COLUMN_COUNT_THREE);
     const offsetLeft = service.getOffsetLeft(COL);
     const expectedOffsetLeft = ITEM_WIDTH * COL + MARGIN * COL;
     expect(offsetLeft).toBe(expectedOffsetLeft);
+  });
+
+  it('should return offset left as 0 for list view', () => {
+    service.init(CONFIG, ITEMS_LENGTH, LIST_COLUMN_COUNT);
+    const offsetLeft = service.getOffsetLeft(COL);
+    expect(offsetLeft).toBe(0);
   });
 
   it('should return correct offset left when col is 0', () => {
