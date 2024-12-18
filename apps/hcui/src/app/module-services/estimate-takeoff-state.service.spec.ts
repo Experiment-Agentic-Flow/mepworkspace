@@ -445,18 +445,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
   });
 
-  it('should return isDuplicateRowAuditTrailEnabled$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDuplicateRowAuditTrail$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
     const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
     featureFlagsApi.featureHvacIndustry$ = of(true);

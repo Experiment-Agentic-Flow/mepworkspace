@@ -29,7 +29,6 @@ export abstract class StateService {
   abstract isAttachmentsSliderOpened$: Observable<boolean>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
-  abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;

@@ -22,7 +22,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   featureMCAALabor$ = this.featureFlagsFacade.featureMCAALabor$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
-  featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
   featureLineItemAttachments$ = this.featureFlagsFacade.featureLineItemAttachments$;
   featureLMP$ = this.featureFlagsFacade.featureLMP$;
 
