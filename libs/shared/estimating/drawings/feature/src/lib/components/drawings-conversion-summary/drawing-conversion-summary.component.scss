@@ -5,7 +5,15 @@
   column-gap: 7px;
   flex-direction: row;
   align-items: center;
+  padding: 3px 7px;
+  border-radius: 4px;
+  cursor: pointer;
 }
+
+.container.highlight {
+  background: $col_red_pale;
+}
+
 .circular-progress {
   position: relative;
   height: 32px;
@@ -32,7 +40,7 @@
 
 .results-message{
   font-size: $font-size-12;
-  line-height: 18px; 
+  line-height: 18px;
   font-weight: $font-weight-bold;
   margin-top: 3px;
 }
