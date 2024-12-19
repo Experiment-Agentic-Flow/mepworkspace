@@ -39,7 +39,7 @@ describe('QuantityTakeoffFacade', () => {
   describe('cancelQuantityTakeoff', () => {
     it('should cancel the takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffFacade);
       subject.cancelQuantityTakeoff();
@@ -51,7 +51,7 @@ describe('QuantityTakeoffFacade', () => {
   describe('commitQuantityTakeoff', () => {
     it('should dispatch the itemType updated action containing the item type', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffFacade);
       subject.commitQuantityTakeoff();
@@ -64,7 +64,7 @@ describe('QuantityTakeoffFacade', () => {
   describe('onAddQuantityTakeoffButtonClick', () => {
     it('should dispatch action to activate quantity takeoff panel', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffFacade);
       subject.onAddQuantityTakeoffButtonClick();
@@ -78,7 +78,7 @@ describe('QuantityTakeoffFacade', () => {
       const itemDetails = { id: '1', itemDescription: 'item 1', itemType: QuantityTakeoffItemType.other, estimateId: '1', origin: OriginType.manual };
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(QuantityTakeoffQuery.getQuantityTakeoff, itemDetails);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffFacade);
       subject.commitSuccess(itemDetails);
@@ -121,7 +121,7 @@ describe('QuantityTakeoffFacade', () => {
   describe('quantityResolved', () => {
     it('should dispatch the action that quantity has been resolved', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffFacade);
       subject.quantityResolved('count');
@@ -134,7 +134,7 @@ describe('QuantityTakeoffFacade', () => {
     it('should dispatch the action to update Takeoff Quantities Info', () => {
       let quantity = { quantityTakeoffId: '1', value: 1, annotationId: '1' };
       let storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       let subject = TestBed.inject(QuantityTakeoffFacade);
       subject.updateTakeoffQuantity("count", quantity);

@@ -1,3 +1,0 @@
-export const FeatureFlags = {
-  TruEst_DEV_TSIUPCCodePricing: 'TruEst_DEV_TSIUPCCodePricing',
-};

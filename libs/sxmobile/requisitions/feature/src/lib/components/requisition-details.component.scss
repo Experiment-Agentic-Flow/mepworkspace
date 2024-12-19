@@ -28,6 +28,7 @@
     @media screen and (max-width: 767px) {
       flex-direction: column;
       align-items: start;
+      max-width: 100%;
     }
 
     .item-name {
@@ -37,11 +38,11 @@
       color: $col_trimble_brand_neutral_gray;
       margin-bottom: 0;
 
-      @media screen and (max-width: 767px) {
+      @media screen and (max-width: 1024px) {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        width: 80%;
+        width: 100%;
       }
     }
 
@@ -57,9 +58,26 @@
     }
   }
 
+  .project-description-container {
+    max-width: 100%;
+    overflow-x: hidden;
+
+    .item-description {
+      max-width: 100%;
+    }
+  }
+
   .item-description-container {
     + .item-description-container {
       margin-top: 5px;
+    }
+
+    .item-description-value {
+      @media screen and (max-width: 1024px) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
   }
 }
@@ -101,6 +119,7 @@
   .item-description-container {
     .icon {
       margin-right: 8px;
+      min-width: 16px;
     }
 
     .item-description {
@@ -114,6 +133,8 @@
       font-size: $font-size-12;
       color: $col_trimble_brand_neutral_gray;
       line-height: 18px;
+      word-break: break-all;
+      min-width: 66px;
     }
   }
 }
@@ -144,13 +165,14 @@
 
   .product-image {
     margin-right: 15px;
-    max-width: 65px;
     min-width: 70px;
+    max-height: 70px;
 
     img {
       width: 100%;
       object-fit: contain;
       height: auto;
+      max-height: 70px;
     }
   }
 

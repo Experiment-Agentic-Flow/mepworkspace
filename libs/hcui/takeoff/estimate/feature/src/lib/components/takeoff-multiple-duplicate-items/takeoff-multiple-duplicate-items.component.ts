@@ -1,13 +1,13 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @Component({
   selector: 'mep-takeoff-multiple-duplicate-items',
   standalone: true,
-  imports: [CommonModule, DxPopupModule, TranslocoModule],
+  imports: [ DxPopupModule, TranslocoModule, WbsSelectComponent],
   templateUrl: './takeoff-multiple-duplicate-items.component.html',
   styleUrl: './takeoff-multiple-duplicate-items.component.scss',
   providers: [

@@ -1,0 +1,8 @@
+<ng-select
+  [items]="wbsTags"
+  bindLabel="nodeName"
+  [(ngModel)]="selectedWbsTag"
+  (change)="onTagChange($event)"
+  [notFoundText]="noWbsTagsFoundText"
+>
+</ng-select>

@@ -1,7 +1,7 @@
 <div *transloco="let t; read: 'estimateTakeoffFeature'">
   <dx-popup
     [height]="'auto'"
-    [width]="300"
+    [width]="448"
     [maxHeight]="'calc(100vh - 64px)'"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
@@ -19,7 +19,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <!-- This should be changed with the actual content, for now it's needed because the toolbar is not displayed correctly -->
+      <mep-wbs-select></mep-wbs-select>      
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
