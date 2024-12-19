@@ -14,7 +14,8 @@ describe('GainsightHelpCenterComponent', () => {
     navigationFacade = MockService(NavigationFacade, {
       isGainsightBotPopoverVisible$: EMPTY,
       isUserSettingsPopoverVisible$: EMPTY,
-      setUserSettingsPopover() {},
+      setUserSettingsPopover: jest.fn(),
+      setGainsightPopover: jest.fn(),
     });
     aptrinsicService = MockService(AptrinsicService, {
       aptrinsicBot: jest.fn(),

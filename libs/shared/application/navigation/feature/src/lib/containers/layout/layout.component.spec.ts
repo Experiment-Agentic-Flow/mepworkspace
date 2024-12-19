@@ -17,6 +17,7 @@ import { TopNavigationComponent } from './../top-navigation/top-navigation.compo
 import { LayoutComponent } from './layout.component';
 import { BreadcrumbComponent } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('LayoutComponent', () => {
   let component: LayoutComponent;
@@ -84,6 +85,7 @@ describe('LayoutComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
+        RouterTestingModule,
         FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
