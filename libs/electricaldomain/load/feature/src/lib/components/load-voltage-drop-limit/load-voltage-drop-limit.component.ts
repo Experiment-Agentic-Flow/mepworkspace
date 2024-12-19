@@ -47,11 +47,11 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
 
   constructor(
     private loadFacade: LoadFacade,
-    private translocoService: TranslocoService) {
+    translocoService: TranslocoService) {
     this.initialize();
     this.voltageDrop$ = loadFacade.voltageDrop$;
     this.voltageDropOptions$ = loadFacade.voltageDropOptions$;
-    this.notApplicableString = this.translocoService.translate("load.general.notApplicable");
+    this.notApplicableString = translocoService.translate("load.general.notApplicable");
     //console.log('%cnotApplicableString = %s', 'background: black; color: LightBlue', this.notApplicableString);
     }
 
