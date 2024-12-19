@@ -1,10 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { FeatureFlags } from 'libs/hcui/takeoff/estimate/takeoff-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-takeoff-container',
@@ -28,13 +30,18 @@ export class TakeoffContainerComponent implements OnInit {
   summaryRouterLink = '/summary';
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   activeToolbarItem: ToolbarOptions;
+  featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
   isAutoFittingsEnabled$: Observable<boolean>;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   showRecommendedTakeoff$: Observable<boolean>;
 
-  constructor(private stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
+  constructor(
+    private stateService: StateService, 
+    coreTakeoffFacade: CoreTakeoffFacade,
+    private featureFlagsApi: FeatureFlagsApi,
+  ) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
       map(([drawing, estimateId]) => {
@@ -42,13 +49,12 @@ export class TakeoffContainerComponent implements OnInit {
       })
     );
 
-    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean, boolean]>([
-      stateService.featureAutomaticFittings$,
+    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean]>([
       isDrawingSelected$,
       coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
     ]).pipe(
-      map(([isAutoFittingsFeatureEnabled, isDrawingSelected, isLengthMeasure]) => {
-        return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
+      map(([isDrawingSelected, isLengthMeasure]) => {
+        return this.featureAutomaticFittings() && isDrawingSelected && isLengthMeasure;
       })
     );
   }
