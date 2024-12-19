@@ -7,3 +7,5 @@ export * from './lib/components/wbs-extended-selection/wbs-extended-selection.co
 export * from './lib/containers/company-wbs/company-wbs.component';
 export * from './lib/containers/estimate-wbs/estimate-wbs.component';
 export * from './lib/services/company-wbs-breadcrumb.resolver';
+export * from './lib/containers/wbs-select/wbs-select.component';
+export * from './lib/components/wbs-tag-select/wbs-tag-select.component';

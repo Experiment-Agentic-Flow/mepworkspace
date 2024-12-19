@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, Input, Inject } from '@angular/core';
 import {
   ActivatedRoute,
   ActivationStart,
+  GuardsCheckEnd,
   NavigationCancel,
   NavigationEnd,
   NavigationError,
@@ -52,8 +53,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
   ) {
     this.router.events
       .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        map(() => {
+        filter((event: any) => event instanceof NavigationEnd || event?.url?.includes("create-estimate")),
+        map((event) => {
           let child = this.activatedRoute.firstChild;
           while (child) {
             if (child.firstChild) {
@@ -69,7 +70,17 @@ export class LayoutComponent implements OnInit, OnDestroy {
               return this.defaultDataConfiguration;
             }
           }
-          return this.defaultDataConfiguration;
+
+          if (event.url.includes("create-estimate")) {
+            const menuType = 'Projects';
+            const activeMenu = ['menuEstimates'];
+
+            return {...this.defaultDataConfiguration, menuType, activeMenu};
+          }
+          else{
+            return this.defaultDataConfiguration;
+          }
+
         })
       )
       .subscribe((data: any) => {
