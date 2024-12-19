@@ -1220,7 +1220,6 @@ namespace hcui_e2e.Helpers.Common
     {
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       CommonStepsToUploadAMultiPageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
