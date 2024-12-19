@@ -13,7 +13,6 @@ export abstract class FeatureFlagsApi {
   isNALicenseFlag$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
   featureLMP$: Observable<boolean>;
 
   featureAutomaticFittings$: Observable<boolean>;
