@@ -29,6 +29,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
@@ -45,7 +46,8 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  resetConvertDrawings,
+  resetTotalDrawingsToConvert,
+  resetDrawingsConverted,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -153,6 +155,8 @@ export class DrawingsFacade {
 
   drawingsConverted$ = this.store.select(drawingsQuery.getDrawingsConverted);
 
+  recentlyUploadedDrawingNames = toSignal(this.store.select(drawingsQuery.getRecentlyUploadedDrawingNames));
+
   activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
     drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
   );
@@ -166,7 +170,9 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
-    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
+    this.store.dispatch(resetDrawingsConverted());
+    const fileNames = files.map(file => file.fileName);
+    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length, fileNames }));
 
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
@@ -358,7 +364,15 @@ export class DrawingsFacade {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
   }
 
-  resetConvertDrawings() {
-    this.store.dispatch(resetConvertDrawings());
+  resetTotalDrawingsToConvert() {
+    this.store.dispatch(resetTotalDrawingsToConvert());
+  }
+
+  resetDrawingsConverted() {
+    this.store.dispatch(resetDrawingsConverted());
+  }
+
+  dismissFailedConversionSummary() {
+    this.store.dispatch(dismissFailedConversionSummary());
   }
 }
