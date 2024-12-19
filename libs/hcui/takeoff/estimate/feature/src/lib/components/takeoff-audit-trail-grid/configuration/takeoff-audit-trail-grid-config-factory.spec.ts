@@ -34,9 +34,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
     get selectedEstimate$() {
       return of();
     },
-    get isAutomaticFittingsEnabled$() {
-      return of(false);
-    },
   };
 
   beforeEach(() => {
