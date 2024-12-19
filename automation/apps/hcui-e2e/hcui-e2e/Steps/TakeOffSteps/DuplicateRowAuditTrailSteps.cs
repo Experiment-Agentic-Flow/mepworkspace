@@ -52,52 +52,38 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
       // This includes selecting a range of rows using Shift, selecting multiple rows using Ctrl, or selecting rows randomly.
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.IsDuplicateItemPanelDisplayed();
-      _auditTrailPage.ClickDuplicateTakeoffButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailHelper.DuplicateItem();
+
     }
 
     [When(@"the estimator selects a single row to duplicate and edits the count along with wbs")]
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheCountAlongWithWbs()
     {
-      _auditTrailHelper.ClickDuplicateButtonForGraphicalTakeoff(index);
-      _auditTrailHelper.EditCountForADuplicateAssembly(countQuantity);
+      _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
+      _auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
       _waitHelper.PowerNap("large");
       _wbsHelper.SelectWbsTagOnDuplicatePanel(wbsTag);
-      _auditTrailPage.ClickDuplicateTakeoffButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailHelper.DuplicateItem();
     }
 
     [When(@"the estimator selects a single row to duplicate and edits the length along with Drawing")]
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheLengthAlongWithDrawing()
     {
-      _auditTrailHelper.ClickDuplicateButtonForGraphicalTakeoff(index);
-      _auditTrailHelper.EditLengthForADuplicateAssembly(lengthQuantity);
+      _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
+      _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
       _waitHelper.PowerNap("large");
       _auditTrailHelper.SelectDrawingFromDuplicateAssembly(drawing);
-      _auditTrailPage.ClickDuplicateTakeoffButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailHelper.DuplicateItem();
     }
 
     [When(@"the estimator selects a single row to duplicate and edits the LnC")]
     public void WhenTheEstimatorSelectsASingleRowToDuplicateAndEditsTheLnc()
     {
-      _auditTrailHelper.ClickDuplicateButtonForGraphicalTakeoff(index);
-      _auditTrailHelper.EditLengthForADuplicateAssembly(lengthQuantity);
+      _auditTrailHelper.ClickDuplicateButtonInAuditTrailForGraphical(index);
+      _auditTrailPage.EnterLengthForDuplicateAssembly(lengthQuantity);
       _waitHelper.PowerNap("large");
-      _auditTrailHelper.EditCountForADuplicateAssembly(countQuantity);
-      _auditTrailPage.ClickDuplicateTakeoffButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.EnterCountForDuplicateAssembly(countQuantity);
+      _auditTrailHelper.DuplicateItem();
     }
   }
 }

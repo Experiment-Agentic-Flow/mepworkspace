@@ -144,7 +144,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     public void SelectWbsTagOnDuplicatePanel(string wbsTag)
     {
       _wbsComboAndSliderPage.WaitForWbsDropDownListDuplicatePanelToBeVisible();
-      _wbsComboAndSliderPage.ClickWbsDropDownListOnDulicatePanel();
+      _wbsComboAndSliderPage.ClickWbsDropDownListOnDuplicatePanel();
       _wbsComboAndSliderPage.SelectWbsTagFromComboOnDuplicatePanel(wbsTag);
     }
 

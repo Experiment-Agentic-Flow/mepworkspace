@@ -106,7 +106,7 @@ namespace hcui_e2e.Pages.AuditTrail
       WaitHelper.PowerNap("large");
     }
 
-    public void EnterCountInDuplicateAssemblyTextbox(string quantity)
+    public void EnterCountForDuplicateAssembly(string quantity)
     {
       ActionsHelper.Clear(_byCountTextbox);
       ActionsHelper.SendKeys(_byCountTextbox, quantity);
@@ -121,7 +121,7 @@ namespace hcui_e2e.Pages.AuditTrail
       WaitHelper.PowerNap("large");
     }
 
-    public void EnterLengthInDuplicateAssemblyTextbox(string quantity)
+    public void EnterLengthForDuplicateAssembly(string quantity)
     {
       ActionsHelper.Clear(_byLengthTextbox);
       ActionsHelper.SendKeys(_byLengthTextbox, quantity);

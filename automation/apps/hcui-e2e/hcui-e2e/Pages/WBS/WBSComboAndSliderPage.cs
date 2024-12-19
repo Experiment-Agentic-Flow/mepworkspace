@@ -56,7 +56,7 @@ namespace hcui_e2e.Pages.WBS
       }
     }
 
-    public void ClickWbsDropDownListOnDulicatePanel()
+    public void ClickWbsDropDownListOnDuplicatePanel()
     {
       try
       {
