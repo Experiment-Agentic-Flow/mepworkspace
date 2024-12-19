@@ -140,6 +140,18 @@ namespace hcui_e2e.Helpers.Assemblies
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void CreateAssemblyInEstimationWithCompanyValueItem(string folderName, int index, string assemblyName, string itemName, string catalogNumber)
+    {
+      AddFolder(folderName);
+      AddAssembly(index);
+      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItemCompanyValues(itemName, catalogNumber);
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void DeleteAllFolders()
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
