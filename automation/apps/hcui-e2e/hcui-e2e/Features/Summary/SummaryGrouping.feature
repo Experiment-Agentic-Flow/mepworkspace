@@ -23,8 +23,6 @@
   | regionIndustry |
   | USElec         |
 
-    @Ignore
-#This test has been ignored due to a bug HON-30102
 
  Scenario: Clear the applied Group By Drawing in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
@@ -112,8 +110,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
   | regionIndustry |
   | USElec         |
 
-   @Ignore
-#This test has been ignored due to a bug HON-30102
 
   Scenario: Takeoff count only Assembly items and apply Group By Manufacturer in a Graphical Estimate
 	Given the estimator for <regionIndustry> has logged in
@@ -135,8 +131,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
 		| regionIndustry |
     | USElec         |
 
-     @Ignore
-#This test has been ignored due to a bug HON-30102
 
   Scenario: Clear the applied Group By Manufacturer in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
@@ -158,8 +152,6 @@ Examples:
 		| regionIndustry |
     | USElec         |
 
-     @Ignore
-#This test has been ignored due to a bug HON-30102
 
 Scenario: Takeoff a count Assembly item and apply Group By Item Type in a Graphical Estimate
 Given the estimator for <regionIndustry> has logged in
@@ -171,8 +163,6 @@ Examples:
 		| regionIndustry |
     | USElec         |
 
-     @Ignore
-#This test has been ignored due to a bug HON-30102
 
 Scenario: Clear the appiled Group By Item Type in a Graphical Estimate
 Given the estimator for <regionIndustry> has logged in
