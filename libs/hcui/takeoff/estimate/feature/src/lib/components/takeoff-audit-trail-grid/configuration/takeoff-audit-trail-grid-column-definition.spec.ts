@@ -16,8 +16,13 @@ import { StateService } from '../../../application-services/state.service';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {
@@ -27,7 +32,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const stateServiceStub = MockService(StateService, {
       estimateWbsTrees$: EMPTY,
       isAutomaticFittingsEnabled$: EMPTY,
-      featureLineItemAttachments$: EMPTY,
       allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
     });
@@ -46,6 +50,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -451,8 +456,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
   describe('attachments', () => {
     it('should hide the attachments columns when attachments are not enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => signal(false));
       const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(false);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
@@ -460,8 +465,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     it('should show the attachments columns when attachments are not enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => signal(true));
       const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(true);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
