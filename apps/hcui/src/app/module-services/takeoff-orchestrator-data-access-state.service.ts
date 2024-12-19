@@ -16,7 +16,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
   selectedNodesExtended$: Observable<WbsNodeExtended[]>;
-  featureAutomaticFittings$: Observable<boolean>;
   annotationGroups$: Observable<AnnotationGroup[]>;
 
   constructor(
@@ -31,7 +30,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
     this.selectedNodesExtended$ = this.wbsFacade.selectedNodesExtended$;
-    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.annotationGroups$ = this.annotationsFacade.annotationGroups$;
   }
 }
