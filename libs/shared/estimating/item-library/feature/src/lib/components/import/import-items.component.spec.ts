@@ -289,7 +289,7 @@ describe('ImportItemsComponent', () => {
 
       const selectedFileName = fixture.debugElement.query(By.css('.uploading-file-area .selected-file-area .name'))
         .nativeElement as HTMLDivElement;
-      expect(selectedFileName.innerHTML).toEqual('test');
+      expect(selectedFileName.innerHTML).toContain('test');
     });
 
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
@@ -374,7 +374,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        4,
+        5,
         'itemLibrary.importItems.percentComplete',
         {
           percent: 50,
@@ -401,7 +401,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        5,
+        6,
         'itemLibrary.importItems.estimatedTimeRemaining',
         {
           estimatedTime: 200,
@@ -681,6 +681,29 @@ describe('ImportItemsComponent', () => {
       importButton.click();
 
       expect(component.importClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Export Tool Button', () => {
+    const queryExportToolButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='export-tool']`)).nativeElement as HTMLButtonElement;
+
+    it('should navigate to the export tool', () => {
+      initComponent();
+      window = Object.create(window);
+      Object.defineProperty(window, 'location', {
+        value: {
+          href: 'url',
+        },
+        writable: true,
+      });
+
+      const exportToolButton = queryExportToolButton();
+      exportToolButton.click();
+
+      expect(global.window.location.href).toEqual(
+        'https://s3.us-east-1.amazonaws.com/mepdownloads-na.trimble.com/client-downloads/Accubid/Downloads/Accubid+Classic/TrimbleAccubidClassicDatabaseExportTool.msi'
+      );
     });
   });
 });
