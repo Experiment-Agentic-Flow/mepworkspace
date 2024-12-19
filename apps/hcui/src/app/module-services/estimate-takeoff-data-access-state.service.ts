@@ -11,7 +11,6 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { StateService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Observable } from 'rxjs';
 
@@ -25,7 +24,6 @@ export class EstimateTakeoffDataAccessStateService extends StateService {
   constructor(
     private estimateFacade: HcuiEstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade

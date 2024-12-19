@@ -19,7 +19,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   annotationGroups$: Observable<AnnotationGroup[]>;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
     private estimateFacade: EstimatesFacade,
     private drawingFacade: DrawingsFacade,
     private annotationsFacade: AnnotationsFacade,
