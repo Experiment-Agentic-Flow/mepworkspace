@@ -230,7 +230,7 @@ describe('MepDialogService', () => {
 
   describe('defaultDeleteMultipleItemsConfirmationDialog', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.deleteMultipleItemsConfirmation();
 

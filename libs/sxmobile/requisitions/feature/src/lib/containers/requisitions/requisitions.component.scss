@@ -64,7 +64,7 @@
 
           .requisition-project-name {
             word-break: break-all;
-            
+
             @media screen and (max-width: 767px) {
               order: 1;
             }
@@ -123,6 +123,8 @@
             font-size: $font-size-12;
             color: $col_trimble_brand_neutral_gray;
             line-height: 18px;
+            word-break: break-all;
+            min-width: 66px;
           }
         }
       }
