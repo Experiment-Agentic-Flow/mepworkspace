@@ -46,4 +46,4 @@ Scenario: Takeoff Assembly Library item with company net price in full screen wi
 
    Examples:
   | regionIndustry | MyContent          |
-  | USElec         | Item Library-Trade Service       |
+  | USPro          | Item Library-Trade Service       |

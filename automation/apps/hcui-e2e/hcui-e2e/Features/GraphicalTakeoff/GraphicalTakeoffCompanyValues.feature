@@ -46,4 +46,4 @@ Scenario: Takeoff Assembly Library item with company discount multiplier in grap
 
   Examples:
   | regionIndustry | MyContent          |
-  | USElec         | Item Library-Trade Service  |
+  | USPro          | Item Library-Trade Service  |
