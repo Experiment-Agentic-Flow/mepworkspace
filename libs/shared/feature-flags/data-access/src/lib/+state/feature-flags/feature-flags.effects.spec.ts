@@ -64,7 +64,12 @@ describe('FeatureFlagsEffects', () => {
     it('should return all featureFlagData when the service returns results and applicationSpecificFeatureFlags is null', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
+      const initialFlags = <any>['TruestEventLog'];
+      const mepFeatureServiceSpy = jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(of(initialFlags));
       const expectedFlags: FeatureToggleData = initialFeatureData;
+      initialFlags.forEach(function (item) {
+        expectedFlags[item] = true;
+      });
       
 
       actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
@@ -73,8 +78,8 @@ describe('FeatureFlagsEffects', () => {
       featureFlagsEffects.loadFeatureFlags$.subscribe((d) => (resultFlags = d));
 
       expect(resultFlags).toEqual(FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFlags }));
+      expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
-
     it('should emit a FeatureFlagError when an error happens', () => {
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
 
