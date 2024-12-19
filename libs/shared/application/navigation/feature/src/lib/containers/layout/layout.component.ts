@@ -2,7 +2,6 @@ import { Component, OnInit, OnDestroy, Input, Inject } from '@angular/core';
 import {
   ActivatedRoute,
   ActivationStart,
-  GuardsCheckEnd,
   NavigationCancel,
   NavigationEnd,
   NavigationError,
