@@ -81,7 +81,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
   readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DuplicateRowAuditTrail);
-  isLineItemAttachmentsEnabled: boolean;
+  readonly isLineItemAttachmentsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LineItemAttachments);
+
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
@@ -371,7 +372,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.openAttachmentsPanel();
         },
-        visible: this.isLineItemAttachmentsEnabled,
+        visible: this.isLineItemAttachmentsEnabled(),
         templateCssClass: 'theme-input-icon ticons ticons-attach_file action-icon',
       },
       {
@@ -497,10 +498,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
-    });
-
-    this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
-      this.isLineItemAttachmentsEnabled = enabled;
     });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
@@ -629,13 +626,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.refreshGrid();
       });
 
-    this.stateService.featureLineItemAttachments$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((featureLineItemAttachments) => {
-        if (!featureLineItemAttachments) {
-          this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
-        }
-      });
+      if (this.isLineItemAttachmentsEnabled()){
+        this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
+      }
   }
 
   onOptionChanged(e) {

@@ -56,7 +56,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   userId$: Observable<string>;
   isAttachmentsSliderOpened$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
-  featureLineItemAttachments$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
@@ -153,7 +152,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
-    this.featureLineItemAttachments$ = this.featureFlagsApi.featureLineItemAttachments$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
     this.isAutomaticFittingsEnabled$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
