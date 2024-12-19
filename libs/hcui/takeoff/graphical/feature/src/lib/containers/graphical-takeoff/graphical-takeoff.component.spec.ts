@@ -788,6 +788,8 @@ describe('GraphicalTakeoffComponent', () => {
       },
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId} 
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {

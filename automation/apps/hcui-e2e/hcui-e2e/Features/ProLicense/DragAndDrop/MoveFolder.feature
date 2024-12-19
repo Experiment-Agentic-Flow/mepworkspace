@@ -1,9 +1,6 @@
 Feature: MoveFolder
 Drag and Drop a folder into another folder
 
- @Ignore
-  # This scenario is under the "ignore" tag due to the bug HON-30182.
-
 Scenario: Move folder
 	Given the estimator for <regionIndustry> has logged in
 	And the assemblies page has loaded

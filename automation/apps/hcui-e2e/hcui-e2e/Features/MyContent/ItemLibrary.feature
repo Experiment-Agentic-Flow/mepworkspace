@@ -32,8 +32,6 @@ Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
 
-   @Ignore
-  # This scenario is under the "ignore" tag due to the bug HON-30182.
 
   Scenario: Move items
   Given the estimator for <regionIndustry> has logged in
