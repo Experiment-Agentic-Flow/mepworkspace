@@ -74,7 +74,7 @@ describe('ProjectsComponent', () => {
       projectsFacade.selectProject = jest.fn();
 
       const routerStub = <Router>TestBed.inject(Router);
-      const routeSpy = jest.spyOn(routerStub, 'navigateByUrl');
+      const routeSpy = jest.spyOn(routerStub, 'navigateByUrl').mockImplementation();
       const expected = 'test';
       const fakeEvent = { data: { id: expected } };
       createComponent();
