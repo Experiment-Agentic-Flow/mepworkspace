@@ -5,7 +5,7 @@ import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { FeatureFlags } from 'libs/hcui/takeoff/estimate/takeoff-flags';
+import { FeatureFlags } from '../../../../../takeoff-flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
