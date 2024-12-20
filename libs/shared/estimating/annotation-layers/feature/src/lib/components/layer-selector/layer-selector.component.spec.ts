@@ -121,7 +121,7 @@ describe('LayerSelectorComponent', () => {
   });
 
   it('onLayerSelectionChanged should emit layerSelectionChanged event', () => {
-    jest.spyOn(component.layerSelectionChanged, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.layerSelectionChanged, 'emit').mockImplementation();
     component.onLayerSelectionChanged(<any>{ id: 'layer1' });
     expect(component.layerSelectionChanged.emit).toHaveBeenCalledWith(<any>{ id: 'layer1' });
   });
