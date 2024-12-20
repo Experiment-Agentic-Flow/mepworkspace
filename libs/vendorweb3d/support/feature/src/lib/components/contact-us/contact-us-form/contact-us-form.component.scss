@@ -23,32 +23,39 @@
     color: $col_neutral_white;
     background-color: $buildable-content-primary;
   }
+}
 
-  :host ::ng-deep {
-    .dx-texteditor.dx-editor-outlined {
-      margin-bottom: 16px;
-    }
+:host ::ng-deep {
+  .dx-texteditor.dx-editor-outlined {
+    margin-bottom: 16px;
+  }
 
-    .dx-placeholder::before {
-      color: $neutral-prog-grey4;
-      font-style: normal;
-    }
+  .dx-placeholder::before {
+    color: $neutral-prog-grey4;
+    font-style: normal;
+  }
 
-    .dx-texteditor.dx-editor-outlined {
-      border: 1px solid $neutral-prog-grey6;
-      border-radius: 4px;
-    }
-    .dx-invalid.dx-texteditor {
-      border: 1px solid $red-prog-red;
-    }
+  .dx-texteditor.dx-editor-outlined {
+    border: 1px solid $neutral-prog-grey6;
+    border-radius: 4px;
+  }
+  .dx-invalid.dx-texteditor {
+    border: 1px solid $red-prog-red;
+  }
 
-    .dx-widget input {
-      color: $neutral-prog-grey8;
-      min-height: 32px;
-    }
+  .dx-widget input {
+    color: $neutral-prog-grey8;
+    min-height: 32px;
+  }
 
-    .dx-button.dx-state-disabled {
-      background-color: $primary-prog-grey7 !important;
-    }
+  .dx-button.dx-state-disabled {
+    background-color: $primary-prog-grey7 !important;
+  }
+
+  .altcha {
+    width: 500px !important;
+    max-width: 500px !important;
+    left: auto !important;
+    margin-top: 6px;
   }
 }
