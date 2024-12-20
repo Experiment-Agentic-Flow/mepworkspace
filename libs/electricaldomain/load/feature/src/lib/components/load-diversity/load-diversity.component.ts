@@ -54,9 +54,6 @@ export class LoadDiversityComponent implements OnInit {
       //console.log('%cIn diversityOptions$ in mep-load-diversity', 'background: black; color: LightGreen');
       this.diversityOptions = diversityOpts;
     });
-
-    console.log('param1 %d', this.diversityOptions?.diversityFactor?.minValue ?? 0);
-    console.log('param2 %d', this.diversityOptions?.diversityFactor?.decimalPlaces ?? 0);
   }
 
   //
