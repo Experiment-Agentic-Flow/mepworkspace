@@ -46,7 +46,6 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       notifyActiveAnnotationsUpdated() {},
-      featureAutomaticFittings$: of(false),
     };
 
     const estimateTakeoffFacadeStub = {
