@@ -36,8 +36,8 @@ describe('AssemblyBuilderComponent', () => {
     navigate() {},
   };
 
-  const ASSEMBLY_DETAIL_AREA = 0;
-  const CONTENT_SEARCH_AREA = 1;
+  const CONTENT_DETAIL_AREA_INDEX = 0;
+  const CONTENT_SEARCH_AREA_INDEX = 1;
   const MAX_AREA_SIZE = 100;
   const MIN_AREA_SIZE = 0;
 
@@ -1168,13 +1168,13 @@ describe('AssemblyBuilderComponent', () => {
     it('should do nothing if the area is already expanded', () => {
       jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
       initComponent();
-      component.config.columns[ASSEMBLY_DETAIL_AREA].size = MAX_AREA_SIZE;
-      component.config.columns[CONTENT_SEARCH_AREA].size = MIN_AREA_SIZE;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
 
       component.expandArea();
 
-      expect(component.config.columns[ASSEMBLY_DETAIL_AREA].size).toEqual(MAX_AREA_SIZE);
-      expect(component.config.columns[CONTENT_SEARCH_AREA].size).toEqual(MIN_AREA_SIZE);
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(MAX_AREA_SIZE);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(MIN_AREA_SIZE);
       expect(assembliesFacade.saveSplitterConfiguration).not.toHaveBeenCalled();
     });
 
@@ -1185,8 +1185,8 @@ describe('AssemblyBuilderComponent', () => {
 
       component.expandArea();
 
-      expect(component.config.columns[ASSEMBLY_DETAIL_AREA].sizeBeforeCollapse).toEqual(previousAssemblyDetailSize);
-      expect(component.config.columns[CONTENT_SEARCH_AREA].sizeBeforeCollapse).toEqual(previousContentSearchSize);
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse).toEqual(previousAssemblyDetailSize);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse).toEqual(previousContentSearchSize);
     });
 
     it('should set size for the spliter areas if the area is not already expanded', () => {
@@ -1194,8 +1194,8 @@ describe('AssemblyBuilderComponent', () => {
 
       component.expandArea();
 
-      expect(component.config.columns[ASSEMBLY_DETAIL_AREA].size).toEqual(MAX_AREA_SIZE);
-      expect(component.config.columns[CONTENT_SEARCH_AREA].size).toEqual(MIN_AREA_SIZE);
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(MAX_AREA_SIZE);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(MIN_AREA_SIZE);
     });
 
     it('should save the spliter configuration if the area is not already expanded', () => {
@@ -1237,13 +1237,13 @@ describe('AssemblyBuilderComponent', () => {
       const contentSearchSize = 75;
       jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
       initComponent();
-      component.config.columns[ASSEMBLY_DETAIL_AREA].size = assemblyDetailSize;
-      component.config.columns[CONTENT_SEARCH_AREA].size = contentSearchSize;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = assemblyDetailSize;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = contentSearchSize;
 
       component.collapseArea();
 
-      expect(component.config.columns[ASSEMBLY_DETAIL_AREA].size).toEqual(assemblyDetailSize);
-      expect(component.config.columns[CONTENT_SEARCH_AREA].size).toEqual(contentSearchSize);
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(assemblyDetailSize);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(contentSearchSize);
       expect(assembliesFacade.saveSplitterConfiguration).not.toHaveBeenCalled();
     });
 
@@ -1251,15 +1251,15 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyDetailSize = 25;
       const contentSearchSize = 75;
       initComponent();
-      component.config.columns[ASSEMBLY_DETAIL_AREA].size = MAX_AREA_SIZE;
-      component.config.columns[CONTENT_SEARCH_AREA].size = MIN_AREA_SIZE;
-      component.config.columns[ASSEMBLY_DETAIL_AREA].sizeBeforeCollapse = assemblyDetailSize;
-      component.config.columns[CONTENT_SEARCH_AREA].sizeBeforeCollapse = contentSearchSize;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse = assemblyDetailSize;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse = contentSearchSize;
 
       component.collapseArea();
 
-      expect(component.config.columns[ASSEMBLY_DETAIL_AREA].size).toEqual(assemblyDetailSize);
-      expect(component.config.columns[CONTENT_SEARCH_AREA].size).toEqual(contentSearchSize);
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(assemblyDetailSize);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(contentSearchSize);
     });
 
     it('should save the spliter configuration if area is already expanded', () => {
@@ -1290,10 +1290,10 @@ describe('AssemblyBuilderComponent', () => {
       };
       jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
       initComponent();
-      component.config.columns[ASSEMBLY_DETAIL_AREA].size = MAX_AREA_SIZE;
-      component.config.columns[CONTENT_SEARCH_AREA].size = MIN_AREA_SIZE;
-      component.config.columns[ASSEMBLY_DETAIL_AREA].sizeBeforeCollapse = assemblyDetailSize;
-      component.config.columns[CONTENT_SEARCH_AREA].sizeBeforeCollapse = contentSearchSize;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse = assemblyDetailSize;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse = contentSearchSize;
 
       component.collapseArea();
 

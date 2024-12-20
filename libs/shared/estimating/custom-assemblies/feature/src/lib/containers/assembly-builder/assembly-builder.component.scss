@@ -64,7 +64,7 @@
   margin: 0px 8px 8px 8px;
 }
 
-.custom-gutter {
+.custom-assembly-builder-gutter {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -80,7 +80,7 @@
   }
 }
 
-.custom-gutter-header {
+.custom-assembly-builder-gutter-header {
   display: flex;
   flex: 1;
 
@@ -98,7 +98,7 @@
 }
 
 //Represents the default gutter icon, the same method is used in the example to add it back
-.custom-gutter-icon {
+.custom-assembly-builder-gutter-icon {
   background-position: center center;
   background-repeat: no-repeat;
   width: 5px;
@@ -106,22 +106,6 @@
   background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAeCAYAAADkftS9AAAAIklEQVQoU2M4c+bMfxAGAgYYmwGrIIiDjrELjpo5aiZeMwF+yNnOs5KSvgAAAABJRU5ErkJggg==');
 }
 
-.custom-gutter-ghost {
+.custom-assembly-builder-gutter-ghost {
   flex: 1;
-}
-
-.expand-icon {
-  background-position: center center;
-  background-repeat: no-repeat;
-  width: 30px;
-  height: 30px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M7.12 6.71c-.39-.39-1.03-.39-1.42 0a.996.996 0 0 0 0 1.41L9.58 12 5.7 15.88a.996.996 0 1 0 1.41 1.41l4.59-4.59a.996.996 0 0 0 0-1.41zm11.17 4.58L13.7 6.7c-.38-.38-1.02-.38-1.41 0a.996.996 0 0 0 0 1.41l3.88 3.88-3.88 3.88a.996.996 0 1 0 1.41 1.41l4.59-4.59a.996.996 0 0 0 0-1.41Z'/%3E%3C/svg%3E");
-}
-
-.collapse-icon {
-  background-position: center center;
-  background-repeat: no-repeat;
-  width: 30px;
-  height: 30px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='m14.42 12 3.88-3.88a.996.996 0 1 0-1.41-1.41L12.3 11.3a.996.996 0 0 0 0 1.41l4.59 4.59c.38.38 1.01.38 1.4-.01a.996.996 0 0 0 0-1.41zm-2.71-5.29a.996.996 0 0 0-1.41 0L5.71 11.3a.996.996 0 0 0 0 1.41l4.59 4.59c.38.38 1.01.38 1.4-.01s.39-1.02 0-1.41L7.83 12l3.88-3.88a.996.996 0 0 0 0-1.41'/%3E%3C/svg%3E");
 }
