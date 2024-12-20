@@ -1507,17 +1507,41 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     describe('TruEst_MultipleDuplicateAuditTrail', () => {
-      it('should emit isMultipleDuplicateItemsPopUpVisible', () => {
+      it('should emit isMultipleDuplicateItemsPopUpVisible and set selected items', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
           if (arg === FeatureFlags.TruEst_MultipleDuplicateAuditTrail) {
             return signal(true);
           }
         });
+
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
+        const mockData = [<EstimateLineItem>{ id: '1', quantity: 10 }, <EstimateLineItem>{ id: '2', quantity: 20 }];
+
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: mockData,
+          },
+        });
+        fixture.detectChanges();
 
         const stateService = TestBed.inject(StateService);
         stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+
+        const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+        selectedItemsSignalService.setSelectedItems = jest.fn();
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getSelectedRowsData: jest.fn().mockReturnValue([
+              { id: '1', quantity: 10 },
+              { id: '2', quantity: 20 },
+            ]),
+          },
+        };
+
         fixture.detectChanges();
 
         component.isMultipleDuplicateItemsPopUpVisible.emit = jest.fn();
@@ -1527,6 +1551,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(component.isMultipleDuplicateItemsPopUpVisible.emit).toHaveBeenCalledWith(true);
+        expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+          { id: '1', quantity: 10 },
+          { id: '2', quantity: 20 },
+        ] as EstimateLineItem[]);
+        expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
       });
     });
   });
@@ -3862,22 +3891,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should call deleteSelectedRows when isMultipleDeleteEnabled is false', () => {
-    let dialogService = TestBed.inject(MepDialogService); 
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });     
+    let dialogService = TestBed.inject(MepDialogService);
+    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
       }
-    });    
-    
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 
-    fixture.detectChanges();    
+    fixture.detectChanges();
 
-    const toolbarItem = component.gridOptions.toolbarOptions.items.find(
-      (item) => item.template === 'deleteAction'
-    );
+    const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
     jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
 
     toolbarItem.itemClicked({});
@@ -3886,22 +3913,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should open delete dialog and call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is true', () => {
-    let dialogService = TestBed.inject(MepDialogService); 
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(true) });     
+    let dialogService = TestBed.inject(MepDialogService);
+    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(true) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
-    });    
-    
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 
-    fixture.detectChanges();    
+    fixture.detectChanges();
 
-    const toolbarItem = component.gridOptions.toolbarOptions.items.find(
-      (item) => item.template === 'deleteAction'
-    );
+    const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
     jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
 
     toolbarItem.itemClicked({});
@@ -3910,22 +3935,20 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should not call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is false', () => {
-    let dialogService = TestBed.inject(MepDialogService); 
-    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });     
+    let dialogService = TestBed.inject(MepDialogService);
+    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
-    });    
-    
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 
-    fixture.detectChanges();    
+    fixture.detectChanges();
 
-    const toolbarItem = component.gridOptions.toolbarOptions.items.find(
-      (item) => item.template === 'deleteAction'
-    );
+    const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
     jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
 
     toolbarItem.itemClicked({});
