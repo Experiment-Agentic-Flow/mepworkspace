@@ -1528,6 +1528,7 @@ export class CanvasManager {
     activeColor?: string;
     overlayOpacity?: number;
     activeOpacity?: number;
+    overlayRotation?: number;
   }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
@@ -1548,7 +1549,7 @@ export class CanvasManager {
 
     ActiveCanvas.applyOverlayImageOptions(
       overlayMatrix,
-      0,
+      options.overlayRotation || 0,
       options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
       options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );
