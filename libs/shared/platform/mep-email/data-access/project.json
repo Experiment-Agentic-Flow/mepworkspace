@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/mep-email/data-access/src/test.ts",
         "tsConfig": "libs/shared/platform/mep-email/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-email/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/platform/mep-email/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-email-data-access"]
     }

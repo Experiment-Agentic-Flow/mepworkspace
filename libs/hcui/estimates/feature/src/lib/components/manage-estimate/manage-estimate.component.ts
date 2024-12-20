@@ -66,6 +66,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
   isOnSubmit = false;
+  isEnterPressed = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
   isMCAAValid: boolean;
@@ -103,6 +104,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((isActionResultSuccessfull) => {
         this.isPopUpVisible = !isActionResultSuccessfull;
       });
+
+    this.estimateFacade.createEstimateInformation$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((createEstimateInformation) => {
+        if (!createEstimateInformation?.success) {
+          this.isEnterPressed = false;
+        }
+      });
+
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
 
@@ -215,6 +225,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.currentStatus = null;
     this.currentLaborUnit = null;
     this.isOnSubmit = false;
+    this.isEnterPressed = false;
     this.isPopUpVisible = false;
   }
 
@@ -398,9 +409,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onSubmit(): void {
     this.isOnSubmit = true;
-    if (this.isEstimateDataFormInvalid()) {
+
+    //checking if the form is invalid or the "Enter" key was already pressed to not create multiple estimates
+    if (this.isEstimateDataFormInvalid() || this.isEnterPressed) {
       return;
     }
+
+    this.isEnterPressed = true;
+
     this.mapFormFieldsToViewModel();
     let isTemplateEstimateSelected =
       this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;

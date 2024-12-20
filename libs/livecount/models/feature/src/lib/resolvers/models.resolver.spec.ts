@@ -1,7 +1,7 @@
 import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { ModelsResolver } from './models.resolver';
 import { ModelsFacade, modelsLoaded } from '@hcworkspace/livecount/models/data-access';
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { TestBed, fakeAsync } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StateService } from '../application-services/state.service';
 import { MockService } from 'ng-mocks';
@@ -22,6 +22,8 @@ describe('ModelsResolver', () => {
       loadModels() {},
       models$: of([]),
       modelsLoaded$: of(false),
+      templatesLoaded$: of(false),
+      getAllTemplates() {},
       get modelsLoadError$() {
         return 'true';
       },

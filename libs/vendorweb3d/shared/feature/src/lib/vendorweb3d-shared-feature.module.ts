@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import {
@@ -48,6 +48,7 @@ import { FileReplacementPopupComponent } from './components/file-replacement-pop
 import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
 import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
+import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 
 @NgModule({
   imports: [
@@ -69,7 +70,7 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     DxTextBoxModule,
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -103,6 +104,7 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     FileReplacementPopupTitleComponent,
     FileReplacementPopupActionsComponent,
     HomeBreadcrumbComponent,
+    SkeletonImageLoaderComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -120,6 +122,8 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     ImageFallbackDirective,
     FileReplacementPopupComponent,
     HomeBreadcrumbComponent,
+    SkeletonImageLoaderComponent,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class Vendorweb3dSharedFeatureModule {}

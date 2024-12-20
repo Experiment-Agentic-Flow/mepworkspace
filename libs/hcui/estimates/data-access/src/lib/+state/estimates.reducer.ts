@@ -74,7 +74,6 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.startCreateEstimate, (state, action) => ({
     ...state,
     estimateToCreate: action.estimateToCreate,
-    createEstimateInformation: undefined,
     isSpinnerVisible: true,
   })),
   on(HcuiEstimateActions.clearEstimateToCreate, (state) => ({
