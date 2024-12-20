@@ -9,6 +9,8 @@ import { takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -23,7 +25,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   databaseTable: LabEqDbTableDefinition;
   tableType = TableType.databases;
   databaseDeleteConfirmModalData: ConfirmModalData;
-
+  labEqType = LabEqType.Labor;
   private translationLanguageChanged: TranslationLanguageChanged;  
 
   constructor(
@@ -31,20 +33,21 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     private featureFlagsApi: FeatureFlagsApi,
     private router: Router,
     private _snackbarService: SnackbarService,
+    private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
-  
-      this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-        this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          if (flagLoaded && data != undefined) {
-            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
-          }
-        });
+    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+        if (flagLoaded && data != undefined) {
+          this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+        }
       });
-    
+    });
+
+    this.labEqType = this.router.url.includes("labor/databases") ? LabEqType.Labor : LabEqType.Equipment;
 
     this.labEqDbsFacade.databases$.subscribe(dtos => {
-      this.databases = dtos;
+      this.databases = dtos.filter(dto => dto.type == this.labEqType);
     });
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -52,7 +55,13 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     this.languageChanged();
   }
 
- 
+  setupTitleBarItem() {
+    const typeKeyPart = this.labEqType == LabEqType.Labor ? "labor" : "equip";
+    const title = this.translation.translate("labeq.databases." + typeKeyPart + ".title");
+    this.titleBarService.titleBarMode = TitleBarMode.Name;
+    this.titleBarService.setTitleBarItem({name: title, id: ""});
+  }
+
   ngOnInit(): void {
     this.initTables();
     this.loadDatabaseDeleteConfirmModalData();
@@ -64,10 +73,12 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+    this.titleBarService.clear();    
     this.translationLanguageChanged.destroy();    
   }
 
   languageChanged() {
+    this.setupTitleBarItem();
     if (this.databaseTable)
       this.databaseTable.languageChanged();
   }

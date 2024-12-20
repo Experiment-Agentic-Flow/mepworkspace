@@ -132,7 +132,7 @@
     "clearAllFields": "Clear All Fields"
   },
   "wbs": {
-    "title": "WBS System-Level Table",
+    "title": "WBS System-level Table",
     "title-est": "Estimate WBS Table",
     "emptyStateNoRowsTitle": "No Wbs Items to display",
     "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",
@@ -151,8 +151,8 @@
       "cantDeleteTitle": "WBS Item cannot be Deleted",
       "cantDeleteDescription": "The selected WBS Item (and/or it's children) are currently being referenced by a Cost Library and cannot be deleted.",
       "deleteError": "Error occured while deleting WBS item.",
-      "cantTakeOfflineTitle": "Cannot deactivate WBS System-Level Table",
-      "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
+      "cantTakeOfflineTitle": "Cannot deactivate WBS System-level Table",
+      "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) System-level table is currently being used by a Cost Library and cannot be deactivated."
     },
     "estimateWbs": {
       "deleteAndUpdateConfirmationDescription": "The current item is being used. Delete it anyway?",
@@ -233,7 +233,7 @@
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
-    "title": "Cost Libraries and System Tables",
+    "title": "Cost Libraries and System-level Tables",
     "costLibraries": {
       "title": "Cost Libraries",
       "addButton": "Add Cost Library",
@@ -273,16 +273,16 @@
         "formulasTable": "Formulas Table"
       },
       "modalPopup": {
-        "cantDeleteWbsTitle": "Cannot Delete WBS System-Level Table",
-        "cantDeleteWbsDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.",
-        "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-Level Table",
-        "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
+        "cantDeleteWbsTitle": "Cannot Delete WBS System-level Table",
+        "cantDeleteWbsDescription": "The selected Work Breakdown Structure (WBS) System-level table is currently being used by a Cost Library and cannot be deleted.",
+        "cantChangeWbsOfflineTitle": "Cannot deactivate WBS System-level Table",
+        "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) System-level table is currently being used by a Cost Library and cannot be deactivated.",
         "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
         "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
         "deleteText": "Type \"{{keywordToType}}\" to confirm",
         "keywordToType": "delete",
         "cantDeleteDefaultWbsTypeTitle": "Cannot Delete Default WBS",
-        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) system-level table is a default WBS and cannot be deleted."
+        "cantDeleteDefaultWbsTypeDescription": "The selected Work Breakdown Structure (WBS) System-level table is a default WBS and cannot be deleted."
       },
       "moreButton": {
         "enableSharing": "Activate WBS Table",
@@ -297,8 +297,8 @@
   },
   "keyQuantityTypes": {
     "typeName": "Key Quantity Type",
-    "title": "Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "System-Level Tables",
+    "title": "Key Quantity Types System-level Table",
+    "breadcrumbTitle": "System-level Tables",
     "breadcrumbTableName": "Key Quantity Type Table",
     "addButton": "Add",
     "addSuccess": "Key Quantity Type successfully added.",
@@ -312,8 +312,8 @@
     }
   },
   "costTypes": {
-    "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "System-Level Tables",
+    "title": "Cost Types System-level Table",
+    "breadcrumbTitle": "System-level Tables",
     "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
@@ -345,8 +345,8 @@
     "validationError": "Unable to create Cost Type due to validation error."
   },
   "units": {
-    "title": "Units System-Level Table",
-    "breadcrumbTitle": "System-Level Tables",
+    "title": "Units System-level Table",
+    "breadcrumbTitle": "System-level Tables",
     "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
@@ -400,8 +400,8 @@
     "errorLineColumnPrefix": "Error at Line [[lineNumber]], Column [[columnNumber]]:"
   },
   "formulas": {
-    "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "System-Level Tables",
+    "title": "Formulas System-level Table",
+    "breadcrumbTitle": "System-level Tables",
     "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
@@ -422,7 +422,7 @@
     }
   },
   "editFormula": {
-    "title": "Edit System Formula",
+    "title": "Edit System-level Formula",
     "breadcrumb": "Formulas Table",
     "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
@@ -1150,9 +1150,9 @@
         "selectWbs": "Select WBS Hierarchy",
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "WBS Hierarchy: ",
-        "estimateLevel": "Estimate Level",
+        "estimateLevel": "Estimate-level",
         "baseEstimateName": "Base Estimate",
-        "systemLevel": "System Level",
+        "systemLevel": "System-level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
         "changeTableTitle": "Change Alternates Table",
