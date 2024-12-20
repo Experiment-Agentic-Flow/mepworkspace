@@ -32,21 +32,17 @@
     color: $col_neutral_gray_8 !important;
   }
 
+  .ng-select-container {
+    padding: $spacing-01 $spacing-02;
+    border-radius: 4px;
+    border: 1px solid $col_neutral_gray_6;
+  }
+
+  .ng-select-container .ng-value-container {
+    padding: 2px;
+  }
+
   #duplicateItemsDrawingsDropdown {
     margin-bottom: 14px;
-
-    .ng-select-container {
-      padding: $spacing-01 $spacing-02;
-      border-radius: 4px;
-      border: 1px solid $col_neutral_gray_6 !important;
-    }
-
-    .ng-select-container .ng-value-container {
-      padding: 2px;
-    }
-
-    .drawing-list {
-      border: none;
-    }
   }
 }

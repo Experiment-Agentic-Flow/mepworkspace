@@ -20,10 +20,7 @@
 }
 
 :host ::ng-deep ng-select.ng-select > .ng-select-container {
-  padding: 2px;
-  border: none !important;
   background-color: $col_white;
-  height: 28px;
   min-height: 28px;
 
   & .ng-value {
@@ -66,8 +63,6 @@
 .drawing-list {
   height: 100%;
   min-width: 100%;
-  background-color: $col_gray_half;
-  border: 1px solid $col_gray_2;
   width: fit-content;
   display: flex;
   justify-content: center;
@@ -79,8 +74,6 @@
   & ng-select {
     height: 100%;
     width: 100%;
-    border: none;
-    background-color: $col_gray_half;
   }
 }
 
