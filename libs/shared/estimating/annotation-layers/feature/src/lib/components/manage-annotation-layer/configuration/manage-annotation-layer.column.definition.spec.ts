@@ -88,7 +88,7 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
   describe('ngOnDestroy', () => {
     it('should call next on the unsubscribe subject', () => {
       const subject: ManageAnnotationLayersGridColumnDefinition = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
-      jest.spyOn(subject.unsubscribe, 'next').mockImplementation(() => {});
+      jest.spyOn(subject.unsubscribe, 'next').mockImplementation();
 
       subject.ngOnDestroy();
 
