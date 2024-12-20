@@ -34,8 +34,8 @@
     box-shadow: none;
   }
 
-  font-weight: normal !important;
-  height: 32px !important;
+  font-weight: normal;
+  height: 32px;
 }
 
 // Selected styles to override our trimble ng-select dropdown defaults
@@ -53,17 +53,13 @@
     content: unset;
   }
 
-  background-color: #ebf5ff !important;
-  .drawing-option-name {
-    color: #0063a3 !important;
-  }
-
-  .drawing-option-scale {
-    color: #0063a3 !important;
+  background-color: #ebf5ff;
+  .drawing-option-name, .drawing-option-scale {
+    color: $col_blue !important;
   }
 
   .drawing-option-selected {
-    align-self: center !important;
+    align-self: center;
   }
 }
 
@@ -194,8 +190,4 @@ i.drawing-select-toggle {
 #btnClear {
   font-size: 16px;
   top: 8px;
-}
-
-:host ::ng-deep .ticons-filter::before {
-  content: '\f2e2' !important; // this is used to change the 'filter' icon to 'search' icon
 }
