@@ -37,7 +37,15 @@
     </div>
   </div>
   <div id="assemblyBuilderContainerAreas" class="fx-flex">
-    <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)">
+    <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)" gutterSize="30">
+      <div *asSplitGutter class="custom-gutter">
+        <div class="custom-gutter-header">
+          <div asSplitGutterExcludeFromDrag class="expand-icon" (click)="expandArea()"></div>
+          <div asSplitGutterExcludeFromDrag class="collapse-icon" (click)="collapseArea()"></div>
+        </div>
+        <div class="custom-gutter-icon"></div>
+        <div class="custom-gutter-ghost"></div>
+      </div>
       <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
         <mep-assembly-details
           #assemblyDetails
