@@ -153,6 +153,7 @@
     "title": "Dupliquer",
     "duplicateItems": "Dupliquer",
     "cancel": "Annuler",
-    "successDuplicate": "Articles dupliqués avec succès"
+    "successDuplicate": "Articles dupliqués avec succès",
+    "drawing": "Drawing"
   }
 }
