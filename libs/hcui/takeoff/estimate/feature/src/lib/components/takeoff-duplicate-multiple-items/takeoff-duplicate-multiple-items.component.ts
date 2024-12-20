@@ -48,8 +48,8 @@ export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
     if (changes.visible.currentValue) { // pop-up shows up
       this.selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
-      // needs a filter on how many drawings ids are and based on that this header should adjust
-      this.selectedDrawingId = this.selectedEstimateLineItems[0]?.drawingId; // pune id in loc header
+      // needs a filter on how many drawing ids are and based on that this header should adjust
+      this.selectedDrawingId = this.selectedEstimateLineItems[0]?.drawingId;
     }
   }
 
