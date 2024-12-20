@@ -38,13 +38,13 @@
   </div>
   <div id="assemblyBuilderContainerAreas" class="fx-flex">
     <as-split direction="horizontal" (dragEnd)="onDragEnd(-1, $event)" gutterSize="30">
-      <div *asSplitGutter class="custom-gutter">
-        <div class="custom-gutter-header">
-          <div asSplitGutterExcludeFromDrag class="expand-icon" (click)="expandArea()"></div>
-          <div asSplitGutterExcludeFromDrag class="collapse-icon" (click)="collapseArea()"></div>
+      <div *asSplitGutter class="custom-assembly-builder-gutter">
+        <div class="custom-assembly-builder-gutter-header">
+          <div asSplitGutterExcludeFromDrag class="modus-icons" (click)="expandArea()" aria-hidden="true">chevron_double_right</div>
+          <div asSplitGutterExcludeFromDrag class="modus-icons" (click)="collapseArea()" aria-hidden="true">chevron_double_left</div>
         </div>
-        <div class="custom-gutter-icon"></div>
-        <div class="custom-gutter-ghost"></div>
+        <div class="custom-assembly-builder-gutter-icon"></div>
+        <div class="custom-assembly-builder-gutter-ghost"></div>
       </div>
       <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
         <mep-assembly-details

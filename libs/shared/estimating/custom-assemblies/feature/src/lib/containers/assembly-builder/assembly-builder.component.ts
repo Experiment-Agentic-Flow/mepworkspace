@@ -30,8 +30,8 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 
-const ASSEMBLY_DETAIL_AREA = 0;
-const CONTENT_SEARCH_AREA = 1;
+const ASSEMBLY_DETAIL_AREA_INDEX = 0;
+const CONTENT_SEARCH_AREA_INDEX = 1;
 const MAX_AREA_SIZE = 100;
 const MIN_AREA_SIZE = 0;
 
@@ -278,17 +278,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   expandArea(): void {
-    if (this.config.columns[ASSEMBLY_DETAIL_AREA].size === MAX_AREA_SIZE) {
+    if (this.config.columns[ASSEMBLY_DETAIL_AREA_INDEX].size === MAX_AREA_SIZE) {
       return;
     }
     this.config.columns.forEach((column) => (column.sizeBeforeCollapse = column.size));
-    this.config.columns[CONTENT_SEARCH_AREA].size = MIN_AREA_SIZE;
-    this.config.columns[ASSEMBLY_DETAIL_AREA].size = MAX_AREA_SIZE;
+    this.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+    this.config.columns[ASSEMBLY_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
   collapseArea(): void {
-    if (this.config.columns[ASSEMBLY_DETAIL_AREA].size !== MAX_AREA_SIZE) {
+    if (this.config.columns[ASSEMBLY_DETAIL_AREA_INDEX].size !== MAX_AREA_SIZE) {
       return;
     }
     this.config.columns.forEach((column) => (column.size = column.sizeBeforeCollapse));
