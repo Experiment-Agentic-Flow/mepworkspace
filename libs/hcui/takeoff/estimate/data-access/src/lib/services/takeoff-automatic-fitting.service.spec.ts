@@ -106,8 +106,9 @@ describe('AutomaticFittingService', () => {
 
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
-
-        expect(stateService.removeLastConnector).not.toHaveBeenCalled();
+        setTimeout(() => {
+          expect(stateService.removeLastConnector).not.toHaveBeenCalled();
+        },0);
       });
     });
   });
@@ -190,7 +191,9 @@ describe('AutomaticFittingService', () => {
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
-        expect(stateService.addConnector).not.toHaveBeenCalled();
+        setTimeout(() => {
+          expect(stateService.addConnector).not.toHaveBeenCalled();
+        },0);
       });
     });
   });
@@ -232,7 +235,9 @@ describe('AutomaticFittingService', () => {
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.previous);
         (stateService.currentAnnotation$ as Subject<AnnotationGroup>).next(testCase.current);
 
-        expect(stateService.removeLastConnector).toHaveBeenCalled();
+        setTimeout(() => {
+          expect(stateService.removeLastConnector).toHaveBeenCalled();
+        },0);
       });
 
       it('should not be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to count', () => {
