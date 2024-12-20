@@ -149,9 +149,10 @@
     "okButton": "OK, je comprends"
   },
   "nextSummary": "Suivant : Aperçu",
-  "multipleDuplicateItemsPopUp": {
+  "multipleDuplicateItems": {
     "title": "Dupliquer",
     "duplicateItems": "Dupliquer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "successDuplicate": "Articles dupliqués avec succès"
   }
 }
