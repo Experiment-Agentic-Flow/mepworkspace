@@ -150,8 +150,8 @@
       "cantDeleteTitle": "WBS-hiërarchie kan niet worden verwijderd",
       "cantDeleteDescription": "Naar de geselecteerde WBS-hiërarchie (en/of onderliggende hiërarchieniveaus) wordt momenteel door een kostenbibliotheek verwezen en die kan niet worden verwijderd.",
       "deleteError": "Fout opgetreden bij verwijderen van WBS-item.",
-      "cantTakeOfflineTitle": "nl - Cannot deactivate WBS System-Level Table",
-      "cantTakeOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated."
+      "cantTakeOfflineTitle": "nl - Cannot deactivate WBS System-level Table",
+      "cantTakeOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) System-level table is currently being used by a Cost Library and cannot be deactivated."
     },
     "estimateWbs": {
       "deleteAndUpdateConfirmationDescription": "nl - The current item is being used. Delete it anyway?",
@@ -274,8 +274,8 @@
       "modalPopup": {
         "cantDeleteWbsTitle": "Kan WBS-tabel op systeemniveau niet verwijderen",
         "cantDeleteWbsDescription": "De geselecteerde WBS (Work Breakdown Structure) systeemniveautabel wordt momenteel door een kostenbibliotheek gebruikt en kan niet worden verwijderd.",
-        "cantChangeWbsOfflineTitle": "nl - Cannot deactivate WBS System-Level Table",
-        "cantChangeWbsOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deactivated.",
+        "cantChangeWbsOfflineTitle": "nl - Cannot deactivate WBS System-level Table",
+        "cantChangeWbsOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) System-level table is currently being used by a Cost Library and cannot be deactivated.",
         "deleteWbsConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
         "deleteWbsConfirmationDescription": "Als u de geselecteerde WBS-hiërarchie verwijdert, worden onderliggende hiërarchieniveaus ook verwijderd. Dit kan niet ongedaan worden gemaakt.",
         "deleteText": "Typ \"{{keywordToType}}\" om te bevestigen",
@@ -296,8 +296,8 @@
   },
   "keyQuantityTypes": {
     "typeName": "nl - Key Quantity Type",
-    "title": "nl - Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "nl - System-Level Tables",
+    "title": "nl - Key Quantity Types System-level Table",
+    "breadcrumbTitle": "nl - System-level Tables",
     "breadcrumbTableName": "nl - Key Quantity Type Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Key Quantity Type successfully added.",
@@ -312,7 +312,7 @@
   },
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "nl - System-Level Tables",
+    "breadcrumbTitle": "nl - System-level Tables",
     "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
@@ -345,7 +345,7 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "nl - System-Level Tables",
+    "breadcrumbTitle": "nl - System-level Tables",
     "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
@@ -400,8 +400,8 @@
   },
 
   "formulas": {
-    "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - System-Level Tables",
+    "title": "nl - Formulas System-level Table",
+    "breadcrumbTitle": "nl - System-level Tables",
     "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
@@ -422,7 +422,7 @@
     }
   },
   "editFormula": {
-    "title": "nl - Edit System Formula",
+    "title": "nl - Edit System-level Formula",
     "breadcrumb": "nl - Formulas Table",
     "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
@@ -1149,9 +1149,9 @@
         "selectWbs": "nl - Select WBS Hierarchy",
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "nl - WBS Hierarchy: ",
-        "estimateLevel": "nl - Estimate Level",
+        "estimateLevel": "nl - Estimate-level",
         "baseEstimateName": "nl - Base Estimate",
-        "systemLevel": "nl - System Level",
+        "systemLevel": "nl - System-level",
         "createPanelTitle": "nl - Define Alternates WBS Hierarchy",
         "changeTableButton": "nl - Change Table",
         "changeTableTitle": "nl - Change Alternates Table",

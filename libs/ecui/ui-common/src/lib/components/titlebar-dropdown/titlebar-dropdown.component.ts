@@ -1,6 +1,7 @@
 import { Component, Input, EventEmitter, Output, OnInit, OnDestroy } from "@angular/core";
 import { Subject } from "rxjs";
 import { BaseDropdown } from "../bs-dropdown/base-dropdown/base-dropdown";
+import { TranslocoService } from "@ngneat/transloco";
 
 export interface TitleBarItem {
   id: string; 
@@ -28,6 +29,12 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
     this.selectedItem = value;
     this.selectedItemName = this.selectedItem ? this.selectedItem.name : "";
     //this.selectedItemName = FieldUtils.toLocaleUpperCase(this.selectedItemName);
+
+    let title = this.translation.translate("appName");
+    if (this.selectedItemName)
+      title += " - " + this.selectedItemName;
+
+    document.title = title;    
   }
 
   @Input() listOfItems: TitleBarItem[] = [];
@@ -53,7 +60,7 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
 
   private unsubscribe = new Subject<void>();
 
-  constructor() {
+  constructor(private translation: TranslocoService) {
     super();
   }
 
