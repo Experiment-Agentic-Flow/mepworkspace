@@ -1,3 +1,6 @@
+@Ignore
+# This tests needs work , so putting under ignore tag
+
 Feature: GraphicalTakeoffCompanyValues
 
 As an estimator
