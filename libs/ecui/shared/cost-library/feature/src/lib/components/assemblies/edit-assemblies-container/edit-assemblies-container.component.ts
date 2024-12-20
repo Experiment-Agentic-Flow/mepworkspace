@@ -290,20 +290,19 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.tableGetRowInfo = new TableGetRowInfo();
     this.tableGetRowInfo.getIconInfo = (row: AssemblyMember) => this.formulaMemberIconInfo(row);
 
-    this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    this.initializeEmptyStates();
 
-    this.setupTitleBarItem();
+    this.languageChanged();
   }
 
   languageChanged() {
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
+    this.variableUtilities = new VariableUtilities(this.translation);
     this.createTypeTextMaps();
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");    
+    this.setupTitleBarItem();
   }
 
   initializeEmptyStates() {
