@@ -585,7 +585,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff")]
     public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical();
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
     }
 
     [Given(@"the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates")]
