@@ -733,12 +733,12 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_countBasedAssemblyCompanyNetprice, quantityAssembly, true);
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInGraphical(string contentSource, string searchString)
     {
       CommonStepsTillTakeOffWithDrawings();
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
+      _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(contentSource, searchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
