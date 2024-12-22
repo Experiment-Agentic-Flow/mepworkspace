@@ -48,5 +48,18 @@ Scenario: Takeoff Assembly Library item with company discount multiplier in grap
   And the estimator adds back the initial value for discount multiplier for a Trade Service item
 
   Examples:
+  | regionIndustry | MyContent                  |
+  | USPro          | Item Library-Trade Service |
+
+  Scenario: Takeoff Trimble Library item with company discount multiplier in graphical
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for net price for a Trade Service item specific to a Trimble assembly 
+  When the estimator creates an estimate and takes off in canvas the Trimble Assembly with company net price item 
+  Then the Audit Trail Grid contains the Trimble Assembly with company net price item
+  And selects the menu from Item Library-Trade Service <MyContent>
+  And the estimator adds back the initial value for net price specific to a Trimble assembly
+
+  Examples:
   | regionIndustry | MyContent          |
-  | USPro          | Item Library-Trade Service  |
+  | USElec         | Item Library-Trade Service  |
