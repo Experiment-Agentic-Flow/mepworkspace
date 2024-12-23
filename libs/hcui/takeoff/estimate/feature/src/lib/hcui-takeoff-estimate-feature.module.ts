@@ -56,7 +56,7 @@ import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
 import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
-import { TakeoffMultipleDuplicateItemsComponent } from './components/takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
+import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 
 @NgModule({
   imports: [
@@ -103,7 +103,7 @@ import { TakeoffMultipleDuplicateItemsComponent } from './components/takeoff-mul
     DxPopupModule,
     HcuiTakeoffRecommendedFeatureModule,
     TypicalDropdownComponent,
-    TakeoffMultipleDuplicateItemsComponent
+    TakeoffDuplicateMultipleItemsComponent,
   ],
   declarations: [
     EstimateTakeoffComponent,

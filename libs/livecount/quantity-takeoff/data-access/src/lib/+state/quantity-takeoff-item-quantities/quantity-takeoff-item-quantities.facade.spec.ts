@@ -26,7 +26,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('quantityValueUpdated', () => {
     it('should update perimeter', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       subject.quantityValueUpdated('count', { quantityTakeoffId: '1', value: 1 });
@@ -43,7 +43,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('clearState', () => {
     it('should clear quatities state', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       subject.clearState();
@@ -55,7 +55,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('setActiveQuantity', () => {
     it('should set active quantity', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       subject.setActiveQuantity('count', QuantityAnnotationType.count);
@@ -71,7 +71,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('resetQuantityValueByAnnotationId', () => {
     it('should reset quantity value by annotation id', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       subject.resetQuantityValueByAnnotationId('1');
@@ -85,7 +85,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('quantityValueCleared', () => {
     it('should update on quantity Value Cleared', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       subject.quantityValueCleared('count');
@@ -115,7 +115,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('commitAnnotationGroup', () => {
     it('should commit annotation group', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       const annotationGroup = <any>{ id: '1', name: 'test', annotations: [] };
@@ -133,7 +133,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
   describe('clearCommittedAnnotationGroup', () => {
     it('should clear committed annotation group', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
       subject.clearCommittedAnnotationGroup('1');

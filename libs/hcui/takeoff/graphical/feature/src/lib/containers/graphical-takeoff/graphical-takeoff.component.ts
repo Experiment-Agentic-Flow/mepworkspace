@@ -387,7 +387,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         if (
           (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
-          (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
+          (linkingProgress === undefined || linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
         ) {
           this.openAndEnableBottomPanel();
         } else {
