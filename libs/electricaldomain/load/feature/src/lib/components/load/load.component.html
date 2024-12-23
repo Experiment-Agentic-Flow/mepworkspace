@@ -1,35 +1,31 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
   <div style="width:100%">
     <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-      <span class="common-toolbar-text">Load Settings</span>
+      <span class="common-toolbar-text">{{t('load.window.headerTitle')}}</span>
       <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
   </div>
 
   <div class="common-contentarea" style="width:100%">
-    <mat-sidenav-container class="common-side-nav">
+    <mat-sidenav-container  class="common-side-nav-container">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
           <mat-list-item id="loadDetailsTab" routerLink="details" class="common-nav-list-item" [routerLinkActive]="['is-active']">
-            Details
+            {{t('load.navigation.details')}}
           </mat-list-item>
           <mat-list-item id="loadConnectionTab" routerLink="connection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
-            Connection
+            {{t('load.navigation.connection')}}
           </mat-list-item>
           <mat-list-item id="loadVoltageDropTab" routerLink="voltageDrop" class="common-nav-list-item" [routerLinkActive]="['is-active']">
-            Voltage Drop
+            {{t('load.navigation.voltageDrop')}}
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
-
-    </mat-sidenav-container>
-    <mat-sidenav-container class="common-nav-content-area" style="width:100%">
-      <mat-sidenav-content opened="true" style="width:100%">
+      
+      <mat-sidenav-content opened="true" class="common-side-nav-content">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
     </mat-sidenav-container>
-
-
   </div>
 
   <div class="common-footer">
@@ -37,10 +33,10 @@
       <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" [disabled]="!loaded">
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
-          &nbsp;Applying...
+          &nbsp;{{t('load.window.applyingState')}}...
         </span>
 
-        <span *ngIf="loaded">Apply</span>
+        <span *ngIf="loaded">{{t('load.window.applyBtn')}}</span>
       </button>
     </div>
 

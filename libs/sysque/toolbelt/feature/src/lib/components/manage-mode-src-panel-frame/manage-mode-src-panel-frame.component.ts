@@ -67,6 +67,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
   private readonly closed$ = new Subject<void>();
   public selectedSystemIndex: number;
+  public selectedCategoryIndex: number;
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
@@ -243,7 +244,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public onCategoryChanged(e: any): void {
-    if (e.value === undefined || e.event === undefined) return;
+    if (e.value === undefined || e.event === undefined) {
+      return
+    };
+    setTimeout(() => {
+      this.selectedCategoryIndex = this.state.categoryList.findIndex((x) => x.tabName === e.value);
+    }, 0);
     this.clearFittingsAndCategories();
     this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
     this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
@@ -397,11 +403,23 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
    * @param key - key to identify the storage event
    */
   private storageEventListenerForCategories(key: string): void {
+    this.sysqueStateService.setManageSrcState(this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY));
+    this.state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     // Handle category changes
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
-      this.state.selectedCategory = this.state.categoryList[0].tabName;
+      this.state.selectedCategory = this.state.categoryList[this.selectedCategoryIndex].tabName;
+      this.sysqueStateService.updateSrcProperty('selectedCategory', this.state.selectedCategory);
+      if (this.isSameSystemSelected()) {
+        this.sysqueStateService.updateDestProperty('selectedCategory', this.state.selectedCategory);
+      }
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
+    } else if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
+      this.state.selectedCategory = this.state.categoryList[this.state.categoryList.length - 1].tabName;
+      this.sysqueStateService.updateSrcProperty('selectedCategory', this.state.selectedCategory);
+      if (this.isSameSystemSelected()) {
+        this.sysqueStateService.updateDestProperty('selectedCategory', this.state.selectedCategory);
+      }
     }
 
     this.defaultCategory = this.state.selectedCategory;
@@ -411,6 +429,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
       value: this.state.selectedCategory,
       event: 'event from storage event listener',
     });
+    this.cd.markForCheck();
   }
 
   /**

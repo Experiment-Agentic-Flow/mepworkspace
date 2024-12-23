@@ -1071,6 +1071,61 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        overlayRotation: -90
+      });
+
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
+        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        -90,
+        '#rd1234',
+        1
+      );
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback(backgroundImage);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
+    });
+
+    it('should load the overlay image but set the rotation to 0 if overlayRotation is falsy', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+        dispose: jest.fn().mockName('overlayImage.dispose') as any,
+      } as fabric.Image;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
+      await canvasManager.setOverlayImage({
+        invertOverlayMatrix: false,
+        overlayDrawingPath: 'revised.image.url',
+        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        activeColor: '#id8946',
+        overlayColor: '#rd1234',
+        overlayRotation: null
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {

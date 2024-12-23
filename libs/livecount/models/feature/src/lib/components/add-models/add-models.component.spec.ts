@@ -10,28 +10,43 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { of } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
+import { DialogRef, DialogService } from '@ngneat/dialog';
+import { SaveTemplateComponent } from '../save-template/save-template.component';
+import { FeatureFlags } from 'libs/livecount/models/models-flags';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
-  let modelsFacade: ModelsFacade;
+  let modelsFacade: jasmine.SpyObj<ModelsFacade>;
   let estimatesApiStub = MockService(EstimatesApi);
+  let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
   } as Estimate);
+  const dialogServiceStub = <Partial<DialogService>>{
+    open: (): Partial<DialogRef> => {
+      return { afterClosed$: of(undefined) };
+    },
+  };
 
   beforeEach(async () => {
-    modelsFacade = MockService(ModelsFacade);
+    modelsFacade = MockService(ModelsFacade) as jasmine.SpyObj<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
-
+    modelsFacade.templates$ = of([]);
+    featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
+      getFlagStatus: () => featureFlagSignalMock,
     });
 
     await TestBed.configureTestingModule({
-      declarations: [AddModelsComponent, MockComponent(DxPopupComponent), MockComponent(DxScrollViewComponent)],
+      declarations: [
+        AddModelsComponent,
+        MockComponent(DxPopupComponent),
+        MockComponent(DxScrollViewComponent),
+        MockComponent(SaveTemplateComponent),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -40,12 +55,13 @@ describe(AddModelsComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule
+        DxPopupModule,
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: DialogService, useValue: dialogServiceStub }
       ],
     }).compileComponents();
   });
@@ -62,8 +78,8 @@ describe(AddModelsComponent.name, () => {
     createComponent();
     expect(component).toBeTruthy();
   });
-
-  describe('addModels()', () => {
+  
+  describe('addModel()', () => {
     it('should read the selected file and add model', fakeAsync(() => {
       createComponent();
       component.selectedModelDetails = {
@@ -100,6 +116,133 @@ describe(AddModelsComponent.name, () => {
     }));
   });
 
+  describe('Save Template Dialog', () => {
+    let dialogSpy: jasmine.Spy;
+    let processModelSpy: jasmine.Spy;
+    beforeEach(() => {
+      dialogSpy = spyOn(dialogServiceStub, 'open').and.returnValue({
+        afterClosed$: of(undefined),
+      } as DialogRef);
+
+      createComponent();
+      processModelSpy = spyOn(component, 'processModel');
+    });
+
+    describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is disabled`, () => {
+      beforeEach(() => {
+        featureFlagSignalMock.set(false);
+      });
+
+      it(`should NOT be shown when add model is clicked`,  async () => {
+        await component.addModel(['Assembly Code,Identity Data']);
+  
+        expect(dialogSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is enabled`, () => {
+      beforeEach(() => {
+        featureFlagSignalMock.set(true);
+      });
+
+      it(`should be shown when add model is clicked`,  async () => {
+        await component.addModel(['Assembly Code,Identity Data']);
+  
+        expect(dialogSpy).toHaveBeenCalledWith(SaveTemplateComponent, { width: '550px' });
+      });
+  
+      describe('when "Save Template" button is clicked (indicates a truthy value being returned from prompt)', () => {
+        const templateName = 'templateName';
+        beforeEach(() => {
+          dialogSpy.and.returnValue({ afterClosed$: of(templateName) } as DialogRef);
+          component.selectedItemTypes = ['wall'];
+          component.selectedProperties = [
+            {
+              id: 'Assembly Code,Identity Data',
+              name: 'Assembly Code',
+              setName: 'Identity Data',
+              type: 'string',
+            },
+            {
+              id: 'NetSurfaceArea,Trimble Connect Quantity Data',
+              name: 'NetSurfaceArea',
+              setName: 'Trimble Connect Quantity Data',
+              type: 'areaMeasure',
+            },
+            {
+              id: 'NetVolume,Trimble Connect Quantity Data',
+              name: 'NetVolume',
+              setName: 'Trimble Connect Quantity Data',
+              type: 'volumeMeasure',
+            },
+          ];
+          component.mappedQuantities = [
+            {
+              quantityName: MappingQuantities.netVolume,
+              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+            },
+            {
+              quantityName: MappingQuantities.bottomSurfaceArea,
+              mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+            },
+          ];
+        });
+  
+        it('should save template', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
+            id: null,
+            name: templateName,
+            itemTypes: ['wall'],
+            modelProperties: [
+              'Assembly Code,Identity Data',
+              'NetSurfaceArea,Trimble Connect Quantity Data',
+              'NetVolume,Trimble Connect Quantity Data',
+            ],
+            quantityMappings: [
+              {
+                quantityName: MappingQuantities.netVolume,
+                mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+              },
+              {
+                quantityName: MappingQuantities.bottomSurfaceArea,
+                mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+              },
+            ],
+            groupProperties: ['Assembly Code,Identity Data'],
+          });
+        });
+  
+        it('should process the model', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(processModelSpy).toHaveBeenCalled();
+        });
+      });
+  
+      describe('When "Continue without saving" button is clicked (indicates a falsy value being returned from prompt)', () => {
+        beforeEach(async () => {
+          dialogSpy.and.returnValue({ afterClosed$: of(undefined) } as DialogRef);
+        })
+  
+        it('should NOT save template', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(modelsFacade.saveTemplate).not.toHaveBeenCalled();
+        });
+  
+        it('should still process the model', async () => {
+          await component.addModel(['Assembly Code,Identity Data']);
+  
+          expect(processModelSpy).toHaveBeenCalled();
+        });
+      });
+    })
+
+    
+  })
+
   describe('Add Model Template Dropdown', () => {
     const isTemplateFlagEnabledSignal = signal(false);
 
@@ -108,28 +251,27 @@ describe(AddModelsComponent.name, () => {
       createComponent();
       component.currentStep = AddModelSteps.PropertiesSelection;
     });
-  
+
     it('should display the template dropdown if the getFlagStatus returns true', () => {
-       isTemplateFlagEnabledSignal.set(true);
+      isTemplateFlagEnabledSignal.set(true);
 
-       fixture.detectChanges();
+      fixture.detectChanges();
 
-       const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
-       expect(component.isTemplateFlagEnabled()).toBeTruthy();
-       expect(templateDropdown).not.toBeNull();
-
-   })
+      const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
+      expect(component.isTemplateFlagEnabled()).toBeTruthy();
+      expect(templateDropdown).not.toBeNull();
+    });
 
     it('should NOT display the template dropdown if the getFlagStatus returns false', () => {
-       isTemplateFlagEnabledSignal.set(false);
-       
-       fixture.detectChanges();
+      isTemplateFlagEnabledSignal.set(false);
+
+      fixture.detectChanges();
 
       const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
       expect(component.isTemplateFlagEnabled()).toBeFalsy();
       expect(templateDropdown).toBeNull();
-   })
-  })
+    });
+  });
 
   it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
     createComponent();
@@ -141,7 +283,7 @@ describe(AddModelsComponent.name, () => {
       selectedProjectId: 'selected_project_Id',
       selectedCustomerId: 'customerId',
     });
-    
+
     expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.ItemTypeSelection);
   });
 
@@ -198,7 +340,7 @@ describe(AddModelsComponent.name, () => {
       beforeEach(() => {
         createComponent();
       });
-  
+
       it('should be shown when current step is properties selection', () => {
         component.currentStep = AddModelSteps.PropertiesSelection;
         fixture.detectChanges();
@@ -222,58 +364,57 @@ describe(AddModelsComponent.name, () => {
         const button = fixture.debugElement.nativeElement.querySelector('#go-back');
         expect(button).toBeTruthy();
       });
-  
+
       it('should be hidden when model selection user is on model selection step', () => {
         component.currentStep = AddModelSteps.ModelSelection;
         fixture.detectChanges();
-  
+
         const button = fixture.debugElement.nativeElement.querySelector('#go-back');
         expect(button).toBeFalsy();
       });
-  
+
       it('should be hidden when user is on Item Type selection step', () => {
         component.currentStep = AddModelSteps.ItemTypeSelection;
         fixture.detectChanges();
-        
+
         const button = fixture.debugElement.nativeElement.querySelector('#go-back');
         expect(button).toBeFalsy();
       });
     });
-    
+
     describe('On click (moveToPreviousStep())', () => {
-      
       beforeEach(() => {
         createComponent();
       });
-  
+
       describe('When current step is Select Properties', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.PropertiesSelection;
           component.moveToPreviousStep();
         });
-  
+
         it('should reset the Select Properties step and move back to Item Type selection step', () => {
           expect(component.currentStep).toBe(AddModelSteps.ItemTypeSelection);
         });
       });
-  
+
       describe('When current step is Quantity Mappings', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.QuantityMappings;
           component.moveToPreviousStep();
         });
-  
+
         it('should reset the Quantity Mappings step and move back to Properties Selection step', () => {
           expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
         });
       });
-  
+
       describe('When current step is TOI Builder', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.TOIBuilder;
           component.moveToPreviousStep();
         });
-  
+
         it('should reset the TOI Builder step and move back to Quantity Mappings step', () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
         });

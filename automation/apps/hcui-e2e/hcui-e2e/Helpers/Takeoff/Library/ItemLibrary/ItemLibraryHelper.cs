@@ -197,6 +197,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
+      _itemsPage.IsDeleteButtonDisabled();
+
       if (quantityIs == false)
       {
         _itemsPage.SelectCountQuantityIs(item.MeasureType);

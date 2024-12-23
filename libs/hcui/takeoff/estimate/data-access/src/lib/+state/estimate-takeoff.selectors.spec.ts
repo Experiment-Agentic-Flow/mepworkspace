@@ -1,4 +1,3 @@
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 describe('EstimateTakeoff Selectors', () => {
@@ -22,9 +21,9 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getIsLineItemduplicated() should return the value of 'isEstimateItemDuplicated'", () => {
-    const storeState = { estimateTakeoff: { isEstimateItemDuplicated: true } };
-    const result = estimateTakeoffQuery.getIsLineItemDuplicated(storeState);
+  it("getIsDuplicatedSuccessfully() should return the value of 'isEstimateItemDuplicated'", () => {
+    const storeState = { estimateTakeoff: { isDuplicatedSuccessfully: true } };
+    const result = estimateTakeoffQuery.getIsDuplicatedSuccessfully(storeState);
 
     expect(result).toBe(true);
   });

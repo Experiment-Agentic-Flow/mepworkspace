@@ -12,6 +12,15 @@
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
 
+@font-face {
+	font-family: "trimble-icons";
+	src: url("../../../assets/shared/icons/trimble-icons.eot?#iefix") format("embedded-opentype"),
+       url("../../../assets/shared/icons/trimble-icons.woff") format("woff"),
+       url("../../../assets/shared/icons/trimble-icons.woff2") format("woff2"),
+       url("../../../assets/shared/icons/trimble-icons.ttf") format("truetype"),
+       url("../../../assets/shared/icons/trimble-icons.svg#trimble-icons") format("svg");
+}
+
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
 }

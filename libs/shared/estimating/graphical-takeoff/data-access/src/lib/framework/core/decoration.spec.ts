@@ -835,7 +835,7 @@ describe('Decoration', () => {
           type: 'line',
           id: 6,
           groupType: AnnotationGroupType.dimension,
-          sendToBack: () => {},
+          sendBackwards: jest.fn(),
           showDecorations: jest.fn().mockName('fabric.Object.showDecorations'),
           updateDecorations: jest.fn().mockName('fabric.Object.updateDecorations'),
         };
@@ -848,6 +848,7 @@ describe('Decoration', () => {
         expect(decoration.attach).toHaveBeenCalled();
         expect(annotationObject.showDecorations).toHaveBeenCalledWith(true);
         expect(annotationObject.updateDecorations).toHaveBeenCalledWith(false);
+        expect(annotationObject.sendBackwards).toHaveBeenCalled();
       });
 
       it('should not call drawLengthText decoration when type is not "line" and not belongs to dimensionLine groupType', () => {

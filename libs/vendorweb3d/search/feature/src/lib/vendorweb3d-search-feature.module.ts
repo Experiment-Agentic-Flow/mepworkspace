@@ -20,7 +20,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SearchComponent } from './containers/search/search.component';
 import { TreeViewComponent } from './components/tree-view/tree-view.component';
 import { FiltersComponent } from './components/filters/filters.component';
-import { ProductsGridComponent } from './components/product-grid/products-grid.component';
+import { ProductsViewComponent } from './components/products-view/products-view.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -29,6 +29,7 @@ import { NoResultsComponent } from './components/no-results/no-results.component
 import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
 import { FiltersResolverService } from './services/filters-resolver.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
+import { ProductListItemComponent } from './components/products-list/product-list-item.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -66,10 +67,11 @@ export const searchRoutes: Route[] = [
     SearchComponent,
     TreeViewComponent,
     FiltersComponent,
-    ProductsGridComponent,
+    ProductsViewComponent,
     NoResultsComponent,
     FilterItemComponent,
     ToolbarComponent,
+    ProductListItemComponent
   ],
   exports: [],
   providers: [
