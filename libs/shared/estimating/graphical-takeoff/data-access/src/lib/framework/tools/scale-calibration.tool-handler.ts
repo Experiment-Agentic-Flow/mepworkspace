@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CMMULTIPLIER,
   FabricScaleCalibrationCircle,
@@ -123,9 +124,15 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
     super.resetToolState();
   }
 
-  cleanupCalibration(): void {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: undefined,
+    };
+
     this.resetToolState();
-    this.canvas.requestRenderAll();
+
+    return data;
   }
 
   onObjectModified(): void {

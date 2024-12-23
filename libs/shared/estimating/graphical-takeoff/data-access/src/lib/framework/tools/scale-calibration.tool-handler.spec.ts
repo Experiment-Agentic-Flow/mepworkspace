@@ -223,7 +223,7 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
-      tool.cleanupCalibration();
+      tool.cancelRun({ isExternal: true });
 
       expect(() => {
         tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
@@ -249,40 +249,11 @@ describe('CalibrateScaleTool', () => {
     });
   });
 
-  describe('cleanupCalibration', () => {
-    it('should clean up the elements from the canvas and invoke with calibrationCompleteCallBack name', () => {
-      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
-      Calculate.getLineLength = jest.fn().mockReturnValue(4);
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: true });
 
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      const circle1 = jest.spyOn(canvas, 'add').mock.calls[0][0];
-      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
-
-      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 450, clientY: 550 }) });
-
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 600, clientY: 700 }) });
-      const circle2 = jest.spyOn(canvas, 'add').mock.calls[2][0];
-
-      tool.cleanupCalibration();
-
-      expect(canvas.remove).toHaveBeenCalledWith(circle1);
-      expect(canvas.remove).toHaveBeenCalledWith(circle2);
-      expect(canvas.remove).toHaveBeenCalledWith(line);
-      expect(canvas.remove).toHaveBeenCalledTimes(3);
-
-      expect(canvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should create a new line after cleaning up calibration', () => {
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      tool.cleanupCalibration();
-
-      jest.spyOn(objectFactory, 'buildCircle').mockImplementation();
-      jest.spyOn(objectFactory, 'buildLine').mockClear();
-
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-
-      expect(objectFactory.buildLine).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
 

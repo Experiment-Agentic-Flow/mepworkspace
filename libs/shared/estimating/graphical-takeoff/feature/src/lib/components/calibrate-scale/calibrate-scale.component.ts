@@ -10,9 +10,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasManager,
-  PendingWorkspaceCalibration,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { PendingWorkspaceCalibration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { filter, Subject, take, takeUntil } from 'rxjs';
@@ -37,7 +37,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
 
   @Output() scaleChangeCancelled: EventEmitter<any> = new EventEmitter<any>();
 
-  isCalibratePaneVisible = false;
+  readonly isCalibrationPending = computed(() => Boolean(this.sharedGraphicalTakeoffFacade.pendingCalibration()));
   currentScale = null;
   knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
@@ -60,6 +60,12 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
       this.calculatedScale(); // value not used; focus on input when scale changed
 
       this.focusCalibratePaneInput();
+    });
+
+    effect(() => {
+      if (this.isCalibrationPending()) {
+        this.canvasManager.setCalibrationKnownLength();
+      }
     });
   }
 
@@ -88,7 +94,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
             ? 'sharedGraphicalTakeoffFeature.drawings.calibrate.titleWorkspace'
             : 'sharedGraphicalTakeoffFeature.drawings.calibrate.title'
         );
-        this.startCalibration();
       }
     });
 
@@ -115,12 +120,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
     this.canvasManager.setCalibrateKnownLength(this.knownLength);
   }
 
-  startCalibration() {
-    this.enableCalibrateCanvasCss();
-    this.isCalibratePaneVisible = true;
-    this.enableCalibrateScaleMode();
-  }
-
   onCalibrateCancel() {
     this.paneForm.reset();
     const calibration = this.sharedGraphicalTakeoffFacade.pendingCalibration();
@@ -131,8 +130,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
         this.scaleChangeCancelled.emit();
       }, 5);
     }
-
-    this.disableCalibrateScaleMode();
+    this.sharedGraphicalTakeoffFacade.cancelRun(false);
   }
 
   onCalibrateComplete() {
@@ -152,7 +150,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
       this.applyCalculatedScaleToActiveDrawing(calculatedScale);
     }
 
-    this.disableCalibrateScaleMode();
+    this.sharedGraphicalTakeoffFacade.cancelRun(false);
   }
 
   private setCalculatedScaleProperties(calculatedScale: Scale) {
@@ -163,7 +161,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
 
   private applyCalculatedScaleToPendingWorkspace(calibration: PendingWorkspaceCalibration, calculatedScale: Scale) {
     calibration.saveCallback(calculatedScale);
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
   }
 
   private applyCalculatedScaleToActiveDrawing(calculatedScale: Scale) {
@@ -171,29 +168,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
     var scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
     this.drawingsApi.setScaleOnDrawing(calculatedScale, this.activeDrawing);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
-  }
-
-  private disableCalibrateScaleMode() {
-    this.isCalibratePaneVisible = false;
-    this.disableCalibrateCanvasCss();
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
-
-    this.canvasManager.cleanupCalibration();
-  }
-
-  private enableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.add('canvas-calibrate');
-  }
-
-  private enableCalibrateScaleMode() {
-    this.canvasManager.calibrateScaleMode();
-  }
-
-  private disableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.remove('canvas-calibrate');
   }
 
   private generateScaleName(calibratedScale: Scale) {

@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/estimating/annotations/model';
-import { WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CancelRunData, WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -13,6 +13,9 @@ import { WorkspaceAnnotationToolHandler } from './workspace-annotation.tool-hand
 
 describe('WorkspaceAnnotationToolHandler', () => {
   class BaseWorkspaceTool extends WorkspaceAnnotationToolHandler {
+    cancelRun(args: { isExternal?: boolean }): CancelRunData {
+      return {};
+    }
     isActive(): boolean {
       return false;
     }
@@ -108,7 +111,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
             workspace.detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
             createData.saveCallback();
 
-            expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalled();
+            expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
             return {
               workspace,
               createData,
@@ -159,7 +162,7 @@ describe('WorkspaceAnnotationToolHandler', () => {
             const detailScale = { id: SCALE_TO_BE_CALIBRATED_ID };
             createData.saveCallback(detailScale);
 
-            expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalled();
+            expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
             return {
               workspace,
               createData,

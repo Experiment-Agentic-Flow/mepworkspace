@@ -10,7 +10,12 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  COMMAND,
+  CanvasCommand,
+  CanvasTool,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
@@ -264,17 +269,23 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should emit calibrateClickedEvent event when onCalibrateClicked() is called and should call scaleSelector.close', () => {
+  it('should set canvas tool as scale calibration with the active drawing', () => {
     createComponent({
       activeDrawing: { id: 'testId' } as Drawing,
     });
     component.onCalibrateClicked();
     fixture.detectChanges();
 
-    expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
-      drawingId: component.activeDrawing().id,
-      scale: undefined,
-    });
+    expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+      {
+        name: scaleCalibrationToolName,
+        pendingCalibration: {
+          drawingId: component.activeDrawing().id,
+          scale: undefined,
+        },
+      },
+      false
+    );
   });
 
   it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {

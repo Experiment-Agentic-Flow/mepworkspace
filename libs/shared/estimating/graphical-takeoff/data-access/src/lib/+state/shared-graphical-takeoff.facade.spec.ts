@@ -29,6 +29,7 @@ import {
   ISO_IMPERIAL_SCALE_ID,
   MODES,
   MultiPageRunInfo,
+  PendingCalibrationScale,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -39,7 +40,6 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { PendingCalibration, PendingCalibrationScale } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 describe('SharedGraphicalTakeoffFacade', () => {
@@ -664,27 +664,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.clearMultiPageRunInfo();
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
-    });
-  });
-
-  describe('setPendingCalibration', () => {
-    it('should dispatch action to set pending calibration', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const calibration = {
-        drawingId: 'drawingId',
-        scale: {
-          drawingUoM: {
-            isMetric: false,
-          },
-          drawingLength: 12.34,
-        } as PendingCalibrationScale,
-      } as PendingCalibration;
-
-      subject.setPendingCalibration(calibration);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
     });
   });
 

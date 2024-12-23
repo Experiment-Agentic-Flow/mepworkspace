@@ -1,4 +1,4 @@
-@if (isCalibratePaneVisible) {
+@if (isCalibrationPending()) {
   <div class="docked-pane" id="dockedPane" *transloco="let d; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
     <div class="pane-header" id="paneHeader">
       <h2 id="paneHeaderText">{{ titleText }}</h2>
