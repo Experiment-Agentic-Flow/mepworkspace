@@ -9,22 +9,20 @@ import {
   ItemSourceType,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import {
-  MepDialogService,
-} from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 
-import { StateService } from '../../application-services/state.service';
-import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
+import { AssemblyBuilderComponent } from './assembly-builder.component';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -35,8 +33,13 @@ describe('AssemblyBuilderComponent', () => {
   let contentListManagementApiMock: ContentListManagementApi;
 
   const router: Router = <any>{
-    navigate() { },
+    navigate() {},
   };
+
+  const CONTENT_DETAIL_AREA_INDEX = 0;
+  const CONTENT_SEARCH_AREA_INDEX = 1;
+  const MAX_AREA_SIZE = 100;
+  const MIN_AREA_SIZE = 0;
 
   beforeEach(async () => {
     const defaultAssemblyBuilderConfig: SplitterConfig = {
@@ -66,7 +69,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.trackingAssemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
-    assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
+    assembliesFacade.selectedList$ = of({ id: '', isSeeded: false } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
@@ -105,9 +108,8 @@ describe('AssemblyBuilderComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -117,14 +119,14 @@ describe('AssemblyBuilderComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
-        { provide: ContentListManagementApiService,  useValue: contentListManagementApiMock },
+        { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {
       set: {
         imports: [TranslocoTestingModule],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
@@ -151,9 +153,15 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          id: '1', source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 2
+          id: '1',
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 2,
         } as AssemblyItemUi,
       ];
       component.assemblyItems = assemblyItems;
@@ -177,7 +185,6 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-
     it('should make isAssemblyValid true when assembly has items and name', () => {
       const expectedSelectedAssembly = {
         id: '123456',
@@ -185,9 +192,15 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -203,12 +216,17 @@ describe('AssemblyBuilderComponent', () => {
         id: '123456',
         description: 'name',
       } as Assembly;
-      const assemblyItem =
-        {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi;
 
       const assemblyItems = new Array(101).fill({}).map(() => ({ ...assemblyItem }));
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -224,12 +242,17 @@ describe('AssemblyBuilderComponent', () => {
         id: '123456',
         description: 'name',
       } as Assembly;
-      const assemblyItem =
-        {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Absolute,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Absolute,
+      } as AssemblyItemUi;
 
       const assemblyItems = new Array(20).fill({}).map(() => ({ ...assemblyItem }));
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -247,9 +270,15 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -269,9 +298,15 @@ describe('AssemblyBuilderComponent', () => {
 
         const assemblyItems = [
           {
-            id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-            labor: 1, price: 3, size: '1/2',
-            itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+            id: '1',
+            quantity: 2,
+            source: ItemSourceType.Topaz,
+            sourceId: '23',
+            labor: 1,
+            price: 3,
+            size: '1/2',
+            itemDescription: 'description',
+            calculationBase: CalculationBaseType.Count,
           } as AssemblyItemUi,
         ];
         assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -294,9 +329,15 @@ describe('AssemblyBuilderComponent', () => {
 
       const assemblyItems = [
         {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
@@ -371,7 +412,7 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      const contentListManagementApi = TestBed.inject(ContentListManagementApiService)
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       contentListManagementApi.lists$ = of(lists);
 
       initComponent();
@@ -380,7 +421,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.breadCrumbs).toEqual([
         { name: 'Parent List 2', path: null },
         { name: 'Parent List 1', path: null },
-        { name: 'Selected List', path: null }
+        { name: 'Selected List', path: null },
       ]);
     });
 
@@ -390,15 +431,13 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      const contentListManagementApi = TestBed.inject(ContentListManagementApiService)
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       contentListManagementApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();
 
-      expect(component.breadCrumbs).toEqual([
-        { name: 'Selected List', path: null }
-      ]);
+      expect(component.breadCrumbs).toEqual([{ name: 'Selected List', path: null }]);
     });
 
     it('should set up the breadcrumbs correctly when parentList is not found', () => {
@@ -407,15 +446,13 @@ describe('AssemblyBuilderComponent', () => {
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedList$ = of(selectedList);
-      const contentListManagementApi = TestBed.inject(ContentListManagementApiService)
+      const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       contentListManagementApi.lists$ = of(lists);
 
       initComponent();
       component.setupBreadCrumbs();
 
-      expect(component.breadCrumbs).toEqual([
-        { name: 'Selected List', path: null }
-      ]);
+      expect(component.breadCrumbs).toEqual([{ name: 'Selected List', path: null }]);
     });
   });
 
@@ -424,9 +461,15 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
       initComponent();
@@ -481,9 +524,7 @@ describe('AssemblyBuilderComponent', () => {
 
       //configure datagrid mock
       const dataGrid = {
-        hasEditData: jest.fn()
-          .mockReturnValueOnce(true)
-          .mockReturnValueOnce(false),
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
         saveEditData: jest.fn().mockResolvedValue(undefined),
       } as any;
 
@@ -534,9 +575,7 @@ describe('AssemblyBuilderComponent', () => {
 
       //configure datagrid mock
       const dataGrid = {
-        hasEditData: jest.fn()
-          .mockReturnValueOnce(true)
-          .mockReturnValueOnce(false),
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
         saveEditData: jest.fn().mockResolvedValue(undefined),
       } as any;
 
@@ -587,14 +626,12 @@ describe('AssemblyBuilderComponent', () => {
 
       //configure datagrid mock
       const dataGrid = {
-        hasEditData: jest.fn()
-          .mockReturnValueOnce(true)
-          .mockReturnValueOnce(false),
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
         saveEditData: jest.fn().mockResolvedValue(undefined),
       } as any;
 
       initComponent();
-      component.assemblyName = "Dummy name"
+      component.assemblyName = 'Dummy name';
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -611,7 +648,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith("Dummy name", assemblyItems);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith('Dummy name', assemblyItems);
     });
 
     it('should not call saveAssembly with INVALID pending data', async () => {
@@ -640,9 +677,7 @@ describe('AssemblyBuilderComponent', () => {
 
       //configure datagrid mock
       const dataGrid = {
-        hasEditData: jest.fn()
-          .mockReturnValueOnce(true)
-          .mockReturnValueOnce(true),
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(true),
         saveEditData: jest.fn().mockResolvedValue(undefined),
       } as any;
 
@@ -771,7 +806,7 @@ describe('AssemblyBuilderComponent', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi];
       const assembly = { description: 'AssemblyName' } as Assembly;
 
       assembliesFacade.assemblyItems$ = of(items);
@@ -802,12 +837,14 @@ describe('AssemblyBuilderComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
     });
 
-    it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((done) => {
+    it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((
+      done
+    ) => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.00 } as AssemblyItemUi]
-      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.00 } as AssemblyItemUi]
+      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.0 } as AssemblyItemUi];
+      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.0 } as AssemblyItemUi];
       const assembly = { description: 'AssemblyName' } as Assembly;
 
       assembliesFacade.trackingAssemblyItems$ = of(trackingItems);
@@ -850,11 +887,13 @@ describe('AssemblyBuilderComponent', () => {
       });
     }));
 
-    it('should show dialog and navigate to ASSEMBLIES when there are pending changes and user chooses to leave', fakeAsync((done) => {
+    it('should show dialog and navigate to ASSEMBLIES when there are pending changes and user chooses to leave', fakeAsync((
+      done
+    ) => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi];
       const assembly = { description: 'AssemblyName' } as Assembly;
 
       assembliesFacade.assemblyItems$ = of(items);
@@ -897,12 +936,14 @@ describe('AssemblyBuilderComponent', () => {
       });
     }));
 
-    it('should show dialog and stay on the current page when there are unsaved changes and user chooses to stay', fakeAsync((done) => {
+    it('should show dialog and stay on the current page when there are unsaved changes and user chooses to stay', fakeAsync((
+      done
+    ) => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.00 } as AssemblyItemUi]
-      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.00 } as AssemblyItemUi]
+      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.0 } as AssemblyItemUi];
+      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.0 } as AssemblyItemUi];
       const assembly = { description: 'AssemblyName' } as Assembly;
 
       assembliesFacade.trackingAssemblyItems$ = of(trackingItems);
@@ -948,18 +989,25 @@ describe('AssemblyBuilderComponent', () => {
   });
   describe('set of tooltipKeys', () => {
     it('should return disabledSaveButtonAbsoluteTooltip when allAssemblyItemsAbsolute is true', () => {
-      const assemblyItem =
-        {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Absolute,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Absolute,
+      } as AssemblyItemUi;
 
       const assemblyItems = new Array(20).fill({}).map(() => ({ ...assemblyItem }));
-      component.assemblyItems = assemblyItems
+      component.assemblyItems = assemblyItems;
       component.assemblyName = 'Test ';
       component.onValidateAssembly(true);
-      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined }]);
+      expect(component.saveButtonTooltipEntries).toEqual([
+        { key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
+      ]);
     });
 
     it('should return disabledSaveButtonTooltip when assemblyItems is empty or assemblyName is empty or only contains whitespace', () => {
@@ -971,12 +1019,17 @@ describe('AssemblyBuilderComponent', () => {
 
     it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
       component.assemblyName = 'Test ';
-      const assemblyItem =
-        {
-          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-          labor: 1, price: 3, size: '1/2',
-          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
-        } as AssemblyItemUi;
+      const assemblyItem = {
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi;
       component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
       component.onValidateAssembly(true);
       expect(component.saveButtonTooltipEntries[0].key).toEqual('disabledSaveButtonLimitTooltip');
@@ -984,28 +1037,46 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should return disabledSaveButtonDefaultTooltip when no other conditions are met', () => {
-      component.assemblyItems = [{
-        id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-        labor: 1, price: 3, size: '1/2',
-        itemDescription: 'description', calculationBase: CalculationBaseType.Count,
-      } as AssemblyItemUi];
+      component.assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
       component.assemblyName = 'test';
       component.onValidateAssembly(true);
-      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonDefaultTooltip', value: undefined }]);
+      expect(component.saveButtonTooltipEntries).toEqual([
+        { key: 'disabledSaveButtonDefaultTooltip', value: undefined },
+      ]);
     });
 
     it('should return disabledSaveButtonDefaultTooltip when all condition are meet', () => {
       const assemblyItem = {
-        id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
-        labor: 1, price: 3, size: '1/2',
-        itemDescription: 'description', calculationBase: CalculationBaseType.Absolute,
+        id: '1',
+        quantity: 2,
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Absolute,
       } as AssemblyItemUi;
       component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
       component.assemblyName = '   ';
       component.onValidateAssembly(true);
-      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
-      { key: 'disabledSaveButtonTooltip', value: undefined }, { key: 'disabledSaveButtonLimitTooltip', value: { limit: 100 } }]);
-
+      expect(component.saveButtonTooltipEntries).toEqual([
+        { key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
+        { key: 'disabledSaveButtonTooltip', value: undefined },
+        { key: 'disabledSaveButtonLimitTooltip', value: { limit: 100 } },
+      ]);
     });
   });
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
@@ -1090,6 +1161,143 @@ describe('AssemblyBuilderComponent', () => {
       component.onDragEnd(1, e);
 
       expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('expandArea', () => {
+    it('should do nothing if the area is already expanded', () => {
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+      initComponent();
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+
+      component.expandArea();
+
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(MAX_AREA_SIZE);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(MIN_AREA_SIZE);
+      expect(assembliesFacade.saveSplitterConfiguration).not.toHaveBeenCalled();
+    });
+
+    it('should set sizeBeforeCollapse if the area is not already expanded', () => {
+      const previousAssemblyDetailSize = 25;
+      const previousContentSearchSize = 75;
+      initComponent();
+
+      component.expandArea();
+
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse).toEqual(previousAssemblyDetailSize);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse).toEqual(previousContentSearchSize);
+    });
+
+    it('should set size for the spliter areas if the area is not already expanded', () => {
+      initComponent();
+
+      component.expandArea();
+
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(MAX_AREA_SIZE);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(MIN_AREA_SIZE);
+    });
+
+    it('should save the spliter configuration if the area is not already expanded', () => {
+      const expectedSpliterConfig: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 100,
+            minSize: 25,
+            rows: [],
+            sizeBeforeCollapse: 25,
+          },
+          {
+            size: 0,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+            sizeBeforeCollapse: 75,
+          },
+        ],
+      };
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+      initComponent();
+
+      component.expandArea();
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expectedSpliterConfig);
+    });
+  });
+
+  describe('collapseArea', () => {
+    it('should do nothing if area is not already expanded', () => {
+      const assemblyDetailSize = 25;
+      const contentSearchSize = 75;
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+      initComponent();
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = assemblyDetailSize;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = contentSearchSize;
+
+      component.collapseArea();
+
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(assemblyDetailSize);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(contentSearchSize);
+      expect(assembliesFacade.saveSplitterConfiguration).not.toHaveBeenCalled();
+    });
+
+    it('should set size for areas to prevoius value if area is already expanded', () => {
+      const assemblyDetailSize = 25;
+      const contentSearchSize = 75;
+      initComponent();
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse = assemblyDetailSize;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse = contentSearchSize;
+
+      component.collapseArea();
+
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].size).toEqual(assemblyDetailSize);
+      expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].size).toEqual(contentSearchSize);
+    });
+
+    it('should save the spliter configuration if area is already expanded', () => {
+      const assemblyDetailSize = 25;
+      const contentSearchSize = 75;
+      const expectedSpliterConfig: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+            sizeBeforeCollapse: 25,
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+            sizeBeforeCollapse: 75,
+          },
+        ],
+      };
+      jest.spyOn(assembliesFacade, 'saveSplitterConfiguration');
+      initComponent();
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+      component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse = assemblyDetailSize;
+      component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse = contentSearchSize;
+
+      component.collapseArea();
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expectedSpliterConfig);
     });
   });
 });

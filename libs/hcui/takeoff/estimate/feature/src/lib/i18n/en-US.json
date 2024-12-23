@@ -143,9 +143,10 @@
     "okButton": "Ok, I Understand"
   },
   "nextSummary": "Next: Summary",
-  "multipleDuplicateItemsPopUp": {
+  "multipleDuplicateItems": {
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "successDuplicate":"Successfully duplicated items"
   }
 }

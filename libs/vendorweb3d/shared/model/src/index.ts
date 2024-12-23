@@ -19,5 +19,6 @@ export * from './lib/mock-data/guest-terms';
 export * from './lib/constants/route-folder-popup.constant';
 export * from './lib/constants/search.constant';
 export * from './lib/constants/product.constant';
-export * from './lib/constants/product-grid-view.constant'
-export * from './lib/constants/product-list-view.constant'
+export * from './lib/constants/product-grid-view.constant';
+export * from './lib/constants/product-list-view.constant';
+export * from './lib/constants/email-pattern';

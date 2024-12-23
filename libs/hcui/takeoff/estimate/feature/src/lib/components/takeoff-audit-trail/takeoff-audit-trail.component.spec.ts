@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { By } from '@angular/platform-browser';
@@ -13,11 +13,13 @@ import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-asse
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { TakeoffMultipleDuplicateItemsComponent } from '../takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
+  let takeoffFacade: EstimateTakeoffFacade;
 
   const estimateTakeoffStateServiceStub: StateService = <any>{
     get currency$() {
@@ -61,6 +63,9 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   beforeEach(() => {
+    takeoffFacade = MockService(EstimateTakeoffFacade);
+    spyOnAllFunctions(takeoffFacade);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -78,13 +83,14 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffDuplicateAssemblyItemComponent),
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(EditAssemblyPanelComponent),
-        MockComponent(TakeoffMultipleDuplicateItemsComponent),
+        MockComponent(TakeoffDuplicateMultipleItemsComponent),
       ],
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
+        { provide: EstimateTakeoffFacade, useValue: takeoffFacade },
       ],
     }).compileComponents();
   });
@@ -307,8 +313,8 @@ describe('TakeoffAuditTrailComponent', () => {
         fixture.detectChanges();
 
         const multipleDuplicateItemsPopUp = fixture.debugElement
-          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
-          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+          .query(By.directive(TakeoffDuplicateMultipleItemsComponent))
+          .injector.get(TakeoffDuplicateMultipleItemsComponent);
 
         expect(multipleDuplicateItemsPopUp.visible).toBeTruthy();
       });
@@ -321,11 +327,31 @@ describe('TakeoffAuditTrailComponent', () => {
         fixture.detectChanges();
 
         const multipleDuplicateItemsPopUp = fixture.debugElement
-          .query(By.directive(TakeoffMultipleDuplicateItemsComponent))
-          .injector.get(TakeoffMultipleDuplicateItemsComponent);
+          .query(By.directive(TakeoffDuplicateMultipleItemsComponent))
+          .injector.get(TakeoffDuplicateMultipleItemsComponent);
 
         expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
       });
+    });
+  });
+
+  describe('on Duplicate Success', () => {
+    it('should refresh audit trail item grid, clear the row selection and reset duplicate successfully flag when onDuplicationSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const auditTrailGrid = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailGridComponent))
+        .injector.get(TakeoffAuditTrailGridComponent);
+      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+      const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
+
+      fixture.detectChanges();
+      component.onDuplicationSuccess();
+
+      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
+      expect(clearRowSelectionSpy).toHaveBeenCalled();
+      expect(takeoffFacade.resetIsDuplicatedSuccessfully).toHaveBeenCalled();
     });
   });
 

@@ -108,8 +108,9 @@ describe('Layers Selectors', () => {
       expect(result).toEqual(expected);
     });
 
-    it('getAllSortedLayers() should return list of layers(including deleted) in state', () => {
+    it('getAllSortedLayers() should sort layers correctly', () => {
       const result = layersQuery.getAllSortedLayers(storeState);
+
       const expected = <LayerNode[]>[
         <LayerNode>{
           forestId: 'f-id',
@@ -140,6 +141,174 @@ describe('Layers Selectors', () => {
         },
       ];
       expect(result).toEqual(expected);
+
+      // Test case for all layers with empty nodeNames
+      const emptyNameLayers = {
+        ...storeState,
+        layers: {
+          ...storeState.layers,
+          layers: [
+            <LayerNode>{
+              forestId: 'f-id',
+              treeId: 't-id',
+              nodeName: '',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id' },
+              deleted: false,
+            },
+            <LayerNode>{
+              forestId: 'f-id-2',
+              treeId: 't-id',
+              nodeName: '',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id' },
+              deleted: true,
+            },
+            <LayerNode>{
+              forestId: 'f-id-3',
+              treeId: 't-id3',
+              nodeName: '',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id3' },
+              deleted: true,
+            },
+          ],
+        },
+      };
+
+      const emptyNameResult = layersQuery.getAllSortedLayers(emptyNameLayers);
+      expect(emptyNameResult).toEqual([
+        {
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: '',
+          metadata: { styleReferenceId: 'style-ref-id' },
+          deleted: false,
+        },
+        {
+          forestId: 'f-id-2',
+          treeId: 't-id',
+          nodeName: '',
+          metadata: { styleReferenceId: 'style-ref-id' },
+          deleted: true,
+        },
+        {
+          forestId: 'f-id-3',
+          treeId: 't-id3',
+          nodeName: '',
+          metadata: { styleReferenceId: 'style-ref-id3' },
+          deleted: true,
+        },
+      ]);
+
+      // Test case for all layers with same nodeName
+      const sameNameLayers = {
+        ...storeState,
+        layers: {
+          ...storeState.layers,
+          layers: [
+            <LayerNode>{
+              forestId: 'f-id',
+              treeId: 't-id',
+              nodeName: 'same-name',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id' },
+              deleted: false,
+            },
+            <LayerNode>{
+              forestId: 'f-id-2',
+              treeId: 't-id',
+              nodeName: 'same-name',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id' },
+              deleted: true,
+            },
+            <LayerNode>{
+              forestId: 'f-id-3',
+              treeId: 't-id3',
+              nodeName: 'same-name',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id3' },
+              deleted: true,
+            },
+          ],
+        },
+      };
+
+      const sameNameResult = layersQuery.getAllSortedLayers(sameNameLayers);
+      expect(sameNameResult).toEqual([
+        {
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: 'same-name',
+          metadata: { styleReferenceId: 'style-ref-id' },
+          deleted: false,
+        },
+        {
+          forestId: 'f-id-2',
+          treeId: 't-id',
+          nodeName: 'same-name',
+          metadata: { styleReferenceId: 'style-ref-id' },
+          deleted: true,
+        },
+        {
+          forestId: 'f-id-3',
+          treeId: 't-id3',
+          nodeName: 'same-name',
+          metadata: { styleReferenceId: 'style-ref-id3' },
+          deleted: true,
+        },
+      ]);
+
+      // Test case for mixed nodeNames
+      const mixedNameLayers = {
+        ...storeState,
+        layers: {
+          ...storeState.layers,
+          layers: [
+            <LayerNode>{
+              forestId: 'f-id',
+              treeId: 't-id',
+              nodeName: 'alpha',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id' },
+              deleted: false,
+            },
+            <LayerNode>{
+              forestId: 'f-id-2',
+              treeId: 't-id',
+              nodeName: 'beta',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id' },
+              deleted: true,
+            },
+            <LayerNode>{
+              forestId: 'f-id-3',
+              treeId: 't-id3',
+              nodeName: '',
+              metadata: <LayerMetadata>{ styleReferenceId: 'style-ref-id3' },
+              deleted: true,
+            },
+          ],
+        },
+      };
+
+      const mixedNameResult = layersQuery.getAllSortedLayers(mixedNameLayers);
+      expect(mixedNameResult).toEqual([
+        {
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: 'alpha',
+          metadata: { styleReferenceId: 'style-ref-id' },
+          deleted: false,
+        },
+        {
+          forestId: 'f-id-2',
+          treeId: 't-id',
+          nodeName: 'beta',
+          metadata: { styleReferenceId: 'style-ref-id' },
+          deleted: true,
+        },
+        {
+          forestId: 'f-id-3',
+          treeId: 't-id3',
+          nodeName: '',
+          metadata: { styleReferenceId: 'style-ref-id3' },
+          deleted: true,
+        },
+      ]);
     });
 
     it('isCreateOrEditLayerPopupVisible() should return current state of create layer popup dialog', () => {
