@@ -15,7 +15,7 @@ import {
   effect,
   inject,
   runInInjectionContext,
-  Signal,
+  Signal,  
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -417,7 +417,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
+          this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();          
         },
         visible: this.isDuplicateRowAuditTrail,
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
@@ -733,10 +733,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openCreateTypicalsDialog() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
-    const selectedItems = cloneDeep(selectedRowsData);
+    const selectedItems = this.cloneSelectedRows();
     this.selectedItemsSignalService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
@@ -894,7 +891,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private duplicateMultipleItems() {
+    const selectedItems = this.cloneSelectedRows();
+    this.selectedItemsSignalService.setSelectedItems(selectedItems);    
     this.isMultipleDuplicateItemsPopUpVisible.emit(true);
+  }
+
+  private cloneSelectedRows(): EstimateLineItem[] {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
+
+    return cloneDeep(selectedRowsData);
   }
 
   ngOnDestroy() {

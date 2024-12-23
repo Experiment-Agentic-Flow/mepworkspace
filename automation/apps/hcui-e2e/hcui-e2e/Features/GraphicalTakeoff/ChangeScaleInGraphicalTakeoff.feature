@@ -1,5 +1,3 @@
-@Ignore
-#This feature file has been ignored due to a bug HON-30102
 Feature: Change Scale In Graphical Takeoff To Update An Item In Audit Trail
 
 Test to verify changing the scale and updating an item in audit trail
