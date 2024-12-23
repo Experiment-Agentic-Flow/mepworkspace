@@ -18,7 +18,6 @@ export abstract class FeatureFlagsApi {
   featureLMP$: Observable<boolean>;
 
   featureAutomaticFittings$: Observable<boolean>;
-  featureImproveFavorites$: Observable<boolean>;
   featureHvacIndustry$: Observable<boolean>;
   featureHvacDynamicForms$: Observable<boolean>;
   featureDevRecommendedTakeoff$: Observable<boolean>;

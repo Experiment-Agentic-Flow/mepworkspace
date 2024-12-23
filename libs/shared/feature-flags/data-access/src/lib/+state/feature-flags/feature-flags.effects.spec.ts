@@ -70,6 +70,7 @@ describe('FeatureFlagsEffects', () => {
       initialFlags.forEach(function (item) {
         expectedFlags[item] = true;
       });
+      
 
       actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
 
@@ -79,7 +80,6 @@ describe('FeatureFlagsEffects', () => {
       expect(resultFlags).toEqual(FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFlags }));
       expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
-
     it('should emit a FeatureFlagError when an error happens', () => {
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
 
