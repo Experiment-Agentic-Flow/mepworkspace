@@ -1,4 +1,4 @@
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { of, ReplaySubject, throwError, using } from 'rxjs';
 import { McaaEffects } from './mcaa.effects';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -7,8 +7,7 @@ import * as McaaActions from './mcaa.actions';
 import { McaaAuthService } from '../services/mcaa-auth.service';
 import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
 import { CookieOptions, CookieService } from 'ngx-cookie-service';
-import { using } from 'jasmine-test-cases';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 
 describe('Mcaa Effects', () => {
   let actions$: ReplaySubject<any>;
@@ -46,8 +45,8 @@ describe('Mcaa Effects', () => {
         mcaaTokenExpired: false,
       };
       const cookieService: CookieService = TestBed.inject(CookieService);
-      spyOn(mcaaAuthService, 'isTokenValid').withArgs('mcaaToken').and.returnValue(of(true));
-      spyOn(cookieService, 'set');
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockReturnValue(of(true));
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
@@ -73,8 +72,8 @@ describe('Mcaa Effects', () => {
         mcaaTokenExpired: false,
       };
       const cookieService: CookieService = TestBed.inject(CookieService);
-      spyOn(mcaaAuthService, 'isTokenValid').withArgs('mcaaToken').and.returnValue(of(false));
-      spyOn(cookieService, 'set');
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockReturnValue(of(false));
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
@@ -100,8 +99,8 @@ describe('Mcaa Effects', () => {
         mcaaTokenExpired: false,
       };
       const cookieService: CookieService = TestBed.inject(CookieService);
-      spyOn(mcaaAuthService, 'isTokenValid').withArgs('mcaaToken').and.returnValue(of(false));
-      spyOn(cookieService, 'set');
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockReturnValue(of(false));
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
@@ -115,7 +114,7 @@ describe('Mcaa Effects', () => {
         })
       );
 
-      expect(emits[0].payload.mcaaLinkDate).toEqual(jasmine.any(Date));
+      expect(emits[0].payload.mcaaLinkDate).toEqual(expect.any(Date));
     });
 
     it('should return mcaa authentication failed if Mcaa Token not valid', () => {
@@ -126,8 +125,8 @@ describe('Mcaa Effects', () => {
         mcaaTokenExpired: false,
       };
       const cookieService: CookieService = TestBed.inject(CookieService);
-      spyOn(mcaaAuthService, 'isTokenValid').withArgs('mcaaToken').and.returnValue(of(false));
-      spyOn(cookieService, 'set');
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockReturnValue(of(false));
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
@@ -153,8 +152,8 @@ describe('Mcaa Effects', () => {
         mcaaTokenExpired: false,
       };
       const cookieService: CookieService = TestBed.inject(CookieService);
-      spyOn(mcaaAuthService, 'isTokenValid').withArgs('mcaaToken').and.returnValue(throwError('Error'));
-      spyOn(cookieService, 'set');
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockImplementation(()=> {throw new Error("Error")});
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
@@ -181,8 +180,8 @@ describe('Mcaa Effects', () => {
         mcaaTokenExpired: false,
       };
       const cookieService: CookieService = TestBed.inject(CookieService);
-      spyOn(mcaaAuthService, 'isTokenValid').withArgs('mcaaToken').and.returnValue(throwError('Error'));
-      spyOn(cookieService, 'set');
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockImplementation(()=> {throw new Error("Error")});
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
@@ -196,39 +195,39 @@ describe('Mcaa Effects', () => {
         })
       );
 
-      expect(emits[0].payload.mcaaLinkDate).toEqual(jasmine.any(Date));
+      expect(emits[0].payload.mcaaLinkDate).toEqual(expect.any(Date));
     });
   });
 
   describe('checkMcaaAuthentication$', () => {
-    using
-      .cases(
-        [{ mcaaAuthDetails: undefined }],
-        [{ mcaaAuthDetails: '' }],
-        [
-          {
-            mcaaAuthDetails: {
-              mcaaTokenExpired: undefined,
-              mcaaLinkDate: undefined,
-              mcaaToken: undefined,
-            },
-          },
-        ]
-      )
-      .it(
-        'should return mcaaAuthenticationTokenNotFound action when MEPMcaa cookie is not found or is invalid on authenticateMcaaTokenOnLogin action',
-        (cookie) => {
-          const cookieService: CookieService = TestBed.inject(CookieService);
-          spyOn(cookieService, 'get').and.returnValue(JSON.stringify(cookie.mcaaAuthDetails));
-
-          actions$.next(McaaActions.authenticateMcaaTokenOnLogin());
-
-          const subject: McaaEffects = TestBed.inject(McaaEffects);
-          expect(subject.checkMcaaAuthentication$).toBeObservable(
-            hot('a', { a: McaaActions.mcaaAuthenticationTokenNotFound() })
-          );
-        }
-      );
+    const cases = [
+      { mcaaAuthDetails: undefined },
+      { mcaaAuthDetails: '' },
+      {
+        mcaaAuthDetails: {
+          mcaaTokenExpired: undefined,
+          mcaaLinkDate: undefined,
+          mcaaToken: undefined,
+        },
+      },
+    ];
+  
+       describe(cases, async() => {
+        it('should return mcaaAuthenticationTokenNotFound action when MEPMcaa cookie is not found or is invalid on authenticateMcaaTokenOnLogin action',
+          async (cookie) => {
+            const cookieService: CookieService = TestBed.inject(CookieService);
+            jest.spyOn(cookieService, 'get').mockReturnValue(JSON.stringify(cookie.mcaaAuthDetails));
+  
+            actions$.next(McaaActions.authenticateMcaaTokenOnLogin());
+  
+            const subject: McaaEffects = TestBed.inject(McaaEffects);
+            expect(subject.checkMcaaAuthentication$).toBeObservable(
+              hot('a', { a: McaaActions.mcaaAuthenticationTokenNotFound() })
+            );
+          }
+        );
+       })
+       
 
     it('should return authenticateMcaaToken and authenticateMcaaTokenOnLoginCalled actions when mcaaAuthDetails are valid on authenticateMcaaTokenOnLogin action', () => {
       const cookieService: CookieService = TestBed.inject(CookieService);
@@ -238,7 +237,7 @@ describe('Mcaa Effects', () => {
         mcaaToken: '1234',
       };
       const mcaaAuthDetailsString = `{"mcaaTokenExpired": true, "mcaaLinkDate": "${mcaaAuthDetails.mcaaLinkDate}", "mcaaToken": "${mcaaAuthDetails.mcaaToken}"}`;
-      spyOn(cookieService, 'get').and.returnValue(mcaaAuthDetailsString);
+      jest.spyOn(cookieService, 'get').mockReturnValue(mcaaAuthDetailsString);
 
       actions$.next(McaaActions.authenticateMcaaTokenOnLogin());
 
