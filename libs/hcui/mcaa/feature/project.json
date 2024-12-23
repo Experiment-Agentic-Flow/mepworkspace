@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/mcaa/feature/src/test.ts",
         "tsConfig": "libs/hcui/mcaa/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/mcaa/feature/karma.conf.js"
+        "jestConfig": "libs/hcui/mcaa/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-mcaa-feature"]
     }
