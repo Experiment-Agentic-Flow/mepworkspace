@@ -17,12 +17,10 @@ import $ from 'jquery';
 describe('DistributorPricingService', () => {
   const getStore = (options: any) => {
     const store = new CustomStore(options);
-    const deferred = $.Deferred();
-    const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemDescription: 'itemDescription' }])).then(
-      (value) => deferred.resolve(value)
-    );
+    const promise = new Promise<any>((resolve) => resolve([{ id: 123, itemDescription: 'itemDescription' }]));
+
     store.load = (): any => {
-      return deferred.promise();
+      return promise;
     };
 
     return store;
@@ -34,6 +32,7 @@ describe('DistributorPricingService', () => {
     errorHandler: (error) => {},
   };
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -165,7 +164,7 @@ describe('DistributorPricingService', () => {
     it('should validate that an authorization token has been specified', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       expect(() =>
         distributorPricingService.getPricingResultsDataSource({
@@ -178,17 +177,25 @@ describe('DistributorPricingService', () => {
     it('should validate that a correlation id has been specified', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       expect(() =>
         distributorPricingService.getPricingResultsDataSource({ pricingRequestId: '', authorizationToken: 'token' })
       ).toThrow();
     });
 
-    it('should setup datasource and load data for the distributor pricing results', () => {
+    it('should setup datasource and load data for the distributor pricing results', async () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
+      const mockData = [{ id: 123, itemDescription: 'itemDescription' }];
 
-      spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      jest.spyOn(AspNetData, 'createStore').mockReturnValue(new CustomStore({
+        key: 'id',
+        load: () => Promise.resolve(mockData),
+        byKey: jest.fn(),
+        insert: jest.fn(),
+        update: jest.fn(),
+        remove: jest.fn(),
+      }));
 
       const dataSource: any = distributorPricingService.getPricingResultsDataSource({
         pricingRequestId: 'pricingRequest-id',
@@ -196,20 +203,21 @@ describe('DistributorPricingService', () => {
       });
 
       expect(dataSource.key()).toEqual('id');
-      dataSource.load().done((result) => expect(result[0].id).toEqual(123));
+      const result = await dataSource.load();
+      expect(result[0].id).toEqual(123);
     });
 
     it('should amend token on header before making request', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
 
       distributorPricingService.getPricingResultsDataSource({
         pricingRequestId: 'pricingRequest-id',
         authorizationToken: 'token',
       });
       const beforeSendOptions = { headers: <any>{} };
-      createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
+      createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
       expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
     });
@@ -218,14 +226,16 @@ describe('DistributorPricingService', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
       const logsFacade = TestBed.inject(LogsFacade);
 
-      const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-      spyOn(logsFacade, 'saveLog');
+      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+      jest.spyOn(logsFacade, 'saveLog');
 
       distributorPricingService.getPricingResultsDataSource({
         pricingRequestId: 'pricingRequest-id',
         authorizationToken: 'token',
       });
-      createStoreSpy.calls.first().args[0].errorHandler(<any>{ message: 'error' });
+      createStoreSpy.mock.calls[0][0].errorHandler(<any>{
+        message: 'error',
+      });
 
       expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
     });
@@ -367,7 +377,9 @@ describe('DistributorPricingService', () => {
       });
       mockRequest.flush(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
 
-      expect(mockRequest.request.url).toEqual(`${distributorPricingURI}/v1/distributorpricing/GetSelectedPriceItemsCount/12345`);
+      expect(mockRequest.request.url).toEqual(
+        `${distributorPricingURI}/v1/distributorpricing/GetSelectedPriceItemsCount/12345`
+      );
       expect(result).toEqual(<SelectedPriceItemsCountDetails>{
         availablePriceItemsCount: 3,
         selectedPriceItemsCount: 1,
