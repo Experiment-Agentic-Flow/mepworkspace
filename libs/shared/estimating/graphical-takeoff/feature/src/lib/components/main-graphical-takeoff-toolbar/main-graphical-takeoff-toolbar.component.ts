@@ -3,14 +3,13 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
@@ -145,7 +144,10 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   onCalibrateClicked() {
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration({ drawingId: this.activeDrawing().id, scale: undefined });
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(
+      { name: scaleCalibrationToolName, pendingCalibration: { drawingId: this.activeDrawing().id, scale: undefined } },
+      false
+    );
   }
 
   openScaleSelector() {

@@ -1186,18 +1186,24 @@ export class CanvasManager {
         obj.dirty = true;
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-          this.sharedGraphicalTakeoffFacade.setPendingCalibration({
-            saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
-              if (detailScale) {
-                obj.detailScale = detailScale;
-              }
-              this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+          this.sharedGraphicalTakeoffFacade.setCanvasTool(
+            {
+              name: scaleCalibrationToolName,
+              pendingCalibration: {
+                saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
+                  if (detailScale) {
+                    obj.detailScale = detailScale;
+                  }
+                  this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+                },
+                cancelCallback: () => {
+                  this.clearSelection();
+                },
+                scale: undefined,
+              },
             },
-            cancelCallback: () => {
-              this.clearSelection();
-            },
-            scale: undefined,
-          });
+            false
+          );
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1488,27 +1494,13 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
-  calibrateScaleMode(knownLength?: CalibrationKnownLength) {
+  setCalibrationKnownLength(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
-    this.sharedGraphicalTakeoffFacade.setCanvasTool(
-      {
-        name: scaleCalibrationToolName,
-      },
-      false
-    );
-
-    Utilities.disableAll();
   }
 
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-  }
-
-  cleanupCalibration() {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
-
-    this.utilities.setAllObjectsSelectionBehavior();
   }
 
   setDrawingRotation(rotation: number) {

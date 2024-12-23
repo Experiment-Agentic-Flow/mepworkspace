@@ -44,7 +44,6 @@ import {
   MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
-  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -1378,17 +1377,12 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('calibrateScaleMode()', () => {
+  describe('setCalibrationKnownLength()', () => {
     it('should disable annotations on canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.calibrateScaleMode({} as CalibrationKnownLength);
+      canvasManager.setCalibrationKnownLength({} as CalibrationKnownLength);
 
-      expect(Utilities.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: scaleCalibrationToolName },
-        false
-      );
     });
   });
 
@@ -1445,16 +1439,6 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCanvasViewportSet).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('cleanupCalibration()', () => {
-    it('should enable annotations on canvas', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.cleanupCalibration();
-
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalled();
     });
   });
 
@@ -1988,7 +1972,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
-    it('should call setPendingCalibration to calibrate scale with updated calibrated detail scale', () => {
+    it('should set the canvas too as scale calibration with updated calibrated detail scale', () => {
       groupObj2 = {
         groupId: 'gid2',
         id: 'go2',
@@ -2004,7 +1988,7 @@ describe('CanvasManager', () => {
       };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
-      expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
     });
   });
 

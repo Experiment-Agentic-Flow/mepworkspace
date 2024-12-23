@@ -26,6 +26,7 @@ import {
   ISO_METRIC_SCALE_ID,
   MODES,
   MultiPageRunInfo,
+  PendingCalibrationScale,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -33,7 +34,6 @@ import { select, Store } from '@ngrx/store';
 import { filter, firstValueFrom, map, race, Subject, take, withLatestFrom } from 'rxjs';
 import { FeatureFlags } from '../../../../graphical-takeoff-flags';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
-import { PendingCalibration, PendingCalibrationScale } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 @Injectable({
@@ -324,10 +324,6 @@ export class SharedGraphicalTakeoffFacade {
 
   clearMultiPageRunInfo() {
     this.store.dispatch(SharedGraphicalTakeoffActions.clearMultiPageRunInfo());
-  }
-
-  setPendingCalibration(calibration: PendingCalibration) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
   }
 
   setPendingCalibrationScale(pendingCalibrationScale: PendingCalibrationScale) {

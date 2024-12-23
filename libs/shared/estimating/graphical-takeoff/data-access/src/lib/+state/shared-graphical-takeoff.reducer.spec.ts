@@ -2,16 +2,17 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Action } from '@ngrx/store';
-import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import {
-  initialSharedGraphicalTakeoffState,
+  MODES,
+  MultiPageRunInfo,
   PendingCalibration,
   PendingCalibrationScale,
-  sharedGraphicalTakeoffReducer,
-  SharedGraphicalTakeoffState,
-} from './shared-graphical-takeoff.reducer';
+  ScaleCalibrationTool,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Action } from '@ngrx/store';
+import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
+import { initialSharedGraphicalTakeoffState, sharedGraphicalTakeoffReducer } from './shared-graphical-takeoff.reducer';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
   describe('setCanvasTool', () => {
@@ -89,76 +90,41 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
-  describe('setPendingCalibration', () => {
-    it('should set showAddImageNoProjectPopup to drawingID', () => {
-      const calibration = {
-        drawingId: 'drawingId',
-        scale: {
-          drawingLength: 12.34,
-          drawingUoM: { isMetric: true },
-          screenLength: 3.56,
-        } as PendingCalibrationScale,
-      };
-      const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
-
-      const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
-        initialSharedGraphicalTakeoffState,
-        action
-      );
-
-      expect(result.pendingCalibration).toEqual(calibration);
-    });
-
-    it('should set showAddImageNoProjectPopup to save and cancel callbacks', () => {
-      const calibration = {
-        saveCallback: () => {},
-        cancelCallback: () => {},
-        scale: {
-          drawingLength: 12.34,
-          drawingUoM: { isMetric: true },
-          screenLength: 3.56,
-        } as PendingCalibrationScale,
-      };
-      const action = SharedGraphicalTakeoffActions.setPendingCalibration({ calibration });
-
-      const result: SharedGraphicalTakeoffState = sharedGraphicalTakeoffReducer(
-        initialSharedGraphicalTakeoffState,
-        action
-      );
-
-      expect(result.pendingCalibration).toEqual(calibration);
-    });
-  });
-
   describe('setPendingCalibrationScale', () => {
-    it('should set pending calibration scale if pending calibration is set', () => {
+    it('should set pending calibration scale if canvas tool is scale calibration', () => {
       const pendingCalibrationScale = {
         drawingLength: 12.34,
         drawingUoM: { isMetric: true },
         screenLength: 3.56,
       } as PendingCalibrationScale;
+
       const result = sharedGraphicalTakeoffReducer(
         {
           ...initialSharedGraphicalTakeoffState,
-          pendingCalibration: {
-            drawingId: 'drawingId',
-            scale: {
-              drawingUoM: {
-                isMetric: false,
-              },
-              drawingLength: 12.34,
-            } as PendingCalibrationScale,
-          } as PendingCalibration,
+          canvasTool: {
+            name: scaleCalibrationToolName,
+            pendingCalibration: {
+              drawingId: 'drawingId',
+              scale: {
+                drawingUoM: {
+                  isMetric: false,
+                },
+                drawingLength: 12.34,
+              } as PendingCalibrationScale,
+            } as PendingCalibration,
+          } as ScaleCalibrationTool,
         },
         SharedGraphicalTakeoffActions.setPendingCalibrationScale({
           pendingCalibrationScale,
         })
       );
-      expect(result.pendingCalibration.scale).toBe(pendingCalibrationScale);
+
+      expect((result.canvasTool as ScaleCalibrationTool)?.pendingCalibration?.scale).toBe(pendingCalibrationScale);
     });
-    it('should not set pending calibration scale if pending calibration is not set', () => {
+
+    it('should not set pending calibration scale if canvas tool is not set', () => {
       const result = sharedGraphicalTakeoffReducer(
-        { ...initialSharedGraphicalTakeoffState, pendingCalibration: undefined },
+        { ...initialSharedGraphicalTakeoffState, canvasTool: undefined },
         SharedGraphicalTakeoffActions.setPendingCalibrationScale({
           pendingCalibrationScale: {
             drawingLength: 12.34,
@@ -167,7 +133,23 @@ describe('SharedGraphicalTakeoff Reducer', () => {
           } as PendingCalibrationScale,
         })
       );
-      expect(result.pendingCalibration?.scale).toBe(undefined);
+
+      expect((result.canvasTool as ScaleCalibrationTool)?.pendingCalibration?.scale).toBe(undefined);
+    });
+
+    it('should not set pending calibration scale if canvas tool is not scale calibration', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        { ...initialSharedGraphicalTakeoffState, canvasTool: { name: AnnotationGroupType.lengthTakeoff } },
+        SharedGraphicalTakeoffActions.setPendingCalibrationScale({
+          pendingCalibrationScale: {
+            drawingLength: 12.34,
+            drawingUoM: { isMetric: true },
+            screenLength: 3.56,
+          } as PendingCalibrationScale,
+        })
+      );
+
+      expect((result.canvasTool as ScaleCalibrationTool)?.pendingCalibration?.scale).toBe(undefined);
     });
   });
 
