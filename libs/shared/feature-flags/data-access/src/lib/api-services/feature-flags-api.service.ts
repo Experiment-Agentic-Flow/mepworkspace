@@ -24,8 +24,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
   featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
   featureLineItemAttachments$ = this.featureFlagsFacade.featureLineItemAttachments$;
-  featureLMP$ = this.featureFlagsFacade.featureLMP$;
-
   featureAutomaticFittings$ = this.featureFlagsFacade.featureAutomaticFittings$;
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
