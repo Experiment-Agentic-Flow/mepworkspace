@@ -348,7 +348,7 @@ export default class Decoration {
       this.bindDecoration(object, scale);
 
       if (object.type === 'line') {
-        object.sendToBack();
+        object.sendBackwards();
       }
     });
   }

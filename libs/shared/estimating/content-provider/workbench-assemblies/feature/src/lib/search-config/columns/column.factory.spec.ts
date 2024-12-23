@@ -38,11 +38,14 @@ describe('ColumnFactory', () => {
     testCases.forEach((testCase) => {
       it(`should provide translated column heading for column: ${testCase.dataField}`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        spyOn(transloco, 'selectTranslate')
-          .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-          .and.returnValue(of(''))
-          .withArgs(`columns.${testCase.dataField}`, jasmine.anything(), undefined)
-          .and.returnValue(of(testCase.dataField));
+        jest.spyOn(transloco, 'selectTranslate')
+        .mockImplementation((arg1, arg2, arg3) => {
+          if (arg1 === `columns.${testCase.dataField}` && arg2 !== undefined && arg3 === undefined) {
+            return of(testCase.dataField);
+          } else if (arg2 !== undefined && arg3 === undefined) {
+            return of('');
+          }
+        });
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
@@ -65,7 +68,7 @@ describe('ColumnFactory', () => {
   it(`should not leave active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
     subject.getColumns().subscribe();
@@ -79,11 +82,11 @@ describe('ColumnFactory', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
     subject.getColumns().subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });

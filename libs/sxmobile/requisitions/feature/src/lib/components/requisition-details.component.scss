@@ -7,16 +7,89 @@
 
 .requisition-container {
   overflow-x: hidden;
+
+  &-header {
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
 }
 
 .requisition-details {
   padding: 24px;
   background-color: $col_neutral_white;
   border-bottom: 1px solid $col_neutral_gray_1;
+  overflow-x: hidden;
+
+  .requisition-name-info {
+    display: flex;
+    align-items: center;
+
+    @media screen and (max-width: 767px) {
+      flex-direction: column;
+      align-items: start;
+      max-width: 100%;
+    }
+
+    .item-name {
+      font-size: 24px;
+      line-height: 36px;
+      font-weight: $font-weight-regular;
+      color: $col_trimble_brand_neutral_gray;
+      margin-bottom: 0;
+
+      @media screen and (max-width: 1024px) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+      }
+    }
+
+    .badge {
+      height: 21px;
+      margin-left: 10px;
+
+      @media screen and (max-width: 767px) {
+        margin-left: 0;
+        margin-top: 8px;
+        margin-bottom: 4px;
+      }
+    }
+  }
+
+  .project-description-container {
+    max-width: 100%;
+    overflow-x: hidden;
+
+    .item-description {
+      max-width: 100%;
+    }
+  }
+
+  .item-description-container {
+    + .item-description-container {
+      margin-top: 5px;
+    }
+
+    .item-description-value {
+      @media screen and (max-width: 1024px) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
 }
 
 .requisition-details-content {
   padding: 24px;
+  max-height: calc(100dvh - 262px);
+  overflow-y: auto;
+
+  @media screen and (min-width: 767px) {
+    max-height: calc(100dvh - 230px);
+  }
 
   .page-title {
     line-height: 38px;
@@ -35,11 +108,18 @@
     + .page-title {
       margin-top: 16px;
     }
+
+    .item-description {
+      + .item-description {
+        margin-top: 13px !important;
+      }
+    }
   }
 
   .item-description-container {
     .icon {
       margin-right: 8px;
+      min-width: 16px;
     }
 
     .item-description {
@@ -53,6 +133,8 @@
       font-size: $font-size-12;
       color: $col_trimble_brand_neutral_gray;
       line-height: 18px;
+      word-break: break-all;
+      min-width: 66px;
     }
   }
 }
@@ -83,13 +165,14 @@
 
   .product-image {
     margin-right: 15px;
-    max-width: 65px;
     min-width: 70px;
+    max-height: 70px;
 
     img {
       width: 100%;
       object-fit: contain;
       height: auto;
+      max-height: 70px;
     }
   }
 
