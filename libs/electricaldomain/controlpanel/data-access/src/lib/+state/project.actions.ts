@@ -40,5 +40,5 @@ export const deleteConnectionSuccess = createAction('[Delete Connection] Success
 export const deleteConnectionFailure = createAction('[Delete Connection] Failure', props<{error: any}>());
 
 export const requestCalculate = createAction('[Request Calculate] Trigger', props<{projectId: string, networkIds: string[]}>());
-export const requestCalculateSuccess = createAction('[Request Calculate] Success', props<{response: string}>());
+export const requestCalculateSuccess = createAction('[Request Calculate] Success', props<{projectId: string, response: string}>());
 export const requestCalculateFailure = createAction('[Request Calculate] Failure', props<{error: any}>());
