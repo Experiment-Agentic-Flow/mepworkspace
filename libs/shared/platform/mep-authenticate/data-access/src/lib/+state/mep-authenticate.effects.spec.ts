@@ -70,7 +70,7 @@ describe('MepAuthenticateEffects', () => {
 
   beforeEach(() => {
     tokenParserService = {
-      buildSessionToken: jasmine.createSpy('TokenParserService.buildSessionToken'),
+      buildSessionToken: jest.fn(),
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = {
@@ -82,7 +82,7 @@ describe('MepAuthenticateEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        EffectsModule.forRoot([]), 
+        EffectsModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -111,7 +111,7 @@ describe('MepAuthenticateEffects', () => {
       authenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
 
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const authEffects = TestBed.inject(MepAuthenticateEffects);
 
       const emits = [];
@@ -128,7 +128,7 @@ describe('MepAuthenticateEffects', () => {
     it('should log out', () => {
       actions$ = of(new MepAuthenticateActionTypes.LogoutProcessing('payload'));
       const credServiceStub = TestBed.inject(MepCredentialService);
-      const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
+      const logoutSpy = jest.spyOn(credServiceStub, 'logout').mockImplementation(() => of(true));
       const emissions = [];
 
       const authEffects = TestBed.inject(MepAuthenticateEffects);
@@ -151,11 +151,11 @@ describe('MepAuthenticateEffects', () => {
       mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
 
       const credentialsServiceStub = TestBed.inject(MepCredentialService);
-      spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
-      spyOnProperty(credentialsServiceStub, 'redirectUrl').and.returnValue('redirect_uri');
+      jest.spyOn(credentialsServiceStub, 'logoutUrl', 'get').mockReturnValue('logout-url');
+      jest.spyOn(credentialsServiceStub, 'redirectUrl', 'get').mockReturnValue('redirect_uri');
 
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       const subject = TestBed.inject(MepAuthenticateEffects);
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.LogoutSuccess({} as any) });
@@ -179,7 +179,7 @@ describe('MepAuthenticateEffects', () => {
     it('should get a sessions', () => {
       actions$ = of(new MepAuthenticateActionTypes.GetSession());
       const credServiceStub = TestBed.inject(MepCredentialService);
-      const isSessionValidSpy = spyOn(credServiceStub, 'isSessionValid').and.callFake(() => of({} as SessionToken));
+      const isSessionValidSpy = jest.spyOn(credServiceStub, 'isSessionValid').mockImplementation(() => of({} as SessionToken));
       const emissions = [];
 
       const authEffects = TestBed.inject(MepAuthenticateEffects);
@@ -193,7 +193,7 @@ describe('MepAuthenticateEffects', () => {
 
     it('should dispath an appropriate action when throws an error', () => {
       const mepCredentialService = TestBed.inject(MepCredentialService);
-      spyOn(mepCredentialService, 'isSessionValid').and.throwError({} as any);
+      jest.spyOn(mepCredentialService, 'isSessionValid').mockImplementation(()=> {throw {} as any});
       const mepAuthenticateEffects = TestBed.inject(MepAuthenticateEffects);
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.GetSession() });
@@ -210,10 +210,10 @@ describe('MepAuthenticateEffects', () => {
         accessToken: 'access-token',
       } as SessionToken;
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(token);      
+      mepAuthenticateFacade.sessionToken$ = of(token);
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'deleteSession').and.returnValue(of(true));
+      jest.spyOn(credServiceStub, 'deleteSession').mockReturnValue(of(true));
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.DeleteSession() });
 
@@ -222,7 +222,7 @@ describe('MepAuthenticateEffects', () => {
       expect(subject.deleteSession$).toBeObservable(
         hot('a', { a: new MepAuthenticateActionTypes.SessionDeleted() })
       );
-      expect(credServiceStub.deleteSession);      
+      expect(credServiceStub.deleteSession);
     });
 
     it('should dispath an appropriate action when throws an error', () => {
@@ -230,12 +230,12 @@ describe('MepAuthenticateEffects', () => {
         accessToken: 'access-token',
       } as SessionToken;
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(token);      
+      mepAuthenticateFacade.sessionToken$ = of(token);
 
       const mepCredentialService = TestBed.inject(MepCredentialService);
-      spyOn(mepCredentialService, 'deleteSession').and.returnValue(throwError(''));
+      jest.spyOn(mepCredentialService, 'deleteSession').mockReturnValue(throwError(''));
       const subject = TestBed.inject(MepAuthenticateEffects);
-      
+
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.DeleteSession() });
 
       expect(subject.deleteSession$).toBeObservable(
@@ -250,10 +250,10 @@ describe('MepAuthenticateEffects', () => {
       const sessionResponse = { accessToken } as SessionResponse;
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'getSession').and.returnValue(of(sessionResponse));
+      jest.spyOn(credServiceStub, 'getSession').mockReturnValue(of(sessionResponse));
 
       const sessionToken = { accessToken, name: 'Jane Doe' } as SessionToken;
-      (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => sessionToken);
+      (tokenParserService.buildSessionToken as jest.Mock).mockImplementation(() => sessionToken);
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.Authorize(accessToken) });
 
@@ -268,7 +268,7 @@ describe('MepAuthenticateEffects', () => {
       const accessToken = 'test-access-token';
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'getSession').and.returnValue(of(null));
+      jest.spyOn(credServiceStub, 'getSession').mockReturnValue(of(null));
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.Authorize(accessToken) });
 
@@ -292,10 +292,10 @@ describe('MepAuthenticateEffects', () => {
       const sessionResponse = { accessToken } as SessionResponse;
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'refreshAuthorizationSession').and.returnValue(of(sessionResponse));
+      jest.spyOn(credServiceStub, 'refreshAuthorizationSession').mockReturnValue(of(sessionResponse));
 
       const refreshedToken = { accessToken, name: 'Jane Doe' } as SessionToken;
-      (tokenParserService.buildSessionToken as jasmine.Spy).and.callFake(() => refreshedToken);
+      (tokenParserService.buildSessionToken as jest.Mock).mockImplementation(() => refreshedToken);
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.UpdateAccessToken(accessToken) });
 
@@ -318,7 +318,7 @@ describe('MepAuthenticateEffects', () => {
       const accessToken = 'test-access-token';
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'refreshAuthorizationSession').and.returnValue(of(null));
+      jest.spyOn(credServiceStub, 'refreshAuthorizationSession').mockReturnValue(of(null));
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.UpdateAccessToken(accessToken) });
 
@@ -336,7 +336,7 @@ describe('MepAuthenticateEffects', () => {
       mepAuthenticateFacade.validAuthentication$ = of(false);
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'loginAuthViaTpaas').and.returnValue(of({} as SessionToken));
+      jest.spyOn(credServiceStub, 'loginAuthViaTpaas').mockReturnValue(of({} as SessionToken));
 
       actions$ = hot('a', { a: new MepAuthenticateActionTypes.Login({} as any, {} as any) });
 
@@ -362,9 +362,7 @@ describe('MepAuthenticateEffects', () => {
   describe('automaticTokenRefresh$', () => {
     it('should ONLY refresh the access token when the time to expiry falls below the threshold of 5 minutes', fakeAsync(() => {
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine
-        .createSpy('refreshToken')
-        .and.returnValue(of({ idToken: 'refreshed-token' }));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({ idToken: 'refreshed-token' }));
 
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
@@ -398,9 +396,7 @@ describe('MepAuthenticateEffects', () => {
       actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine
-        .createSpy('refreshToken')
-        .and.returnValue(of({ expires: 'expiry-date' }));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({ expires: 'expiry-date' }));
 
       const subject = TestBed.inject(MepAuthenticateEffects);
       subject.automaticTokenRefresh$.subscribe();
@@ -430,7 +426,7 @@ describe('MepAuthenticateEffects', () => {
 
       let refreshAttempts = 0;
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.callFake(() =>
+      credentialsService.refreshToken = jest.fn(() =>
         throwError('token-refresh-failed').pipe(
           catchError((err) => {
             refreshAttempts++;
@@ -468,9 +464,7 @@ describe('MepAuthenticateEffects', () => {
       actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine
-        .createSpy('refreshToken')
-        .and.callFake(() => throwError('token-refresh-failed'));
+      credentialsService.refreshToken = jest.fn(() => throwError('token-refresh-failed'));
 
       const results = [];
       const subject = TestBed.inject(MepAuthenticateEffects);
@@ -499,9 +493,7 @@ describe('MepAuthenticateEffects', () => {
       actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine
-        .createSpy('refreshToken')
-        .and.returnValue(of({ idToken: 'refreshed-token', expires: 'expiry-date' }));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({ idToken: 'refreshed-token', expires: 'expiry-date' }));
 
       const results = [];
       const subject = TestBed.inject(MepAuthenticateEffects);
@@ -530,7 +522,7 @@ describe('MepAuthenticateEffects', () => {
       actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jasmine.createSpy('refreshToken').and.returnValue(of({}));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({}));
 
       const subject = TestBed.inject(MepAuthenticateEffects);
       subject.automaticTokenRefresh$.subscribe();
