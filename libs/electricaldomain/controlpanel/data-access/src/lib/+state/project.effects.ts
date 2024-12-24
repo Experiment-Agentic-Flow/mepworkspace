@@ -12,7 +12,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class ProjectEffects {
-
   getProject$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectActions.initializeProject),
@@ -21,7 +20,13 @@ export class ProjectEffects {
           map((response: Project) =>
             ProjectActions.initializeProjectSuccess({ projectId: action.projectId, project: response })
           ),
-          catchError((error) => of(ProjectActions.initializeProjectFailure({ error })))
+          catchError((errorResponse: HttpErrorResponse) =>
+            of(
+              ProjectActions.initializeProjectFailure({
+                error: `${errorResponse.status}: ${errorResponse.error}`,
+              })
+            )
+          )
         );
       })
     )
@@ -51,7 +56,11 @@ export class ProjectEffects {
             })
           ),
           catchError((errorResponse: HttpErrorResponse) =>
-            of(ProjectActions.initializeProjectCalculationFailure({ error: `${errorResponse.status}: ${errorResponse.error}` }))
+            of(
+              ProjectActions.initializeProjectCalculationFailure({
+                error: `${errorResponse.status}: ${errorResponse.error}`,
+              })
+            )
           )
         )
       )
@@ -169,7 +178,13 @@ export class ProjectEffects {
               response: response,
             })
           ),
-          catchError((error) => of(ProjectActions.requestCalculateFailure({ error })))
+          catchError((errorResponse: HttpErrorResponse) =>
+            of(
+              ProjectActions.requestCalculateFailure({
+                error: `${errorResponse.status}: ${errorResponse.error}`,
+              })
+            )
+          )
         );
       })
     )

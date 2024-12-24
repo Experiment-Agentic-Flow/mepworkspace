@@ -1,6 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECT_FEATURE_KEY, ProjectState} from './project.reducer';
-import { ComponentCalculationDictionary, Connection, NetworkCalculation, ViewComponent} from '../models/project.models';
 
 // Lookup the 'Supply' feature state managed by NgRx
 export const selectProjectState = createFeatureSelector<ProjectState>(PROJECT_FEATURE_KEY);
@@ -16,7 +15,7 @@ export const isRefreshed = createSelector(selectProjectState, (state: ProjectSta
 export const createdProject = createSelector(selectProjectState, (state: ProjectState) => state.createdProjectId);
 
 export const selectErrorMessage = createSelector(
-    selectProjectState,
-    ({ error }) => error
-  );
+  selectProjectState,
+  ({ error }) => error
+);
   

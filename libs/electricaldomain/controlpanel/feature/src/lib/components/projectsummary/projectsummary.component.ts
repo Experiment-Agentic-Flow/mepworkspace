@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ProjectFacade, Project, initializeProject, deleteComponent, ViewComponent, addComponent, requestCalculate, ComponentCalculationDictionary, IComponentCalculationDictionary, Connection, INetworkCalculationDictionary, NetworkCalculationDictionary, NetworkCalculation, initializeProjectCalculation } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade, Project, ViewComponent, Connection, INetworkCalculationDictionary, NetworkCalculationDictionary, NetworkCalculation } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as ProjectActions from 'libs/electricaldomain/controlpanel/data-access/src/lib/+state/project.actions';
@@ -12,6 +12,7 @@ import * as ProjectActions from 'libs/electricaldomain/controlpanel/data-access/
   styleUrls: ['./projectsummary.component.scss'],
 })
 export class ProjectSummaryComponent implements OnInit, OnDestroy {
+
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
     private route: ActivatedRoute, private readonly router: Router) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
