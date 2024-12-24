@@ -14,7 +14,6 @@ export abstract class FeatureFlagsApi {
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureDuplicateRowAuditTrail$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   featureHvacIndustry$: Observable<boolean>;
   featureHvacDynamicForms$: Observable<boolean>;
