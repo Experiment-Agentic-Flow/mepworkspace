@@ -40,12 +40,12 @@ export class SharedGraphicalTakeoffFacade {
   private readonly selectedEstimate = toSignal(this.estimatesApi.selectedEstimate$);
 
   constructor(
-    private readonly store: Store,
     private readonly actions$: Actions,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSerializer: AnnotationSerializer,
     private readonly estimatesApi: EstimatesApi,
-    private readonly featureFlagsApi: FeatureFlagsApi
+    private readonly featureFlagsApi: FeatureFlagsApi,
+    private readonly store: Store
   ) {}
 
   annotationsLoaded$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.annotationsLoaded));
@@ -467,7 +467,8 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   downloadActiveDrawing() {
-    this.store.dispatch(SharedGraphicalTakeoffActions.downloadActiveDrawing());
+    const annotationsInActiveDrawing = this.areAnnotationsHidden() ? undefined : this.loadedAnnotations();
+    this.store.dispatch(SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: annotationsInActiveDrawing }));
   }
 
   measurementSummary() {

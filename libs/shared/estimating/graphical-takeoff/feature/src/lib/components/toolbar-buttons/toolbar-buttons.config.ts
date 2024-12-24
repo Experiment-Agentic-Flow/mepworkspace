@@ -9,7 +9,6 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { downloadActiveDrawingToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -443,7 +442,7 @@ export class ToolbarButtonsConfig {
 
   readonly downloadActiveDrawing: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: downloadActiveDrawingToolName  }, false);
+      this.sharedGraphicalTakeoffFacade.downloadActiveDrawing();
     },
     isActive$: of(false),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),

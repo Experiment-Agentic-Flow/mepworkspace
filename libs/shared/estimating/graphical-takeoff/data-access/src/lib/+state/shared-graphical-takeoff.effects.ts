@@ -314,7 +314,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly toastService: MepToastService,
     private readonly translocoService: TranslocoService,
-    private store: Store<any>,
+    private store: Store<any>
   ) {}
 
   ngrxOnInitEffects(): Action {

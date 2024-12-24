@@ -159,6 +159,44 @@ export class AnnotationSerializer {
   }
 
   /**
+   * Creates a partial annotation group from the given ungrouped annotations (serialized fabric objects).
+   * @param annotations the ungrouped annotations to be grouped
+   */
+  group<TAnnotation extends Annotation = Annotation>(
+    annotations: UngroupedAnnotation<TAnnotation>[]
+  ): Partial<AnnotationGroup<TAnnotation>> {
+    const group: Partial<AnnotationGroup<TAnnotation>> = {};
+
+    group.annotations = annotations?.map((annotation) => {
+      if (!annotation) {
+        return null;
+      }
+
+      group.sourceName = annotation.sourceName;
+
+      if (annotation.angle && !isNaN(annotation.angle)) {
+        annotation.angle %= 360;
+      }
+
+      this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
+        group[key] = annotation[key];
+      });
+
+      if (!group.user) {
+        group.user = { name: annotation.userName, id: annotation.userId };
+      }
+
+      if (annotation.path) {
+        (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
+      }
+
+      return annotation;
+    });
+
+    return group;
+  }
+
+  /**
    * @returns annotations from the given group where each annotation contains the common group level properties
    */
   ungroup<TAnnotation extends Annotation = Annotation>(

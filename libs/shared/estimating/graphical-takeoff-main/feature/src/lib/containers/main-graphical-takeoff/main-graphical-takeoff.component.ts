@@ -56,7 +56,6 @@ import {
   CanvasNavigationToolbarComponent,
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
-  ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   KeyboardShortcutData,
   MainGraphicalTakeoffToolbarComponent,
@@ -68,7 +67,6 @@ import {
   CanvasCommand,
   CanvasToolSource,
   LinkType,
-  downloadActiveDrawingToolName,
   patternSearchToolName
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
@@ -354,7 +352,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingsApi: DrawingsApi,
     private drawingViewsApi: DrawingViewsApi,
     private estimatesApi: EstimatesApi,
-    private exportService: ExportService,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
@@ -413,14 +410,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
-      }
-    });
-
-    effect(() => {
-      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
-      if (tool?.name === downloadActiveDrawingToolName ) {
-        this.downloadActiveDrawing();
-        return;
       }
     });
   }
@@ -1057,22 +1046,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.sharedGraphicalTakeoffApi.setSplitMode(false);
-  }
-
-  private async downloadActiveDrawing() {
-    const annotationsInActiveDrawing = this.sharedGraphicalTakeoffApi.areAnnotationsHidden()
-      ? undefined
-      : await firstValueFrom(this.filteredAnnotationGroups$);
-
-    this.exportService
-      .exportDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing)
-      .then(() => {
-        this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
-      })
-      .catch((err) => {
-        this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-      });
-    this.sharedGraphicalTakeoffFacade.resetActiveTool();
   }
 
   toggleAdderMode(state: boolean): void {

@@ -72,9 +72,6 @@ export type PatternSearchTool = { name: typeof patternSearchToolName } & (
 export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
 export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
 
-export const downloadActiveDrawingToolName = 'downloadActiveDrawing';
-export type DownloadActiveDrawingTool = { name: typeof downloadActiveDrawingToolName };
-
 export const scaleCalibrationToolName = 'scaleCalibration';
 export type ScaleCalibrationTool = { name: typeof scaleCalibrationToolName };
 
@@ -104,4 +101,3 @@ export type CanvasTool =
   | ManualDrawingAlignTool
   // other
   | ScaleCalibrationTool
-  | DownloadActiveDrawingTool;
