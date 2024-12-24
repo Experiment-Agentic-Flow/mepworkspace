@@ -1,10 +1,10 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { CableEntity, CableThermalInsulation, CableThermalInsulationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorInEnglish } from "../../../../../../common/data-access/src/lib/common.functions";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
-import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
-import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { setDistance, setOverrideCi, setShouldOverrideCi } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
+import { CableEntity, CableThermalInsulation, CableThermalInsulationOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
   selector: 'mep-cable-distance',
@@ -112,7 +112,7 @@ export class CableDistanceComponent implements OnInit {
     this.isValid.emit(IsValid);
   }
 
-  numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+  numberValidationErrorInEnglish(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
+    return numberValidationErrorInEnglish(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
   }
 }
