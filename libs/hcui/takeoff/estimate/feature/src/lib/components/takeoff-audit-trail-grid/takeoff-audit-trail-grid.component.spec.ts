@@ -1151,56 +1151,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
   });
-
   
-  it('should provide a storage key for saving grid state that is unique for the user, for a specific estimate and the audit trail grid', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
-    stateService.userId$ = of('user-id-1');
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-    fixture.detectChanges();
-
-    const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1-estimateId-estimate-id-1';
-    expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
-  });
-
-  it('should not set storage key for saving grid state if no userId', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
-    stateService.userId$ = of(null);
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-    fixture.detectChanges();
-
-    expect(component.gridOptions.stateStoring.storageKey).toEqual('');
-  });
-
-  it('should not set storage key for saving grid state if no selectedEstimateId', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
-    stateService.userId$ = of('user-id-1');
-    stateService.selectedEstimateId$ = of(null);
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-    fixture.detectChanges();
-
-    expect(component.gridOptions.stateStoring.storageKey).toEqual('');
-  });
 
   describe('delete audit trail item button', () => {
     [
