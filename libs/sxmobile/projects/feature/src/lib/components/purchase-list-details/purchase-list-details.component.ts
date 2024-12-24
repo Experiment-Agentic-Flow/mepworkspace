@@ -21,6 +21,7 @@ import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
 import { combineLatest } from 'rxjs';
+import { FilterType } from "../../../../../model/src/lib/enums/filter-type.enum";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -306,7 +307,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handleDropdownBtnClick(item: FacetsItem[], dropdownId: string) {
+  handleDropdownBtnClick(item: FacetsItem[], dropdownId: FilterType) {
     this.updateFacets = {
       updateCommodity: false,
       updateMaterial: false,

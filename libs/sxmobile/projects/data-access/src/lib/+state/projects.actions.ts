@@ -11,6 +11,7 @@ import {
   UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -103,7 +104,7 @@ export const resetSearchText = createAction('[Projects] Reset search text');
 
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
-  props<{ items: FacetsItem[]; dropdownId: string }>()
+  props<{ items: FacetsItem[]; dropdownId: FilterType }>()
 );
 
 export const toggleDropdownOptions = createAction(
