@@ -33,7 +33,6 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
-  isAttachmentsSliderOpened$: Observable<boolean>;
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
@@ -63,8 +62,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
-
-    this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
 
     this.stateService.selectedEstimateId$
       .pipe(
@@ -150,21 +147,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowAttachments(_: any) {
-    // add logic to provide estimate line item data to slider panel
-    this.stateService.toggleAttachmentsSlider(true);
-  }
-
-  onCancelForm() {
-    this.stateService.toggleAttachmentsSlider(false);
-  }
-
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {
       this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     }
 
-    this.stateService.toggleAttachmentsSlider(false);
     this.alive = false;
   }
 

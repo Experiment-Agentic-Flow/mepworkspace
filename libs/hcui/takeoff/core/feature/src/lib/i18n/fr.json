@@ -38,8 +38,5 @@
     "hrs": "hrs",
     "laborValidationMessage": "La main d'œuvre doit un nombre supérieur ou égal à 0.00",
     "laborUnitValidationMessage": "L'Unité Main d'œuvre doit être un nombre supérieur à 0"
-  },
-  "auditTrailAttachments": {
-    "title": "Pièces jointes"
   }
 }

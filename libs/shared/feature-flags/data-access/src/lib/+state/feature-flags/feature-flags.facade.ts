@@ -19,7 +19,6 @@ export class FeatureFlagsFacade {
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DuplicateRowAuditTrail ?? false)
   );
-  featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments ?? false));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP ?? false));
 
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings ?? false));
@@ -35,7 +34,7 @@ export class FeatureFlagsFacade {
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_Calculations_State_Machine ?? false)
   );
-  
+
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals ?? false));
 
