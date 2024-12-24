@@ -15,6 +15,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -130,7 +131,7 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
-  applyDropdownFilter(items: FacetsItem[], dropdownId: string) {
+  applyDropdownFilter(items: FacetsItem[], dropdownId: FilterType) {
     this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
   }
 
