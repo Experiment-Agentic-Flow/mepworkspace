@@ -254,6 +254,79 @@ describe('AnnotationSerializer', () => {
     });
   });
 
+  describe('group()', () => {
+    it('should return undefined annotation if annotations cannot be parsed', () => {
+      const result = annotationSerializer.group(undefined);
+      expect(result).toEqual({"annotations": undefined});
+    });
+
+    it('should set the sourceName on the annotation group', () => {
+      const result = annotationSerializer.group([{ sourceName: 'test Source' }] as UngroupedAnnotation[]);
+
+      expect(result.sourceName).toEqual('test Source');
+    });
+
+    describe('angle', () => {
+      [
+        { existing: 90 * 0, expected: 90 * 0 },
+        { existing: 90 * 1, expected: 90 * 1 },
+        { existing: 90 * 2, expected: 90 * 2 },
+        { existing: 90 * 3, expected: 90 * 3 },
+        { existing: 90 * 4, expected: 90 * 0 },
+        { existing: 90 * 5, expected: 90 * 1 },
+        { existing: 90 * 235, expected: 90 * 3 },
+        { existing: 90 * -1, expected: 90 * -1 },
+        { existing: 90 * -2, expected: 90 * -2 },
+        { existing: 90 * -3, expected: 90 * -3 },
+        { existing: 90 * -4, expected: 90 * 0 },
+        { existing: 90 * -5, expected: 90 * -1 },
+        { existing: undefined, expected: undefined },
+      ].forEach((testCase) =>
+        it(`should reduce angle ${testCase.existing} to ${testCase.expected}`, () => {
+          const result = annotationSerializer.group([
+            {
+              angle: testCase.existing,
+            },
+          ] as UngroupedAnnotation[]);
+          if (testCase.expected == undefined) expect(result.annotations[0].angle).toBeUndefined();
+          else expect(result.annotations[0].angle).toBeCloseTo(testCase.expected);
+        })
+      );
+    });
+
+    describe('user', () => {
+      it('should be set group.user from annotation when you call group and group.user is undefined', () => {
+        const result = annotationSerializer.group([
+          {
+            id: '1',
+            userName: 'username1',
+          },
+          {
+            id: '2',
+            userName: 'username2',
+          },
+        ] as UngroupedAnnotation[]);
+
+        expect(result.user.name).toEqual('username1');
+      });
+    });
+
+    it('should set the highlighterPath property for free hand highlighter annotation', () => {
+      const result = annotationSerializer.group([
+        {
+          id: '1',
+          path: [
+            ['M', 15.267, 45.785],
+            ['L', 742.359, 754.324, 985.759],
+          ],
+        },
+      ] as UngroupedAnnotation[]);
+
+      const annotation = result.annotations[0] as FreehandHighlighterAnnotation;
+      expect(annotation.highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
+    });
+  });
+
   describe('ungroup()', () => {
     it('should set group properties to each annotation', () => {
       const result = annotationSerializer.ungroup({

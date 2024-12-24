@@ -1517,15 +1517,32 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('downloadActiveDrawing()', () => {
-    it('should dispatch action to download active drawing', () => {
+    it('should dispatch action to download active drawing with ungrouped annotations', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
 
+      jest.spyOn(facade, 'areAnnotationsHidden').mockImplementation(() => false);
+      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => [{ id: '1' }] as UngroupedAnnotation[]);
+
       facade.downloadActiveDrawing();
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: [{ id: '1' }] as UngroupedAnnotation[]}));
+    });
+
+    it('should dispatch action to download active drawing with ungrouped annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      jest.spyOn(facade, 'areAnnotationsHidden').mockImplementation(() => true);
+      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => [{ id: '1' }] as UngroupedAnnotation[]);
+
+      facade.downloadActiveDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing(undefined));
     });
   });
 

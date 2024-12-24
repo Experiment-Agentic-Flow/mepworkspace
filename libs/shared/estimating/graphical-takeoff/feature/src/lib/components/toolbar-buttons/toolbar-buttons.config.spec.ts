@@ -2683,9 +2683,8 @@ describe('ToolbarButtonsConfig', () => {
 
       config.downloadActiveDrawing.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith({ name: 'downloadActiveDrawing' }, false);
+      expect(sharedGraphicalTakeoffFacade.downloadActiveDrawing).toHaveBeenCalled();
     });
-    ``;
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);

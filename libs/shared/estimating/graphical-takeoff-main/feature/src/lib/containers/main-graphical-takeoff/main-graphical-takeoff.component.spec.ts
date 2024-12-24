@@ -74,7 +74,6 @@ import {
   CanvasNavigationToolbarComponent,
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
-  ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
   KeyboardShortcutData,
@@ -136,7 +135,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
-  let exportService: ExportService;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
@@ -255,10 +253,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
-
-    exportService = MockService(ExportService);
-    spyOnAllFunctions(exportService);
-    jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => Promise.resolve());
 
     multiWindowService = MockService(MultiWindowService);
     jest.spyOn(multiWindowService, 'onMessage').mockReturnValue(EMPTY as Observable<Message>);
@@ -512,7 +506,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: ExportService, useValue: exportService },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
@@ -639,50 +632,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.isOpenAddImage).toBeTrue();
-    });
-
-    describe('downloadActiveDrawing', () => {
-      it('should export the active drawing with filtered annotations if annotations are NOT hidden', (done) => {
-        const toolSignal = signal(undefined as CanvasTool);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
-
-        const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-        annotationsFacade.annotationGroups$ = annotationGroups$;
-        jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(false);
-
-        createComponent();
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        toolSignal.set({ name: 'downloadActiveDrawing' } as CanvasTool);
-        fixture.detectChanges();
-
-        jest.runAllTimers();
-
-        setTimeout(() => {
-          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-          expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
-          done();
-        });
-      });
-
-      it('should export the active drawing without any annotations if annotations are hidden', () => {
-        const toolSignal = signal(undefined as CanvasTool);
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
-
-        let resolvePromise;
-        const promise = new Promise<void>((resolve) => {
-          resolvePromise = resolve;
-        });
-        jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => promise);
-        jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(true);
-
-        createComponent();
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        toolSignal.set({ name: 'downloadActiveDrawing' } as CanvasTool);
-        fixture.detectChanges();
-
-        expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-        expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
-      });
     });
   });
 
