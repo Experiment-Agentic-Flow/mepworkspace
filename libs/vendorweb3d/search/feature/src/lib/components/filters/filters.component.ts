@@ -6,6 +6,7 @@ import {
   Filters,
   DEFAULT_FILTER_VALUE,
   FERGUSON_FEATURED_LABEL,
+  MIN_OPTIONS_TO_ENABLE_FILTER,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -22,6 +23,14 @@ export class FiltersComponent implements OnInit {
   filtersData: FilterData[];
   showClearBtn = false;
   fergusonFilter = false;
+  defaultFilters: Filters = {
+    categories: [],
+    manufacturers: [],
+    materials: [],
+    installTypes: [],
+    productTypes: [],
+  };
+  readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   private unsubscribe = new Subject<void>();
 
   constructor(
@@ -38,7 +47,16 @@ export class FiltersComponent implements OnInit {
 
   subscribeToFiltersData(): void {
     this.searchFacade.filtersData$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersData) => {
-      this.filtersData = this.filtersAdapter(filtersData);
+      const filters = filtersData || this.defaultFilters;
+
+      if (!filtersData) {
+        const routeParams = Object.keys(this.activatedRoute.snapshot.queryParams);
+        const hasSavedParams = FILTERS_TYPES.some((filterParam) => routeParams.includes(filterParam));
+
+        hasSavedParams && this.clearFilters();
+      }
+
+      this.filtersData = this.filtersAdapter(filters);
     });
   }
 
@@ -85,10 +103,10 @@ export class FiltersComponent implements OnInit {
   }
 
   private createFilterItems(capitalizedKey: string, items: string[]): FilterItem[] {
-    const data: FilterItem[] = items.map((item: string) => ({
-      key: item,
-      field: item,
-      value: `${capitalizedKey}: ${item}`,
+    const data: FilterItem[] = items.map((item: any) => ({
+      key: item.value,
+      field: item.value,
+      value: `${capitalizedKey}: ${item.value}`,
     }));
 
     data.unshift({

@@ -52,8 +52,4 @@ export class Vendorweb3dSearchFacade {
   setFiltersState(filtersState: FiltersState): void {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
-
-  loadFilters(): void {
-    this.store.dispatch(SearchActions.loadFiltersData());
-  }
 }
