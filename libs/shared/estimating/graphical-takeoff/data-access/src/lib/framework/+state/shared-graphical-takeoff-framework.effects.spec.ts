@@ -25,7 +25,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { ExportService } from '../../services/export.service';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';

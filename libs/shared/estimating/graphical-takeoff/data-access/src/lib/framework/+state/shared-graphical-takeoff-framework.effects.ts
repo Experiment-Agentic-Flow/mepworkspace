@@ -20,7 +20,7 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
 import ActiveCanvas from './active-canvas';
-import { ExportService } from '../../services/export.service';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
