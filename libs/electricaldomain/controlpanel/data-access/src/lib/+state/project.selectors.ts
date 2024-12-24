@@ -16,6 +16,6 @@ export const createdProject = createSelector(selectProjectState, (state: Project
 
 export const selectErrorMessage = createSelector(
   selectProjectState,
-  ({ error }) => error
+  (state: ProjectState) => state?.error
 );
   
