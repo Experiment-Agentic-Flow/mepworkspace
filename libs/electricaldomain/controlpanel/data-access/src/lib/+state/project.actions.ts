@@ -1,6 +1,5 @@
 import { createAction, props } from '@ngrx/store';
 import { Project, ProjectCalculation } from '../models/project.models';
-import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const initPage = createAction('[Project Page] Init'); //TODO: Check if this can be removed too.
 export const initializeProject = createAction('[Initialize Project] Initialize', props<{projectId: string}>());
