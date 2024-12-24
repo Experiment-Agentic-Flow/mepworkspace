@@ -174,8 +174,7 @@ export class ProjectEffects {
         return this.createEventService.calculateProject(action.projectId, action.networkIds).pipe(
           map((response: string) =>
             ProjectActions.requestCalculateSuccess({
-              projectId: action.projectId,
-              response: response,
+              response: response
             })
           ),
           catchError((errorResponse: HttpErrorResponse) =>
