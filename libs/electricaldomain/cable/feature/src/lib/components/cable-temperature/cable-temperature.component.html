@@ -45,11 +45,11 @@ cableThermalSettingsOptions!.shouldOverrideCa !== undefined && cableThermalSetti
   <!-- Validations -->
   <div *ngIf="!isValidTemperature" class="validationError">
     {{
-    numberValidationError(cableThermalSettingsOptions!.isInGround === false ?'Ambient Temperature' : 'Ground
+    numberValidationErrorInEnglish(cableThermalSettingsOptions!.isInGround === false ?'Ambient Temperature' : 'Ground
     Temperature', true, '°C', cableThermalSettingsOptions!.temperature!)
     }}
   </div>
   <div *ngIf="!isValidOverrideCa" class="validationError">
-    {{ numberValidationError('Override Ca', false, '°C', cableThermalSettingsOptions!.overrideCa!) }}
+    {{ numberValidationErrorInEnglish('Override Ca', false, '°C', cableThermalSettingsOptions!.overrideCa!) }}
   </div>
 </div>

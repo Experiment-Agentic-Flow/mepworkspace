@@ -99,14 +99,14 @@ export const countDecimals = (value: number): number => {
 };
 
 /**
- * Creates the proper validation error message for value of type number based on the numberOptions.
+ * Creates the proper English validation error message for value of type number based on the numberOptions.
  * @param propertyName
  * @param includePropertyMeasurementUnit
  * @param propertyMeasurementUnit
  * @param numberOptions
- * @returns the proper validation error message for value of type number based on the numberOptions.
+ * @returns the proper English validation error message for value of type number based on the numberOptions.
  */
-export const numberValidationError = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
+export const numberValidationErrorInEnglish = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
   var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
 
   var typeText = "";
@@ -126,16 +126,16 @@ export const numberValidationError = (propertyName: string, includePropertyMeasu
 };
 
 /**
-* Creates the proper validation error message for value of type integer number based on the numberOptions.
+* Creates the proper localized validation error message for value of type number based on the numberOptions.
 * @param propertyName
 * @param value
 * @param includePropertyMeasurementUnit
 * @param propertyMeasurementUnit
 * @param numberOptions
 * @param translocoService
-* @returns the proper validation error message for value of type integer number based on the numberOptions.
+* @returns the proper localized validation error message for value of type number based on the numberOptions.
 */
-export const numberIntegerValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
+export const numberValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
   translocoService: TranslocoService): string => {
   if (!Number.isInteger(value)) {
     // (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0), checks if the number must be an integer.

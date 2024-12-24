@@ -1,9 +1,9 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { CableEntity, InGroundProperties, InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorInEnglish } from "../../../../../../common/data-access/src/lib/common.functions";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
-import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
 import { setDepthOfLay, setOverrideCd, setShouldOverrideCd } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { CableEntity, InGroundProperties, InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
   selector: 'mep-cable-depth-of-lay',
@@ -84,7 +84,7 @@ export class CableDepthOfLayComponent implements OnInit {
     this.isValid.emit(IsValid);
   }
 
-  numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+  numberValidationErrorInEnglish(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
+    return numberValidationErrorInEnglish(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
   }
 }
