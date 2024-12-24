@@ -4,7 +4,6 @@
     [gridStoreKey]="gridStoreKey"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (selectedItemId)="onSelectItemId($event)"
-    (showAttachments)="onShowAttachments($event)"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
@@ -44,12 +43,6 @@
     [(isOpen)]="isReplaceTakeoffPanelOpen"
     (replacementSuccess)="onReplacementSuccess()"
   ></mep-takeoff-replace-item>
-
-  <mep-takeoff-audit-trail-attachments
-    id="takeoffAuditTrailAttachments"
-    [isSliderOpened]="isAttachmentsSliderOpened$ | async"
-    (formCanceled)="onCancelForm()"
-  ></mep-takeoff-audit-trail-attachments>
 
   <mep-edit-assembly-panel *ngIf="isEditTakeoffPanelOpen" [editItem]="editItem"></mep-edit-assembly-panel>
 </div>
