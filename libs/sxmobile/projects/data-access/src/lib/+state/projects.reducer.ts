@@ -294,8 +294,7 @@ export const projectsReducer = createReducer(
     const initialLoad = state.filterState.every(item => item.type === null);
     if (initialLoad) {
       filterTypes.forEach(filterType => {
-        const filter = mapFacets(action.products?.facets[filterType]);
-        facets[filterType] = filter;
+        facets[filterType] = mapFacets(action.products?.facets[filterType]);
       });
     } else {
       filterTypes.forEach(filterType => {
@@ -303,9 +302,10 @@ export const projectsReducer = createReducer(
         if (index > -1) {
           const shouldUpdate = state.filterState[index].shouldUpdate;
           if (shouldUpdate) {
-            const filter = mapFacets(action.products?.facets[filterType]);
-            facets[filterType] = filter;
+            facets[filterType] = mapFacets(action.products?.facets[filterType]);
           }
+        } else {
+          facets[filterType] = mapFacets(action.products?.facets[filterType]);
         }
       });
     }
