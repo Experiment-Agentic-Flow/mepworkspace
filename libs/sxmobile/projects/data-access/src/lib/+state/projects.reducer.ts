@@ -105,24 +105,20 @@ export const initialState: SxmobileProjectsState = {
   },
   filterState: [
     {
-      type: FilterType.Search,
-      shouldUpdate: false,
+      type: null,
+      shouldUpdate: true,
     },
     {
       type: null,
-      shouldUpdate: false,
+      shouldUpdate: true,
     },
     {
       type: null,
-      shouldUpdate: false,
+      shouldUpdate: true,
     },
     {
       type: null,
-      shouldUpdate: false,
-    },
-    {
-      type: null,
-      shouldUpdate: false,
+      shouldUpdate: true,
     },
   ],
   activeMainRoute: null,
@@ -265,7 +261,7 @@ export const projectsReducer = createReducer(
     }
     for (let i = 0; i < filterState.length; i++) {
       if (filterState[i].type) {
-        const shouldUpdate = filterState.length - 1 === i ? true : (index === -1 ? (i > nextAvailableIndex) : (i > index));
+        const shouldUpdate = index === -1 ? (i > nextAvailableIndex) : (i > index);
         filterState[i] = { ...filterState[i], shouldUpdate };
       }
     }
@@ -293,29 +289,25 @@ export const projectsReducer = createReducer(
     selectedProduct: product,
   })),
   on(projectsActions.loadProductsSuccess, (state, action) => {
-    let commodity;
-    let material;
-    let size;
-    let manufacturer;
-    if (action.updateFacets.updateCommodity) {
-      commodity = mapFacets(action.products?.facets?.commodity);
+    const facets = { ...state.facets };
+    const filterTypes = Object.values(FilterType);
+    const initialLoad = state.filterState.every(item => item.type === null);
+    if (initialLoad) {
+      filterTypes.forEach(filterType => {
+        const filter = mapFacets(action.products?.facets[filterType]);
+        facets[filterType] = filter;
+      });
     } else {
-      commodity = state.facets?.commodity;
-    }
-    if (action.updateFacets.updateMaterial) {
-      material = mapFacets(action.products?.facets?.material);
-    } else {
-      material = state.facets?.material;
-    }
-    if (action.updateFacets.updateSize) {
-      size = mapFacets(action.products?.facets?.size);
-    } else {
-      size = state.facets?.size;
-    }
-    if (action.updateFacets.updateManufacturer) {
-      manufacturer = mapFacets(action.products?.facets?.manufacturer);
-    } else {
-      manufacturer = state.facets?.manufacturer;
+      filterTypes.forEach(filterType => {
+        const index = state.filterState.findIndex(item => item.type === filterType);
+        if (index > -1) {
+          const shouldUpdate = state.filterState[index].shouldUpdate;
+          if (shouldUpdate) {
+            const filter = mapFacets(action.products?.facets[filterType]);
+            facets[filterType] = filter;
+          }
+        }
+      });
     }
     return {
       ...state,
@@ -327,12 +319,7 @@ export const projectsReducer = createReducer(
             ? action.products?.items ?? []
             : [...state.products.items, ...(action.products?.items ?? [])],
       },
-      facets: {
-        commodity,
-        material,
-        size,
-        manufacturer,
-      },
+      facets,
     };
   }),
   on(projectsActions.refreshProducts, (state) => ({
