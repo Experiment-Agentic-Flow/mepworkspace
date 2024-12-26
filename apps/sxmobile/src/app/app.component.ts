@@ -89,7 +89,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeOnQuickListItemCount();
     this.navigationFacade.setIsSidebarExpanded(false);
     this.keepSearchValueOnRefresh();
-    this.resetRequisitionsHandler();
+
+    this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe(() => {
+      if (!this.isRequisitionRoute()) {
+        this.requisitionsFacade.setActiveTabId(requisitionTabsConst.Submitted.id);
+      }
+    });
   }
 
   ngAfterViewInit() {
