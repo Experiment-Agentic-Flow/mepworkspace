@@ -4,6 +4,7 @@ import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
+import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-requisitions',
@@ -16,20 +17,20 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   showSpinner: boolean;
   tabs = [
     {
-      id: 1,
+      id: requisitionTabsConst.Submitted.id,
       label: RequisitionStatuses.Submitted,
     },
     {
-      id: 2,
+      id: requisitionTabsConst.Approved.id,
       label: RequisitionStatuses.Approved,
     },
     {
-      id: 3,
+      id: requisitionTabsConst.Rejected.id,
       label: RequisitionStatuses.Rejected,
     },
   ];
   paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 25 };
-  activeTabId: number = 1;
+  activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
 
@@ -42,8 +43,6 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
-    this.loadRequisitions();
-
     this.requisitionsFacade.isRequisitionsLoadSuccess$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -57,6 +56,11 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
         tap(() => (this.showSpinner = false))
       )
       .subscribe();
+
+    this.requisitionsFacade.getActiveTabId$.pipe(takeUntil(this.unsubscribe$)).subscribe((tabId: number) => {
+      this.activeTabId = tabId ?? requisitionTabsConst.Submitted.id;
+      this.loadRequisitionsHandler(this.activeTabId);
+    });
   }
 
   ngOnDestroy() {
@@ -66,7 +70,10 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   onTabChange(index: number) {
     this.activeTabId = index;
+    this.requisitionsFacade.setActiveTabId(index);
+  }
 
+  loadRequisitionsHandler(index: number) {
     const selectedTab = this.tabs.find((tab) => tab.id === index);
 
     if (selectedTab) {
