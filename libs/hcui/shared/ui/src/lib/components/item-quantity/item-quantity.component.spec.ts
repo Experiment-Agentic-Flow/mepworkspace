@@ -63,7 +63,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should emit measureTypeChanged when the onMeasureTypeChanged is called', () => {
-    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+    const measureSpy = jest.spyOn(component.measureTypeChanged, 'emit');
 
     component.onMeasureTypeChanged('test');
 
@@ -96,9 +96,9 @@ describe('ItemQuantityComponent', () => {
 
   it('should reset the quantity when resetForm() is called', () => {
     component.quantityNumericRepresentation = 2;
-    const quantitySetValueSpy = spyOn(component.quantity, 'setValue');
+    const quantitySetValueSpy = jest.spyOn(component.quantity, 'setValue');
 
-    const resetSpy = spyOn(component.quantityForm, 'reset');
+    const resetSpy = jest.spyOn(component.quantityForm, 'reset');
     component.resetForm();
 
     expect(resetSpy).toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should emit a quantity edited event with user input value when the form is valid and quantity value is not null', () => {
-    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+    const quantityEditedSpy = jest.spyOn(component.quantityEdited, 'emit');
 
     component.quantityNumericRepresentation = 123;
     component.quantity.setValue(123);
@@ -116,7 +116,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should not emit a quantity edited event when the form is not valid', () => {
-    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+    const quantityEditedSpy = jest.spyOn(component.quantityEdited, 'emit');
 
     component.quantity.setValue(99999999999999999999999);
     component.emitValue();
@@ -125,7 +125,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should emit 0 when the quantity value is null', () => {
-    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+    const quantityEditedSpy = jest.spyOn(component.quantityEdited, 'emit');
 
     component.quantity.setValue(null);
     component.emitValue();
@@ -156,7 +156,7 @@ describe('ItemQuantityComponent', () => {
         },
       };
 
-      const quantityInputSpy = spyOn(component.quantityInput.instance, 'focus');
+      const quantityInputSpy = jest.spyOn(component.quantityInput.instance, 'focus');
       component.setFocus();
 
       expect(quantityInputSpy).toHaveBeenCalled();
@@ -165,7 +165,7 @@ describe('ItemQuantityComponent', () => {
 
   describe('onClearButtonClicked()', () => {
     it('should call clearQuantityInput() to reset takeoff and remove annotations', () => {
-      const clearInputSpy = spyOn(component, 'clearQuantityInput');
+      const clearInputSpy = jest.spyOn(component, 'clearQuantityInput');
       component.onClearButtonClicked();
       expect(clearInputSpy).toHaveBeenCalled();
     });
@@ -174,7 +174,7 @@ describe('ItemQuantityComponent', () => {
   describe('onValueChanged', () => {
     it('should blank the quantity field when the value is cleared', () => {
       const valueChangedArgs = { value: null, previousValue: 123 };
-      component.quantity.setValue = jasmine.createSpy('setValue');
+      component.quantity.setValue = jest.fn().mockName('setValue');
       component.onValueChanged(valueChangedArgs);
 
       expect(component.quantity.setValue).toHaveBeenCalledWith(undefined);
@@ -182,7 +182,7 @@ describe('ItemQuantityComponent', () => {
 
     it('should blank the quantity field by default when the value is 0', () => {
       const valueChangedArgs = { value: null, previousValue: 123 };
-      component.quantity.setValue = jasmine.createSpy('setValue');
+      component.quantity.setValue = jest.fn().mockName('setValue');
       component.onValueChanged(valueChangedArgs);
 
       expect(component.quantity.setValue).toHaveBeenCalledWith(undefined);
@@ -201,7 +201,7 @@ describe('ItemQuantityComponent', () => {
         value: 123,
         event: {}, // Set when value change is due to user event
       };
-      const emitValueSpy = spyOn(component, 'emitValue');
+      const emitValueSpy = jest.spyOn(component, 'emitValue');
 
       component.onValueChanged(valueChangedArgs);
       expect(emitValueSpy).toHaveBeenCalled();
@@ -212,7 +212,7 @@ describe('ItemQuantityComponent', () => {
         value: 123,
         event: null,
       };
-      const emitValueSpy = spyOn(component, 'emitValue');
+      const emitValueSpy = jest.spyOn(component, 'emitValue');
 
       component.onValueChanged(valueChangedArgs);
       expect(emitValueSpy).not.toHaveBeenCalled();
@@ -257,11 +257,11 @@ describe('ItemQuantityComponent', () => {
 
   it('should show a translated range validation error message when quantity entered is not in range', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('itemQuantity.quantityValidationRangeMessage', undefined, 'en')
-      .and.returnValue('translated-quantityValidationRangeMessage');
+    translocoService.translate = jest.fn().mockName
+      ('translate')
+      .mockReturnValue('')
+      .mockImplementation((arg) =>'itemQuantity.quantityValidationRangeMessage')
+      .mockReturnValue('translated-quantityValidationRangeMessage');
     component.quantityForm.get('quantity').markAsTouched();
     component.allowZeroQuantity = false;
     component.quantity.setValue(-99999999999999999999999);
@@ -270,7 +270,7 @@ describe('ItemQuantityComponent', () => {
     const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'))
       .nativeElement as HTMLElement;
 
-    expect(quantityErrorDiv.innerText).toContain('translated-quantityValidationRangeMessage');
+    expect(quantityErrorDiv.innerHTML).toContain('translated-quantityValidationRangeMessage');
   });
 
   it('should clear the form input when clearQuantityInput is called', () => {
@@ -280,7 +280,7 @@ describe('ItemQuantityComponent', () => {
   });
 
   it('should emit quantity edited event with value 0 when clearQuantityInput is called', () => {
-    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+    const quantityEditedSpy = jest.spyOn(component.quantityEdited, 'emit');
 
     component.clearQuantityInput();
 
@@ -295,7 +295,7 @@ describe('ItemQuantityComponent', () => {
 
   it('should emit a quantity cleared event when clearQuantityInput is called', () => {
     component.quantity.setValue(15);
-    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+    const quantityClearedSpy = jest.spyOn(component.quantityCleared, 'emit');
 
     component.clearQuantityInput();
 
@@ -304,7 +304,7 @@ describe('ItemQuantityComponent', () => {
 
   it('should not emit a quantity cleared event when clearQuantityInput is called with emitClearEvent = false', () => {
     component.quantity.setValue(undefined);
-    const quantityClearedSpy = spyOn(component.quantityCleared, 'emit');
+    const quantityClearedSpy = jest.spyOn(component.quantityCleared, 'emit');
 
     component.clearQuantityInput(false);
 
@@ -318,7 +318,7 @@ describe('ItemQuantityComponent', () => {
 
     const quantityInput = fixture.debugElement.query(By.css('#quantityInput')).nativeElement as HTMLInputElement;
 
-    expect(quantityInput.innerText).toEqual('');
+    expect(quantityInput.innerHTML).toEqual('');
   });
 
   describe('Setting quantity value with checks for takeoff mode and parent takeoff form', () => {
@@ -330,7 +330,7 @@ describe('ItemQuantityComponent', () => {
       it(`should set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
         component.parentId = parentId;
         component.takeoffMode = takeoffMode;
-        const setSpy = spyOn(component.quantity, 'setValue');
+        const setSpy = jest.spyOn(component.quantity, 'setValue');
         component.quantityNumericRepresentation = undefined;
 
         component.value = 42.42;
@@ -348,7 +348,7 @@ describe('ItemQuantityComponent', () => {
       it(`should NOT set quantity value when takeoff mode is ${TakeoffMode[takeoffMode]} and parent id is "${parentId}"`, () => {
         component.parentId = parentId;
         component.takeoffMode = takeoffMode;
-        const setSpy = spyOn(component.quantity, 'setValue');
+        const setSpy = jest.spyOn(component.quantity, 'setValue');
         component.quantityNumericRepresentation = Infinity;
 
         component.value = 111;
@@ -362,11 +362,11 @@ describe('ItemQuantityComponent', () => {
   describe('notEqualsZeroValidation', () => {
     it('should show a translated validation message when the quantity entered is zero and configured not to allow zero', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('itemQuantity.quantityZeroValidationMessage', undefined, 'en')
-        .and.returnValue('translated-quantityZeroValidationMessage');
+      translocoService.translate = jest.fn().mockName
+        ('translate')
+        .mockReturnValue('')
+        .mockImplementation((arg) => 'itemQuantity.quantityZeroValidationMessage')
+        .mockReturnValue('translated-quantityZeroValidationMessage');
       component.quantityForm.get('quantity').markAsTouched();
       component.allowZeroQuantity = false;
       component.quantity.setValue(0);
@@ -375,7 +375,7 @@ describe('ItemQuantityComponent', () => {
       const quantityErrorDiv = fixture.debugElement.query(By.css('#quantityValidationError'))
         .nativeElement as HTMLElement;
 
-      expect(quantityErrorDiv.innerText).toContain('translated-quantityZeroValidationMessage');
+      expect(quantityErrorDiv.innerHTML).toContain('translated-quantityZeroValidationMessage');
     });
 
     it('should add invalid class to quantity control when zero validation error occurs', () => {
