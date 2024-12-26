@@ -251,12 +251,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return currentRoute.includes(`/${RoutesEnum.Requisitions}`);
   }
 
-  resetRequisitionsHandler() {
-    if (!this.isRequisitionRoute) {
-      this.requisitionsFacade.setActiveTabId(requisitionTabsConst.Submitted.id);
-    }
-  }
-
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
