@@ -28,7 +28,6 @@ describe('NavigationStateService', () => {
           provide: FeatureFlagsApi,
           useFactory: () =>
             MockService(FeatureFlagsApi, {
-              featureMCAALabor$: EMPTY,
               featureLMP$: EMPTY,
               featureFlagData$: EMPTY,
               isEmsV4$: EMPTY

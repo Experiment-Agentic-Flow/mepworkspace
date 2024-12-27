@@ -29,11 +29,6 @@ describe('McaaUserSettingComponent', () => {
           useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
         },
         {
-          provide: FeatureFlagsApi,
-          useFactory: () =>
-            MockService(FeatureFlagsApi, { featureMCAALabor$: EMPTY}),
-        },
-        {
           provide: ApplicationSettingsFacade,
           useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
         },
@@ -108,7 +103,6 @@ describe('McaaUserSettingComponent', () => {
   ].forEach(({ featureMCAALabor, showMcaa }) => {
     it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor}`, () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
      
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
