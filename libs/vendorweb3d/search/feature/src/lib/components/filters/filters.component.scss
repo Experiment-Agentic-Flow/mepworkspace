@@ -21,6 +21,10 @@
         background-color: $neutral-prog-grey2;
       }
 
+      &.disabled-switcher {
+        opacity: 0.5;
+      }
+
       div {
         font-size: $font-size-small;
         font-weight: $font-weight-semi-bold;

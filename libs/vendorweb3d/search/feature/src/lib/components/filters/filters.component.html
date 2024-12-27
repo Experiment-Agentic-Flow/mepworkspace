@@ -5,13 +5,14 @@
     [filterType]="filter.type"
   ></mep-filter-item>
 
-  <div class="ferguson-switch-filter" [ngClass]="{'active': fergusonFilter}">
+  <div class="ferguson-switch-filter" [ngClass]="{'active': fergusonFilter, 'disabled-switcher': filtersData[0].data?.length < minOptions}">
     <div>Ferguson Featured</div>
     <dx-switch
       [value]="fergusonFilter"
       switchedOnText=""
       switchedOffText=""
       (onValueChanged)="switchFergusonFilter($event.value)"
+      [disabled]="filtersData[0].data?.length < minOptions"
     ></dx-switch>
   </div>
 
