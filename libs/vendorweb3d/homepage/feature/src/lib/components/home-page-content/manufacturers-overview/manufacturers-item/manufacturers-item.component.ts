@@ -11,8 +11,8 @@ export class ManufacturersItemComponent {
   @Input() name: string;
   @Input() redirectLink: string;
 
+  isLogoLoaded = false;
+
   protected readonly SearchViewModes = SearchViewModes;
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
-
-  constructor() {}
 }
