@@ -24,6 +24,7 @@ export class DownloadsFilesComponent {
   dataSource: ProductDetailsFile[];
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
+  productFilesImageLoadStateMap = {};
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -39,5 +40,13 @@ export class DownloadsFilesComponent {
 
   onLoad(event) {
     this.load.emit(event.data.id);
+  }
+
+  setFileImageLoadedState(id: string): void {
+    this.productFilesImageLoadStateMap[id] = true;
+  }
+
+  clearProductFilesImageLoadStateMap(): void {
+    this.productFilesImageLoadStateMap = {};
   }
 }
