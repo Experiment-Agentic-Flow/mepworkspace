@@ -12,6 +12,8 @@ import {
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
+import { FilterItemState } from "../../../../model/src/lib/models/filter-item-state.model";
+import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
 
 @Injectable({
   providedIn: 'root',
@@ -60,34 +62,51 @@ export class SxmobileProjectsService {
     materialFilters: string[],
     sizeFilters: string[],
     manufacturerFilters: string[],
+    filterState: FilterItemState[]
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
     const filters = [];
     if (commodityFilters?.length) {
-      filters.push({
-        property: Property.C,
-        values: commodityFilters,
-      });
+      const index = filterState.findIndex(item => item.type === FilterType.Commodity);
+      const shouldUpdate = filterState[index].shouldUpdate;
+      if (!shouldUpdate) {
+        filters.push({
+          property: Property.C,
+          values: commodityFilters,
+        });
+      }
     }
     if (materialFilters?.length) {
-      filters.push({
-        property: Property.M,
-        values: materialFilters,
-      });
+      const index = filterState.findIndex(item => item.type === FilterType.Material);
+      const shouldUpdate = filterState[index].shouldUpdate;
+      if (!shouldUpdate) {
+        filters.push({
+          property: Property.M,
+          values: materialFilters,
+        });
+      }
     }
     if (sizeFilters?.length) {
-      filters.push({
-        property: Property.S,
-        values: sizeFilters,
-      });
+      const index = filterState.findIndex(item => item.type === FilterType.Size);
+      const shouldUpdate = filterState[index].shouldUpdate;
+      if (!shouldUpdate) {
+        filters.push({
+          property: Property.S,
+          values: sizeFilters,
+        });
+      }
     }
     if (manufacturerFilters?.length) {
-      filters.push({
-        property: Property.MAN,
-        values: manufacturerFilters,
-      });
+      const index = filterState.findIndex(item => item.type === FilterType.Manufacturer);
+      const shouldUpdate = filterState[index].shouldUpdate;
+      if (!shouldUpdate) {
+        filters.push({
+          property: Property.MAN,
+          values: manufacturerFilters,
+        });
+      }
     }
 
     const payload: ListSearchRequest = {

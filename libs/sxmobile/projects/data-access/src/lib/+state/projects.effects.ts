@@ -146,8 +146,9 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.getActiveMaterial$,
         this.projectsFacade.getActiveSize$,
         this.projectsFacade.getActiveManufacturer$,
+        this.projectsFacade.getFilterState$,
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters]) => {
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, filterState]) => {
         return this.projectsService
           .getProducts(
             action.searchText.trim(),
@@ -160,6 +161,7 @@ export class SxmobileProjectsEffects {
             materialFilters,
             sizeFilters,
             manufacturerFilters,
+            filterState
           )
           .pipe(
             map((response) => {
