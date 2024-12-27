@@ -11,7 +11,6 @@ export abstract class FeatureFlagsApi {
   flagsLoaded$: Observable<boolean>;
 
   isNALicenseFlag$: Observable<boolean>;
-  featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureDuplicateRowAuditTrail$: Observable<boolean>;
   featureLMP$: Observable<boolean>;

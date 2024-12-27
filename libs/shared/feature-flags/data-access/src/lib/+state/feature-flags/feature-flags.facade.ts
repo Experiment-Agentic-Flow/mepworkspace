@@ -14,7 +14,6 @@ export class FeatureFlagsFacade {
   isEmsV4$ = this.store.select(featureFlagsQuery.getEmsV4Flag);
 
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense));
-  featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor ?? false));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense ?? false));
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DuplicateRowAuditTrail ?? false)

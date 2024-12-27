@@ -4,7 +4,6 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-mcaa-user-setting',
@@ -20,14 +19,7 @@ export class McaaUserSettingComponent implements OnDestroy {
     private router: Router,
     private navigationFacade: NavigationFacade,
     private mcaaFacade: McaaFacade,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.showMcaa$ = combineLatest([
-      this.featureFlagsApi.featureMCAALabor$,
-    ]).pipe(
-      takeUntil(this.unsubscribe),
-      map(([featureMCAALabor]) => featureMCAALabor)
-    );
   }
 
   addMcaaToken() {
