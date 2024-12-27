@@ -302,7 +302,11 @@ export const projectsReducer = createReducer(
         if (index > -1) {
           const shouldUpdate = state.filterState[index].shouldUpdate;
           if (shouldUpdate) {
-            facets[filterType] = mapFacets(action.products?.facets[filterType]);
+            const previouslyApplied = facets[filterType];
+            facets[filterType] = mapFacets(action.products?.facets[filterType]).map(item => {
+              const activeIndex = previouslyApplied.findIndex(i => i.value === item.value);
+              return activeIndex > -1 ? {...item, active: previouslyApplied[activeIndex].active} : item;
+            });
           }
         } else {
           facets[filterType] = mapFacets(action.products?.facets[filterType]);
@@ -345,11 +349,10 @@ export const projectsReducer = createReducer(
   on(projectsActions.clearAllFilters, (state, action) => ({
     ...state,
     facets: {
-      ...state?.facets,
-      commodity: state?.facets?.commodity?.map((item) => (!item.active ? { ...item, active: true } : item)),
-      material: state?.facets?.material?.map((item) => (!item.active ? { ...item, active: true } : item)),
-      size: state?.facets?.size?.map((item) => (!item.active ? { ...item, active: true } : item)),
-      manufacturer: state?.facets?.manufacturer?.map((item) => (!item.active ? { ...item, active: true } : item)),
+      commodity: state?.facets?.commodity?.map((item) => ({ ...item, active: false })),
+      material: state?.facets?.material?.map((item) => ({ ...item, active: false })),
+      size: state?.facets?.size?.map((item) => ({ ...item, active: false })),
+      manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
     },
     filterState: initialState.filterState,
   }))
