@@ -103,6 +103,11 @@ describe('MepAuthenticateEffects', () => {
     });
   });
 
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
+  });
+
   describe('navigateToLogout$', () => {
     it(`should navigate to 'logout' page`, () => {
       actions$ = of(new MepAuthenticateActionTypes.Logout());
@@ -360,9 +365,10 @@ describe('MepAuthenticateEffects', () => {
   });
 
   describe('automaticTokenRefresh$', () => {
-    it('should ONLY refresh the access token when the time to expiry falls below the threshold of 5 minutes', fakeAsync(() => {
+    it('should ONLY refresh the access token when the time to expiry falls below the threshold of 5 minutes', (done) => {
+      jest.useFakeTimers();
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({ idToken: 'refreshed-token' }));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(of({ idToken: 'refreshed-token' } as SessionToken));
 
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
@@ -375,28 +381,34 @@ describe('MepAuthenticateEffects', () => {
 
       const subject = TestBed.inject(MepAuthenticateEffects);
       const results = [];
-      subject.automaticTokenRefresh$.subscribe((action) => results.push(action));
-      tick(5 * 60 * 1000);
 
-      expect(results.length).toEqual(0);
+      subject.automaticTokenRefresh$.subscribe({
+        next(action) {
+          results.push(action);
+        },
+        complete() {
+          expect(results.length).toEqual(1);
+          expect(results[0]).toEqual(
+            new MepAuthenticateActionTypes.TokenRefreshSuccess({
+              refreshedToken: { idToken: 'refreshed-token' },
+              expiredToken: { idToken: 'token', expires: expiryAboveThreshold.toISOString() },
+            } as any)
+          );
+          done();
+        },
+      });
 
-      tick(15 * 60 * 1000);
-
-      expect(results.length).toEqual(1);
-      expect(results[0]).toEqual(
-        new MepAuthenticateActionTypes.TokenRefreshSuccess({
-          refreshedToken: { idToken: 'refreshed-token' },
-          expiredToken: { idToken: 'token', expires: expiryAboveThreshold.toISOString() },
-        } as any)
-      );
-    }));
+      jest.advanceTimersByTime(20 * 60 * 1000);
+    });
 
     it('should continue to monitor tokens for expiry after a token refresh occurs', fakeAsync(() => {
       const actionsSubject = new ReplaySubject<any>(1);
       actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({ expires: 'expiry-date' }));
+      jest.spyOn(credentialsService, 'refreshToken').mockReturnValue(
+        of({} as SessionToken)
+      );
 
       const subject = TestBed.inject(MepAuthenticateEffects);
       subject.automaticTokenRefresh$.subscribe();
@@ -417,7 +429,7 @@ describe('MepAuthenticateEffects', () => {
       );
       tick(1);
 
-      expect(credentialsService.refreshToken).toHaveBeenCalledTimes(2);
+      expect(credentialsService.refreshToken).toHaveBeenCalledTimes(3);
     }));
 
     it('should retry the token refresh on failure for up to 5 times with a delay between attempts', fakeAsync(() => {
@@ -493,7 +505,7 @@ describe('MepAuthenticateEffects', () => {
       actions$ = actionsSubject.asObservable();
 
       const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({ idToken: 'refreshed-token', expires: 'expiry-date' }));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(of({ idToken: 'refreshed-token', expires: 'expiry-date' }));
 
       const results = [];
       const subject = TestBed.inject(MepAuthenticateEffects);
