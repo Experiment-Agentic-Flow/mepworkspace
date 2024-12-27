@@ -69,8 +69,7 @@ export class SxmobileProjectsService {
 
     const filters = [];
     if (commodityFilters?.length) {
-      const index = filterState.findIndex(item => item.type === FilterType.Commodity);
-      const shouldUpdate = filterState[index].shouldUpdate;
+      const shouldUpdate = filterState.find(item => item.type === FilterType.Commodity)?.shouldUpdate;
       if (!shouldUpdate) {
         filters.push({
           property: Property.C,
@@ -79,8 +78,7 @@ export class SxmobileProjectsService {
       }
     }
     if (materialFilters?.length) {
-      const index = filterState.findIndex(item => item.type === FilterType.Material);
-      const shouldUpdate = filterState[index].shouldUpdate;
+      const shouldUpdate = filterState.find(item => item.type === FilterType.Material)?.shouldUpdate;
       if (!shouldUpdate) {
         filters.push({
           property: Property.M,
@@ -89,8 +87,7 @@ export class SxmobileProjectsService {
       }
     }
     if (sizeFilters?.length) {
-      const index = filterState.findIndex(item => item.type === FilterType.Size);
-      const shouldUpdate = filterState[index].shouldUpdate;
+      const shouldUpdate = filterState.find(item => item.type === FilterType.Size)?.shouldUpdate;
       if (!shouldUpdate) {
         filters.push({
           property: Property.S,
@@ -99,8 +96,7 @@ export class SxmobileProjectsService {
       }
     }
     if (manufacturerFilters?.length) {
-      const index = filterState.findIndex(item => item.type === FilterType.Manufacturer);
-      const shouldUpdate = filterState[index].shouldUpdate;
+      const shouldUpdate = filterState.find(item => item.type === FilterType.Manufacturer)?.shouldUpdate;
       if (!shouldUpdate) {
         filters.push({
           property: Property.MAN,

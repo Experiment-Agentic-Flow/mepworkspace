@@ -298,14 +298,13 @@ export const projectsReducer = createReducer(
       });
     } else {
       filterTypes.forEach(filterType => {
-        const index = state.filterState.findIndex(item => item.type === filterType);
-        if (index > -1) {
-          const shouldUpdate = state.filterState[index].shouldUpdate;
-          if (shouldUpdate) {
+        const filter = state.filterState.find(item => item.type === filterType);
+        if (filter) {
+          if (filter.shouldUpdate) {
             const previouslyApplied = facets[filterType];
             facets[filterType] = mapFacets(action.products?.facets[filterType]).map(item => {
-              const activeIndex = previouslyApplied.findIndex(i => i.value === item.value);
-              return activeIndex > -1 ? {...item, active: previouslyApplied[activeIndex].active} : item;
+              const active = previouslyApplied.find(i => i.value === item.value)?.active;
+              return active ? {...item, active} : item;
             });
           }
         } else {
