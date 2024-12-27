@@ -120,6 +120,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_PAGINATED_OBJECT,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -143,6 +150,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_PAGINATED_OBJECT,
         mode: SearchLoadTypes.Next,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialStateNew, action);
@@ -153,6 +167,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -163,6 +184,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.Next,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -189,6 +217,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -200,6 +235,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: null,
         mode: SearchLoadTypes.New,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -210,6 +252,13 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: null,
         mode: SearchLoadTypes.Next,
+        filters: {
+          categories: [],
+          manufacturers: [],
+          materials: [],
+          installTypes: [],
+          productTypes: [],
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -275,20 +324,6 @@ describe('Search Reducer', () => {
       const action = SearchActions.setFiltersState({ filtersState: null });
       const result = searchReducer(initialState, action);
       expect(result.filtersState).toBeNull();
-    });
-  });
-
-  describe('Load Filters Data', () => {
-    it('should update the state with the load filters data', () => {
-      const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
-      const newState = searchReducer(initialState, action);
-      expect(newState.filtersData.categories).toEqual(FILTERS_DATA_MOCK.categories);
-    });
-
-    it('should handle null value', () => {
-      const action = SearchActions.loadFiltersDataSuccess({ filters: null });
-      const newState = searchReducer(initialState, action);
-      expect(newState.filtersData).toBeNull();
     });
   });
 });

@@ -30,3 +30,5 @@ export const FILTER_INITIAL_STATE = {
 };
 
 export const FERGUSON_FEATURED_LABEL = 'fergusonFeatured';
+
+export const MIN_OPTIONS_TO_ENABLE_FILTER = 2;
