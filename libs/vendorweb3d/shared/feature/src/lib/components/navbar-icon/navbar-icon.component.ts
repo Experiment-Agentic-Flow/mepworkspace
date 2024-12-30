@@ -1,13 +1,13 @@
-import { AfterViewInit, Component, ElementRef, OnInit, Renderer2 } from '@angular/core';
+import { AfterViewInit, Component, Renderer2, ElementRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 @Component({
   selector: 'mep-navbar-icon',
   templateUrl: './navbar-icon.component.html',
-  styleUrl: './navbar-icon.component.scss',
+  styleUrls: ['./navbar-icon.component.scss'],
 })
-export class NavbarIconComponent implements OnInit, AfterViewInit {
+export class NavbarIconComponent implements AfterViewInit {
   isActive: boolean = false;
 
   constructor(
@@ -16,23 +16,23 @@ export class NavbarIconComponent implements OnInit, AfterViewInit {
     private el: ElementRef
   ) {}
 
-  ngOnInit() {
-    this.isActive = this.router.url === '/support/connect-applications';
-    this.updateClass();
-  }
-
   ngAfterViewInit() {
+    this.checkActiveRoute(this.router.url);
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
-      this.isActive = event.url === '/support/connect-applications';
-      this.updateClass();
+      this.checkActiveRoute(event.url);
     });
   }
 
-  onNavbarIconCLick(): void {
+  onNavbarIconClick(): void {
     this.router.navigate(['/support/connect-applications']);
   }
 
-  updateClass(): void {
+  private checkActiveRoute(url: string): void {
+    this.isActive = url === '/support/connect-applications';
+    this.updateClass();
+  }
+
+  private updateClass(): void {
     const navbarIcon = this.el.nativeElement.querySelector('.navbar-icon');
     if (this.isActive) {
       this.renderer.addClass(navbarIcon, 'active');
