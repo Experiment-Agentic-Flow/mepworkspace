@@ -11,6 +11,7 @@ import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
 import {
   SxmobileRequisitionsService
 } from "@hcworkspace/sxmobile/requisitions/data-access";
+import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
 
 const mockProjectsResponse = {
   items: [],
@@ -146,9 +147,8 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.getActiveMaterial$,
         this.projectsFacade.getActiveSize$,
         this.projectsFacade.getActiveManufacturer$,
-        this.projectsFacade.getFilterState$,
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, filterState]) => {
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters]) => {
         return this.projectsService
           .getProducts(
             action.searchText.trim(),
@@ -161,7 +161,6 @@ export class SxmobileProjectsEffects {
             materialFilters,
             sizeFilters,
             manufacturerFilters,
-            filterState
           )
           .pipe(
             map((response) => {
@@ -171,6 +170,56 @@ export class SxmobileProjectsEffects {
               return ProjectsActions.loadProductsSuccess({
                 products: response.body as any,
                 mode: action.mode,
+              });
+            }),
+            catchError((error) => {
+              return of(
+                ProjectsActions.loadProductsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
+      })
+    )
+  );
+
+  updateChildFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateChildFilters),
+      withLatestFrom(
+        this.projectsFacade.selectedList$,
+        this.projectsFacade.selectedPresetListsIndustry$,
+        this.projectsFacade.selectedSortOrder$,
+        this.projectsFacade.getActiveCommodity$,
+        this.projectsFacade.getActiveMaterial$,
+        this.projectsFacade.getActiveSize$,
+        this.projectsFacade.getActiveManufacturer$,
+      ),
+      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters]) => {
+        return this.projectsService
+          .getProducts(
+            action.searchText.trim(),
+            selectedList.id,
+            action.pageNumber,
+            action.pageSize,
+            industry,
+            sortOrder,
+            action.filterType === FilterType.Commodity ? [] : commodityFilters,
+            action.filterType === FilterType.Material ? [] : materialFilters,
+            action.filterType === FilterType.Size ? [] : sizeFilters,
+            action.filterType === FilterType.Manufacturer ? [] : manufacturerFilters,
+            action.filterType
+          )
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                // todo
+                // return ProjectsActions.refreshProducts();
+              }
+              return ProjectsActions.updateChildFiltersSuccess({
+                filterType: action.filterType,
+                products: response.body as any,
               });
             }),
             catchError((error) => {

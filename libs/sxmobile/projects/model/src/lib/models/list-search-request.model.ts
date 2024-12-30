@@ -7,4 +7,5 @@ export interface ListSearchRequest {
   filters?: PropertyFilter[];
   returnFacets?: boolean;
   sortOrder?: string;
+  filterType?: string;
 }

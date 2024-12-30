@@ -12,8 +12,6 @@ import {
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
-import { FilterItemState } from "../../../../model/src/lib/models/filter-item-state.model";
-import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
 
 @Injectable({
   providedIn: 'root',
@@ -62,47 +60,35 @@ export class SxmobileProjectsService {
     materialFilters: string[],
     sizeFilters: string[],
     manufacturerFilters: string[],
-    filterState: FilterItemState[]
+    filterType?: string
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
 
     const filters = [];
     if (commodityFilters?.length) {
-      const shouldUpdate = filterState.find(item => item.type === FilterType.Commodity)?.shouldUpdate;
-      if (!shouldUpdate) {
-        filters.push({
-          property: Property.C,
-          values: commodityFilters,
-        });
-      }
+      filters.push({
+        property: Property.C,
+        values: commodityFilters,
+      });
     }
     if (materialFilters?.length) {
-      const shouldUpdate = filterState.find(item => item.type === FilterType.Material)?.shouldUpdate;
-      if (!shouldUpdate) {
-        filters.push({
-          property: Property.M,
-          values: materialFilters,
-        });
-      }
+      filters.push({
+        property: Property.M,
+        values: materialFilters,
+      });
     }
     if (sizeFilters?.length) {
-      const shouldUpdate = filterState.find(item => item.type === FilterType.Size)?.shouldUpdate;
-      if (!shouldUpdate) {
-        filters.push({
-          property: Property.S,
-          values: sizeFilters,
-        });
-      }
+      filters.push({
+        property: Property.S,
+        values: sizeFilters,
+      });
     }
     if (manufacturerFilters?.length) {
-      const shouldUpdate = filterState.find(item => item.type === FilterType.Manufacturer)?.shouldUpdate;
-      if (!shouldUpdate) {
-        filters.push({
-          property: Property.MAN,
-          values: manufacturerFilters,
-        });
-      }
+      filters.push({
+        property: Property.MAN,
+        values: manufacturerFilters,
+      });
     }
 
     const payload: ListSearchRequest = {
@@ -112,6 +98,10 @@ export class SxmobileProjectsService {
       sortOrder,
       returnFacets: true,
     };
+
+    if (filterType) {
+      payload.filterType = filterType;
+    }
 
     return this.httpClient.post(`${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`, payload, {
       observe: 'response',
