@@ -1,5 +1,18 @@
-<modus-tooltip text="Connect Applications" position="bottom">
-  <div class="navbar-icon" (click)="onNavbarIconCLick()">
-    <img src="/assets/images/icons/navbar.svg" />
+<div id="navbar-icon" class="navbar-icon" (click)="onNavbarIconClick()">
+  <img src="/assets/images/icons/navbar.svg" />
+</div>
+<dx-tooltip
+  target="#navbar-icon"
+  showEvent="mouseenter"
+  hideEvent="mouseleave"
+  [position]="{
+    my: 'center',
+    at: 'bottom',
+    offset: '-6 10'
+  }"
+  [hideOnOutsideClick]="false"
+>
+  <div *dxTemplate="let data = data; of: 'content'">
+    Connect Applications
   </div>
-</modus-tooltip>
+</dx-tooltip>
