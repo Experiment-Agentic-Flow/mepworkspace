@@ -16,15 +16,15 @@ describe('AssembliesHelper', () => {
             laborHours: 2,
             priceQuantity: 1,
             laborQuantity: 1,
-            catalogNumber: '',
-            color: '',
-            finish: '',
+            catalogNumber: 'catalogNumber',
+            color: 'color',
+            finish: 'finish',
             itemType: '',
-            installationType: '',
+            installationType: 'installationType',
             laborValues: undefined,
-            manufacturerName: '',
-            material: '',
-            modelSources: []
+            manufacturerName: 'manufacturerName',
+            material: 'material',
+            modelSources: [],
           },
         ],
       ];
@@ -45,6 +45,12 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 
@@ -66,11 +72,17 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ]);
     });
   });
-  
+
   describe('updateContentListAssemblyItems', () => {
     it('should update content list items to assembly items', () => {
       const updatedContentListItems: ContentListItem[] = [
@@ -118,6 +130,12 @@ describe('AssembliesHelper', () => {
           quantity: 1,
           frequency: 1,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '2',
@@ -134,6 +152,12 @@ describe('AssembliesHelper', () => {
           quantity: 2,
           frequency: 2,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 
@@ -155,6 +179,12 @@ describe('AssembliesHelper', () => {
           quantity: 1,
           frequency: 1,
           sanitizedProps: {},
+          catalogNumber: undefined,
+          manufacturerName: undefined,
+          installationType: null,
+          color: null,
+          material: undefined,
+          finish: null,
         },
         {
           id: '2',
@@ -171,6 +201,12 @@ describe('AssembliesHelper', () => {
           quantity: 2,
           frequency: 2,
           sanitizedProps: {},
+          catalogNumber: undefined,
+          manufacturerName: undefined,
+          installationType: null,
+          color: null,
+          material: undefined,
+          finish: null,
         },
       ]);
     });
@@ -194,6 +230,12 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '2',
@@ -210,6 +252,12 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 
@@ -229,6 +277,12 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '3',
@@ -245,6 +299,12 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 
@@ -261,6 +321,7 @@ describe('AssembliesHelper', () => {
             quantity: 0,
             frequency: 0,
             sanitizedProps: {},
+
           },
         },
         {
@@ -273,13 +334,14 @@ describe('AssembliesHelper', () => {
             quantity: 0,
             frequency: 0,
             sanitizedProps: {},
+
           },
         },
         {
           operation: OperationType.Delete,
           itemId: '3',
           item: null,
-      },
+        },
       ]);
     });
 
