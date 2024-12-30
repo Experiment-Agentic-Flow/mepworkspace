@@ -167,13 +167,7 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.New,
-        filters: {
-          categories: [],
-          manufacturers: [],
-          materials: [],
-          installTypes: [],
-          productTypes: [],
-        },
+        filters: null,
       });
 
       const newState = searchReducer(initialState, action);
@@ -184,13 +178,7 @@ describe('Search Reducer', () => {
       const action = SearchActions.loadProductsSuccess({
         products: PRODUCTS_EMPTY_STATE,
         mode: SearchLoadTypes.Next,
-        filters: {
-          categories: [],
-          manufacturers: [],
-          materials: [],
-          installTypes: [],
-          productTypes: [],
-        },
+        filters: null,
       });
 
       const newState = searchReducer(initialState, action);
