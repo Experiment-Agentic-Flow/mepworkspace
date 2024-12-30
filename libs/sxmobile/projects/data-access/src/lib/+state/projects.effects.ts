@@ -205,10 +205,11 @@ export class SxmobileProjectsEffects {
             action.pageSize,
             industry,
             sortOrder,
-            action.filterType === FilterType.Commodity ? [] : commodityFilters,
-            action.filterType === FilterType.Material ? [] : materialFilters,
-            action.filterType === FilterType.Size ? [] : sizeFilters,
-            action.filterType === FilterType.Manufacturer ? [] : manufacturerFilters,
+            action.filterType === FilterType.Commodity ? [] : (action.parentFilters.findIndex(item => item === FilterType.Commodity) > -1 ? commodityFilters : []),
+            action.filterType === FilterType.Material ? [] : (action.parentFilters.findIndex(item => item === FilterType.Material) > -1 ? materialFilters : []),
+            action.filterType === FilterType.Size ? [] : (action.parentFilters.findIndex(item => item === FilterType.Size) > -1 ? sizeFilters : []),
+            action.filterType === FilterType.Manufacturer ? [] : (action.parentFilters.findIndex(item => item === FilterType.Manufacturer) > -1 ? manufacturerFilters : []),
+
             action.filterType
           )
           .pipe(

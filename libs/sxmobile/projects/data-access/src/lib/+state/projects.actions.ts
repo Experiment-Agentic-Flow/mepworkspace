@@ -128,7 +128,7 @@ export const updateChildFiltersSuccess = createAction(
 
 export const updateChildFilters = createAction(
   '[Search] updateChildFilters',
-  props<{ filterType: FilterType; searchText: string; pageSize: number; pageNumber: number; }>()
+  props<{ filterType: FilterType; parentFilters: string[]; searchText: string; pageSize: number; pageNumber: number; }>()
 );
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());

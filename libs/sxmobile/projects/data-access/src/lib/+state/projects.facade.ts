@@ -147,8 +147,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
-  updateChildFilters(filterType: FilterType, searchText: string, pageSize: number, pageNumber: number) {
-    this.store.dispatch(ProjectsActions.updateChildFilters({ filterType, searchText, pageSize, pageNumber }));
+  updateChildFilters(filterType: FilterType, parentFilters: string[], searchText: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.updateChildFilters({ filterType, parentFilters, searchText, pageSize, pageNumber }));
   }
 
   getProjectById(projectId: string) {
