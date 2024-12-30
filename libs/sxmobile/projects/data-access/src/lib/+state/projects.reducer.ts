@@ -56,6 +56,11 @@ export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: SxmobileProjectsState;
 }
 
+const initialFilterState = Object.keys(FilterType).map(() => ({
+  type: null,
+  shouldUpdate: true,
+}));
+
 export const initialState: SxmobileProjectsState = {
   projectBreadcrumbs: [],
   projects: {
@@ -103,24 +108,7 @@ export const initialState: SxmobileProjectsState = {
     size: [],
     manufacturer: [],
   },
-  filterState: [
-    {
-      type: null,
-      shouldUpdate: true,
-    },
-    {
-      type: null,
-      shouldUpdate: true,
-    },
-    {
-      type: null,
-      shouldUpdate: true,
-    },
-    {
-      type: null,
-      shouldUpdate: true,
-    },
-  ],
+  filterState: initialFilterState,
   activeMainRoute: null,
 };
 

@@ -13,7 +13,6 @@ export * from './lib/models/facets-item.model';
 export * from './lib/models/paginated-products.model';
 export * from './lib/models/sort-order.enum';
 export * from './lib/models/checkbox-dropdown-config';
-export * from './lib/models/update-facets.model';
 
 //enums
 export * from './lib/enums/search-load-types.enum';

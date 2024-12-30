@@ -171,7 +171,6 @@ export class SxmobileProjectsEffects {
               return ProjectsActions.loadProductsSuccess({
                 products: response.body as any,
                 mode: action.mode,
-                updateFacets: action.updateFacets,
               });
             }),
             catchError((error) => {
