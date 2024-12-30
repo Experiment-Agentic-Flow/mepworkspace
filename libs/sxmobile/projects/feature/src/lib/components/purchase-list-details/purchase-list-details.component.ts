@@ -221,10 +221,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   updateChildFilters() {
-    const filters = this.filterState.filter(item => item.shouldUpdate && item.type).map(item => item.type);
-    filters.forEach(filterType => {
+    const filters = this.filterState.filter(item => item.shouldUpdate && item.type);
+    filters.forEach(filter => {
+      let parentFilters;
+      const targetIndex = [...this.filterState].map(item => item.type).indexOf(filter.type);
+      if (targetIndex > -1) {
+        parentFilters = [...this.filterState].slice(0, targetIndex).map(item => item.type);
+      }
       this.projectsFacade.updateChildFilters(
-        filterType,
+        filter.type,
+        parentFilters,
         this.searchText,
         this.productsGrid.config.perPage,
         this.pageNumber,
