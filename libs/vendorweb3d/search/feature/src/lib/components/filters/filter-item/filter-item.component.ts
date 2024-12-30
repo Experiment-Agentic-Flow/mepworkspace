@@ -62,7 +62,7 @@ export class FilterItemComponent implements OnInit {
     this.unsubscribe.next();
   }
 
-  clearFilter($event: MouseEvent): void {
+  clearFilterSelection($event: MouseEvent): void {
     $event.preventDefault();
     $event.stopPropagation();
 
