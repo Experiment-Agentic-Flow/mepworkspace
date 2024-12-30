@@ -40,7 +40,7 @@ export class Vendorweb3dSearchEffects {
             return SearchActions.loadProductsSuccess({
               products: response,
               mode: action.mode,
-              filters: response.facets,
+              filters: response?.facets,
             });
           }),
           catchError((error) => {
