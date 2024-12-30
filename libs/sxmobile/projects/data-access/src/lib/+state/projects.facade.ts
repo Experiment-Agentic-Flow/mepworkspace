@@ -11,7 +11,6 @@ import {
   PresetList,
   PurchaseList,
   SortOrder,
-  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -144,8 +143,8 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number, updateFacets: UpdateFacets) {
-    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber, updateFacets }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
   getProjectById(projectId: string) {

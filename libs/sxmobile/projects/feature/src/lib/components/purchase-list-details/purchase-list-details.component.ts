@@ -13,7 +13,6 @@ import {
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
-  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { ToggleConfigItem } from '@hcworkspace/sxmobile/shared/feature';
@@ -101,12 +100,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   pageNumber = 1;
   searchText = '';
   totalResultCount: number;
-  updateFacets: UpdateFacets = {
-    updateCommodity: true,
-    updateMaterial: true,
-    updateSize: true,
-    updateManufacturer: true,
-  };
   private items: ProductItem[];
   private scrollEnd$ = new Subject<boolean>();
   private resize$ = new Subject<boolean>();
@@ -187,12 +180,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe((searchText) => {
         this.searchText = searchText;
         if (this.productsGrid) {
-          this.updateFacets = {
-            updateCommodity: true,
-            updateMaterial: true,
-            updateSize: true,
-            updateManufacturer: true,
-          };
           this.loadProducts();
         }
       });
@@ -286,45 +273,21 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   sortDirectionChanged($event: SortOrder) {
-    this.updateFacets = {
-      updateCommodity: false,
-      updateMaterial: false,
-      updateSize: false,
-      updateManufacturer: false,
-    };
     this.projectsFacade.changeSelectedSortOrder($event);
     this.loadProducts();
   }
 
   handleIndustryChange($event: IndustryType) {
-    this.updateFacets = {
-      updateCommodity: true,
-      updateMaterial: true,
-      updateSize: true,
-      updateManufacturer: true,
-    };
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProducts();
   }
 
   handleDropdownBtnClick(item: FacetsItem[], dropdownId: FilterType) {
-    this.updateFacets = {
-      updateCommodity: false,
-      updateMaterial: false,
-      updateSize: false,
-      updateManufacturer: false,
-    };
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProducts();
   }
 
   handleDropdownToggle(isActive: boolean, dropdownId: string) {
-    this.updateFacets = {
-      updateCommodity: false,
-      updateMaterial: false,
-      updateSize: false,
-      updateManufacturer: false,
-    };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
   }
 
@@ -395,19 +358,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   onLoadNextProducts(): void {
     if (this.pageNumber >= this.totalPages) return;
-    this.updateFacets = {
-      updateCommodity: false,
-      updateMaterial: false,
-      updateSize: false,
-      updateManufacturer: false,
-    };
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
       SearchLoadTypes.Next,
       this.searchText,
       this.productsGrid.config.perPage,
       this.pageNumber,
-      this.updateFacets
     );
   }
 
@@ -419,7 +375,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.searchText,
       this.productsGrid.config.perPage,
       this.pageNumber,
-      this.updateFacets
     );
   }
 
@@ -489,13 +444,6 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   clearAllFilters() {
-    this.updateFacets = {
-      updateCommodity: true,
-      updateMaterial: true,
-      updateSize: true,
-      updateManufacturer: true,
-    };
-
     this.projectsFacade.clearAllFilters();
     this.loadProducts();
   }

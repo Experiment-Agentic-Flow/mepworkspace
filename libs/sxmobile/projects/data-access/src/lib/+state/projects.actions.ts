@@ -8,7 +8,6 @@ import {
   PresetList,
   PurchaseList,
   SortOrder,
-  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
@@ -114,12 +113,12 @@ export const toggleDropdownOptions = createAction(
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; updateFacets: UpdateFacets }>()
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; }>()
 );
 
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: PaginatedProducts<ProductItem>; mode: string; updateFacets: UpdateFacets }>()
+  props<{ products: PaginatedProducts<ProductItem>; mode: string; }>()
 );
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
