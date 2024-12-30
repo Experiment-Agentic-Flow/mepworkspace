@@ -10,7 +10,7 @@
   (onClosed)="onClosed()"
   [dropDownOptions]="{height: 160}"
   [ngClass]="{'selected': activeValue !== DEFAULT_FILTER_VALUE}"
-  [disabled]="filters?.length < minOptions"
+  [disabled]="filters?.length < minOptions || showCategories"
 >
   <div *dxTemplate="let data of 'field'">
     <div class="select-field">
