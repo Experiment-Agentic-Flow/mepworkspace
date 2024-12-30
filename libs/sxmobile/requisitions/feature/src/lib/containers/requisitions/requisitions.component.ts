@@ -29,7 +29,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       label: RequisitionStatuses.Rejected,
     },
   ];
-  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 25 };
+  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 10 };
   activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
@@ -71,6 +71,12 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   onTabChange(index: number) {
     this.activeTabId = index;
     this.requisitionsFacade.setActiveTabId(index);
+
+    const selectedTab = this.tabs.find((tab) => tab.id === index);
+
+    if (selectedTab) {
+      this.activeTabName = selectedTab.label;
+    }
   }
 
   loadRequisitionsHandler(index: number) {
@@ -103,7 +109,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   onPageChange(event: CustomEvent) {
     this.paginationDetails.pageNumber = event.detail;
 
-    this.loadRequisitions();
+    this.loadRequisitions(this.activeTabName?.toLowerCase());
   }
 
   onItemClick(requisitionId: string) {
