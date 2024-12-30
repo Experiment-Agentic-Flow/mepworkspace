@@ -21,6 +21,7 @@ import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
 import { combineLatest } from 'rxjs';
 import { FilterType } from "../../../../../model/src/lib/enums/filter-type.enum";
+import { FilterItemState } from "../../../../../model/src/lib/models/filter-item-state.model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -103,6 +104,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   private items: ProductItem[];
   private scrollEnd$ = new Subject<boolean>();
   private resize$ = new Subject<boolean>();
+  private filterState: FilterItemState[];
 
   get industryFirstBtn() {
     return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
@@ -164,6 +166,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     });
     this.projectsFacade.isLoadProductsSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
+      this.updateChildFilters();
     });
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
@@ -211,6 +214,21 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         }
       })
       this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
+    });
+    this.projectsFacade.getFilterState$.pipe(takeUntil(this.unsubscribe$)).subscribe((filterState) => {
+      this.filterState = filterState;
+    });
+  }
+
+  updateChildFilters() {
+    const filters = this.filterState.filter(item => item.shouldUpdate && item.type).map(item => item.type);
+    filters.forEach(filterType => {
+      this.projectsFacade.updateChildFilters(
+        filterType,
+        this.searchText,
+        this.productsGrid.config.perPage,
+        this.pageNumber,
+      );
     });
   }
 

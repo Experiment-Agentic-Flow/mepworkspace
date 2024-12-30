@@ -121,6 +121,16 @@ export const loadProductsSuccess = createAction(
   props<{ products: PaginatedProducts<ProductItem>; mode: string; }>()
 );
 
+export const updateChildFiltersSuccess = createAction(
+  '[Search] updateChildFiltersSuccess',
+  props<{ products: PaginatedProducts<ProductItem>; filterType: FilterType; }>()
+);
+
+export const updateChildFilters = createAction(
+  '[Search] updateChildFilters',
+  props<{ filterType: FilterType; searchText: string; pageSize: number; pageNumber: number; }>()
+);
+
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const loadProjectById = createAction('[Projects] Load Project By Id', props<{ projectId: string }>());

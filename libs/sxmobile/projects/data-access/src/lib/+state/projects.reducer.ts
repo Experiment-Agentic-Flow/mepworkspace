@@ -287,15 +287,7 @@ export const projectsReducer = createReducer(
     } else {
       filterTypes.forEach(filterType => {
         const filter = state.filterState.find(item => item.type === filterType);
-        if (filter) {
-          if (filter.shouldUpdate) {
-            const previouslyApplied = facets[filterType];
-            facets[filterType] = mapFacets(action.products?.facets[filterType]).map(item => {
-              const active = previouslyApplied.find(i => i.value === item.value)?.active;
-              return active ? {...item, active} : item;
-            });
-          }
-        } else {
+        if (!filter) {
           facets[filterType] = mapFacets(action.products?.facets[filterType]);
         }
       });
@@ -311,6 +303,18 @@ export const projectsReducer = createReducer(
             : [...state.products.items, ...(action.products?.items ?? [])],
       },
       facets,
+    };
+  }),
+  on(projectsActions.updateChildFiltersSuccess, (state, action) => {
+    const facets = { ...state.facets };
+    const previouslyApplied = facets[action.filterType];
+    facets[action.filterType] = mapFacets(action.products?.facets[action.filterType]).map(item => {
+      const active = previouslyApplied.find(i => i.value === item.value)?.active;
+      return active ? {...item, active} : item;
+    });
+    return {
+      ...state,
+      facets
     };
   }),
   on(projectsActions.refreshProducts, (state) => ({
