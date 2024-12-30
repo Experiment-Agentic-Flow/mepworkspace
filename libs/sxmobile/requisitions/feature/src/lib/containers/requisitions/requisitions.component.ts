@@ -29,7 +29,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       label: RequisitionStatuses.Rejected,
     },
   ];
-  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 2 };
+  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 10 };
   activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
