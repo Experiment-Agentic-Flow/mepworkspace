@@ -13,6 +13,7 @@ import { Subject, takeUntil } from 'rxjs';
 export class FilterItemComponent implements OnInit {
   @Input() filters: FilterItem[];
   @Input() filterType: string;
+  @Input() showCategories: boolean;
   private unsubscribe = new Subject<void>();
   isExpanded = false;
   isPathActive = false;
