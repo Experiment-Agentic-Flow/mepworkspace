@@ -32,8 +32,6 @@
     </span>
 
     <!-- Validations -->
-    <div *ngIf="!isValidDepthOfLay" class="validationError">{{numberValidationErrorInEnglish("Depth of Lay", true, "m",
-        inGroundPropertiesOptions!.depthOfLay)}}</div>
-    <div *ngIf="!isValidOverrideCd" class="validationError">{{numberValidationErrorInEnglish("Override Cd", false, "",
-        inGroundPropertiesOptions!.overrideCd)}}</div>
+    <div *ngIf="!isValidDepthOfLay" class="validationError">{{numberValidationError("Depth of Lay", true, "m", inGroundPropertiesOptions!.depthOfLay)}}</div>
+    <div *ngIf="!isValidOverrideCd" class="validationError">{{numberValidationError("Override Cd", false, "", inGroundPropertiesOptions!.overrideCd)}}</div>
 </div>

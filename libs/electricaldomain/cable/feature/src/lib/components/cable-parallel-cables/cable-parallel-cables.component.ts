@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { isNumberValid, numberValidationErrorInEnglish } from "../../../../../../common/data-access/src/lib/common.functions";
+import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { setIsSpacedMoreThanTwo, setNoInParallel } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
@@ -83,8 +83,8 @@ export class CableParallelCablesComponent implements OnInit {
     this.store.dispatch(setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo: this.parallelCablesSettings!.isSpacedMoreThanTwo }));
   }
 
-  numberValidationErrorInEnglish(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationErrorInEnglish(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+  numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
+    return `numberValidationError with arguments: ${propertyName}, ${includePropertyMeasurementUnit}, ${propertyMeasurementUnit}, ${JSON.stringify(numberOptions)}`;
   }
 
   //

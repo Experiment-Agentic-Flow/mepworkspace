@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { decimalPlaceFormatter, isNumberValid, numberValidationErrorInEnglish } from "../../../../../../common/data-access/src/lib/common.functions";
+import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { setOverrideCs, setShouldOverrideCs, setSoilThermalResistivity } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableEntity, InGroundProperties, InGroundPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
@@ -91,7 +91,7 @@ export class CableSoilThermalResistivityComponent implements OnInit {
     this.isValid.emit(IsValid);
   }
 
-  numberValidationErrorInEnglish(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationErrorInEnglish(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+  numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
+    return `numberValidationError with arguments: ${propertyName}, ${includePropertyMeasurementUnit}, ${propertyMeasurementUnit}, ${JSON.stringify(numberOptions)}`;
   }
 }
