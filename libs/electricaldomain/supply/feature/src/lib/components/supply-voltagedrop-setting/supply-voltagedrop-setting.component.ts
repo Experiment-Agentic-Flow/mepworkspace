@@ -6,7 +6,7 @@ import { MatTableModule } from '@angular/material/table';
 import { SupplyEntity, SupplyFacade, ViewSupply, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions, SelectionOption, VoltageDropLimit, VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, VoltageDropSupplyType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable, Subscription } from 'rxjs';
 
@@ -59,9 +59,6 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.stringUserDefinedLimit = translocoService.translate("supply.voltageDropSetting.userDefinedLimit");
     this.stringLighting = translocoService.translate("supply.voltageDropSetting.lighting");
     this.stringOther = translocoService.translate("supply.voltageDropSetting.other");
-    this.stringLimitPercent = translocoService.translate("supply.voltageDropSetting.limitPercent");
-    this.stringMinimumVoltageAtLoadTerminals = translocoService.translate("supply.voltageDropSetting.minimumVoltageAtLoadTerminals");
-    this.stringLimitVoltage = translocoService.translate("supply.voltageDropSetting.limitVoltage");
   }
 
   voltageDropSettings: VoltageDropSettings | undefined
@@ -92,9 +89,6 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   stringUserDefinedLimit: string;
   stringLighting: string;
   stringOther: string;
-  stringLimitPercent: string;
-  stringMinimumVoltageAtLoadTerminals: string;
-  stringLimitVoltage: string;
 
   ngOnInit(): void {
 
@@ -225,11 +219,6 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     return !isNumberValid(vdsLP, vdsOptLP);
   }
 
-  limitPercentValidationError(): string {
-    return numberValidationError(this.stringLimitPercent, true, "%", this.voltageDropSettingsOptions?.limitsPercent!);
-  }
-
-
   onUpdateLimitVoltage(isMinVolt: boolean, opts: VoltageDropSettingsOptions): void {
     console.log("Entered the \"onUpdateLimitVoltage\" function");
     this.suppressUDErrorMessage = false;
@@ -271,13 +260,6 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
       return (opts !== undefined && opts.voltageDropLimits.available && 
         !isNumberValid(this.limitVoltage!, opts.voltageDropLimits!)) || this.limitVoltage === null;
     }
-  }
-
-  limitVoltageValidationError(isMinVolt: boolean): string {
-    var numberOpt = isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits : this.voltageDropSettingsOptions?.voltageDropLimits;
-    var elementName = isMinVolt ? this.stringMinimumVoltageAtLoadTerminals : this.stringLimitVoltage;
-
-    return numberValidationError(elementName, true, "V", numberOpt!)
   }
 
   suppressLimitFieldErrorWhenDropModeChanged(): void {
