@@ -22,6 +22,7 @@ export class FiltersComponent implements OnInit {
   @Input() width: number;
   filtersData: FilterData[];
   showClearBtn = false;
+  showCategories = false;
   fergusonFilter = false;
   defaultFilters: Filters = {
     categories: [],
@@ -62,6 +63,7 @@ export class FiltersComponent implements OnInit {
 
   subscribeToQueryParams(): void {
     this.activatedRoute.queryParams.subscribe((params) => {
+      this.showCategories = params['showCategories'];
       this.fergusonFilter = params[FERGUSON_FEATURED_LABEL];
       this.showClearBtn = FILTERS_TYPES.some((type) => type in params);
     });
