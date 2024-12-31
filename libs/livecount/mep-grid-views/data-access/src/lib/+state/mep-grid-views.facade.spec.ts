@@ -115,4 +115,16 @@ describe('MepGridViewsFacade', () => {
       expect(action).toEqual(mockAction.view);
     });
   });
+
+  it('should emit deleteMepGridViewSuccessEvent$', () => {
+    const facade = TestBed.inject(MepGridViewsFacade);
+    const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
+    const mockAction = MepGridViewsActions.deleteMepGridViewSuccess({ deletedView: mockView });
+    actions$ = of(mockAction);
+
+    facade.deleteMepGridViewSuccessEvent$.subscribe((view) => {
+      
+      expect(view).toEqual(mockAction.deletedView);
+    });
+  });
 });
