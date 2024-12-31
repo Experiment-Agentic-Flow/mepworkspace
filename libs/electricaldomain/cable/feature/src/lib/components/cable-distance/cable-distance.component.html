@@ -32,8 +32,8 @@
     </span>
 
     <!-- Validations -->
-    <div *ngIf="!isValidDistance" class="validationError">{{numberValidationErrorInEnglish("Distance", true, "mm",
+    <div *ngIf="!isValidDistance" class="validationError">{{numberValidationError("Distance", true, "mm",
         thermalInsulationOptions!.distance)}}</div>
-    <div *ngIf="!isValidOverrideCi" class="validationError">{{numberValidationErrorInEnglish("Override Ci", false, "",
+    <div *ngIf="!isValidOverrideCi" class="validationError">{{numberValidationError("Override Ci", false, "",
         thermalInsulationOptions!.overrideCi)}}</div>
 </div>

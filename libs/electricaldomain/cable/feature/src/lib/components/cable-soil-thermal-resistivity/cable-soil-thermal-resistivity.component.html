@@ -43,8 +43,8 @@
     </span>
 
     <!-- Validations -->
-    <div *ngIf="!isValidSoilThermalResistivity" class="validationError">{{numberValidationErrorInEnglish("Soil Thermal
+    <div *ngIf="!isValidSoilThermalResistivity" class="validationError">{{numberValidationError("Soil Thermal
         Resistivity", true, "K.m/W", inGroundPropertiesOptions!.soilThermalResistivity)}}</div>
-    <div *ngIf="!isValidOverrideCs" class="validationError">{{numberValidationErrorInEnglish("Override Cs", false, "",
+    <div *ngIf="!isValidOverrideCs" class="validationError">{{numberValidationError("Override Cs", false, "",
         inGroundPropertiesOptions!.overrideCs)}}</div>
 </div>

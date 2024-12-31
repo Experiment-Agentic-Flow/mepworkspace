@@ -99,33 +99,6 @@ export const countDecimals = (value: number): number => {
 };
 
 /**
- * Creates the proper English validation error message for value of type number based on the numberOptions.
- * @param propertyName
- * @param includePropertyMeasurementUnit
- * @param propertyMeasurementUnit
- * @param numberOptions
- * @returns the proper English validation error message for value of type number based on the numberOptions.
- */
-export const numberValidationErrorInEnglish = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
-  var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
-
-  var typeText = "";
-  // (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-  if (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) {
-    typeText = "an integer, which is "
-  }
-  else if (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces > 0) {
-    typeText = "a number with a maximum of " + numberOptions.decimalPlaces + " decimal places, which is "
-  }
-
-  return propertyName + " must be " + typeText +
-    (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
-    measurementUnitText + " and " +
-    (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
-    measurementUnitText + ".";
-};
-
-/**
 * Creates the proper localized validation error message for value of type number based on the numberOptions.
 * @param propertyName
 * @param value
