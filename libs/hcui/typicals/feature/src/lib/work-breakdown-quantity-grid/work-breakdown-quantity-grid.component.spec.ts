@@ -251,6 +251,41 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     );
   });
 
+  describe('onEditorPreparing', () => {
+    it('should set the onFocusOut event handler when the editor parentType is a dataRow', () => {
+      initComponent();
+      const event = {
+        parentType: 'dataRow',
+        editorOptions: { onFocusOut: undefined },
+      };
+
+      component.onEditorPreparing(event);
+      expect(event.editorOptions.onFocusOut).toBeDefined();
+    });
+
+    [true, false].forEach((testValue) => {
+      it(`should${testValue ? ' ' : ' not '}call saveEditData when component hasEditData`, () => {
+        initComponent();
+        const event = {
+          parentType: 'dataRow',
+          editorOptions: { onFocusOut: jest.fn() },
+          component: {
+            hasEditData: () => {
+              return testValue;
+            },
+            saveEditData: jest.fn(),
+          },
+        };
+
+        component.onEditorPreparing(event);
+        event.editorOptions.onFocusOut({});
+        testValue
+          ? expect(event.component.saveEditData).toHaveBeenCalled()
+          : expect(event.component.saveEditData).not.toHaveBeenCalled();
+      });
+    });
+  });
+
   it('should emit the wbs tag list updated when onSaved is called ', () => {
     const wbsTreeList = [
       <WorkBreakdownTree>{
@@ -319,6 +354,7 @@ describe('WorkBreakdownQuantityGridComponent', () => {
 
     expect(component.selectedCategoryId).toBe(selectedCategory.id);
     expect((component as any).updateDataSource).toHaveBeenCalled();
+    expect(component.gridOptions.onEditorPreparing).toBeDefined();
   });
 
   it('should filter, merge, and sort tags correctly when wbsTagsList is provided', () => {
