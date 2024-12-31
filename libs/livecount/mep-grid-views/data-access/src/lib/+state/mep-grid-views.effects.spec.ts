@@ -14,12 +14,17 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { Store } from '@ngrx/store';
 
 describe('MepGridViewsEffects', () => {
   let actions$: Observable<any>;
   let effects: MepGridViewsEffects;
   let applicationSettingsGroupServiceStub: ApplicationSettingsGroupService;
   let sessionStorageService: jest.Mocked<SessionStorageService>;
+  const storeSelectSpy = jest.fn();
+  const storeSpy: Partial<Store> = {
+    select: storeSelectSpy
+  }
 
   beforeEach(() => {
     const sessionStorageSpy = {
@@ -34,12 +39,15 @@ describe('MepGridViewsEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupServiceStub },
-        { provide: SessionStorageService, useValue: sessionStorageSpy }
+        { provide: SessionStorageService, useValue: sessionStorageSpy },
+        { provide: Store, useValue: storeSpy }
       ],
     });
 
     effects = TestBed.inject(MepGridViewsEffects);
     sessionStorageService = TestBed.inject(SessionStorageService) as jest.Mocked<SessionStorageService>;
+    storeSelectSpy.mockClear();
+    storeSelectSpy.mockReturnValue(of());
   });
 
   describe('getAllMepGridViews$', () => {
@@ -190,8 +198,10 @@ describe('MepGridViewsEffects', () => {
     const id = '1';
 
     it('should return deleteMepGridViewSuccess action when deleteApplicationSettingById succeeds', () => {
+      const viewToDelete: Partial<View> = { id: 'idDelete', name: 'Deleted' };
+      storeSelectSpy.mockReturnValue(of(viewToDelete));
       const action = MepGridViewsActions.deleteMepGridView({ groupKey, id });
-      const completion = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: id });
+      const completion = MepGridViewsActions.deleteMepGridViewSuccess({ deletedView: viewToDelete as View });
 
       actions$ = hot('-a-|', { a: action });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
