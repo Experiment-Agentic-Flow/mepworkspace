@@ -143,60 +143,67 @@ describe('Mcaa Effects', () => {
       expect(emits[0]).toEqual(McaaActions.failedMcaaAuthentication());
     });
 
-    // //For code coverage added this test. we should remove once problem fixed.
-    // it('should set the mcaa token as valid when server return error', () => {
-    //   const mcaaAuthService: McaaAuthService = TestBed.inject(McaaAuthService);
-    //   const mcaaAuthDetails: McaaAuthDetails = {
-    //     mcaaToken: 'mcaaToken',
-    //     mcaaLinkDate: new Date(),
-    //     mcaaTokenExpired: false,
-    //   };
-    //   const cookieService: CookieService = TestBed.inject(CookieService);
-    //   jest.spyOn(mcaaAuthService, 'isTokenValid').mockImplementation(()=> {throw new Error("Error")});
-    //   jest.spyOn(cookieService, 'set');
-    //   const subject: McaaEffects = TestBed.inject(McaaEffects);
-
-    //   const emits = [];
-    //   subject.authenticateMcaaToken$.subscribe((action) => emits.push(action));
-
-    //   actions$.next(
-    //     McaaActions.authenticateMcaaToken({
-    //       mcaaAuthDetails,
-    //       isAtLogonCheck: false,
-    //       existingMcaaAuthDetails: undefined,
-    //     })
-    //   );
-    //   console.log(emits[0])
-    //   expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-    //   expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
-    // });
-
     //For code coverage added this test. we should remove once problem fixed.
-  //   it('should set the mcaa token as valid with authenticated date is today when server return error', () => {
-  //     const mcaaAuthService: McaaAuthService = TestBed.inject(McaaAuthService);
-  //     const mcaaAuthDetails: McaaAuthDetails = {
-  //       mcaaToken: 'mcaaToken',
-  //       mcaaLinkDate: undefined,
-  //       mcaaTokenExpired: false,
-  //     };
-  //     const cookieService: CookieService = TestBed.inject(CookieService);
-  //     jest.spyOn(mcaaAuthService, 'isTokenValid').mockImplementation(()=> {throw new Error("Error")});
-  //     jest.spyOn(cookieService, 'set');
-  //     const subject: McaaEffects = TestBed.inject(McaaEffects);
+    it('should set the mcaa token as valid when server return error', () => {
+      const mcaaAuthService: McaaAuthService = TestBed.inject(McaaAuthService);
+      const mcaaAuthDetails: McaaAuthDetails = {
+        mcaaToken: 'mcaaToken',
+        mcaaLinkDate: new Date(),
+        mcaaTokenExpired: false,
+      };
+      const cookieService: CookieService = TestBed.inject(CookieService);
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockImplementation((arg) => {
+        if (arg === 'mcaaToken') {
+          return throwError(() => new Error('Error'));
+        }
+      });
+      jest.spyOn(cookieService, 'set');
+      const subject: McaaEffects = TestBed.inject(McaaEffects);
 
-  //     const emits = [];
-  //     subject.authenticateMcaaToken$.subscribe((action) => emits.push(action));
+      const emits = [];
+      subject.authenticateMcaaToken$.subscribe((action) => emits.push(action));
 
-  //     actions$.next(
-  //       McaaActions.authenticateMcaaToken({
-  //         mcaaAuthDetails,
-  //         isAtLogonCheck: false,
-  //         existingMcaaAuthDetails: undefined,
-  //       })
-  //     );
+      actions$.next(
+        McaaActions.authenticateMcaaToken({
+          mcaaAuthDetails,
+          isAtLogonCheck: false,
+          existingMcaaAuthDetails: undefined,
+        })
+      );
 
-  //     expect(emits[0].payload.mcaaLinkDate).toEqual(expect.any(Date));
-    // });
+      expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
+    });
+
+   // For code coverage added this test. we should remove once problem fixed.
+    it('should set the mcaa token as valid with authenticated date is today when server return error', () => {
+      const mcaaAuthService: McaaAuthService = TestBed.inject(McaaAuthService);
+      const mcaaAuthDetails: McaaAuthDetails = {
+        mcaaToken: 'mcaaToken',
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: false,
+      };
+      const cookieService: CookieService = TestBed.inject(CookieService);
+      jest.spyOn(mcaaAuthService, 'isTokenValid').mockImplementation((arg) => {
+        if (arg === 'mcaaToken') {
+          return throwError(() => new Error('Error'));
+        }
+      });      jest.spyOn(cookieService, 'set');
+      const subject: McaaEffects = TestBed.inject(McaaEffects);
+
+      const emits = [];
+      subject.authenticateMcaaToken$.subscribe((action) => emits.push(action));
+
+      actions$.next(
+        McaaActions.authenticateMcaaToken({
+          mcaaAuthDetails,
+          isAtLogonCheck: false,
+          existingMcaaAuthDetails: undefined,
+        })
+      );
+
+      expect(emits[0].payload.mcaaLinkDate).toEqual(expect.any(Date));
+    });
   });
 
   describe('checkMcaaAuthentication$', () => {
