@@ -352,10 +352,10 @@ describe('TakeoffItemGridConfig', () => {
     it('should get property colun configuration from cofiguration file ', () => {
       let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
       const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const configSpy = spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
+      const configSpy = jest.spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
       gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
 
-      expect(configSpy).toHaveBeenCalledOnceWith('Family Name, other');
+      expect(configSpy).toHaveBeenCalledExactlyOnceWith('Family Name, other');
     });
   });
 });
