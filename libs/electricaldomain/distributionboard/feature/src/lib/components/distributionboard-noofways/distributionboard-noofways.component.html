@@ -7,15 +7,26 @@
         </div>
         
         <div class="input-container medium"
-             [ngClass]="{'error' : checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!) === false }">
-            <input inputmode="numeric" maxlength="10" type="number" name="ways" id="ways"
-                [(ngModel)]="noOfWaysSettings.ways!"
-                (change)="onUpdateNoOfWays(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
-                (keyup)="checkApplyBtnStatus(noOfWaysSettings.ways!, noOfWaysSettings.opts!)" 
-                onkeypress="return event.charCode >= 48 && event.charCode <= 57"/>
+            [ngClass]="{'error' : isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts) === false }"
+            >
+            <input id="ways"
+                name="ways"
+                type="number"
+                #noOfWaysInput="ngModel"
+                [(ngModel)]="noOfWaysSettings.ways"
+                (input)="onNoOfWaysChanging(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)" 
+                (change)="onNoOfWaysUpdated(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)"
+                />
         </div>
-        <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
-                class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts!)}}</label>
+        @if (noOfWaysInput.errors?.['required']) {
+            <div class="sub-text error">A number is required.</div>
+        }
+        @if (noOfWaysInput.errors?.['notInteger']) {
+            <div class="sub-text error">The number must be an integer.</div>
+        }
+        @if (noOfWaysInput.errors?.['notValid']) {
+            <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
+        }
     </div>
 </div>
 </ng-container>

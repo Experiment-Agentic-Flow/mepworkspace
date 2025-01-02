@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -20,22 +20,57 @@ export class DistributionboardNoofwaysComponent {
   noOfWaysOption: Observable<NumberOptions | undefined>;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
-      this.noOfWays = distributionBoardFacade.noOfWays$!;
-      this.noOfWaysOption = distributionBoardFacade.noOfWaysOptions$;      
+    this.noOfWays = distributionBoardFacade.noOfWays$!;
+    this.noOfWaysOption = distributionBoardFacade.noOfWaysOptions$;
   }
 
-  checkIfNoOfWaysValid(noofways: number, numberOfWaysOptions: NumberOptions): boolean {
-    return isNumberValid(noofways, numberOfWaysOptions, false);
+  isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
+
+    if (noOfWays === null) {return false }
+
+    return isNumberValid(noOfWays, numberOfWaysOptions, false);
   }
 
-  onUpdateNoOfWays(noOfWays : number, numberOfWaysOptions: NumberOptions): void {
-    if(this.checkIfNoOfWaysValid(noOfWays, numberOfWaysOptions)){
-      this.distributionBoardFacade.updateNoOfWays(noOfWays);
+  onNoOfWaysUpdated(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    if (isValidNoOfWays) {
+      this.distributionBoardFacade.updateNoOfWays(noOfWays!);
     }
+    else {
+      this.setErrors(noOfWays, noOfWaysInput);
+    }
+  
+    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
   }
 
-  checkApplyBtnStatus(noOfWays : number, numberOfWaysOptions: NumberOptions) : void { 
-      this.distributionBoardFacade.updateApplyEnable(this.checkIfNoOfWaysValid(noOfWays, numberOfWaysOptions));
+  onNoOfWaysChanging(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    if(!isValidNoOfWays){
+      this.setErrors(noOfWays, noOfWaysInput);
+    }
+
+    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
+  }
+
+  private setErrors(noOfWays: number | null, noOfWaysInput: NgModel): void {
+    // Check that a number has been entered:
+    if (noOfWays === null) {
+      noOfWaysInput.control.setErrors({ 'required': true });
+      return;
+    }
+
+    // Check that the number is an integer:
+    if (!Number.isInteger(noOfWays)) {
+      noOfWaysInput.control.setErrors({ 'notInteger': true });
+      return;
+    }
+
+    // Must be some other error:
+    noOfWaysInput.control.setErrors({ 'notValid': true });
   }
 
   getNoOfWaysError(propertyName: string, numberOptions: NumberOptions): string {
