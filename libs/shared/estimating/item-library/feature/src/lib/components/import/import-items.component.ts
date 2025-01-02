@@ -23,9 +23,8 @@ export class ImportItemsComponent implements OnChanges {
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
 
-  private window = window;
   private readonly exportToolLink =
-    'https://s3.us-east-1.amazonaws.com/mepdownloads-na.trimble.com/client-downloads/Accubid/Downloads/Accubid+Classic/TrimbleAccubidClassicDatabaseExportTool.msi';
+    'https://artifactory.trimble.tools/artifactory/mep-acubiddev-generic/Classic/DatabaseExportTool/TrimbleAccubidClassicDatabaseExportTool.msi';
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = computed(
@@ -88,6 +87,6 @@ export class ImportItemsComponent implements OnChanges {
   }
 
   navigateToExportTool() {
-    this.window.location.href = this.exportToolLink;
+    window.open(this.exportToolLink, '_blank');
   }
 }
