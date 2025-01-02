@@ -29,7 +29,14 @@
 
         <div class="result-and-view-controls" [style.width.px]="containerWidth">
           <ng-container *ngIf="this.items.length">
-            <p class="total-result-count">{{ totalResultCount }} results</p>
+            <div>
+              <dx-check-box
+                id="terms-agreement"
+                ngDefaultControl
+              ></dx-check-box>
+              <p class="total-result-count">{{ totalResultCount }} results</p>
+            </div>
+          
             <div class="view-toggle-container">
               <div
                 class="card-view"

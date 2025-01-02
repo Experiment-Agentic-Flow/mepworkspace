@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DEFAULT_IMAGE, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
   selector: 'mep-product-tile',
@@ -19,5 +20,10 @@ export class ProductTileComponent {
 
   handleProductClick(product: VirtualProduct) {
     this.productClicked.emit(product);
+  }
+
+  handleCheckboxClick(event: ValueChangedEvent, data): void {
+    event.event.stopPropagation()
+    console.log(event, data)
   }
 }

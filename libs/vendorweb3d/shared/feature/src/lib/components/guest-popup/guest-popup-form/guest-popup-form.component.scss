@@ -105,18 +105,6 @@
     min-height: 32px;
   }
 
-  .dx-checkbox-icon {
-    width: 16px;
-    height: 16px;
-    border: 2px solid $buildable-content-primary !important;
-    border-radius: 2px;
-    margin-top: 4px;
-  }
-
-  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
-    background-color: $buildable-content-primary;
-  }
-
   .dx-button.dx-state-disabled {
     background-color: $primary-prog-grey7 !important;
   }
