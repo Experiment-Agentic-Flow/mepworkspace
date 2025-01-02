@@ -188,7 +188,8 @@ describe('Mcaa Effects', () => {
         if (arg === 'mcaaToken') {
           return throwError(() => new Error('Error'));
         }
-      });      jest.spyOn(cookieService, 'set');
+      });      
+      jest.spyOn(cookieService, 'set');
       const subject: McaaEffects = TestBed.inject(McaaEffects);
 
       const emits = [];
