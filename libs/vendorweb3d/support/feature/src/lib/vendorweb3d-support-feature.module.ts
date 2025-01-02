@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  MepAuthenticateGuard,
+  SharedMepAuthenticateDataAccessModule,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
@@ -35,7 +38,11 @@ export const supportRoutes: Route[] = [
     children: [
       { path: 'help', component: HelpComponent },
       { path: 'contact-us', component: ContactUsComponent },
-      { path: 'connect-applications', component: ConnectApplicationsComponent },
+      {
+        path: 'connect-applications',
+        canActivate: [MepAuthenticateGuard],
+        component: ConnectApplicationsComponent,
+      },
     ],
   },
 ];
