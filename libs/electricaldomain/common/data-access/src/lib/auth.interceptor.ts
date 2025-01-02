@@ -37,14 +37,6 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
 export const shouldRetry = (error: HttpErrorResponse, retryCount: number): Observable<number> => {
   console.log("shouldRetry retryCount", retryCount);
   console.log("shouldRetry error", error);
-
-  // if ((error.status == 404) || (error.status >= 500)) {
-  //   // Adding a timer from RxJS to return an Observable to delay the retry.
-  //   return timer(retryCount * 1000);
-  // }
-  // else {
-  //   throw error;
-  // }
   return timer(retryCount * 1000);
 }
 
