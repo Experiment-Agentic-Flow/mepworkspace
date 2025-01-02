@@ -6,6 +6,9 @@
   (click)="handleProductClick(item)"
 >
   <div class="product-main-info-container" [style.height.px]="itemHeight">
+    <div class="chekbox-container">
+      <dx-check-box></dx-check-box>
+    </div>
     <div class="product-image">
       <ng-container *ngIf="item.data.image; else emptyImage">
         <img [src]="item.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" />
