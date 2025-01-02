@@ -99,6 +99,7 @@ export const initialState: SxmobileProjectsState = {
     material: [],
     size: [],
     manufacturer: [],
+    itemType: [],
   },
   activeMainRoute: null,
 };
@@ -254,6 +255,7 @@ export const projectsReducer = createReducer(
     let material;
     let size;
     let manufacturer;
+    let itemType;
     if (action.updateFacets.updateCommodity) {
       commodity = mapFacets(action.products?.facets?.commodity, true);
     } else {
@@ -274,6 +276,11 @@ export const projectsReducer = createReducer(
     } else {
       manufacturer = state.facets?.manufacturer;
     }
+    if (action.updateFacets.updateItemType) {
+      itemType = mapFacets(action.products?.facets?.itemType, true);
+    } else {
+      itemType = state.facets?.itemType;
+    }
     return {
       ...state,
       products: {
@@ -289,6 +296,7 @@ export const projectsReducer = createReducer(
         material,
         size,
         manufacturer,
+        itemType,
       },
     };
   }),
@@ -320,6 +328,7 @@ export const projectsReducer = createReducer(
       material: state?.facets?.material?.map((item) => (!item.active ? { ...item, active: true } : item)),
       size: state?.facets?.size?.map((item) => (!item.active ? { ...item, active: true } : item)),
       manufacturer: state?.facets?.manufacturer?.map((item) => (!item.active ? { ...item, active: true } : item)),
+      itemType: state?.facets?.itemType?.map((item) => (!item.active ? { ...item, active: true } : item)),
     },
   }))
 );

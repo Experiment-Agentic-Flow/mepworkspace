@@ -181,6 +181,7 @@ describe('Projects Reducer', () => {
           material: [],
           size: [],
           manufacturer: [],
+          itemType: [],
         },
         activeMainRoute: null,
       },
@@ -569,6 +570,7 @@ describe('Projects Reducer', () => {
         material: [],
         size: [],
         manufacturer: [],
+        itemType: [],
       },
     };
 
@@ -580,6 +582,7 @@ describe('Projects Reducer', () => {
         material: MOCK_FACETS.material,
         size: MOCK_FACETS.size,
         manufacturer: MOCK_FACETS.manufacturer,
+        itemType: MOCK_FACETS.itemType,
       },
     };
 
@@ -633,6 +636,7 @@ describe('Projects Reducer', () => {
           updateMaterial: false,
           updateSize: false,
           updateManufacturer: false,
+          updateItemType: false,
         },
       });
 
@@ -652,6 +656,7 @@ describe('Projects Reducer', () => {
           updateMaterial: false,
           updateSize: false,
           updateManufacturer: true,
+          updateItemType: true,
         },
       });
 
