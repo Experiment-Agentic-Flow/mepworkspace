@@ -74,8 +74,8 @@ namespace liveCount_e2e.Helper
 
       // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
-      _modelsPage.ClickAddModelConfirmButton();
-
+      _modelsPage.ClickAddModelConfirmButtonInAddModelDialog();
+      
       // Deselect all the selected item types
       _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
 
@@ -105,7 +105,7 @@ namespace liveCount_e2e.Helper
       layer = _modelProperties.modelProperties[1];
       _modelsPage.SelectOrDeselectAPropertyStructureDropdownItemsByValue(new string[] { layer });
 
-      _modelsPage.ClickAddModelContinueButton();
+      _modelsPage.ClickAddModelConfirmButton();
 
       //  _modelsPage.ClickApplyFieldsButton();
       _toastsPage.WaitForVisibilityOfToastMessage();

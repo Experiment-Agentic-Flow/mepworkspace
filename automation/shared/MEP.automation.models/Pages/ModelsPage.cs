@@ -16,8 +16,9 @@ namespace liveCount_e2e.Pages.Models
     #region // By Locators
 
     private By _byAddModelButton = By.Id("add-models-button");
-    private By _byAddModelConfirmButton = By.Id("continue-confirm");
+    private By _byAddModelConfirmButtonInAddModelDialog = By.Id("continue-confirm");
     private By _byAddModelContinueButton = By.CssSelector("div[class='showPanel'] [id='continue-confirm']");
+    private By _byAddModelConfirmButton = By.Id("add-model-confirm");
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
@@ -43,9 +44,11 @@ namespace liveCount_e2e.Pages.Models
 
     public void ClickAddModelButton() => ActionsHelper.Click(_byAddModelButton);
 
-    public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
+    public void ClickAddModelConfirmButtonInAddModelDialog() => ActionsHelper.Click(_byAddModelConfirmButtonInAddModelDialog);
 
     public void ClickAddModelContinueButton() => ActionsHelper.Click(_byAddModelContinueButton);
+
+    public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
 
     public string ReturnModelName(int index) => ActionsHelper.ReturnText(_byModelNameCell, index);
 

@@ -25,6 +25,7 @@ namespace liveCount_e2e
     private string ActualValueReturnedFromElementQtyCell;
     private string EditedValueReturnedFromElementQtyCell;
     private string cleanedInput;
+    private string UndoValueReturnedFromElementQtyCell;
 
     public ModelQuantityTakeoffStepDefinitions(
           ModelsSetupHelper modelsSetupHelper,
@@ -47,12 +48,15 @@ namespace liveCount_e2e
     {
       _modelsSetupHelper.AddAModelToJob();
       _modelsPage.ClickOnFirstModelThumbnail();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("xlarge");
     }
 
     [When(@"the estimator changes the takeoff element level value for a Takeoff Quantity")]
     public void WhenTheEstimatorChangesTheTakeoffElementLevelValueForATakeoffQuantity()
     {
+      _waitHelper.PowerNap("xlarge");
       _waitHelper.PowerNap("xlarge");
       ActualValueReturnedFromItemQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 0);
       _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
@@ -91,6 +95,23 @@ namespace liveCount_e2e
 
       Assert.Equal((DecimalActualTakeoffItemCountCell + DecimalEditedTakeoffElementCountCell - DecimalActualTakeoffElementCountCell).ToString(), _takeoffManagerTablePage.ReturnTakeoffItemQuantityCountCell());
       Assert.Contains("undo\r\n*\r\n4.00", EditedValueReturnedFromElementQtyCell.ToString());
+    }
+
+    [When(@"clicks the undo icon")]
+    public void WhenClicksTheUndoIcon()
+    {
+      _takeoffManagerTablePage.ClickRestoreIcon();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    [Then(@"the aggregated value should revert to the original value")]
+    public void ThenTheAggregatedValueShouldRevertToTheOriginalValue()
+    {
+      _waitHelper.PowerNap("xlarge");
+      decimal DecimalActualTakeoffElementCountCell = Math.Round(decimal.Parse(ActualValueReturnedFromElementQtyCell), 2);
+      UndoValueReturnedFromElementQtyCell = _takeoffManagerTablePage.GetGridCellValueByIndex("count", 4);
+      Assert.Equal(DecimalActualTakeoffElementCountCell.ToString(), UndoValueReturnedFromElementQtyCell);
     }
   }
 }

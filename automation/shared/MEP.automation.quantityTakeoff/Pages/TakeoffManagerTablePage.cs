@@ -70,11 +70,12 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byTakeoffElementQuantityCountCell = By.CssSelector("[class='takeoff-quantity-cell-validation-template dx-template-wrapper'][data-test-field='count.value']");
     private By _byTakeoffItemQuantityCountCell = By.CssSelector("[class='takeoff-quantity-cell-validation-template highlight-text dx-template-wrapper'][data-test-field='count.value']");
     private By _byTakeoffElementContainer = By.Id("takeoff-item-element-container");
+    private By _byRestoreIconContainer = By.Id("restoreIconContainer");
     #endregion By Elements
 
     #region Methods
 
-    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);
+    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);   
 
     public void ClickTakeoffElementCountCellByIndex(int index) => ActionsHelper.Click(_byTakeoffElementQuantityCountCell, index);
 
@@ -310,6 +311,11 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public string ReturnTakeoffItemQuantityCountCell() => ActionsHelper.ReturnText(_byTakeoffItemQuantityCountCell);
 
+    public void ClickRestoreIcon()
+    {
+      ActionsHelper.Click(_byRestoreIconContainer);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+    }
     #endregion Methods
   }
 }
