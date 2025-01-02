@@ -25,8 +25,4 @@ export class SearchService {
 
     return this.httpClient.post<any>(url, payload);
   }
-
-  getFilters(): Observable<Filters> {
-    return this.httpClient.get<Filters>(`${this.baseUri}/filters`);
-  }
 }

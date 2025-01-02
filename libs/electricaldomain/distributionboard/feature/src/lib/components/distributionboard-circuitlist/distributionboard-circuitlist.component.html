@@ -1,14 +1,13 @@
-<div class="mat-table-container" *ngIf="circuits$ | async as circuits">
+<div *ngIf="circuits$ | async as circuits">
   <ng-container *ngIf="deviceByLocationId$ | async as deviceByLocationId">
     <div class="mat-elevation-z0" *ngIf="showCircuits(circuits, deviceByLocationId)">
-      <div class="mat-table">
+      <div class="mat-table" *transloco="let t">
         <div class="mat-header-row">
-          <!-- TODO provide translation -->
-          <div class="mat-header-cell">Ways</div>
-          <div class="mat-header-cell">Phase</div>
-          <div class="mat-header-cell">Circuit Id</div>
-          <div class="mat-header-cell">Circuit Component Discriminator</div>
-          <div class="mat-header-cell">Protective Device</div>
+          <div class="mat-header-cell">{{t('distributionboard.circuitList.way')}}</div>
+          <div class="mat-header-cell">{{t('distributionboard.circuitList.phase')}}</div>
+          <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitId')}}</div>
+          <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitComponentDiscriminator')}}</div>
+          <div class="mat-header-cell">{{t('distributionboard.circuitList.protectiveDevice')}}</div>
         </div>
         <div class="mat-row" *ngFor="let circuit of circuits">
           <div class="mat-cell">{{circuit.way}}</div>

@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 
 /**
@@ -5,6 +6,7 @@ import { Observable } from 'rxjs';
  */
 export abstract class AuthenticateApi {
   abstract userId$: Observable<string>;
+  abstract userId: Signal<string>;
   abstract accessToken$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract hasIdToken$: Observable<boolean>;

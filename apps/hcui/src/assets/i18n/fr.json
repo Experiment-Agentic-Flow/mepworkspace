@@ -59,7 +59,7 @@
     "changeDiscountMultiplier": "Modifier le facteur de réduction",
     "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
-    "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
+    "netPrice": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
     "netPriceARequiredValue": "Le prix net est une valeur requise",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "laborNumber": "La main d'œuvre doit être un nombre",
@@ -989,6 +989,7 @@
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
     "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
+    "noTagsFound": "Aucune étiquette trouvée",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
@@ -1023,7 +1024,7 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
-      "alreadyExists": "Cette étiquette est déjà disponible"
+      "alreadyExists": "Cette étiquette est déjà disponible"      
     }
   },
   "countries": {

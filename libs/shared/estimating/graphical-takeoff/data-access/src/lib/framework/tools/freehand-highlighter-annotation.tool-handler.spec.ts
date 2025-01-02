@@ -9,13 +9,11 @@ import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -44,6 +42,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+    jest.spyOn(dataSerializer, 'serializeAllObjects').mockImplementation((objects) => objects);
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -80,9 +79,6 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
     tool.initialize(ActiveCanvas.foregroundCanvas);
 
     ActiveMode.isPanning = false;
-
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('newTestGuid');
   });
@@ -147,7 +143,10 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToRemove = [...ActiveRun.run];
+      const objectsToRemove = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(
+        objectsToRemove
+      );
 
       const result = tool.cancelRun({ isExternal: true });
 
@@ -169,7 +168,8 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path });
 
-      const objectsToSave = [...ActiveRun.run];
+      const objectsToSave = [...(dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0]];
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objectsToSave);
 
       tool.endRun();
 
@@ -277,7 +277,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
       };
       tool.onPathCreated({ path: pathObject });
 
-      const path = ActiveRun.run[0];
+      const path = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0][0];
       expect(path).toEqual(Object.assign(pathObject, { dirty: true, groupId: 'newTestGuid' }));
 
       expect(objectFactory.buildHighlighterPath).toHaveBeenCalledWith(pathObject, {

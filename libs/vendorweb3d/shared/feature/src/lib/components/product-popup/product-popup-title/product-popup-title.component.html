@@ -2,7 +2,17 @@
   <div class="product-main-info">
     <div class="image-container">
       <ng-container *ngIf="product?.image; else emptyImage">
-        <img [src]="product?.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="{{ product?.description }}" />
+        <ng-container *ngIf="!isProductImageLoaded">
+          <mep-skeleton-image-loader width="64px" height="64px"></mep-skeleton-image-loader>
+        </ng-container>
+
+        <ng-container>
+          <img [src]="product.image"
+               appImageFallback="{{ DEFAULT_IMAGE }}"
+               alt="{{ product?.description }}"
+               [ngClass]="{'hide-image': !isProductImageLoaded}"
+               (load)="isProductImageLoaded = true" />
+        </ng-container>
       </ng-container>
 
       <ng-template #emptyImage>

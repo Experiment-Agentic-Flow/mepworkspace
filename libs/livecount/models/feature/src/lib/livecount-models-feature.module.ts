@@ -29,6 +29,9 @@ import { MapQuantitiesComponent } from './components/add-models/map-quantities/m
 import { AddTakeoffQuantityComponent } from './components/add-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SelectModelPropertiesGridComponent } from './components/add-models/select-model-properties-grid/select-model-properties-grid.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { SaveTemplateComponent } from './components/save-template/save-template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -50,7 +53,9 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxSelectBoxModule,
     DxListModule,
     DxTagBoxModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    NgSelectModule,
+    FormsModule,
   ],
   declarations: [
     ModelsContainerComponent,
@@ -63,6 +68,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SelectToiBuilderPropertiesComponent,
     MapQuantitiesComponent,
     AddTakeoffQuantityComponent,
+    SaveTemplateComponent,
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [

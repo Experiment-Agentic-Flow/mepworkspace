@@ -1,22 +1,8 @@
 import * as ProjectsActions from './projects.actions';
-import {
-  CreateRequisitionRequest,
-  Paginated,
-  PresetList,
-  ProcurementProject,
-  PurchaseList,
-} from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Projects Actions', () => {
-  const mockRequisitionPayload: CreateRequisitionRequest = {
-    projectId: '1',
-    requisitionName: 'test requisition name',
-    items: MOCK_PURCHASE_LIST_ITEMS,
-    needByDate: new Date().toISOString(),
-    comment: 'test comment',
-  };
-
   it('should return loadProjects action', () => {
     expect(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }).type).toBe('[Projects] Load Projects');
   });
@@ -103,9 +89,7 @@ describe('Projects Actions', () => {
     );
   });
 
-  it('should return submitQuickList action', () => {
-    expect(ProjectsActions.submitQuickList({ requisitionPayload: mockRequisitionPayload }).type).toBe(
-      '[Projects] Submit Quick List'
-    );
+  it('should return clearAllFilters action', () => {
+    expect(ProjectsActions.clearAllFilters().type).toBe('[Projects] Clear All Filters');
   });
 });

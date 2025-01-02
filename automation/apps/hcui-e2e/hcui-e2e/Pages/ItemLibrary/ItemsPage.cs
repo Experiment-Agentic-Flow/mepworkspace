@@ -20,7 +20,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byDeleteButton = By.Id("deleteContentListItem");
     private By _byDropdownArrow = By.CssSelector("[class='dx-dropdowneditor-icon']");
-    private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
+    private By _byFirstDataTestRow = By.CssSelector("#mepGrid [data-test-row='0']");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byGridCatalogueNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
@@ -48,8 +48,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byMaterial = By.CssSelector("[data-test-field = 'itemProps.material']");
     private By _byMeasureType = By.CssSelector("[data-test-field = 'itemProps.measureType']");
     private By _byNoItemsMessage = By.Id("noDataInfographic");
-    private By _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']"); 
-    private By _byPriceField = By.CssSelector("[data-test-field='price']");
+    private By _byPrice = By.CssSelector("[data-test-field = 'itemProps.unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field = 'itemProps.priceQuantity']");
     private By _bySecondItemListNameDisplayed = By.CssSelector("[class='list-text no-selection sort-order-2']");
     private By _bySelectMeasureTypeFromDropDown = By.CssSelector(".dx-item-content.dx-list-item-content");
@@ -154,30 +153,35 @@ namespace hcui_e2e.Pages.ItemLibrary
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
+
     public void EnterLabor2(string labor)
     {
       ActionsHelper.Click(_byLabor2);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
+
     public void EnterLabor3(string labor)
     {
       ActionsHelper.Click(_byLabor3);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
+
     public void EnterNecaNormal(string labor)
     {
       ActionsHelper.Click(_byNecaNormal);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
+
     public void EnterNecaDifficult(string labor)
     {
       ActionsHelper.Click(_byNecaDifficult);
       IsDeleteButtonEnabled();
       ActionsHelper.SendKeys(_byTextBox, labor);
     }
+
     public void EnterNecaVeryDifficult(string labor)
     {
       ActionsHelper.Click(_byNecaVeryDifficult);
@@ -324,6 +328,7 @@ namespace hcui_e2e.Pages.ItemLibrary
         return ActionsHelper.ReturnText(_byLabor2, index: index);
       }
     }
+
     public string ReturnTextForLabor3(int index)
     {
       try
@@ -337,6 +342,7 @@ namespace hcui_e2e.Pages.ItemLibrary
         return ActionsHelper.ReturnText(_byLabor3, index: index);
       }
     }
+
     public string ReturnTextForNECADifficult(int index)
     {
       try
@@ -350,6 +356,7 @@ namespace hcui_e2e.Pages.ItemLibrary
         return ActionsHelper.ReturnText(_byNecaDifficult, index: index);
       }
     }
+
     public string ReturnTextForNECAVeryDifficult(int index)
     {
       try
@@ -363,6 +370,7 @@ namespace hcui_e2e.Pages.ItemLibrary
         return ActionsHelper.ReturnText(_byNecaVeryDifficult, index: index);
       }
     }
+
     public string ReturnTextForNECANormal(int index)
     {
       try
@@ -495,7 +503,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
 
-    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
+    public void IsDeleteButtonDisabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton, Times.THREE_SECONDS);
 
     #endregion Methods
   }

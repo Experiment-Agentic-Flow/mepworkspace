@@ -1,15 +1,16 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable } from 'rxjs/internal/Observable';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
+import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'mep-db-noofways',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './distributionboard-noofways.component.html',
   styleUrls: ['./distributionboard-noofways.component.scss'],
 })

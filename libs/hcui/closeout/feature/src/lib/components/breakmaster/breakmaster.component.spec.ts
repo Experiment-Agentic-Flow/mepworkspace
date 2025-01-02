@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { BreakmasterComponent } from './breakmaster.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownType, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
@@ -15,11 +15,14 @@ import { By } from '@angular/platform-browser';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutFacade: CloseoutFacade;
+  let closeoutStateService: CloseoutStateService;
+  let estimatesFacade: HcuiEstimatesFacade;
 
   const dummyPayload: BreakdownPayloadModel = {
     id: '-1',
@@ -35,38 +38,33 @@ describe('BreakmasterComponent', () => {
   };
 
   beforeEach(() => {
-    closeoutFacadeStub = <any>{
+    closeoutFacade = MockService(CloseoutFacade, {
       breakdown$: of(dummyPayload),
-      updateGlobalFactors: function () {},
-      updateSystemBreakdowns: function () {},
-      updateDrawingBreakdowns: function () {},
-      saveBreakdown: function () {},
-      updateWbsBreakdowns() {},
-      updateGlobalFactorsUsingLineItemData: function () {},
-      updateDrawingBreakdownsUsingLineItemData: function () {},
-      saveBreakdownUsingLineItemData: function () {},
-      updateWbsBreakdownsUsingLineItemData() {},
-    };
+      updateGlobalFactors: () => {},
+      updateSystemBreakdowns: () => {},
+      updateDrawingBreakdowns: () => {},
+      saveBreakdown: () => {},
+      updateGlobalFactorsUsingLineItemData: () => {},
+      updateDrawingBreakdownsUsingLineItemData: () => {},
+      saveBreakdownUsingLineItemData: () => {},
+      updateWbsBreakdownsUsingLineItemData: () => {},
+    });
 
-    const closeoutStateService: CloseoutStateService = <any>{};
+    closeoutStateService = MockService(CloseoutStateService);
 
-    const dummyEstimate = <any>{
-      version: 1,
-    }
-
-    let estimatesFacadeStub: HcuiEstimatesFacade;
-    estimatesFacadeStub = <any>{
-      selectedEstimate$:of(dummyEstimate)
-    }
+    estimatesFacade = MockService(HcuiEstimatesFacade, {
+      selectedEstimate$: of({ version: 1 } as Estimate),
+    });
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -79,14 +77,12 @@ describe('BreakmasterComponent', () => {
         MockComponent(BreakWorkBreakdownStructureComponent),
       ],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub }
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(BreakmasterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -118,10 +114,10 @@ describe('BreakmasterComponent', () => {
       component.showDrawingBreakdown = true;
       component.showWbsBreakdown = true;
       const mockNewBreakdown = { ...dummyPayload, selectedBreakdown: null };
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+      const closeoutFacade = TestBed.inject(CloseoutFacade);
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(mockNewBreakdown);
+      closeoutFacade.breakdown$ = of(mockNewBreakdown);
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -133,9 +129,9 @@ describe('BreakmasterComponent', () => {
 
     it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: BreakdownType.WorkBreakdown,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
@@ -147,9 +143,9 @@ describe('BreakmasterComponent', () => {
 
     it('should set showWbsBreakdown2 to true when selectedBreakdown is WorkBreakdown2 on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: BreakdownType.WorkBreakdown2,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
@@ -161,9 +157,9 @@ describe('BreakmasterComponent', () => {
 
     it('should set showWbsBreakdown3 to true when selectedBreakdown is WorkBreakdown3 on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: BreakdownType.WorkBreakdown3,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
@@ -175,9 +171,9 @@ describe('BreakmasterComponent', () => {
 
     it('should set showWbsBreakdown4 to true when selectedBreakdown is WorkBreakdown4 on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: BreakdownType.WorkBreakdown4,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
@@ -190,29 +186,28 @@ describe('BreakmasterComponent', () => {
 
   it('should call updateGlobalFactors, updateSystemBreakdowns and updateDrawingBreakdowns from closeoutFacade on changes for v1 estimates', () => {
     component.isV2Estimate = false;
-    spyOn(closeoutFacadeStub, 'updateGlobalFactors');
+    jest.spyOn(closeoutFacade, 'updateGlobalFactors');
     component.onGlobalFactorsChanged({});
-    expect(closeoutFacadeStub.updateGlobalFactors).toHaveBeenCalled();
+    expect(closeoutFacade.updateGlobalFactors).toHaveBeenCalled();
 
-    spyOn(closeoutFacadeStub, 'updateSystemBreakdowns');
+    jest.spyOn(closeoutFacade, 'updateSystemBreakdowns');
     component.onSystemBreakdownsChanged({});
-    expect(closeoutFacadeStub.updateSystemBreakdowns).toHaveBeenCalled();
+    expect(closeoutFacade.updateSystemBreakdowns).toHaveBeenCalled();
 
-    spyOn(closeoutFacadeStub, 'updateDrawingBreakdowns');
+    jest.spyOn(closeoutFacade, 'updateDrawingBreakdowns');
     component.onDrawingBreakdownsChanged({});
-    expect(closeoutFacadeStub.updateDrawingBreakdowns).toHaveBeenCalled();
+    expect(closeoutFacade.updateDrawingBreakdowns).toHaveBeenCalled();
   });
 
   it('should call updateGlobalFactorsUsingLineItemData and updateDrawingBreakdownsUsingLineItemData from closeoutFacade on changes for v2 estimates', () => {
     component.isV2Estimate = true;
-    spyOn(closeoutFacadeStub, 'updateGlobalFactorsUsingLineItemData');
+    jest.spyOn(closeoutFacade, 'updateGlobalFactorsUsingLineItemData');
     component.onGlobalFactorsChanged({});
-    expect(closeoutFacadeStub.updateGlobalFactorsUsingLineItemData).toHaveBeenCalled();
+    expect(closeoutFacade.updateGlobalFactorsUsingLineItemData).toHaveBeenCalled();
 
-
-    spyOn(closeoutFacadeStub, 'updateDrawingBreakdownsUsingLineItemData');
+    jest.spyOn(closeoutFacade, 'updateDrawingBreakdownsUsingLineItemData');
     component.onDrawingBreakdownsChanged({});
-    expect(closeoutFacadeStub.updateDrawingBreakdownsUsingLineItemData).toHaveBeenCalled();
+    expect(closeoutFacade.updateDrawingBreakdownsUsingLineItemData).toHaveBeenCalled();
   });
 
   describe('onShowBreakdownType()', () => {
@@ -315,9 +310,8 @@ describe('BreakmasterComponent', () => {
 
   it('should show/hide correct breakdown types (System) for v1 estimates', () => {
     component.isV2Estimate = false;
-    spyOn(closeoutFacadeStub, 'saveBreakdown');
+    jest.spyOn(closeoutFacade, 'saveBreakdown');
 
-    //component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
     component.breakdownPayloadModelCopy = {
       id: '-1',
       estimateId: '-1',
@@ -335,7 +329,7 @@ describe('BreakmasterComponent', () => {
     expect(component.showSystemBreakdown).toBeFalsy();
     expect(component.showDrawingBreakdown).toBeTruthy();
 
-    expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
+    expect(closeoutFacade.saveBreakdown).toHaveBeenCalled();
 
     component.onShowBreakdownType(BreakdownType.System);
 
@@ -347,9 +341,8 @@ describe('BreakmasterComponent', () => {
 
   it('should show/hide correct breakdown types (System) for v2 estimates', () => {
     component.isV2Estimate = true;
-    spyOn(closeoutFacadeStub, 'saveBreakdownUsingLineItemData');
+    jest.spyOn(closeoutFacade, 'saveBreakdownUsingLineItemData');
 
-    //component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
     component.breakdownPayloadModelCopy = {
       id: '-1',
       estimateId: '-1',
@@ -367,7 +360,7 @@ describe('BreakmasterComponent', () => {
     expect(component.showSystemBreakdown).toBeFalsy();
     expect(component.showDrawingBreakdown).toBeTruthy();
 
-    expect(closeoutFacadeStub.saveBreakdownUsingLineItemData).toHaveBeenCalled();
+    expect(closeoutFacade.saveBreakdownUsingLineItemData).toHaveBeenCalled();
 
     component.onShowBreakdownType(BreakdownType.System);
 
@@ -388,7 +381,7 @@ describe('BreakmasterComponent', () => {
 
   it('should remove breakdown payload type for v1 estimates', () => {
     component.isV2Estimate = false;
-    spyOn(closeoutFacadeStub, 'saveBreakdown');
+    jest.spyOn(closeoutFacade, 'saveBreakdown');
 
     component.breakdownPayloadModelCopy = {
       id: '-1',
@@ -407,14 +400,14 @@ describe('BreakmasterComponent', () => {
 
     component.onRemoveBreakdownType();
 
-    expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
+    expect(closeoutFacade.saveBreakdown).toHaveBeenCalled();
     expect(component.breakdownPayloadModelCopy.selectedBreakdown).toBeFalsy();
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
   });
 
   it('should remove breakdown payload type for v2 estimates', () => {
     component.isV2Estimate = true;
-    spyOn(closeoutFacadeStub, 'saveBreakdownUsingLineItemData');
+    jest.spyOn(closeoutFacade, 'saveBreakdownUsingLineItemData');
 
     component.breakdownPayloadModelCopy = {
       id: '-1',
@@ -433,7 +426,7 @@ describe('BreakmasterComponent', () => {
 
     component.onRemoveBreakdownType();
 
-    expect(closeoutFacadeStub.saveBreakdownUsingLineItemData).toHaveBeenCalled();
+    expect(closeoutFacade.saveBreakdownUsingLineItemData).toHaveBeenCalled();
     expect(component.breakdownPayloadModelCopy.selectedBreakdown).toBeFalsy();
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
   });
@@ -442,7 +435,7 @@ describe('BreakmasterComponent', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
 
-    const spy = spyOn(translocoService, 'translate');
+    const spy = jest.spyOn(translocoService, 'translate');
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -454,7 +447,7 @@ describe('BreakmasterComponent', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
 
-    const spy = spyOn(translocoService, 'translate');
+    const spy = jest.spyOn(translocoService, 'translate');
 
     component.ngOnInit();
     fixture.detectChanges();
@@ -464,14 +457,14 @@ describe('BreakmasterComponent', () => {
 
   it('should call updateWbsBreakdownsUsingLineItemData from closeoutFacade on onWbsBreakdownsChanged', () => {
     const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-    const spyOnUpdateWbsBreakdowns = spyOn(closeoutFacade, 'updateWbsBreakdownsUsingLineItemData');
+    const spyOnUpdateWbsBreakdowns = jest.spyOn(closeoutFacade, 'updateWbsBreakdownsUsingLineItemData');
 
     const fixture = TestBed.createComponent(BreakmasterComponent);
     const component = fixture.componentInstance;
     component.isV2Estimate = true;
     fixture.detectChanges();
 
-    component.onWbsBreakdownsChanged(<any>{});
+    component.onWbsBreakdownsChanged({});
 
     expect(spyOnUpdateWbsBreakdowns).toHaveBeenCalled();
   });
@@ -479,19 +472,18 @@ describe('BreakmasterComponent', () => {
   describe('remove Work Breakdown', () => {
     it('should display the remove dialog for Work Breakdown', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: BreakdownType.WorkBreakdown,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
-      const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+      const spyOnHideBreakdownType = jest.spyOn(component, 'onHideBreakdownType');
 
       const title = 'Remove Work Breakdown?';
 
       const translation = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translation, 'translate');
-      translationSpy.and.returnValue(title);
+      jest.spyOn(translation, 'translate').mockReturnValue(title);
 
       fixture.detectChanges();
 
@@ -513,13 +505,13 @@ describe('BreakmasterComponent', () => {
     it('should not remove the Work Breakdown when cancelRemove event emits', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       const selectedBreakdown = BreakdownType.WorkBreakdown;
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: selectedBreakdown,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
-      const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
+      const spyOnCancelBreakdownRemove = jest.spyOn(component, 'onCancelBreakdownRemove');
 
       const breakPanelComponent = fixture.debugElement
         .query(By.directive(BreakpanelComponent))
@@ -541,14 +533,14 @@ describe('BreakmasterComponent', () => {
     it('should remove the Work Breakdown when removeBreakdownType event emits', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       const selectedBreakdown = BreakdownType.WorkBreakdown;
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: selectedBreakdown,
-      });
-      const spyOnSaveBreakdown = spyOn(closeoutFacade, 'saveBreakdown');
+      } as BreakdownPayloadModel);
+      const spyOnSaveBreakdown = jest.spyOn(closeoutFacade, 'saveBreakdown');
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
-      const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
+      const spyOnRemoveBreakdownType = jest.spyOn(component, 'onRemoveBreakdownType');
 
       const breakPanelComponent = fixture.debugElement
         .query(By.directive(BreakpanelComponent))
@@ -563,7 +555,7 @@ describe('BreakmasterComponent', () => {
       breakRemoveComponent.removeBreakdownType.emit();
       fixture.detectChanges();
 
-      expect(spyOnSaveBreakdown).toHaveBeenCalledWith(<any>{ selectedBreakdown: null });
+      expect(spyOnSaveBreakdown).toHaveBeenCalledWith({ selectedBreakdown: null });
       expect(spyOnRemoveBreakdownType).toHaveBeenCalled();
       expect(component.removeBreakdDownPopupVisible).toEqual(false);
     });
@@ -576,23 +568,24 @@ describe('BreakmasterComponent', () => {
   ].forEach((testCase) => {
     it(`should display the remove dialog for ${testCase.name}`, () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: testCase.selectedBreakdown,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
-      const spyOnHideBreakdownType = spyOn(component, 'onHideBreakdownType').and.callThrough();
+      const spyOnHideBreakdownType = jest.spyOn(component, 'onHideBreakdownType');
 
       const title = 'Remove Work Breakdown?';
 
       const translation = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translation, 'translate');
-      translationSpy.and.returnValue(title);
+      jest.spyOn(translation, 'translate').mockReturnValue(title);
 
       fixture.detectChanges();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      const breakPanelComponent = fixture.debugElement
+        .query(By.directive(BreakpanelComponent))
+        .injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit(testCase.name);
 
       fixture.detectChanges();
@@ -608,19 +601,23 @@ describe('BreakmasterComponent', () => {
     it(`should not remove the ${testCase.name} when cancelRemove event emits`, () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       const selectedBreakdown = testCase.selectedBreakdown;
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: selectedBreakdown,
-      });
+      } as BreakdownPayloadModel);
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
-      const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
+      const spyOnCancelBreakdownRemove = jest.spyOn(component, 'onCancelBreakdownRemove');
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      const breakPanelComponent = fixture.debugElement
+        .query(By.directive(BreakpanelComponent))
+        .injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit(testCase.name);
       fixture.detectChanges();
 
-      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      const breakRemoveComponent = fixture.debugElement
+        .query(By.directive(BreakremoveComponent))
+        .injector.get(BreakremoveComponent);
       breakRemoveComponent.selectedBreakdownType = BreakdownType[testCase.name];
       breakRemoveComponent.cancelRemove.emit();
       fixture.detectChanges();
@@ -632,25 +629,29 @@ describe('BreakmasterComponent', () => {
     it(`should remove the ${testCase.name} when removeBreakdownType event emits`, () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       const selectedBreakdown = testCase.selectedBreakdown;
-      closeoutFacade.breakdown$ = of(<any>{
+      closeoutFacade.breakdown$ = of({
         selectedBreakdown: selectedBreakdown,
-      });
-      const spyOnSaveBreakdown = spyOn(closeoutFacade, 'saveBreakdown');
+      } as BreakdownPayloadModel);
+      const spyOnSaveBreakdown = jest.spyOn(closeoutFacade, 'saveBreakdown');
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
       const component = fixture.componentInstance;
-      const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
+      const spyOnRemoveBreakdownType = jest.spyOn(component, 'onRemoveBreakdownType');
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      const breakPanelComponent = fixture.debugElement
+        .query(By.directive(BreakpanelComponent))
+        .injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit(testCase.name);
       fixture.detectChanges();
 
-      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      const breakRemoveComponent = fixture.debugElement
+        .query(By.directive(BreakremoveComponent))
+        .injector.get(BreakremoveComponent);
       breakRemoveComponent.selectedBreakdownType = BreakdownType[testCase.name];
       breakRemoveComponent.removeBreakdownType.emit();
       fixture.detectChanges();
 
-      expect(spyOnSaveBreakdown).toHaveBeenCalledWith(<any>{ selectedBreakdown: null });
+      expect(spyOnSaveBreakdown).toHaveBeenCalledWith({ selectedBreakdown: null });
       expect(spyOnRemoveBreakdownType).toHaveBeenCalled();
       expect(component.removeBreakdDownPopupVisible).toEqual(false);
     });

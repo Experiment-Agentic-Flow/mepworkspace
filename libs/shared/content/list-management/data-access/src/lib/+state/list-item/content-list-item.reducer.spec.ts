@@ -1,5 +1,6 @@
 import * as ContentListItemActions from './content-list-item.actions';
 import { contentListItemReducer, ContentListItemState } from './content-list-item.reducer';
+import * as ContextActions from '../context/context.actions';
 
 describe('ContentListItem Reducer', () => {
   let initialState: ContentListItemState;
@@ -69,6 +70,18 @@ describe('ContentListItem Reducer', () => {
       expect(newState).toEqual({
         ...state,
         sanitizedCount: 10,
+      });
+    });
+  });
+
+  describe('acceptAllSanitizedItemsSuccess', () => {
+    it('should reset sanitizedCount', () => {
+      const state = Object.freeze({ ...initialState, sanitizedCount: 10 });
+
+      const newState = contentListItemReducer(state, ContextActions.acceptAllSanitizedItemsSuccess());
+      expect(newState).toEqual({
+        ...state,
+        sanitizedCount: 0,
       });
     });
   });

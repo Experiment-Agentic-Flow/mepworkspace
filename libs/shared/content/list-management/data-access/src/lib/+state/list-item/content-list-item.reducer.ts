@@ -1,5 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ContentListItemActions from './content-list-item.actions';
+import * as ContextActions from '../context/context.actions';
 
 export interface ContentListItemState {
   isAddItemSpinnerVisible: boolean;
@@ -29,5 +30,9 @@ export const contentListItemReducer = createReducer<ContentListItemState>(
   on(ContentListItemActions.sanitizedItemsCountSuccess, (state, action) => ({
     ...state,
     sanitizedCount: action.sanitizedCount,
+  })),
+  on(ContextActions.acceptAllSanitizedItemsSuccess, (state) => ({
+    ...state,
+    sanitizedCount: 0,
   }))
 );

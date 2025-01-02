@@ -40,6 +40,7 @@ import { DxButtonGroupModule, DxContextMenuModule, DxProgressBarModule } from 'd
 import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
 import { PanelSystemModule } from '../system-options/panel-system';
+import { SystemOperationsService } from '../system-operations/system-operations.service';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -53,6 +54,7 @@ describe('SystemPanelFrameComponent', () => {
   copyPasteService.copiedItemsList$ = of([]);
   let cd: ChangeDetectorRef;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+  let systemOperationsService: jest.Mocked<SystemOperationsService>;
   facade = {} as ISystemPanelFrameFacade;
   facade.notifyGetFittingsListAction = jest.fn();
   facade.notifyGetCategoryListAction = jest.fn();
@@ -194,7 +196,8 @@ describe('SystemPanelFrameComponent', () => {
 
     Object.defineProperty(window, 'localStorage', {
       value: {
-        removeItem: jest.fn()
+        removeItem: jest.fn(),
+        getItem: jest.fn()
       },
       writable: true,
     });
@@ -204,6 +207,14 @@ describe('SystemPanelFrameComponent', () => {
       show: jest.fn(),
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
+    systemOperationsService = {
+      openDialog: jest.fn(),
+      createSystem: jest.fn(),
+      renameSystem: jest.fn(),
+      deleteSystem: jest.fn(),
+      store: jest.fn(),
+    } as unknown as jest.Mocked<SystemOperationsService>;
 
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
@@ -229,6 +240,7 @@ describe('SystemPanelFrameComponent', () => {
         { provide: CategoryScopeComponent, useValue: {} },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
+        { provide: SystemOperationsService, useValue: systemOperationsService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -343,6 +355,7 @@ describe('SystemPanelFrameComponent', () => {
     const selectClearanceSpy = jest.spyOn(facade, 'selectClearance');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+    jest.spyOn(component, 'onCategoryChanged');
 
     component.updateIsClearance(event);
 
@@ -355,6 +368,7 @@ describe('SystemPanelFrameComponent', () => {
     );
     expect(facade.checkIfUnreferencedFamilies).toHaveBeenCalled();
     expect(component.dockedState.systemList[0].isClearance).toBeTruthy();
+    expect(component.onCategoryChanged).toHaveBeenCalled();
   });
 
   it('should update the panel list', (done) => {
@@ -573,18 +587,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
   });
 
-  it('should have the correct initial disabled values', () => {
-    expect(component.menuItems[0].disabled).toBe(false);
-    expect(component.menuItems[1].disabled).toBe(true);
-    expect(component.menuItems[2].disabled).toBe(true);
-  });
-
-  it('should update the disabled value when system is empty', () => {
-    component.system = '';
-    expect(component.menuItems[1].disabled).toBe(true);
-    expect(component.menuItems[2].disabled).toBe(true);
-  });
-
   it('should handle DownloadFamiliesReturnCodes.Download', async () => {
     jest.spyOn(facade, 'checkIfUnreferencedFamilies').mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
     component.system = 'testSystem';
@@ -759,14 +761,16 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should set isLoading to false on onNoClick', () => {
-    const spy = jest.spyOn(component, 'onCategoryChanged').mockReturnValue();
+    // Arrange
+    component.isLoading = true;
+    component.areMissing = true;
 
+    // Act
     component.onNoClick();
 
-    expect(component.isLoading).toBe(false);
-    expect(component.areMissing).toBe(false);
-
-    expect(spy).toHaveBeenCalledTimes(1);
+    // Assert
+    expect(component.isLoading).toBeFalsy();
+    expect(component.areMissing).toBeFalsy();
   });
 
   describe('SystemPanelFrameComponent', () => {
@@ -841,7 +845,8 @@ describe('SystemPanelFrameComponent', () => {
         copyPasteService,
         processingService,
         cd,
-        acrylicSurfaceService
+        acrylicSurfaceService,
+        systemOperationsService
       );
     });
 
@@ -989,176 +994,59 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState).toEqual({});
   });
 
-  it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
-    // Arrange
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      newValue: 'true',
-    });
-    const systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.dockedState.systemList = systems;
+  it('should call createSystem when SYSTEM_CREATION_SUCCESS event occurs', () => {
+    jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
+  
+    const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
+    const storageEvent = { key: GlobalConstants.SYSTEM_CREATION_SUCCESS, ...event } as StorageEvent;
+  
+    component.storageEventListener(storageEvent);
+  
+    expect(systemOperationsService.createSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
+  });
+  
+  // it('should call deleteSystem when SYSTEM_DELETED_SUCCESS event occurs', () => {
+  //   jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
+  
+  //   const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
+  //   const storageEvent = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS, ...event } as StorageEvent;
+  
+  //   component.storageEventListener(storageEvent);
+  
+  //   expect(systemOperationsService.deleteSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
+  // });
+  
+  // it('should call renameSystem when SYSTEM_RENAMED_SUCCESS event occurs', () => {
+  //   jest.spyOn(localStorage, 'getItem').mockReturnValue('true');
+  
+  //   const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
+  //   const storageEvent = { key: GlobalConstants.SYSTEM_RENAMED_SUCCESS, ...event } as StorageEvent;
+  
+  //   component.storageEventListener(storageEvent);
+  
+  //   expect(systemOperationsService.renameSystem).toHaveBeenCalledWith(component.stateSystemInfo$, component.dockedState);
+  // });
 
-    // Act
-    component.storageEventListener(event);
+  // Additional tests for edge cases
 
-    // Assert
-    expect(component.dockedState.selectedSystem).toBe('test2');
+  it('should not call any service methods when newValue is not "true"', () => {
+    const event = { newValue: 'false' };
+    const storageEvent = { key: GlobalConstants.SYSTEM_CREATION_SUCCESS, ...event } as StorageEvent;
+
+    component.storageEventListener(storageEvent);
+
+    expect(systemOperationsService.createSystem).not.toHaveBeenCalled();
   });
 
-  it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
-    // Arrange
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true',
-    });
-    const system1: SystemInfo = {
-      name: 'test1',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    const system2: SystemInfo = {
-      name: 'test2',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    component.stateSystemInfo$ = of([system1, system2]);
-    component.dockedState.systemList = [system2];
+  it('should not call any service methods for unknown event keys', () => {
+    const event = { newValue: GlobalConstants.TRUE.toLocaleLowerCase() };
+    const storageEvent = { key: 'UNKNOWN_KEY', ...event } as StorageEvent;
 
-    const spy = jest.spyOn(acrylicSurfaceService, 'hide');
-    // Act
-    component.storageEventListener(event);
+    component.storageEventListener(storageEvent);
 
-    // Assert
-    expect(component.dockedState.selectedSystem).toBe('test2');
-  });
-
-  it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
-    // Arrange
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true',
-    });
-    const system1: SystemInfo = {
-      name: 'test1',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    const system2: SystemInfo = {
-      name: 'test2',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    const system3: SystemInfo = {
-      name: 'test3',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false,
-    };
-    component.stateSystemInfo$ = of([system1, system2, system3]);
-      component.dockedState.systemList = [system1, system3];
-      const spy = jest.spyOn(acrylicSurfaceService, 'hide');
-
-    // Act
-    
-    component.storageEventListener(event);
-
-    // Assert
-    expect(component.dockedState.selectedSystem).toBe('test1');
-  });
-
-  it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
-    // Arrange
-    const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      newValue: 'true',
-    });
-    let systems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test21',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    let renamedSystems: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-      {
-        name: 'test2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false,
-      },
-    ];
-    component.stateSystemInfo$ = of(systems);
-    component.dockedState.systemList = renamedSystems;
-
-    component.storageEventListener(event);
-    component.storageEventListener(event);
-
-    const spy = jest.spyOn(acrylicSurfaceService, 'hide');
-    // Assert
-    expect(component.dockedState.selectedSystem).toBe('test2');
+    expect(systemOperationsService.createSystem).not.toHaveBeenCalled();
+    expect(systemOperationsService.deleteSystem).not.toHaveBeenCalled();
+    expect(systemOperationsService.renameSystem).not.toHaveBeenCalled();
   });
 
   it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {

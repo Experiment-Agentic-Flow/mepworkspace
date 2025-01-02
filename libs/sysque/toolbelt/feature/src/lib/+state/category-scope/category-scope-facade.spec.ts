@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -108,7 +108,9 @@ describe('CategoryScopeFacade', () => {
     projectName: '',
     projectAndPanelName: [],
     wirefillSpec: '',
-    panelName: ''
+    panelName: '',
+    releaseVersion: '',
+    isLicenseValid: false
   };
 
   beforeEach(() => {
@@ -124,7 +126,6 @@ describe('CategoryScopeFacade', () => {
       updateDispatchLocalStorage: jest.fn(),
     };
     backendServiceMock = {
-      downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
       deleteItem: jest.fn(),
@@ -217,7 +218,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory,'gaugeVariable', '11.4');
     expect(result).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
@@ -280,7 +281,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -342,7 +343,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -404,7 +405,7 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4');
 
     expect(result).toEqual(
       expect.arrayContaining([
@@ -466,16 +467,35 @@ describe('CategoryScopeFacade', () => {
       centerRadius: '',
       height: ''
     };
-    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable');
+    const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory, 'gaugeVariable', '11.4');
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
-  it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
+  it('should call backendService.downloadFitting with item and selected system when downloadFitting is called and release version is not 11.4', () => {
+    // Arrange
     const itemId: string = '';
+    const selectedSystem: string = 'selectedSystem';
+    const releasdeVersion: string = '11.4.1';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(Promise.resolve(true));
 
-    facade.downloadFitting(itemId);
+    // Act
+    facade.downloadFitting(itemId, releasdeVersion, selectedSystem);
 
-    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(itemId);
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadFitting, [itemId, selectedSystem]);
+  });
+
+  it('should call backendService.downloadFitting only with item when downloadFitting is called and release version is 11.4', () => {
+    // Arrange
+    const itemId: string = '';
+    const releasdeVersion: string = '11.4';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(Promise.resolve(true));
+
+    // Act
+    facade.downloadFitting(itemId, releasdeVersion);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadFitting, [itemId]);
   });
 
   it('should get tooltip item info', () => {
@@ -627,17 +647,23 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
+    // Arrange
     const drawingObject: DockableDrawingObject = {
       systemSelected: 'test1',
       categorySelected: 'test2',
       itemName: 'item',
     };
 
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(of(true));
 
-    facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
+    // Act
+    const result = facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 
+    // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, [drawingObject]);
+    result.subscribe((res) => {
+      expect(res).toBeTruthy();
+    });
   }); 
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
@@ -1027,7 +1053,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
       const item: Item = { id: '1' } as Item;
       fittingList.id = '1';
@@ -1049,7 +1077,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(destState);
@@ -1079,7 +1109,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageDestState').mockReturnValue(state);
@@ -1110,7 +1142,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1142,7 +1176,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       const updateSrcPropertySpy = jest.spyOn(electricalServiceState, 'updateSrcProperty');
@@ -1173,7 +1209,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(electricalServiceState, 'getManageSrcState').mockReturnValue(mockSrcState);
@@ -1203,7 +1241,9 @@ describe('CategoryScopeFacade', () => {
         projectName: '',
         projectAndPanelName: [],
         wirefillSpec: '',
-        panelName: ''
+        panelName: '',
+        releaseVersion: '',
+        isLicenseValid: false
       };
 
       jest.spyOn(stateMangerSvcMock, 'getDockedModeState').mockReturnValue(mockDockedState);
@@ -1233,10 +1273,22 @@ describe('CategoryScopeFacade', () => {
     const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
 
     // Act
-    const result =- await firstValueFrom(facade.isTooltipOn());
+    const result = await firstValueFrom(facade.isTooltipOn());
 
     // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.IsTooltipOn);
     expect(result).toBeTruthy();
+  });
+
+  it('should call backendService.messageHandler.sendRequestAsync with "ShowReportIssue"', () => {
+    // Arrange
+    const fittingId = '344';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+
+    // Act
+    facade.showReportIssue(fittingId);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, [fittingId]);
   });
 });

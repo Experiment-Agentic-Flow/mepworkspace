@@ -21,7 +21,11 @@
     "scaleNotDetected": "L'échelle n'a pas pu être détectée automatiquement",
     "calibrateDrawing": "Calibrer le dessin",
     "drawingsConvertedProgressText": "{{drawingsConverted}} de {{totalDrawingToConvert}} converti",
-    "drawingsText": "dessins"
+    "drawingsText": "dessins",
+    "drawingsConverted": "dessins convertis",
+    "drawingsSuccessfullyConverted": "dessins convertis avec succès.",
+    "conversionsFailed": "conversions échouées",
+    "drawingsFailedConversion": "dessins n'ont pas pu être convertis."
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",

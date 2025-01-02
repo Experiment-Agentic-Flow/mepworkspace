@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import {
@@ -12,6 +12,7 @@ import {
   DxPopupModule,
   DxLoadIndicatorModule,
   DxTextBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -47,6 +48,8 @@ import { FileReplacementPopupComponent } from './components/file-replacement-pop
 import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
 import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
+import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
+import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.component';
 
 @NgModule({
   imports: [
@@ -68,6 +71,7 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     DxTextBoxModule,
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
+    DxTooltipModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -101,6 +105,8 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     FileReplacementPopupTitleComponent,
     FileReplacementPopupActionsComponent,
     HomeBreadcrumbComponent,
+    SkeletonImageLoaderComponent,
+    NavbarIconComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -118,6 +124,9 @@ import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-bread
     ImageFallbackDirective,
     FileReplacementPopupComponent,
     HomeBreadcrumbComponent,
+    SkeletonImageLoaderComponent,
+    NavbarIconComponent,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class Vendorweb3dSharedFeatureModule {}

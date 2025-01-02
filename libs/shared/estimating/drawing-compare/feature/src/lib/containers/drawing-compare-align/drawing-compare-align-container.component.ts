@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, ViewChild } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { FeatureFlags } from '../../../../../drawing-compare-flags';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DrawingOverlay,
@@ -15,7 +16,6 @@ import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/esti
 import {
   CANVAS_CALLBACK_NAME,
   CanvasCommand,
-  ManualAlignStep,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -25,6 +25,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
@@ -55,20 +56,19 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  private readonly featureDrawingVersioningSagaEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_DrawingVersioningSaga);
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
   userId: string;
 
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationsConfig: AnnotationsConfig,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
     private dialogService: MepDialogService,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
@@ -82,6 +82,17 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
     this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+    });
+
+    this.annotationsApi.currentAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
+      if (this.manualAlignStep === ManualAlignStep.step1) {
+        this.manualAlignStep1Annotations = annotationGroup?.annotations || [];
+        this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
+      }
+      if (this.manualAlignStep === ManualAlignStep.step2) {
+        this.manualAlignStep2Annotations = annotationGroup?.annotations || [];
+        this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
+      }
     });
   }
 
@@ -122,7 +133,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           returnedMatrix.c = -returnedMatrix.c;
         }
 
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix).then((loaded) => {
+        //Create a new reference for the returned matrix to avoid changing the original matrix
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, {...returnedMatrix}).then((loaded) => {
           if (loaded) {
             this.toggleSpinner.emit(false);
           } else {
@@ -141,21 +153,20 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           }
         }
       });
-
-    if (this.featureDrawingVersioningSagaEnabled()) {
-      this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
-        if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
-          if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
-            this.drawingsApi.refreshDrawings(this.estimateId);
-            this.refreshDrawingsInProgress = true;
-          } else {
-            this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
-            this.deactivateDrawingCompareMode(false);
-          }
-          this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+    
+    this.versionDrawingsApi.requestsInProgress$.pipe(takeUntil(this.unsubscribe$)).subscribe((requestsInProgress) => {
+      if (requestsInProgress.length > 0 && requestsInProgress.filter((r) => r.status === null).length === 0) {
+        if (requestsInProgress[0].status === VersionDrawingRequestStatus.CompletedSuccessfully) {
+          this.drawingsApi.refreshDrawings(this.estimateId);
+          this.refreshDrawingsInProgress = true;
+        } else {
+          this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+          this.deactivateDrawingCompareMode(false);
         }
-      });
-    }
+        this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
+      }
+    });
+    
 
     this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if (this.refreshDrawingsInProgress) {
@@ -217,89 +228,20 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      if (this.featureDrawingVersioningSagaEnabled()) {
-        this.toggleSpinner.emit(true);
-        this.versionDrawingsApi.orchestrateCopyAnnotations([
-          {
-            correlationId: Guid.create().toString(),
-            originalDrawingId: originalDrawing.id,
-            revisedDrawingId: revisedDrawing.id,
-            transformMatrix: this.currentMatrix,
-            estimateId: this.estimateId,
-            status: null,
-          },
-        ]);
-      } else {
-        const overlay = this.getOverlay(
-          this.drawingCompareConfig.originalDrawing.name +
-            ' ' +
-            this.versus +
-            ' ' +
-            this.drawingCompareConfig.revisedDrawing.name
-        );
-        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing);
-      }
+      this.toggleSpinner.emit(true);
+      this.versionDrawingsApi.orchestrateCopyAnnotations([
+        {
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawing.id,
+          revisedDrawingId: revisedDrawing.id,
+          transformMatrix: this.currentMatrix,
+          estimateId: this.estimateId,
+          status: null,
+        },
+      ]);
     } else {
       this.deactivateDrawingCompareMode(false);
     }
-  }
-
-  private copyAnnotations(originalDrawing, revisedDrawing) {
-    this.toggleSpinner.emit(true);
-    this.drawingsApi.createDrawingVersion(originalDrawing.id, revisedDrawing.id, this.currentMatrix);
-    this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
-
-    combineLatest([
-      this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,
-      this.annotationsFacade.isCloneAndUnlinkAnnotationsError$,
-      this.drawingsApi.isDrawingsLoaded$,
-    ])
-      .pipe(
-        filter(
-          ([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) =>
-            (cloneUnlinkDone || cloneAndUnlinkAnnotationsFailed) && drawingsLoaded
-        ),
-        take(1)
-      )
-      .subscribe(([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) => {
-        this.drawingsApi.selectDrawing(originalDrawing.id);
-        this.deactivateDrawingCompareMode(cloneUnlinkDone);
-      });
-  }
-
-  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing) {
-    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
-      const overlayExists = drawingOverlays.some((overlay) => {
-        return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
-      });
-
-      if (overlayExists) {
-        const confirmDialog = this.dialogService.customDialog({
-          ...defaultDialogOptions,
-          dialogWidth: '400px',
-          message: `${this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1`
-          )} "${revisedDrawing.name}" ${this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2`
-          )}`,
-          primaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
-          ),
-          secondaryButtonText: this.translocoService.translate(
-            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
-          ),
-        });
-        confirmDialog.afterClosed$.subscribe((confirmed) => {
-          if (confirmed) {
-            this.drawingsApi.saveDrawingOverlay(newOverlay, true);
-            this.copyAnnotations(originalDrawing, revisedDrawing);
-          }
-        });
-      } else {
-        this.drawingsApi.saveDrawingOverlay(newOverlay, true);
-        this.copyAnnotations(originalDrawing, revisedDrawing);
-      }
-    });
   }
 
   onManualAlignmentComplete() {
@@ -509,18 +451,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   onNotifyUser(event): void {
-    if (event?.data) {
-      //Only update if the notify event is a manualAlignStep
-      if (event.data.manualAlignStep === ManualAlignStep.step1) {
-        this.manualAlignStep1Annotations = event.data.currentRun || [];
-        this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
-      }
-      if (event.data.manualAlignStep === ManualAlignStep.step2) {
-        this.manualAlignStep2Annotations = event.data.currentRun || [];
-        this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
-      }
-    }
-
     if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
       this.onManualAlignNextClick();
     }

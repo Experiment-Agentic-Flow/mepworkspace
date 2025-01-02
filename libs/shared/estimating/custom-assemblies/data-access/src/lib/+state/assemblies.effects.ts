@@ -22,7 +22,6 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
@@ -41,8 +40,7 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-    private trimbleContentExplorerApi: TrimbleContentExplorerApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -95,8 +93,7 @@ export class AssembliesEffects {
   searchForItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.searchForItems),
-      withLatestFrom(this.featureFlagsApi.featureTopazUserPricing$),
-      switchMap(([action, featureTopazUserPricing]) => {
+      switchMap((action) => {
         //Prevent making a request if there are no items
         if (action.assemblyItems.length === 0) {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
@@ -129,13 +126,11 @@ export class AssembliesEffects {
                 })
               ),
               switchMap((items) => {
-                return featureTopazUserPricing
-                  ? this.trimbleContentExplorerApi
-                      .updateDiscoveryItemsWithCustomProperties(items, LaborUnits.TrimbleLabor)
-                      .then((result) => {
-                        return result;
-                      })
-                  : of(items);
+                return this.trimbleContentExplorerApi
+                  .updateDiscoveryItemsWithCustomProperties(items, LaborUnits.TrimbleLabor)
+                  .then((result) => {
+                    return result;
+                  });
               })
             );
 

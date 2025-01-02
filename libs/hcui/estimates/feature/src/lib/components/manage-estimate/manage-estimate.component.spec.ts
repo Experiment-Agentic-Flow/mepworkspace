@@ -79,6 +79,7 @@ describe('ManageEstimateComponent', () => {
       editEstimate() {},
       startCreateEstimate() {},
       isActionResultSuccessfull$: of(true),
+      createEstimateInformation$: of({ success: true }),
     };
 
     await TestBed.configureTestingModule({
@@ -422,6 +423,15 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.isOnSubmit).toBe(false);
       });
+
+      it('should set isEnterPressed to false', () => {
+        initComponent();
+
+        component.isEnterPressed = true;
+        component.closePopUp();
+
+        expect(component.isEnterPressed).toBe(false);
+      });
     });
 
     describe('setDefaultValues', () => {
@@ -463,7 +473,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA'});
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
         initComponent();
         jest.spyOn(component, 'setAvailableIndustries').mockImplementation(() => {
           component.availableIndustries = [
@@ -637,7 +647,7 @@ describe('ManageEstimateComponent', () => {
           region: 'US',
           tenant: '121',
         });
-       
+
         const trimbleConnectLicenseId = 'connectlicenseid1';
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
         const userId = 'userId1';
@@ -1174,13 +1184,38 @@ describe('ManageEstimateComponent', () => {
         expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
       });
 
-      it('should call mapFormFieldsToViewModel() for isNewEstimate', () => {
+      it('should not call mapFormFieldsToViewModel() when isEnterPressed is true', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           tenant: '121',
         });
-      
+
+        initComponent();
+
+        component.statuses = [
+          { type: 'draft', name: 'Draft' },
+          { type: 'submited', name: 'Submited' },
+        ];
+
+        jest.spyOn(component.estimateForm, 'invalid', 'get').mockReturnValue(false);
+        jest.spyOn(component, 'mapFormFieldsToViewModel').mockImplementation();
+
+        component.isNewEstimate = true;
+        component.isEnterPressed = true;
+
+        component.onSubmit();
+
+        expect(component.mapFormFieldsToViewModel).toHaveBeenCalledTimes(0);
+      });
+
+      it('should call mapFormFieldsToViewModel() for isNewEstimate when isEnterPressed is false', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
+          region: 'US',
+          tenant: '121',
+        });
+
         initComponent();
 
         component.statuses = [
@@ -1193,6 +1228,7 @@ describe('ManageEstimateComponent', () => {
         jest.spyOn(component, 'setAppSettingsRequiredDataForNewEstimate').mockImplementation();
 
         component.isNewEstimate = true;
+        component.isEnterPressed = false;
 
         component.onSubmit();
 
@@ -1551,11 +1587,11 @@ describe('ManageEstimateComponent', () => {
         it('measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
 
-            stateServiceStub.isUkLicense$ = of(false);
-            stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
-            initComponent();
-            component.isNewEstimate = true;
-            fixture.detectChanges();
+          stateServiceStub.isUkLicense$ = of(false);
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA' });
+          initComponent();
+          component.isNewEstimate = true;
+          fixture.detectChanges();
 
           const measurementUnitsControl = component.estimateForm.get('measurementUnits');
           measurementUnitsControl.setValue(testData.measurementUnits);
@@ -2481,11 +2517,11 @@ describe('ManageEstimateComponent', () => {
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
-          const customerId = '12345678';
-          stateServiceStub.companySettings$ = of(<CompanySettings>{
-            region: 'US',
-            tenant: customerId,
-          });
+        const customerId = '12345678';
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
+          region: 'US',
+          tenant: customerId,
+        });
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
@@ -2528,11 +2564,11 @@ describe('ManageEstimateComponent', () => {
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
-          const customerId = '12345678';
-          stateServiceStub.companySettings$ = of(<any>{
-            region: 'US',
-            tenant: customerId,
-          });
+        const customerId = '12345678';
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          tenant: customerId,
+        });
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);
@@ -2582,13 +2618,13 @@ describe('ManageEstimateComponent', () => {
         const startCreateEstimateSpy = jest.spyOn(estimatesFacade, 'startCreateEstimate');
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
-          const customerId = '12345678';
-          stateServiceStub.companySettings$ = of(<any>{
-            region: 'US',
-            tenant: customerId,
-          });
-          const trimbleConnectLicenseId = 'connectlicenseid1';
-          stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+        const customerId = '12345678';
+        stateServiceStub.companySettings$ = of(<any>{
+          region: 'US',
+          tenant: customerId,
+        });
+        const trimbleConnectLicenseId = 'connectlicenseid1';
+        stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
 
         const transactionId = 'transactionId1';
         Guid.create = jest.fn().mockReturnValue(transactionId);

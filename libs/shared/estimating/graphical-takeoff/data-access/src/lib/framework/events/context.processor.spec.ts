@@ -1,35 +1,52 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import {
-  FabricAnnotation,
-  ManualAlignStep,
-  MiscFabricGroupType,
-  MODES,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricAnnotation, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import { ClipboardRulesService } from '../clipboard/clipboard.rules.service';
+import { RuleResult } from '../clipboard/rule-result';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {
   let contextProcessor: ContextProcessor;
 
+  let annotationClipboard: AnnotationClipboard;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let clipboardRulesService: ClipboardRulesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let annotationsApi: AnnotationsApi;
+
+  let currentAnnotationSubject: BehaviorSubject<AnnotationGroup | null>;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
+    currentAnnotationSubject = new BehaviorSubject(null);
+    annotationsApi = MockService(AnnotationsApi, {
+      currentAnnotation$: currentAnnotationSubject.asObservable(),
+    });
+
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
+
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
+    clipboardRulesService = MockService(ClipboardRulesService);
+    spyOnAllFunctions(clipboardRulesService);
+    jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: false } as RuleResult);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasMode() {
@@ -49,7 +66,10 @@ describe('ContextProcessor', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: ClipboardRulesService, useValue: clipboardRulesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
@@ -78,12 +98,10 @@ describe('ContextProcessor', () => {
       beforeEach(() => {
         // ensure context info is populated
         ActiveMode.isPanning = false;
-        ActiveRun.run.length = 0;
       });
 
       describe('activeRun', () => {
         it('should be false if there is no active run', () => {
-          ActiveRun.run = [];
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -91,9 +109,8 @@ describe('ContextProcessor', () => {
           expect(contextInfo.activeRun).toBe(false);
         });
 
-        it('should be true is ActiveRun.run includes 1 object', () => {
-          // note: I don't know if this actually possible - inProgress to be false while run contains objects
-          ActiveRun.run = [{}];
+        it('should be true if current run annotation includes 1 object', () => {
+          currentAnnotationSubject.next({ annotations: [{}] } as AnnotationGroup);
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(false);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -102,7 +119,6 @@ describe('ContextProcessor', () => {
         });
 
         it('should be true if a canvas tool is active', () => {
-          ActiveRun.run = [];
           jest
             .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
             .mockReturnValue({ name: AnnotationGroupType.manualCountTakeoff });
@@ -114,7 +130,6 @@ describe('ContextProcessor', () => {
         });
 
         it('should be true if multi page run is in progress', () => {
-          ActiveRun.run = [];
           jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(true);
 
           const contextInfo = contextProcessor.buildContextInfo(null);
@@ -959,61 +974,90 @@ describe('ContextProcessor', () => {
   });
 
   describe('copy()', () => {
-    it('should return false if a run is active', () => {
+    it('should return visible false if a run is active', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
         activeRun: true,
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
-      expect(result).toBe(false);
+      expect(result.visible).toBe(false);
     });
 
-    it('should return false if linking with estimating', () => {
+    it('should return visible false if linking with estimating', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
         isLinkToEstimatingStep: true,
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
-      expect(result).toBe(false);
+      expect(result.visible).toBe(false);
     });
 
-    it('should return false if the selected object is not defined', () => {
+    it('should return visible false if the selected object is not defined', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const result = contextProcessor.canCopy({ groups: [] } as ContextInfo);
-      expect(result).toBe(false);
+      expect(result.visible).toBe(false);
     });
 
-    it('should return false if selected object is a linked view', () => {
+    it('should return visible false if group type does not allow copy', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: false } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.linkedView };
       const result = contextProcessor.canCopy({
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
-      expect(result).toBe(false);
+      expect(result.visible).toBe(false);
     });
 
-    it('should return true if multiple groups are selected', () => {
+    it('should return visible true if multiple groups are selected', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
         groups: [[selectedObject], [{}]],
         selectedObject,
       } as ContextInfo);
-      expect(result).toBe(true);
+      expect(result.visible).toBe(true);
     });
 
-    it('should return true if selected object can be copied', () => {
+    it('should return visible true if group type allows copy', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
       const selectedObject = { groupType: AnnotationGroupType.circle };
       const result = contextProcessor.canCopy({
         groups: [[selectedObject]],
         selectedObject,
       } as ContextInfo);
-      expect(result).toBe(true);
+      expect(result.visible).toBe(true);
+    });
+
+    it('should return disabled true if clipboard cannot copy', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
+      jest.spyOn(annotationClipboard, 'canCopy').mockReturnValue(false);
+      const selectedObject = { groupType: AnnotationGroupType.circle };
+      const result = contextProcessor.canCopy({
+        groups: [[selectedObject]],
+        selectedObject,
+      } as ContextInfo);
+      expect(result.disabled).toBe(true);
+    });
+
+    it('should return disabled false if clipboard can copy', () => {
+      jest.spyOn(clipboardRulesService, 'groupTypeAllowsCopy').mockReturnValue({ passed: true } as RuleResult);
+      jest.spyOn(annotationClipboard, 'canCopy').mockReturnValue(true);
+      const selectedObject = { groupType: AnnotationGroupType.circle };
+      const result = contextProcessor.canCopy({
+        groups: [[selectedObject]],
+        selectedObject,
+      } as ContextInfo);
+      expect(result.disabled).toBe(false);
     });
   });
 
   describe('paste()', () => {
     it('should return false if a run is active', () => {
+      jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(true);
       const result = contextProcessor.canPaste({
         activeRun: true,
       } as ContextInfo);
@@ -1021,6 +1065,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if linking with estimating', () => {
+      jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(true);
       const result = contextProcessor.canPaste({
         isLinkToEstimatingStep: true,
       } as ContextInfo);
@@ -1028,11 +1073,19 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if an object is selected', () => {
+      jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(true);
       const result = contextProcessor.canPaste({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(false);
     });
 
-    it('should return true if no object is selected', () => {
+    it('should return false if cannot paste', () => {
+      jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(false);
+      const result = contextProcessor.canPaste({ selectedObject: null } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if can paste', () => {
+      jest.spyOn(annotationClipboard, 'canPaste').mockReturnValue(true);
       const result = contextProcessor.canPaste({ selectedObject: null } as ContextInfo);
       expect(result).toBe(true);
     });

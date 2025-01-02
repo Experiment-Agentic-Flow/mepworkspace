@@ -301,7 +301,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     public void WhenTheEstimatorDeletesAPointInTheIsoRun()
     {
       PointCoords[] selectSourceLengthCoords = { new(85, 200) };
+      PointCoords[] selectCoords = { new(85, 200) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 200, "delete");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -315,12 +317,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       PointCoords[] mergeCoords = { new(85, 200) };
       PointCoords[] DrawCoords1 = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200), new PointCoords(300, 200) };
+      PointCoords[] selectCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasSetupHelper.SetScale("Not To Scale / Isometric", "canvas");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords1, "500");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords2, "250");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);

@@ -1,18 +1,15 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
-  CreateRequisitionRequest,
   IndustryType,
   ListSearchRequest,
   Paginated,
   PresetList,
-  ProcurementProject,
   Property,
   PurchaseList,
-  RequisitionDetails,
-  RequisitionStatuses,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
 
@@ -61,7 +58,8 @@ export class SxmobileProjectsService {
     sortOrder: SortOrder,
     commodityFilters: string[],
     materialFilters: string[],
-    sizeFilters: string[]
+    sizeFilters: string[],
+    manufacturerFilters: string[],
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
@@ -85,6 +83,12 @@ export class SxmobileProjectsService {
         values: sizeFilters,
       });
     }
+    if (manufacturerFilters?.length) {
+      filters.push({
+        property: Property.MAN,
+        values: manufacturerFilters,
+      });
+    }
 
     const payload: ListSearchRequest = {
       industryType,
@@ -103,25 +107,5 @@ export class SxmobileProjectsService {
     return this.httpClient.get<ProcurementProject>(`${this.baseUri}/projects/${projectId}`, {
       observe: 'response',
     });
-  }
-
-  submitRequisition(body: CreateRequisitionRequest) {
-    return this.httpClient.post(`${this.baseUri}/requisitions`, body, { observe: 'response' });
-  }
-
-  getRequisitions(
-    pageNumber: number,
-    pageSize: number,
-    status: RequisitionStatuses
-  ): Observable<HttpResponse<Paginated<RequisitionDetails>>> {
-    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), status };
-    const searchParams = new URLSearchParams(paramsObj);
-
-    return this.httpClient.get<Paginated<RequisitionDetails>>(
-      `${this.baseUri}/requisitions?${searchParams.toString()}`,
-      {
-        observe: 'response',
-      }
-    );
   }
 }

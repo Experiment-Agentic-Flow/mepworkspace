@@ -6,6 +6,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 import { MockComponent } from 'ng-mocks';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe(MapQuantitiesComponent.name, () => {
   let component: MapQuantitiesComponent;
@@ -29,6 +30,7 @@ describe(MapQuantitiesComponent.name, () => {
         DxTagBoxModule
       ],
       providers: [provideMockStore()],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 
@@ -42,8 +44,8 @@ describe(MapQuantitiesComponent.name, () => {
     component.ngOnChanges();
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continue, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {
@@ -119,24 +121,22 @@ describe(MapQuantitiesComponent.name, () => {
         width: ['Width,Construction']
       }
     );
-  })
+  });
 
-  describe('Reset Method', () => {
-    it('should clear the selected quantity fields and their mappings', () => {
+  describe('reconcileSelectedProperties', () => {
+    it('should remove the non selected properties from mappedQuantities', () => {
       createComponent();
-      component.selectedQuantityFields = [
-        { id: 'does not matter', name: 'me neither' }
-      ];
       component.mappedQuantities = {
-        dontMatter: [ '1', '2', '3' ]
-      };
-      component.showMessage = false;
+        length: ['Length,Other'],
+        width: ['Width,Construction', 'Width on side 1,Dimensions']
+      }
+      component.quantityProperties = [
+        { id: 'Width on side 1,Dimensions', name: 'Width on side 1', setName: 'Dimensions', type: 'lengthMeasure' }
+      ];
 
-      component.reset();
+      component.reconcileSelectedProperties();
 
-      expect(component.selectedQuantityFields).toEqual([]);
-      expect(component.mappedQuantities).toEqual({});
-      expect(component.showMessage).toBeTrue();
+      expect(component.mappedQuantities).toEqual({ length: [], width: ['Width on side 1,Dimensions'] });
     });
   });
 });

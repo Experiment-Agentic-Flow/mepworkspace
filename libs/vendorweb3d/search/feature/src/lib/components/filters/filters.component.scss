@@ -7,20 +7,47 @@
   flex-wrap: wrap;
   gap: 8px;
 
-  .btn {
-    padding: 0;
-    &.outlined {
-      font-size: $font-size-small;
-      font-weight: $font-weight-semi-bold;
-      line-height: 18px;
-      letter-spacing: 0.15px;
-      color: $buildable-content-primary;
+    .ferguson-switch-filter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: $neutral-prog-grey0_5;
+      border-radius: 20px;
+      border: none;
+      padding-left: 12px;
+      height: 32px;
+
+      &.active {
+        background-color: $neutral-prog-grey2;
+      }
+
+      &.disabled-switcher {
+        opacity: 0.5;
+      }
+
+      div {
+        font-size: $font-size-small;
+        font-weight: $font-weight-semi-bold;
+        line-height: 18px;
+        letter-spacing: 0.15px;
+        color: $buildable-content-primary;
+      }
     }
-    &:hover, &:focus {
-      background: none;
-      box-shadow: none;
+
+    .btn {
+      padding: 0;
+      &.outlined {
+        font-size: $font-size-small;
+        font-weight: $font-weight-semi-bold;
+        line-height: 18px;
+        letter-spacing: 0.15px;
+        color: $buildable-content-primary;
+      }
+      &:hover, &:focus {
+        background: none;
+        box-shadow: none;
+      }
     }
-  }
 }
 
 :host ::ng-deep {
@@ -29,5 +56,43 @@
   }
   .dx-button-has-text .dx-button-content img {
     margin-right: 4px;
+  }
+
+  .dx-switch-wrapper {
+    width: 38px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .dx-switch-container {
+      width: 30px;
+      height: 16px;
+      background: $neutral-prog-grey3;
+      border-radius: 99999px;
+      margin: 0;
+      padding: 2px;
+      border: none;
+
+      .dx-switch-handle {
+        width: 12px;
+        height: 12px;
+        margin-top: 0;
+        flex-basis: 0;
+
+        &::before {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background-color: $col_neutral_white;
+        }
+      }
+    }
+  }
+
+  .dx-switch-on-value {
+    .dx-switch-container {
+      background: $buildable-content-primary;
+    }
   }
 }
