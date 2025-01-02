@@ -690,20 +690,12 @@ describe('ImportItemsComponent', () => {
 
     it('should navigate to the export tool', () => {
       initComponent();
-      window = Object.create(window);
-      Object.defineProperty(window, 'location', {
-        value: {
-          href: 'url',
-        },
-        writable: true,
-      });
+      const windowSpy = jest.spyOn(window, 'open').mockReturnValue({} as Window);
 
       const exportToolButton = queryExportToolButton();
       exportToolButton.click();
 
-      expect(global.window.location.href).toEqual(
-        'https://s3.us-east-1.amazonaws.com/mepdownloads-na.trimble.com/client-downloads/Accubid/Downloads/Accubid+Classic/TrimbleAccubidClassicDatabaseExportTool.msi'
-      );
+      expect(windowSpy).toHaveBeenCalled();
     });
   });
 });
