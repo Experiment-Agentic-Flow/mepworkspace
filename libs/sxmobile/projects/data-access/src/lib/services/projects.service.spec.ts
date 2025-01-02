@@ -129,6 +129,7 @@ describe('ProjectsService', () => {
       const mockMaterialFilters = ['material1'];
       const mockSizeFilters = ['size1'];
       const mockManufacturerFilters = ['manufacturer1'];
+      const mockItemTypeFilters = ['itemType1'];
 
       service
         .getProducts(
@@ -142,6 +143,7 @@ describe('ProjectsService', () => {
           mockMaterialFilters,
           mockSizeFilters,
           mockManufacturerFilters,
+          mockItemTypeFilters,
         )
         .subscribe();
 
@@ -158,6 +160,7 @@ describe('ProjectsService', () => {
           { property: Property.M, values: mockMaterialFilters },
           { property: Property.S, values: mockSizeFilters },
           { property: Property.MAN, values: mockManufacturerFilters },
+          { property: Property.I, values: mockItemTypeFilters },
         ],
         sortOrder: mockSortOrder,
         returnFacets: true,
@@ -182,6 +185,7 @@ describe('ProjectsService', () => {
           mockPageSize,
           mockIndustryType,
           mockSortOrder,
+          [],
           [],
           [],
           [],
