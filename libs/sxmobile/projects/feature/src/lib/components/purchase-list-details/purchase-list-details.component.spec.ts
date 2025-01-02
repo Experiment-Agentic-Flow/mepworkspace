@@ -439,6 +439,7 @@ describe('PurchaseListDetailsComponent', () => {
       updateMaterial: false,
       updateSize: false,
       updateManufacturer: false,
+      updateItemType: false,
     });
     expect(component.pageNumber).toBe(2);
   });
@@ -482,14 +483,14 @@ describe('PurchaseListDetailsComponent', () => {
     it('should clear selected filters ', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false, updateManufacturer: false };
+      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false, updateManufacturer: false, updateItemType: false };
 
       jest.spyOn(projectsFacade, 'clearAllFilters');
       jest.spyOn(component, 'loadProducts');
 
       component.clearAllFilters();
 
-      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true, updateManufacturer: true });
+      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true, updateManufacturer: true, updateItemType: true });
       expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
       expect(projectsFacade.loadProducts).toHaveBeenCalled();
     });
