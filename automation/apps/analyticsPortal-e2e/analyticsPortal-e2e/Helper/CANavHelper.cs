@@ -321,7 +321,7 @@ namespace analyticsPortal_e2e.Helper
           _waitHelper.WaitUntilUrlContains("sellerMap");
           break;
         case "Contractor Prioritization":
-          _reportsPage.ClickReportTab("contractorPrioritization");
+          _reportsPage.ClickReportTab("reportsTabContractorPrioritization");
           _waitHelper.WaitUntilUrlContains("contractorPrioritization");
           break;
         case "Mepcontent":                                                // start of Contractor report tab

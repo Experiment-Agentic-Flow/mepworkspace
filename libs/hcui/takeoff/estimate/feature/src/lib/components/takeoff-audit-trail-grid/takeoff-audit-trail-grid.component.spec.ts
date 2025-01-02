@@ -1,4 +1,4 @@
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -22,6 +22,11 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../takeoff-flags';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -73,6 +78,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
 
   let estimateTakeoffFacade: EstimateTakeoffFacade;
+  let featureFlagsApi: FeatureFlagsApi;
+  let authenticateApi: AuthenticateApi;
+  let estimatesApi: EstimatesApi;
+  let selectedItemsSignalService: SelectedItemsSignalService;
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -82,7 +91,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       wbsNodes$: of(),
       deletedWbsNodes$: of(),
       isDuplicateRowAuditTrailEnabled$: of(),
-      featureLineItemAttachments$: of(),
       isAnnotationGroupDeleted$: EMPTY,
       get currencySymbol$() {
         return of('US');
@@ -168,6 +176,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
     (window as any).event = mockWindowEvent;
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      get selectedEstimateId() {
+        return signal(null);
+      },
+    });
+
+    selectedItemsSignalService = MockService(SelectedItemsSignalService);
+    spyOnAllFunctions(selectedItemsSignalService);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -195,6 +222,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         { provide: Router, useFactory: () => router },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: MepDialogService, useValue: MockService(MepDialogService) },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -219,14 +251,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set alive to false when ngOnDestroy() is called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
+  describe('ngOnDestroy', () => {
+    it('should set alive to false', () => {
+      initComponent();
 
-    component.ngOnDestroy();
-    fixture.detectChanges();
+      component.ngOnDestroy();
 
-    expect(component.isAlive).toBeFalsy();
+      expect(component.isAlive).toBeFalsy();
+    });
+
+    it('should reset selected items from selectedItemsSignalService', () => {
+      initComponent();
+
+      component.ngOnDestroy();
+
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
+    });
   });
 
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
@@ -251,24 +291,29 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isTypicalsGraphicalTakeoffEnabled to true when TypicalsGraphicalTakeoff feature enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+        return signal(true);
+      }
+    });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 
-    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeTruthy();
+    expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeTruthy();
   });
 
   it('should set isTypicalsGraphicalTakeoffEnabled to false when TypicalsGraphicalTakeoff feature is not enabled', () => {
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+        return signal(false);
+      }
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.isTypicalsGraphicalTakeoffEnabled$ = of(false);
 
-    component.ngOnInit();
-
-    expect(component.isTypicalsGraphicalTakeoffEnabled).toBeFalsy();
+    expect(component.isTypicalsGraphicalTakeoffEnabled()).toBeFalsy();
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
@@ -293,26 +338,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.isDuplicateRowAuditTrail).toBeFalsy();
   });
 
-  it('should set isLineItemAttachmentsEnabled to true when LineItemAttachments feature enabled', () => {
+  it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+        return signal(true);
+      }
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.featureLineItemAttachments$ = of(true);
 
-    component.ngOnInit();
-
-    expect(component.isLineItemAttachmentsEnabled).toBeTruthy();
+    expect(component.isMultipleDeleteEnabled()).toBeTruthy();
   });
 
-  it('should set isLineItemAttachmentsEnabled to false when LineItemAttachments feature is not enabled', () => {
+  it('should set isMultipleDeleteEnabled to false when multiple delete feature are not enabled', () => {
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+        return signal(false);
+      }
+    });
+
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.featureLineItemAttachments$ = of(false);
-
     component.ngOnInit();
 
-    expect(component.isLineItemAttachmentsEnabled).toBeFalsy();
+    expect(component.isMultipleDeleteEnabled()).toBeFalsy();
   });
 
   [
@@ -614,39 +664,63 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
-      expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
     });
 
-    it('should allow selection on multiple rows when isTypicalsEnabled is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true);
+    [
+      { isTypicalsEnabled: true, isMultipleDeleteEnabled: false, isMultipleDuplicateInAuditTrailEnable: false },
+      { isTypicalsEnabled: false, isMultipleDeleteEnabled: true, isMultipleDuplicateInAuditTrailEnable: false },
+      { isTypicalsEnabled: false, isMultipleDeleteEnabled: false, isMultipleDuplicateInAuditTrailEnable: true },
+    ].forEach((testCase) => {
+      it(`should allow selection on multiple rows when isTypicalsEnabled is ${testCase.isTypicalsEnabled}
+        and isMultipleDeleteEnabled is ${testCase.isMultipleDeleteEnabled}
+        and isMultipleDuplicateInAuditTrailEnable is ${testCase.isMultipleDuplicateInAuditTrailEnable}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isTypicalsEnabled$ = of(testCase.isTypicalsEnabled);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(testCase.isMultipleDeleteEnabled);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testCase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
 
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
 
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: [
+              <any>{ sizes: '1', quantity: 10 },
+              <any>{ sizes: '1', quantity: 20 },
+              <any>{ sizes: '2', quantity: 10 },
+            ],
+          },
+        });
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+        expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
+        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
       });
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
-      expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
-      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
-      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
     });
 
-    it('should not allow selection on multiple rows when isTypicalsEnabled is false', () => {
+    it('should not allow selection on multiple rows when isTypicalsEnabled and feature flags for multiple delete and multiple duplicate are false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+          return signal(false);
+        }
+        if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+          return signal(false);
+        }
+      });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -687,6 +761,47 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.gridOptions.columns).toContainEqual(columnDefinitions.priceUnit);
       expect(component.gridOptions.columns).toContainEqual(columnDefinitions.laborUnit);
+    });
+
+    describe('stateStoring', () => {
+      it('should have state storing configured', () => {
+        initComponent();
+
+        expect(component.gridOptions.stateStoring.enabled).toBeTruthy();
+        expect(component.gridOptions.stateStoring.type).toEqual('custom');
+        expect(component.gridOptions.stateStoring.customLoad).toBeDefined();
+        expect(component.gridOptions.stateStoring.customSave).toBeDefined();
+      });
+
+      it('should load grid state from local storage', () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
+        jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        const spy = jest.spyOn(_localStorage, 'getItem');
+
+        initComponent();
+
+        component.gridOptions.stateStoring.customLoad();
+
+        expect(spy).toHaveBeenCalledWith('audit-trail-grid-user-state-user_123-estimateId-estimate_123');
+      });
+
+      it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
+        jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+        const _localStorage = Object.getPrototypeOf(localStorage);
+        const spy = jest.spyOn(_localStorage, 'setItem');
+
+        initComponent();
+
+        const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
+        component.gridOptions.stateStoring.customSave(gridState);
+
+        expect(spy).toHaveBeenCalledWith(
+          'audit-trail-grid-user-state-user_123-estimateId-estimate_123',
+          JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
+        );
+      });
     });
   });
 
@@ -754,8 +869,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('deleteSelectedRow()', () => {
-    it('should set annotationGroupId with null and call startDeleteTakeoff if the selected item is an automatic fitting and has an annotation', () => {
+  describe('deleteSelectedRows()', () => {
+    it('should set annotationGroupIdList with null and call startDeleteTakeoff if the selected item is an automatic fitting and has an annotation', () => {
       const stateService = TestBed.inject(StateService);
       const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -789,7 +904,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: null,
+        annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
 
@@ -1036,70 +1151,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
   });
-
-  it('should hide `attachments` column when featureLineItemAttachments$ is false', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureLineItemAttachments$ = of(false);
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-
-    const dataGridStub = { dxGrid: { instance: { columnOption: jest.fn() } } };
-    Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-
-    fixture.detectChanges();
-
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenNthCalledWith(1, 'attachments', 'visible', false);
-  });
-
-  it('should provide a storage key for saving grid state that is unique for the user, for a specific estimate and the audit trail grid', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
-    stateService.userId$ = of('user-id-1');
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-    fixture.detectChanges();
-
-    const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1-estimateId-estimate-id-1';
-    expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
-  });
-
-  it('should not set storage key for saving grid state if no userId', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
-    stateService.userId$ = of(null);
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-    fixture.detectChanges();
-
-    expect(component.gridOptions.stateStoring.storageKey).toEqual('');
-  });
-
-  it('should not set storage key for saving grid state if no selectedEstimateId', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.contentViewType$ = of(ContentViewType.UK);
-    stateService.userId$ = of('user-id-1');
-    stateService.selectedEstimateId$ = of(null);
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.dataSource = <any>{};
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-    fixture.detectChanges();
-
-    expect(component.gridOptions.stateStoring.storageKey).toEqual('');
-  });
+  
 
   describe('delete audit trail item button', () => {
     [
@@ -1109,20 +1161,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
           { id: '1', catalog: Catalog.Typical },
           { id: '2', catalog: Catalog.Assemblies },
         ],
+        isMultipleDelete: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
-        selectedRowsData: [
-          { id: '1', catalog: Catalog.ItemLibrary },
-          { id: '2', catalog: Catalog.Typical },
-        ],
+        tooltip: 'estimateTakeoffFeature.disabledMultipleDeleteButtonTooltip',
+        selectedRowsData: [],
+        isMultipleDelete: true,
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledDeleteButtonTooltip',
         selectedRowsData: [],
+        isMultipleDelete: false,
       },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of delete item button if button is disabled `, () => {
+      it(`should provide a translated tooltip of delete item(s) button if button is disabled `, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(testcase.isMultipleDelete);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(false);
+          }
+        });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.isAlive = true;
@@ -1146,17 +1206,60 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        isMultipleDelete: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isMultipleDelete: false,
       },
       {
         tooltip: 'estimateTakeoffFeature.deleteButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        isMultipleDelete: false,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Typical },
+          { id: '2', catalog: Catalog.Assemblies },
+        ],
+        isMultipleDelete: true,
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.deleteMultipleButtonTooltip',
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.ItemLibrary },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDelete: true,
       },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of delete item button if button is enabled `, () => {
+      it(`should provide a translated tooltip of delete item(s) button if button is enabled `, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(testcase.isMultipleDelete);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(false);
+          }
+        });
+
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.isAlive = true;
@@ -1178,47 +1281,94 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('duplicate audit trail item button', () => {
-    it('should ONLY be enabled when a single rows is selected and is not Typical item', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
+    [
+      {
+        isMultipleDuplicateInAuditTrailEnable: false,
+        emptySelection: true,
+        multipleRowsWithoutTypical: true,
+        multipleRowsWithTypical: true,
+        singleRow: false,
+        singleRowTypical: true,
+      },
+      {
+        isMultipleDuplicateInAuditTrailEnable: true,
+        emptySelection: true,
+        multipleRowsWithoutTypical: false,
+        multipleRowsWithTypical: false,
+        singleRow: false,
+        singleRowTypical: false,
+      },
+    ].forEach((testcase) => {
+      it(`should be enabled when multiple duplicate feature fag is on ${testcase.isMultipleDuplicateInAuditTrailEnable}`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(false);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
 
-      const disabledStates = [];
-      const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
-      duplicateButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
+        initComponent();
 
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }, { id: '2' }] });
-      component.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ id: '1' }, { id: '2', catalog: Catalog.Typical }],
+        const disabledStates = [];
+        const duplicateButton = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+        duplicateButton.disableItem$.subscribe((disabled) => disabledStates.push(disabled));
+
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }, { id: '2' }] });
+        component.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: [{ id: '1' }, { id: '2', catalog: Catalog.Typical }],
+        });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', catalog: Catalog.Typical }] });
+
+        expect(disabledStates).toEqual([
+          testcase.emptySelection, // empty selection (default)
+          testcase.multipleRowsWithoutTypical, // multiple rows without typical
+          testcase.multipleRowsWithTypical, // multiple rows with typical
+          testcase.singleRow, // single row
+          testcase.singleRowTypical, // single row, typical item
+        ]);
       });
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1' }] });
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', catalog: Catalog.Typical }] });
-
-      expect(disabledStates).toEqual([
-        true, // empty selection (default)
-        true, // multiple rows without typical
-        true, // multiplw rows with typical
-        false, // single row
-        true, // sigle row, typical item
-      ]);
     });
 
     [
       {
-        tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.Assemblies }],
+        isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.duplicateButtonTooltip',
         selectedRowsData: [{ id: '1', catalog: Catalog.ItemLibrary }],
+        isMultipleDuplicateInAuditTrailEnable: false,
+      },
+      {
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Assemblies },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDuplicateInAuditTrailEnable: true,
+      },
+      {
+        selectedRowsData: [
+          { id: '1', catalog: Catalog.Typical },
+          { id: '2', catalog: Catalog.Typical },
+        ],
+        isMultipleDuplicateInAuditTrailEnable: true,
       },
     ].forEach((testcase) => {
-      it('should provide a translated tooltip of duplicate button when enabled', () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
-        component.isAlive = true;
-        fixture.detectChanges();
+      it(`should enable duplicate button and provide specific translated tooltip when
+          number of rows are ${testcase.selectedRowsData.length}
+          and feature flag TruEst_MultipleDeleteAuditTrail is ${testcase.isMultipleDuplicateInAuditTrailEnable}`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(false);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
+
+        initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
@@ -1227,39 +1377,41 @@ describe('TakeoffAuditTrailGridComponent', () => {
         component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.duplicateButtonTooltip');
       });
     });
 
     [
       {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
         selectedRowsData: [
           { id: '1', catalog: Catalog.ItemLibrary },
           { id: '2', catalog: Catalog.Assemblies },
         ],
+        isMultipleDuplicateInAuditTrailEnable: false,
       },
       {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
-        selectedRowsData: [
-          { id: '1', catalog: Catalog.ItemLibrary },
-          { id: '2', catalog: Catalog.Typical },
-        ],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.DisabledDuplicateButtonTooltip',
         selectedRowsData: [],
+        isMultipleDuplicateInAuditTrailEnable: false,
+      },
+      {
+        selectedRowsData: [],
+        isMultipleDuplicateInAuditTrailEnable: true,
       },
     ].forEach((testcase) => {
-      it('should provide a translated tooltip of duplicate button when disabled', () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
-        component.isAlive = true;
-        fixture.detectChanges();
+      it(`should disable duplicate button and provide specific translated tooltip when
+          number of rows are ${testcase.selectedRowsData.length}
+          and feature flag TruEst_MultipleDeleteAuditTrail is ${testcase.isMultipleDuplicateInAuditTrailEnable}
+          or all selected rows are typicals`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+            return signal(false);
+          }
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.isMultipleDuplicateInAuditTrailEnable);
+          }
+        });
+
+        initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
@@ -1268,7 +1420,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
       });
     });
 
@@ -1333,216 +1485,52 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.duplicateSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
     });
-  });
 
-  describe('attachments audit trail item button', () => {
-    it('should be disabled if no rows are selected', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
+    describe('TruEst_MultipleDuplicateAuditTrail', () => {
+      it('should emit isMultipleDuplicateItemsPopUpVisible and set selected items', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === FeatureFlags.TruEst_MultipleDuplicateAuditTrail) {
+            return signal(true);
+          }
+        });
+
+        const stateService = TestBed.inject(StateService);
+        stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+
+        initComponent();
+        const mockData = [<EstimateLineItem>{ id: '1', quantity: 10 }, <EstimateLineItem>{ id: '2', quantity: 20 }];
+
+        component.dataSource = new DataSource({
+          store: {
+            type: 'array',
+            key: 'id',
+            data: mockData,
+          },
+        });
+        
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getSelectedRowsData: jest.fn().mockReturnValue([
+              { id: '1', quantity: 10 },
+              { id: '2', quantity: 20 },
+            ]),
+          },
+        };
+
+        fixture.detectChanges();
+
+        component.isMultipleDuplicateItemsPopUpVisible.emit = jest.fn();
+
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+        item.itemClicked(undefined);      
+
+        expect(component.isMultipleDuplicateItemsPopUpVisible.emit).toHaveBeenCalledWith(true);
+        expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+          { id: '1', quantity: 10 },
+          { id: '2', quantity: 20 },
+        ] as EstimateLineItem[]);
+        expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledTimes(1);
       });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-      fixture.detectChanges();
-
-      let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-      fixture.detectChanges();
-
-      expect(buttonIsDisabled).toBeTruthy();
-    });
-
-    it('should enable if grid row selected while list has more than one item', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-      fixture.detectChanges();
-
-      let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
-      fixture.detectChanges();
-
-      expect(buttonIsDisabled).toBeFalsy();
-    });
-
-    it('should provide a translated tooltip of attachments button while items selected', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-      fixture.detectChanges();
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
-      fixture.detectChanges();
-
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.attachmentsButtonTooltip');
-    });
-
-    it('should provide a translated tooltip of delete button while no items selected', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-      fixture.detectChanges();
-
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translateService, 'translate');
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      item.tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-      fixture.detectChanges();
-
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledAttachmentsButtonTooltip');
-    });
-
-    it('should be visible while isLineItemAttachmentsEnabled is true', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(true);
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-      fixture.detectChanges();
-
-      expect(isVisible).toBeTruthy();
-    });
-
-    it('should NOT be visible while isLineItemAttachmentsEnabled is false', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(false);
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-      fixture.detectChanges();
-
-      expect(isVisible).toBeFalsy();
-    });
-
-    it('should call openAttachmentsPanel() on the audit trail attachments button click', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
-        },
-      });
-      component.isAlive = true;
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(true);
-      fixture.detectChanges();
-
-      const attachmentsSpy = jest.spyOn(component, 'openAttachmentsPanel');
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'attachments');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
-
-      expect(attachmentsSpy).toHaveBeenCalled();
     });
   });
 
@@ -1668,8 +1656,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be visible while isTypicalsGraphicalTakeoffEnabled is enabled and hasGraphicalTakeoff is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsGraphicalTakeoffEnabled$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+          return signal(true);
+        }
+      });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1797,39 +1788,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('openAttachmentsPanel', () => {
-    it('should get selected Rows Data and emit a showAttachments event', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '123456' }]),
-        },
-      };
-
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
-      const openAttachmentsSpy = jest.spyOn(component.showAttachments, 'emit');
-      fixture.detectChanges();
-
-      component.openAttachmentsPanel();
-
-      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
-      expect(openAttachmentsSpy).toHaveBeenCalledWith({ id: '123456' });
-    });
-  });
 
   describe('onOptionChanged', () => {
     it('should deselect row while applying grid filter', () => {
@@ -3091,7 +3049,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
     });
 
-    it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is false on deleteSelectedRow', () => {
+    it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is false on deleteSelectedRows', () => {
       const stateService = TestBed.inject(StateService);
       const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
 
@@ -3119,11 +3077,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
       fixture.detectChanges();
 
-      component.deleteSelectedRow();
+      component.deleteSelectedRows();
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: selectedRowData.annotationGroupId,
+        annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3131,7 +3089,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is true but has no annotation on deleteSelectedRow', () => {
+    it('should call startDeleteTakeoff and start the spinner when estimateLineItem.isAutomaticFitting is true but has no annotation on deleteSelectedRows', () => {
       const stateService = TestBed.inject(StateService);
       const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
 
@@ -3159,11 +3117,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const onToggleSpinnerSpy = jest.spyOn(component, 'onToggleSpinner').mockImplementation();
       fixture.detectChanges();
 
-      component.deleteSelectedRow();
+      component.deleteSelectedRows();
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: undefined,
+        annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3171,7 +3129,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledTimes(1);
     });
 
-    it(`should call startDeleteTakeoff when estimateLineItem.isAutomaticFitting is true on deleteSelectedRow`, () => {
+    it(`should call startDeleteTakeoff when estimateLineItem.isAutomaticFitting is true on deleteSelectedRows`, () => {
       const stateService = TestBed.inject(StateService);
       const startDeleteTakeoffSpy = jest.spyOn(stateService, 'startDeleteTakeoff');
 
@@ -3203,11 +3161,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRowData] });
       fixture.detectChanges();
 
-      component.deleteSelectedRow();
+      component.deleteSelectedRows();
 
       const expectedDeleteItem = {
         estimateLineItemId: selectedRowData.id,
-        annotationGroupId: null,
+        annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
 
@@ -3623,25 +3581,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });
 
-  it('should not save in dxGrid state the selectedRowsKeys when isTypicalsEnabled is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isTypicalsEnabled$ = of(true);
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    // Simulate the customSave function
-    const state = {
-      selectedRowKeys: ['id1', 'id2'],
-      otherState: 'someValue',
-    };
-    mepGrid.gridOptions.stateStoring.customSave(state);
-    const savedState = JSON.parse(localStorage.getItem('gridState'));
-
-    expect(savedState.selectedRowKeys).toBeUndefined();
-    expect(savedState.otherState).toEqual('someValue');
-  });
-
   it('should not deselect or select rows when typicalAlreadySelected is true', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -3660,5 +3599,71 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
     expect(component.mepGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+  });
+
+  it('should call deleteSelectedRows when isMultipleDeleteEnabled is false', () => {
+    let dialogService = TestBed.inject(MepDialogService);
+    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+        return signal(false);
+      }
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
+    jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
+
+    toolbarItem.itemClicked({});
+
+    expect(component.deleteSelectedRows).toHaveBeenCalled();
+  });
+
+  it('should open delete dialog and call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is true', () => {
+    let dialogService = TestBed.inject(MepDialogService);
+    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(true) });
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+        return signal(true);
+      }
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
+    jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
+
+    toolbarItem.itemClicked({});
+
+    expect(component.deleteSelectedRows).toHaveBeenCalled();
+  });
+
+  it('should not call deleteSelectedRows when isMultipleDeleteEnabled is true and dialog result is false', () => {
+    let dialogService = TestBed.inject(MepDialogService);
+    jest.spyOn(dialogService, 'deleteMultipleItemsConfirmation').mockReturnValue({ afterClosed$: of(false) });
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
+        return signal(true);
+      }
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.template === 'deleteAction');
+    jest.spyOn(component, 'deleteSelectedRows').mockImplementation();
+
+    toolbarItem.itemClicked({});
+
+    expect(component.deleteSelectedRows).not.toHaveBeenCalled();
   });
 });

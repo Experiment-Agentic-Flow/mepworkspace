@@ -40,7 +40,7 @@ export class TypicalsEffects {
   saveTypicalSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(TypicalsActions.createTypicalSuccess, TypicalsActions.editTypicalSuccess),
+        ofType(TypicalsActions.createTypicalSuccess, TypicalsActions.editTypicalSuccess, TypicalsActions.addItemsToTypicalSuccess),
         map(() => this.toastService.success(this.translocoService.translate('typicals.savedTypicalSuccess')))
       ),
     { dispatch: false }

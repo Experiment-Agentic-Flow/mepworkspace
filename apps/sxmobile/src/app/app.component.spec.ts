@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -15,10 +15,13 @@ import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import DevExpress from 'devextreme';
 import { NavigationEnd, Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { environment } from '../environments/environment';
+import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
-import { SidebarComponent } from "./sidebar/sidebar.component";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -30,9 +33,25 @@ describe('AppComponent', () => {
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let projectsFacade: SxmobileProjectsFacade;
+  let quickListFacade: SxmobileQuickListFacade;
+  let requisitionsFacade: SxmobileRequisitionsFacade;
   let renderer2: Renderer2;
   let elementRef: ElementRef;
-  let quickListItemCount$: Subject<number>;
+  let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
+  let mockAptrinsicService: Partial<AptrinsicService>;
+
+  const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
+    return {
+      matches: query === '(orientation: landscape)',
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    };
+  });
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -53,6 +72,10 @@ describe('AppComponent', () => {
     },
   ];
 
+  const mockQuickList = {
+    ['1']: { items: [{ id: 'p1', name: 'Product 1', comment: 'Project 1 comment', date: '2024-09-08' }] },
+  };
+
   const navigationFacadeStub = {
     menuType$: EMPTY,
     isMenuTypeLoaded$: EMPTY,
@@ -71,13 +94,29 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     const mockElement = document.createElement('div');
     mockElement.innerHTML = '<div id="quick-list"></div>';
-    quickListItemCount$ = new Subject<number>();
+
+    mockMepAuthenticateFacade = {
+      sessionToken$: new Subject<SessionToken>(),
+      authenticatedLogin: jest.fn(),
+    };
+    mockAptrinsicService = {
+      initializeGainsight: jest.fn(),
+    };
 
     projectsFacade = MockService(SxmobileProjectsFacade, {
       allUserProjects$: of(),
       allUserProjectsItems$: of(),
       searchText$: of(mockSearchText),
-      getQuickListItemCount$: quickListItemCount$,
+      selectedProject$: of(),
+    });
+
+    quickListFacade = MockService(SxmobileQuickListFacade, {
+      setActiveQuickList: jest.fn(),
+      getQuickLists$: of(),
+    });
+
+    requisitionsFacade = MockService(SxmobileRequisitionsFacade, {
+      setActiveTabId: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -98,7 +137,7 @@ describe('AppComponent', () => {
         AppComponent,
         MockComponent(LayoutComponent),
         MockComponent(SidebarComponent),
-        MepSpinnerDirectiveStub
+        MepSpinnerDirectiveStub,
       ],
       providers: [
         {
@@ -130,14 +169,21 @@ describe('AppComponent', () => {
           useFactory: () => MockService<NavigationStateService>(NavigationStateService, navigationStateServiceStub),
         },
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
-        { provide: Renderer2, useValue: {
+        { provide: SxmobileRequisitionsFacade, useValue: requisitionsFacade },
+        { provide: SxmobileQuickListFacade, useValue: quickListFacade },
+        {
+          provide: Renderer2,
+          useValue: {
             createElement: jest.fn(),
             addClass: jest.fn(),
             appendChild: jest.fn(),
             setProperty: jest.fn(),
             setStyle: jest.fn(),
-          }},
+          },
+        },
         { provide: ElementRef, useValue: { nativeElement: mockElement } },
+        { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
+        { provide: AptrinsicService, useValue: mockAptrinsicService },
       ],
     }).compileComponents();
 
@@ -149,6 +195,15 @@ describe('AppComponent', () => {
 
   it('should create the app', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize Gainsight with aptrinsic key on ngOnInit', () => {
+    const testToken: SessionToken = { expires: new Date(Date.now() + 3600000).toISOString() } as any;
+    mockMepAuthenticateFacade.sessionToken$ = of(testToken);
+
+    component.ngOnInit();
+
+    expect(mockAptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
 
   it('should return truncated searchPlaceholderTxt when in mobile view', () => {
@@ -181,13 +236,13 @@ describe('AppComponent', () => {
       const router = TestBed.inject(Router);
       jest.spyOn(router, 'navigate').mockResolvedValue(true);
       component.selectedProjectId = '3';
-      jest.spyOn(router, 'url', 'get').mockReturnValue('/projects/3/quick-list');
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/quick-list/3');
 
       component.changeProject({ value: '4' } as ValueChangedEvent);
 
-      expect(router.navigate).toHaveBeenCalledWith(['/projects/4/quick-list']);
+      expect(router.navigate).toHaveBeenCalledWith(['/quick-list/4']);
     });
-  })
+  });
 
   it('should set allUserProjectsItems$', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -232,7 +287,25 @@ describe('AppComponent', () => {
 
     fixture.detectChanges();
 
-    expect(navigateSpy).toHaveBeenCalledWith(['/projects/projectId/quick-list']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/quick-list/projectId']);
+  });
+
+  describe('Project quick list item count', () => {
+    it('should successfully set item count value', () => {
+      projectsFacade.selectedProject$ = of({ id: '1' } as ProcurementProject);
+      quickListFacade.getQuickLists$ = of(mockQuickList);
+      component.ngOnInit();
+      expect(component.itemCount).toBe(1);
+    });
+
+    it('should get item count value as 0', () => {
+      projectsFacade.selectedProject$ = of({ id: '1' } as ProcurementProject);
+      quickListFacade.getQuickLists$ = of({
+        ['1']: [],
+      });
+      component.ngOnInit();
+      expect(component.itemCount).toBe(0);
+    });
   });
 
   describe('handleSearchIconVisibility', () => {
@@ -243,14 +316,14 @@ describe('AppComponent', () => {
     beforeEach(() => {
       mockRouter = {
         events: new Subject(),
-        url: ''
+        url: '',
       };
 
       mockActivatedRoute = {
         firstChild: {
           firstChild: null,
-          data: of({ searchIconVisible: true })
-        }
+          data: of({ searchIconVisible: true }),
+        },
       };
 
       component = new AppComponent(
@@ -258,15 +331,19 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
+        {} as any,
+        {} as any,
         mockActivatedRoute,
         {} as any,
+        {} as any,
+        {} as any
       );
     });
 
     it('should handle null route data gracefully', () => {
       mockActivatedRoute.firstChild = {
         firstChild: null,
-        data: of(null)
+        data: of(null),
       };
 
       component['handleSearchIconVisibility']();
@@ -292,10 +369,14 @@ describe('AppComponent', () => {
       component = new AppComponent(
         {} as any,
         {} as any,
+        {} as any,
         mockProjectsFacade,
         {} as any,
         {} as any,
         {} as any,
+        {} as any,
+        {} as any,
+        {} as any
       );
 
       (component as any).searchSubject$ = new Subject<string>();
@@ -343,6 +424,10 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any
       );
     });
 
@@ -352,8 +437,8 @@ describe('AppComponent', () => {
 
       const event = {
         target: {
-          value: searchValue
-        }
+          value: searchValue,
+        },
       } as unknown as Event;
 
       component.onSearch(event);
@@ -366,8 +451,8 @@ describe('AppComponent', () => {
 
       const event = {
         target: {
-          value: ''
-        }
+          value: '',
+        },
       } as unknown as Event;
 
       component.onSearch(event);
@@ -377,9 +462,10 @@ describe('AppComponent', () => {
   });
 
   describe('mobileView', () => {
-
     it('should set mobileView to true when window width is less than DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 500 });
+      Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 400 });
+      window.matchMedia = windowMatchMediaMock;
       window.dispatchEvent(new Event('resize'));
 
       component.onResize();
@@ -389,6 +475,8 @@ describe('AppComponent', () => {
 
     it('should set mobileView to false when window width is greater than or equal to DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 });
+      Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 750 });
+      window.matchMedia = windowMatchMediaMock;
       window.dispatchEvent(new Event('resize'));
 
       component.onResize();
@@ -399,7 +487,7 @@ describe('AppComponent', () => {
 
   it('should set searchText and update search box visibility when conditions are met', fakeAsync(() => {
     component.searchInput = {
-      nativeElement: { value: '', focus: jest.fn() }
+      nativeElement: { value: '', focus: jest.fn() },
     };
 
     component.keepSearchValue$ = new Subject<boolean>();

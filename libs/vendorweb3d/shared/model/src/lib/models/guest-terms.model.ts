@@ -2,7 +2,7 @@ export interface GuestTerms {
   fullName: string;
   email: string;
   companyName?: string;
-  clientIP?: string;
+  challenge?: string;
 }
 
 export interface IpServiceResponse {

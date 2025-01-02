@@ -17,7 +17,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { from, Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
@@ -76,6 +76,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public itemName = '';
   public imageLabel: IImageLabel;
   public isDrawing = false;
+  public isLicenseValid: boolean;
+  public releaseVersion: string;
+  public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
+
   // this one can be any,
   // because will be used in the clearTimeout-browser-function
   public showTooltip: boolean = true;
@@ -133,7 +137,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
-  public onItemClick(item: Item): void {
+  public onItemClick(item: Item): Promise<void> {
     // If the active window from where the item was clicked is not Dockable return
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
       return;
@@ -170,7 +174,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     };
 
     this.acrylicSurfaceService.show();
-    this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    const result = this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    result.subscribe((response) => {
+      if(!response) {
+        this.acrylicSurfaceService.hide();
+      }
+    });
+
     this.takeOffLength = '';
   }
 
@@ -207,6 +217,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.selectedTakeOffItem = null;
   }
 
+  public isReportIssueDisabled(itemName: string): boolean {
+    return itemName.toLocaleLowerCase() === GlobalConstants.ReportIssue && !this.isLicenseValid;
+  }
+
   public getImageLabel(item: Item): IImageLabel {
     this.imageLabel = { label: '', hasDescription: true };
     switch (item.imageDescriptionType) {
@@ -235,10 +249,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     return this.imageLabel;
   }
 
-  public updateMenuItems(item: Item): void {
+  public async updateMenuItems(item: Item): Promise<void> {
     if (this.isMenuUpdated || !item) {
       return;
     }
+    
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.isLicenseValid = this.dockedState.isLicenseValid;
+    this.releaseVersion = this.dockedState.releaseVersion;
+
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {
         this.windowName = GlobalConstants.ManageMode;
@@ -267,7 +286,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.defaultCategory,
       this.windowName,
       this.selectedCategory,
-      gaugeVariable
+      gaugeVariable,
+      this.releaseVersion
     );
     this.isMenuUpdated = true;
   }
@@ -349,6 +369,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         this.showTakeOffDialog = true;
         break;
       }
+      case GlobalConstants.ReportIssue: {
+        this.categoryFacade.showReportIssue(item.id);
+        break;
+      }
     }
   } 
 
@@ -379,17 +403,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public downloadFittingLogic(item: Item, i: number): void {
     this.setDialogProperties(item.name);
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
 
     setTimeout(() => {
-      this.isError = !this.categoryFacade.downloadFitting(item.id);
+      this.isError = !this.categoryFacade.downloadFitting(item.id, this.releaseVersion, this.selectedSystem);
       if (!this.isError) {
         this.updateTootltip(item.name, i);
       } else {
         this.setErrorDialogMessages();
       }
       this.isLoading = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
   }
 
@@ -482,7 +506,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState = this.categoryFacade.getDockedState();
 
     this.updateManageDest();
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   public caseNotAvailableDefault(itemName: string): void {
@@ -726,7 +750,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.tooltipShowTimeout = setTimeout(() => {
       this.fittingList[i].tooltipVisible = true;
       this.hoveredItemIndex = i;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }, 3000);
   }
 
@@ -736,7 +760,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       e?.relatedTarget?.classList?.contains('dx-popover-arrow') ||
       e?.relatedTarget?.closest('.sysque-tooltip')
     ) {
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       return;
     }
 
@@ -748,7 +772,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (this.hoveredItemIndex === i) {
         this.hoveredItemIndex = null;
       }
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }, 1000);
   }
 
@@ -763,7 +787,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (this.hoveredItemIndex !== null) {
         this.fittingList[this.hoveredItemIndex].tooltipVisible = false;
         this.hoveredItemIndex = null;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }, 1000);
   }

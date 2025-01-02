@@ -1,11 +1,12 @@
+import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { Observable } from "rxjs";
-import {map} from "rxjs/operators";
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { SupplyDataAccessConfig } from "../config/supply.config";
-import { SupplyEntity, ViewSupply, GetFaultLevelsRequest } from "./supply.models";
-import { ApplyResponse, FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply, TnEarthingSettings, OptionsWrapper, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse, ElectricalConnectionType } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { TranslocoService } from "@ngneat/transloco";
 import { throwErrorObservableWithAlertMessage } from "libs/electricaldomain/common/data-access/src/lib/common.functions";
+import { ApplyResponse, ElectricalConnectionType, FaultLevels, FaultLevelsResponse, OptionsWrapper, Phase, TnEarthingSettings, TnEarthingSettingsOptions, TnFaultLevelRequest } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { Observable } from "rxjs";
+import { SupplyDataAccessConfig } from "../config/supply.config";
+import { GetFaultLevelsRequest, SupplyEntity, ViewSupply } from "./supply.models";
+
 const SUPPLY_ENDPOINT = 'supply';
 const CALC_ENDPOINT = "calculation"
 @Injectable({
@@ -13,19 +14,24 @@ const CALC_ENDPOINT = "calculation"
 })
 export class SupplyService{
 
-constructor(private httpClient: HttpClient, @Inject(SupplyDataAccessConfig) private env: SupplyDataAccessConfig) {}
+constructor(private httpClient: HttpClient, @Inject(SupplyDataAccessConfig) private env: SupplyDataAccessConfig, private translocoService: TranslocoService) {}
 
 getSupplyOptions(projectId: string, supplyId: string) : Observable<SupplyEntity>{
     console.log('%cGetSupplyOptions URL:', 'background: black; color: Orange');
-    console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
-    return this.httpClient.get<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
+    var url = `${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`;
+    console.log(url);
+
+    let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    return this.httpClient.get<SupplyEntity>(url, { headers: { 'Accept-Language': lang } });
 }
 
 getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentState: ViewSupply ) : Observable<SupplyEntity>{
     console.log('%cGetSupplyOptionsWithCurrentState URL:', 'background: black; color: Orange');
-    console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
-    return this.httpClient.post<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`,
-                                      currentState)
+    var url = `${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`;
+    console.log(url);
+
+    let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
+    return this.httpClient.post<SupplyEntity>(url, currentState, { headers: { 'Accept-Language': lang } })
 }
 
 getSinglePhaseNominalVoltage(threePhaseVoltage: number): Observable<number>{

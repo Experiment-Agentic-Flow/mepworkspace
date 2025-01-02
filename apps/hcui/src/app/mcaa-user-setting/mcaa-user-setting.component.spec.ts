@@ -2,7 +2,6 @@ import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
@@ -100,95 +99,17 @@ describe('McaaUserSettingComponent', () => {
   [
     {
       featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
       showMcaa: true,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: null,
     },
     {
       featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
       showMcaa: false,
-      selectedIndustries: null,
     },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: true,
-      selectedIndustries: [DiscriminatorIndustry.Mechanical],
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: true,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: true,
-      selectedIndustries: [],
-    },
-
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: [DiscriminatorIndustry.Electrical],
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: [DiscriminatorIndustry.Mechanical],
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: [],
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: [],
-    },
-  ].forEach(({ featureMCAALabor, industry, showMcaa, selectedIndustries }) => {
-    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} 
-      and industry is ${industry}
-      and selectedIndustries is ${selectedIndustries}`, () => {
+  ].forEach(({ featureMCAALabor, showMcaa }) => {
+    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor}`, () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = cold('a', {
-        a: <any>{ industry: industry, selectedIndustries: selectedIndustries },
-      });
-
+     
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();

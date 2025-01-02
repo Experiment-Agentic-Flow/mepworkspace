@@ -156,10 +156,9 @@ describe('HcuiEstimatesReducer', () => {
   });
 
   describe('startCreateEstimate', () => {
-    it('should set createEstimateInformation to undefined, estimateToCreate in state and start the spinner', () => {
+    it('should set estimateToCreate in state and start the spinner', () => {
       const initialState = {
         estimateToCreate: undefined,
-        createEstimateInformation: { success: true },
         isSpinnerVisible: false,
       } as HcuiEstimatesState;
 
@@ -181,7 +180,6 @@ describe('HcuiEstimatesReducer', () => {
         generateNewProject: false,
         customerForest: 'customerForest',
       });
-      expect(result.createEstimateInformation).toBeUndefined();
       expect(result.isSpinnerVisible).toEqual(true);
     });
   });

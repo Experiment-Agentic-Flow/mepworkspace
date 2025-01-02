@@ -5,6 +5,7 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly applicationName: string;
+  readonly aptrinsicKey: string;
   readonly clientIdQ: string;
   readonly featureFlagURI: string;
   readonly consumerKey: string;
@@ -20,6 +21,8 @@ export interface IEnvironment {
   readonly licenseFeatures: Array<Feature>;
   readonly redirectUrl: string;
   readonly tpaasUrl: string;
+  readonly tsoGetAccountUrl: string;
+  readonly tsoSyncAccountUrl: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -28,6 +31,7 @@ export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
   applicationName = null;
+  aptrinsicKey = null;
   clientIdQ = null;
   featureFlagURI = null;
   consumerKey = null;
@@ -43,13 +47,11 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   redirectUrl = null;
   tpaasUrl = null;
+  tsoGetAccountUrl = null;
+  tsoSyncAccountUrl = null;
 }
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
-  isProjectAddressVisible: boolean;
-  showDistributorStock: boolean;
-  showCurrencySymbol: boolean;
-  showRelationsAdditionalColumns: boolean;
 }

@@ -1,11 +1,12 @@
 import { Injectable, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 /**
  * `EstimatesApiService`
@@ -19,18 +20,23 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class EstimatesApiService implements EstimatesApi {
   selectedEstimateId$: Observable<string>;
+  readonly selectedEstimateId: Signal<string>;
   selectedEstimate$: Observable<Estimate>;
   selectedSubJob$: Observable<SubJob>;
+  selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
   readonly loaded: Signal<boolean>;
+  
 
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
+    this.selectedEstimateId = toSignal(this.selectedEstimateId$);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
-   
-    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));
+    this.selectedSubJob = toSignal(this.selectedSubJob$);
+
+    this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
 
     this.laborUnits$ = this.selectedEstimate$.pipe(
       map((selectedEstimate) =>
@@ -48,5 +54,9 @@ export class EstimatesApiService implements EstimatesApi {
 
   clearSelectedEstimate() {
     this.store.dispatch(EstimateActions.clearSelectedEstimate());
+  }
+
+  loadAllEstimatesInfo(userProjects: ProjectResponse[]) {
+    this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   }
 }

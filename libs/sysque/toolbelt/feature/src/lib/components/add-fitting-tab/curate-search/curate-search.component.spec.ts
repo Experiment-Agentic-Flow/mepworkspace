@@ -17,6 +17,7 @@ import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/co
 import { CommonModule } from '@angular/common';
 import { MockModule } from 'ng-mocks';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
+import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -32,6 +33,8 @@ describe('CurateSearchComponent', () => {
   facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
   facade.notifySearchFor = jest.fn();
+  facade.showRequestNewContent = jest.fn();
+  facade.getLocalStorage = jest.fn().mockReturnValue('test');
   let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     getStorage: jest.fn()
   });
@@ -39,7 +42,7 @@ describe('CurateSearchComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CurateSearchComponent],
-      imports: [CommonModule, MockModule(SysqueSelectBoxModule)],
+      imports: [CommonModule, MockModule(SysqueSelectBoxModule), MockModule(DxTooltipModule), MockModule(DxButtonModule)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
@@ -105,5 +108,27 @@ describe('CurateSearchComponent', () => {
     jest.spyOn(mockLocalStorageService, 'getStorage').mockReturnValue(mockState);
     component.onSearchClick();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set curateSearchOptions on component initialization', () => {
+    // Arrange
+    const spy = jest.spyOn(component.curateSearchFacade, 'showRequestNewContent');
+
+    // Act
+    component.onRequestNewContent();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return true if release version is valid', () => {
+    // Arrange
+    component.releaseVersion = '11.4.2';
+
+    // Act
+    const result = component.isReleaseVersionValid();
+
+    // Assert
+    expect(result).toBeTruthy();
   });
 });

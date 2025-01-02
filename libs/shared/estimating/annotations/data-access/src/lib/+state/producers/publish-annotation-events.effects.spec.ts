@@ -21,18 +21,7 @@ describe('PublishAnnotationEventsEffects', () => {
   it('should be created', () => {
     expect(effects).toBeTruthy();
   });
-
-  describe('annotationClonedAndUnlinked$', () => {
-    it('should dispatch AnnotationEvents.annotationClonedAndUnlinked action', () => {
-      actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() });
-
-      const expectedAction = hot('a', { a: AnnotationEvents.annotationClonedAndUnlinked() });
-
-      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
-      expect(publishAnnotationEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
-    });
-  });
-
+ 
   describe('syncAnnotationGroupLinked$', () => {
     it('should dispatch AnnotationEvents.annotationGroupLinked action', () => {
       const linkItem = {

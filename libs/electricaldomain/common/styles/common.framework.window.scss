@@ -51,6 +51,7 @@
     //TODO: Consider changing these to percentages of the window height if required to be visible on smaller screens.
     top: 72px;
     bottom: 80px;
+    background-color: #FFF;
 }
 
 .common-item-content-area {
@@ -60,6 +61,12 @@
     align-items: flex-start;
     gap: 40px;
     align-self: stretch;
+}
+
+.common-side-nav-container,
+.common-side-nav-content {
+    width: 100%;
+    height: 100%;
 }
 
 .common-side-nav {
@@ -89,6 +96,12 @@
     --mdc-list-list-item-trailing-supporting-text-weight: 700 !important;
     --mdc-list-list-item-label-text-line-height: 24px !important;
     --mdc-list-list-item-letter-spacing: 0.15px !important;
+}
+
+.common-border {
+    width: 1px;
+    background-color: rgba(0, 0, 0, 0.12);
+    height: 100%;
 }
 
 .is-active {

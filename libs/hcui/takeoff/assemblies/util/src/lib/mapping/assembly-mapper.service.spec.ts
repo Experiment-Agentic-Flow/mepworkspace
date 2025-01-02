@@ -144,7 +144,7 @@ describe('AssemblyMapperService', () => {
 
   it('should map a content item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    spyOn(subject, 'mapContentItemToAssemblyItem');
+    jest.spyOn(subject, 'mapContentItemToAssemblyItem').mockImplementation();
 
     const assemblyContent = mockAssemblyContent();
 
@@ -158,7 +158,7 @@ describe('AssemblyMapperService', () => {
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
-      items: jasmine.anything(),
+      items: expect.anything(),
       measureType: assemblyContent.measureType,
     });
 
@@ -167,7 +167,7 @@ describe('AssemblyMapperService', () => {
 
   it('should default the assembly items to be an empty array', () => {
     const subject = TestBed.inject(AssemblyMapperService);
-    spyOn(subject, 'mapContentItemToAssemblyItem');
+    jest.spyOn(subject, 'mapContentItemToAssemblyItem').mockImplementation();
 
     const assemblyContent = mockAssemblyContent();
     assemblyContent.children = undefined;
@@ -435,7 +435,7 @@ describe('AssemblyMapperService', () => {
 
     // Assert
     expect(result).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         id: assemblyItem.estimateLineItemId,
         assemblyProperties: {
           itemFrequency: assemblyItem.frequency,

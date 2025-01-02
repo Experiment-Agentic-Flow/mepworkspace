@@ -18,6 +18,7 @@
       "canSelectMoreFiles": ". Un seul modèle peut être ajouté à la fois.",
       "modelName": "Nom du modèle",
       "cancel": "Annuler",
+      "addModelBtn": "Ajouter un modèle",
       "close": "Fermer",
       "delete": "Supprimer",
       "continue": "Continuer",
@@ -61,8 +62,18 @@
       "selectContextMenu": {
         "all": "Tous"
       },
+      "addModelTemplate": {
+      "templateDropdownLabel":"Modèle"
+    },
       "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
       "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
+    },
+    "saveTemplate": {
+      "title": "Enregistrer le modèle",
+      "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
+      "textInputLabel": "Nom du modèle",
+      "continueWithoutSavingBtn": "Continuer sans enregistrer",
+      "saveTemplateBtn": "Enregistrer le modèle"
     },
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"

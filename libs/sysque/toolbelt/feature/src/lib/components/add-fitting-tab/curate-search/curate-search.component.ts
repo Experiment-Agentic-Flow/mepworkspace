@@ -8,6 +8,7 @@ import { Observable, Subscription } from 'rxjs';
 import { CURATE_SEARCH_FACADE_TOKEN ,ICurateSearchFacade} from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-curate-search',
@@ -27,10 +28,16 @@ export class CurateSearchComponent implements OnInit {
   isSearchButtonDisabled: boolean = true;
   showClearButton = true;
   decodedImage: string | ArrayBuffer | null = null;
+  public isLicenseValid: boolean;
+  public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
+  public releaseVersion: string;
 
-  constructor( @Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
+  private excludedVersions = [ '11.4', '11.4.1' ];
+  private state: SysqueElectricalState;
 
-  ngOnInit(): void {
+  constructor(@Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
+
+  public async ngOnInit(): Promise<void> {
     this.curateSearchOptions$ = this.curateSearchFacade.getCreateSearchOptions(); 
     this.curateSearchOptionsSub = this.curateSearchOptions$.subscribe((data) => {
       const sortByName = (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
@@ -41,6 +48,10 @@ export class CurateSearchComponent implements OnInit {
       this.subProductTypes = data.subProductTypes?.sort(sortByName);
       this.materialTypes = data.materialTypes?.sort(sortByName);
     });
+    
+    this.state = this.curateSearchFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.isLicenseValid = this.state.isLicenseValid;
+    this.releaseVersion = this.state.releaseVersion;
   }
 
   onValueChanged(e: any, collection: any[], d: string) {
@@ -69,6 +80,14 @@ export class CurateSearchComponent implements OnInit {
   onSearchClick() {
     const state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.curateSearchFacade.notifySearchFor(this.curateSearchVm, state.systemList[0].unitType);
+  }
+
+  public onRequestNewContent() {
+    this.curateSearchFacade.showRequestNewContent();
+  }
+
+  public isReleaseVersionValid(): boolean {
+    return this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion);
   }
 
   setSearchButtonVisibility() {

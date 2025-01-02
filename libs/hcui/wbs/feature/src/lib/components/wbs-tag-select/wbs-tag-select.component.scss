@@ -1,0 +1,7 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep {
+  .ng-select-container {
+    margin-bottom: 14px;
+  }  
+}

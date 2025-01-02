@@ -1,14 +1,15 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
-import { Observable } from 'rxjs';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { decimalPlaceFormatter, isNumberValid, numberIntegerValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-db-voltagedropreserve',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoDirective],
   templateUrl: './distributionboard-voltagedropreserve.component.html',
   styleUrls: ['./distributionboard-voltagedropreserve.component.scss'],
 })
@@ -17,7 +18,7 @@ export class DistributionboardVoltagedropreserveComponent {
   diversityOptions: Observable<DiversityOptions | undefined>;
   voltageDropReserveInPercent: number | undefined;
 
-  constructor(private distributionBoardFacade: DistributionBoardFacade) {
+  constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
     this.diversity = distributionBoardFacade.diversity$;
     this.diversityOptions = distributionBoardFacade.diversityOptions$;
   }
@@ -49,7 +50,7 @@ export class DistributionboardVoltagedropreserveComponent {
   }
 
   getvoltageDropReserveInPercentError(propertyName: string, value: number, numberOptions: NumberOptions): string {
-    return numberIntegerValidationError(propertyName, value, false, 'number', numberOptions);
+    return numberValidationError(propertyName, value, false, '', numberOptions, this.translocoService);
   }
 
   getvoltageDropReserveInVolts(voltageDropReserveInPercent: number, supplySecondaryV1Actual: number): number{

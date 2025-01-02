@@ -40,12 +40,6 @@
           </div>
 
           <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
-
-          <div *ngIf="showMyTrimbleAccountMenuLink$ | async" class="trimble-account">
-            <a id="myTrimbleAccountMenuLink" href="{{ myTrimbleAccountURI$ | async }}" target="_blank" rel="noopener">{{
-              t('manageAccount')
-            }}</a>
-          </div>
         </div>
       </div>
 

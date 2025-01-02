@@ -1,0 +1,81 @@
+<div class="contact-us-form">
+  <form [formGroup]="contactUsForm" (ngSubmit)="onSubmit()">
+    <div class="input-container">
+      <label>Full Name</label>
+      <dx-text-box
+        ngDefaultControl
+        valueChangeEvent="input"
+        [formControl]="fullName"
+        validationMessageMode="always"
+        [validationStatus]="fullName.invalid && fullName.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
+        placeholder="Enter your full name"
+        width="100%"
+      ></dx-text-box>
+    </div>
+
+    <div class="input-container">
+      <label>Business Email Address</label>
+      <dx-text-box
+        ngDefaultControl
+        valueChangeEvent="input"
+        [formControl]="email"
+        [validationStatus]="email.invalid && email.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
+        placeholder="Enter your email"
+        width="100%"
+      ></dx-text-box>
+    </div>
+
+    <div class="input-container">
+      <label>Company Name (Optional)</label>
+      <dx-text-box
+        ngDefaultControl
+        valueChangeEvent="input"
+        [formControl]="companyName"
+        width="100%"
+        placeholder="Company name"
+      ></dx-text-box>
+    </div>
+
+    <div class="input-container">
+      <label>Job Title (Optional)</label>
+      <dx-text-box
+        ngDefaultControl
+        valueChangeEvent="input"
+        [formControl]="jobTitle"
+        width="100%"
+        placeholder="Job title"
+      >
+      </dx-text-box>
+    </div>
+
+    <div class="input-container">
+      <label>Message</label>
+      <dx-text-area
+        ngDefaultControl
+        valueChangeEvent="input"
+        [formControl]="message"
+        height="100"
+        width="100%"
+        placeholder="Message"
+      ></dx-text-area>
+    </div>
+
+    <altcha-widget
+      challengeurl="{{challengeUrl}}"
+      formControlName="challenge"
+      ngDefaultControl
+      floating
+      hidelogo
+      hidefooter
+      (statechange)="onAltchaComplete($event)"
+    ></altcha-widget>
+
+    <dx-button
+      class="btn btn-submit"
+      text="Send Message"
+      useSubmitBehavior="true"
+      type="default"
+      [disabled]="contactUsForm.invalid"
+    ></dx-button>
+  </form>
+</div>

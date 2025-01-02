@@ -19,11 +19,7 @@ export class FeatureFlagsFacade {
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DuplicateRowAuditTrail ?? false)
   );
-  featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments ?? false));
-  featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP ?? false));
-
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings ?? false));
-  featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites ?? false));
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC ?? false));
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms ?? false));
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(
@@ -37,18 +33,8 @@ export class FeatureFlagsFacade {
     map((data) => data.TruEst_Calculations_State_Machine ?? false)
   );
 
-  featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_BatchDrawingVersioning ?? false)
-  );
-  featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing ?? false));
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals ?? false));
-  featureDevTypicalsGraphicalTakeoff$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_DEV_TypicalsGraphicalTakeoff ?? false)
-  );
-  featureMultipleDuplicateAuditTrail$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_MultipleDuplicateAuditTrail ?? false)
-  );
 
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) {}
 }
