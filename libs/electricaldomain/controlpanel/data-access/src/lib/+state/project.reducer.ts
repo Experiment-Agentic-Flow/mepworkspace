@@ -49,7 +49,7 @@ const reducer = createReducer(
   })),
   on(ProjectActions.initializeProjectFailure, (state, {error}) => ({
     ...state,
-    loaded: false,
+    loaded: true,
     error: error,
     projectId: undefined,
     project: undefined
