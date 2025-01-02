@@ -394,8 +394,7 @@ describe('TakeoffItemGridComponent', () => {
 
       // expect(component.gridOptions.onSelectionChanged).toEqual(component[`onSelectionChanged`]);
       component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
-
-      console.log(spy.mock.calls);
+      
       expect(spy).toHaveBeenCalledWith(row);
     });
   });
