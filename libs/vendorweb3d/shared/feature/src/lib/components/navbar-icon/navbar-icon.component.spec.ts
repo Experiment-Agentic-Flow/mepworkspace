@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Renderer2, ElementRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { NavbarIconComponent } from './navbar-icon.component';
 import { of } from 'rxjs';
+import { DxTooltipModule } from 'devextreme-angular';
 
 class MockRouter {
   url = '/support/connect-applications';
@@ -29,6 +30,7 @@ describe('NavbarIconComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [NavbarIconComponent],
+      imports: [DxTooltipModule],
       providers: [
         { provide: Router, useClass: MockRouter },
         { provide: ElementRef, useValue: elementRefMock },
