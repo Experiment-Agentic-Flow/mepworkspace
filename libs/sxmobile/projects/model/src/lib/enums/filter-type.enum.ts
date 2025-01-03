@@ -1,7 +1,9 @@
+import { Property } from "@hcworkspace/sxmobile/projects/model";
+
 export enum FilterType {
-  Commodity = 'commodity',
-  Material = 'material',
-  Size = 'size',
-  Manufacturer = 'manufacturer',
-  ItemType = 'itemType',
+  Commodity = Property.C,
+  Material = Property.M,
+  Size = Property.S,
+  Manufacturer = Property.MAN,
+  ItemType = Property.I,
 }
