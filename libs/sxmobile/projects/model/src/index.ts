@@ -14,6 +14,7 @@ export * from './lib/models/paginated-products.model';
 export * from './lib/models/sort-order.enum';
 export * from './lib/models/checkbox-dropdown-config';
 export * from './lib/models/property-filter.model';
+export * from './lib/models/filter-item-state.model';
 
 //enums
 export * from './lib/enums/search-load-types.enum';

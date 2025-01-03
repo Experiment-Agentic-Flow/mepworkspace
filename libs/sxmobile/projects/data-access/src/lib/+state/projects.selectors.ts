@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { CheckboxDropdownConfig, FacetsItem, Property } from '@hcworkspace/sxmobile/projects/model';
+import { CheckboxDropdownConfig, FacetsItem, FilterType, Property } from '@hcworkspace/sxmobile/projects/model';
 
 const getActiveFacets = (facets: FacetsItem[]) => {
   // this condition should be treated as all facets selected
@@ -26,17 +26,32 @@ const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.
 const getProducts = createSelector(getProjectsState, (state) => state?.products);
 const getProductsItems = createSelector(getProducts, (state) => state?.items);
 const getProductsItemsLength = createSelector(getProductsItems, (state) => state?.length);
+
 const getProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
+
 const getFacetsCommodity = createSelector(getProductsFacets, (state) => state?.commodity);
+const getFacetsMaterial = createSelector(getProductsFacets, (state) => state?.material);
+const getFacetsSize = createSelector(getProductsFacets, (state) => state?.size);
 const getFacetsManufacturer = createSelector(getProductsFacets, (state) => state?.manufacturer);
 const getFacetsItemType = createSelector(getProductsFacets, (state) => state?.itemType);
+
 const getActiveCommodity = createSelector(getFacetsCommodity, (state) => getActiveFacets(state));
-const getFacetsMaterial = createSelector(getProductsFacets, (state) => state?.material);
 const getActiveMaterial = createSelector(getFacetsMaterial, (state) => getActiveFacets(state));
-const getFacetsSize = createSelector(getProductsFacets, (state) => state?.size);
 const getActiveSize = createSelector(getFacetsSize, (state) => getActiveFacets(state));
 const getActiveManufacturer = createSelector(getFacetsManufacturer, (state) => getActiveFacets(state));
 const getActiveItemType = createSelector(getFacetsItemType, (state) => getActiveFacets(state));
+
+const getActiveFilters = createSelector(
+  getActiveCommodity,
+  getActiveMaterial,
+  getActiveSize,
+  getActiveManufacturer,
+  getActiveItemType,
+  (commodity, material, size, manufacturer, itemType) => {
+    return { commodity, material, size, manufacturer, itemType };
+  }
+);
+
 const getListDropdownButtons = createSelector(
   getFacetsMaterial,
   getFacetsSize,
@@ -46,23 +61,23 @@ const getListDropdownButtons = createSelector(
   (material, size, commodity, manufacturer, itemType): CheckboxDropdownConfig[] => {
     return [
       {
-        id: Property.C,
+        id: FilterType.Commodity,
         items: commodity,
       },
       {
-        id: Property.M,
+        id: FilterType.Material,
         items: material,
       },
       {
-        id: Property.S,
+        id: FilterType.Size,
         items: size,
       },
       {
-        id: Property.MAN,
+        id: FilterType.Manufacturer,
         items: manufacturer,
       },
       {
-        id: Property.I,
+        id: FilterType.ItemType,
         items: itemType,
       },
     ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items?.length);
@@ -104,6 +119,7 @@ export const projectsQuery = {
   getActiveSize,
   getActiveManufacturer,
   getActiveItemType,
+  getActiveFilters,
   getListDropdownButtons,
   getProductsTotalItems,
   getProductsTotalPages,
