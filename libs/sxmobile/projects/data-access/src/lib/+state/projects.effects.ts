@@ -5,7 +5,7 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, PropertyFilter, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import {
   SxmobileRequisitionsService
@@ -39,7 +39,7 @@ const mockPurchaseListsResponse = {
   pageSize: 100,
 } as Paginated<PurchaseList>;
 
-const getFilter = (action, filterType: FilterType, filters: string[]) => {
+const getParentFilters = (action, filterType: FilterType, filters: string[]): PropertyFilter => {
   return {
     property: filterType,
     values:
@@ -49,6 +49,10 @@ const getFilter = (action, filterType: FilterType, filters: string[]) => {
           ? filters
           : [],
   };
+};
+
+const getFilters = (filterType: FilterType, filters: string[]): PropertyFilter => {
+  return { property: filterType, values: filters };
 };
 
 @Injectable()
@@ -144,26 +148,11 @@ export class SxmobileProjectsEffects {
       ),
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
         const filters = [
-          {
-            property: FilterType.Commodity,
-            values: commodityFilters
-          },
-          {
-            property: FilterType.Material,
-            values: materialFilters
-          },
-          {
-            property: FilterType.Size,
-            values: sizeFilters
-          },
-          {
-            property: FilterType.Manufacturer,
-            values: manufacturerFilters
-          },
-          {
-            property: FilterType.ItemType,
-            values: itemTypeFilters
-          },
+          getFilters(FilterType.Commodity, commodityFilters),
+          getFilters(FilterType.Material, materialFilters),
+          getFilters(FilterType.Size, sizeFilters),
+          getFilters(FilterType.Manufacturer, manufacturerFilters),
+          getFilters(FilterType.ItemType, itemTypeFilters),
         ].filter(item => item.values?.length);
 
         return this.projectsService
@@ -213,11 +202,11 @@ export class SxmobileProjectsEffects {
       ),
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
         const filters = [
-          getFilter(action, FilterType.Commodity, commodityFilters),
-          getFilter(action, FilterType.Material, materialFilters),
-          getFilter(action, FilterType.Size, sizeFilters),
-          getFilter(action, FilterType.Manufacturer, manufacturerFilters),
-          getFilter(action, FilterType.ItemType, itemTypeFilters),
+          getParentFilters(action, FilterType.Commodity, commodityFilters),
+          getParentFilters(action, FilterType.Material, materialFilters),
+          getParentFilters(action, FilterType.Size, sizeFilters),
+          getParentFilters(action, FilterType.Manufacturer, manufacturerFilters),
+          getParentFilters(action, FilterType.ItemType, itemTypeFilters),
         ].filter(item => item.values?.length);
 
         return this.projectsService
