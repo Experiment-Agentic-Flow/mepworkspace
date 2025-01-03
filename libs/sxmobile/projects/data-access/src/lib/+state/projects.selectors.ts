@@ -29,18 +29,21 @@ const getProductsItemsLength = createSelector(getProductsItems, (state) => state
 const getProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
 const getFacetsCommodity = createSelector(getProductsFacets, (state) => state?.commodity);
 const getFacetsManufacturer = createSelector(getProductsFacets, (state) => state?.manufacturer);
+const getFacetsItemType = createSelector(getProductsFacets, (state) => state?.itemType);
 const getActiveCommodity = createSelector(getFacetsCommodity, (state) => getActiveFacets(state));
 const getFacetsMaterial = createSelector(getProductsFacets, (state) => state?.material);
 const getActiveMaterial = createSelector(getFacetsMaterial, (state) => getActiveFacets(state));
 const getFacetsSize = createSelector(getProductsFacets, (state) => state?.size);
 const getActiveSize = createSelector(getFacetsSize, (state) => getActiveFacets(state));
 const getActiveManufacturer = createSelector(getFacetsManufacturer, (state) => getActiveFacets(state));
+const getActiveItemType = createSelector(getFacetsItemType, (state) => getActiveFacets(state));
 const getListDropdownButtons = createSelector(
   getFacetsMaterial,
   getFacetsSize,
   getFacetsCommodity,
   getFacetsManufacturer,
-  (material, size, commodity, manufacturer): CheckboxDropdownConfig[] => {
+  getFacetsItemType,
+  (material, size, commodity, manufacturer, itemType): CheckboxDropdownConfig[] => {
     return [
       {
         id: Property.C,
@@ -57,6 +60,10 @@ const getListDropdownButtons = createSelector(
       {
         id: Property.MAN,
         items: manufacturer,
+      },
+      {
+        id: Property.I,
+        items: itemType,
       },
     ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items?.length);
   }
@@ -95,6 +102,7 @@ export const projectsQuery = {
   getFacetsSize,
   getActiveSize,
   getActiveManufacturer,
+  getActiveItemType,
   getListDropdownButtons,
   getProductsTotalItems,
   getProductsTotalPages,
