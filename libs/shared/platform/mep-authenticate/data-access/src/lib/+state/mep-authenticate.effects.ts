@@ -174,11 +174,11 @@ export class MepAuthenticateEffects {
       switchMap((sessionToken) => {
         // Schedule a token refresh to occur 5 minutes before the token would expire
         // or immediately if there are fewer than 5 minutes remaining at this point
-        const expiryThresholdMins = 50;
+        const expiryThresholdMins = 5;
         const expiryThresholdMs = expiryThresholdMins * 60 * 1000;
         const tokenExpiryTimeMs = new Date(sessionToken.expires).getTime() - new Date().getTime();
         const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
-        return of(sessionToken).pipe(delay(300000));
+        return of(sessionToken).pipe(delay(refreshTokenDelayMs));
       }),
       switchMap((expiringToken) =>
         this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
