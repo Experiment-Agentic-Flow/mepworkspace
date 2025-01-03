@@ -41,8 +41,12 @@
         "localDemandThreshold": "Drempelwaarde lokale belasting"
     },
     "voltageDropReserve": {
-        "voltageDropReserve": "Toegestaan spanningsverlies",
-        "percentage": "Percentage", 
-        "voltage": "Spanning"
+        "voltageDropReserve": "Voltage Drop Reserve",
+        "percentage": "Percentage",
+        "voltage": "Voltage"
+    },
+    "errors": {
+        "required": "Er is een nummer vereist.",
+        "notInteger": "Het getal moet een geheel getal zijn."
     }
 }

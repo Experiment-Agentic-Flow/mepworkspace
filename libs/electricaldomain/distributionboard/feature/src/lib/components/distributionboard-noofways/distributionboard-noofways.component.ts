@@ -24,38 +24,6 @@ export class DistributionboardNoofwaysComponent {
     this.noOfWaysOption = distributionBoardFacade.noOfWaysOptions$;
   }
 
-  isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
-
-    if (noOfWays === null) {return false }
-
-    return isNumberValid(noOfWays, numberOfWaysOptions, false);
-  }
-
-  onNoOfWaysUpdated(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
-
-    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
-
-    if (isValidNoOfWays) {
-      this.distributionBoardFacade.updateNoOfWays(noOfWays!);
-    }
-    else {
-      this.setErrors(noOfWays, noOfWaysInput);
-    }
-  
-    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
-  }
-
-  onNoOfWaysChanging(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
-
-    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
-
-    if(!isValidNoOfWays){
-      this.setErrors(noOfWays, noOfWaysInput);
-    }
-
-    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
-  }
-
   private setErrors(noOfWays: number | null, noOfWaysInput: NgModel): void {
     // Check that a number has been entered:
     if (noOfWays === null) {
@@ -75,5 +43,37 @@ export class DistributionboardNoofwaysComponent {
 
   getNoOfWaysError(propertyName: string, numberOptions: NumberOptions): string {
     return numberValidationErrorShort(propertyName, numberOptions);
+  }
+
+  isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
+
+    if (noOfWays === null) { return false }
+
+    return isNumberValid(noOfWays, numberOfWaysOptions, false);
+  }
+
+  onNoOfWaysEditing(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    if(!isValidNoOfWays){
+      this.setErrors(noOfWays, noOfWaysInput);
+    }
+
+    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
+  }
+
+  onNoOfWaysEditComplete(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    if (isValidNoOfWays) {
+      this.distributionBoardFacade.updateNoOfWays(noOfWays!);
+    }
+    else {
+      this.setErrors(noOfWays, noOfWaysInput);
+    }
+  
+    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
   }
 }
