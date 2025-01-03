@@ -5,7 +5,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable } from 'rxjs';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import {OverrideButtonsComponent} from "@hcworkspace/electricaldomain/common/components/override-buttons";
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -37,6 +37,22 @@ export class CableTemperatureUi {
     this.isOverrideCaValid = true;
   }
 
+  private setErrors(temp: number | null, tempInput: NgModel): void {
+    // Check that a number has been entered:
+    if (temp === null) {
+      tempInput.control.setErrors({ 'required': true });
+      return;
+    }
+
+    // Check that the number is an integer:
+    if (!Number.isInteger(temp)) {
+      tempInput.control.setErrors({ 'notInteger': true });
+      return;
+    }
+
+    // Must be some other error:
+    tempInput.control.setErrors({ 'notValid': true });
+  }
 
   checkIfTempValid(temp: number, tempOpts: NumberOptions): boolean {
     this.isTempValid = isNumberValid(temp, tempOpts);
@@ -48,12 +64,31 @@ export class CableTemperatureUi {
     return this.isOverrideCaValid;
   }
 
-  onUpdateTemperature(temp: number): void {
-    console.log("Entered the \"onUpdateTemperature\" function");
-    if (this.isTempValid) {
-      console.log("Called the \"setTemperature\" action");
+  onTempEditing(temp: number | null, tempOpts: NumberOptions, tempInput: NgModel) : void {
+
+    const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
+
+    if(!isTempValid){
+      this.setErrors(temp, tempInput);
+    }
+    
+    this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
+  }
+
+  onTempEditComplete(temp: number | null, tempOpts: NumberOptions, tempInput: NgModel): void {
+    // console.log("Entered the \"onUpdateTemperature\" function");
+
+    const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
+
+    if (isTempValid) {
+      // console.log("Called the \"setTemperature\" action");
       this.cableFacade.tempUpdated(temp);
     }
+    else {
+      this.setErrors(temp, tempInput);
+    }
+  
+    this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
   }
 
   onUpdateOverrideCa(overrideCaValue: string): void {
@@ -62,12 +97,11 @@ export class CableTemperatureUi {
     }
   }
 
-  checkApplyBtnStatus() : void {
-    this.cableFacade.updateApplyEnable( this.isOverrideCaValid && this.isTempValid );
-  }
-
   onUpdateShouldOverrideCa(updatedValue: boolean) {
     this.cableFacade.updateShouldOverrideCa(updatedValue);
   }
 
+  checkApplyBtnStatus() : void {
+    this.cableFacade.updateApplyEnable( this.isOverrideCaValid && this.isTempValid );
+  }
 }

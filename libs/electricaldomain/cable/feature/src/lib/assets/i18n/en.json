@@ -6,7 +6,11 @@
     },
     "general": {
         "auto": "Auto",
-        "manual": "Manual"
+        "manual": "Manual",
+        "errors": {
+            "required": "A number is required.",
+            "notInteger": "The number must be an integer."
+        }
     },
     "navigation": {
         "overview": "Overview",

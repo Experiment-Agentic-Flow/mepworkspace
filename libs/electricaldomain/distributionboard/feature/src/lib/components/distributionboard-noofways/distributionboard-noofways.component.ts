@@ -17,11 +17,11 @@ import { Observable } from 'rxjs/internal/Observable';
 export class DistributionboardNoofwaysComponent {
 
   noOfWays: Observable<number | undefined>;
-  noOfWaysOption: Observable<NumberOptions | undefined>;
+  noOfWaysOptions: Observable<NumberOptions | undefined>;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
     this.noOfWays = distributionBoardFacade.noOfWays$!;
-    this.noOfWaysOption = distributionBoardFacade.noOfWaysOptions$;
+    this.noOfWaysOptions = distributionBoardFacade.noOfWaysOptions$;
   }
 
   private setErrors(noOfWays: number | null, noOfWaysInput: NgModel): void {
@@ -67,8 +67,8 @@ export class DistributionboardNoofwaysComponent {
 
     const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
 
-    if (isValidNoOfWays) {
-      this.distributionBoardFacade.updateNoOfWays(noOfWays!);
+    if (noOfWays && isValidNoOfWays) {
+      this.distributionBoardFacade.updateNoOfWays(noOfWays);
     }
     else {
       this.setErrors(noOfWays, noOfWaysInput);
