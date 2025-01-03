@@ -30,6 +30,7 @@ import { ContactUsFormComponent } from './components/contact-us/contact-us-form/
 import { LetterListPipe } from './pipes/letter-list.pipe';
 import { ConnectApplicationsComponent } from './components/connect-applications/connect-applications.component';
 import { ConnectApplicationsItemComponent } from './components/connect-applications/connect-applications-item/connect-applications-item.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 export const supportRoutes: Route[] = [
   {
@@ -67,6 +68,7 @@ export const supportRoutes: Route[] = [
     DxSelectBoxModule,
     DxDropDownBoxModule,
     DxListModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     SupportComponent,
