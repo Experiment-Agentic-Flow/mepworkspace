@@ -20,8 +20,8 @@ import { filter } from 'rxjs/operators';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
 import { ProductListScrollService } from '../../services/product-list-scroll.service';
 import { combineLatest } from 'rxjs';
-import { FilterType } from "../../../../../model/src/lib/enums/filter-type.enum";
-import { FilterItemState } from "../../../../../model/src/lib/models/filter-item-state.model";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
+import { FilterItemState } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -42,33 +42,38 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   dropdownButtons: CheckboxDropdownConfig[] = [
     {
       text: Property.CAT,
-      id: Property.C,
+      id: FilterType.Commodity,
       items: [],
-      dropdownOpen: false
+      dropdownOpen: false,
+      loading: false,
     },
     {
       text: Property.M,
-      id: Property.M,
+      id: FilterType.Material,
       items: [],
-      dropdownOpen: false
+      dropdownOpen: false,
+      loading: false,
     },
     {
       text: Property.S,
-      id: Property.S,
+      id: FilterType.Size,
       items: [],
-      dropdownOpen: false
+      dropdownOpen: false,
+      loading: false,
     },
     {
       text: Property.MAN,
-      id: Property.MAN,
+      id: FilterType.Manufacturer,
       items: [],
-      dropdownOpen: false
+      dropdownOpen: false,
+      loading: false,
     },
     {
       text: 'Item Type',
-      id: Property.I,
+      id: FilterType.ItemType,
       items: [],
-      dropdownOpen: false
+      dropdownOpen: false,
+      loading: false,
     },
   ];
   isClearFiltersButtonVisible;
@@ -217,6 +222,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         const index = this.dropdownButtons.findIndex(item => item.id === dropdown.id);
         if (index > -1) {
           this.dropdownButtons[index].items = dropdown.items;
+          this.dropdownButtons[index].loading = false;
         }
       })
       this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => !item.active));
@@ -228,9 +234,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   updateChildFilters() {
     const filters = this.filterState.filter(item => item.shouldUpdate && item.type);
+    if (!filters.length) {
+      this.showSpinner = false;
+    }
     filters.forEach(filter => {
       let parentFilters;
       const targetIndex = [...this.filterState].map(item => item.type).indexOf(filter.type);
+      this.dropdownButtons[this.dropdownButtons.findIndex(item => item.id === filter.type)].loading = true;
       if (targetIndex > -1) {
         parentFilters = [...this.filterState].slice(0, targetIndex).map(item => item.type);
       }

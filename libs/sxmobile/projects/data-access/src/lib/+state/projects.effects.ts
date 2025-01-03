@@ -140,19 +140,15 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedList$,
         this.projectsFacade.selectedPresetListsIndustry$,
         this.projectsFacade.selectedSortOrder$,
-        this.projectsFacade.getActiveCommodity$,
-        this.projectsFacade.getActiveMaterial$,
-        this.projectsFacade.getActiveSize$,
-        this.projectsFacade.getActiveManufacturer$,
-        this.projectsFacade.getActiveItemType$,
+        this.projectsFacade.getActiveFilters$
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
+      concatMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
         const filters = [
-          getFilters(FilterType.Commodity, commodityFilters),
-          getFilters(FilterType.Material, materialFilters),
-          getFilters(FilterType.Size, sizeFilters),
-          getFilters(FilterType.Manufacturer, manufacturerFilters),
-          getFilters(FilterType.ItemType, itemTypeFilters),
+          getFilters(FilterType.Commodity, activeFilters.commodity),
+          getFilters(FilterType.Material, activeFilters.material),
+          getFilters(FilterType.Size, activeFilters.size),
+          getFilters(FilterType.Manufacturer, activeFilters.manufacturer),
+          getFilters(FilterType.ItemType, activeFilters.itemType),
         ].filter(item => item.values?.length);
 
         return this.projectsService
@@ -194,19 +190,15 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedList$,
         this.projectsFacade.selectedPresetListsIndustry$,
         this.projectsFacade.selectedSortOrder$,
-        this.projectsFacade.getActiveCommodity$,
-        this.projectsFacade.getActiveMaterial$,
-        this.projectsFacade.getActiveSize$,
-        this.projectsFacade.getActiveManufacturer$,
-        this.projectsFacade.getActiveItemType$
+        this.projectsFacade.getActiveFilters$
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
+      concatMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
         const filters = [
-          getParentFilters(action, FilterType.Commodity, commodityFilters),
-          getParentFilters(action, FilterType.Material, materialFilters),
-          getParentFilters(action, FilterType.Size, sizeFilters),
-          getParentFilters(action, FilterType.Manufacturer, manufacturerFilters),
-          getParentFilters(action, FilterType.ItemType, itemTypeFilters),
+          getParentFilters(action, FilterType.Commodity, activeFilters.commodity),
+          getParentFilters(action, FilterType.Material, activeFilters.material),
+          getParentFilters(action, FilterType.Size, activeFilters.size),
+          getParentFilters(action, FilterType.Manufacturer, activeFilters.manufacturer),
+          getParentFilters(action, FilterType.ItemType, activeFilters.itemType),
         ].filter(item => item.values?.length);
 
         return this.projectsService
