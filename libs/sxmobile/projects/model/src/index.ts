@@ -16,3 +16,4 @@ export * from './lib/models/checkbox-dropdown-config';
 
 //enums
 export * from './lib/enums/search-load-types.enum';
+export * from './lib/enums/filter-type.enum';
