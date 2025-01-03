@@ -5,13 +5,13 @@ import {
   ListSearchRequest,
   Paginated,
   PresetList,
-  Property,
   PurchaseList,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
+import { PropertyFilter } from "../../../../model/src/lib/models/property-filter.model";
 
 @Injectable({
   providedIn: 'root',
@@ -56,47 +56,11 @@ export class SxmobileProjectsService {
     pageSize: number,
     industryType: IndustryType,
     sortOrder: SortOrder,
-    commodityFilters: string[],
-    materialFilters: string[],
-    sizeFilters: string[],
-    manufacturerFilters: string[],
-    itemTypeFilters: string[],
+    filters: PropertyFilter[],
     filterType?: string
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
-
-    const filters = [];
-    if (commodityFilters?.length) {
-      filters.push({
-        property: Property.C,
-        values: commodityFilters,
-      });
-    }
-    if (materialFilters?.length) {
-      filters.push({
-        property: Property.M,
-        values: materialFilters,
-      });
-    }
-    if (sizeFilters?.length) {
-      filters.push({
-        property: Property.S,
-        values: sizeFilters,
-      });
-    }
-    if (manufacturerFilters?.length) {
-      filters.push({
-        property: Property.MAN,
-        values: manufacturerFilters,
-      });
-    }
-    if (itemTypeFilters?.length) {
-      filters.push({
-        property: Property.I,
-        values: itemTypeFilters,
-      });
-    }
 
     const payload: ListSearchRequest = {
       industryType,

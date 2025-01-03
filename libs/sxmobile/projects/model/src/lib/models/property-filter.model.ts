@@ -1,6 +1,6 @@
-import { Property } from "./property.enum";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 export interface PropertyFilter {
-  property: Property;
+  property: FilterType;
   values: string[];
 }

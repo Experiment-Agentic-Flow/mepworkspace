@@ -150,6 +150,29 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.getActiveItemType$,
       ),
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
+        const filters = [
+          {
+            property: FilterType.Commodity,
+            values: commodityFilters
+          },
+          {
+            property: FilterType.Material,
+            values: materialFilters
+          },
+          {
+            property: FilterType.Size,
+            values: sizeFilters
+          },
+          {
+            property: FilterType.Manufacturer,
+            values: manufacturerFilters
+          },
+          {
+            property: FilterType.ItemType,
+            values: itemTypeFilters
+          },
+        ].filter(item => item.values?.length);
+
         return this.projectsService
           .getProducts(
             action.searchText.trim(),
@@ -158,11 +181,7 @@ export class SxmobileProjectsEffects {
             action.pageSize,
             industry,
             sortOrder,
-            commodityFilters,
-            materialFilters,
-            sizeFilters,
-            manufacturerFilters,
-            itemTypeFilters,
+            filters,
           )
           .pipe(
             map((response) => {
@@ -200,6 +219,29 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.getActiveItemType$
       ),
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
+        const filters = [
+          {
+            property: FilterType.Commodity,
+            values: action.filterType === FilterType.Commodity ? [] : (action.parentFilters.findIndex(item => item === FilterType.Commodity) > -1 ? commodityFilters : []),
+          },
+          {
+            property: FilterType.Material,
+            values: action.filterType === FilterType.Material ? [] : (action.parentFilters.findIndex(item => item === FilterType.Material) > -1 ? materialFilters : []),
+          },
+          {
+            property: FilterType.Size,
+            values: action.filterType === FilterType.Size ? [] : (action.parentFilters.findIndex(item => item === FilterType.Size) > -1 ? sizeFilters : []),
+          },
+          {
+            property: FilterType.Manufacturer,
+            values: action.filterType === FilterType.Manufacturer ? [] : (action.parentFilters.findIndex(item => item === FilterType.Manufacturer) > -1 ? manufacturerFilters : []),
+          },
+          {
+            property: FilterType.ItemType,
+            values: action.filterType === FilterType.ItemType ? [] : (action.parentFilters.findIndex(item => item === FilterType.ItemType) > -1 ? itemTypeFilters : []),
+          },
+        ].filter(item => item.values?.length);
+
         return this.projectsService
           .getProducts(
             action.searchText.trim(),
@@ -208,11 +250,7 @@ export class SxmobileProjectsEffects {
             action.pageSize,
             industry,
             sortOrder,
-            action.filterType === FilterType.Commodity ? [] : (action.parentFilters.findIndex(item => item === FilterType.Commodity) > -1 ? commodityFilters : []),
-            action.filterType === FilterType.Material ? [] : (action.parentFilters.findIndex(item => item === FilterType.Material) > -1 ? materialFilters : []),
-            action.filterType === FilterType.Size ? [] : (action.parentFilters.findIndex(item => item === FilterType.Size) > -1 ? sizeFilters : []),
-            action.filterType === FilterType.Manufacturer ? [] : (action.parentFilters.findIndex(item => item === FilterType.Manufacturer) > -1 ? manufacturerFilters : []),
-            action.filterType === FilterType.ItemType ? [] : (action.parentFilters.findIndex(item => item === FilterType.ItemType) > -1 ? itemTypeFilters : []),
+            filters,
             action.filterType
           )
           .pipe(
