@@ -107,6 +107,7 @@ export const initialState: SxmobileProjectsState = {
     material: [],
     size: [],
     manufacturer: [],
+    itemType: [],
   },
   filterState: initialFilterState,
   activeMainRoute: null,
@@ -344,6 +345,7 @@ export const projectsReducer = createReducer(
       material: state?.facets?.material?.map((item) => ({ ...item, active: false })),
       size: state?.facets?.size?.map((item) => ({ ...item, active: false })),
       manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
+      itemType: state?.facets?.itemType?.map((item) => ({ ...item, active: false })),
     },
     filterState: initialState.filterState,
   }))

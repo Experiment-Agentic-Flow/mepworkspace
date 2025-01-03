@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { Store } from '@ngrx/store';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setLoading, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
-import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { LoadEntity, LoadFacade, Loading, LoadingOptions, TruePowerOptions, setCurrent, setPowerFactor, setThirdHarmonic, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { loader } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-load-loading',
@@ -21,71 +23,30 @@ import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from
     MatInputModule,
     MatTooltipModule,
     ReactiveFormsModule,
+    TranslocoDirective
   ],
+  providers: [
+    provideTranslocoScope({
+      scope: 'load',
+      loader: loader,
+    }),
+  ]
 })
-
 export class LoadLoadingComponent implements OnInit {
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
   isValidThirdHarmonic: boolean;
   isValidTruePower: boolean;
-  loading: Loading | null | undefined
+  loading: Loading | null | undefined;
   loadingOptions: LoadingOptions | null | undefined;
-  truePowerOptions: TruePowerOptions | undefined
+  truePowerOptions: TruePowerOptions | undefined;
+  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
 
-  getStringDesignCurrent(): string {
-    // en string
-    return "Design Current (A)"
-
-    // nl string
-    //return "Design Current (A)"
-  }
-
-  getStringPowerFactor(): string {
-    // en string
-    return "Power Factor"
-
-    // nl string
-    //return "Power Factor"
-  }
-
-  getStringThirdHarmonic(): string {
-    // en string
-    return "Third Harmonic (%)"
-
-    // nl string
-    //return "Third Harmonic (%)"
-  }
-
-  getStringLoading(): string {
-    // en string
-    return "Loading Settings"
-
-    // nl string
-    //return "Loading Settings"
-  }
-
-  getStringCalculatedTruePower(): string {
-    //en string
-    return "True Power (W)";
-
-    //nl string
-    //return "True Power (W)";
-  }
-
-  getStringNotApplicable(): string {
-    // en string
-    return "N/A";
-
-    // nl string
-    //return "N.v.t.";
-  }
-
-  getStringCalculatedTruePowerError(): string {
-    return numberValidationErrorShort(this.calculatedTruePower, this.truePowerOptions!);
-  }
-
-  constructor(private readonly loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(
+    private readonly loadFacade: LoadFacade,
+    private readonly store: Store<LoadEntity>,
+    private translocoService: TranslocoService
+  ) {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
@@ -124,8 +85,10 @@ export class LoadLoadingComponent implements OnInit {
 
   get calculatedTruePower(): any {
     //console.log(this.truePowerOptions?.calculatedTruePower);
-    return this.hasVoltage() ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
-      this.truePowerOptions?.decimalPlaces!) : this.getStringNotApplicable();
+    return this.hasVoltage()
+      ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
+        this.truePowerOptions?.decimalPlaces!)
+      : this.translocoService.translate("load.general.notApplicable");
   }
   set calculatedTruePower(calculatedTruePower: number){
     this.truePowerOptions!.calculatedTruePower = calculatedTruePower;

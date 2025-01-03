@@ -1,7 +1,6 @@
 import { cloneDeep } from 'lodash';
 import { MODELS_FEATURE_KEY, ModelsState, initialState } from './models.reducer';
 import { ModelsQuery } from './models.selectors';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('models selectors', () => {
   let modelsState: ModelsState;
@@ -112,11 +111,11 @@ describe('models selectors', () => {
         ],
         quantityMappings: [
           {
-            quantityName: MappingQuantities.netVolume,
+            quantityName: 'Net Volume' as any,
             mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
           },
           {
-            quantityName: MappingQuantities.bottomSurfaceArea,
+            quantityName: 'Bottom Surface Area',
             mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
           },
         ],
@@ -133,11 +132,11 @@ describe('models selectors', () => {
         ],
         quantityMappings: [
           {
-            quantityName: MappingQuantities.netVolume,
+            quantityName: 'Net Volume',
             mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
           },
           {
-            quantityName: MappingQuantities.bottomSurfaceArea,
+            quantityName: 'Bottom Surface Area',
             mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
           },
         ],

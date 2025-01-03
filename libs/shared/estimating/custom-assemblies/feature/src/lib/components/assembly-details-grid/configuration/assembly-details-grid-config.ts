@@ -26,6 +26,12 @@ export class AssemblyDetailsGridConfig {
       this.columnDefinitions.base,
       this.columnDefinitions.quantity,
       this.columnDefinitions.frequency,
+      this.columnDefinitions.catalogNumber,
+      this.columnDefinitions.manufacturerName,
+      this.columnDefinitions.installationType,
+      this.columnDefinitions.color,
+      this.columnDefinitions.material,
+      this.columnDefinitions.finish,
     ];
   }
 }
