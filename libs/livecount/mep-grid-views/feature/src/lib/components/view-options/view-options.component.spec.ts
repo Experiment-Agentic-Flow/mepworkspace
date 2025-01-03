@@ -9,6 +9,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ViewOptionsComponent } from './view-options.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
@@ -95,11 +96,11 @@ describe('ViewOptionsComponent', () => {
   });
 
   it('on discard changes option Click', () => {
-    (mepDialogService.customDialog as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+    (mepDialogService.customDialog as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
 
     createComponent();
 
-    const discardChangesSpy = spyOn(component.discardViewChanges, 'emit');
+    const discardChangesSpy = jest.spyOn(component.discardViewChanges, 'emit');
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
 
     component.onItemClick({ itemData: { id: component.optionsIds.discardChanges } });
@@ -132,7 +133,7 @@ describe('ViewOptionsComponent', () => {
 
   it('on save changes option Click', () => {
     createComponent();
-    const saveViewChangesSpy = spyOn(component.saveViewChanges, 'emit');
+    const saveViewChangesSpy = jest.spyOn(component.saveViewChanges, 'emit');
 
     component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
 
@@ -158,7 +159,7 @@ describe('ViewOptionsComponent', () => {
   });
 
   it('should delete view when user click delete view option', () => {
-    (mepDialogService.customDialog as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+    (mepDialogService.customDialog as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
     stateService.viewSettingsGroupKey$ = of('test-key');
 
     createComponent();

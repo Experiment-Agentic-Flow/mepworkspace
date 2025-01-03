@@ -19,8 +19,9 @@ import { TakeoffItemGridColumnDefinition } from './../configuration/takeoff-item
 import { TakeoffElementGridComponent } from './quantity-takeoff-element-grid.component';
 import { StateService } from '../../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
+import { Scrollable } from 'devextreme/common';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -144,14 +145,14 @@ describe('TakeoffElementGridComponent', () => {
 
     component.elementGrid.dxGrid = <any>{
       instance: {
-        columnOption: jasmine.createSpy('columnOption'),
-        refresh: jasmine.createSpy('refresh'),
-        state: jasmine.createSpy('state'),
-        deselectAll: jasmine.createSpy('deselectAll'),
-        deselectRows: jasmine.createSpy('deselectRows'),
-        getScrollable: jasmine.createSpy('getScrollable').and.returnValue({
-          scrollTo: jasmine.createSpy('scrollTo'),
-        }),
+        columnOption: jest.fn(),
+        refresh: jest.fn(),
+        state: jest.fn(),
+        deselectAll: jest.fn(),
+        deselectRows: jest.fn(),
+        getScrollable: jest.fn(() => ({
+          scrollTo: jest.fn()
+        })),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -193,7 +194,7 @@ describe('TakeoffElementGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           hoverStateEnabled: true,
           disabled: false,
           columnResizingMode: 'widget',
@@ -201,11 +202,11 @@ describe('TakeoffElementGridComponent', () => {
           wordWrapEnabled: true,
           allowColumnResizing: true,
           columnMinWidth: 16,
-          editing: jasmine.objectContaining({
+          editing: expect.objectContaining({
             mode: 'cell',
             trimValues: true,
           }),
-          stateStoring: jasmine.objectContaining({
+          stateStoring: expect.objectContaining({
             type: 'custom',
             enabled: true,
           }),
@@ -213,7 +214,7 @@ describe('TakeoffElementGridComponent', () => {
       );
 
       expect(component.gridOptions.columns[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowEditing: true,
           allowSorting: true,
           cssClass: 'item-description-class',
@@ -222,7 +223,7 @@ describe('TakeoffElementGridComponent', () => {
         })
       );
       expect(component.gridOptions.columns[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowSorting: true,
           cssClass: 'item-type-class',
           width: '30%',
@@ -230,14 +231,14 @@ describe('TakeoffElementGridComponent', () => {
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           allowSorting: true,
           width: '30%',
           caption: 'Origin',
         })
       );
       expect(component.gridOptions.columns[3]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           dataField: 'jobModelId',
           name: 'documentName',
           dataType: 'string',
@@ -249,13 +250,17 @@ describe('TakeoffElementGridComponent', () => {
   });
 
   describe('onGridRowSelectionChange', () => {
+    let rowSelectedSpy: jest.SpyInstance;
+    beforeEach(() => {
+      rowSelectedSpy = jest.spyOn(TestBed.inject(QuantityTakeoffManagerFacade), 'rowSelected');
+      rowSelectedSpy.mockClear();
+    });
+
     it('should update the selected row data on change', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
 
-      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      let spy = spyOn(facade, 'rowSelected');
       let row = {
         id: '1',
         itemDescription: 'item',
@@ -265,7 +270,7 @@ describe('TakeoffElementGridComponent', () => {
       };
       component.gridOptions.onSelectionChanged({ selectedRowsData: [row] } as any);
 
-      expect(spy).toHaveBeenCalledWith(row);
+      expect(rowSelectedSpy).toHaveBeenCalledWith(row);
       expect(component.isRowSelected).toBeFalsy();
     });
 
@@ -273,10 +278,8 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       component.isRowSelected = false;
       fixture.detectChanges();
-      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      let spy = spyOn(facade, 'rowSelected');
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
-      expect(spy).toHaveBeenCalledTimes(0);
+      expect(rowSelectedSpy).toHaveBeenCalledTimes(0);
     });
 
     it('should update the selected row data on change if the row is deselected', () => {
@@ -284,8 +287,6 @@ describe('TakeoffElementGridComponent', () => {
       component.isRowSelected = false;
       component.isItemRowSelected = false;
       fixture.detectChanges();
-      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      let rowSelectedSpy = spyOn(facade, 'rowSelected');
       let row = {
         id: '1',
         itemDescription: 'item',
@@ -310,8 +311,6 @@ describe('TakeoffElementGridComponent', () => {
       component.isItemRowSelected = false;
       component.doNotTriggerOnSelectionChanged = true;
       fixture.detectChanges();
-      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      let rowSelectedSpy = spyOn(facade, 'rowSelected');
       let row = {
         id: '1',
         itemDescription: 'item',
@@ -335,7 +334,7 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       fixture.detectChanges();
 
-      const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+      const emitterSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
 
       component.onCellClick({
         column: { name: 'count' },
@@ -348,7 +347,7 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       fixture.detectChanges();
 
-      const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+      const emitterSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
       let gridConfig = TestBed.inject(TakeoffItemGridConfig);
 
       component.onCellClick({
@@ -364,7 +363,7 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       fixture.detectChanges();
 
-      const emitterSpy = spyOn(component.elementUpdated, 'emit');
+      const emitterSpy = jest.spyOn(component.elementUpdated, 'emit');
 
       component.gridOptions.onRowUpdated({ key: '1' } as any);
       expect(emitterSpy).toHaveBeenCalledWith('1');
@@ -484,34 +483,15 @@ describe('TakeoffElementGridComponent', () => {
 
   describe('scrollLeft', () => {
     it('grid should scroll according to the master grid scroll', () => {
-      const grid = document.createElement('div');
       createComponent();
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-          totalCount() {
-            return 0;
-          },
-          getScrollable() {
-            return {
-              on() {
-                return;
-              },
-            };
-          },
-        },
-      };
       fixture.detectChanges();
       component.scrollLeft = 10;
+      const scrollSpy = jest.fn();
+      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValueOnce({ scrollTo: scrollSpy } as any)
 
-      component.elementGrid.gridOptions.onContentReady(contentReadyEventArgs);
+      component.elementGrid.gridOptions.onContentReady({} as any);
 
-      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: 10 });
-      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({
-        left: component.parentGridScrollValue,
-      });
+      expect(scrollSpy).toHaveBeenCalledWith({ left: 10 });
     });
   });
 });

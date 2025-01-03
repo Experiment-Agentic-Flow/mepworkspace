@@ -8,44 +8,48 @@
     <p class="connect-applications-main-subheader">Create Bills of Materials from your VDC application for procurement in Ferguson Xchange.</p>
 
     <div class="download-section">
-      <dx-drop-down-box
-        fieldTemplate="field"
-        labelMode="floating"
-        class="connect-app-drop-box"
-        [ngClass]="{'active': isExpanded}"
-        (onOpened)="onOpened()"
-        (onClosed)="onClosed()"
-      >
-        <div *dxTemplate="let data of 'field'">
-          <div class="drop-down-custom-field">
-            <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
-            <dx-text-box
-              [value]="'Autodesk Revit 2024 Compatible'"
-              [readOnly]="true"
-            ></dx-text-box>
-          </div>
-        </div>
-        <dxi-item>
-          <mep-connect-applications-item
-            [type]="ConnectItemTypesEnum.Child"
-            [title]="'Ferguson Connector App (V1.0.7.0).exe'"
-          ></mep-connect-applications-item>
-        </dxi-item>
-        <dxi-item>
-          <mep-connect-applications-item
-            [type]="ConnectItemTypesEnum.Child"
-            [title]="'Ferguson Pipe Types (V2024.12.11.0).rvt'"
-          ></mep-connect-applications-item>
-        </dxi-item>
-        <div *dxTemplate="let data of 'dropDownButton'">
-          <img [src]="isExpanded ? '/assets/images/icons/expand-less-white.svg' : '/assets/images/icons/expand-more-white.svg'" alt="Expand icon" />
-        </div>
-      </dx-drop-down-box>
+      <ng-container *ngFor="let item of connectApplications">
+        <ng-container *ngIf="item.files.length > 1; else oneFile">
+          <dx-drop-down-box
+            fieldTemplate="field"
+            labelMode="floating"
+            class="connect-app-drop-box"
+            [ngClass]="{'active': isExpanded}"
+            (onOpened)="onOpened()"
+            (onClosed)="onClosed()"
+          >
+            <div *dxTemplate="let data of 'field'">
+              <div class="drop-down-custom-field">
+                <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
+                <dx-text-box
+                  [value]="item.id"
+                  [readOnly]="true"
+                ></dx-text-box>
+              </div>
+            </div>
+            <ng-container *ngFor="let file of item.files">
+              <dxi-item>
+                <mep-connect-applications-item
+                  [type]="ConnectItemTypesEnum.Child"
+                  [title]="file.fileName"
+                  [id]="file.fileId"
+                ></mep-connect-applications-item>
+              </dxi-item>
+            </ng-container>
+            <div *dxTemplate="let data of 'dropDownButton'">
+              <img [src]="isExpanded ? '/assets/images/icons/expand-less-white.svg' : '/assets/images/icons/expand-more-white.svg'" alt="Expand icon" />
+            </div>
+          </dx-drop-down-box>
+        </ng-container>
 
-      <mep-connect-applications-item
-        [type]="ConnectItemTypesEnum.Parent"
-        [title]="'Autodesk Fabrication 2024 Compatible'"
-      ></mep-connect-applications-item>
+        <ng-template #oneFile>
+          <mep-connect-applications-item
+            [type]="ConnectItemTypesEnum.Parent"
+            [title]="item.id"
+            [id]="item.files[0].fileId"
+          ></mep-connect-applications-item>
+        </ng-template>
+      </ng-container>
     </div>
   </div>
 </div>
