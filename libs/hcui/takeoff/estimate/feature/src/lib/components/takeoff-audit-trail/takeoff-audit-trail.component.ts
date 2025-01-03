@@ -45,8 +45,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
-
-  @Input() gridStoreKey = 'audit-trail-grid';
+  
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();

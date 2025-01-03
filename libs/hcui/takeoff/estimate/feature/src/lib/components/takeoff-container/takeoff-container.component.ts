@@ -25,8 +25,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  summaryRouterLink = '/summary';
-  auditTrailGridStoreKey = 'graphical-audit-trail-grid';
+  summaryRouterLink = '/summary';  
   activeToolbarItem: ToolbarOptions;
   isAutoFittingsEnabled$: Observable<boolean>;
   showHvacTakeoff$: Observable<boolean>;

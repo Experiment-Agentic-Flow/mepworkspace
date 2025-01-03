@@ -8,6 +8,7 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
@@ -18,7 +19,7 @@ describe('SelectModelItemTypesComponent', () => {
   beforeEach(async () => {
     quantityTakeoffService = MockService(QuantityTakeoffService, {});
     spyOnAllFunctions(quantityTakeoffService);
-    (quantityTakeoffService.getItemTypes as jasmine.Spy).and.returnValue([
+    (quantityTakeoffService.getItemTypes as jest.Mock).mockReturnValue([
       { id: '1', name: 'column' },
       { id: '2', name: 'slab' },
     ]);
@@ -61,8 +62,8 @@ describe('SelectModelItemTypesComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continue, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {
