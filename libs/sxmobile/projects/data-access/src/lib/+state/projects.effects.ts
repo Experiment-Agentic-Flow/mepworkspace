@@ -6,12 +6,11 @@ import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/oper
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import {
   SxmobileRequisitionsService
 } from "@hcworkspace/sxmobile/requisitions/data-access";
-import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 const mockProjectsResponse = {
   items: [],
@@ -40,23 +39,17 @@ const mockPurchaseListsResponse = {
   pageSize: 100,
 } as Paginated<PurchaseList>;
 
-const mockProductsResponse = {
-  items: [],
-  itemCount: 0,
-  totalPages: 1,
-  totalItems: 0,
-  pageNumber: 1,
-  pageSize: 100,
-} as Paginated<ProductItem>;
-
-const emptyRequisitionResponse = {
-  items: [],
-  itemCount: 0,
-  totalPages: 0,
-  totalItems: 0,
-  pageNumber: 1,
-  pageSize: 25,
-} as Paginated<RequisitionDetails>;
+const getFilter = (action, filterType: FilterType, filters: string[]) => {
+  return {
+    property: filterType,
+    values:
+      action.filterType === filterType
+        ? []
+        : action.parentFilters.findIndex((item) => item === filterType) > -1
+          ? filters
+          : [],
+  };
+};
 
 @Injectable()
 export class SxmobileProjectsEffects {
@@ -220,26 +213,11 @@ export class SxmobileProjectsEffects {
       ),
       concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
         const filters = [
-          {
-            property: FilterType.Commodity,
-            values: action.filterType === FilterType.Commodity ? [] : (action.parentFilters.findIndex(item => item === FilterType.Commodity) > -1 ? commodityFilters : []),
-          },
-          {
-            property: FilterType.Material,
-            values: action.filterType === FilterType.Material ? [] : (action.parentFilters.findIndex(item => item === FilterType.Material) > -1 ? materialFilters : []),
-          },
-          {
-            property: FilterType.Size,
-            values: action.filterType === FilterType.Size ? [] : (action.parentFilters.findIndex(item => item === FilterType.Size) > -1 ? sizeFilters : []),
-          },
-          {
-            property: FilterType.Manufacturer,
-            values: action.filterType === FilterType.Manufacturer ? [] : (action.parentFilters.findIndex(item => item === FilterType.Manufacturer) > -1 ? manufacturerFilters : []),
-          },
-          {
-            property: FilterType.ItemType,
-            values: action.filterType === FilterType.ItemType ? [] : (action.parentFilters.findIndex(item => item === FilterType.ItemType) > -1 ? itemTypeFilters : []),
-          },
+          getFilter(action, FilterType.Commodity, commodityFilters),
+          getFilter(action, FilterType.Material, materialFilters),
+          getFilter(action, FilterType.Size, sizeFilters),
+          getFilter(action, FilterType.Manufacturer, manufacturerFilters),
+          getFilter(action, FilterType.ItemType, itemTypeFilters),
         ].filter(item => item.values?.length);
 
         return this.projectsService
