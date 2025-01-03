@@ -14,15 +14,15 @@
                 type="number"
                 #noOfWaysInput="ngModel"
                 [(ngModel)]="noOfWaysSettings.ways"
-                (input)="onNoOfWaysChanging(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)" 
-                (change)="onNoOfWaysUpdated(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)"
+                (input)="onNoOfWaysEditing(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)" 
+                (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)"
                 />
         </div>
         @if (noOfWaysInput.errors?.['required']) {
-            <div class="sub-text error">A number is required.</div>
+            <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
         }
         @if (noOfWaysInput.errors?.['notInteger']) {
-            <div class="sub-text error">The number must be an integer.</div>
+            <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
         }
         @if (noOfWaysInput.errors?.['notValid']) {
             <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
