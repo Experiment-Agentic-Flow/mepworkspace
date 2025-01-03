@@ -10,4 +10,5 @@ export class ConnectApplicationsItemComponent {
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
   @Input() type: ConnectItemTypesEnum;
   @Input() title: string;
+  @Input() id: string;
 }

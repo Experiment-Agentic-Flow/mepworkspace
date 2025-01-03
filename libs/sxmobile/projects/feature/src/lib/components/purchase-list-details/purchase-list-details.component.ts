@@ -63,6 +63,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       items: [],
       dropdownOpen: false
     },
+    {
+      text: 'Item Type',
+      id: Property.I,
+      items: [],
+      dropdownOpen: false
+    },
   ];
   isClearFiltersButtonVisible;
   totalItems$: Observable<number>;
@@ -105,6 +111,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     updateMaterial: true,
     updateSize: true,
     updateManufacturer: true,
+    updateItemType: true,
   };
   private items: ProductItem[];
   private scrollEnd$ = new Subject<boolean>();
@@ -191,6 +198,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
             updateMaterial: true,
             updateSize: true,
             updateManufacturer: true,
+            updateItemType: true,
           };
           this.loadProducts();
         }
@@ -290,6 +298,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateMaterial: false,
       updateSize: false,
       updateManufacturer: false,
+      updateItemType: false,
     };
     this.projectsFacade.changeSelectedSortOrder($event);
     this.loadProducts();
@@ -301,6 +310,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateMaterial: true,
       updateSize: true,
       updateManufacturer: true,
+      updateItemType: true,
     };
     this.projectsFacade.changeSelectedIndustry($event);
     this.loadProducts();
@@ -312,6 +322,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateMaterial: false,
       updateSize: false,
       updateManufacturer: false,
+      updateItemType: false,
     };
     this.projectsFacade.applyDropdownFilter(item, dropdownId);
     this.loadProducts();
@@ -323,6 +334,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateMaterial: false,
       updateSize: false,
       updateManufacturer: false,
+      updateItemType: false,
     };
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
   }
@@ -399,6 +411,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateMaterial: false,
       updateSize: false,
       updateManufacturer: false,
+      updateItemType: false,
     };
     this.pageNumber = this.pageNumber + 1;
     this.projectsFacade.loadProducts(
@@ -493,6 +506,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       updateMaterial: true,
       updateSize: true,
       updateManufacturer: true,
+      updateItemType: true,
     };
 
     this.projectsFacade.clearAllFilters();
