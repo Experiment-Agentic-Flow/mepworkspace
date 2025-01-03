@@ -64,6 +64,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       items: [],
       dropdownOpen: false
     },
+    {
+      text: 'Item Type',
+      id: Property.I,
+      items: [],
+      dropdownOpen: false
+    },
   ];
   isClearFiltersButtonVisible;
   totalItems$: Observable<number>;
