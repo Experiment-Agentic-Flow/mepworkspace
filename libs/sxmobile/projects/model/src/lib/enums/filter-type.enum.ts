@@ -3,4 +3,5 @@ export enum FilterType {
   Material = 'material',
   Size = 'size',
   Manufacturer = 'manufacturer',
+  ItemType = 'itemType',
 }
