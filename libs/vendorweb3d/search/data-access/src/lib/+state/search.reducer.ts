@@ -87,7 +87,7 @@ export const searchReducer = createReducer(
   }),
   on(searchActions.loadProductsSuccess, (state, action) => ({
     ...state,
-    filtersData: action.filters,
+    filtersData: action.filters ? action.filters : state.filtersData,
     products: {
       ...action.products,
       loading: false,

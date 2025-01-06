@@ -36,5 +36,9 @@
     "earthFaultDisconnectionLimit": {
         "headerText": "Grenswaarde voor afschakeling wegens aardlekstroom",
         "earthFaultTable": "Tabel 41.1"
+    },
+    "overrideButtons": {
+        "auto": "Automatisch",
+        "manual": "Handmatig"
     }
 }

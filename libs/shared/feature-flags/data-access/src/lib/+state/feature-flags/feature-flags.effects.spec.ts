@@ -17,7 +17,7 @@ import { FeatureFlagsFacade } from './feature-flags.facade';
 describe('FeatureFlagsEffects', () => {
   let actions$: Observable<any>;
   let featureFlagsService: MepFeatureService;
-  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_LMP', 'TruEst_HVAC']
+  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_HVAC']
   const applicationSpecificFeatureFlags: string[] = ['TruEst_UKLicense']
   const expectedFeatureFlagData = { TruEst_UKLicense: true } as FeatureToggleData;
 

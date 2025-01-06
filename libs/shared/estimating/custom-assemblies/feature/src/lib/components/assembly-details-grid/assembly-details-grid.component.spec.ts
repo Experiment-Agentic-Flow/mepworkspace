@@ -231,6 +231,15 @@ describe('AssemblyDetailsGridComponent', () => {
         expect(mepHelperServiceHelperSpy).toHaveBeenCalledTimes(testCase.calls);
       });
     });
+
+    it('should set showColumnPicker on true', () => {
+      initComponent();
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
+
+      const expected = component.gridOptions.toolbarOptions.showColumnPicker;
+
+      expect(expected).toEqual(true);
+    });
   });
 
   describe('onLookupBaseValues', () => {
