@@ -36,8 +36,8 @@ describe('ViewOptionsComponent', () => {
     mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
-      deletedView$: EMPTY,
-      saveMepGridViewSuccessEvent$: EMPTY
+      saveMepGridViewSuccessEvent$: EMPTY,
+      deleteMepGridViewSuccessEvent$: EMPTY
     });
     spyOnAllFunctions(mepGridViewsFacade);
 
@@ -150,7 +150,7 @@ describe('ViewOptionsComponent', () => {
 
   it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
     const deletedView = { id: 'view-id', name: 'view-name' };
-    mepGridViewsFacade.deletedView$ = of(deletedView);
+    mepGridViewsFacade.deleteMepGridViewSuccessEvent$ = of(deletedView);
 
     createComponent();
 
