@@ -211,23 +211,11 @@ const reducer = createReducer(
       drawingsConverted: updatedDrawingsConverted,
     };
   }),
-  on(convertDrawings, (state, action) => {
-    if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
-      return {
-        ...state,
-        totalDrawingsToConvert: action.totalDrawingsToConvert,
-        drawingsConverted: [],
-        recentlyUploadedDrawingNames: action.fileNames,
-      };
-    }
-    else{
-      return {
-        ...state,
-        totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
-        recentlyUploadedDrawingNames: action.fileNames,
-      };
-    }
-  }),
+  on(convertDrawings, (state, action) => ({
+    ...state,
+    totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
+    recentlyUploadedDrawingNames: action.fileNames,
+  })),
   on(resetTotalDrawingsToConvert, (state) => {
     if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
       return {

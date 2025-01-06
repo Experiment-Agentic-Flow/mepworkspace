@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -141,6 +141,7 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
+      recentlyUploadedDrawingNames: signal(['drawing'])
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -514,12 +515,12 @@ describe('DrawingGridComponent', () => {
           {
             originalDrawingId: 'orig_123',
             originalDrawingName: 'orig_name',
-            revisedDrawingId: 'rev_123',            
-            estimateId: 'est_123',     
+            revisedDrawingId: 'rev_123',
+            estimateId: 'est_123',
           }
         ]
       }
-     
+
       component.onRetryFailedVersions();
 
       expect(component.failuresDialogVisible).toBeFalse();
@@ -1553,7 +1554,7 @@ describe('DrawingGridComponent', () => {
         expect(secondItem.id).toEqual('drawings-being-converted-status');
       });
     });
-   
+
     describe('Delete button', () => {
       it('should disable the button when no drawings are selected', () => {
         createComponent();
@@ -1902,7 +1903,7 @@ describe('DrawingGridComponent', () => {
           completedSuccessfully: true,
         }
       ]);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
@@ -1920,7 +1921,7 @@ describe('DrawingGridComponent', () => {
     it('should set the drawingsConvertedCount but not hide the converted progress if total drawings being converted is 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.drawingsConverted$ = of([]);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 5;
@@ -1937,7 +1938,7 @@ describe('DrawingGridComponent', () => {
 
     it('should hide the converted progress toolbar item when finished and show an error success toast if all drawings didnt complete successfully', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-     
+
       drawingFacade.drawingsConverted$ = of([
         {
           name: 'drawing-1',
@@ -1948,7 +1949,9 @@ describe('DrawingGridComponent', () => {
           completedSuccessfully: false,
         }
       ]);
-  
+
+      drawingFacade.recentlyUploadedDrawingNames = signal(['drawing-1', 'drawing-2']);
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
@@ -1963,7 +1966,7 @@ describe('DrawingGridComponent', () => {
 
     it('should hide the converted progress toolbar item when finished and show a success toast if all completed successfully ', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-     
+
       drawingFacade.drawingsConverted$ = of([
         {
           name: 'drawing-1',
@@ -1974,7 +1977,9 @@ describe('DrawingGridComponent', () => {
           completedSuccessfully: true,
         }
       ]);
-  
+
+      drawingFacade.recentlyUploadedDrawingNames = signal(['drawing-1', 'drawing-2']);
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
@@ -1990,7 +1995,7 @@ describe('DrawingGridComponent', () => {
     it('should set the totalDrawingsBeingConverted count and show the converted progress if total drawings > 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.totalDrawingsToConvert$ = of(20);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 0;
@@ -2007,7 +2012,7 @@ describe('DrawingGridComponent', () => {
     it('should set the totalDrawingsBeingConverted count and hide the converted progress if total drawings = 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.totalDrawingsToConvert$ = of(0);
-  
+
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.totalDrawingsBeingConverted = 5;
@@ -2021,7 +2026,23 @@ describe('DrawingGridComponent', () => {
       expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
+    it('should set the totalDrawingsBeingConverted count and show the converted progress if there are drawingConversionResults and total drawings = 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
 
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = false;
+      component.drawingConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeTrue();
+    });
 
     it('should set hasPendingAIDetection = true if there are automated searches in pending', () => {
       const drawings: Drawing[] = [{ id: 'drawing-1', pngPath: 'drawing-url-1' } as Drawing];
@@ -2143,14 +2164,14 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should call resetConvertDrawings', () => {
+    it('should call resetTotalDrawingsToConvert', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingFacade, 'resetConvertDrawings');
+      spyOn(drawingFacade, 'resetTotalDrawingsToConvert');
       createComponent();
-     
+
       component.ngOnDestroy();
 
-      expect(drawingFacade.resetConvertDrawings).toHaveBeenCalled();
+      expect(drawingFacade.resetTotalDrawingsToConvert).toHaveBeenCalled();
     });
   });
 
@@ -2510,7 +2531,7 @@ describe('DrawingGridComponent', () => {
 
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).not.toBeNull();
-      
+
       component.drawingVersioningSuccessCloseClicked();
       fixture.detectChanges();
       expect(fixture.debugElement.nativeElement.querySelector('mep-snackbar')).toBeNull();
@@ -2536,7 +2557,7 @@ describe('DrawingGridComponent', () => {
       component.progressText = '';
 
       component.onCopyAnnotationsToNewVersions(10);
-      
+
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
       expect(component.isProgressDialogVisible).toEqual(true);
       expect(component.cancellingInProgress).toEqual(false);
@@ -2551,4 +2572,39 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('onTogglePopover', () => {
+    it('should set isConversionPopoverVisible to false if hideEvent is true', () => {
+      createComponent();
+      component.isConversionPopoverVisible = true;
+      component.drawingRecentlyFailedConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+
+      component.onTogglePopover(true);
+
+      expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+
+    it('should set isConversionPopoverVisible to inverted value', () => {
+      createComponent();
+      component.isConversionPopoverVisible = false;
+      component.drawingRecentlyFailedConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+
+      component.onTogglePopover();
+
+      expect(component.isConversionPopoverVisible).toEqual(true);
+    });
+  });
+
+  describe('dismissFailedConversionSummary', () => {
+    it('should call dismissFailedConversionSummary and set isConversionPopoverVisible to false', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const dismissFailedConversionSummarySpy = spyOn(drawingsFacade,'dismissFailedConversionSummary');
+      createComponent();
+      component.isConversionPopoverVisible = true;
+
+      component.dismissFailedConversionSummary();
+
+      expect(dismissFailedConversionSummarySpy).toHaveBeenCalled();
+      expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+  });
 });

@@ -316,6 +316,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.showConvertedDrawingsProgress = false;
         this.showDrawingConversionSummary = true
+        this.drawingsFacade.resetTotalDrawingsToConvert();
       }
     });
 
@@ -324,7 +325,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.totalDrawingsBeingConverted = totalDrawingsToConvert;
       this.showDrawingConversionSummary = false;
       if (this.drawingConversionResults.length > 0 && totalDrawingsToConvert === 0) {
-        this.showDrawingConversionSummary = true
+        this.showDrawingConversionSummary = true;
       }
       this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
     });
@@ -955,11 +956,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onTogglePopover(hideEvent?: boolean) {
     if (this.drawingRecentlyFailedConversionResults.length !== 0) {
-      if (hideEvent) {
-        this.isConversionPopoverVisible = false;
-      } else {
-      this.isConversionPopoverVisible = !this.isConversionPopoverVisible;
-      }
+      hideEvent ?
+        this.isConversionPopoverVisible = false
+        : this.isConversionPopoverVisible = !this.isConversionPopoverVisible;
     }
   }
 
