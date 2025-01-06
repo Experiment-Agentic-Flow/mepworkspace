@@ -113,20 +113,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
 
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
-    // this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
 
-    combineLatest([this.mcaaAuthDetails$])
-      .pipe(
-        takeWhile(() => this.isAlive),
-        map(([mcaaAuthDetails]) => {
-          if (mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense) {
-            return true;
-          }
-          return false;
-        })
-      )
-      .subscribe((result) => {
-        this.isMCAAValid = result;
+    this.mcaaAuthDetails$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((mcaaAuthDetails) => {
+        this.isMCAAValid = mcaaAuthDetails.mcaaTokenExpired === false && !this.isUkLicense;
       });
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
