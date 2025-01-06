@@ -35,7 +35,7 @@ describe('QuantityTakeoffApiService', () => {
     it('should call loadColumnOptions method from facade', () => {
       const storeMock = TestBed.inject(MockStore);
       const service = TestBed.inject(QuantityTakeoffApiService);
-      const spy = spyOn(storeMock, 'dispatch');
+      const spy = jest.spyOn(storeMock, 'dispatch');
       service.loadColumnOptions('estimateId');
       expect(spy).toHaveBeenCalledWith(quantityTakeoffManagerAction.loadColumnOptions({ estimateId: 'estimateId' }));
     });

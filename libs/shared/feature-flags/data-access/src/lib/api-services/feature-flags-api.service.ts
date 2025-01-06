@@ -22,10 +22,7 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   featureMCAALabor$ = this.featureFlagsFacade.featureMCAALabor$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
-  featureLMP$ = this.featureFlagsFacade.featureLMP$;
-
   featureAutomaticFittings$ = this.featureFlagsFacade.featureAutomaticFittings$;
-  featureImproveFavorites$ = this.featureFlagsFacade.featureImproveFavorites$;
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;

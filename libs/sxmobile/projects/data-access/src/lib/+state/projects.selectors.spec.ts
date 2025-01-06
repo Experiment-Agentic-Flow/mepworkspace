@@ -221,6 +221,10 @@ describe('Projects Selectors', () => {
         id: Property.MAN,
         items: mockProductsResponse.facets.manufacturer,
       },
+      {
+        id: Property.I,
+        items: mockProductsResponse.facets.itemType,
+      },
     ]);
   });
 

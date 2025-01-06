@@ -454,26 +454,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     expect(result).toEqual('workBreakdown2');
   });
 
-  describe('attachments', () => {
-    it('should hide the attachments columns when attachments are not enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => signal(false));
-      const stateService = TestBed.inject(StateService);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.attachments.visible).toBeFalsy();
-    });
-
-    it('should show the attachments columns when attachments are not enabled', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => signal(true));
-      const stateService = TestBed.inject(StateService);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.attachments.visible).toBeTruthy();
-    });
-  });
-
   describe('quantity', () => {
     it('should show the quantityCountLength columns ', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);

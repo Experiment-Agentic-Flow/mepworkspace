@@ -5,4 +5,5 @@ export interface Facets {
   material: FacetsItem[];
   size: FacetsItem[];
   manufacturer: FacetsItem[];
+  itemType: FacetsItem[];
 }
