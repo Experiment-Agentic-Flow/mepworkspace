@@ -13,6 +13,7 @@ import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxmobile/projects/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { QUICK_LIST_FEATURE_KEY } from '@hcworkspace/sxmobile/shared/data-access';
+import { REQUISITIONS_FEATURE_KEY } from '@hcworkspace/sxmobile/requisitions/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -34,8 +35,10 @@ const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
+
   constructor(readonly payload: string) {}
 }
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
     const keys = [
@@ -48,6 +51,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       NAVIGATION_FEATURE_KEY,
       FEATURE_FLAGS_FEATURE_KEY,
       QUICK_LIST_FEATURE_KEY,
+      REQUISITIONS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

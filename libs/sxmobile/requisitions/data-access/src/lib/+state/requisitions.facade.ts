@@ -16,6 +16,7 @@ export class SxmobileRequisitionsFacade {
   isRequisitionsLoadFailure$ = this.actions$.pipe(ofType(RequisitionsActions.loadRequisitionsFailure));
   isRequisitionByIdLoaSuccess$ = this.actions$.pipe(ofType(RequisitionsActions.loadRequisitionByIdSuccess));
   isRequisitionByIdLoadFailure$ = this.actions$.pipe(ofType(RequisitionsActions.loadRequisitionByIdFailure));
+  getActiveTabId$ = this.store.select(requisitionsQuery.getActiveTabId);
 
   constructor(
     protected store: Store<fromRequisitions.RequisitionsPartialState>,
@@ -48,5 +49,9 @@ export class SxmobileRequisitionsFacade {
 
   resetRequisitionDetails() {
     this.store.dispatch(RequisitionsActions.resetRequisitionDetails());
+  }
+
+  setActiveTabId(tabId: number) {
+    this.store.dispatch(RequisitionsActions.setActiveTabId({ tabId }));
   }
 }

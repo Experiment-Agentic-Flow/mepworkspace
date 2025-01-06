@@ -4,11 +4,9 @@ export interface IFeatureToggle {
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_LC_AddersElevation: boolean;
-  TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -50,11 +48,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_LC_AddersElevation: boolean;
-  TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -105,11 +101,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_UKLicense: false,
   TruEst_MCAA_Labor: false,
   TruEst_Dev_SetCountLength: false,
-  TruEst_LMP: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_LC_AddersElevation: false,
-  TruEst_LineItemAttachments: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_LC_AreaAnnotation: false,

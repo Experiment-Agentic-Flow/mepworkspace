@@ -96,7 +96,7 @@ describe('AuthenticateApiService', () => {
   describe('deleteSession', () => {
     it('should call delete session on the facade', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      spyOn(mepAuthenticateFacade, 'deleteSession').and.callThrough();
+      jest.spyOn(mepAuthenticateFacade, 'deleteSession');
 
       const subject = TestBed.inject(AuthenticateApiService);
      

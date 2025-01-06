@@ -2,13 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxTemplateDirective } from 'devextreme-angular';
-import { MockDirective, MockService } from 'ng-mocks';
+import { DxSelectBoxModule, DxTemplateDirective } from 'devextreme-angular';
+import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
@@ -38,12 +39,14 @@ describe('ItemTypeCellTemplateComponent', () => {
           },
         }),
         TranslocoLocaleModule,
+        MockModule(DxSelectBoxModule)
       ],
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: MepDialogService, useValue: dialogService },
       ],
+      schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
   });
 
@@ -63,7 +66,7 @@ describe('ItemTypeCellTemplateComponent', () => {
     const rowData = { column: { dataField: 'itemType' }, data: { key: '1234' } };
     const cellLookupData = [{ id: '1234', name: 'Other' }];
 
-    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue(cellLookupData);
+    jest.spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').mockReturnValue(cellLookupData);
 
     const result = component.getLookupDataSource(rowData);
 
@@ -73,7 +76,7 @@ describe('ItemTypeCellTemplateComponent', () => {
 
   it('should handle itemTypeChanged correctly when dialog response is true', () => {
     createComponent();
-    const cell = { value: ['window'], setValue: jasmine.createSpy(), component: { saveEditData: jasmine.createSpy(), cancelEditData: jasmine.createSpy() } };
+    const cell = { value: ['window'], setValue: jest.fn(), component: { saveEditData: jest.fn(), cancelEditData: jest.fn() } };
     const event = { value: QuantityTakeoffItemType.other };
     let dialogOptions = {
       isCloseDisabled: false,
@@ -87,8 +90,8 @@ describe('ItemTypeCellTemplateComponent', () => {
       useInnerHTML: true,
     };
 
-    const dialogServiceSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-    const setUpdatedItemTypeSpy = spyOn(takeoffManagerFacade, 'setUpdatedItemType');
+    const dialogServiceSpy = jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+    const setUpdatedItemTypeSpy = jest.spyOn(takeoffManagerFacade, 'setUpdatedItemType');
 
     component.itemTypeChanged(cell, event);
 
@@ -101,7 +104,7 @@ describe('ItemTypeCellTemplateComponent', () => {
 
   it('should handle itemTypeChanged correctly when dialog response is false', () => {
     createComponent();
-    const cell = { value: ['window'], setValue: jasmine.createSpy(), component: { saveEditData: jasmine.createSpy(), cancelEditData: jasmine.createSpy() } };
+    const cell = { value: ['window'], setValue: jest.fn(), component: { saveEditData: jest.fn(), cancelEditData: jest.fn() } };
     const event = { value: QuantityTakeoffItemType.other };
     let dialogOptions = {
       isCloseDisabled: false,
@@ -115,8 +118,10 @@ describe('ItemTypeCellTemplateComponent', () => {
       useInnerHTML: true,
     };
 
-    const dialogServiceSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
-    const setUpdatedItemTypeSpy = spyOn(takeoffManagerFacade, 'setUpdatedItemType');
+    const dialogServiceSpy = jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+    const setUpdatedItemTypeSpy = jest.spyOn(takeoffManagerFacade, 'setUpdatedItemType');
+    cell.setValue.mockClear();
+    setUpdatedItemTypeSpy.mockClear();
 
     component.itemTypeChanged(cell, event);
 
