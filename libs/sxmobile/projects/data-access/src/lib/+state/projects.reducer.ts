@@ -15,8 +15,8 @@ import {
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import * as projectsActions from './projects.actions';
 import { isEqual } from 'lodash';
-import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
-import { FilterItemState } from "../../../../model/src/lib/models/filter-item-state.model";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
+import { FilterItemState } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 

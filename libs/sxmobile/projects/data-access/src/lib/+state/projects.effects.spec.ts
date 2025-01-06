@@ -5,7 +5,7 @@ import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
-import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { FilterType, Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
@@ -76,6 +76,13 @@ describe('ProjectsEffects', () => {
       getActiveSize$: of(['size']),
       getActiveManufacturer$: of(['manufacturer']),
       getActiveItemType$: of(['itemType']),
+      getActiveFilters$: of([
+        { property: FilterType.Commodity, values: ['commodity'] },
+        { property: FilterType.Material, values: ['material'] },
+        { property: FilterType.Size, values: ['size'] },
+        { property: FilterType.Manufacturer, values: ['manufacturer'] },
+        { property: FilterType.ItemType, values: ['itemType'] },
+      ]),
     } as any);
     actions$ = new ReplaySubject(1);
 
@@ -354,13 +361,6 @@ describe('ProjectsEffects', () => {
         pageNumber: 1,
         pageSize: 10,
         mode: 'test',
-        updateFacets: {
-          updateCommodity: false,
-          updateManufacturer: false,
-          updateMaterial: false,
-          updateSize: false,
-          updateItemType: false,
-        },
       });
 
       const response = {
@@ -378,7 +378,6 @@ describe('ProjectsEffects', () => {
           ProjectsActions.loadProductsSuccess({
             products: response.body as any,
             mode: action.mode,
-            updateFacets: action.updateFacets,
           })
         );
         done();
@@ -391,13 +390,6 @@ describe('ProjectsEffects', () => {
         pageNumber: 1,
         pageSize: 10,
         mode: 'test',
-        updateFacets: {
-          updateCommodity: false,
-          updateManufacturer: false,
-          updateMaterial: false,
-          updateSize: false,
-          updateItemType: false,
-        },
       });
 
       const response = { status: 204 };
@@ -419,13 +411,6 @@ describe('ProjectsEffects', () => {
         pageNumber: 1,
         pageSize: 10,
         mode: 'test',
-        updateFacets: {
-          updateCommodity: false,
-          updateManufacturer: false,
-          updateMaterial: false,
-          updateSize: false,
-          updateItemType: false,
-        },
       });
 
       const error = new Error('Error loading products');

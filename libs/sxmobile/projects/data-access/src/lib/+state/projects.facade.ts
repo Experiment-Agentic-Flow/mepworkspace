@@ -137,7 +137,7 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
   }
 
-  toggleDropdownOptions(active: boolean, dropdownId: string) {
+  toggleDropdownOptions(active: boolean, dropdownId: FilterType) {
     this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
   }
 
