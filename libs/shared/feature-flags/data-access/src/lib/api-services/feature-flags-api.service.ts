@@ -27,8 +27,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureHvacIndustry$ = this.featureFlagsFacade.featureHvacIndustry$;
   featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
-  featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
-  featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
