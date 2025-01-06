@@ -27,8 +27,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  summaryRouterLink = '/summary';
-  auditTrailGridStoreKey = 'graphical-audit-trail-grid';
+  summaryRouterLink = '/summary';  
   activeToolbarItem: ToolbarOptions;
   featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
   isAutoFittingsEnabled$: Observable<boolean>;

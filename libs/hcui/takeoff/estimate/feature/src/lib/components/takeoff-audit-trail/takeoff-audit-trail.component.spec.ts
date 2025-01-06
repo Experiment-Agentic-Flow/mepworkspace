@@ -10,7 +10,6 @@ import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
-import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
@@ -28,10 +27,6 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get selectedEstimateId$() {
       return of('test');
-    },
-    toggleAttachmentsSlider() {},
-    get currencySymbol$() {
-      return of('US');
     },
     get estimateWbsTrees$() {
       return of(<any>[]);
@@ -87,7 +82,6 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffDuplicateItemComponent),
         MockComponent(TakeoffDuplicateAssemblyItemComponent),
         MockComponent(TakeoffReplaceItemComponent),
-        MockComponent(TakeoffAuditTrailAttachmentsComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
       ],
@@ -154,47 +148,6 @@ describe('TakeoffAuditTrailComponent', () => {
     component.refreshAuditTrail();
 
     expect(gridSpy).toHaveBeenCalled();
-  });
-
-  describe('Attachments', () => {
-    it('should open the takeoff audit trail attachments slider panel when onShowAttachments is called', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onShowAttachments(null);
-
-      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide the takeoff audit trail attachments slider panel when onCancelForm is called', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onCancelForm();
-
-      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(false);
-    });
-
-    it('should hide the takeoff audit trail attachments slider panel when ngOnDestroy is called', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const toggleAttachmentsSliderSpy = jest.spyOn(stateService, 'toggleAttachmentsSlider');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(toggleAttachmentsSliderSpy).toHaveBeenCalledWith(false);
-    });
   });
 
   describe('Duplicate takeoff', () => {

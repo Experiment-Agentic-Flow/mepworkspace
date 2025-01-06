@@ -19,9 +19,6 @@ export class FeatureFlagsFacade {
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DuplicateRowAuditTrail ?? false)
   );
-  featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments ?? false));
-  featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP ?? false));
-
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC ?? false));
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms ?? false));
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(
@@ -34,7 +31,7 @@ export class FeatureFlagsFacade {
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_Calculations_State_Machine ?? false)
   );
-  
+
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals ?? false));
 

@@ -1,15 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ProjectFacade, Project, initializeProject, deleteComponent, ViewComponent, addComponent, requestCalculate, initializeProjectCalculation, ComponentCalculationDictionary, IComponentCalculationDictionary, Connection, INetworkCalculationDictionary, NetworkCalculationDictionary, NetworkCalculation } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade, Project, ViewComponent, Connection, INetworkCalculationDictionary, NetworkCalculationDictionary, NetworkCalculation } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, Observable, of, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import * as ProjectActions from 'libs/electricaldomain/controlpanel/data-access/src/lib/+state/project.actions';
+
 @Component({
   selector: 'mep-projectsummary',
   templateUrl: './projectsummary.component.html',
   styleUrls: ['./projectsummary.component.scss'],
 })
 export class ProjectSummaryComponent implements OnInit, OnDestroy {
+
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,
     private route: ActivatedRoute, private readonly router: Router) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -38,6 +41,7 @@ export class ProjectSummaryComponent implements OnInit, OnDestroy {
   networks$: Observable<NetworkSummary[]>;
   fetchedProjectSubscription: Subscription | undefined;
   fetchedNetworkCalculationSubscription: Subscription | undefined;
+  errorMessage = this.projectFacade.errorMessage;
 
   ngOnInit(): void {
     this.route.params.subscribe(routeParams => {
@@ -49,8 +53,7 @@ export class ProjectSummaryComponent implements OnInit, OnDestroy {
   }
 
   initializeProject(prjId: string): void {
-    this.store.dispatch(initializeProject({projectId: prjId}));
-    this.store.dispatch(initializeProjectCalculation({projectId: prjId}));
+    this.store.dispatch(ProjectActions.initializeProject({projectId: prjId}));
     this.fetchedProjectSubscription = this.projectFacade.fetchedProject$.pipe().subscribe((project => {
       if(project !== null && project !== undefined){
         this.projectName$ = of(project.name ?? '');
@@ -79,19 +82,22 @@ export class ProjectSummaryComponent implements OnInit, OnDestroy {
     this.networks$ = of(NetworkSummary.initializeNetworks(this.components$.getValue(), this.connections$.getValue(), this.networkCalculations$.getValue()));
   }
 
-  refresh(): void{
-    this.store.dispatch(initializeProject({projectId: this.projectId}));
-    this.store.dispatch(initializeProjectCalculation({projectId: this.projectId}));
+  getProject(): void{
+    this.store.dispatch(ProjectActions.initializeProject({projectId: this.projectId}));
   }
 
-  requestCalculation(): void{
+  requestCalculate(): void{
     const networkIds = <string[]>[];
     this.components$.getValue().forEach(p => networkIds.push());
-    this.store.dispatch(requestCalculate({projectId: this.projectId, networkIds: networkIds}))
+    this.store.dispatch(ProjectActions.requestCalculate({projectId: this.projectId, networkIds: networkIds}));
+  }
+
+  getCalculations(): void {
+    this.store.dispatch(ProjectActions.initializeProjectCalculation({ projectId: this.projectId }));
   }
 
   add(type: string): void{
-    this.store.dispatch(addComponent({projectId: this.projectId, componentType: type}));
+    this.store.dispatch(ProjectActions.addComponent({projectId: this.projectId, componentType: type}));
   }
 }
 

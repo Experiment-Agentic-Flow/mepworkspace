@@ -1,12 +1,12 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Store } from '@ngrx/store';
+import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
+import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { setIsSpacedMoreThanTwo, setNoInParallel } from "../../../../../data-access/src/lib/+state/cable.actions";
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ParallelCablesSettings, ParallelCablesSettingsOptions } from "../../../../../data-access/src/lib/+state/cable.models";
-import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
-import { isNumberValid, numberValidationError } from "../../../../../../common/data-access/src/lib/common.functions";
-import { setNoInParallel, setIsSpacedMoreThanTwo } from "../../../../../data-access/src/lib/+state/cable.actions";
 
 @Component({
   selector: 'mep-cable-parallel-cables',
@@ -84,7 +84,7 @@ export class CableParallelCablesComponent implements OnInit {
   }
 
   numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+    return `numberValidationError with arguments: ${propertyName}, ${includePropertyMeasurementUnit}, ${propertyMeasurementUnit}, ${JSON.stringify(numberOptions)}`;
   }
 
   //

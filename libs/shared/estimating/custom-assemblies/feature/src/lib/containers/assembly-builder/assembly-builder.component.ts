@@ -1,27 +1,39 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { AngularSplitModule } from 'angular-split';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { AngularSplitModule } from 'angular-split';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
-import { AssembliesFacade, ROUTE_PATHS, } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItemUi, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import {
+  AssemblyItemUi,
+  CalculationBaseType,
+  SplitterConfig,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import {
+  Breadcrumb,
+  SharedUserInterfaceMepNavigationBreadcrumbsModule,
+} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { StateService } from '../../application-services/state.service';
-import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
-import { featureScopeFactory } from '../../transloco.scope';
-import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { StateService } from '../../application-services/state.service';
+import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { featureScopeFactory } from '../../transloco.scope';
+
+const ASSEMBLY_DETAIL_AREA_INDEX = 0;
+const CONTENT_SEARCH_AREA_INDEX = 1;
+const MAX_AREA_SIZE = 100;
+const MIN_AREA_SIZE = 0;
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -37,7 +49,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
     AssemblyContentSearchComponent,
     AngularSplitModule,
     DxTemplateModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   providers: [
     {
@@ -46,7 +58,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
       multi: true,
     },
     { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
-  ]
+  ],
 })
 export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
@@ -59,7 +71,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   trackingAssemblyName: string;
   assemblyName: string;
   assemblyItems: AssemblyItemUi[];
-  saveButtonTooltipEntries: { key: string, value: any }[] = [];
+  saveButtonTooltipEntries: { key: string; value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -116,8 +128,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     const hasUnsavedChanges =
-      (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
-      (this.assemblyName !== this.trackingAssemblyName);
+      JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems) ||
+      this.assemblyName !== this.trackingAssemblyName;
     //Show dialog if the user has pending or unsaved changes
     if (dataGrid.hasEditData() || hasUnsavedChanges) {
       if (!this.leaveDialog) {
@@ -162,13 +174,15 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     const nameMissing = !this.assemblyName?.trim();
 
     // Prevent saving and display proper tooltip when all items have absolute calculation base
-    const allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+    const allAssemblyItemsAbsolute =
+      this.assemblyItems.length !== 0 &&
+      this.assemblyItems.every((item) => item.calculationBase === CalculationBaseType.Absolute);
 
     // Prevent saving and display proper tooltip items exceed the maximum limit
     const itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
 
     if (!allAssemblyItemsAbsolute && !nameMissing && !itemsExceedLimit) {
-      // Set default as save button may be disabled due to validation rules, even if this method returns true 
+      // Set default as save button may be disabled due to validation rules, even if this method returns true
       this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
       return true;
     }
@@ -191,7 +205,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.selectedList$, this.contentListManagementApi.lists$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedList, lists]) => {
-
         const parentListId = selectedList?.parentId;
         const parentLists = [];
 
@@ -199,7 +212,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
           let currentListId = parentListId;
 
           while (currentListId) {
-            const parentList = lists.find(list => list.id === currentListId);
+            const parentList = lists.find((list) => list.id === currentListId);
             if (parentList) {
               parentLists.unshift(parentList);
               currentListId = parentList.parentId;
@@ -212,17 +225,16 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
         //Add the current list
         parentLists.push(selectedList);
 
-        this.breadCrumbs = parentLists.map(list => ({ name: list.description, path: null }));
+        this.breadCrumbs = parentLists.map((list) => ({ name: list.description, path: null }));
       });
   }
 
   onSaveAssembly() {
     let dataGrid;
     dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
-    //Check if the grid has pending changes and save them 
+    //Check if the grid has pending changes and save them
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
-
         //Recheck the validity of the saved data. This is necessary because if the focus is not lost, the isAssemblyValid value may not be updated
         this.isAssemblyValid = this.isValidAssembly();
         if (!this.isAssemblyValid || dataGrid.hasEditData()) {
@@ -253,7 +265,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
-
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
@@ -264,5 +275,23 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     } else {
       this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
     }
+  }
+
+  expandArea(): void {
+    if (this.config.columns[ASSEMBLY_DETAIL_AREA_INDEX].size === MAX_AREA_SIZE) {
+      return;
+    }
+    this.config.columns.forEach((column) => (column.sizeBeforeCollapse = column.size));
+    this.config.columns[CONTENT_SEARCH_AREA_INDEX].size = MIN_AREA_SIZE;
+    this.config.columns[ASSEMBLY_DETAIL_AREA_INDEX].size = MAX_AREA_SIZE;
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
+  }
+
+  collapseArea(): void {
+    if (this.config.columns[ASSEMBLY_DETAIL_AREA_INDEX].size !== MAX_AREA_SIZE) {
+      return;
+    }
+    this.config.columns.forEach((column) => (column.size = column.sizeBeforeCollapse));
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 }

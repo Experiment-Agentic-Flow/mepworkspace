@@ -11,6 +11,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ImportLayersFromLayerTemplateComponent } from './import-layers-from-layer-template.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ImportLayersFromLayerTemplateComponent', () => {
   let component: ImportLayersFromLayerTemplateComponent;
@@ -248,7 +249,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
     it('should unsubscribe from the unsubscribe$ observable', () => {
       createComponent();
 
-      const unsubscribeNextSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeNextSpy = jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
