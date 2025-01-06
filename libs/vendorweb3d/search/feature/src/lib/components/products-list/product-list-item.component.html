@@ -7,7 +7,7 @@
 >
   <div class="product-main-info-container" [style.height.px]="itemHeight">
     <div class="chekbox-container">
-      <dx-check-box></dx-check-box>
+      <dx-check-box (onValueChanged)="handleCheckboxClick($event, item.data)"></dx-check-box>
     </div>
     <div class="product-image">
       <ng-container *ngIf="item.data.image; else emptyImage">
