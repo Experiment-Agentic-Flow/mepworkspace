@@ -2,8 +2,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-mcaa-user-setting',
@@ -12,15 +11,13 @@ import { map, takeUntil } from 'rxjs/operators';
 })
 export class McaaUserSettingComponent implements OnDestroy {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;
-  showMcaa$: Observable<boolean>;
   unsubscribe = new Subject<void>();
 
   constructor(
     private router: Router,
     private navigationFacade: NavigationFacade,
     private mcaaFacade: McaaFacade,
-  ) {
-  }
+  ) {}
 
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
