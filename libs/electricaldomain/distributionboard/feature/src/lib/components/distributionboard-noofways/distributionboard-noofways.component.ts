@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { FormsModule, NgModel } from '@angular/forms';
+import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -20,25 +20,27 @@ export class DistributionboardNoofwaysComponent {
   noOfWaysOptions: Observable<NumberOptions | undefined>;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
-    this.noOfWays = distributionBoardFacade.noOfWays$!;
+    this.noOfWays = distributionBoardFacade.noOfWays$;
     this.noOfWaysOptions = distributionBoardFacade.noOfWaysOptions$;
   }
 
   private setErrors(noOfWays: number | null, noOfWaysInput: NgModel): void {
+
+    const updatedErrors: ValidationErrors = { ...(noOfWaysInput.control.errors || {}) };
+    
+    // Mark the input control as not valid:
+    updatedErrors['notValid'] = true;
+
     // Check that a number has been entered:
     if (noOfWays === null) {
-      noOfWaysInput.control.setErrors({ 'required': true });
-      return;
+      updatedErrors['required'] = true;
     }
-
     // Check that the number is an integer:
-    if (!Number.isInteger(noOfWays)) {
-      noOfWaysInput.control.setErrors({ 'notInteger': true });
-      return;
+    else if (!Number.isInteger(noOfWays)) {
+      updatedErrors['notInteger'] = true;
     }
 
-    // Must be some other error:
-    noOfWaysInput.control.setErrors({ 'notValid': true });
+    noOfWaysInput.control.setErrors(updatedErrors);
   }
 
   getNoOfWaysError(propertyName: string, numberOptions: NumberOptions): string {

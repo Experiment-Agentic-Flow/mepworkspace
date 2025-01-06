@@ -5,7 +5,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable } from 'rxjs';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { FormsModule, NgModel } from '@angular/forms';
+import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import {OverrideButtonsComponent} from "@hcworkspace/electricaldomain/common/components/override-buttons";
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -38,20 +38,22 @@ export class CableTemperatureUi {
   }
 
   private setErrors(temp: number | null, tempInput: NgModel): void {
+
+    const updatedErrors: ValidationErrors = { ...(tempInput.control.errors || {}) };
+    
+    // Mark the input control as not valid:
+    updatedErrors['notValid'] = true;
+
     // Check that a number has been entered:
     if (temp === null) {
-      tempInput.control.setErrors({ 'required': true });
-      return;
+      updatedErrors['required'] = true;
     }
-
     // Check that the number is an integer:
-    if (!Number.isInteger(temp)) {
-      tempInput.control.setErrors({ 'notInteger': true });
-      return;
+    else if (!Number.isInteger(temp)) {
+      updatedErrors['notInteger'] = true;
     }
 
-    // Must be some other error:
-    tempInput.control.setErrors({ 'notValid': true });
+    tempInput.control.setErrors(updatedErrors);
   }
 
   checkIfTempValid(temp: number, tempOpts: NumberOptions): boolean {
