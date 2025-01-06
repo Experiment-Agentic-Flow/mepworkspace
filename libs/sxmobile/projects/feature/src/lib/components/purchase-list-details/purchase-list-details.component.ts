@@ -327,7 +327,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handleDropdownToggle(isActive: boolean, dropdownId: string) {
+  handleDropdownToggle(isActive: boolean, dropdownId: FilterType) {
     this.projectsFacade.toggleDropdownOptions(isActive, dropdownId);
   }
 

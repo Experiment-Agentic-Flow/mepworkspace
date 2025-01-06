@@ -108,7 +108,7 @@ export const applyDropdownFilter = createAction(
 
 export const toggleDropdownOptions = createAction(
   '[Projects] Toggle facets list dropdown options',
-  props<{ active: boolean; dropdownId: string }>()
+  props<{ active: boolean; dropdownId: FilterType }>()
 );
 
 export const loadProducts = createAction(
