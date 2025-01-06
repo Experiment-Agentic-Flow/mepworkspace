@@ -11,6 +11,9 @@ export abstract class ProjectsApi {
    */
   abstract deletedProjectsIds$: Observable<string[]>;
 
+  abstract selectedProject$: Observable<ProjectResponse>;
+
+
   /**
    * Emits ids of projects where the user does not have permissions (probably not invited to the project). A project id
    * will be remembered as having permissions denied only if the user has tried to access somehow (e.g. requested to
@@ -30,4 +33,8 @@ export abstract class ProjectsApi {
    * Sets the selected project in state to a project with no access
    * */
   abstract setProjectWithoutAccess(projectId: string): void;
+  
+  abstract loadCustomerProjects(): void
+
+  abstract selectProject(projectId): void 
 }

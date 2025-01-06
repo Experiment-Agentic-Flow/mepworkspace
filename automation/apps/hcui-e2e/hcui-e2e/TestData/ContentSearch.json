@@ -1332,5 +1332,54 @@
     "Area": "",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+
+  //56 Assembly with company net price
+  {
+    "AssemblyDescription": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "Count": "1.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Source": "Assembly Library",
+    "Labor": "0.120",
+    "NetPrice": "8.00",
+    "Origin": "Manual",
+    "Price": "8.00",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.120",
+    "TotalPrice": "8.00",
+    "SearchString": "AssemblyNameHCUI",
+    "MeasureType": "Count Based",
+    "Quantity": "1.00",
+    "Area": "",
+    "Size": "",
+    "Manufacturer": ""
+  },
+  //57 Assembly with company discount multiplier
+  {
+    "AssemblyDescription": "AssemblyNameHCUI",
+    "CatalogNumber": "",
+    "Count": "2.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "AssemblyNameHCUI",
+    "Source": "Assembly Library",
+    "Labor": "0.120",
+    "NetPrice": "11.37",
+    "Origin": "Manual",
+    "Price": "11.37",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "TotalLabor": "0.240",
+    "TotalPrice": "22.75",
+    "SearchString": "AssemblyNameHCUI",
+    "MeasureType": "Count Based",
+    "Quantity": "1.00",
+    "Area": "",
+    "Size": "",
+    "Manufacturer": ""
   }
 ]

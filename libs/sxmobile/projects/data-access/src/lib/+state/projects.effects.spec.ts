@@ -75,6 +75,7 @@ describe('ProjectsEffects', () => {
       getActiveMaterial$: of(['material']),
       getActiveSize$: of(['size']),
       getActiveManufacturer$: of(['manufacturer']),
+      getActiveItemType$: of(['itemType']),
     } as any);
     actions$ = new ReplaySubject(1);
 
@@ -358,6 +359,7 @@ describe('ProjectsEffects', () => {
           updateManufacturer: false,
           updateMaterial: false,
           updateSize: false,
+          updateItemType: false,
         },
       });
 
@@ -394,6 +396,7 @@ describe('ProjectsEffects', () => {
           updateManufacturer: false,
           updateMaterial: false,
           updateSize: false,
+          updateItemType: false,
         },
       });
 
@@ -421,6 +424,7 @@ describe('ProjectsEffects', () => {
           updateManufacturer: false,
           updateMaterial: false,
           updateSize: false,
+          updateItemType: false,
         },
       });
 

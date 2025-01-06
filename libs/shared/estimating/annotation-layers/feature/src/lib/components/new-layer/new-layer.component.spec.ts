@@ -9,6 +9,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewLayerComponent } from './new-layer.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {

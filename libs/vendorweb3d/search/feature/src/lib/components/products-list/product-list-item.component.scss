@@ -23,6 +23,7 @@
   }
 
   .product-image {
+    margin-right: 5px;
     img {
       width: 72px;
       height: 70px;
@@ -74,4 +75,8 @@
     overflow: hidden;
     line-height: 1.7;
   }
+}
+
+.hide-image {
+  display: none;
 }

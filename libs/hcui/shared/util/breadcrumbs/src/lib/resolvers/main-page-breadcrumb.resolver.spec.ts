@@ -60,13 +60,8 @@ describe('MainPageBreadcrumbResolver', () => {
 
     const allUserProjects: ProjectResponse[] = [project];
     
-    spyOnProperty(stateServiceStub, 'selectedProject$').and.returnValue(of(project));
-    spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(of(allUserProjects));
-
-    const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate')
-      .withArgs(['projectsText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-      .and.returnValue(['Projects', 'All Estimates', 'Not Invited to Project']);
+    jest.spyOn(stateServiceStub, 'selectedProject$', "get").mockReturnValue(of(project));
+    jest.spyOn(stateServiceStub, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
@@ -102,13 +97,8 @@ describe('MainPageBreadcrumbResolver', () => {
     it('should load the list of allEstimates breadcrumbs if the estimates are without project', () => {
       const allUserProjects: ProjectResponse[] = [{} as ProjectResponse];
       
-      spyOnProperty(stateServiceStub, 'selectedProject$').and.returnValue(of(testCase as ProjectResponse));
-      spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(of(allUserProjects));
-
-      const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate')
-        .withArgs(['projectsText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-        .and.returnValue(['Projects', 'All Estimates', 'Not Invited to Project']);
+      jest.spyOn(stateServiceStub, 'selectedProject$', "get").mockReturnValue(of(testCase as ProjectResponse));
+      jest.spyOn(stateServiceStub, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
 
       const expectedBreadcrumbsData: BreadcrumbData[] = [
         {
@@ -144,14 +134,8 @@ describe('MainPageBreadcrumbResolver', () => {
 
     const allUserProjects: ProjectResponse[] = [project];
     
-    spyOnProperty(stateServiceStub, 'selectedProject$').and.returnValue(of(selectedProject));
-    spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(of(allUserProjects));
-
-    const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate')
-      .withArgs(['projectsText', 'allEstimatesText', 'notInvitedToProjectText'], Object({}), 'breadcrumbs/en')
-      .and.returnValue(['Projects', 'All Estimates', 'Not Invited to Project']);
-
+    jest.spyOn(stateServiceStub, 'selectedProject$', "get").mockReturnValue(of(selectedProject));
+    jest.spyOn(stateServiceStub, 'allUserProjects$', "get").mockReturnValue(of(allUserProjects));
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {

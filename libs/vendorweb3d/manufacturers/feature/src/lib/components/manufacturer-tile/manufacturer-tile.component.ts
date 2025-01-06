@@ -10,6 +10,9 @@ export class ManufacturerTileComponent {
   @Input() name: string;
   @Input() logo: string;
   @Input() redirectLink: string;
+
+  isLogoLoaded = false;
+
   protected readonly SearchViewModes = SearchViewModes;
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 }
