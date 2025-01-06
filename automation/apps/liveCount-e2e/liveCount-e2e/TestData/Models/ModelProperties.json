@@ -1,6 +1,6 @@
 {
   "ModelProperties": [
     "Volume",
-    "Material"
+    "Layer1.Material"
   ]
 }

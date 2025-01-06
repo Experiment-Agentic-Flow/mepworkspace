@@ -54,7 +54,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
-  isAttachmentsSliderOpened$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
@@ -149,7 +148,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
@@ -179,10 +177,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
-  }
-
-  toggleAttachmentsSlider(isOpened: boolean) {
-    this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
   createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {

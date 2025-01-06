@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationAdderValues = By.CssSelector("[class=\"annotation-details\"]");
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
-    private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
+    private By _byAnnotationDetailsSidePanel = By.Id("headerTitle");
 
     // temporary code for investigate the problem of failed tests that use shortcut keys
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
