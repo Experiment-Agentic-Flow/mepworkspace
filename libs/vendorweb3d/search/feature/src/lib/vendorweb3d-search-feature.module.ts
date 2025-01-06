@@ -31,6 +31,7 @@ import { FilterItemComponent } from './components/filters/filter-item/filter-ite
 import { FiltersResolverService } from './services/filters-resolver.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ProductListItemComponent } from './components/products-list/product-list-item.component';
+import { DownloadToolbarComponent } from './components/download-toolbar/download-toolbar.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -73,7 +74,8 @@ export const searchRoutes: Route[] = [
     NoResultsComponent,
     FilterItemComponent,
     ToolbarComponent,
-    ProductListItemComponent
+    ProductListItemComponent,
+    DownloadToolbarComponent
   ],
   exports: [],
   providers: [

@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
   selector: 'mep-product-list-item',
@@ -15,5 +16,10 @@ export class ProductListItemComponent {
 
   handleProductClick(product: VirtualProduct) {
     this.productClicked.emit(product);
+  }
+
+  handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
+    event.event.stopPropagation()
+    console.log(event, data)
   }
 }
