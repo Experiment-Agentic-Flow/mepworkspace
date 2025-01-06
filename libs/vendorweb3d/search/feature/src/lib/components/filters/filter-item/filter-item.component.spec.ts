@@ -122,7 +122,7 @@ describe('FilterItemComponent', () => {
       stopPropagation: jest.fn(),
     } as unknown as MouseEvent;
 
-    component.clearFilter(mockEvent);
+    component.clearFilterSelection(mockEvent);
 
     expect(mockEvent.preventDefault).toHaveBeenCalledTimes(1);
     expect(mockEvent.stopPropagation).toHaveBeenCalledTimes(1);

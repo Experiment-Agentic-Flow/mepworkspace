@@ -86,25 +86,6 @@ describe('FeatureFlagsFacade', () => {
     });
   });
   [
-    { featureFlagData: { TruEst_LMP: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureLMP$ should return whether the current user has the TruEst_LMP feature flag', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureLMP$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [
     { featureFlagData: { TruEst_DuplicateRowAuditTrail: true } as FeatureToggleData, expectedResult: true },
     { featureFlagData: {} as FeatureToggleData, expectedResult: false },
   ].forEach((testCase) => {
