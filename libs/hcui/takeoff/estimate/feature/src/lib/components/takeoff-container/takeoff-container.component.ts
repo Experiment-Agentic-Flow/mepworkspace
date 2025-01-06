@@ -29,7 +29,6 @@ export class TakeoffContainerComponent implements OnInit {
 
   readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
   summaryRouterLink = '/summary';
-  auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   activeToolbarItem: ToolbarOptions;
   isAutoFittingsEnabled$: Observable<boolean>;
   showHvacTakeoff$: Observable<boolean>;

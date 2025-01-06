@@ -123,7 +123,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(successToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', () => {
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', (done) => {
       actions$.next(
         EstimateTakeoffActions.duplicateEstimateLineItem({
           lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' },
@@ -142,6 +142,49 @@ describe('EstimateTakeoffEffects', () => {
       effect.duplicateEstimateLineItem$.subscribe((result) => {
         expect(toastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+        done();
+      });
+    });
+  });
+
+  describe('duplicateEstimateLineItems$', () => {
+    it('should call duplicateEstimateLineItems() method and dispatch duplicateEstimateLineItemsSuccess() action when service result is valid', () => {
+      const estimateId: string = 'estimateId';
+      const lineItems: EstimateLineItem[] = [
+        <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' },
+        <EstimateLineItem>{ id: '200', itemDescription: 'itemDescription' },
+      ];
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = jest.spyOn(estimateItemService, 'duplicateEstimateLineItems').mockReturnValue(of(true));
+
+      actions$.next(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.duplicateEstimateLineItems$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateEstimateLineItemsSuccess());
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItems()', (done) => {
+      const estimateId: string = 'estimateId';
+      const lineItems: EstimateLineItem[] = [
+        <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' },
+        <EstimateLineItem>{ id: '200', itemDescription: 'itemDescription' },
+      ];
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: '500 Server error', status: 500 };
+      jest.spyOn(estimateItemService, 'duplicateEstimateLineItems').mockReturnValue(throwError(errorMessage));
+
+      actions$.next(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
+      
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.duplicateEstimateLineItems$.subscribe((result) => {       
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+        done();
       });
     });
   });
