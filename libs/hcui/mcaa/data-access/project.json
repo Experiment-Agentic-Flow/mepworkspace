@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/mcaa/data-access/src/test.ts",
         "tsConfig": "libs/hcui/mcaa/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/mcaa/data-access/karma.conf.js"
+        "jestConfig": "libs/hcui/mcaa/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-mcaa-data-access"]
     }
