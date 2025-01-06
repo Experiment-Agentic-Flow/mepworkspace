@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';

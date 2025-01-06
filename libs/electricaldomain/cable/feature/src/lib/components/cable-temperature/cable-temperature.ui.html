@@ -4,7 +4,7 @@
     opts: (cableThermalSettingsOptions$ | async) ?? null,
     calcValue: (calculatedCa$ | async) ?? null
 };
-@if (cableTemp.settings && cableTemp.opts && cableTemp.opts.temperature) {
+@if (cableTemp.settings && cableTemp.opts && cableTemp.opts.temperature && cableTemp.opts.overrideCa) {
     <div class="cable-temp-container" *transloco="let t">
         <div class="cable-temp-sub-container">
             <div class="modus-text-input cable-temp-label-inputtext-container">
@@ -33,8 +33,10 @@
                 @if (tempInput.errors?.['notInteger']) {
                     <div class="sub-text error">{{t('cable.general.errors.notInteger')}}</div>
                 }
-                @if (tempInput.errors?.['notValid']) {
+                @if (tempInput.invalid) {
                     <div class="sub-text error">
+                        <!-- todo: improve the error message so that the range of valid values is
+                         more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->
                         {{
                             t('cable.details.errors.temperature',
                               {min: cableTemp.opts.temperature.minValue,
@@ -70,4 +72,7 @@
             </div>
         </div>
     </div>
+}
+@else {<!-- one of the required objects is null or undefined -->
+    <!-- todo: display a message and disable the Apply button. -->
 }

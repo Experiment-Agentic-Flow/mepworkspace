@@ -6,7 +6,7 @@
         </div>
         
         <div class="input-container medium"
-            [ngClass]="{'error' : isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts) === false }"
+            [ngClass]="{'error' : !isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts)}"
             >
             <input id="ways"
                 name="ways"
@@ -23,8 +23,11 @@
         @if (noOfWaysInput.errors?.['notInteger']) {
             <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
         }
-        @if (noOfWaysInput.errors?.['notValid']) {
+        @if (noOfWaysInput.invalid) {
             <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
         }
     </div>
+}
+@else {<!-- noOfWaysSettings.opts is null -->
+    <!-- todo: display a message and disable the Apply button. -->
 }
