@@ -48,6 +48,7 @@ export class ConnectApplicationsItemComponent implements OnInit {
     anchor.click();
     this.renderer.removeChild(document.body, anchor);
   }
+
   parseFileName(): void {
     const basicFileName = this.id.split('/').pop();
     this.fileNameWithExtension = `(Test Only) ${basicFileName}`;
