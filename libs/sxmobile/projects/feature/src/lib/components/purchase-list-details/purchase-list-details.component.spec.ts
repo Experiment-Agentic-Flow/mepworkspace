@@ -4,9 +4,16 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/c
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { FacetsItem, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import {
+  CheckboxDropdownConfig,
+  FacetsItem,
+  FilterItemState,
+  FilterType,
+  IndustryType,
+  PurchaseList,
+  SortOrder,
+} from '@hcworkspace/sxmobile/projects/model';
 import { ProductsGridComponent } from '../product-grid/products-grid.component';
-import { PURCHASE_LIST_DROPDOWN_BUTTONS } from '@hcworkspace/sxmobile/projects/feature';
 import { DeviceWidth } from '@hcworkspace/sxmobile/shared/model';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -24,6 +31,7 @@ describe('PurchaseListDetailsComponent', () => {
     projectBreadcrumbs$: EMPTY,
     selectedPresetListsIndustry$: EMPTY,
     dropdownButtons$: EMPTY,
+    getFilterState$: EMPTY,
     getProductsItemsLength$: EMPTY,
     isLoadProductsLoadStarted$: EMPTY,
     presetListsIndustries$: EMPTY,
@@ -204,7 +212,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
+    jest.spyOn(component, 'updateChildFilters');
     projectsFacade.isLoadProductsLoadStarted$ = of(true) as any;
     component.ngOnInit();
     tick();
@@ -212,9 +220,9 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.showSpinner).toBeTruthy();
   }));
 
-  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+  it('should set showSpinner to false when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
+    jest.spyOn(component, 'updateChildFilters');
     projectsFacade.isLoadProductsSuccess$ = of(true) as any;
     component.ngOnInit();
     tick();
@@ -286,9 +294,9 @@ describe('PurchaseListDetailsComponent', () => {
       active: false,
     };
 
-    component.handleDropdownBtnClick([facetsItem], 'dropdownId');
+    component.handleDropdownBtnClick([facetsItem], FilterType.Commodity);
 
-    expect(applyDropdownFilterSpy).toHaveBeenCalledWith([facetsItem], 'dropdownId');
+    expect(applyDropdownFilterSpy).toHaveBeenCalledWith([facetsItem], FilterType.Commodity);
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
@@ -431,17 +439,13 @@ describe('PurchaseListDetailsComponent', () => {
     component.pageNumber = 1;
     component.totalPages = 5;
     component.searchText = 'test';
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    jest.spyOn(projectsFacade, 'loadProducts');
 
     component.onLoadNextProducts();
 
-    expect(component.updateFacets).toEqual({
-      updateCommodity: false,
-      updateMaterial: false,
-      updateSize: false,
-      updateManufacturer: false,
-      updateItemType: false,
-    });
     expect(component.pageNumber).toBe(2);
+    expect(projectsFacade.loadProducts).toHaveBeenCalled();
   });
 
   describe('subscribeToProducts', () => {
@@ -483,16 +487,110 @@ describe('PurchaseListDetailsComponent', () => {
     it('should clear selected filters ', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      component.updateFacets = { updateCommodity: false, updateMaterial: false, updateSize: false, updateManufacturer: false, updateItemType: false };
-
       jest.spyOn(projectsFacade, 'clearAllFilters');
       jest.spyOn(component, 'loadProducts');
 
       component.clearAllFilters();
 
-      expect(component.updateFacets).toEqual({ updateCommodity: true, updateMaterial: true, updateSize: true, updateManufacturer: true, updateItemType: true });
       expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
       expect(projectsFacade.loadProducts).toHaveBeenCalled();
+    });
+  });
+
+  describe('subscribeOnDropdowns', () => {
+    beforeEach(() => {
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: true },
+        { id: FilterType.Material, items: [], loading: true },
+      ] as CheckboxDropdownConfig[];
+    });
+
+    it('should update dropdownButtons and visibility of the clear filters button', () => {
+      const dropdownButtonsMock = [
+        { id: FilterType.Commodity, items: [{ active: true }] },
+        { id: FilterType.Material, items: [{ active: false }] },
+      ] as CheckboxDropdownConfig[];
+      const dropdownButtons$ = new Subject<any>();
+      projectsFacadeStub.dropdownButtons$ = dropdownButtons$.asObservable();
+      component.subscribeOnDropdowns();
+      dropdownButtons$.next(dropdownButtonsMock);
+
+      expect(component.dropdownButtons).toEqual([
+        { id: FilterType.Commodity, items: [{ active: true }], loading: false },
+        { id: FilterType.Material, items: [{ active: false }], loading: false },
+      ]);
+      expect(component.isClearFiltersButtonVisible).toBe(true);
+    });
+
+    it('should update the filterState on getFilterState$ emission', () => {
+      const filterStateMock = { type: 'SomeFilterType', shouldUpdate: true };
+      const getFilterState$ = new Subject<any>();
+      projectsFacadeStub.getFilterState$ = getFilterState$.asObservable();
+      component.subscribeOnDropdowns();
+      getFilterState$.next(filterStateMock);
+
+      expect(component['filterState']).toEqual(filterStateMock);
+    });
+  });
+
+  describe('updateChildFilters', () => {
+    beforeEach(() => {
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: false },
+        { id: FilterType.Material, items: [], loading: false },
+        { id: FilterType.Size, items: [], loading: false },
+      ] as CheckboxDropdownConfig[];
+
+      component['filterState'] = [
+        { type: FilterType.Commodity, shouldUpdate: true },
+        { type: FilterType.Material, shouldUpdate: false },
+        { type: FilterType.Size, shouldUpdate: true },
+      ] as FilterItemState[];
+
+      component.searchText = 'test search';
+      component.pageNumber = 1;
+      component.productsGrid = { config: { perPage: 10 } } as any; // Mock productsGrid config
+      jest.spyOn(projectsFacadeStub, 'updateChildFilters');
+    });
+
+    it('should update loading states and call updateChildFilters for valid filters', () => {
+      component.updateChildFilters();
+
+      expect(
+        component.dropdownButtons.find((button) => button.id === FilterType.Commodity)?.loading
+      ).toBe(true);
+
+      expect(
+        component.dropdownButtons.find((button) => button.id === FilterType.Size)?.loading
+      ).toBe(true);
+
+      expect(
+        component.dropdownButtons.find((button) => button.id === FilterType.Material)?.loading
+      ).toBe(false);
+
+      expect(projectsFacadeStub.updateChildFilters).toHaveBeenCalledWith(
+        FilterType.Commodity,
+        [],
+        'test search',
+        10,
+        1
+      );
+
+      expect(projectsFacadeStub.updateChildFilters).toHaveBeenCalledWith(
+        FilterType.Size,
+        [FilterType.Commodity, FilterType.Material],
+        'test search',
+        10,
+        1
+      );
+
+      expect(projectsFacadeStub.updateChildFilters).not.toHaveBeenCalledWith(
+        FilterType.Material,
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+        expect.anything()
+      );
     });
   });
 });

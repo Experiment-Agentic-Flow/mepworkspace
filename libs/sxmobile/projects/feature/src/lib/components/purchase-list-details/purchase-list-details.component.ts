@@ -233,11 +233,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   updateChildFilters() {
-    const filters = this.filterState.filter(item => item.shouldUpdate && item.type);
-    if (!filters.length) {
+    const filters = this.filterState?.filter(item => item.shouldUpdate && item.type);
+    if (!filters?.length) {
       this.showSpinner = false;
     }
-    filters.forEach(filter => {
+    filters?.forEach(filter => {
       let parentFilters;
       const targetIndex = [...this.filterState].map(item => item.type).indexOf(filter.type);
       this.dropdownButtons[this.dropdownButtons.findIndex(item => item.id === filter.type)].loading = true;
