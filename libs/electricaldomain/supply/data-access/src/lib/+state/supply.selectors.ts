@@ -23,5 +23,7 @@ export const connectionType = createSelector(getSupplyState, (state: SupplyState
 export const connectionTypeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.connectionType);
 export const specificPhase = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.specificPhase);
 export const specificPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.specificPhase);
+
+export const nominalSinglePhaseVoltage = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.nominalSinglePhaseVoltage);
 // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
 // export const fetchedTnEarthingSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.tnEarthingSettings);

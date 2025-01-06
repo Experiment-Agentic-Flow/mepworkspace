@@ -3,4 +3,5 @@ export interface UpdateFacets {
   updateMaterial: boolean;
   updateSize: boolean;
   updateManufacturer?: boolean;
+  updateItemType?: boolean;
 }

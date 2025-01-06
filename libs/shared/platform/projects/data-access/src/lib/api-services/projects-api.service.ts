@@ -3,6 +3,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Store } from '@ngrx/store';
 import * as ProjectsActions from '../+state/projects.actions';
 import { projectsQuery } from '../+state/projects.selectors';
+import { ProjectsFacade } from '../+state/projects.facade';
 
 /**
  * `ProjectsApiService`
@@ -20,8 +21,8 @@ export class ProjectsApiService implements ProjectsApi {
   permissionDeniedProjectsIds$ = this.store.select(projectsQuery.getPermissionDeniedProjectsIds);
   isProjectsLoaded$ = this.store.select(projectsQuery.getLoaded);
   allProjects$ = this.store.select(projectsQuery.getAllProjects);
-
-  constructor(private store: Store) {}
+  selectedProject$ = this.projectsFacade.selectedProject$;
+  constructor(private store: Store, private projectsFacade: ProjectsFacade) {}
 
   resetSelectedProject(): void {
     this.store.dispatch(ProjectsActions.resetSelectedProject());
@@ -29,5 +30,13 @@ export class ProjectsApiService implements ProjectsApi {
 
   setProjectWithoutAccess(projectId: string): void {
     this.store.dispatch(ProjectsActions.setProjectWithoutAccess(projectId));
+  }
+
+  loadCustomerProjects() {
+    this.projectsFacade.loadCustomerProjects();
+  }
+
+  selectProject(projectId) {
+    this.projectsFacade.selectProject(projectId);
   }
 }

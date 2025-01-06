@@ -10,8 +10,6 @@ export class NavigationStateService implements StateService {
   canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
-  showMyTrimbleAccountMenuLink$: Observable<boolean>;
-  myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
