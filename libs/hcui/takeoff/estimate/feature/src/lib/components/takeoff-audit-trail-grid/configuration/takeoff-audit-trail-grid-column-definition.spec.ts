@@ -16,13 +16,8 @@ import { StateService } from '../../../application-services/state.service';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
-  const featureFlagsApi = MockService(FeatureFlagsApi, {
-    getFlagStatus: () => signal(false),
-  });
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {
@@ -50,7 +45,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
