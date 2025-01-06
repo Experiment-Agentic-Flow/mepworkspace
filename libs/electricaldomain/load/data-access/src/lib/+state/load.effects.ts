@@ -21,21 +21,21 @@ export class LoadEffects {
   getLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadActions.getLoadOptions),
-      switchMap((action) => {
-        return this.loadService$.getLoadOptions(action.projectId, action.loadId).pipe(
-          map((response: LoadEntity) => {
-            return LoadActions.getLoadOptionsSuccess({
-              projectId: action.projectId,
-              loadId: action.loadId,
+      switchMap(({projectId, loadId}) => 
+        this.loadService$.getLoadOptions(projectId, loadId).pipe(
+          map((response: LoadEntity) =>
+            LoadActions.getLoadOptionsSuccess({
+              projectId: projectId,
+              loadId: loadId,
               load: response,
-            });
-          }),
+            })
+          ),
           catchError((error) => {
             console.error('Error', error);
             return of(LoadActions.getLoadOptionsFailure({ error }));
           })
-        );
-      })
+        )
+      )
     )
   );
 

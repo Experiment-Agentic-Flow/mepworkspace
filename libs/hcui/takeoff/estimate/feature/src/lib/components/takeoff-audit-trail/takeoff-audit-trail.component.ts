@@ -8,7 +8,12 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/takeoff/estimate/data-access';
+import {
+  RequestOptions,
+  EstimateLineItemService,
+  FilterOptions,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -28,7 +33,6 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
-  isAttachmentsSliderOpened$: Observable<boolean>;
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
@@ -41,8 +45,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
-
-  @Input() gridStoreKey = 'audit-trail-grid';
+  
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
@@ -53,13 +56,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private typicalsApi: TypicalsApi
+    private typicalsApi: TypicalsApi,
+    private takeoffFacade: EstimateTakeoffFacade
   ) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
-
-    this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
 
     this.stateService.selectedEstimateId$
       .pipe(
@@ -145,27 +147,18 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowAttachments(_: any) {
-    // add logic to provide estimate line item data to slider panel
-    this.stateService.toggleAttachmentsSlider(true);
-  }
-
-  onCancelForm() {
-    this.stateService.toggleAttachmentsSlider(false);
-  }
-
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {
       this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     }
 
-    this.stateService.toggleAttachmentsSlider(false);
     this.alive = false;
   }
 
   onDuplicationSuccess() {
     this.auditTrailGrid.clearRowSelection();
     this.refreshAuditTrail();
+    this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
   onReplacementSuccess() {

@@ -7,7 +7,6 @@ import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import * as ContentListSelectors from '../list/content-list.selectors';
-import * as ContentListItemSelectors from './content-list-item.selectors';
 import * as ContextSelectors from '../context/context.selectors';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
