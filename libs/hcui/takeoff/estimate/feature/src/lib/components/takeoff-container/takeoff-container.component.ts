@@ -1,10 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Observable, combineLatest, filter, map, of, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { FeatureFlags } from '../../../../../takeoff-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-takeoff-container',
@@ -32,8 +34,13 @@ export class TakeoffContainerComponent implements OnInit {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   showRecommendedTakeoff$: Observable<boolean>;
+  readonly recommendedTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_RecommendedProducts);
 
-  constructor(private stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
+  constructor(
+    private stateService: StateService, 
+    coreTakeoffFacade: CoreTakeoffFacade,
+    private featureFlagsApi: FeatureFlagsApi,
+  ) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
       withLatestFrom(stateService.selectedEstimateId$),
       map(([drawing, estimateId]) => {
@@ -79,11 +86,10 @@ export class TakeoffContainerComponent implements OnInit {
 
     this.showRecommendedTakeoff$ = combineLatest([
       this.stateService.selectedEstimate$,
-      this.stateService.featureRecommendedTakeoff$,
     ]).pipe(
-      filter(([selectedEstimate, _]) => Boolean(selectedEstimate)),
-      map(([selectedEstimate, featureRecommendedTakeoff]) => {
-        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && featureRecommendedTakeoff;
+      filter((selectedEstimate) => Boolean(selectedEstimate)),
+      map(([selectedEstimate]) => {
+        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && this.recommendedTakeoffEnabled();
       })
     );
   }
