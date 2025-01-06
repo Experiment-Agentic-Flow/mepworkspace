@@ -18,8 +18,8 @@ export class ConnectApplicationService {
     return this.httpClient.get<ConnectApplication>(url);
   }
 
-  getConnectApplicationById(appType: string, appConnectorId: string): Observable<Blob> {
-    const url = `${this.baseUri}/AppConnectors/${appType}?FileId=${appConnectorId}`;
-    return this.httpClient.get(url, { responseType: 'blob' });
+  getConnectApplicationById(appType: string, appConnectorId: string): Observable<string> {
+    const url = `${this.baseUri}/appConnectors/${appType}?FileId=${appConnectorId}`;
+    return this.httpClient.get<string>(url);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Renderer2 } from '@angular/core';
 import { ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 import { ConnectApplicationService } from '../../../services/connect-applications/connect-applications.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -18,7 +18,10 @@ export class ConnectApplicationsItemComponent implements OnInit {
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
   fileNameWithExtension: string;
 
-  constructor(private connectApplicationService: ConnectApplicationService) {}
+  constructor(
+    private connectApplicationService: ConnectApplicationService,
+    private renderer: Renderer2
+  ) {}
 
   ngOnInit() {
     this.parseFileName();
@@ -30,28 +33,24 @@ export class ConnectApplicationsItemComponent implements OnInit {
       .getConnectApplicationById(this.appType, this.id)
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((response) => {
-        console.log(response, 'Response');
-        if (response instanceof Blob) {
-          this.streamDownload(response);
+        if (response) {
+          this.downloadFileByUrl(response, this.fileNameWithExtension);
           this.loadingStateChange.emit(false);
         }
       });
   }
 
-  streamDownload(response: Blob): void {
-    const blob = new Blob([response], { type: 'application/octet-stream' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = this.fileNameWithExtension;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
+  downloadFileByUrl(url: string, fileName: string): void {
+    const anchor = this.renderer.createElement('a');
+    this.renderer.setAttribute(anchor, 'href', url);
+    this.renderer.setAttribute(anchor, 'download', fileName);
+    this.renderer.appendChild(document.body, anchor);
+    anchor.click();
+    this.renderer.removeChild(document.body, anchor);
   }
-
   parseFileName(): void {
-    this.fileNameWithExtension = this.id.split('/').pop();
+    const basicFileName = this.id.split('/').pop();
+    this.fileNameWithExtension = `(Test Only) ${basicFileName}`;
   }
 
   ngOnDestroy(): void {

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContactUsFormComponent } from './contact-us-form.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContactUsService } from '../../../services/contact-us.service';
+import { ContactUsService } from '../../../services/contact-us/contact-us.service';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CONTACT_US_MOCK } from '@hcworkspace/vendorweb3d/support/model';
