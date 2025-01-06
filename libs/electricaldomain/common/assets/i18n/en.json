@@ -36,5 +36,9 @@
     "earthFaultDisconnectionLimit": {
         "headerText": "Earth Fault Disconnection Limit",
         "earthFaultTable": "Table 41.1"
+    },
+    "overrideButtons": {
+        "auto": "Auto",
+        "manual": "Manual"
     }
 }
