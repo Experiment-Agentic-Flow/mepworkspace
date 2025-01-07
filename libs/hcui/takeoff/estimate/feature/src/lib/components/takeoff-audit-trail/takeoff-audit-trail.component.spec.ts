@@ -34,9 +34,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get userId$() {
       return EMPTY;
     },
-    get isTypicalsEnabled$() {
-      return of(false);
-    },
   };
 
   const typicalsApiStub: TypicalsApi = {
