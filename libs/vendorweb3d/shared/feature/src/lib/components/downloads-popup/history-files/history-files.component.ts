@@ -17,15 +17,17 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   }
   @Output() select: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
   @Output() add: EventEmitter<number> = new EventEmitter<number>();
-  private readonly unsubscribe$ = new Subject<void>();
+
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
+  productFilesImageLoadStateMap = {};
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
     [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
   };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private fileDownloadService: DownloadFilesService) {}
 
@@ -61,5 +63,13 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  setFileImageLoadedState(id: string): void {
+    this.productFilesImageLoadStateMap[id] = true;
+  }
+
+  clearProductFilesImageLoadStateMap(): void {
+    this.productFilesImageLoadStateMap = {};
   }
 }

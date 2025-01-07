@@ -9,11 +9,12 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockDirectives, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
 import { ExtendedView } from '../../models/extended-view';
 import { ViewsPanelComponent } from './views-panel.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -167,14 +168,14 @@ describe('ViewsPanelComponent', () => {
 
   beforeEach(() => {
     canvasManager = MockService(CanvasManager);
-    spyOn(canvasManager, 'getViewportTransform').and.returnValue([11, 22, 33, 44, 55, 66]);
+    jest.spyOn(canvasManager, 'getViewportTransform').mockReturnValue([11, 22, 33, 44, 55, 66]);
 
     drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings$: of([]),
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      setNextDrawingViewport: jasmine.createSpy('SharedGraphicalTakeoffApi.setNextDrawingViewport'),
+      setNextDrawingViewport: jest.fn().mockName('SharedGraphicalTakeoffApi.setNextDrawingViewport'),
     });
 
     toastService = MockService(MepToastService);
@@ -240,7 +241,7 @@ describe('ViewsPanelComponent', () => {
         fixture = TestBed.createComponent(ViewsPanelComponent);
         component = fixture.componentInstance;
         component.allViews = [];
-        const resetSpy = spyOn(component, 'resetForm');
+        const resetSpy = jest.spyOn(component, 'resetForm');
 
         const viewsFacade = TestBed.inject(ViewsFacade);
         viewsFacade.allViews$ = of(<any>[{ name: 'abc', drawingId: 'id1' }]);
@@ -260,7 +261,7 @@ describe('ViewsPanelComponent', () => {
           { name: 'b2', drawingId: 'id1' },
           { name: 'c3', drawingId: 'id2' },
         ];
-        const resetSpy = spyOn(component, 'resetForm');
+        const resetSpy = jest.spyOn(component, 'resetForm');
 
         const viewsFacade = TestBed.inject(ViewsFacade);
         const drawingsApi = TestBed.inject(DrawingsApi);
@@ -293,7 +294,7 @@ describe('ViewsPanelComponent', () => {
       it('should be invalid and have view name required error when input is null', () => {
         const viewName = component.saveViewForm.get('name');
         const nameControl = component.saveViewForm.get('name');
-        spyOn(nameControl as any, '_composedValidatorFn').and.returnValue({ required: true });
+        jest.spyOn(nameControl as any, '_composedValidatorFn').mockReturnValue({ required: true });
 
         expect(viewName.value).toBeNull();
         expect(viewName.errors).toEqual({ required: true });
@@ -302,7 +303,7 @@ describe('ViewsPanelComponent', () => {
 
       it('should be invalid and have view name duplicate error when async validator errors exists', fakeAsync(() => {
         const nameControl = component.saveViewForm.get('name');
-        spyOn(nameControl as any, '_composedAsyncValidatorFn').and.returnValue(of({ duplicate: true }));
+        jest.spyOn(nameControl as any, '_composedAsyncValidatorFn').mockReturnValue(of({ duplicate: true }));
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -315,7 +316,7 @@ describe('ViewsPanelComponent', () => {
 
       it('should be valid and have no errors when unique input is given', fakeAsync(() => {
         const nameControl = component.saveViewForm.get('name');
-        spyOn(nameControl as any, '_composedAsyncValidatorFn').and.returnValue(of(null));
+        jest.spyOn(nameControl as any, '_composedAsyncValidatorFn').mockReturnValue(of(null));
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -328,7 +329,7 @@ describe('ViewsPanelComponent', () => {
     });
 
     it('formSubmitted$.next() should be called with true when save button is clicked', fakeAsync(() => {
-      const formSubmitSpy = spyOn(component.formSubmitted$, 'next');
+      const formSubmitSpy = jest.spyOn(component.formSubmitted$, 'next');
       const viewNameElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#view-name');
       viewNameElement.value = 'test';
 
@@ -341,9 +342,9 @@ describe('ViewsPanelComponent', () => {
 
     describe('onSubmit', () => {
       it('should not be called if form is invalid', fakeAsync(() => {
-        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const onSubmitSpy = jest.spyOn(component, 'onSubmit');
         const nameControl = component.saveViewForm.get('name');
-        spyOn(nameControl as any, '_composedAsyncValidatorFn').and.returnValue(of({ duplicate: true }));
+        jest.spyOn(nameControl as any, '_composedAsyncValidatorFn').mockReturnValue(of({ duplicate: true }));
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -354,9 +355,9 @@ describe('ViewsPanelComponent', () => {
       }));
 
       it('should not be called if form is pending', () => {
-        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const onSubmitSpy = jest.spyOn(component, 'onSubmit');
         const nameControl = component.saveViewForm.get('name');
-        spyOn(nameControl as any, '_composedAsyncValidatorFn').and.returnValue(of(null));
+        jest.spyOn(nameControl as any, '_composedAsyncValidatorFn').mockReturnValue(of(null));
         nameControl.setValue('test');
 
         component.saveViewForm.markAsPending();
@@ -367,9 +368,9 @@ describe('ViewsPanelComponent', () => {
       });
 
       it('should be called if form is valid', fakeAsync(() => {
-        const onSubmitSpy = spyOn(component, 'onSubmit');
+        const onSubmitSpy = jest.spyOn(component, 'onSubmit');
         const nameControl = component.saveViewForm.get('name');
-        spyOn(nameControl as any, '_composedAsyncValidatorFn').and.returnValue(of(null));
+        jest.spyOn(nameControl as any, '_composedAsyncValidatorFn').mockReturnValue(of(null));
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -381,14 +382,14 @@ describe('ViewsPanelComponent', () => {
 
       it('should get the current viewport from canvasManager and populate the submitted model', () => {
         const viewsFacade = TestBed.inject(ViewsFacade);
-        spyOn(viewsFacade, 'createPinnedView');
+        jest.spyOn(viewsFacade, 'createPinnedView');
         component.drawingId = 'drawing-id';
         component.estimateJobId = 'estimate-job-id';
-        spyOn(component, 'isViewNameUnique').and.returnValue(of(null));
+        jest.spyOn(component, 'isViewNameUnique').mockReturnValue(of(null));
         component.onSubmit();
 
         expect(viewsFacade.createPinnedView).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             viewport: {
               a: 11,
               b: 22,
@@ -499,7 +500,7 @@ describe('ViewsPanelComponent', () => {
   describe('isViewNameUnique', () => {
     it('should call viewsService api call getViewNameExists', fakeAsync(() => {
       const viewsService = TestBed.inject(ViewsService);
-      const viewNameExistsSpy = spyOn(viewsService, 'getViewNameExists').and.returnValue(of(true));
+      const viewNameExistsSpy = jest.spyOn(viewsService, 'getViewNameExists').mockReturnValue(of(true));
       component.saveViewForm.get('name').setValue('test123');
 
       const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -511,7 +512,7 @@ describe('ViewsPanelComponent', () => {
 
     it('should return async validator {duplicate: error} if view name exists', fakeAsync(() => {
       const viewsService = TestBed.inject(ViewsService);
-      spyOn(viewsService, 'getViewNameExists').and.returnValue(of(true));
+      jest.spyOn(viewsService, 'getViewNameExists').mockReturnValue(of(true));
       component.saveViewForm.get('name').setValue('test123');
 
       const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -524,7 +525,7 @@ describe('ViewsPanelComponent', () => {
 
     it('should return null if view name is unique', fakeAsync(() => {
       const viewsService = TestBed.inject(ViewsService);
-      spyOn(viewsService, 'getViewNameExists').and.returnValue(of(false));
+      jest.spyOn(viewsService, 'getViewNameExists').mockReturnValue(of(false));
       component.saveViewForm.get('name').setValue('test123');
 
       const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
@@ -539,14 +540,15 @@ describe('ViewsPanelComponent', () => {
       const viewsService = TestBed.inject(ViewsService);
 
       try {
-        spyOn(viewsService, 'getViewNameExists').and.returnValue(throwError('test error'));
+        // jest.spyOn(viewsService, 'getViewNameExists').mockReturnValue(throwError('test error'));
+        jest.spyOn(viewsService, 'getViewNameExists').mockImplementation(()=> {throw new Error("test error")});
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));
         buttonElement.nativeElement.click();
         flush();
       } catch (err) {
-        expect(err).toEqual('test error');
+        expect(err.message).toBe('test error');
       }
     }));
   });
@@ -554,7 +556,7 @@ describe('ViewsPanelComponent', () => {
   describe('deletePinnedView', () => {
     it('should delete the pinned view', () => {
       const viewsFacade = TestBed.inject(ViewsFacade);
-      spyOn(viewsFacade, 'deletePinnedView');
+      jest.spyOn(viewsFacade, 'deletePinnedView');
       component.drawingId = 'drawing-id';
 
       const view = { id: 'dummy-id', drawingId: 'drawing-id' } as any;
@@ -578,7 +580,7 @@ describe('ViewsPanelComponent', () => {
 
   describe('resetForm()', () => {
     it('should call saveViewForm.reset()', () => {
-      const resetSpy = spyOn(component.saveViewForm, 'reset');
+      const resetSpy = jest.spyOn(component.saveViewForm, 'reset');
 
       component.resetForm();
 
@@ -588,7 +590,7 @@ describe('ViewsPanelComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
-      const subSpy = spyOn(component.unsubscribe, 'next');
+      const subSpy = jest.spyOn(component.unsubscribe, 'next');
 
       component.ngOnDestroy();
 

@@ -113,6 +113,12 @@ describe('Assemblies Reducer', () => {
         labor: 5,
         priceUnit: 2,
         laborUnit: 1,
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       };
       const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
@@ -134,6 +140,12 @@ describe('Assemblies Reducer', () => {
             labor: 5,
             priceUnit: 2,
             laborUnit: 1,
+            catalogNumber: 'catalogNumber',
+            manufacturerName: 'manufacturerName',
+            installationType: 'installationType',
+            color: 'color',
+            material: 'material',
+            finish: 'finish',
           },
         ],
       });
@@ -157,6 +169,12 @@ describe('Assemblies Reducer', () => {
           labor: 5,
           priceUnit: 2,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '2',
@@ -172,6 +190,12 @@ describe('Assemblies Reducer', () => {
           labor: 5,
           priceUnit: 2,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
       const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
@@ -209,6 +233,12 @@ describe('Assemblies Reducer', () => {
           labor: 5,
           priceUnit: 2,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '456',
@@ -224,6 +254,12 @@ describe('Assemblies Reducer', () => {
           labor: 5,
           priceUnit: 2,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -358,6 +394,12 @@ describe('Assemblies Reducer', () => {
           labor: 5,
           priceUnit: 2,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 
@@ -409,6 +451,12 @@ describe('Assemblies Reducer', () => {
             quantity: 'NULL',
             calculationBase: 'NULL',
           },
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 
@@ -460,6 +508,12 @@ describe('Assemblies Reducer', () => {
           labor: 5,
           priceUnit: 2,
           laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
       ];
 

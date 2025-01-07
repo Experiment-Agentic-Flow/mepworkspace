@@ -33,6 +33,10 @@
     color: $primary-prog-grey7;
     white-space: pre-line;
   }
+
+  .hide-image {
+    display: none;
+  }
 }
 
 :host ::ng-deep {
