@@ -22,8 +22,8 @@
                     #noParallelCables
                     #noParallelCablesModel="ngModel"
                     [(ngModel)]="parallelCables.setting.noInParallel"
-                    (input)="onUpdateParallelCableEditing(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
-                    (change)="onUpdateParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
+                    (input)="onNoParallelCableEditing(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
+                    (change)="onNoParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
                     />
 
                 <modus-button id="addParaCable" class="add-button" button-style="borderless"
@@ -40,7 +40,7 @@
         @if (noParallelCablesModel.invalid) {
             <div class="grp-subtext-error">
                 <!-- todo: improve the error message so that the range of valid values is
-                 more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->
+                 more explicitly stated, e.g. 15 ≤ Parallel Cables ≤ 60 -->
                 {{
                     t('cable.grouping.errors.parallelCables',
                       {min:parallelCables.opts.noInParallel.minValue,

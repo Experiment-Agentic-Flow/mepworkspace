@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -31,7 +31,10 @@ export class CableGroupedCablesComponent {
 
   }
 
-  onRemoveGrpdCable(noInGroup: number, opts: NumberOptions): void {
+  onRemoveGrpdCable(noInGroup: number | null, opts: NumberOptions): void {
+    if (!noInGroup){
+      return;
+    }
     var noInGroupInt = parseInt(noInGroup.toString());
     if (this.checkNoInGroupValid(noInGroupInt - 1, opts)) {
       this.cableFacade.updateNoInGroup(noInGroupInt - 1);
@@ -39,7 +42,10 @@ export class CableGroupedCablesComponent {
     this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
   }
 
-  onAddGrpdCable(noInGroup: number, opts: NumberOptions): void {
+  onAddGrpdCable(noInGroup: number | null, opts: NumberOptions): void {
+    if (!noInGroup){
+      return;
+    }
     var noInGroupInt = parseInt(noInGroup.toString());
     if (this.checkNoInGroupValid(noInGroupInt + 1, opts)) {
       this.cableFacade.updateNoInGroup(noInGroupInt + 1);
@@ -56,14 +62,50 @@ export class CableGroupedCablesComponent {
     return this.checkNoInGroupValid(Number(noInGroup), opts);
   }
 
-  onUpdateGrpdCable(noInGroup: number, opts: NumberOptions): void {
-    var noInGroupInt = parseInt(noInGroup.toString());
-    console.log("Updated integer value: ", noInGroupInt);
-    if (this.checkNoInGroupValid(noInGroupInt, opts)) {
-      this.cableFacade.updateNoInGroup(noInGroupInt);
+  onNoGrpdCablesEditing(noInGroup: number | null, opts: NumberOptions, noInGroupModel: NgModel): void {
+ 
+    const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
+ 
+    if (!isNoGrpdCablesValid) {
+      this.setErrors(noInGroup, noInGroupModel);
     }
+  
+    this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
   }
 
+  onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions, noInGroupModel: NgModel): void {
+ 
+    const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
+ 
+    if (isNoGrpdCablesValid) {
+      this.cableFacade.updateNoInGroup(noInGroup);
+    }
+    else {
+      this.setErrors(noInGroup, noInGroupModel);
+    }
+  
+    this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
+  }
+
+  private setErrors(noInGroup: number | null, noInGroupModel: NgModel): void {
+
+    const updatedErrors: ValidationErrors = { ...(noInGroupModel.control.errors || {}) };
+    
+    // Mark the input control as not valid:
+    updatedErrors['notValid'] = true;
+
+    // Check that a number has been entered:
+    if (noInGroup === null) {
+      updatedErrors['required'] = true;
+    }
+    // Check that the number is an integer:
+    else if (!Number.isInteger(noInGroup)) {
+      updatedErrors['notInteger'] = true;
+    }
+
+    noInGroupModel.control.setErrors(updatedErrors);
+  }
+  
   onUpdateIsSimultaneousOverload(isChecked: boolean): void {
     this.cableFacade.updateIsSimLoad(isChecked);
   }
