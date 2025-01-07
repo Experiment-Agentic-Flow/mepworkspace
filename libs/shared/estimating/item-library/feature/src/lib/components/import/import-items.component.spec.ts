@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -43,7 +44,13 @@ describe('ImportItemsComponent', () => {
         MockModule(AngularSvgIconModule),
       ],
       declarations: [ImportItemsComponent],
-      providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
+      providers: [
+        { provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub },
+        {
+          provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
+          useValue: 'importItemsExportToolLink',
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
@@ -686,7 +693,8 @@ describe('ImportItemsComponent', () => {
 
   describe('Export Tool Button', () => {
     const queryExportToolButton = () =>
-      fixture.debugElement.query(By.css(`[data-test-button='export-tool']`)).nativeElement as HTMLButtonElement;
+      fixture.debugElement.query(By.css(`[data-test-button='export-tool-download']`))
+        .nativeElement as HTMLButtonElement;
 
     it('should navigate to the export tool', () => {
       initComponent();
@@ -695,7 +703,7 @@ describe('ImportItemsComponent', () => {
       const exportToolButton = queryExportToolButton();
       exportToolButton.click();
 
-      expect(windowSpy).toHaveBeenCalled();
+      expect(windowSpy).toHaveBeenCalledWith('importItemsExportToolLink', '_blank');
     });
   });
 });

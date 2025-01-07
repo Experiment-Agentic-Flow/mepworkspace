@@ -28,3 +28,10 @@ export const IMPORT_ITEMS_SIGNALR_BASE_CONFIG = new InjectionToken<string>('IMPO
     } as any;
   },
 });
+
+export const IMPORT_ITEMS_EXPORT_TOOL_LINK = new InjectionToken<string>('IMPORT_ITEMS_EXPORT_EXPORT_TOOL_LINK', {
+  providedIn: 'root',
+  factory: () => {
+    return 'https://artifactory.trimble.tools/artifactory/mep-acubiddev-generic/Classic/DatabaseExportTool/TrimbleAccubidClassicDatabaseExportTool.msi';
+  },
+});

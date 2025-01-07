@@ -1,9 +1,20 @@
-import { Component, computed, EventEmitter, Input, OnChanges, Output, Signal, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  computed,
+  EventEmitter,
+  Inject,
+  Input,
+  OnChanges,
+  Output,
+  Signal,
+  SimpleChanges,
+} from '@angular/core';
 import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
 
 @Component({
   selector: 'mep-import-items',
@@ -23,10 +34,10 @@ export class ImportItemsComponent implements OnChanges {
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
 
-  private readonly exportToolLink =
-    'https://artifactory.trimble.tools/artifactory/mep-acubiddev-generic/Classic/DatabaseExportTool/TrimbleAccubidClassicDatabaseExportTool.msi';
-
-  constructor(private importItemFacade: ImportItemsFacade) {
+  constructor(
+    private importItemFacade: ImportItemsFacade,
+    @Inject(IMPORT_ITEMS_EXPORT_TOOL_LINK) private exportToolLink: string
+  ) {
     this.isFileProcessing = computed(
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
     );
@@ -86,7 +97,7 @@ export class ImportItemsComponent implements OnChanges {
     this.importClicked.emit();
   }
 
-  navigateToExportTool() {
+  onExportToolDownloadClicked() {
     window.open(this.exportToolLink, '_blank');
   }
 }
