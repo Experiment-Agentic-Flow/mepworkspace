@@ -53,7 +53,7 @@ export class CableParallelCablesUi {
     this.isParallelCableValid = true;
   }
 
-  onUpdateParallelCableEditing(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): void {
+  onNoParallelCableEditing(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): void {
  
     const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
  
@@ -64,7 +64,7 @@ export class CableParallelCablesUi {
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
   }
 
-  onUpdateParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): void {
+  onNoParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): void {
  
     const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
  
