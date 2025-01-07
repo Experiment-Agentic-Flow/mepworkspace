@@ -45,12 +45,9 @@ describe('PurchaseListDetailsComponent', () => {
     navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
     selectedSortOrder$: EMPTY,
     allProducts$: EMPTY,
-    allProductsItems$: EMPTY,
     allProductsTotalPages$: EMPTY,
-    getActiveCommodity$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
-    commodity$: EMPTY,
   });
 
   const mockPurchaseLists: PurchaseList[] = [
