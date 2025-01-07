@@ -49,13 +49,17 @@
             </div>
         }
 
-
-        <div *ngIf="{isSimLoad: groupedIsSimulataneousOverload$ | async, opts : groupedIsSimulataneousOverloadOpts$ | async } as simLoad">
-            <modus-checkbox *ngIf="simLoad.opts.available" class="grouping-checkbox"
-                label="{{t('cable.grouping.simOverLoad')}}" #isSimultaneousOverload
-                [checked]="simLoad.isSimLoad"
-                (checkboxClick)="onUpdateIsSimultaneousOverload(isSimultaneousOverload.checked)"></modus-checkbox>
-        </div>
-    
+        @let simOverload = {
+            isSimOverload: (groupedIsSimulataneousOverload$ | async) ?? false,
+            opts : (groupedIsSimulataneousOverloadOpts$ | async) ?? null
+        };
+        @if (simOverload.opts?.available) {
+            <modus-checkbox #isSimultaneousOverload
+                class="grouping-checkbox"
+                label="{{t('cable.grouping.simOverLoad')}}" 
+                [checked]="simOverload.isSimOverload"
+                (checkboxClick)="onUpdateIsSimultaneousOverload(isSimultaneousOverload.checked)">
+            </modus-checkbox>
+        }
     </div>
 }
