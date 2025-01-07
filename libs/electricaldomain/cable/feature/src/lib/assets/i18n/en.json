@@ -69,7 +69,7 @@
         "fixed": "Fixed"
     },
     "grouping": {
-        "parallelCables": "Parallel cables",
+        "parallelCables": "Parallel Cables",
         "noOfParallelCables": "Numbers of cables in parallel (per phase)",
         "spacedMoreThan": "Spaced more than two cable diameter (grouping not applied)",
         "noInGroup": "Grouped Cables",

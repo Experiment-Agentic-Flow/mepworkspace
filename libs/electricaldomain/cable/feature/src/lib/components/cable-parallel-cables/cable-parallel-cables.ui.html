@@ -1,33 +1,59 @@
-<ng-container *ngIf="{ setting:parallelCables$ | async, opts:parallelCablesOptions$ | async } as parallelCables">
-    <ng-container *ngIf="parallelCables.setting !== undefined && parallelCables.opts !== undefined">
-        <div class="grouping-cable-container" *transloco="let t">
-            <label class="grouping-section-header">{{t('cable.grouping.parallelCables')}}</label>
-            <div class="grouping-content-section">
-                <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
-                <div class="number-stepper-section-container"
-                    [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }">
-                    <modus-button id="remParaCable" class="remove-button" button-style="borderless" color="secondary"
-                        (buttonClick)="onRemoveParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+@let parallelCables = {
+    setting: (parallelCables$ | async) ?? null, opts: (parallelCablesOptions$ | async) ?? null
+};
+@if (parallelCables.setting && parallelCables.opts) {
+    <div class="grouping-cable-container" *transloco="let t">
+        <label class="grouping-section-header">{{t('cable.grouping.parallelCables')}}</label>
+        <div class="grouping-content-section">
+            <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
+            <div class="number-stepper-section-container"
+                [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }">
 
-                    </modus-button>
-                    <input id="noParallelCables" class="grouping-cable-text" name="noParallelCables" inputmode="numeric"
-                        type="number" [(ngModel)]="parallelCables.setting.noInParallel" #noParallelCables
-                        [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }"
-                        (change)="onUpdateParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
-                        value="numberInParallel" min="0" max="20" style="width: -webkit-fill-available" />
+                <modus-button id="remParaCable" class="remove-button" button-style="borderless" color="secondary"
+                    (buttonClick)="onRemoveParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+                </modus-button>
 
-                    <modus-button id="addParaCable" class="add-button" button-style="borderless"
-                        (buttonClick)="onAddParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
-                    </modus-button>
-                </div>
+                <input id="noParallelCables"
+                    name="noParallelCables" 
+                    type="number" 
+                    style="width: -webkit-fill-available" 
+                    class="grouping-cable-text" 
+                    [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }"
+                    #noParallelCables
+                    #noParallelCablesModel="ngModel"
+                    [(ngModel)]="parallelCables.setting.noInParallel"
+                    (input)="onUpdateParallelCableEditing(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
+                    (change)="onUpdateParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
+                    />
+
+                <modus-button id="addParaCable" class="add-button" button-style="borderless"
+                    (buttonClick)="onAddParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+                </modus-button>
             </div>
-            <label *ngIf="!checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel)"
-                class="grp-subtext-error">{{t('cable.grouping.errors.parallelCables',
-                {min:parallelCables.opts.noInParallel.minValue, max:parallelCables.opts.noInParallel.maxValue})}}
-            </label>
-            <modus-checkbox class="grouping-checkbox" label="{{t('cable.grouping.spacedMoreThan')}}" #isSpacedMoreThanTwo
-                checked="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
-                (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"></modus-checkbox>
         </div>
-    </ng-container>
-</ng-container>
+        @if (noParallelCablesModel.errors?.['required']) {
+            <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
+        }
+        @if (noParallelCablesModel.errors?.['notInteger']) {
+            <div class="grp-subtext-error">{{t('cable.general.errors.notInteger')}}</div>
+        }
+        @if (noParallelCablesModel.invalid) {
+            <div class="grp-subtext-error">
+                <!-- todo: improve the error message so that the range of valid values is
+                 more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->
+                {{
+                    t('cable.grouping.errors.parallelCables',
+                      {min:parallelCables.opts.noInParallel.minValue,
+                       max:parallelCables.opts.noInParallel.maxValue})
+                }}
+            </div>
+        }
+
+        <modus-checkbox class="grouping-checkbox" label="{{t('cable.grouping.spacedMoreThan')}}" #isSpacedMoreThanTwo
+            checked="parallelCables.setting.isSpacedMoreThanTwo" *ngIf="parallelCables.opts.isSpacedMoreThanTwo.available"
+            (checkboxClick)="onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo.checked)"></modus-checkbox>
+    </div>
+}
+@else {<!-- one of the required objects is null or undefined -->
+    <!-- todo: display a message and disable the Apply button. -->
+}
