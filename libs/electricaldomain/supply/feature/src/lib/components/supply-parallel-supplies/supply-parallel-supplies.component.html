@@ -1,27 +1,34 @@
-<div style="display: flex; align-items: flex-start; gap: 8px; align-self: stretch;" *transloco="let t">
-    <div class="parallel-supplies-label-container">
-        <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
+@let numberInParallelOptions = (numberInParallelOptions$ | async) ?? null;
+@if (numberInParallelOptions) {
+    <div style="display: flex; align-items: flex-start; gap: 8px; align-self: stretch;" *transloco="let t">
+        <div class="parallel-supplies-label-container">
+            <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
+        </div>
+        <div class="parallel-supplies-input-container">
+            <div class="parallel-supplies-input-section-container" 
+                [ngClass]="{'error' : ((numberInParallel === null) || !isNoInParallelValid(numberInParallel, numberInParallelOptions)) }">
+
+                <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
+                    (buttonClick)="onRemoveParallelSupply(numberInParallel, numberInParallelOptions)">
+                </modus-button>
+
+                <input id="numberOfSuppliesInParallel"
+                    name= "noinpara" 
+                    type="number"
+                    style="width: -webkit-fill-available"
+                    class="parallel-supplies-text"
+                    #noSuppliesInParaModel="ngModel"
+                    [(ngModel)]="numberInParallel"
+                    (input)="onNoSuppliesInParaEditing(numberInParallel, numberInParallelOptions, noSuppliesInParaModel)"
+                    (change)="onNoSuppliesInParaEditComplete(numberInParallel, numberInParallelOptions, noSuppliesInParaModel)"
+                    />
+        
+                <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" 
+                    (buttonClick)="onAddParallelSupply(numberInParallel, numberInParallelOptions)">
+                </modus-button>
+            </div>
+            <label *ngIf="((numberInParallel === null) || !isNoInParallelValid(numberInParallel, numberInParallelOptions))" 
+                class="parallel-supply-subtext-error">{{t('supply.parallelSupplies.error')}}</label>
+        </div>
     </div>
-    <div class="parallel-supplies-input-container">
-    <div class="parallel-supplies-input-section-container" [ngClass]="{'error' : isNoInParallelValid() === false }" >
-        <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
-        (buttonClick)="onRemoveParallelSupply()"
-        >
-            
-        </modus-button>
-        <input id="numberOfSuppliesInParallel" class="parallel-supplies-text" name= "noinpara" inputmode="numeric" type="number"
-                  [(ngModel)]="numberInParallel"
-                  (change)="onUpdateParallelSupply()"
-                  value="numberInParallel"
-                  min="0" max="20"
-                  onkeypress="if(this.value.length > 2) return false"/>
-
-        <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" (buttonClick)="onAddParallelSupply()">
-        </modus-button>
-    </div>
-    <label *ngIf="isNoInParallelValid() === false" class="parallel-supply-subtext-error">{{t('supply.parallelSupplies.error')}}</label>
-</div>
-</div>
-
-
-
+}

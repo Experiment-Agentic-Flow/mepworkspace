@@ -18,7 +18,7 @@
                     type="number"
                     style="width: -webkit-fill-available" 
                     class="grouping-cable-text" 
-                    [ngClass]="{'error': checkNoInGroupValidStr(noGrpdCables.value, grp.opts) === false}"
+                    [ngClass]="{'error': !checkNoInGroupValidStr(noGrpdCables.value, grp.opts)}"
                     #noGrpdCables
                     #noGrpdCablesModel="ngModel"
                     [(ngModel)]="grp.noInGrp"
@@ -62,4 +62,7 @@
             </modus-checkbox>
         }
     </div>
+}
+@else {<!-- one of the required objects is null or undefined -->
+    <!-- todo: display a message and disable the Apply button. -->
 }
