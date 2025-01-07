@@ -21,8 +21,6 @@ export abstract class FeatureFlagsApi {
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
 
-  featureDevTypicals$: Observable<boolean>;
-
   /**
    * Return the feature flag data for the given feature flag keys
    */
