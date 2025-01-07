@@ -2,7 +2,8 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+
+import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { TranslocoDirective } from '@ngneat/transloco';
@@ -105,7 +106,7 @@ export class CableGroupedCablesComponent {
 
     noInGroupModel.control.setErrors(updatedErrors);
   }
-  
+
   onUpdateIsSimultaneousOverload(isChecked: boolean): void {
     this.cableFacade.updateIsSimLoad(isChecked);
   }
