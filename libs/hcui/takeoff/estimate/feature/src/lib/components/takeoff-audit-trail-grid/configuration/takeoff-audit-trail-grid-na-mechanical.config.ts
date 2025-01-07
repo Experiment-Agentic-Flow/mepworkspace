@@ -43,7 +43,6 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
-      this.columnDefinitions.attachments,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,
       this.columnDefinitions.netPrice,

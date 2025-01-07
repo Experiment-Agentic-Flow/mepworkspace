@@ -1,9 +1,8 @@
-import { using } from 'jasmine-test-cases';
-import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { OrganizerClient } from './organizer.client';
-import { LayersConfig } from '../config/layersConfig';
+import { EMPTY, of } from 'rxjs';
 import { LayersStateService } from '../application-services/layers-state.service';
+import { LayersConfig } from '../config/layersConfig';
+import { OrganizerClient } from './organizer.client';
 
 describe('OrganizerClient', () => {
   const layersConfig: LayersConfig = <any>{
@@ -46,7 +45,7 @@ describe('OrganizerClient', () => {
     expect(orgClient.config.credentials.token).toEqual(TOKEN);
   });
 
-  using.cases([null], [undefined]).it('should NOT populate config when token is undefined', (token: string) => {
+  test.each([[null], [undefined]])('should NOT populate config when token is undefined', (token: string) => {
     const layersStateService: LayersStateService = TestBed.inject(LayersStateService);
     layersStateService.accessToken$ = of(token);
 

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { isNumberValid, numberIntegerValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 
@@ -42,6 +42,6 @@ export class DistributionboardDemandthresholdComponent {
   }
 
   getLocalDemandThresholdError(propertyName: string, value: number, numberOptions: NumberOptions): string {
-    return numberIntegerValidationError(propertyName, value, false, '', numberOptions, this.translocoService);
+    return numberValidationError(propertyName, value, false, '', numberOptions, this.translocoService);
   }
 }
