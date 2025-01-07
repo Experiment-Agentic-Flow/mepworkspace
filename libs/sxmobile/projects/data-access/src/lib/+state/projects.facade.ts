@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable()
 export class SxmobileProjectsFacade {
@@ -26,16 +26,9 @@ export class SxmobileProjectsFacade {
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allProducts$ = this.store.select(projectsQuery.getProducts);
-  commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
-  getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
-  getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
-  getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
-  getActiveManufacturer$ = this.store.select(projectsQuery.getActiveManufacturer);
-  getActiveItemType$ = this.store.select(projectsQuery.getActiveItemType);
   getActiveFilters$ = this.store.select(projectsQuery.getActiveFilters);
   getFilterState$ = this.store.select(projectsQuery.getFilterState);
   dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
-  allProductsItems$ = this.store.select(projectsQuery.getProductsItems);
   allProductsTotalItems$ = this.store.select(projectsQuery.getProductsTotalItems);
   allProductsTotalPages$ = this.store.select(projectsQuery.getProductsTotalPages);
   getProductsItemsLength$ = this.store.select(projectsQuery.getProductsItemsLength);
@@ -59,6 +52,8 @@ export class SxmobileProjectsFacade {
   isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
   isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
   navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
+  isUpdateChildFiltersFailure$ = this.actions$.pipe(ofType(ProjectsActions.updateChildFiltersFailure));
+  isUpdateChildFiltersEmptyResponse$ = this.actions$.pipe(ofType(ProjectsActions.updateChildFiltersEmptyResponse));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -149,7 +144,7 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
   }
 
-  updateChildFilters(filterType: FilterType, parentFilters: string[], searchText: string, pageSize: number, pageNumber: number) {
+  updateChildFilters(filterType: FilterType, parentFilters: FilterType[], searchText: string, pageSize: number, pageNumber: number) {
     this.store.dispatch(ProjectsActions.updateChildFilters({ filterType, parentFilters, searchText, pageSize, pageNumber }));
   }
 

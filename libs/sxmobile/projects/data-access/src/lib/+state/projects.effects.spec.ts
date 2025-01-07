@@ -354,7 +354,7 @@ describe('ProjectsEffects', () => {
     });
   });
 
-  describe('ProjectsEffects', () => {
+  describe('loadProducts$', () => {
     it('should dispatch loadProductsSuccess when getProducts succeeds', (done) => {
       const action = ProjectsActions.loadProducts({
         searchText: 'test',
@@ -423,6 +423,86 @@ describe('ProjectsEffects', () => {
       effects.loadProducts$.subscribe((result) => {
         expect(result).toEqual(
           ProjectsActions.loadProductsFailure({
+            errorMessage: error,
+          })
+        );
+        done();
+      });
+    });
+  });
+
+  describe('updateChildFilters$', () => {
+    it('should dispatch updateChildFiltersSuccess when getProducts succeeds', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const response = {
+        status: 200,
+        body: [{ id: 'product1' }, { id: 'product2' }],
+      };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.updateChildFiltersSuccess({
+            products: response.body as any,
+            filterType: FilterType.Size
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch updateChildFiltersEmptyResponse when getProducts returns 204 status', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const response = { status: 204 };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(ProjectsActions.updateChildFiltersEmptyResponse());
+        done();
+      });
+    });
+
+    it('should dispatch updateChildFiltersFailure when getProducts fails', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const error = new Error('Error loading products');
+
+      service.getProducts = jest.fn().mockReturnValue(throwError(() => error));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.updateChildFiltersFailure({
             errorMessage: error,
           })
         );

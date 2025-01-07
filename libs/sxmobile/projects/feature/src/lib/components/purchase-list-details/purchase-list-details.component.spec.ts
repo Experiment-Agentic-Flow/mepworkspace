@@ -32,6 +32,8 @@ describe('PurchaseListDetailsComponent', () => {
     selectedPresetListsIndustry$: EMPTY,
     dropdownButtons$: EMPTY,
     getFilterState$: EMPTY,
+    isUpdateChildFiltersFailure$: EMPTY,
+    isUpdateChildFiltersEmptyResponse$: EMPTY,
     getProductsItemsLength$: EMPTY,
     isLoadProductsLoadStarted$: EMPTY,
     presetListsIndustries$: EMPTY,
