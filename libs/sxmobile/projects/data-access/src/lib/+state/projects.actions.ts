@@ -10,7 +10,7 @@ import {
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { FilterType } from "../../../../model/src/lib/enums/filter-type.enum";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -121,15 +121,19 @@ export const loadProductsSuccess = createAction(
   props<{ products: PaginatedProducts<ProductItem>; mode: string; }>()
 );
 
+export const updateChildFilters = createAction(
+  '[Search] Update Child Filters',
+  props<{ filterType: FilterType; parentFilters: FilterType[]; searchText: string; pageSize: number; pageNumber: number; }>()
+);
+
 export const updateChildFiltersSuccess = createAction(
-  '[Search] updateChildFiltersSuccess',
+  '[Search] Update Child Filters Success',
   props<{ products: PaginatedProducts<ProductItem>; filterType: FilterType; }>()
 );
 
-export const updateChildFilters = createAction(
-  '[Search] updateChildFilters',
-  props<{ filterType: FilterType; parentFilters: string[]; searchText: string; pageSize: number; pageNumber: number; }>()
-);
+export const updateChildFiltersFailure = createAction('[Search] Update Child Filters Failure', props<{ errorMessage: any }>());
+
+export const updateChildFiltersEmptyResponse = createAction('[Search] Update Child Filters Empty Response');
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 

@@ -215,8 +215,7 @@ export class SxmobileProjectsEffects {
           .pipe(
             map((response) => {
               if (response.status === 204) {
-                // todo
-                // return ProjectsActions.refreshProducts();
+                return ProjectsActions.updateChildFiltersEmptyResponse();
               }
               return ProjectsActions.updateChildFiltersSuccess({
                 filterType: action.filterType,
@@ -225,7 +224,7 @@ export class SxmobileProjectsEffects {
             }),
             catchError((error) => {
               return of(
-                ProjectsActions.loadProductsFailure({
+                ProjectsActions.updateChildFiltersFailure({
                   errorMessage: error,
                 })
               );

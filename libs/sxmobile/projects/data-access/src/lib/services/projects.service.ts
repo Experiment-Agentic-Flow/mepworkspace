@@ -1,6 +1,7 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  FilterType,
   IndustryType,
   ListSearchRequest,
   Paginated,
@@ -57,7 +58,7 @@ export class SxmobileProjectsService {
     industryType: IndustryType,
     sortOrder: SortOrder,
     filters: PropertyFilter[],
-    filterType?: string
+    filterType?: FilterType
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);

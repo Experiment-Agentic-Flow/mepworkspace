@@ -138,7 +138,7 @@ describe('ProjectsService', () => {
           { property: FilterType.Size, values: mockSizeFilters },
           { property: FilterType.Manufacturer, values: mockManufacturerFilters },
           { property: FilterType.ItemType, values: mockItemTypeFilters },
-        ])
+        ], FilterType.Commodity)
         .subscribe();
 
       const req = httpMock.expectOne(
@@ -158,6 +158,7 @@ describe('ProjectsService', () => {
         ],
         sortOrder: mockSortOrder,
         returnFacets: true,
+        filterType: FilterType.Commodity,
       });
 
       req.flush({});

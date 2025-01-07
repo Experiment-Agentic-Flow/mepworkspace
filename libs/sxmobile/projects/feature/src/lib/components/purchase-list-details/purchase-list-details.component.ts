@@ -182,6 +182,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
+    this.projectsFacade.isUpdateChildFiltersFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => this.handleChildFiltersUpdateFailure());
+    this.projectsFacade.isUpdateChildFiltersEmptyResponse$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => this.handleChildFiltersUpdateFailure());
     this.projectsFacade.isRefreshProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
       this.productsLength = 0;
@@ -252,6 +254,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.pageNumber,
       );
     });
+  }
+
+  handleChildFiltersUpdateFailure() {
+    this.showSpinner = false;
+    this.dropdownButtons.forEach(item => item.loading = false);
   }
 
   ngAfterViewInit() {
