@@ -37,25 +37,6 @@ export class CableTemperatureUi {
     this.isOverrideCaValid = true;
   }
 
-  private setErrors(temp: number | null, tempInput: NgModel): void {
-
-    const updatedErrors: ValidationErrors = { ...(tempInput.control.errors || {}) };
-    
-    // Mark the input control as not valid:
-    updatedErrors['notValid'] = true;
-
-    // Check that a number has been entered:
-    if (temp === null) {
-      updatedErrors['required'] = true;
-    }
-    // Check that the number is an integer:
-    else if (!Number.isInteger(temp)) {
-      updatedErrors['notInteger'] = true;
-    }
-
-    tempInput.control.setErrors(updatedErrors);
-  }
-
   checkIfTempValid(temp: number, tempOpts: NumberOptions): boolean {
     this.isTempValid = isNumberValid(temp, tempOpts);
     return this.isTempValid;
@@ -93,6 +74,25 @@ export class CableTemperatureUi {
     this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
   }
 
+  private setErrors(temp: number | null, tempInput: NgModel): void {
+
+    const updatedErrors: ValidationErrors = { ...(tempInput.control.errors || {}) };
+    
+    // Mark the input control as not valid:
+    updatedErrors['notValid'] = true;
+
+    // Check that a number has been entered:
+    if (temp === null) {
+      updatedErrors['required'] = true;
+    }
+    // Check that the number is an integer:
+    else if (!Number.isInteger(temp)) {
+      updatedErrors['notInteger'] = true;
+    }
+
+    tempInput.control.setErrors(updatedErrors);
+  }
+  
   onUpdateOverrideCa(overrideCaValue: string): void {
     if (this.isOverrideCaValid) {
       this.cableFacade.overrideCaUpdated(Number(overrideCaValue));
