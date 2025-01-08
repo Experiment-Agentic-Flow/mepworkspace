@@ -6,7 +6,20 @@
   <div class="description" [innerHTML]="folderPopupDescription"></div>
   <div class="structure-example">
     <div>
-      <img src="/assets/images/structure-files.svg" alt="Files Structure"/>
+      <ng-container *ngIf="!isStructureImageLoaded">
+        <mep-skeleton-image-loader
+          [loaderType]=skeletonImageLoaderTypesEnum.FolderStructureLoader
+          width="408px"
+          height="186px">
+        </mep-skeleton-image-loader>
+      </ng-container>
+
+      <ng-container>
+        <img src="/assets/images/structure-files.svg"
+             alt="Files Structure"
+             [ngClass]="{ 'hide-image': !isStructureImageLoaded }"
+             (load)="isStructureImageLoaded = true" />
+      </ng-container>
     </div>
   </div>
 </div>

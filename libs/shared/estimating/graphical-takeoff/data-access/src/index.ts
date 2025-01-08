@@ -1,6 +1,5 @@
 export * from './lib/+state/shared-graphical-takeoff.actions';
 export * from './lib/+state/shared-graphical-takeoff.facade';
-export { PendingCalibration, PendingWorkspaceCalibration } from './lib/+state/shared-graphical-takeoff.reducer';
 export * from './lib/application-services/image-annotation.processor';
 export * from './lib/application-services/state.service';
 export * from './lib/framework/canvas-manager';

@@ -58,10 +58,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         });
       });
 
-    this.stateService.featureLineItemAttachments$.subscribe((isAttachmentsEnabled) => {
-      this.attachments.visible = isAttachmentsEnabled;
-    });
-
     this.stateService.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
@@ -314,12 +310,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
   });
 
-  attachments = createColumnOptions({
-    dataField: 'attachments',
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.attachments'),
-    allowSorting: true,
-    allowFiltering: false,
-  });
 
   origin = createColumnOptions({
     dataField: 'origin',

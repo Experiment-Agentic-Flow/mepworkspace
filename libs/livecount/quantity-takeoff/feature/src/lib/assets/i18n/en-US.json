@@ -124,6 +124,9 @@
     "model3D": "3D Model",
     "varies": "Varies"
   },
+  "itemDescription": {
+    "unassigned": "Unassigned"
+  },
   "columnOptions": "Column Options",
   "downloadTakeoffData": {
     "tooltip": "Download Takeoff Data",

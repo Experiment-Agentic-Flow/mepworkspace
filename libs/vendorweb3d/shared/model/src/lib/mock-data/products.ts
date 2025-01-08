@@ -42,6 +42,13 @@ export const PRODUCTS_EMPTY_STATE = {
   pageNumber: null,
   pageSize: null,
   loading: false,
+  facets: {
+    categories: [],
+    manufacturers: [],
+    materials: [],
+    installTypes: [],
+    productTypes: [],
+  },
 };
 
 export const PRODUCTS_PAGINATED_OBJECT = {
@@ -51,6 +58,13 @@ export const PRODUCTS_PAGINATED_OBJECT = {
   totalItems: 100,
   pageNumber: 1,
   pageSize: 50,
+  facets: {
+    categories: [],
+    manufacturers: [],
+    materials: [],
+    installTypes: [],
+    productTypes: [],
+  },
 };
 
 export const MOCK_SEARCH_KEY = 'mock-search-key';
