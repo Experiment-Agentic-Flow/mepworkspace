@@ -53,29 +53,33 @@ export class CableParallelCablesUi {
     this.isParallelCableValid = true;
   }
 
-  onNoParallelCableEditing(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): void {
+  onNoParallelCableEditing(noParaCables: number | null, opts: NumberOptions): void {
  
     const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
  
-    if(!isNoParaCablesValid){
-      this.setErrors(noParaCables, noParaCablesModel);
-    }
-  
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
   }
 
-  onNoParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): void {
+  onNoParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions): void {
  
     const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
  
     if(isNoParaCablesValid){
       this.cableFacade.updateParallelCable(noParaCables);
     }
-    else {
-      this.setErrors(noParaCables, noParaCablesModel);
-    }
   
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
+  }
+
+  validating(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): boolean {
+
+    const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
+
+    if (!isNoParaCablesValid) {
+      this.setErrors(noParaCables, noParaCablesModel);
+    }
+
+    return true;
   }
 
   private setErrors(noParaCables: number | null, noParaCablesModel: NgModel): void {

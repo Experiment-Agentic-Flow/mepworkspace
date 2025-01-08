@@ -22,8 +22,8 @@
                     #noGrpdCables
                     #noGrpdCablesModel="ngModel"
                     [(ngModel)]="grp.noInGrp"
-                    (input)="onNoGrpdCablesEditing(grp.noInGrp, grp.opts, noGrpdCablesModel)"
-                    (change)="onNoGrpdCablesEditComplete(grp.noInGrp, grp.opts, noGrpdCablesModel)"
+                    (input)="onNoGrpdCablesEditing(grp.noInGrp, grp.opts)"
+                    (change)="onNoGrpdCablesEditComplete(grp.noInGrp, grp.opts)"
                     />
 
                 <modus-button id="addGrpdCable" class="add-button" button-style="borderless"
@@ -31,22 +31,24 @@
                 </modus-button>
             </div>
         </div>
-        @if (noGrpdCablesModel.errors?.['required']) {
-            <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
-        }
-        @if (noGrpdCablesModel.errors?.['notInteger']) {
-            <div class="grp-subtext-error">{{t('cable.general.errors.notInteger')}}</div>
-        }
-        @if (noGrpdCablesModel.invalid) {
-            <div class="grp-subtext-error">
-                <!-- todo: improve the error message so that the range of valid values is
-                 more explicitly stated, e.g. 15 ≤ Grouped Cables ≤ 60 -->
-                {{
-                    t('cable.grouping.errors.noInGroup',
-                      {min:grp.opts.minValue,
-                       max:grp.opts.maxValue})
-                }}
-            </div>
+        @if (validating(grp.noInGrp, grp.opts, noGrpdCablesModel)) {
+            @if (noGrpdCablesModel.errors?.['required']) {
+                <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
+            }
+            @if (noGrpdCablesModel.errors?.['notInteger']) {
+                <div class="grp-subtext-error">{{t('cable.general.errors.notInteger')}}</div>
+            }
+            @if (noGrpdCablesModel.invalid) {
+                <div class="grp-subtext-error">
+                    <!-- todo: improve the error message so that the range of valid values is
+                     more explicitly stated, e.g. 15 ≤ Grouped Cables ≤ 60 -->
+                    {{
+                        t('cable.grouping.errors.noInGroup',
+                          {min:grp.opts.minValue,
+                           max:grp.opts.maxValue})
+                    }}
+                </div>
+            }
         }
 
         @let simOverload = {

@@ -28,6 +28,39 @@ export class DistributionboardDemandthresholdComponent {
     this.diversityOptions = distributionBoardFacade.diversityOptions$;
   }
 
+  checkIfLocalDemandThresholdValid(localDemandThreshold: number, numberOptions: NumberOptions) : boolean{
+    return isNumberValid(localDemandThreshold, numberOptions, false);
+  }
+
+  onLocalDemandThresholdEditing(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
+ 
+    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+
+    this.distributionBoardFacade.updateApplyEnable(isValid);
+  }
+
+  onLocalDemandThresholdEditComplete(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
+ 
+    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+
+    if(isValid) {
+      this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold);
+    }
+
+    this.distributionBoardFacade.updateApplyEnable(isValid);
+  }
+
+  validating(localDemandThreshold: number | null, numberOptions: NumberOptions, localDemandThresholdModel: NgModel): boolean {
+ 
+    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+
+    if(!isValid) {
+      this.setErrors(localDemandThreshold, localDemandThresholdModel);
+    }
+
+    return true;
+  }
+
   private setErrors(localDemandThreshold: number | null, localDemandThresholdModel: NgModel): void {
 
     const updatedErrors: ValidationErrors = { ...(localDemandThresholdModel.control.errors || {}) };
@@ -45,35 +78,6 @@ export class DistributionboardDemandthresholdComponent {
     }
 
     localDemandThresholdModel.control.setErrors(updatedErrors);
-  }
-
-  checkIfLocalDemandThresholdValid(localDemandThreshold: number, numberOptions: NumberOptions) : boolean{
-    return isNumberValid(localDemandThreshold, numberOptions, false);
-  }
-
-  onLocalDemandThresholdEditing(localDemandThreshold: number | null, numberOptions: NumberOptions, localDemandThresholdModel: NgModel): void {
- 
-    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
-
-    if(!isValid) {
-      this.setErrors(localDemandThreshold, localDemandThresholdModel);
-    }
-
-    this.distributionBoardFacade.updateApplyEnable(isValid);
-  }
-
-  onLocalDemandThresholdEditComplete(localDemandThreshold: number | null, numberOptions: NumberOptions, localDemandThresholdModel: NgModel): void {
- 
-    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
-
-    if(isValid) {
-      this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold);
-    }
-    else {
-      this.setErrors(localDemandThreshold, localDemandThresholdModel);
-    }
-
-    this.distributionBoardFacade.updateApplyEnable(isValid);
   }
 
   isDefinedLoadDiversity(diversity: Diversity): boolean{

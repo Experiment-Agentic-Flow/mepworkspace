@@ -30,21 +30,23 @@
                     #localDemandThreshold
                     #localDemandThresholdModel="ngModel"
                     [(ngModel)]="dbDiversity.setting.demandThreshold.localDemandThreshold"
-                    (input)="onLocalDemandThresholdEditing(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold, localDemandThresholdModel)"
-                    (change)="onLocalDemandThresholdEditComplete(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold, localDemandThresholdModel)" />
+                    (input)="onLocalDemandThresholdEditing(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)"
+                    (change)="onLocalDemandThresholdEditComplete(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)" />
             </div>
-            @if (localDemandThresholdModel.errors?.['required']) {
-                <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
-            }
-            @if (localDemandThresholdModel.errors?.['notInteger']) {
-                <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
-            }
-            @if (localDemandThresholdModel.invalid) {
-                <div class="sub-text error">{{
-                    getLocalDemandThresholdError(
-                        t('distributionboard.demandThreshold.localDemandThreshold'),
-                        dbDiversity.opts.demandThreshold.localDemandThreshold)
-                }}</div>
+            @if (validating(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold, localDemandThresholdModel)) {
+                @if (localDemandThresholdModel.errors?.['required']) {
+                    <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
+                }
+                @if (localDemandThresholdModel.errors?.['notInteger']) {
+                    <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
+                }
+                @if (localDemandThresholdModel.invalid) {
+                    <div class="sub-text error">{{
+                        getLocalDemandThresholdError(
+                            t('distributionboard.demandThreshold.localDemandThreshold'),
+                            dbDiversity.opts.demandThreshold.localDemandThreshold)
+                    }}</div>
+                }
             }
         </div>
     </ng-container>
