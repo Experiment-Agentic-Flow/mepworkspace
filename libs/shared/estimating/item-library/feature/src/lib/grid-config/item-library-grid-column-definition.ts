@@ -75,7 +75,7 @@ export class ItemLibraryGridColumnDefinition {
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
         }),
       ],
-      canHide: false,
+      allowHiding: false,
     });
   }
 
@@ -133,7 +133,7 @@ export class ItemLibraryGridColumnDefinition {
         // Math.floor is used to avoid floating point arithmetic errors
         newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.discountMultiplier * 100) / 100;
       },
-      canHide: false,
+      allowHiding: false,
     });
   }
 
@@ -158,7 +158,7 @@ export class ItemLibraryGridColumnDefinition {
         // Math.floor is used to avoid floating point arithmetic errors
         newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.unitPrice * 100) / 100;
       },
-      canHide: false,
+      allowHiding: false,
     });
   }
 
@@ -189,7 +189,7 @@ export class ItemLibraryGridColumnDefinition {
           newData.itemProps.unitPrice = value;
         }
       },
-      canHide: false,
+      allowHiding: false,
     });
   }
 
@@ -201,7 +201,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.priceQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
-      canHide: false,
+      allowHiding: false,
     });
   }
 
@@ -221,7 +221,7 @@ export class ItemLibraryGridColumnDefinition {
           message: `${this.translocoService.translate(`${featureScopeName}.columns.laborHours.maxRangeError`)}`,
         }),
       ],
-      canHide: false,
+      allowHiding: false,
     });
   }
 
@@ -328,7 +328,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.laborQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
-      canHide: false
+      allowHiding: false
     });
   }
 
@@ -351,7 +351,7 @@ export class ItemLibraryGridColumnDefinition {
         displayExpr: 'text',
         valueExpr: 'key',
       },
-      canHide: false,
+      allowHiding: false,
     });
   }
 }

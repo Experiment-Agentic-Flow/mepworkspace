@@ -129,7 +129,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should not hide the column', () => {
       const column = getColumn(descriptionField);
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -195,7 +195,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should not hide the column', () => {
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -269,7 +269,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should not hide the column', () => {
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -335,7 +335,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
 
     it('should not hide the column', () => {
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -372,7 +372,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should not hide the column', () => {
       const column = getColumn(priceQuantity);
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -434,7 +434,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should not hide the column', () => {
       const column = getColumn(laborHours);
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -556,7 +556,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should not hide the column', () => {
       const column = getColumn(laborQuantity);
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -606,7 +606,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should not hide the column', () => {
       const column = getColumn(measureType);
-      expect(column.canHide).toBeFalsy();
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 });

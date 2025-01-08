@@ -4,7 +4,7 @@ import { MEPHeaderCellTemplate } from '../templates/common/common-header-cell-te
 import { Column } from 'devextreme/ui/data_grid';
 import { cloneDeep } from 'lodash';
 
-export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerCellTemplate' | 'columns'> {
+export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerCellTemplate'> {
   /**
    * Specify a known MEPCellTemplate type.
    *
@@ -25,8 +25,6 @@ export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerC
   customHeaderCellTemplate?: { templateName: string; component: Type<any> };
   id?: string;
   columnHeaderTooltip?: string;
-  canHide?: boolean;
-  columns?: MEPColumnOptions[];
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
@@ -47,7 +45,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowEditing: false,
   allowGrouping: false,
   showInColumnChooser: true,
-  canHide: true,
+  allowHiding: true,
 };
 
 /**
