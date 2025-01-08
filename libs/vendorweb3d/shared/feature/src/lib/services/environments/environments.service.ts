@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@angular/core';
-import { PLATFORM_ENV } from '@hcworkspace/vendorweb3d/shared/env-token';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EnvironmentsService {
-  constructor(@Inject(PLATFORM_ENV) private platformEnv: string) {}
+  constructor(@Inject(ENVIRONMENT_TYPE) private environmentType: string) {}
 
   isNotProduction(): boolean {
-    return this.platformEnv !== 'prod';
+    return this.environmentType !== 'prod';
   }
 }
