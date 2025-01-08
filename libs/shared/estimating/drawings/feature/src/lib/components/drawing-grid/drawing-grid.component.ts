@@ -128,8 +128,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isRunAIForSelectedDrawingsShowPopup = false;
   private reloadAIDetectionsTimeoutId = -1;
 
-  readonly recentlyUploadedDrawingNames = this.drawingsFacade.recentlyUploadedDrawingNames;
-
   constructor(
     private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
@@ -298,10 +296,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.drawingConversionResults = convertedDrawings;
       this.drawingsConvertedCount = convertedDrawings.length;
 
-      const drawingsFailedConversion = convertedDrawings.filter((d) => !d.completedSuccessfully);
-      this.drawingRecentlyFailedConversionResults = drawingsFailedConversion.filter((d) => {
-        return this.recentlyUploadedDrawingNames().some((drawingName) => drawingName === d.name);
-      });
+      this.drawingRecentlyFailedConversionResults = convertedDrawings.filter((d) => !d.completedSuccessfully);
 
       if (this.totalDrawingsBeingConverted > 0 && this.drawingsConvertedCount === this.totalDrawingsBeingConverted) {
         const drawingsSuccesfullyConvertedCount = convertedDrawings.filter((d) => d.completedSuccessfully).length;

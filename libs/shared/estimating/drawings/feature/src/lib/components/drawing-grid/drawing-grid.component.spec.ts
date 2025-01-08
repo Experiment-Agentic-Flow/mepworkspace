@@ -141,7 +141,6 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
-      recentlyUploadedDrawingNames: signal(['drawing'])
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -1950,8 +1949,6 @@ describe('DrawingGridComponent', () => {
         }
       ]);
 
-      drawingFacade.recentlyUploadedDrawingNames = signal(['drawing-1', 'drawing-2']);
-
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       component.drawingsConvertedCount = 0;
@@ -1977,8 +1974,6 @@ describe('DrawingGridComponent', () => {
           completedSuccessfully: true,
         }
       ]);
-
-      drawingFacade.recentlyUploadedDrawingNames = signal(['drawing-1', 'drawing-2']);
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;

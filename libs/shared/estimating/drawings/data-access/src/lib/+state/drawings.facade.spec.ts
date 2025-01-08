@@ -416,7 +416,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('uploadDrawings', () => {
-    it('should upload files to trimble conversion service and dispatch a convertDrawings action with the number of drawings to convert and filenames', () => {
+    it('should upload files to trimble conversion service and dispatch a convertDrawings action with the number of drawings to convert', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const promise = Promise.resolve();
@@ -429,7 +429,7 @@ describe('DrawingsFacade', () => {
 
       expect(result).toBe(promise);
       expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
-      expect(mockStore.dispatch).toHaveBeenCalledWith(convertDrawings({ totalDrawingsToConvert: 1, fileNames: ['file-name.pdf'] }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(convertDrawings({ totalDrawingsToConvert: 1 }));
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });
 
