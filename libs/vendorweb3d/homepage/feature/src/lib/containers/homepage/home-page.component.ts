@@ -7,11 +7,11 @@ import { debounceTime, fromEvent, Observable, Subject, takeUntil, tap } from 'rx
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import {
-  CATEGORIES_PAGE_SIDE_DEFAULT,
-  CATEGORIES_PAGE_SIDE_ULTRA,
+  CATEGORIES_PAGE_SIZE_DEFAULT,
+  CATEGORIES_PAGE_SIZE_ULTRA,
   Category,
-  MANUFACTURERS_PAGE_SIDE_DEFAULT,
-  MANUFACTURERS_PAGE_SIDE_ULTRA,
+  MANUFACTURERS_PAGE_SIZE_DEFAULT,
+  MANUFACTURERS_PAGE_SIZE_ULTRA,
   ULTRA_RESOLUTION,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -28,7 +28,7 @@ export class HomePageComponent implements OnInit {
   manufacturersLoadingError$: Observable<any>;
   manufacturersRedirectLink = '/search';
   manufacturersPageNum = 1;
-  manufacturersPageSize = MANUFACTURERS_PAGE_SIDE_DEFAULT;
+  manufacturersPageSize = MANUFACTURERS_PAGE_SIZE_DEFAULT;
   private unsubscribe$ = new Subject<void>();
 
   categoriesItems$: Observable<Category[]>;
@@ -41,7 +41,7 @@ export class HomePageComponent implements OnInit {
   isFileReplacePopupVisible$: Observable<boolean>;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
-  categoriesPageSize = CATEGORIES_PAGE_SIDE_DEFAULT;
+  categoriesPageSize = CATEGORIES_PAGE_SIZE_DEFAULT;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -55,7 +55,7 @@ export class HomePageComponent implements OnInit {
     this.searchFacade.clearSearchResults();
 
     if (window.innerWidth >= ULTRA_RESOLUTION) {
-      this.setPageSize(MANUFACTURERS_PAGE_SIDE_ULTRA, CATEGORIES_PAGE_SIDE_ULTRA);
+      this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
     }
 
     this.onWindowChange();
@@ -87,9 +87,9 @@ export class HomePageComponent implements OnInit {
         tap((event: UIEvent) => {
           const width = event.target['innerWidth'];
           if (width >= ULTRA_RESOLUTION) {
-            this.setPageSize(MANUFACTURERS_PAGE_SIDE_ULTRA, CATEGORIES_PAGE_SIDE_ULTRA);
+            this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
           } else {
-            this.setPageSize(MANUFACTURERS_PAGE_SIDE_DEFAULT, CATEGORIES_PAGE_SIDE_DEFAULT);
+            this.setPageSize(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
           }
           this.loadItems();
         }, takeUntil(this.unsubscribe$))
