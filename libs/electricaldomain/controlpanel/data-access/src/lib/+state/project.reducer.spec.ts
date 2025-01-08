@@ -32,6 +32,7 @@ describe('Supply Reducer', () => {
   it('initializeProject should return a Project', () => {
     const projectStateLocal = projectState;
     projectStateLocal.loaded = true;
+    projectStateLocal.error = null;
     const result = projectReducer(projectState, ProjectActions.initializeProjectSuccess({ projectId: 'PRJ01', project: projectEntity}));
     expect(result).toEqual(projectStateLocal);
     });
@@ -41,7 +42,7 @@ describe('Supply Reducer', () => {
       const error: any = {errorText};
       const result = projectReducer(initialProjectState, ProjectActions.initializeProjectFailure({ error: errorText }));
       expect(result.error?.toString()).toBe(error.errorText);
-      expect(result.loaded).toBeTruthy();
+      expect(result.loaded).toBeTrue();
     });
   }
   )  

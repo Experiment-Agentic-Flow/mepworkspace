@@ -14,15 +14,23 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { Store } from '@ngrx/store';
 
 describe('MepGridViewsEffects', () => {
   let actions$: Observable<any>;
   let effects: MepGridViewsEffects;
   let applicationSettingsGroupServiceStub: ApplicationSettingsGroupService;
-  let sessionStorageService: jasmine.SpyObj<SessionStorageService>;
+  let sessionStorageService: jest.Mocked<SessionStorageService>;
+  const storeSelectSpy = jest.fn();
+  const storeSpy: Partial<Store> = {
+    select: storeSelectSpy
+  }
 
   beforeEach(() => {
-    const sessionStorageSpy = jasmine.createSpyObj('SessionStorageService', ['get', 'set']);
+    const sessionStorageSpy = {
+      'get': jest.fn(),
+      'set': jest.fn()
+    };
     applicationSettingsGroupServiceStub = MockService(ApplicationSettingsGroupService);
     TestBed.configureTestingModule({
       imports: [HttpClientModule],
@@ -31,12 +39,15 @@ describe('MepGridViewsEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupServiceStub },
-        { provide: SessionStorageService, useValue: sessionStorageSpy }
+        { provide: SessionStorageService, useValue: sessionStorageSpy },
+        { provide: Store, useValue: storeSpy }
       ],
     });
 
     effects = TestBed.inject(MepGridViewsEffects);
-    sessionStorageService = TestBed.inject(SessionStorageService) as jasmine.SpyObj<SessionStorageService>;
+    sessionStorageService = TestBed.inject(SessionStorageService) as jest.Mocked<SessionStorageService>;
+    storeSelectSpy.mockClear();
+    storeSelectSpy.mockReturnValue(of());
   });
 
   describe('getAllMepGridViews$', () => {
@@ -47,7 +58,7 @@ describe('MepGridViewsEffects', () => {
       const views: View[] = data.map((group) => effects.settingsGroupToView(group));
       const completion = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
 
-      spyOn(applicationSettingsGroupServiceStub, 'getAllApplicationSettingsGroups').and.returnValue(of(data));
+      jest.spyOn(applicationSettingsGroupServiceStub, 'getAllApplicationSettingsGroups').mockReturnValue(of(data));
 
       actions$ = hot('-a-|', { a: MepGridViewsActions.getAllMepGridViews({ groupKey }) });
 
@@ -63,7 +74,7 @@ describe('MepGridViewsEffects', () => {
       const completion = MepGridViewsActions.getAllMepGridViewsFailure({ error });
       actions$ = hot('-a|-', { a: action });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'getAllApplicationSettingsGroups').and.returnValue(throwError('Error'));
+      jest.spyOn(serviceStub, 'getAllApplicationSettingsGroups').mockReturnValue(throwError('Error'));
       effects.getAllMepGridViews$.subscribe((data) => {
         expect(data.type).toEqual(completion.type);
       });
@@ -80,7 +91,7 @@ describe('MepGridViewsEffects', () => {
 
     describe('when saveApplicationSettingsGroup succeeds', () => {
       beforeEach(() => {
-        spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').and.returnValue(of(settingsGroup));
+        jest.spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').mockReturnValue(of(settingsGroup));
       });
 
       it('should return saveMepGridViewSuccess action', () => {
@@ -101,7 +112,7 @@ describe('MepGridViewsEffects', () => {
         const error = new Error('Error');
         const action = MepGridViewsActions.saveMepGridView({ groupKey, view });
         const completion = MepGridViewsActions.saveMepGridViewFailure({ error });
-        spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').and.returnValue(throwError(error));
+        jest.spyOn(applicationSettingsGroupServiceStub, 'saveApplicationSettingsGroup').mockReturnValue(throwError(error));
         actions$ = hot('-a-|', { a: action });
         const expected = hot('-b-|', { b: completion });
 
@@ -124,7 +135,7 @@ describe('MepGridViewsEffects', () => {
       const completion = MepGridViewsActions.getMepGridViewByIdSuccess({
         view: { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, hiddenColumnsInfo },
       });
-      spyOn(applicationSettingsGroupServiceStub, 'getApplicationSettingById').and.returnValue(of(data));
+      jest.spyOn(applicationSettingsGroupServiceStub, 'getApplicationSettingById').mockReturnValue(of(data));
       actions$ = hot('-a-|', { a: MepGridViewsActions.getMepGridViewById({ id, groupKey }) });
 
       const expected = hot('-a-|', {
@@ -141,7 +152,7 @@ describe('MepGridViewsEffects', () => {
       const completion = MepGridViewsActions.getMepGridViewByIdFailure({ error });
       actions$ = hot('-a|-', { a: action });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'getApplicationSettingById').and.returnValue(throwError('Error'));
+      jest.spyOn(serviceStub, 'getApplicationSettingById').mockReturnValue(throwError('Error'));
       effects.getMepGridViewById$.subscribe((data) => {
         expect(data.type).toEqual(completion.type);
       });
@@ -165,7 +176,7 @@ describe('MepGridViewsEffects', () => {
       const view: View = { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, hiddenColumnsInfo };
       const action = MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value });
       const completion = MepGridViewsActions.updateMepGridViewSuccess({ view });
-      spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').and.returnValue(of(data));
+      jest.spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').mockReturnValue(of(data));
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
       expect(effects.updateMepGridView$).toBeObservable(expected);
@@ -175,7 +186,7 @@ describe('MepGridViewsEffects', () => {
       const error = new Error('Error');
       const action = MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value });
       const completion = MepGridViewsActions.updateMepGridViewFailure({ error });
-      spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').and.returnValue(throwError(error));
+      jest.spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').mockReturnValue(throwError(error));
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
       expect(effects.updateMepGridView$).toBeObservable(expected);
@@ -187,12 +198,14 @@ describe('MepGridViewsEffects', () => {
     const id = '1';
 
     it('should return deleteMepGridViewSuccess action when deleteApplicationSettingById succeeds', () => {
+      const viewToDelete: Partial<View> = { id: 'idDelete', name: 'Deleted' };
+      storeSelectSpy.mockReturnValue(of(viewToDelete));
       const action = MepGridViewsActions.deleteMepGridView({ groupKey, id });
-      const completion = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: id });
+      const completion = MepGridViewsActions.deleteMepGridViewSuccess({ deletedView: viewToDelete as View });
 
       actions$ = hot('-a-|', { a: action });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'deleteApplicationSettingById').and.returnValue(of(true));
+      jest.spyOn(serviceStub, 'deleteApplicationSettingById').mockReturnValue(of(true));
 
       const expected = hot('-b-|', { b: completion });
       expect(effects.deleteMepGridView$).toBeObservable(expected);
@@ -205,7 +218,7 @@ describe('MepGridViewsEffects', () => {
 
       actions$ = hot('-a-|', { a: action });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'deleteApplicationSettingById').and.returnValue(throwError(error));
+      jest.spyOn(serviceStub, 'deleteApplicationSettingById').mockReturnValue(throwError(error));
 
       const expected = hot('-b-|', { b: completion });
       expect(effects.deleteMepGridView$).toBeObservable(expected);
@@ -218,7 +231,7 @@ describe('MepGridViewsEffects', () => {
       const action = MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey });
       const completion = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: true });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'isApplicationSettingsGroupExists').and.returnValue(of(true));
+      jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(of(true));
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
 
@@ -231,7 +244,7 @@ describe('MepGridViewsEffects', () => {
       const completion = MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: false });
 
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'isApplicationSettingsGroupExists').and.returnValue(of(false));
+      jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(of(false));
 
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
@@ -245,7 +258,7 @@ describe('MepGridViewsEffects', () => {
       const error = new Error('Error');
       const completion = MepGridViewsActions.checkIsApplicationSettingsGroupExistsFailure({ error });
       const serviceStub = TestBed.inject(ApplicationSettingsGroupService);
-      spyOn(serviceStub, 'isApplicationSettingsGroupExists').and.returnValue(throwError(error));
+      jest.spyOn(serviceStub, 'isApplicationSettingsGroupExists').mockReturnValue(throwError(error));
 
       actions$ = hot('-a-|', { a: action });
       const expected = hot('-b-|', { b: completion });
@@ -263,7 +276,7 @@ describe('MepGridViewsEffects', () => {
       const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
       const completion = MepGridViewsActions.setSelectedView({ view: views[0] });
   
-      sessionStorageService.get.and.returnValue('View1');
+      sessionStorageService.get.mockReturnValue('View1');
   
       actions$ = hot('-a-', { a: action });
       const expected = hot('-b-', { b: completion });
@@ -279,7 +292,7 @@ describe('MepGridViewsEffects', () => {
       const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
       const completion = MepGridViewsActions.setSelectedView({ view: views[1] });
   
-      sessionStorageService.get.and.returnValue('NonExistentView');
+      sessionStorageService.get.mockReturnValue('NonExistentView');
   
       actions$ = hot('-a-', { a: action });
       const expected = hot('-b-', { b: completion });
@@ -295,7 +308,7 @@ describe('MepGridViewsEffects', () => {
       const action = MepGridViewsActions.getAllMepGridViewsSuccess({ views });
       const completion = MepGridViewsActions.setSelectedView({ view: views[0] });
   
-      sessionStorageService.get.and.returnValue('NonExistentView');
+      sessionStorageService.get.mockReturnValue('NonExistentView');
   
       actions$ = hot('-a-', { a: action });
       const expected = hot('-b-', { b: completion });

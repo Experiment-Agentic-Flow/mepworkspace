@@ -1,8 +1,19 @@
 <a routerLink="{{ redirectLink }}" [queryParams]="{ categories: category.name, mode: SearchViewModes.Filter }" class="category-link">
   <div class="category-item">
     <div class="category-logo">
+
       <ng-container *ngIf="category.image; else emptyImage">
-        <img [src]="category.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="{{ category.name | splitCamelCase }}" />
+        <ng-container *ngIf="!isLogoLoaded">
+          <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
+        </ng-container>
+
+        <ng-container>
+          <img [src]="category.image"
+               appImageFallback="{{ DEFAULT_IMAGE }}"
+               alt="{{ category.name | splitCamelCase }}"
+               [ngClass]="{ 'hide-logo': !isLogoLoaded }"
+               (load)="isLogoLoaded = true" />
+        </ng-container>
       </ng-container>
 
       <ng-template #emptyImage>

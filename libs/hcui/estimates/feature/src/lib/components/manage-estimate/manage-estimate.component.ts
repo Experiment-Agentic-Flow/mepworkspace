@@ -418,10 +418,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isEnterPressed = true;
 
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected =
-      this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-    if (isTemplateEstimateSelected || this.isNewEstimate) {
+    if (this.isNewEstimate) {
       let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
         projectId: this.selectedProjectId,
       } as any;
