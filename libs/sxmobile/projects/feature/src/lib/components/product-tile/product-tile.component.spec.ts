@@ -73,7 +73,6 @@ describe('ProductTileComponent', () => {
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
     allProducts$: EMPTY,
-    allProductsItems$: EMPTY,
     loadProducts: jest.fn(),
   });
 
