@@ -9,7 +9,7 @@ import {
   Output,
   SimpleChanges,
   OnChanges,
-  effect
+  effect,
 } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -105,7 +105,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   configureGrid() {
     this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
-    this.items.sort((a,b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
+    this.items.sort((a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
@@ -150,13 +150,17 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
     const countColumn = this.typicalItemsColumnDefinition.count.dataField;
     let quantityToDisplay = null;
+    let isReadOnlyCell = false;
+    let showAnnotation = false;
 
     switch (cell.column.name) {
       case lengthColumn:
       case countColumn: {
-        quantityToDisplay = this.getCountLengthInfo(cell);
+        [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
         return {
           cellText: quantityToDisplay,
+          isReadOnly: isReadOnlyCell,
+          showAnnotationIcon: showAnnotation,
         };
       }
     }
@@ -164,9 +168,12 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   getCountLengthInfo(cellData) {
     let quantityToDisplay = null;
+    let isReadOnlyCell = false;
+    let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
+    const isWithAnnotation = !!currentLineItem.annotationGroupId;
 
     switch (columnName) {
       case 'count': {
@@ -177,6 +184,9 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
           quantityToDisplay = currentLineItem.assemblyCount;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
           quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
@@ -188,12 +198,18 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
           quantityToDisplay = currentLineItem.assemblyLength;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           quantityToDisplay = currentLineItem.quantity;
+        } else {
+          isReadOnlyCell = true;
+          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
     }
 
-    return quantityToDisplay;
+    isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
+    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
+
+    return [quantityToDisplay, isReadOnlyCell, showAnnotation];
   }
 
   loadWbsLookUpData = (cell) => {
