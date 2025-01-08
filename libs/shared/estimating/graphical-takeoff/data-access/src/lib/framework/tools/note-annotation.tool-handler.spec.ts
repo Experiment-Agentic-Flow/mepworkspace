@@ -172,4 +172,12 @@ describe('NoteAnnotationToolHandler', () => {
       expect(stickyNote.canvas.setActiveObject).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      noteAnnotationTool.cancelRun({ isExternal: true });
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+    });
+  });
 });

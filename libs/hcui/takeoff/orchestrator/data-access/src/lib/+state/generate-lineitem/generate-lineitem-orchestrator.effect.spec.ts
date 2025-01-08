@@ -27,7 +27,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
-      featureAutomaticFittings$: of(true),
       annotationGroups$: of([]),
       currentAnnotation$: of(<any>{
         id: '',

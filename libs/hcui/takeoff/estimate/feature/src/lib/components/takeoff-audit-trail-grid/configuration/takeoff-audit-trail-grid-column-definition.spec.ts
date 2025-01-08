@@ -26,7 +26,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     };
     const stateServiceStub = MockService(StateService, {
       estimateWbsTrees$: EMPTY,
-      isAutomaticFittingsEnabled$: EMPTY,
       allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
     });

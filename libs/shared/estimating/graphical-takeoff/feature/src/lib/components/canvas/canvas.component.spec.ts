@@ -144,7 +144,6 @@ describe('CanvasComponent', () => {
     setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
     jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.inputRequiredEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
     jest.spyOn(component, 'processCommand');
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
