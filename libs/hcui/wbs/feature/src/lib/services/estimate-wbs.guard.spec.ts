@@ -10,6 +10,8 @@ import { take } from 'rxjs/operators';
 import { EstimateWbsGuard } from './estimate-wbs.guard';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+
 
 describe('Estimates Wbs Guard', () => {
   let subject: EstimateWbsGuard;
@@ -77,7 +79,7 @@ describe('Estimates Wbs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        redirectTo: 'estimates',
+        redirectTo: ROUTE_PATHS.HOME_PAGE,
       },
     };
 
@@ -93,7 +95,7 @@ describe('Estimates Wbs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateWbsGuard: { redirectTo: 'estimates' },
+        estimateWbsGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
       },
     };
 
@@ -159,7 +161,7 @@ describe('Estimates Wbs Guard', () => {
 
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: 'estimates' },
+          estimateWbsGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE},
         },
       };
 
@@ -225,7 +227,7 @@ describe('Estimates Wbs Guard', () => {
       const expected$ = hot('d|', { d: 'test/test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: 'estimates' },
+          estimateWbsGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
         },
       };
 

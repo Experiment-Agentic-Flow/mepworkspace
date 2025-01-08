@@ -5,6 +5,8 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FeatureFlagGuard } from './feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+
 
 describe('FeatureFlagGuard', () => {
   let featureFlagGuard: FeatureFlagGuard;
@@ -94,7 +96,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: '', redirectTo: 'estimates' },
+        featureFlagGuard: { name: '', redirectTo: ROUTE_PATHS.HOME_PAGE },
       },
     };
     stateService.featureFlagData$ = of(<any>{

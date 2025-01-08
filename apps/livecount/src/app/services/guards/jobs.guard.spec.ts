@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { JobsGuard } from './jobs.guard';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('Jobs Guard', () => {
   let subject: JobsGuard;
@@ -64,7 +65,7 @@ describe('Jobs Guard', () => {
     const expected$ = hot('d|', { d: 'test' });
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimatesGuard: { redirectTo: 'estimates' },
+        estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
       },
     };
 
