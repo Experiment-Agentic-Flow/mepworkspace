@@ -15,6 +15,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { UnitTypes } from '../../../assets/default-data/unit-definitions';
+import { invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
 
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
@@ -331,6 +332,49 @@ describe('TakeoffItemGridConfig', () => {
 
       expect(result).toEqual('Varies');
     });
+
+    describe('itemDescription cell value', () => {
+      const translatedStringForUnassigned = 'This should be Unassigned, but does not matter in test';
+      let config: TakeoffItemGridConfig;
+      beforeEach(() => {
+        config = TestBed.inject(TakeoffItemGridConfig);
+        config.jobModelProperties = [];
+        config[`itemDescriptionForUnassigned`] = translatedStringForUnassigned;
+      });
+
+      describe('When description contains invisible blank value', () => {
+        const cases: { request: string, expected: string }[] = [
+          { request: invisibleUnicodeText, expected: translatedStringForUnassigned },
+          // The unicode representing blank will be at the start always, but this is just to indicate how we are handling it
+          { request: `aBc${invisibleUnicodeText}DeF`, expected: `aBc${translatedStringForUnassigned}DeF` }
+        ];
+
+        cases.forEach(({request, expected}) => {
+          it('should return the translated UnassignedString', () => {
+            const result = config.getCustomCellDisplayValue({ column: { dataField: 'itemDescription' }, value: request });
+
+            expect(result).toEqual(expected);
+          });
+        });
+      });
+
+      describe('When description does NOT contains invisible blank value', () => {
+        const cases: { request: string, expected: string }[] = [
+          { request: null, expected: undefined },
+          { request: undefined, expected: undefined },
+          { request: '', expected: '' },
+          { request: 'abc', expected: 'abc' }
+        ];
+
+        cases.forEach(({request, expected}) => {
+          it(`should return ${expected} text for ${request}`, () => {
+            const result = config.getCustomCellDisplayValue({ column: { dataField: 'itemDescription' }, value: request });
+
+            expect(result).toEqual(expected);
+          });
+        });
+      });
+    });
   });
 
   describe('loadCellLookupData', () => {
@@ -352,10 +396,10 @@ describe('TakeoffItemGridConfig', () => {
     it('should get property colun configuration from cofiguration file ', () => {
       let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
       const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      const configSpy = spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
+      const configSpy = jest.spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
       gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
 
-      expect(configSpy).toHaveBeenCalledOnceWith('Family Name, other');
+      expect(configSpy).toHaveBeenCalledExactlyOnceWith('Family Name, other');
     });
   });
 });

@@ -11,7 +11,6 @@ export interface ViewsState {
   selectedView: View;
   gridViewUpdated: boolean;
   isApplicationSettingsGroupExists: boolean;
-  deletedView: View;
 }
 
 export interface MepGridViewsPartialState {
@@ -23,8 +22,7 @@ export const initialMepGridViewsState: ViewsState = {
   views: [],
   selectedView: null,
   gridViewUpdated: false,
-  isApplicationSettingsGroupExists: undefined,
-  deletedView: null,
+  isApplicationSettingsGroupExists: undefined
 };
 
 const reducer = createReducer(
@@ -79,16 +77,11 @@ const reducer = createReducer(
     gridViewUpdated: action.isUpdated,
   })),
   on(MepGridViewsActions.deleteMepGridViewSuccess, (state, action) => {
-    const views: View[] = cloneDeep(state.views);
-    const indexToDelete = views.findIndex((view) => view.id === action.deletedViewId);
-    const deletedView = views[indexToDelete];
-    views.splice(indexToDelete, 1);
-
+    const views: View[] = cloneDeep(state.views).filter(view => view.id !== action.deletedView.id);
     return {
       ...state,
       views,
-      selectedView: views[0],
-      deletedView,
+      selectedView: views[0]
     };
   })
 );

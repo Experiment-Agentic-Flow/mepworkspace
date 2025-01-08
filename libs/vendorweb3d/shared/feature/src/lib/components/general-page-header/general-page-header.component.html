@@ -7,7 +7,10 @@
         </a>
       </div>
       <ng-content></ng-content>
-      <mep-navbar-icon></mep-navbar-icon>
+      <!--Hide until backend is ready-->
+      <!--<ng-container *ngIf="isAuthenticated">
+        <mep-navbar-icon></mep-navbar-icon>
+      </ng-container>-->
       <div class="list-icon" (click)="hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
         <img
           [src]="
