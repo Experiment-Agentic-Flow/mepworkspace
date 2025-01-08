@@ -115,19 +115,13 @@
     outline: none;
 }
 
-.parallel-supply-subtext-error-old {
-    display: inline-flex;
-    flex-direction: column;
-    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-size: 0.625rem;
-    margin-top: 0.25rem;
-    color: #da212c;
-    width: 105px;
-}
-
 .parallel-supply-subtext-error {
     font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 0.625rem;
     margin-top: 0.25rem;
     color: #da212c;
+}
+
+.webkit-fill-available {
+    width: -webkit-fill-available;
 }

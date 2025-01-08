@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { Observable, takeUntil } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -22,13 +22,17 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SupplyParallelSuppliesComponent implements OnInit {
+export class SupplyParallelSuppliesComponent {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.isSingleSupplyParallelMode = true;
     this.parallelMode = "";
     this.numberInParallel$ = supplyFacade.fetchedNumberInParallel$;
     this.numberInParallelOptions$ = supplyFacade.fetchedNumberInParallelOptions$;
-    this.numberInParallel = 0;
+
+    this.supplyFacade.fetchedNumberInParallel$
+      .pipe(takeUntilDestroyed()).subscribe(noInPara => this.numberInParallel = noInPara ?? null);
+
+    this.numberInParallelOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
   }
 
   //   @Input() numberInParallel: number | undefined;
@@ -37,20 +41,13 @@ export class SupplyParallelSuppliesComponent implements OnInit {
   //   @Input() numberInParallelOptions: NumberOptions | undefined;
   numberInParallelOptions$: Observable<NumberOptions | undefined>;
 
-  numberInParallel: number | null;
+  numberInParallel: number | null = null;
 
   @Output() isValid = new EventEmitter();
 
   isSingleSupplyParallelMode: boolean;
 
   parallelMode: string;
-
-  ngOnInit(): void {
-    this.supplyFacade.fetchedNumberInParallel$
-      .pipe(takeUntilDestroyed()).subscribe(noInPara => this.numberInParallel = noInPara ?? null);
-
-    this.numberInParallelOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
-  }
 
   onAddParallelSupply(noSuppliesInPara: number | null, opts: NumberOptions): void {
     this.changeNoParallelSupplies(noSuppliesInPara, opts, 1);

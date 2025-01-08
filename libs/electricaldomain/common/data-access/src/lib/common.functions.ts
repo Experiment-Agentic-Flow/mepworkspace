@@ -163,9 +163,7 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
   var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
 
-  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} 
-  ${minComparison} ${propertyName} ${maxComparison} 
-  ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} ${minComparison} ${propertyName} ${maxComparison} ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
 };
 
 /**
