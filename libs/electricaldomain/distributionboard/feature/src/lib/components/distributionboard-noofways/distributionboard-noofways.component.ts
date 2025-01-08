@@ -24,6 +24,46 @@ export class DistributionboardNoofwaysComponent {
     this.noOfWaysOptions = distributionBoardFacade.noOfWaysOptions$;
   }
 
+  getNoOfWaysError(propertyName: string, numberOptions: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOptions);
+  }
+
+  isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
+
+    if (noOfWays === null) { return false }
+
+    return isNumberValid(noOfWays, numberOfWaysOptions, false);
+  }
+
+  onNoOfWaysEditing(noOfWays: number | null, numberOfWaysOptions: NumberOptions): void {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
+  }
+
+  onNoOfWaysEditComplete(noOfWays: number | null, numberOfWaysOptions: NumberOptions): void {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    if (noOfWays && isValidNoOfWays) {
+      this.distributionBoardFacade.updateNoOfWays(noOfWays);
+    }
+  
+    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
+  }
+
+  validating(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): boolean {
+
+    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
+
+    if(!isValidNoOfWays){
+      this.setErrors(noOfWays, noOfWaysInput);
+    }
+
+    return true;
+  }
+
   private setErrors(noOfWays: number | null, noOfWaysInput: NgModel): void {
 
     const updatedErrors: ValidationErrors = { ...(noOfWaysInput.control.errors || {}) };
@@ -41,41 +81,5 @@ export class DistributionboardNoofwaysComponent {
     }
 
     noOfWaysInput.control.setErrors(updatedErrors);
-  }
-
-  getNoOfWaysError(propertyName: string, numberOptions: NumberOptions): string {
-    return numberValidationErrorShort(propertyName, numberOptions);
-  }
-
-  isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
-
-    if (noOfWays === null) { return false }
-
-    return isNumberValid(noOfWays, numberOfWaysOptions, false);
-  }
-
-  onNoOfWaysEditing(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
-
-    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
-
-    if(!isValidNoOfWays){
-      this.setErrors(noOfWays, noOfWaysInput);
-    }
-
-    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
-  }
-
-  onNoOfWaysEditComplete(noOfWays: number | null, numberOfWaysOptions: NumberOptions, noOfWaysInput: NgModel): void {
-
-    const isValidNoOfWays = this.isNoOfWaysValid(noOfWays, numberOfWaysOptions);
-
-    if (noOfWays && isValidNoOfWays) {
-      this.distributionBoardFacade.updateNoOfWays(noOfWays);
-    }
-    else {
-      this.setErrors(noOfWays, noOfWaysInput);
-    }
-  
-    this.distributionBoardFacade.updateApplyEnable(isValidNoOfWays);
   }
 }

@@ -47,18 +47,14 @@ export class CableTemperatureUi {
     return this.isOverrideCaValid;
   }
 
-  onTempEditing(temp: number | null, tempOpts: NumberOptions, tempInput: NgModel) : void {
+  onTempEditing(temp: number | null, tempOpts: NumberOptions) : void {
 
     const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
 
-    if(!isTempValid){
-      this.setErrors(temp, tempInput);
-    }
-    
     this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
   }
 
-  onTempEditComplete(temp: number | null, tempOpts: NumberOptions, tempInput: NgModel): void {
+  onTempEditComplete(temp: number | null, tempOpts: NumberOptions): void {
     // console.log("Entered the \"onUpdateTemperature\" function");
 
     const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
@@ -67,11 +63,19 @@ export class CableTemperatureUi {
       // console.log("Called the \"setTemperature\" action");
       this.cableFacade.tempUpdated(temp);
     }
-    else {
-      this.setErrors(temp, tempInput);
-    }
   
     this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
+  }
+
+  validating(temp: number | null, tempOpts: NumberOptions, tempInput: NgModel): boolean {
+
+    const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
+
+    if (!isTempValid) {
+      this.setErrors(temp, tempInput);
+    }
+
+    return true;
   }
 
   private setErrors(temp: number | null, tempInput: NgModel): void {

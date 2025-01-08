@@ -13,18 +13,20 @@
                 type="number"
                 #noOfWaysInput="ngModel"
                 [(ngModel)]="noOfWaysSettings.ways"
-                (input)="onNoOfWaysEditing(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)" 
-                (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)"
+                (input)="onNoOfWaysEditing(noOfWaysSettings.ways, noOfWaysSettings.opts)" 
+                (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts)"
                 />
         </div>
-        @if (noOfWaysInput.errors?.['required']) {
-            <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
-        }
-        @if (noOfWaysInput.errors?.['notInteger']) {
-            <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
-        }
-        @if (noOfWaysInput.invalid) {
-            <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
+        @if (validating(noOfWaysSettings.ways, noOfWaysSettings.opts, noOfWaysInput)) {
+            @if (noOfWaysInput.errors?.['required']) {
+                <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
+            }
+            @if (noOfWaysInput.errors?.['notInteger']) {
+                <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
+            }
+            @if (noOfWaysInput.invalid) {
+                <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
+            }
         }
     </div>
 }

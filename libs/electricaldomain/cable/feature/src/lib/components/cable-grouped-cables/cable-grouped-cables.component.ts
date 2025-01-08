@@ -63,29 +63,33 @@ export class CableGroupedCablesComponent {
     return this.checkNoInGroupValid(Number(noInGroup), opts);
   }
 
-  onNoGrpdCablesEditing(noInGroup: number | null, opts: NumberOptions, noInGroupModel: NgModel): void {
+  onNoGrpdCablesEditing(noInGroup: number | null, opts: NumberOptions): void {
  
     const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
  
-    if (!isNoGrpdCablesValid) {
-      this.setErrors(noInGroup, noInGroupModel);
-    }
-  
     this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
   }
 
-  onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions, noInGroupModel: NgModel): void {
+  onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions): void {
  
     const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
  
     if (isNoGrpdCablesValid) {
       this.cableFacade.updateNoInGroup(noInGroup);
     }
-    else {
-      this.setErrors(noInGroup, noInGroupModel);
-    }
   
     this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
+  }
+
+  validating(noInGroup: number | null, opts: NumberOptions, noInGroupModel: NgModel): boolean {
+
+    const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
+
+    if (!isNoGrpdCablesValid) {
+      this.setErrors(noInGroup, noInGroupModel);
+    }
+
+    return true;
   }
 
   private setErrors(noInGroup: number | null, noInGroupModel: NgModel): void {

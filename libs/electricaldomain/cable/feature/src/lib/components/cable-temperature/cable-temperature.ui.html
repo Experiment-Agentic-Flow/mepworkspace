@@ -23,26 +23,28 @@
                         type="number"
                         #tempInput="ngModel"
                         [(ngModel)]="cableTemp.settings.temperature"
-                        (input)="onTempEditing(cableTemp.settings.temperature, cableTemp.opts.temperature, tempInput)"
-                        (change)="onTempEditComplete(cableTemp.settings.temperature, cableTemp.opts.temperature, tempInput)"
+                        (input)="onTempEditing(cableTemp.settings.temperature, cableTemp.opts.temperature)"
+                        (change)="onTempEditComplete(cableTemp.settings.temperature, cableTemp.opts.temperature)"
                         />
                 </div>
-                @if (tempInput.errors?.['required']) {
-                    <div class="sub-text error">{{t('cable.general.errors.required')}}</div>
-                }
-                @if (tempInput.errors?.['notInteger']) {
-                    <div class="sub-text error">{{t('cable.general.errors.notInteger')}}</div>
-                }
-                @if (tempInput.invalid) {
-                    <div class="sub-text error">
-                        <!-- todo: improve the error message so that the range of valid values is
-                         more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->
-                        {{
-                            t('cable.details.errors.temperature',
-                              {min: cableTemp.opts.temperature.minValue,
-                               max: cableTemp.opts.temperature.maxValue})
-                        }}
-                    </div>
+                @if (validating(cableTemp.settings.temperature, cableTemp.opts.temperature, tempInput)) {
+                    @if (tempInput.errors?.['required']) {
+                        <div class="sub-text error">{{t('cable.general.errors.required')}}</div>
+                    }
+                    @if (tempInput.errors?.['notInteger']) {
+                        <div class="sub-text error">{{t('cable.general.errors.notInteger')}}</div>
+                    }
+                    @if (tempInput.invalid) {
+                        <div class="sub-text error">
+                            <!-- todo: improve the error message so that the range of valid values is
+                             more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->
+                            {{
+                                t('cable.details.errors.temperature',
+                                  {min: cableTemp.opts.temperature.minValue,
+                                   max: cableTemp.opts.temperature.maxValue})
+                            }}
+                        </div>
+                    }
                 }
             </div>
 

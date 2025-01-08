@@ -22,8 +22,8 @@
                     #noParallelCables
                     #noParallelCablesModel="ngModel"
                     [(ngModel)]="parallelCables.setting.noInParallel"
-                    (input)="onNoParallelCableEditing(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
-                    (change)="onNoParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)"
+                    (input)="onNoParallelCableEditing(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
+                    (change)="onNoParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
                     />
 
                 <modus-button id="addParaCable" class="add-button" button-style="borderless"
@@ -31,22 +31,24 @@
                 </modus-button>
             </div>
         </div>
-        @if (noParallelCablesModel.errors?.['required']) {
-            <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
-        }
-        @if (noParallelCablesModel.errors?.['notInteger']) {
-            <div class="grp-subtext-error">{{t('cable.general.errors.notInteger')}}</div>
-        }
-        @if (noParallelCablesModel.invalid) {
-            <div class="grp-subtext-error">
-                <!-- todo: improve the error message so that the range of valid values is
-                 more explicitly stated, e.g. 15 ≤ Parallel Cables ≤ 60 -->
-                {{
-                    t('cable.grouping.errors.parallelCables',
-                      {min:parallelCables.opts.noInParallel.minValue,
-                       max:parallelCables.opts.noInParallel.maxValue})
-                }}
-            </div>
+        @if (validating(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)) {
+            @if (noParallelCablesModel.errors?.['required']) {
+                <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
+            }
+            @if (noParallelCablesModel.errors?.['notInteger']) {
+                <div class="grp-subtext-error">{{t('cable.general.errors.notInteger')}}</div>
+            }
+            @if (noParallelCablesModel.invalid) {
+                <div class="grp-subtext-error">
+                    <!-- todo: improve the error message so that the range of valid values is
+                     more explicitly stated, e.g. 15 ≤ Parallel Cables ≤ 60 -->
+                    {{
+                        t('cable.grouping.errors.parallelCables',
+                          {min:parallelCables.opts.noInParallel.minValue,
+                           max:parallelCables.opts.noInParallel.maxValue})
+                    }}
+                </div>
+            }
         }
 
         <modus-checkbox class="grouping-checkbox" label="{{t('cable.grouping.spacedMoreThan')}}" #isSpacedMoreThanTwo
