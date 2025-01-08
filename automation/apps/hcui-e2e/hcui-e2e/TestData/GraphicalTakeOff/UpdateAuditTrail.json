@@ -262,5 +262,49 @@
     "Origin": "Manual",
     "Source": "Trade Service",
     "Measure": "L"
+  },
+  //11 Count based assembly updated count and WBS in duplicate panel
+  {
+    "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "MeasureType": "Count Based",
+    "Quantity": "10.00",
+    "Area": "Area 1",
+    "Price": "778.81",
+    "Labor": "1.540",
+    "Drawing": "SinglePage",
+    "Count": "10.00",
+    "Length": "",
+    "TotalPrice": "7,788.14",
+    "TotalLabor": "15.400",
+    "Measure": "C"
+  },
+  //12 Length based assembly updated length and drawing in duplicate panel
+  {
+    "ItemDescription": "2 x 3\" EB Duct Bank",
+    "MeasureType": "Length Based",
+    "Quantity": "12.45",
+    "Price": "117.98",
+    "Labor": "0.084",
+    "Drawing": "SinglePage",
+    "Length": "12.45",
+    "TotalPrice": "1,468.87",
+    "TotalLabor": "1.046",
+    "Measure": "L"
+  },
+  //13 Length and count assembly update in duplicate panel
+  {
+    "ItemDescription": "3\/4\" PVC in Trench 6 #12 THHN Copper",
+    "MeasureType": "Length Based",
+    "Quantity": "12.45",
+    "Price": "26.87",
+    "Labor": "0.455",
+    "Drawing": "SinglePage",
+    "Length": "12.45",
+    "Count": "10.00",
+    "TotalPrice": "314.13",
+    "TotalLabor": "4.730",
+    "Origin": "Manual",
+    "Source": "Trimble Assemblies",
+    "Measure": ""
   }
 ]

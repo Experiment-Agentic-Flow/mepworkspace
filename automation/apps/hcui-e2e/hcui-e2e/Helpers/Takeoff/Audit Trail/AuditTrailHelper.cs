@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
@@ -5,8 +6,10 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
@@ -111,6 +114,15 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
 
+    public void DuplicateItem()
+    {
+      _auditTrailPage.ClickDuplicateTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("xlarge");
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+    }
+
     public void EditCountAndLengthQuantityFromAuditTrail(string countQuantity, string lengthQuantity, int index)
     {
       _contentSearchPage.ClickAuditTrailLink();
@@ -189,6 +201,52 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing, 2);
     }
 
+    public void VerifyMultipleDuplicateRowsWithEditedCountAndWbs(List<EstimateLineItemData> auditTrailDataList)
+    {
+      for (int index = 0; index < auditTrailDataList.Count; index++)
+      {
+        Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+        Assert.Equal(auditTrailDataList[index].Area, _auditTrailPage.ReturnTextForArea(index));
+        Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+        Assert.Equal(auditTrailDataList[index].Count, _auditTrailPage.ReturnTextForCount(index));
+        Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
+        Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
+        Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+        Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+      }
+    }
+
+    public void VerifyMultipleDuplicateRowsWithEditedLengthAndCount(List<EstimateLineItemData> auditTrailDataList)
+    {
+      for (int index = 0; index < auditTrailDataList.Count; index++)
+      {
+        Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+        Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+        Assert.Equal(auditTrailDataList[index].Length, _auditTrailPage.ReturnTextForLength(index));
+        Assert.Equal(auditTrailDataList[index].Count, _auditTrailPage.ReturnTextForCount(index));
+        Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
+        Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
+        Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+        Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+
+      }
+    }
+
+    public void VerifyMultipleDuplicateRowsWithEditedLengthAndDrawing(List<EstimateLineItemData> auditTrailDataList)
+    {
+      for (int index = 0; index < auditTrailDataList.Count; index++)
+      {
+        Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
+        Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+        Assert.Equal(auditTrailDataList[index].Length, _auditTrailPage.ReturnTextForLength(index));
+        Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
+        Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
+        Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
+        Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
+
+      }
+    }
+
     public void VerifyRowInTheAuditTrailGrid(EstimateLineItemData estimateLineItemDataList)
     {
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
@@ -196,15 +254,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItemDataList, 0);
       _projectHelper.DeleteAllProjects();
-    }
-
-    public void DuplicateItem()
-    {
-      _auditTrailPage.ClickDuplicateTakeoffButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("xlarge");
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.IsGreenToastDisplayed();
     }
   }
 }
