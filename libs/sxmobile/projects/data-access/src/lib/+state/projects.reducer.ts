@@ -15,6 +15,8 @@ import {
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import * as projectsActions from './projects.actions';
 import { isEqual } from 'lodash';
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
+import { FilterItemState } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -39,6 +41,7 @@ export interface SxmobileProjectsState {
   purchaseLists: Paginated<PurchaseList>;
   products: PaginatedProducts<ProductItem>;
   facets: Facets;
+  filterState: FilterItemState[];
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
@@ -52,6 +55,11 @@ export interface SxmobileProjectsState {
 export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: SxmobileProjectsState;
 }
+
+const initialFilterState = Object.keys(FilterType).map(() => ({
+  type: null,
+  shouldUpdate: true,
+}));
 
 export const initialState: SxmobileProjectsState = {
   projectBreadcrumbs: [],
@@ -99,11 +107,13 @@ export const initialState: SxmobileProjectsState = {
     material: [],
     size: [],
     manufacturer: [],
+    itemType: [],
   },
+  filterState: initialFilterState,
   activeMainRoute: null,
 };
 
-export const mapFacets = (facets: FacetsItem[], active: boolean) =>
+export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
   facets
     ?.filter((item: FacetsItem) => item.name)
     .map((item: FacetsItem, index: number) => ({
@@ -228,13 +238,31 @@ export const projectsReducer = createReducer(
     ...state,
     searchText: initialState.searchText,
   })),
-  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => ({
-    ...state,
-    facets: {
-      ...state.facets,
-      [dropdownId]: items,
-    },
-  })),
+  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => {
+    const filterState = [...state.filterState];
+    const index = filterState.findIndex((item) => item.type === dropdownId);
+    let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
+    if (index === -1) {
+      filterState[nextAvailableIndex] = {
+        ...filterState[nextAvailableIndex],
+        type: dropdownId,
+      };
+    }
+    for (let i = 0; i < filterState.length; i++) {
+      if (filterState[i].type) {
+        const shouldUpdate = index === -1 ? (i > nextAvailableIndex) : (i > index);
+        filterState[i] = { ...filterState[i], shouldUpdate };
+      }
+    }
+    return {
+      ...state,
+      facets: {
+        ...state.facets,
+        [dropdownId]: items,
+      },
+      filterState,
+    };
+  }),
   on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
     ...state,
     facets: {
@@ -250,29 +278,20 @@ export const projectsReducer = createReducer(
     selectedProduct: product,
   })),
   on(projectsActions.loadProductsSuccess, (state, action) => {
-    let commodity;
-    let material;
-    let size;
-    let manufacturer;
-    if (action.updateFacets.updateCommodity) {
-      commodity = mapFacets(action.products?.facets?.commodity, true);
+    const facets = { ...state.facets };
+    const filterTypes = Object.values(FilterType);
+    const initialLoad = state.filterState.every(item => item.type === null);
+    if (initialLoad) {
+      filterTypes.forEach(filterType => {
+        facets[filterType] = mapFacets(action.products?.facets[filterType]);
+      });
     } else {
-      commodity = state.facets?.commodity;
-    }
-    if (action.updateFacets.updateMaterial) {
-      material = mapFacets(action.products?.facets?.material, true);
-    } else {
-      material = state.facets?.material;
-    }
-    if (action.updateFacets.updateSize) {
-      size = mapFacets(action.products?.facets?.size, true);
-    } else {
-      size = state.facets?.size;
-    }
-    if (action.updateFacets.updateManufacturer) {
-      manufacturer = mapFacets(action.products?.facets?.manufacturer, true);
-    } else {
-      manufacturer = state.facets?.manufacturer;
+      filterTypes.forEach(filterType => {
+        const filter = state.filterState.find(item => item.type === filterType);
+        if (!filter) {
+          facets[filterType] = mapFacets(action.products?.facets[filterType]);
+        }
+      });
     }
     return {
       ...state,
@@ -284,12 +303,19 @@ export const projectsReducer = createReducer(
             ? action.products?.items ?? []
             : [...state.products.items, ...(action.products?.items ?? [])],
       },
-      facets: {
-        commodity,
-        material,
-        size,
-        manufacturer,
-      },
+      facets,
+    };
+  }),
+  on(projectsActions.updateChildFiltersSuccess, (state, action) => {
+    const facets = { ...state.facets };
+    const previouslyApplied = facets[action.filterType];
+    facets[action.filterType] = mapFacets(action.products?.facets[action.filterType]).map(item => {
+      const active = previouslyApplied.find(i => i.value === item.value)?.active;
+      return active ? {...item, active} : item;
+    });
+    return {
+      ...state,
+      facets
     };
   }),
   on(projectsActions.refreshProducts, (state) => ({
@@ -315,11 +341,12 @@ export const projectsReducer = createReducer(
   on(projectsActions.clearAllFilters, (state, action) => ({
     ...state,
     facets: {
-      ...state?.facets,
-      commodity: state?.facets?.commodity?.map((item) => (!item.active ? { ...item, active: true } : item)),
-      material: state?.facets?.material?.map((item) => (!item.active ? { ...item, active: true } : item)),
-      size: state?.facets?.size?.map((item) => (!item.active ? { ...item, active: true } : item)),
-      manufacturer: state?.facets?.manufacturer?.map((item) => (!item.active ? { ...item, active: true } : item)),
+      commodity: state?.facets?.commodity?.map((item) => ({ ...item, active: false })),
+      material: state?.facets?.material?.map((item) => ({ ...item, active: false })),
+      size: state?.facets?.size?.map((item) => ({ ...item, active: false })),
+      manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
+      itemType: state?.facets?.itemType?.map((item) => ({ ...item, active: false })),
     },
+    filterState: initialState.filterState,
   }))
 );

@@ -17,7 +17,7 @@ import { FeatureFlagsFacade } from './feature-flags.facade';
 describe('FeatureFlagsEffects', () => {
   let actions$: Observable<any>;
   let featureFlagsService: MepFeatureService;
-  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_LMP', 'TruEst_HVAC']
+  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_HVAC']
   const applicationSpecificFeatureFlags: string[] = ['TruEst_UKLicense']
   const expectedFeatureFlagData = { TruEst_UKLicense: true } as FeatureToggleData;
 
@@ -143,14 +143,13 @@ describe('FeatureFlagsEffects', () => {
 
   describe('loadFeatureFlagsByGroups$', () => {
     it('should get feature flags for every group and combine them (flag is on if provided by at least one group) for application specific feature flags', () => {
-      const regionResponse = ['TruEst_UKLicense', 'TruEst_LineItemAttachments'];
+      const regionResponse = ['TruEst_UKLicense'];
       const customerIdResponse = ['TruEst_UKLicense', 'SX_DEV_CreateBOM', 'TruEst_HVAC'];
       const expectedResponse = {
         TruEst_UKLicense: true,
-        TruEst_LineItemAttachments: true,
         TruEst_HVAC: true
       } as FeatureToggleData;
-      const applicationFeatureFlags = ['TruEst_UKLicense', 'TruEst_HVAC', 'TruEst_LineItemAttachments'];
+      const applicationFeatureFlags = ['TruEst_UKLicense', 'TruEst_HVAC'];
       const region = 'US';
       const customerId = 'test-customer-id';
       jest.spyOn(featureFlagsService, 'getFeatureFlagsByGroup').mockImplementation((group) => {
