@@ -61,14 +61,14 @@ export class SupplyParallelSuppliesComponent implements OnInit {
   }
 
   changeNoParallelSupplies(noSuppliesInPara: number | null, opts: NumberOptions, adjustment: number): void {
-    if (noSuppliesInPara === null){
-      return;
-    }
+    let newNoSuppliesInPara: number = 0;
 
-    const newNoSuppliesInPara = noSuppliesInPara + adjustment;
+    if (noSuppliesInPara !== null){
+      newNoSuppliesInPara = noSuppliesInPara + adjustment;
 
-    if (!this.isNoInParallelValid(newNoSuppliesInPara, opts)) {
-      return;
+      if (!this.isNoInParallelValid(newNoSuppliesInPara, opts)) {
+        return;
+      }
     }
 
     this.numberInParallel = newNoSuppliesInPara;
@@ -126,6 +126,9 @@ export class SupplyParallelSuppliesComponent implements OnInit {
   }
 
   isNoInParallelValid(noSuppliesInPara: number, opts: NumberOptions): boolean {
+    if (noSuppliesInPara === 0) {
+      return true;
+    }
     return isNumberValid(noSuppliesInPara, opts);
   }
 }

@@ -1,6 +1,6 @@
 @let numberInParallelOptions = (numberInParallelOptions$ | async) ?? null;
 @if (numberInParallelOptions) {
-    <div style="display: flex; align-items: flex-start; gap: 8px; align-self: stretch;" *transloco="let t">
+    <div class="parallel-supplies-block" *transloco="let t">
         <div class="parallel-supplies-label-container">
             <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
         </div>
@@ -27,8 +27,21 @@
                     (buttonClick)="onAddParallelSupply(numberInParallel, numberInParallelOptions)">
                 </modus-button>
             </div>
-            <label *ngIf="((numberInParallel === null) || !isNoInParallelValid(numberInParallel, numberInParallelOptions))" 
-                class="parallel-supply-subtext-error">{{t('supply.parallelSupplies.error')}}</label>
+            @if (noSuppliesInParaModel.invalid) {
+                <div class="parallel-supplies-input-validation-container">
+                    @if (noSuppliesInParaModel.errors?.['required']) {
+                        <div class="parallel-supply-subtext-error">{{t('supply.general.errors.required')}}</div>
+                    }
+                    @if (noSuppliesInParaModel.errors?.['notInteger']) {
+                        <div class="parallel-supply-subtext-error">{{t('supply.general.errors.notInteger')}}</div>
+                    }
+                    <div class="parallel-supply-subtext-error">
+                        <!-- todo: normalise the error message so that the range of valid values is
+                         stated something like this: 0 ≤ Parallel Supplies ≤ 20 -->
+                         {{t('supply.parallelSupplies.error')}}
+                    </div>
+                </div>
+            }
         </div>
     </div>
 }
