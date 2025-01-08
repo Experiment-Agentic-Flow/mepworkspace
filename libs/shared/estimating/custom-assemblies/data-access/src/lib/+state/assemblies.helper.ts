@@ -21,6 +21,12 @@ export class AssembliesHelper {
         labor: matchedTopazItem.laborHours ?? 0,
         priceUnit: matchedTopazItem.priceQuantity ?? 1,
         laborUnit: matchedTopazItem.laborQuantity ?? 1,
+        catalogNumber: matchedTopazItem.catalogNumber,
+        manufacturerName: matchedTopazItem.manufacturerName,
+        installationType: matchedTopazItem.installationType,
+        color: matchedTopazItem.color,
+        material: matchedTopazItem.material,
+        finish: matchedTopazItem.finish,
       };
     });
     return assemblyItems;
@@ -42,6 +48,12 @@ export class AssembliesHelper {
         labor: matchingContentItem.itemProps.laborHours,
         priceUnit: matchingContentItem.itemProps.priceQuantity,
         laborUnit: matchingContentItem.itemProps.laborQuantity,
+        catalogNumber: matchingContentItem.itemProps.catalogNumber,
+        manufacturerName: matchingContentItem.itemProps.manufacturer,
+        installationType: null,
+        color: null,
+        material: matchingContentItem.itemProps.material,
+        finish: null,
       };
     });
     return modifiedItems;

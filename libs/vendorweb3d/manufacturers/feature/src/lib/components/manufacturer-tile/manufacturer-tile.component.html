@@ -2,7 +2,17 @@
   <div class="manufacturer-tile">
     <div class="manufacturer-logo">
       <ng-container *ngIf="logo; else emptyImage">
-        <img [src]="logo" appImageFallback="{{DEFAULT_IMAGE}}" alt="{{ name }}" />
+        <ng-container *ngIf="!isLogoLoaded">
+          <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
+        </ng-container>
+
+        <ng-container>
+          <img [src]="logo"
+               appImageFallback="{{ DEFAULT_IMAGE }}"
+               alt="{{ name }}"
+               [ngClass]="{'hide-logo': !isLogoLoaded}"
+               (load)="isLogoLoaded = true" />
+        </ng-container>
       </ng-container>
 
       <ng-template #emptyImage>

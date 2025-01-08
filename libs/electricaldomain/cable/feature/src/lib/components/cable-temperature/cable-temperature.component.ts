@@ -1,10 +1,10 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { CableEntity, CableThermalProperties, CableThermalPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
-import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
-import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
-import { setTemperature, setOverrideCa, setShouldOverrideCa } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
+import { Store } from '@ngrx/store';
+import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
+import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { setOverrideCa, setShouldOverrideCa, setTemperature } from "../../../../../data-access/src/lib/+state/cable.actions";
+import { CableEntity, CableThermalProperties, CableThermalPropertiesOptions } from "../../../../../data-access/src/lib/+state/cable.models";
 
 @Component({
   selector: 'mep-cable-temperature',
@@ -113,6 +113,6 @@ export class CableTemperatureComponent implements OnInit {
   }
 
   numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+    return `numberValidationError with arguments: ${propertyName}, ${includePropertyMeasurementUnit}, ${propertyMeasurementUnit}, ${JSON.stringify(numberOptions)}`;
   }
 }

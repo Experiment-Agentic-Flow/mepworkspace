@@ -1,9 +1,10 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoService } from '@ngneat/transloco';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 defineCustomElements()
 
@@ -19,10 +20,15 @@ defineCustomElements()
 export class OverrideButtonsComponent {
 
   @Input() shouldOverride! : boolean;
-  @Input() lockBtnToolTip: string = "Auto";
-  @Input() unlockBtnToolTip: string = "Manual";
+  @Input() lockBtnToolTip: string | undefined | null;
+  @Input() unlockBtnToolTip: string | undefined | null;
 
   @Output() updateOverride: EventEmitter<boolean> = new EventEmitter();
+
+  constructor(translocoService: TranslocoService) {
+    this.lockBtnToolTip = this.lockBtnToolTip ?? translocoService.translate("common.overrideButtons.auto");
+    this.unlockBtnToolTip = this.unlockBtnToolTip ?? translocoService.translate("common.overrideButtons.manual");
+  }
 
   onUpdateOverride(overrideValue: boolean): void {
     this.updateOverride.emit(overrideValue);

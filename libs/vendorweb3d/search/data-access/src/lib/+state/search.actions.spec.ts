@@ -70,6 +70,13 @@ describe('Search Actions', () => {
     const action = SearchActions.loadProductsSuccess({
       products: PRODUCTS_PAGINATED_OBJECT,
       mode: SearchLoadTypes.New,
+      filters: {
+        categories: [],
+        manufacturers: [],
+        materials: [],
+        installTypes: [],
+        productTypes: [],
+      },
     });
 
     expect(action.type).toBe('[Search] Load Products Success');
@@ -94,24 +101,6 @@ describe('Search Actions', () => {
     const action = SearchActions.setGridColumnCount({ count: gridColumnCount });
     expect(action.type).toBe('[Search] Grid Column Count');
     expect(action.count).toBe(gridColumnCount);
-  });
-
-  it('should create loadFiltersData action', () => {
-    const action = SearchActions.loadFiltersData();
-    expect(action.type).toBe('[Filters] Load Filters Data');
-  });
-
-  it('should create loadFiltersDataSuccess action with payload', () => {
-    const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
-    expect(action.type).toBe('[Filters] Load Filters Data Success');
-    expect(action.filters).toEqual(FILTERS_DATA_MOCK);
-  });
-
-  it('should create loadFiltersDataFailure action with payload', () => {
-    const errorMessage = 'Error loading data';
-    const action = SearchActions.loadFiltersDataFailure({ errorMessage });
-    expect(action.type).toBe('[Filters] Load Filters Data Failure');
-    expect(action.errorMessage).toBe(errorMessage);
   });
 
   it('should set filters state action with payload', () => {

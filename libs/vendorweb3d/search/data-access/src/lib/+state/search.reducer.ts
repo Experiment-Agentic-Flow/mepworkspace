@@ -32,6 +32,13 @@ export const initialState: Vendorweb3dSearchState = {
   selectedSchedule: { path: '', schedulePath: '' },
   toggleTreeView: false,
   products: {
+    facets: {
+      categories: [],
+      manufacturers: [],
+      materials: [],
+      installTypes: [],
+      productTypes: [],
+    },
     items: [],
     itemCount: null,
     totalPages: null,
@@ -80,6 +87,7 @@ export const searchReducer = createReducer(
   }),
   on(searchActions.loadProductsSuccess, (state, action) => ({
     ...state,
+    filtersData: action.filters ? action.filters : state.filtersData,
     products: {
       ...action.products,
       loading: false,
@@ -111,9 +119,5 @@ export const searchReducer = createReducer(
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,
     filtersState: filtersState,
-  })),
-  on(searchActions.loadFiltersDataSuccess, (state, { filters }) => ({
-    ...state,
-    filtersData: filters,
   }))
 );

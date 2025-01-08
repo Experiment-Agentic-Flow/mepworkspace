@@ -33,23 +33,58 @@ export const initialProjectState: ProjectState = {
 const reducer = createReducer(
   initialProjectState,
   on(ProjectActions.initPage, (state) => ({...state, loaded: false, error: null})),
-  on(ProjectActions.initializeProject,(state) => ({...state, loaded: false, error: null})),
-  on(ProjectActions.initializeProjectSuccess,(state, {projectId, project}) =>({...state, 
-                                                                    loaded: true, 
-                                                                    projectId: projectId,                                                                
-                                                                    project: project})),
-  on(ProjectActions.initializeProjectFailure, (state, {error}) => ({...state, error: error, loaded: true})),
-
+  on(ProjectActions.initializeProject, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
+    projectId: undefined,
+    project: undefined
+  })),
+  on(ProjectActions.initializeProjectSuccess, (state, { projectId, project }) => ({
+    ...state,
+    loaded: true,
+    error: null,
+    projectId: projectId,
+    project: project
+  })),
+  on(ProjectActions.initializeProjectFailure, (state, {error}) => ({
+    ...state,
+    loaded: true,
+    error: error,
+    projectId: undefined,
+    project: undefined
+  })),
   on(ProjectActions.initializeMyProjects,(state) => ({...state, myProjectsLoaded: false, error: null})),
-  on(ProjectActions.initializeMyProjectsSuccess,(state, {projectIds}) =>({...state, 
-                                                                    myProjectsLoaded: true, 
-                                                                    myProjectIds: projectIds})),
+  on(ProjectActions.initializeMyProjectsSuccess, (state, { projectIds }) => ({
+    ...state,
+    myProjectsLoaded: true,
+    myProjectIds: projectIds
+  })),
   on(ProjectActions.initializeMyProjectsFailure, (state, {error}) => ({...state, error: error, myProjectsLoaded: true})),
   
   on(ProjectActions.initializeProjectCalculation,(state) => ({...state, calcsLoaded: false, error: null})),
-  on(ProjectActions.initializeProjectCalculationSuccess,(state, {projectId, projectCalculation}) =>({...state, 
+
+  on(ProjectActions.requestCalculate,(state) =>({
+    ...state, 
+    calcsLoaded: false,
+    error: null,
+    projectCalculation: undefined
+  })),
+
+  on(ProjectActions.initializeProjectCalculationSuccess,(state, { projectCalculation }) =>({
+    ...state, 
     calcsLoaded: true,
-    projectCalculation: projectCalculation})),
+    error: null,
+    projectCalculation: projectCalculation
+  })),
+
+  on(ProjectActions.initializeProjectCalculationFailure, (state, { error }) => ({
+    ...state,
+    calcsLoaded: false,
+    error: `Get Calculations Failure: ${error}`,
+    projectCalculation: undefined
+  })),
+
   on(ProjectActions.deleteProjectSuccess, (state, {projectId}) => {
       if (state.myProjectIds != null && state.myProjectIds.includes(projectId)){
         var projIds = state.myProjectIds.filter(p => p !== projectId);

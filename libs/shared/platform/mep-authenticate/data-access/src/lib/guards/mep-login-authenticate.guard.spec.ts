@@ -12,8 +12,8 @@ describe('MepLoginAuthenticateGuard', () => {
 
   beforeEach(() => {
     mepAuthenticateFacade = {
-      authorize: jasmine.createSpy('MepAuthenticateFacade.authorize'),
-      login: jasmine.createSpy('MepAuthenticateFacade.login'),
+      authorize: jest.fn(),
+      login: jest.fn(),
     };
 
     TestBed.configureTestingModule({

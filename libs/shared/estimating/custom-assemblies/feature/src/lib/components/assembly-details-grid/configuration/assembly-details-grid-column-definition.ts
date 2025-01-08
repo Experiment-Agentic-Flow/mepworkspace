@@ -149,6 +149,66 @@ export class AssemblyDetailsGridColumnDefinition {
     });
   }
 
+  catalogNumber = createColumnOptions({
+    dataField: 'catalogNumber',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.catalogNumber'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  manufacturerName = createColumnOptions({
+    dataField: 'manufacturerName',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.manufacturerName'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  installationType = createColumnOptions({
+    dataField: 'installationType',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.installationType'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  color = createColumnOptions({
+    dataField: 'color',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.color'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  material = createColumnOptions({
+    dataField: 'material',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.material'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  finish = createColumnOptions({
+    dataField: 'finish',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.finish'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
   getQuantityValidations() {
     let validationRules = [];
     validationRules.push(
@@ -202,7 +262,7 @@ export class AssemblyDetailsGridColumnDefinition {
   };
 
   private updateSanitizedProps(newData, rowData, key) {
-    /* 
+    /*
         If user wants to change modified data which is done during import process.
         After modification application should not show sanitized notification on UI
     */

@@ -15,6 +15,7 @@ import { EventInfo } from 'devextreme/events';
 import dxDataGrid, { SelectionChangedInfo } from 'devextreme/ui/data_grid';
 import { take } from 'rxjs/operators';
 import { LayerTemplatesComponent } from './layer-templates.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('LayerTemplatesComponent', () => {
   let component: LayerTemplatesComponent;
@@ -209,7 +210,7 @@ describe('LayerTemplatesComponent', () => {
       const args = { selectedRowsData } as EventInfo<dxDataGrid> & SelectionChangedInfo;
       component.mepGrid.gridOptions.onSelectionChanged(args);
 
-      (dialogService.deleteConfirmation as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+      (dialogService.deleteConfirmation as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
       const deleteButton = component.mepGrid.gridOptions.toolbarOptions.items.find(
         (x) => x.template === 'deleteAction'
       );
@@ -226,7 +227,7 @@ describe('LayerTemplatesComponent', () => {
 
       component.mepGrid.gridOptions.onSelectionChanged(args);
 
-      (dialogService.deleteConfirmation as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+      (dialogService.deleteConfirmation as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
       const deleteButton = component.mepGrid.gridOptions.toolbarOptions.items.find(
         (x) => x.template === 'deleteAction'
       );
@@ -251,7 +252,7 @@ describe('LayerTemplatesComponent', () => {
 
       component.mepGrid.gridOptions.onSelectionChanged(args);
 
-      (dialogService.deleteConfirmation as jasmine.Spy).and.returnValue({ afterClosed$: of(false) });
+      (dialogService.deleteConfirmation as jest.Mock).mockReturnValue({ afterClosed$: of(false) });
       const deleteBUtton = component.mepGrid.gridOptions.toolbarOptions.items.find(
         (x) => x.template === 'deleteAction'
       );
