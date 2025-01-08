@@ -71,10 +71,10 @@ describe('ProjectsComponent', () => {
   describe('onRowDblClick', () => {
     it('should call selectProject on the projectsFacade and navigate to {projectId}/estimates', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectProject = jasmine.createSpy('selectProject');
+      projectsFacade.selectProject = jest.fn();
 
       const routerStub = <Router>TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigateByUrl');
+      const routeSpy = jest.spyOn(routerStub, 'navigateByUrl').mockImplementation();
       const expected = 'test';
       const fakeEvent = { data: { id: expected } };
       createComponent();
@@ -89,7 +89,7 @@ describe('ProjectsComponent', () => {
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
-      const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
+      const clearSelectedProjectUsersSpy = jest.spyOn(projectsFacade, 'clearSelectedProjectUsers').mockImplementation();
       createComponent();
       component.projectsGrid = <SharedProjectsComponent>{ isManageProjectPopUpVisible: true };
 
@@ -116,7 +116,7 @@ describe('ProjectsComponent', () => {
       const result = component.toolbarItems;
 
       expect(result.length).toEqual(1);
-      expect(result[0]).toEqual(jasmine.objectContaining(expectedToolbarItems[0]));
+      expect(result[0]).toEqual(expect.objectContaining(expectedToolbarItems[0]));
     });
 
     it('should not set the toolbar items when LC_AllJobsPage FF is true', () => {
@@ -132,12 +132,12 @@ describe('ProjectsComponent', () => {
 
     it(`should set "${NO_PROJECT}" in state when click on button "Jobs without projects"`, () => {
       const projectsFacade: ProjectsFacade = TestBed.inject(ProjectsFacade);
-      const selectProjectSpy = spyOn(projectsFacade, 'selectProject');
+      const selectProjectSpy = jest.spyOn(projectsFacade, 'selectProject');
       createComponent();
 
       component.toolbarItems[0].itemClicked({});
 
-      expect(selectProjectSpy).toHaveBeenCalledOnceWith(NO_PROJECT);
+      expect(selectProjectSpy).toHaveBeenCalledExactlyOnceWith(NO_PROJECT);
     });
   });
 });
