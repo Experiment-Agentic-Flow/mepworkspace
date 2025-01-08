@@ -13,10 +13,10 @@ import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufac
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import {
-  CATEGORIES_PAGE_SIDE_DEFAULT,
-  CATEGORIES_PAGE_SIDE_ULTRA,
-  MANUFACTURERS_PAGE_SIDE_DEFAULT,
-  MANUFACTURERS_PAGE_SIDE_ULTRA,
+  CATEGORIES_PAGE_SIZE_DEFAULT,
+  CATEGORIES_PAGE_SIZE_ULTRA,
+  MANUFACTURERS_PAGE_SIZE_DEFAULT,
+  MANUFACTURERS_PAGE_SIZE_ULTRA,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -98,7 +98,7 @@ describe('HomePageComponent', () => {
     jest.spyOn(component, 'setPageSize');
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 2560 });
     component.ngOnInit();
-    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIDE_ULTRA, CATEGORIES_PAGE_SIDE_ULTRA);
+    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
   });
 
   it('should not call method set page size', () => {
@@ -120,7 +120,7 @@ describe('HomePageComponent', () => {
     window.dispatchEvent(resizeEvent);
     jest.advanceTimersByTime(400);
 
-    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIDE_DEFAULT, CATEGORIES_PAGE_SIDE_DEFAULT);
+    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
     expect(component.loadItems).toHaveBeenCalled();
 
     jest.useRealTimers();
@@ -138,7 +138,7 @@ describe('HomePageComponent', () => {
     window.dispatchEvent(resizeEvent);
     jest.advanceTimersByTime(400);
 
-    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIDE_ULTRA, CATEGORIES_PAGE_SIDE_ULTRA);
+    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
     expect(component.loadItems).toHaveBeenCalled();
 
     jest.useRealTimers();
