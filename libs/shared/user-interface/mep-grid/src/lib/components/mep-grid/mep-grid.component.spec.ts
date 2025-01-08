@@ -2069,21 +2069,21 @@ describe('MEPGridComponent', () => {
             name: 'columnA',
             showInColumnChooser: true,
             visible: true,
-            canHide: true
+            allowHiding: true
           },
           {
             caption: '',
             name: 'columnB',
             showInColumnChooser: true,
             visible: true,
-            canHide: true
+            allowHiding: true
           },
           {
             caption: '',
             name: 'columnC',
             showInColumnChooser: true,
             visible: true,
-            canHide: false
+            allowHiding: false
           },
         ];
         component.dxGridElementRef = {
