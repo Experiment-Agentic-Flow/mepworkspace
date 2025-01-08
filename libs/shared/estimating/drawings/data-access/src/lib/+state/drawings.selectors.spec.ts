@@ -96,7 +96,6 @@ describe('Drawings Selectors', () => {
 
         ],
         totalDrawingsToConvert: 20,
-        recentlyUploadedDrawingNames: ['drawing-1', 'drawing-id-7'],
       } as DrawingsState,
       [PROJECTS_FEATURE_KEY]: {
         projects: [
@@ -392,12 +391,6 @@ describe('Drawings Selectors', () => {
       }
 
     ]);
-  });
-
-  it("getRecentlyUploadedDrawingNames() should return the current 'recentlyUploadedDrawingNames' value", () => {
-    const result = drawingsQuery.getRecentlyUploadedDrawingNames(storeState);
-
-    expect(result).toEqual(['drawing-1', 'drawing-id-7']);
   });
 
   it("getDrawingsRealigned() should return the current 'drawingsRealigned' status", () => {

@@ -71,7 +71,6 @@ export interface DrawingsState {
   convertingList: Partial<Drawing>[];
   totalDrawingsToConvert: number;
   drawingsConverted: ConvertedDrawingStatus[];
-  recentlyUploadedDrawingNames: string[];
   /**
    * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
    */
@@ -103,7 +102,6 @@ export const initialState: DrawingsState = {
   convertingList: [],
   drawingsConverted: [],
   totalDrawingsToConvert: 0,
-  recentlyUploadedDrawingNames: [],
   drawingsList: [],
   previousSelectedIds: [],
   nextSelectedIds: [],
@@ -135,7 +133,6 @@ const reducer = createReducer(
       convertingList: [],
       drawingsConverted: [],
       totalDrawingsToConvert: 0,
-      recentlyUploadedDrawingNames: [],
     };
 
     // restore initial values for keys that are not already in state
@@ -214,7 +211,6 @@ const reducer = createReducer(
   on(convertDrawings, (state, action) => ({
     ...state,
     totalDrawingsToConvert: action.totalDrawingsToConvert + state.totalDrawingsToConvert,
-    recentlyUploadedDrawingNames: action.fileNames,
   })),
   on(resetTotalDrawingsToConvert, (state) => {
     if (state.drawingsConverted.length === state.totalDrawingsToConvert) {
@@ -246,7 +242,6 @@ const reducer = createReducer(
     ...state,
     totalDrawingsToConvert: 0,
     drawingsConverted: [],
-    recentlyUploadedDrawingNames: [],
   })),
   on(loadDrawings, (state) => ({
     ...state,

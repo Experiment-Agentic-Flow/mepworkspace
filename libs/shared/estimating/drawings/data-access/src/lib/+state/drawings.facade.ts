@@ -155,8 +155,6 @@ export class DrawingsFacade {
 
   drawingsConverted$ = this.store.select(drawingsQuery.getDrawingsConverted);
 
-  recentlyUploadedDrawingNames = toSignal(this.store.select(drawingsQuery.getRecentlyUploadedDrawingNames));
-
   activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
     drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
   );
@@ -171,8 +169,7 @@ export class DrawingsFacade {
     estimateId: string
   ) {
     this.store.dispatch(resetDrawingsConverted());
-    const fileNames = files.map(file => file.fileName);
-    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length, fileNames }));
+    this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
 
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;

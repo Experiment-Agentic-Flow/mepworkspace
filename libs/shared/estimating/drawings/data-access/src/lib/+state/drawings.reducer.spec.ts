@@ -287,12 +287,9 @@ describe('Drawings Reducer', () => {
 
           ],
           totalDrawingsToConvert: 22,
-          recentlyUploadedDrawingNames: ['drawing-1']
         };
 
-        const result = drawingsReducer(<any>state, convertDrawings(
-          { totalDrawingsToConvert: 5, fileNames: ['drawing-3', 'drawing-4', 'drawing-5', 'drawing-6', 'drawing-7'] }
-        ));
+        const result = drawingsReducer(<any>state, convertDrawings({ totalDrawingsToConvert: 5 }));
 
         expect(result.drawingsConverted).toEqual([
           {
@@ -306,7 +303,6 @@ describe('Drawings Reducer', () => {
 
         ]);
         expect(result.totalDrawingsToConvert).toEqual(27);
-        expect(result.recentlyUploadedDrawingNames).toEqual(['drawing-3', 'drawing-4', 'drawing-5', 'drawing-6', 'drawing-7']);
       });
     });
 
@@ -436,12 +432,10 @@ describe('Drawings Reducer', () => {
 
           ],
           totalDrawingsToConvert: 2,
-          recentlyUploadedDrawingNames: ['drawing-1']
         };
         const result = drawingsReducer(<any>state, dismissFailedConversionSummary());
         expect(result.drawingsConverted).toEqual([]);
         expect(result.totalDrawingsToConvert).toEqual(0);
-        expect(result.recentlyUploadedDrawingNames).toEqual([]);
       });
     });
 

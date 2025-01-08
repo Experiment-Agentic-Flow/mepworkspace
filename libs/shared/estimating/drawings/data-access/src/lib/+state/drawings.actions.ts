@@ -160,7 +160,7 @@ export const editDrawingVersionTextError = createAction(
 
 export const convertDrawings = createAction(
   '[Drawings] Convert Drawings',
-  props<{ totalDrawingsToConvert: number, fileNames: string[] }>()
+  props<{ totalDrawingsToConvert: number }>()
 );
 
 export const resetTotalDrawingsToConvert = createAction(
