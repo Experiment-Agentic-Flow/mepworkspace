@@ -1,16 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { Store } from '@ngrx/store';
-import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-
-import { Loading, LoadingOptions, TruePowerOptions, LoadFacade, LoadEntity, setLoading, setCurrent, setPowerFactor, setThirdHarmonic, calculateTruePowerSuccess, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
-import { numberValidationErrorShort, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { LoadEntity, LoadFacade, Loading, LoadingOptions, TruePowerOptions, setCurrent, setPowerFactor, setThirdHarmonic, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
 
 @Component({

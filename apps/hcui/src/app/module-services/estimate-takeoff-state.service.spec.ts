@@ -84,7 +84,6 @@ describe('EstimateTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
-      toggleAttachmentsSlider() { },
     };
     const mepAuthenticateFacadeStub = <any>{
       get userId$() {
@@ -423,27 +422,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
   });
 
-  it('should return isAttachmentsSliderOpened$ from HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    estimatesFacade.isAttachmentsSliderOpened$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isAttachmentsSliderOpened$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should call toggleAttachmentsSlider on the HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOn(estimatesFacade, 'toggleAttachmentsSlider');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.toggleAttachmentsSlider(true);
-
-    expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
-  });
 
   it('should return isDuplicateRowAuditTrailEnabled$ from FeatureFlagsApi', () => {
     const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);

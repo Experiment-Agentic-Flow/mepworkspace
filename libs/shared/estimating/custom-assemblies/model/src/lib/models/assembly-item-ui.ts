@@ -16,4 +16,10 @@ export interface AssemblyItemUi {
   priceUnit: number;
   laborUnit: number;
   sanitizedProps?: any;
+  catalogNumber: string;
+  manufacturerName: string;
+  installationType: string;
+  color: string;
+  material: string;
+  finish: string;
 }

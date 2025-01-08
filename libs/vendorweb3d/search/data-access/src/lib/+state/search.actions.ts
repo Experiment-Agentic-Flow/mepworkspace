@@ -22,7 +22,7 @@ export const loadProducts = createAction(
 
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: Paginated<Product>; mode: string }>()
+  props<{ products: Paginated<Product>; mode: string; filters: Filters }>()
 );
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
@@ -31,12 +31,3 @@ export const clearSearchResults = createAction('[Search] Clear Search Results');
 
 export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());
 export const setFiltersState = createAction('[Filter] Set Filters State', props<{ filtersState: FiltersState }>());
-export const loadFiltersData = createAction('[Filters] Load Filters Data');
-export const loadFiltersDataSuccess = createAction(
-  '[Filters] Load Filters Data Success',
-  props<{ filters: Filters }>()
-);
-export const loadFiltersDataFailure = createAction(
-  '[Filters] Load Filters Data Failure',
-  props<{ errorMessage: any }>()
-);
