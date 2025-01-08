@@ -1,20 +1,23 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { switchMap, catchError, filter } from 'rxjs/operators';
+import { switchMap, catchError, filter, withLatestFrom } from 'rxjs/operators';
 import * as MepGridViewsActions from './mep-grid-views.actions';
+import * as MepGridViewsSelectors from './mep-grid-views.selectors';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { Store } from '@ngrx/store';
 @Injectable()
 export class MepGridViewsEffects {
   constructor(
     private actions$: Actions,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
-    private sessionStorage: SessionStorageService
+    private sessionStorage: SessionStorageService,
+    private readonly store: Store
   ) {}
 
   getAllMepGridViews$ = createEffect(() =>
@@ -104,8 +107,9 @@ export class MepGridViewsEffects {
       ofType(MepGridViewsActions.deleteMepGridView),
       switchMap((action) => {
         return this.applicationSettingsGroupService.deleteApplicationSettingById(action.groupKey, action.id).pipe(
-          switchMap((data) => {
-            return of(MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: action.id }));
+          withLatestFrom(this.store.select(MepGridViewsSelectors.getViewById(action.id))),
+          switchMap(([_, deletedView]) => {
+            return of(MepGridViewsActions.deleteMepGridViewSuccess({ deletedView }));
           }),
           catchError((error) => {
             return of(MepGridViewsActions.deleteMepGridViewFailure({ error }));
