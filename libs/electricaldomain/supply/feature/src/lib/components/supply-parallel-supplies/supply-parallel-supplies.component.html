@@ -15,8 +15,7 @@
                 <input id="numberOfSuppliesInParallel"
                     name= "noinpara" 
                     type="number"
-                    style="width: -webkit-fill-available"
-                    class="parallel-supplies-text"
+                    class="parallel-supplies-text webkit-fill-available"
                     #noSuppliesInParaModel="ngModel"
                     [(ngModel)]="numberInParallel"
                     (input)="onNoSuppliesInParaEditing(numberInParallel, numberInParallelOptions, noSuppliesInParaModel)"
@@ -44,4 +43,7 @@
             }
         </div>
     </div>
+}
+@else {<!-- numberInParallelOptions is null -->
+    <!-- todo: display a message and disable the Apply button. -->
 }
