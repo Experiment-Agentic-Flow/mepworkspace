@@ -20,7 +20,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   flagsLoaded$ = this.featureFlagsFacade.flagsLoaded$;
 
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
-  featureMCAALabor$ = this.featureFlagsFacade.featureMCAALabor$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
   featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
   featureAutomaticFittings$ = this.featureFlagsFacade.featureAutomaticFittings$;
