@@ -119,24 +119,20 @@ export class AnnotationSerializer {
         return null;
       }
 
-      group.sourceName = annotation.sourceName;
-
-      if (annotation.angle && !isNaN(annotation.angle)) {
-        annotation.angle %= 360;
-      }
+      this.groupAnnotation(annotation, group);
 
       this.TEMP_PROPERTY_KEYS.forEach((key) => {
         delete annotation[key];
       });
 
       this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
-        group[key] = annotation[key];
         delete annotation[key];
       });
-
-      if (!group.user) {
-        group.user = { name: annotation.userName, id: annotation.userId };
+      
+      if (annotation.angle && !isNaN(annotation.angle)) {
+        annotation.angle %= 360;
       }
+      
       // trim falsy
       Object.keys(annotation).forEach((key) => {
         if (!annotation[key] && annotation[key] !== 0) {
@@ -172,24 +168,7 @@ export class AnnotationSerializer {
         return null;
       }
 
-      group.sourceName = annotation.sourceName;
-
-      if (annotation.angle && !isNaN(annotation.angle)) {
-        annotation.angle %= 360;
-      }
-
-      this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
-        group[key] = annotation[key];
-      });
-
-      if (!group.user) {
-        group.user = { name: annotation.userName, id: annotation.userId };
-      }
-
-      if (annotation.path) {
-        (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
-      }
-
+      this.groupAnnotation(annotation, group);
       return annotation;
     });
 
@@ -265,6 +244,21 @@ export class AnnotationSerializer {
       } as AnnotationGroup<TAnnotation>;
     }
     return annotationGroup;
+  }
+
+  private groupAnnotation<TAnnotation extends Annotation = Annotation>(
+    annotation: UngroupedAnnotation<TAnnotation>,
+    group: Partial<AnnotationGroup<TAnnotation>>
+  ) {
+    group.sourceName = annotation.sourceName;
+
+    this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
+      group[key] = annotation[key];
+    });
+
+    if (!group.user) {
+      group.user = { name: annotation.userName, id: annotation.userId };
+    }
   }
 
   private tryParseRawShape<TAnnotation extends Annotation = Annotation>(doc: string) {
