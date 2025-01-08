@@ -5,6 +5,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AntiFeatureFlagGuard } from './anti-feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('AntiFeatureFlagGuard', () => {
   let antiFeatureFlagGuard: AntiFeatureFlagGuard;
@@ -95,7 +96,7 @@ describe('AntiFeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        antiFeatureFlagGuard: { name: 'TruEst_flagName', redirectTo: 'estimates' },
+        antiFeatureFlagGuard: { name: 'TruEst_flagName', redirectTo: ROUTE_PATHS.HOME_PAGE },
       },
     };
     stateService.featureFlagData$ = of(<any>{

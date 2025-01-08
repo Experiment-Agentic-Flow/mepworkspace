@@ -63,6 +63,8 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
 import { featureScopeFactory } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -83,7 +85,7 @@ export const estimateCloseoutRoutes = (menuType) => [
               return activatedRouteSnapshot.data.breadcrumbData;
             },
           },
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE  },
           menuType: menuType.estimates,
           menuItemIds: ['menuLabor', 'menuCloseout'],
         },
@@ -111,7 +113,7 @@ export const estimateCloseoutRoutes = (menuType) => [
             },
           },
           routeTranslationKey: 'rentalEquipment',
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE  },
           menuType: menuType.estimates,
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
         },
@@ -134,7 +136,7 @@ export const estimateCloseoutRoutes = (menuType) => [
             },
           },
           routeTranslationKey: 'generalExpenses',
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE  },
           menuType: menuType.estimates,
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
         },
@@ -157,7 +159,7 @@ export const estimateCloseoutRoutes = (menuType) => [
             },
           },
           routeTranslationKey: 'subContractors',
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE  },
           menuType: menuType.estimates,
           menuItemIds: ['menuSubContractors', 'menuCloseout'],
         },
@@ -180,7 +182,7 @@ export const estimateCloseoutRoutes = (menuType) => [
             },
           },
           routeTranslationKey: 'finalPricing',
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE  },
           menuType: menuType.estimates,
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
         },

@@ -8,6 +8,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { EstimatesGuard } from './estimates.guard';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('Estimates Guard', () => {
   let subject: EstimatesGuard;
@@ -51,7 +52,7 @@ describe('Estimates Guard', () => {
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          redirectTo: 'estimates',
+          redirectTo: ROUTE_PATHS.HOME_PAGE,
         },
       };
 
@@ -68,7 +69,7 @@ describe('Estimates Guard', () => {
       const expected$ = hot('d|', { d: 'test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
         },
       };
 
@@ -121,7 +122,7 @@ describe('Estimates Guard', () => {
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          redirectTo: 'estimates',
+          redirectTo: ROUTE_PATHS.HOME_PAGE,
         },
       };
 
@@ -138,7 +139,7 @@ describe('Estimates Guard', () => {
       const expected$ = hot('d|', { d: 'test/test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
         },
       };
 
