@@ -50,8 +50,7 @@ export class ConnectApplicationsItemComponent implements OnInit {
   }
 
   parseFileName(): void {
-    const basicFileName = this.id.split('/').pop();
-    this.fileNameWithExtension = `(Test Only) ${basicFileName}`;
+    this.fileNameWithExtension = this.id.split('/').pop();
   }
 
   ngOnDestroy(): void {

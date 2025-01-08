@@ -36,14 +36,14 @@ describe('ConnectApplicationsItemComponent', () => {
   it('should parse file name on init', () => {
     component.id = 'path/to/file.txt';
     component.ngOnInit();
-    expect(component.fileNameWithExtension).toBe('(Test Only) file.txt');
+    expect(component.fileNameWithExtension).toBe('file.txt');
   });
 
   it('should emit loading state and call service on initFile', () => {
     jest.spyOn(component.loadingStateChange, 'emit');
     jest.spyOn(component, 'downloadFileByUrl');
 
-    const expectedFileName = `(Test Only) ${CONNECT_APPLICATION_FILE_NAME_MOCK}`;
+    const expectedFileName = `${CONNECT_APPLICATION_FILE_NAME_MOCK}`;
     component.initFile();
 
     expect(component.downloadFileByUrl).toHaveBeenCalledWith(CONNECT_APPLICATION_FILE_MOCK, expectedFileName);
