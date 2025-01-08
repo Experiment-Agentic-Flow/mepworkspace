@@ -1,8 +1,11 @@
 import { SCALE_TO_BE_CALIBRATED_ID, WorkspaceAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { FabricWorkspaceAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { WorkspaceToCreate } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  FabricWorkspaceAnnotation,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { CanvasToolHandler } from './tool.handler';
 
@@ -18,7 +21,7 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
     this.resetToolState();
 
     this.utilities.moveToMainCanvas(workspace);
-    CallbackInvoker.invokeCreateWorkspaceCallback(this.buildCallbackData(workspace));
+    this.sharedGraphicalTakeoffFacade.setWorkspaceToCreate(this.buildCallbackData(workspace));
   }
 
   private save(workspace: FabricWorkspaceAnnotation, detailScale?: WorkspaceAnnotation['detailScale']) {
@@ -26,7 +29,18 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
       workspace.detailScale = detailScale;
     }
     if (workspace.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-      CallbackInvoker.invokeCalibrateWorkspaceCallback(this.buildCallbackData(workspace));
+      const { saveCallback, cancelCallback } = this.buildCallbackData(workspace);
+      this.sharedGraphicalTakeoffFacade.setCanvasTool(
+        {
+          name: scaleCalibrationToolName,
+          pendingCalibration: {
+            saveCallback,
+            cancelCallback,
+            scale: undefined,
+          },
+        },
+        false
+      );
     } else {
       this.canvas.fire(Constants.EVENTS.newObjectAdded, workspace);
     }
@@ -41,7 +55,7 @@ export abstract class WorkspaceAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.requestRenderAll();
   }
 
-  private buildCallbackData(workspace: FabricWorkspaceAnnotation) {
+  private buildCallbackData(workspace: FabricWorkspaceAnnotation): WorkspaceToCreate {
     return {
       workspace,
       saveCallback: (detailScale?: WorkspaceAnnotation['detailScale']) => this.save(workspace, detailScale),
