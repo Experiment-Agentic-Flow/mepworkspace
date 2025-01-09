@@ -241,7 +241,12 @@
     "beAwareOnlyProjectsSharedAreVisible": "Houd er rekening mee dat alleen de projecten die u zelf hebt aangemaakt, of degenen die met u zijn gedeeld, zichtbaar zullen zijn.",
     "cancel": "Annuleren",
     "selectProject": "Selecteer project",
-    "searchTextForExistingProjects": "Zoeken"
+    "searchTextForExistingProjects": "Zoeken",
+    "projectUnavailable": {
+      "title": "Project niet beschikbaar",
+      "message": "Het project van deze job is niet langer beschikbaar omdat het is verwijderd in Trimble Connect.<br><br> U kunt <b>deze job naar een ander project verplaatsen</b> door de job te bewerken.",
+      "okButtonMessage": "OK, ik begrijp het"
+    }
   },
   "calendar": {
     "today": "Vandaag"
