@@ -11,7 +11,6 @@ import { EstimateWbsGuard } from './estimate-wbs.guard';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
-
 describe('Estimates Wbs Guard', () => {
   let subject: EstimateWbsGuard;
 
