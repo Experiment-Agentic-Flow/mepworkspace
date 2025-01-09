@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
 import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
 
@@ -46,6 +46,10 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  */
 export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
   if (isNaN(value)) {
+    return false;
+  }
+
+  if(!isNumber(value)){
     return false;
   }
 
@@ -207,7 +211,7 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
-  return Number(value.toFixed(allowedDecimalPlaces));
+  return Number(value?.toFixed(allowedDecimalPlaces));
 }
 
 /**

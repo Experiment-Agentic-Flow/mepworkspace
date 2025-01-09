@@ -26,10 +26,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
     private By _byDimensionToolButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolDimensionLine']");
-    private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
+    private By _byDownloadActiveDrawing = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasDownloadActiveDrawing']");
     private By _byDrawingLegend = By.CssSelector("[data-test-id = \"canvasToolPointText\"]");
     private By _byDrawingLegendClicked = By.CssSelector("[class=\"btn btn-light btnactive active\"][title=\"Deactivate Drawing Legend\"]");
-    private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
+    private By _byDrawingRenameCanvas = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
@@ -39,7 +39,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
-    private By _byMeasurementSummaryDownloadButton = By.Id("canvasMeasurementSummary");
+    private By _byMeasurementSummaryDownloadButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");

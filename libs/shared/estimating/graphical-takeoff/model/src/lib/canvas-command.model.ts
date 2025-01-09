@@ -43,7 +43,6 @@ export enum TOOL_TYPE {
   simple = 'simple',
   state = 'state',
   debug = 'debug',
-  custom = 'custom',
 }
 
 export enum TOOL_CATEGORY {
@@ -91,7 +90,6 @@ export enum COMMAND {
   measurementSummary = 'measurementSummary',
   addImage = 'addImage',
   downloadActiveDrawing = 'downloadActiveDrawing',
-  drawingCompare = 'drawingCompare',
   drawingCompareReset = 'drawingCompareReset',
   manualRenameCurrentDrawing = 'manualRenameCurrentDrawing',
 }
