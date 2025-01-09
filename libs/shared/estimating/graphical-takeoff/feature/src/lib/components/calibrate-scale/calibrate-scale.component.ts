@@ -167,7 +167,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     if (!this.calculatedScale) {
       return;
     }
-    
+
     this.paneForm.reset();
     this.setCalculatedScaleProperties();
 
@@ -244,7 +244,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
 
   private applyCalculatedScaleToActiveDrawing() {
     this.drawingsApi.saveCalibratedDrawingScale(this.calculatedScale);
-    var scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
+    let scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
     this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
     this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
