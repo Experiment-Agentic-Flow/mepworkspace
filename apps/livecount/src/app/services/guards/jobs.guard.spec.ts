@@ -65,7 +65,7 @@ describe('Jobs Guard', () => {
     const expected$ = hot('d|', { d: 'test' });
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimatesGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
+        estimatesGuard: { redirectTo: 'estimates-fake' },
       },
     };
 
