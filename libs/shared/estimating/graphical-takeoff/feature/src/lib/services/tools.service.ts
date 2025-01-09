@@ -104,17 +104,6 @@ export class ToolsService {
     return tools;
   }
 
-  getDrawingTools(): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-    tools.push(this.toolsProvider.drawingCompare);
-    tools.push(this.toolsProvider.renameCurrentDrawing);
-    tools.push(this.toolsProvider.manualRenameCurrentDrawing);
-    tools.push(this.toolsProvider.measurementSummary);
-    tools.push(this.toolsProvider.downloadActiveDrawing);
-
-    return tools;
-  }
-
   getDebugTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
 

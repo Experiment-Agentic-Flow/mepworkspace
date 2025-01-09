@@ -72,7 +72,6 @@ import {
   CanvasNavigationToolbarComponent,
   DataHandlerOptions,
   DrawingCanvasSnackbarService,
-  ExportService,
   GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
   KeyboardShortcutData,
@@ -133,7 +132,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
-  let exportService: ExportService;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let scalesService: ScalesService;
@@ -156,13 +154,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as CanvasCommand,
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
       polar: { id: 'polar' } as CanvasCommand,
-      drawingCompare: { id: 'canvasDrawingCompare' } as CanvasCommand,
       lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
       manualCountTakeoffAnnotation: {
         id: 'manual-count-takeoff-annotation',
         command: COMMAND.manualRenameCurrentDrawing,
       } as CanvasCommand,
-      renameCurrentDrawing: { id: 'rename-current-drawing', command: COMMAND.renameCurrentDrawing } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -254,10 +250,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(autocountFacade);
     autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
-
-    exportService = MockService(ExportService);
-    spyOnAllFunctions(exportService);
-    jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => Promise.resolve());
 
     multiWindowService = MockService(MultiWindowService);
     jest.spyOn(multiWindowService, 'onMessage').mockReturnValue(EMPTY as Observable<Message>);
@@ -510,7 +502,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: DrawingViewsApi, useValue: drawingViewsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: ExportService, useValue: exportService },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
@@ -1349,152 +1340,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        describe('renameCurrentDrawing', () => {
-          it(`when rename drawing context was 'none', it should show rename menu (set context to 'chooseManualOrAuto')`, () => {
-            (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('none');
-
-            const autoRenameApi = TestBed.inject(AutoRenameApi);
-            jest.spyOn(autoRenameApi, 'cancelAutoRename');
-            const renameCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.renameCurrentDrawing,
-            };
-
-            component.onToolSelected(renameCanvasCommand);
-
-            expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('chooseManualOrAuto');
-          });
-
-          it(`when rename drawing context was 'auto', it should cancel auto rename and set context to 'none'`, () => {
-            (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('auto');
-
-            const autoRenameApi = TestBed.inject(AutoRenameApi);
-            jest.spyOn(autoRenameApi, 'cancelAutoRename');
-            const renameCanvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.renameCurrentDrawing,
-            };
-
-            component.onToolSelected(renameCanvasCommand);
-
-            expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
-            expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('none');
-          });
-        });
-
-        it(`should set show manual rename drawing form when command is manualRenameCurrentDrawing`, () => {
-          const autoRenameApi = TestBed.inject(AutoRenameApi);
-          jest.spyOn(autoRenameApi, 'cancelAutoRename');
-          const renameCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.manualRenameCurrentDrawing,
-          };
-
-          component.onToolSelected(renameCanvasCommand);
-
-          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
-        });
-
-        describe('downloadActiveDrawing', () => {
-          it('should export the active drawing with filtered annotations if annotations are NOT hidden', (done) => {
-            const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-            annotationsFacade.annotationGroups$ = annotationGroups$;
-
-            const canvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.downloadActiveDrawing,
-            };
-            component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(false);
-
-            component.onToolSelected(canvasCommand);
-
-            setTimeout(() => {
-              expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-              expect(component.processCommand).not.toHaveBeenCalled();
-
-              done();
-            });
-          });
-
-          it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
-            let resolvePromise;
-            const promise = new Promise<void>((resolve) => {
-              resolvePromise = resolve;
-            });
-            jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => promise);
-
-            const canvasCommand = <CanvasCommand>{
-              id: 'command-id',
-              command: COMMAND.downloadActiveDrawing,
-            };
-            component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-            jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden').mockReturnValue(true);
-
-            component.onToolSelected(canvasCommand);
-
-            expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-            expect(component.processCommand).not.toHaveBeenCalled();
-          }));
-        });
-
-        it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
-          const estimate = {
-            id: 'estId1',
-            name: 'Floor 1 estimate',
-          } as Estimate;
-
-          estimatesApi.selectedEstimate$ = of(estimate);
-          estimatesApi.selectedEstimateId$ = of(estimate.id);
-          drawingsApi.allActiveDrawings$ = of([
-            { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
-            { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
-          ] as Drawing[]);
-          annotationLayersApi.layers$ = of([
-            { id: 'layerId1', nodeName: 'Layer1' },
-            { id: 'layerId2', nodeName: 'Layer2' },
-          ] as LayerNode[]);
-
-          const expectedMeasurementReportRequestObject: MeasurementReportRequest = {
-            estimateId: 'estId1',
-            drawings: {
-              ['drId1']: { name: 'drawing 1', unitOfMeasure: 'Meter' },
-              ['drId2']: { name: 'drawing 2', unitOfMeasure: 'Feet' },
-            },
-            layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-          };
-
-          component.ngOnInit();
-          fixture.detectChanges();
-
-          component.onToolSelected({
-            id: 'command-id',
-            command: COMMAND.measurementSummary,
-          } as CanvasCommand);
-
-          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalled();
-          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledTimes(1);
-          expect(component.annotationsFacade.getMeasurementReportData).toHaveBeenCalledWith(
-            expectedMeasurementReportRequestObject,
-            estimate.name
-          );
-          expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        it('should set the selected estimate on ngOnInit', () => {
-          const estimate: Estimate = <any>{
-            id: 'id',
-            name: 'estimateName',
-            measurementSystem: MeasurementSystem.MetricScale,
-          };
-
-          estimatesApi.selectedEstimate$ = of(estimate);
-          component.selectedEstimateName = null;
-          component.ngOnInit();
-          fixture.detectChanges();
-          expect(component.selectedEstimateName).toEqual('estimateName');
         });
 
         describe('autoCountSearch tool', () => {

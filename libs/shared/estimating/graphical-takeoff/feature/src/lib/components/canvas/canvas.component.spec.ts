@@ -628,27 +628,7 @@ describe('CanvasComponent', () => {
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
     });
-  });
-
-  describe('Drawing compare command', () => {
-    [
-      { state: false, toggle: 'on' },
-      { state: true, toggle: 'off' },
-    ].forEach((value) => {
-      it(`should turn ${value.toggle} drawing compare mode if commandArgs is true`, () => {
-        const command: CanvasCommand = {
-          category: TOOL_CATEGORY.drawing,
-          type: TOOL_TYPE.custom,
-          command: COMMAND.drawingCompare,
-          state: value.state,
-        };
-
-        createComponent().processCommand(command);
-
-        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!value.state);
-      });
-    });
-  });
+  });  
 
   it('should log to console if command is not handled', () => {
     const mockModeCommand: CanvasCommand = {
