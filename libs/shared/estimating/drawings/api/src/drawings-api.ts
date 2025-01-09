@@ -52,8 +52,6 @@ export abstract class DrawingsApi {
 
   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
-  isDrawingsLoaded$: Observable<boolean>;
-
   /**
    * Emits true if currently handling page reviews. Use this to know when the PDF renderer is busy.
    */
