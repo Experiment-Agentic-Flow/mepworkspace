@@ -1,7 +1,12 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasTool, DrawingViewport, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  DrawingViewport,
+  FabricWorkspaceAnnotation,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -107,6 +112,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isMultiPageRunInProgress: Signal<boolean>;
 
   /**
+   * The workspace to be created.
+   */
+  abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
+
+  /**
    * Sets the active canvas tool.
    *
    * If a different tool is already set, that will be cancelled. The `isExternal` flag will be passed on along with the
@@ -186,6 +196,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract disableTakeoffEditing(): void;
 
   abstract setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void;
+
+  /**
+   * Resets the workspace to create.
+   */
+  abstract resetWorkspaceToCreate(): void;
 }
 
 /**
@@ -229,4 +244,10 @@ export interface TakeoffInProgress {
 export interface CancelRunData {
   isExternal?: boolean;
   groupId?: string;
+}
+
+export interface WorkspaceToCreate {
+  workspace: FabricWorkspaceAnnotation;
+  saveCallback: (detailScale?: any) => void;
+  cancelCallback: () => void;
 }

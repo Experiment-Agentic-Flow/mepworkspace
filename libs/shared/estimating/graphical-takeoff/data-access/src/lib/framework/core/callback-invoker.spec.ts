@@ -1,25 +1,10 @@
 import { CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import CallbackInvoker from './callback-invoker';
-import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback.data';
+import { DeletePreventedCallbackData } from './callback.data';
 
 describe('CallbackInvoker', () => {
   beforeEach(() => {
     CallbackInvoker.invoke = () => {};
-  });
-
-  describe('invokeInput', () => {
-    it('should invoke with type="input"', () => {
-      jest.spyOn(CallbackInvoker, 'invoke');
-      const data = { da: 'ta' };
-
-      CallbackInvoker.invokeInput('testName' as CANVAS_CALLBACK_NAME, data);
-
-      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
-        type: CANVAS_CALLBACK_TYPE.input,
-        name: 'testName' as CANVAS_CALLBACK_NAME,
-        data,
-      });
-    });
   });
 
   describe('invokeNotify', () => {
@@ -33,49 +18,6 @@ describe('CallbackInvoker', () => {
         type: CANVAS_CALLBACK_TYPE.notify,
         name: 'testName' as CANVAS_CALLBACK_NAME,
         data,
-      });
-    });
-  });
-
-  describe('invokeCreateWorkspaceCallback', () => {
-    it('should invoke createWorkspaceCallback', () => {
-      jest.spyOn(CallbackInvoker, 'invokeInput');
-      const data: SaveWorkspaceCallbackData = {
-        workspace: { id: 'testWorkspaceId' },
-        saveCallback: () => {},
-        cancelCallback: () => {},
-      };
-
-      CallbackInvoker.invokeCreateWorkspaceCallback(data);
-
-      expect(CallbackInvoker.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
-    });
-  });
-
-  describe('invokeCalibrateWorkspaceCallback', () => {
-    it('should invoke calibrateWorkspaceCallback', () => {
-      jest.spyOn(CallbackInvoker, 'invokeInput');
-      const data: SaveWorkspaceCallbackData = {
-        workspace: { id: 'testWorkspaceId' },
-        saveCallback: () => {},
-        cancelCallback: () => {},
-      };
-
-      CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
-
-      expect(CallbackInvoker.invokeInput).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
-    });
-  });
-
-  describe('invokePresentCalibratedScaleCallBack', () => {
-    it('should invoke presentCalibratedScaleCallBack', () => {
-      jest.spyOn(CallbackInvoker, 'invokeNotify');
-      const calculatedScale = { foo: 'bar' } as any;
-
-      CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack, {
-        calculatedScale,
       });
     });
   });
