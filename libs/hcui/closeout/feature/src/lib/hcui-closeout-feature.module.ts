@@ -64,7 +64,6 @@ import { featureScopeFactory } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-
 export const estimateCloseoutRoutes = (menuType) => [
   {
     path: '',
