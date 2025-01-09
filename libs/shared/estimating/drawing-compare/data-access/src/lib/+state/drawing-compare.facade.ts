@@ -12,7 +12,8 @@ export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
   showNewVersionToast$ = this.store.select(DrawingCompareSelectors.getShowNewVersionToast);
 
-  drawingCompareMode = toSignal(this.store.select(DrawingCompareSelectors.getDrawingCompareMode));
+  drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
+  drawingCompareMode = toSignal(this.drawingCompareMode$);
 
   constructor(private store: Store<DrawingComparePartialState>) {}
 

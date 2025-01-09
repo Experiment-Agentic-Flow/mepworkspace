@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FabricNoteAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { IEvent } from 'fabric/fabric-impl';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -58,5 +59,16 @@ export class NoteAnnotationToolHandler extends CanvasToolHandler {
     this.note.canvas?.setActiveObject(this.note);
     this.note.enterEditing();
     this.note.selectAll();
+  }
+
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: this.options.groupId,
+    };
+
+    this.resetToolState();
+
+    return data;
   }
 }

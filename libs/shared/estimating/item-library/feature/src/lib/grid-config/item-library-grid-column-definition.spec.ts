@@ -126,6 +126,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
+    it('should not hide the column', () => {
+      const column = getColumn(descriptionField);
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('Unit price', () => {
@@ -187,6 +192,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const newData = {} as any;
       column.setCellValue(newData, 40.111, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
       expect(newData.itemProps.netPrice).toEqual(80.22);
+    });
+
+    it('should not hide the column', () => {
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -258,6 +267,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       expect(newData.itemProps.netPrice).toEqual(80);
       expect(newData.itemProps.unitPrice).toEqual(80);
     });
+
+    it('should not hide the column', () => {
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('Discount Multiplier', () => {
@@ -320,6 +333,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       column.setCellValue(newData, 1, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
       expect(newData.itemProps.netPrice).toEqual(20);
     });
+
+    it('should not hide the column', () => {
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('Price quantity', () => {
@@ -351,6 +368,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
           editorOptions: { step: 0, showClearButton: false, min: 1 },
         })
       );
+    });
+
+    it('should not hide the column', () => {
+      const column = getColumn(priceQuantity);
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -408,6 +430,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
           ],
         })
       );
+    });
+
+    it('should not hide the column', () => {
+      const column = getColumn(laborHours);
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -526,6 +553,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
+    it('should not hide the column', () => {
+      const column = getColumn(laborQuantity);
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('MeasureType', () => {
@@ -570,6 +602,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
           })
         );
       });
+    });
+
+    it('should not hide the column', () => {
+      const column = getColumn(measureType);
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 });

@@ -1,5 +1,5 @@
 import { getDefaultScale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CMMULTIPLIER } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CMMULTIPLIER, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY, SharedGraphicalTakeoffState } from './shared-graphical-takeoff.reducer';
 
@@ -27,9 +27,8 @@ export const getCanvasTool = createSelector(getSharedGraphicalTakeoffState, (sta
 
 export const getElevationValue = createSelector(getSharedGraphicalTakeoffState, (state) => state.elevationValue);
 
-export const getPendingCalibration = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.setPendingCalibration
+export const getPendingCalibration = createSelector(getCanvasTool, (canvasTool) =>
+  canvasTool?.name === scaleCalibrationToolName ? canvasTool.pendingCalibration : undefined
 );
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);

@@ -51,7 +51,7 @@ namespace hcui_e2e.Pages.Typicals
     private By _bySaveButton = By.Id("btnCreateTypicals");
     private By _byEditTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
     private By _bySelectedWbsCategory = By.CssSelector("#workBreakdown .ng-value-label");
-    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion .noitems-content");
+    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion #sectionContentsTemplate .noitems-content");
     #endregion By locators
 
     #region methods
@@ -139,7 +139,7 @@ namespace hcui_e2e.Pages.Typicals
     }
     public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
-    public bool IsNoItemPlaceHolderDisplayed() => ActionsHelper.IsElementDisplayed(_byNoItemsPlaceholder);
+    public bool IsNoItemsTextInGridDisplayed() => ActionsHelper.IsElementTextPresent(_byNoItemsPlaceholder, "There are no Items to Display");
 
     #endregion methods
   }
