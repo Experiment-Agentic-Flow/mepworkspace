@@ -1,0 +1,25 @@
+[
+  {
+    "CatalogNumber": "CN123456",
+    "ItemDescription": "Pipe",
+    "Size": "1",
+    "Material": "Iron",
+    "ItemType": "Pipe",
+    "Manufacturer": "Dedeman",
+    "Price": "12.00",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "1",
+    "PriceUnit": "1",
+    "Labor": "1.111",
+    "Labor2": "2.222",
+    "Labor3": "3.333",
+    "NECANormal": "4.444",
+    "NECADifficult": "5.555",
+    "NECAVeryDifficult": "6.666",
+    "LaborUnit": "1",
+    "MeasureType": "Count Based",
+    "Source" : "Custom Library"
+  }
+]
+
+

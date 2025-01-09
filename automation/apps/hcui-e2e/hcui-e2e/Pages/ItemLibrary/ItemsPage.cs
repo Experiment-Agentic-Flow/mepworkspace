@@ -20,7 +20,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byDeleteButton = By.Id("deleteContentListItem");
     private By _byDropdownArrow = By.CssSelector("[class='dx-dropdowneditor-icon']");
-    private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
+    //private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
+    private By _byFirstDataTestRow = By.CssSelector("[class='dx-row dx-data-row']");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byGridCatalogueNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
