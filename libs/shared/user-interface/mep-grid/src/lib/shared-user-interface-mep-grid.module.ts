@@ -16,6 +16,7 @@ import {
   DxListModule,
   DxScrollViewModule,
   DxSelectBoxModule,
+  DxTooltipModule,
 } from 'devextreme-angular';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -38,7 +39,8 @@ import { DxTreeViewModule } from 'devextreme-angular';
     DxCheckBoxModule,
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
-    DxTreeViewModule
+    DxTreeViewModule,
+    DxTooltipModule,
   ],
   declarations: [
     MEPGridComponent,

@@ -9,7 +9,6 @@ export abstract class GraphicalTakeoffToolbar {
   readonly takeoffTools: CanvasCommand[];
   readonly nonTakeoffTools: CanvasCommand[];
   readonly modeTools: CanvasCommand[];
-  readonly drawingTools: CanvasCommand[];
 
   readonly unsubscribe$ = new Subject<void>();
 
@@ -22,17 +21,6 @@ export abstract class GraphicalTakeoffToolbar {
     this.takeoffTools = toolsService.getTakeoffTools(isDetached);
     this.nonTakeoffTools = toolsService.getNonTakeoffTools(isDetached);
     this.modeTools = toolsService.getModeTools(isDetached);
-    this.drawingTools = toolsService.getDrawingTools();
-
-    effect(() => {
-      const isDrawingCompareModeActive = this.drawingCompareApi.drawingCompareMode();
-
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.drawingCompare) {
-          tool.state = isDrawingCompareModeActive;
-        }
-      });
-    });
 
     effect(() => {
       const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();

@@ -1,13 +1,20 @@
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  MODES,
+  MultiPageRunInfo,
+  PendingCalibration,
+  PendingCalibrationScale,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import {
   initialSharedGraphicalTakeoffState,
   SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY,
   SharedGraphicalTakeoffPartialState,
 } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoff Selectors', () => {
   let state: SharedGraphicalTakeoffPartialState;
@@ -19,7 +26,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         isMigratingCompanyStylesInProgress: true,
         showAddImageNoProjectPopup: true,
         canvasMode: MODES.select,
-        setPendingCalibration: { drawingId: 'drawingId' },
+        canvasTool: undefined,
         loadedDrawing: {
           id: 'drawingId',
           name: 'drawingName',
@@ -70,9 +77,51 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     expect(result).toBe(MODES.select);
   });
 
-  it('getPendingCalibration() should return showScaleCalibratePane value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
-    expect(result).toEqual({ drawingId: 'drawingId' });
+  describe('getPendingCalibration', () => {
+    it('should return the pendingCalibration if canvas tool is scale calibration', () => {
+      state[SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY].canvasTool = {
+        name: scaleCalibrationToolName,
+        pendingCalibration: {
+          drawingId: 'drawingId',
+          scale: {
+            drawingUoM: {
+              isMetric: false,
+            },
+            drawingLength: 12.34,
+          } as PendingCalibrationScale,
+        } as PendingCalibration,
+      };
+
+      const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
+
+      expect(result).toEqual({
+        drawingId: 'drawingId',
+        scale: {
+          drawingUoM: {
+            isMetric: false,
+          },
+          drawingLength: 12.34,
+        } as PendingCalibrationScale,
+      } as PendingCalibration);
+    });
+
+    it('should return undefined if canvas tool is not scale calibration', () => {
+      state[SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY].canvasTool = {
+        name: AnnotationGroupType.lengthTakeoff,
+      };
+
+      const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
+
+      expect(result).toEqual(undefined);
+    });
+
+    it('should return undefined if canvas tool is not set', () => {
+      state[SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY].canvasTool = undefined;
+
+      const result = SharedGraphicalTakeoffSelectors.getPendingCalibration(state);
+
+      expect(result).toEqual(undefined);
+    });
   });
 
   it('getTakeoffEditingEnabled() should return takeoffEditingEnabled value', () => {
