@@ -3,13 +3,13 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupProps,
+  CommonTakeoffAnnotationProps,
   FreehandHighlighterAnnotation,
   LegacyAnnotation,
   TakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { cloneDeep } from 'lodash';
-import { CommonTakeoffAnnotationProps } from '../../../model/src/lib/server/annotation-domain/annotations/common-annotation-props';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 export type SerializedAnnotationObject = Partial<UngroupedAnnotation> & { rawShape: string };
@@ -121,31 +121,8 @@ export class AnnotationSerializer {
 
       this.groupAnnotation(annotation, group);
 
-      this.TEMP_PROPERTY_KEYS.forEach((key) => {
-        delete annotation[key];
-      });
-
-      this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
-        delete annotation[key];
-      });
-      
-      if (annotation.angle && !isNaN(annotation.angle)) {
-        annotation.angle %= 360;
-      }
-      
-      // trim falsy
-      Object.keys(annotation).forEach((key) => {
-        if (!annotation[key] && annotation[key] !== 0) {
-          delete annotation[key];
-        }
-      });
-
       if (newTakeoffId) {
         (annotation as CommonTakeoffAnnotationProps).takeoffId = newTakeoffId;
-      }
-
-      if (annotation.path) {
-        (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
       }
 
       return annotation;
@@ -168,8 +145,9 @@ export class AnnotationSerializer {
         return null;
       }
 
-      this.groupAnnotation(annotation, group);
-      return annotation;
+      const clonedAnnotation = cloneDeep(annotation);
+      this.groupAnnotation(clonedAnnotation, group);
+      return clonedAnnotation;
     });
 
     return group;
@@ -252,12 +230,32 @@ export class AnnotationSerializer {
   ) {
     group.sourceName = annotation.sourceName;
 
+    if (annotation.angle && !isNaN(annotation.angle)) {
+      annotation.angle %= 360;
+    }
+
+    this.TEMP_PROPERTY_KEYS.forEach((key) => {
+      delete annotation[key];
+    });
+
     this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
       group[key] = annotation[key];
+      delete annotation[key];
     });
 
     if (!group.user) {
       group.user = { name: annotation.userName, id: annotation.userId };
+    }
+
+    // trim falsy
+    Object.keys(annotation).forEach((key) => {
+      if (!annotation[key] && annotation[key] !== 0) {
+        delete annotation[key];
+      }
+    });
+
+    if (annotation.path) {
+      (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
     }
   }
 
