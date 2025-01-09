@@ -10,7 +10,6 @@ import { take } from 'rxjs/operators';
 import { EstimateWbsGuard } from './estimate-wbs.guard';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 
 describe('Estimates Wbs Guard', () => {

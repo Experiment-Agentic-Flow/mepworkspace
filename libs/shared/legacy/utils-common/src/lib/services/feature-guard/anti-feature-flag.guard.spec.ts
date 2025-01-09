@@ -5,7 +5,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AntiFeatureFlagGuard } from './anti-feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('AntiFeatureFlagGuard', () => {
   let antiFeatureFlagGuard: AntiFeatureFlagGuard;

@@ -63,7 +63,6 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
 import { featureScopeFactory } from './transloco.scope';
 import { CloseoutBreadcrumbResolver } from './services/closeout-breadcrumb.resolver';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 
 export const estimateCloseoutRoutes = (menuType) => [

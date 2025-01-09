@@ -8,7 +8,6 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { EstimatesGuard } from './estimates.guard';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('Estimates Guard', () => {
   let subject: EstimatesGuard;

@@ -7,7 +7,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { JobsGuard } from './jobs.guard';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('Jobs Guard', () => {
   let subject: JobsGuard;

@@ -5,8 +5,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { FeatureFlagGuard } from './feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-
 
 describe('FeatureFlagGuard', () => {
   let featureFlagGuard: FeatureFlagGuard;
