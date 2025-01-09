@@ -96,7 +96,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: '', redirectTo: ROUTE_PATHS.HOME_PAGE },
+        featureFlagGuard: { name: '', redirectTo: 'estimates-fake' },
       },
     };
     stateService.featureFlagData$ = of(<any>{
