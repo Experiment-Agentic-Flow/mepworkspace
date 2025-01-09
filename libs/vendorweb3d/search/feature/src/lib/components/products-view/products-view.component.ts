@@ -26,6 +26,10 @@ import {
   PRODUCT_LIST_VIEW_SEARCH_CONFIG,
   LIST_COLUMN_COUNT,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { combineLatest, Subject, takeUntil } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-products-view',
@@ -43,6 +47,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   @Input() containerWidth: number;
   @Output() loadProducts = new EventEmitter<boolean>();
   @Output() productClicked = new EventEmitter<VirtualProduct>();
+  private readonly unsubscribe$ = new Subject<void>();
 
   virtualItems: VirtualProduct[] = [];
   isLoading = false;
@@ -55,13 +60,20 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   endIndex = 0;
   scrollPadding = 18;
   productsViewTypes = ProductsViewTypes;
+  hasExtendedAccess: boolean;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly ProductCardPosition = ProductCardPosition;
 
-  constructor(private productListScrollService: ProductListScrollService) {}
+  constructor(
+    private productListScrollService: ProductListScrollService,
+    private searchFacade: Vendorweb3dSearchFacade,
+    private licenseFacade: LicenseFacade,
+    private authenticateFacade: MepAuthenticateFacade,
+  ) {}
 
   ngOnInit(): void {
+    this.checkUserAccess();
     this.endIndex = this.config.rows * this.columns;
   }
 
@@ -91,6 +103,14 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     }
   }
 
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+      });
+  }
+  
   initGrid(): void {
     this.isLoading = false;
     this.productListScrollService.init(this.config, this.items.length, this.columns);
@@ -131,7 +151,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
       this.loadNext(index);
     }
   }
-
+  
   loadNext(index: number): void {
     const nextItems = this.items.length === this.config.perPage ? this.config.perPage : this.items.length;
     const isLoadNext = index + 1 === nextItems && this.issetPages;
@@ -176,7 +196,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
     this.productContainer.nativeElement.scrollTo(0, currentScrollPosition + scrollAdjustment);
   }
 
-  onProductClick(product: VirtualProduct): void {
+  productClick(product: VirtualProduct): void {
     this.productClicked.emit(product);
   }
 
@@ -185,5 +205,17 @@ export class ProductsViewComponent implements OnInit, OnChanges {
       this.productsViewType === this.productsViewTypes.GridView
         ? PRODUCT_GRID_VIEW_SEARCH_CONFIG
         : PRODUCT_LIST_VIEW_SEARCH_CONFIG;
+  }
+
+  productSelected(product: Product): void {
+    this.searchFacade.selectProductsWithFiles([product]);
+  }
+
+  productSelectRemoved(productId: number): void {
+    this.searchFacade.removeSelectedProductsWithFiles([productId]);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

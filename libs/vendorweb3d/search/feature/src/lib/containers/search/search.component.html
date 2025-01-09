@@ -22,21 +22,28 @@
 
           <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
         </div>
-        <mep-filters [width]="containerWidth" *ngIf="this.items.length || !areProductsLoading"></mep-filters>
-        <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
+        <mep-filters [width]="containerWidth" *ngIf="items.length || !areProductsLoading"></mep-filters>
+        <div class="no-results" *ngIf="!items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
         </div>
 
         <div class="result-and-view-controls" [style.width.px]="containerWidth">
-          <ng-container *ngIf="this.items.length">
-            <div>
-              <dx-check-box
-                id="terms-agreement"
-                ngDefaultControl
-              ></dx-check-box>
-              <p class="total-result-count">{{ totalResultCount }} results</p>
+          <ng-container *ngIf="items.length">
+            <div class="multi-download-container">
+              <div *ngIf="hasSelectedSchedule" class="check-box-container">
+                <dx-check-box (onValueChanged)="handleCheckboxClick($event)"></dx-check-box>
+              </div>
+
+              <ng-container *ngIf="!selectedProducts.length">
+                <p class="total-result-count">{{ totalResultCount }} results</p>
+              </ng-container>
+
+              <ng-container *ngIf="selectedProducts.length">
+                <p class="selected-items-count">{{ selectedProducts.length }} of {{ totalResultCount }} selected</p>
+                <mep-multi-download-toolbar [selectedProducts]="selectedProducts"></mep-multi-download-toolbar>
+              </ng-container>
             </div>
-          
+
             <div class="view-toggle-container">
               <div
                 class="card-view"

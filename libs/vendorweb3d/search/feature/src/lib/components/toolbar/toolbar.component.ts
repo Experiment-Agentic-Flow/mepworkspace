@@ -42,6 +42,7 @@ export class ToolbarComponent implements OnInit {
     const showCategories = this.isToggled ? true : null;
     this.setQuery(showCategories);
     this.searchFacade.toggleTreeView(this.isToggled);
+    this.clearSelectedSchedule();
   }
 
   setIgnoreToggle(): void {
@@ -63,5 +64,11 @@ export class ToolbarComponent implements OnInit {
       queryParams: { showCategories: showCategories, path: null, mode: SearchViewModes.Filter },
       queryParamsHandling: 'merge',
     });
+  }
+
+  clearSelectedSchedule(): void {
+    if (!this.isToggled) {
+      this.searchFacade.clearSelectedSchedule();
+    }
   }
 }
