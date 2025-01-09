@@ -1,23 +1,27 @@
 import { Injectable, effect } from '@angular/core';
 import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  FabricLengthTakeoffCircleAnnotation,
+  FabricLengthTakeoffLineAnnotation,
+  FabricObject,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter } from 'rxjs/operators';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { AttachPoint } from '../models/attach-point';
 import DataSerializer from './data-serializer';
 import { ObjectFactory } from './object-factory';
 import PendingSelectionManager from './pending-selection.manager';
 import Selector from './selector';
 import Utilities from './utilities';
-import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationMergeProcessor {
-  subscription;
+  annotationsSelectedSubscription;
   listenerDeregisterers = [];
   pendingSelection;
 
@@ -40,15 +44,11 @@ export class AnnotationMergeProcessor {
 
   startMerge(startObj: FabricObject) {
     this.sharedGraphicalTakeoffFacade.setMergeMode(true);
-    this.subscription = this.pendingSelectionManager.annotationsSelected$
+    this.annotationsSelectedSubscription = this.pendingSelectionManager.annotationsSelected$
       .pipe(filter((selections) => Boolean(selections.firstItemSelected && selections.secondItemSelected)))
       .subscribe((selections) => {
         const { firstItemSelected, secondItemSelected } = selections;
-        if (secondItemSelected.takeoffId && !firstItemSelected.takeoffId) {
-          this.mergeGroupsFromObjects(secondItemSelected, firstItemSelected);
-        } else {
-          this.mergeGroupsFromObjects(firstItemSelected, secondItemSelected);
-        }
+        this.mergeGroupsFromObjects(firstItemSelected, secondItemSelected);
       });
 
     this.pendingSelectionManager.startSelection({
@@ -83,7 +83,7 @@ export class AnnotationMergeProcessor {
 
   private endMerge() {
     this.pendingSelectionManager.cancelSelection();
-    this.subscription?.unsubscribe();
+    this.annotationsSelectedSubscription?.unsubscribe();
   }
 
   isMergeSelectionValid(startGroup: any[], endGroup: any[]) {
@@ -145,17 +145,18 @@ export class AnnotationMergeProcessor {
     }
 
     this.mergeGroups(startGroup, endGroup);
-    this.endMerge();
+    this.sharedGraphicalTakeoffFacade.setMergeMode(false);
   }
 
   mergeGroups(startGroup: any[], endGroup: any[]) {
     const lastPointOfStartGroup = startGroup[startGroup.length - 1];
     const firstPointOfEndGroup = endGroup[0];
-    const groupToDeleteId = firstPointOfEndGroup.groupId;
 
     const commonPropertySet = this.objectFactory.getActiveProperties();
-    const propertySetSource =
-      firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
+    const propertySetSource = firstPointOfEndGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
+    const groupToDeleteId = firstPointOfEndGroup.takeoffId
+      ? lastPointOfStartGroup.groupId
+      : firstPointOfEndGroup.groupId;
     [
       'description',
       'groupId',
@@ -172,40 +173,17 @@ export class AnnotationMergeProcessor {
     });
 
     const mergedObjectGroup = [];
-    if (
-      propertySetSource === firstPointOfEndGroup ||
-      Object.keys(commonPropertySet).some((prop) => lastPointOfStartGroup[prop] !== commonPropertySet[prop])
-    ) {
-      startGroup.forEach((startObj) => {
-        startObj.set(commonPropertySet);
-        this.utilities.setObjectSpecialStyle(startObj);
-        mergedObjectGroup.push(startObj);
-      });
-    }
+
+    startGroup.forEach((startObj) => {
+      startObj.set(commonPropertySet);
+      this.utilities.setObjectSpecialStyle(startObj);
+      mergedObjectGroup.push(startObj);
+    });
 
     if (lastPointOfStartGroup.groupType === AnnotationGroupType.lengthTakeoff) {
-      const lastLineInFirstGroup = startGroup[startGroup.length - 2];
-      const newLine = this.utilities.cloneDistinct(lastLineInFirstGroup);
-
-      // groups are merged with a disconnected line (per MEPLE-5423)
-      newLine.counted = false;
-      newLine.totalIsoLength = 0;
-      newLine.isoText = undefined;
-
-      if (lastPointOfStartGroup.canvas) {
-        lastPointOfStartGroup.canvas.add(newLine);
-      }
-
-      newLine.ordinal = lastPointOfStartGroup.ordinal + 1;
-
+      const lastLineInStartGroup = startGroup[startGroup.length - 2];
+      const newLine = this.createDisconnectedLine(lastLineInStartGroup, lastPointOfStartGroup, firstPointOfEndGroup);
       mergedObjectGroup.push(newLine);
-
-      // add the new connections
-      this.utilities.connectLineToCircle(newLine, lastPointOfStartGroup, AttachPoint.start);
-      this.utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
-
-      this.utilities.connectLineToCircle(newLine, firstPointOfEndGroup, AttachPoint.end);
-      this.utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
     }
 
     endGroup.forEach((endObj, i) => {
@@ -215,19 +193,42 @@ export class AnnotationMergeProcessor {
       mergedObjectGroup.push(endObj);
     });
 
-    if (mergedObjectGroup.length > 0) {
-      const saveObjects = [
-        { group: mergedObjectGroup, crudOperation: CrudOperation.save },
-        { group: [{ groupId: groupToDeleteId }], crudOperation: CrudOperation.delete },
-      ];
+    const saveObjects = [
+      { group: mergedObjectGroup, crudOperation: CrudOperation.save },
+      { group: [{ groupId: groupToDeleteId }], crudOperation: CrudOperation.delete },
+    ];
+    this.dataSerializer.saveAnnotationGroups(saveObjects, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.merge,
+    });
+  }
 
-      this.dataSerializer.saveAnnotationGroups(saveObjects, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        actionType: ActionType.merge,
-      });
+  private createDisconnectedLine(
+    lastLineInFirstGroup: FabricLengthTakeoffLineAnnotation,
+    lastPointOfStartGroup: FabricLengthTakeoffCircleAnnotation,
+    firstPointOfEndGroup: FabricLengthTakeoffCircleAnnotation
+  ) {
+    const newLine = this.utilities.cloneDistinct(lastLineInFirstGroup);
+
+    // groups are merged with a disconnected line (per MEPLE-5423)
+    newLine.counted = false;
+    newLine.totalIsoLength = 0;
+
+    if (lastPointOfStartGroup.canvas) {
+      lastPointOfStartGroup.canvas.add(newLine);
     }
+
+    newLine.ordinal = lastPointOfStartGroup.ordinal + 1;
+
+    // add the new connections
+    this.utilities.connectLineToCircle(newLine, lastPointOfStartGroup, AttachPoint.start);
+    this.utilities.recalculateLineFromPoint(lastPointOfStartGroup, this.annotationObjectInfo);
+
+    this.utilities.connectLineToCircle(newLine, firstPointOfEndGroup, AttachPoint.end);
+    this.utilities.recalculateLineFromPoint(firstPointOfEndGroup, this.annotationObjectInfo);
+    return newLine;
   }
 }

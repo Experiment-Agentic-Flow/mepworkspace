@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, computed, effect, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { defaultKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -9,9 +10,9 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasManager,
-  PendingWorkspaceCalibration,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { PendingWorkspaceCalibration } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { filter, Subject, take, takeUntil } from 'rxjs';
@@ -21,24 +22,26 @@ import { filter, Subject, take, takeUntil } from 'rxjs';
   templateUrl: './calibrate-scale.component.html',
   styleUrls: ['./calibrate-scale.component.scss'],
 })
-export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy {
-  paneForm: FormGroup;
-  paneInputAsNumber: number;
+export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
+  readonly paneForm = this.formBuilder.group({
+    paneInput: [undefined as number, [Validators.min(0.001), Validators.max(9999999999.999)]],
+  });
+  private readonly valueChanges = toSignal(this.paneForm.valueChanges);
+
   activeDrawing: Drawing = null;
 
-  @Input() calculatedScale: any;
-  @Input() disableSubmit: boolean;
+  private readonly calculatedScale = computed(() => this.sharedGraphicalTakeoffFacade.pendingCalibration()?.scale);
+  readonly isSubmitDisabled = computed(() =>
+    Boolean((this.valueChanges() && this.paneInput.errors) || !this.calculatedScale())
+  );
 
-  @Output() inputChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChangeCancelled: EventEmitter<any> = new EventEmitter<any>();
 
-  isSubmitDisabled = false;
-  isCalibratePaneVisible = false;
+  readonly isCalibrationPending = computed(() => Boolean(this.sharedGraphicalTakeoffFacade.pendingCalibration()));
   currentScale = null;
   knownLength = defaultKnownLength;
   isMetric = defaultKnownLength.uom.isMetric;
   titleText: string;
-  isInputRequired = true;
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly pendingWorkspaceCalibration$ = this.sharedGraphicalTakeoffFacade.getPendingCalibration$;
@@ -52,17 +55,21 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     private translocoService: TranslocoService,
     private annotationsFacade: AnnotationsFacade,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {}
+  ) {
+    effect(() => {
+      this.calculatedScale(); // value not used; focus on input when scale changed
 
-  ngOnInit() {
-    if (this.isInputRequired || this.disableSubmit) {
-      this.isSubmitDisabled = true;
-    }
-
-    this.paneForm = this.formBuilder.group({
-      paneInput: [this.paneInputAsNumber, [Validators.min(0.001), Validators.max(9999999999.999)]],
+      this.focusCalibratePaneInput();
     });
 
+    effect(() => {
+      if (this.isCalibrationPending()) {
+        this.canvasManager.setCalibrationKnownLength();
+      }
+    });
+  }
+
+  ngOnInit() {
     this.activeDrawing$
       .pipe(
         takeUntil(this.unsubscribe),
@@ -87,7 +94,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
             ? 'sharedGraphicalTakeoffFeature.drawings.calibrate.titleWorkspace'
             : 'sharedGraphicalTakeoffFeature.drawings.calibrate.title'
         );
-        this.startCalibration();
       }
     });
 
@@ -95,12 +101,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     this.drawingsApi.activeDrawingScale$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((scale) => (this.currentScale = scale));
-  }
-
-  public ngOnChanges(changes: SimpleChanges) {
-    if (this.isInputRequired && !this.disableSubmit) {
-      this.isSubmitDisabled = !!(this.paneInput.value <= 0 || this.paneInput.errors);
-    }
   }
 
   ngOnDestroy(): void {
@@ -113,35 +113,11 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
 
   clearPaneInput() {
     this.paneForm.reset();
-    this.inputChanged.emit(this.paneInputAsNumber);
-    this.onInputReset();
-  }
-
-  onInputReset() {
-    if (this.isInputRequired && !this.disableSubmit) {
-      if (this.paneInputAsNumber < 1 || this.paneInput.errors) {
-        this.isSubmitDisabled = true;
-      } else {
-        this.isSubmitDisabled = false;
-      }
-    }
   }
 
   onInputChanged($event) {
-    if (this.isInputRequired && !this.disableSubmit) {
-      if ($event.target.value.length == 0 || !$event.target.validity.valid) {
-        this.isSubmitDisabled = true;
-      } else {
-        this.isSubmitDisabled = false;
-      }
-    }
-    this.onCalibrateInputChanged($event.target.value);
-  }
-
-  startCalibration() {
-    this.enableCalibrateCanvasCss();
-    this.isCalibratePaneVisible = true;
-    this.enableCalibrateScaleMode();
+    this.knownLength.value = Number(($event.target as HTMLInputElement).value);
+    this.canvasManager.setCalibrateKnownLength(this.knownLength);
   }
 
   onCalibrateCancel() {
@@ -154,60 +130,44 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
         this.scaleChangeCancelled.emit();
       }, 5);
     }
-
-    this.disableCalibrateScaleMode();
+    this.sharedGraphicalTakeoffFacade.cancelRun(false);
   }
 
-  onCalibrateInputChanged = (knownLengthValue) => {
-    this.knownLength.value = knownLengthValue;
-    this.canvasManager.setCalibrateKnownLength(this.knownLength);
-  };
-
   onCalibrateComplete() {
-    if (!this.calculatedScale) {
+    if (!this.calculatedScale()) {
       return;
     }
-    
+
     this.paneForm.reset();
-    this.setCalculatedScaleProperties();
+
+    const calculatedScale = { ...this.calculatedScale() } as Scale;
+    this.setCalculatedScaleProperties(calculatedScale);
 
     const calibration = this.sharedGraphicalTakeoffFacade.pendingCalibration();
     if ('saveCallback' in calibration) {
-      this.applyCalculatedScaleToPendingWorkspace(calibration);
+      this.applyCalculatedScaleToPendingWorkspace(calibration, calculatedScale);
     } else {
-      this.applyCalculatedScaleToActiveDrawing();
+      this.applyCalculatedScaleToActiveDrawing(calculatedScale);
     }
 
-    this.disableCalibrateScaleMode();
+    this.sharedGraphicalTakeoffFacade.cancelRun(false);
   }
 
-  private enableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.add('canvas-calibrate');
+  private setCalculatedScaleProperties(calculatedScale: Scale) {
+    calculatedScale.name = this.generateScaleName(calculatedScale);
+    calculatedScale.id = Guid.create().toString();
+    calculatedScale.drawingId = this.activeDrawing.id;
   }
 
-  private enableCalibrateScaleMode() {
-    this.canvasManager.calibrateScaleMode();
+  private applyCalculatedScaleToPendingWorkspace(calibration: PendingWorkspaceCalibration, calculatedScale: Scale) {
+    calibration.saveCallback(calculatedScale);
   }
 
-  private disableCalibrateCanvasCss() {
-    const canvas = document.getElementsByClassName('upper-canvas')[0];
-    canvas.classList.remove('canvas-calibrate');
-  }
-
-  private disableCalibrateScaleMode() {
-    this.isCalibratePaneVisible = false;
-    this.disableCalibrateCanvasCss();
-    this.calculatedScale = null;
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
-
-    this.canvasManager.cleanupCalibration();
-  }
-
-  private setCalculatedScaleProperties() {
-    this.calculatedScale.name = this.generateScaleName(this.calculatedScale);
-    this.calculatedScale.id = Guid.create().toString();
-    this.calculatedScale.drawingId = this.activeDrawing.id;
+  private applyCalculatedScaleToActiveDrawing(calculatedScale: Scale) {
+    this.drawingsApi.saveCalibratedDrawingScale(calculatedScale);
+    let scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
+    this.drawingsApi.setScaleOnDrawing(calculatedScale, this.activeDrawing);
+    this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
   }
 
   private generateScaleName(calibratedScale: Scale) {
@@ -218,11 +178,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     }
 
     return `1" = ` + calibratedScale.drawingLength + `'`;
-  }
-
-  private applyCalculatedScaleToPendingWorkspace(calibration: PendingWorkspaceCalibration) {
-    calibration.saveCallback(this.calculatedScale);
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
   }
 
   private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
@@ -242,12 +197,11 @@ export class CalibrateScalePaneComponent implements OnInit, OnChanges, OnDestroy
     };
   }
 
-  private applyCalculatedScaleToActiveDrawing() {
-    this.drawingsApi.saveCalibratedDrawingScale(this.calculatedScale);
-    var scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
-    this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
-    this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration(undefined);
+  private focusCalibratePaneInput() {
+    setTimeout(() => {
+      const inputElement = document.getElementById('paneInput');
+      inputElement?.focus();
+    }, 5);
   }
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { EnvironmentsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -40,6 +40,10 @@ describe('HomePageHeaderComponent', () => {
       navigate: jest.fn(),
     };
 
+    const mockEnvironmentService = {
+      isNotProduction: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [HomePageHeaderComponent],
       providers: [
@@ -48,6 +52,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: EnvironmentsService, useValue: mockEnvironmentService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

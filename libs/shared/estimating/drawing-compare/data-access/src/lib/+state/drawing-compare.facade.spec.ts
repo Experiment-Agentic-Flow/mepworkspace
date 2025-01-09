@@ -44,6 +44,19 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
+  describe('drawingCompareMode$', () => {
+    it('should provide the drawingCompareMode', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(DrawingCompareSelectors.getDrawingCompareMode, true);
+      const subject = TestBed.inject(DrawingCompareFacade);
+
+      let toggleResult;
+      subject.drawingCompareMode$.subscribe((value) => (toggleResult = value));
+
+      expect(toggleResult).toEqual(true);
+    });
+  });
+
   describe('toggleNewVersionOverlay', () => {
     it('should dispatch a toggle new version overlay action', () => {
       const store = TestBed.inject(MockStore);

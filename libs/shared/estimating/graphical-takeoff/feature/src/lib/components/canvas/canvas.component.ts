@@ -62,7 +62,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() canvasCommand: CanvasCommand;
 
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
-  @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
 
   @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
@@ -300,13 +299,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
           break;
-        case TOOL_TYPE.custom:
-          if (command.command === COMMAND.drawingCompare) {
-            const active = !command.state;
-            this.drawingCompareApi.setDrawingCompareMode(active);
-          }
-
-          break;
         default:
           console.log('No handler for tool.type: ' + command.type);
           break;
@@ -358,9 +350,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       switch (callbackEvent.type) {
         case CANVAS_CALLBACK_TYPE.data:
           this.dataChangedEvent.emit(callbackEvent);
-          break;
-        case CANVAS_CALLBACK_TYPE.input:
-          this.inputRequiredEvent.emit(callbackEvent);
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
