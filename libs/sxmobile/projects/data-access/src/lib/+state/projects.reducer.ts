@@ -4,6 +4,8 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   Facets,
   FacetsItem,
+  FilterItemState,
+  FilterType,
   IndustryType,
   Paginated,
   PaginatedProducts,
@@ -15,8 +17,6 @@ import {
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import * as projectsActions from './projects.actions';
 import { isEqual } from 'lodash';
-import { FilterType } from "@hcworkspace/sxmobile/projects/model";
-import { FilterItemState } from "@hcworkspace/sxmobile/projects/model";
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
@@ -250,7 +250,7 @@ export const projectsReducer = createReducer(
     }
     for (let i = 0; i < filterState.length; i++) {
       if (filterState[i].type) {
-        const shouldUpdate = index === -1 ? (i > nextAvailableIndex) : (i > index);
+        const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
         filterState[i] = { ...filterState[i], shouldUpdate };
       }
     }
@@ -280,14 +280,14 @@ export const projectsReducer = createReducer(
   on(projectsActions.loadProductsSuccess, (state, action) => {
     const facets = { ...state.facets };
     const filterTypes = Object.values(FilterType);
-    const initialLoad = state.filterState.every(item => item.type === null);
+    const initialLoad = state?.filterState?.every((item) => item.type === null);
     if (initialLoad) {
-      filterTypes.forEach(filterType => {
+      filterTypes.forEach((filterType) => {
         facets[filterType] = mapFacets(action.products?.facets[filterType]);
       });
     } else {
-      filterTypes.forEach(filterType => {
-        const filter = state.filterState.find(item => item.type === filterType);
+      filterTypes.forEach((filterType) => {
+        const filter = state.filterState?.find((item) => item.type === filterType);
         if (!filter) {
           facets[filterType] = mapFacets(action.products?.facets[filterType]);
         }
@@ -309,13 +309,13 @@ export const projectsReducer = createReducer(
   on(projectsActions.updateChildFiltersSuccess, (state, action) => {
     const facets = { ...state.facets };
     const previouslyApplied = facets[action.filterType];
-    facets[action.filterType] = mapFacets(action.products?.facets[action.filterType]).map(item => {
-      const active = previouslyApplied.find(i => i.value === item.value)?.active;
-      return active ? {...item, active} : item;
+    facets[action.filterType] = mapFacets(action.products?.facets[action.filterType]).map((item) => {
+      const active = previouslyApplied.find((i) => i.value === item.value)?.active;
+      return active ? { ...item, active } : item;
     });
     return {
       ...state,
-      facets
+      facets,
     };
   }),
   on(projectsActions.refreshProducts, (state) => ({
