@@ -165,7 +165,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
 
   private applyCalculatedScaleToActiveDrawing(calculatedScale: Scale) {
     this.drawingsApi.saveCalibratedDrawingScale(calculatedScale);
-    var scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
+    let scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
     this.drawingsApi.setScaleOnDrawing(calculatedScale, this.activeDrawing);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
   }
