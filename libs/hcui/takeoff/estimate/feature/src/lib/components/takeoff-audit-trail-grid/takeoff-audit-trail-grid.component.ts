@@ -402,7 +402,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowDuplicate(rows) !== 'ValidSelection';
+            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
@@ -411,9 +411,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             switch (allowDuplicate) {
               case 'NoRowSelected':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
-              case 'InvalidSelection':
+              case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
-              case 'ValidSelection':
+              case 'ValidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
             }
           })
@@ -459,16 +459,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     ];
   }
 
-  private allowDuplicate(rows: EstimateLineItem[]): 'NoRowSelected' | 'ValidSelection' | 'InvalidSelection' {
+  private allowDuplicate(rows: EstimateLineItem[]): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
     if (rows.length === 0) {
       return 'NoRowSelected';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
-      return 'InvalidSelection';
+      return 'InvalidSelectionForDuplicate';
     }
 
-    return 'ValidSelection';
+    return 'ValidSelectionForDuplicate';
   }
 
   onUnableToEditPopupClosed() {
