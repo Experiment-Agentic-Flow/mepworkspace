@@ -107,12 +107,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         } as KeyboardShortcutData;
       });
 
-    TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
-      set: {
-        providers: [{ provide: DrawingsApi, useValue: drawingsApi }],
-      },
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         FeatureToggleModule,
