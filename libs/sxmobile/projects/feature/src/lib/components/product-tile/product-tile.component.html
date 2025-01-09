@@ -1,97 +1,90 @@
 <div class="item"
-     [style.height.px]="itemHeight + margin"
-     [style.transform]="'translateY(' + item.offsetTop + 'px)'"
-     [style.left.px]="item.offsetLeft"
-     [style.position]="position"
      [ngClass]="{ 'w-100':!cardView || mobileView }"
 >
-  <div class="inner-container" [style.height.px]="itemHeight">
-    <div
-      [style.height.px]="itemHeight"
-      [id]="'id'"
-      class="custom-card purchase-list-item"
-      [ngClass]="{
+  <div
+    [id]="'id'"
+    class="custom-card purchase-list-item"
+    [ngClass]="{
       'purchase-list-item-card-view':cardView,
       'd-inline-block':cardView,
       'purchase-list-item-list-view':!cardView,
       'd-flex':!cardView
     }">
-      <div class="custom-card-body" [ngClass]="{
+    <div class="custom-card-body" [ngClass]="{
           'd-flex':!cardView,
           'flex-row':!cardView
         }">
-        <div class="card-image-wrapper" [style.height.px]="cardImageWrapperHeight ? cardImageWrapperHeight : null"
-             [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item.data)">
-          <img [src]="item.data.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
-               [ngClass]="{ 'cover-image': !item.data.thumbnail }"
-               class="card-image">
+      <div class="card-image-wrapper" [style.height.px]="cardImageWrapperHeight ? cardImageWrapperHeight : null"
+           [ngClass]="{ 'd-flex':!cardView }" (click)="navigateToDetails(item)">
+        <img [src]="item.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
+             [ngClass]="{ 'cover-image': !item.thumbnail }"
+             class="card-image">
+      </div>
+      <div class="card-text-wrapper"
+           (click)="navigateToDetails(item)">
+        <div class="card-title">{{ item.description }}</div>
+        <div class="card-manufacturer">
+          <span>Manufacturer: </span>
+          {{ item.manufacturerName }}
         </div>
-        <div class="card-text-wrapper"
-             (click)="navigateToDetails(item.data)">
-          <div class="card-title">{{ item.data.description }}</div>
-          <div class="card-manufacturer">
-            <span>Manufacturer: </span>
-            {{ item.data.manufacturerName }}
-          </div>
-          <div class="card-catalog-code">
-            <span>Catalog Code: </span>
-            {{ item.data.manufacturerCatalogCode }}
-          </div>
+        <div class="card-catalog-code">
+          <span>Catalog Code: </span>
+          {{ item.manufacturerCatalogCode }}
         </div>
-        <div class="quick-list-btn-wrapper" *ngIf="!cardView">
+      </div>
+      <div class="quick-list-btn-wrapper" *ngIf="!cardView">
+        <dx-button
+          [id]="'listViewQuickList-'+item.id"
+          stylingMode="outlined"
+          class="mobile-btn-outlined quick-list-btn"
+          type="default"
+          *ngIf="!isInQuickList(item)"
+          (touchend)="addToQuickList(item)"
+        >
+          <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon" />
+        </dx-button>
+        <ng-container *ngIf="isInQuickList(item)">
+          <mep-counter-button [config]="getCounterConfig(item)"
+                              (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
           <dx-button
-            [id]="'listViewQuickList-'+item.data.id"
+            [id]="'listViewBinBtn-'+item.id"
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            *ngIf="!isInQuickList(item.data)"
-            (touchend)="addToQuickList(item.data)"
+            (touchend)="removeFromQuickList(item)"
+          >
+            <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+          </dx-button>
+        </ng-container>
+      </div>
+
+      <div class="custom-card-footer" *ngIf="cardView">
+        <div class="quick-list-btn-wrapper">
+          <dx-button
+            [id]="'cardViewQuickList-'+item.id"
+            stylingMode="outlined"
+            class="mobile-btn-outlined quick-list-btn"
+            type="default"
+            *ngIf="!isInQuickList(item)"
+            (pointerdown)="addToQuickList(item)"
+            (touchend)="addToQuickList(item)"
           >
             <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon" />
           </dx-button>
-          <ng-container *ngIf="isInQuickList(item.data)">
-            <mep-counter-button [config]="getCounterConfig(item.data)"
-                                (counterChange)="handleCounterChange($event, item.data)"></mep-counter-button>
+          <ng-container *ngIf="isInQuickList(item)">
+            <mep-counter-button [config]="getCounterConfig(item)"
+                                (counterChange)="handleCounterChange($event, item)"></mep-counter-button>
             <dx-button
-              [id]="'listViewBinBtn-'+item.data.id"
+              [id]="'cardViewBinBtn-'+item.id"
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              (touchend)="removeFromQuickList(item.data)"
+              (pointerdown)="removeFromQuickList(item)"
+              (touchend)="removeFromQuickList(item)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon" />
             </dx-button>
           </ng-container>
-        </div>
-
-        <div class="custom-card-footer" *ngIf="cardView">
-          <div class="quick-list-btn-wrapper">
-            <dx-button
-              [id]="'cardViewQuickList-'+item.data.id"
-              stylingMode="outlined"
-              class="mobile-btn-outlined quick-list-btn"
-              type="default"
-              *ngIf="!isInQuickList(item.data)"
-              (pointerdown)="addToQuickList(item.data)"
-              (touchend)="addToQuickList(item.data)"
-            >
-              <img src="/assets/images/quick-list-add-white.svg" class="chevron-icon" />
-            </dx-button>
-            <ng-container *ngIf="isInQuickList(item.data)">
-              <mep-counter-button [config]="getCounterConfig(item.data)"
-                                  (counterChange)="handleCounterChange($event, item.data)"></mep-counter-button>
-              <dx-button
-                [id]="'cardViewBinBtn-'+item.data.id"
-                stylingMode="outlined"
-                class="mobile-btn-outlined quick-list-btn"
-                type="default"
-                (pointerdown)="removeFromQuickList(item.data)"
-                (touchend)="removeFromQuickList(item.data)"
-              >
-                <img src="/assets/images/bin-white.svg" class="chevron-icon" />
-              </dx-button>
-            </ng-container>
-          </div>
         </div>
       </div>
     </div>
