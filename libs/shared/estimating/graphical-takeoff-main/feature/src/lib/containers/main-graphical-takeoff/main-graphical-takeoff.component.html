@@ -56,8 +56,6 @@
 
     <mep-calibrate-scale
       #calibratePane
-      [calculatedScale]="calculatedScale"
-      [disableSubmit]="!calculatedScale"
       (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
     ></mep-calibrate-scale>
 
@@ -94,7 +92,6 @@
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
-      (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
       [isInAdderMode]="isInAdderMode"
       [adderValue]="adderCanvasValue"
       [adderElevationPaneOpen]="showAdderElevationPane"

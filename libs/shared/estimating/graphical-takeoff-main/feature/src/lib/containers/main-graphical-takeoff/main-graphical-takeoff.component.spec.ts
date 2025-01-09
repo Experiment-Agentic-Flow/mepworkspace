@@ -16,7 +16,6 @@ import {
   AnnotationFlyoutComponent,
   AnnotationPropertiesComponent,
   CanvasAlertComponent,
-  CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   DeleteTakeOffPopupComponent,
   QuantityPopupComponent,
@@ -62,7 +61,6 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import {
   CanvasManager,
   LinkedViewService,
-  SaveWorkspaceCallbackData,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -85,7 +83,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
   COMMAND,
   CanvasCallback,
   CanvasCommand,
@@ -455,7 +452,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
-        MockComponent(CreateWorkspacePopupComponent),
         MockComponent(DebugToolsPanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(DrawingCompareSetupContainerComponent),
@@ -1426,27 +1422,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('onNotifyUser()', () => {
-      describe('presentCalibratedScaleCallBack', () => {
-        it('should focus calibrate pane input after 5ms', fakeAsync(() => {
-          const element = { focus: jest.fn() };
-          jest.spyOn(document, 'getElementById').mockImplementation(((elementId) => {
-            if (elementId === 'paneInput') {
-              return element;
-            }
-            return null;
-          }) as any);
-
-          createComponent().onNotifyUser({
-            name: CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack,
-            data: {},
-          } as CanvasCallback);
-          expect(element.focus).not.toHaveBeenCalled();
-
-          tick(5);
-          expect(element.focus).toHaveBeenCalled();
-        }));
-      });
-
       describe('endRunCallBack', () => {
         it('should emit canvas callback and call toggleAdderMode(false)', () => {
           createComponent();
@@ -1907,49 +1882,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-      });
-    });
-
-    describe('onCanvasInputRequiredEvent()', () => {
-      describe('on "createWorkspaceCallback"', () => {
-        it('should display create workspace popup', () => {
-          createComponent();
-          const popup: CreateWorkspacePopupComponent = fixture.debugElement.query(
-            By.directive(CreateWorkspacePopupComponent)
-          ).componentInstance;
-
-          jest.spyOn(popup, 'display');
-          component.onCanvasInputRequiredEvent({
-            name: CANVAS_CALLBACK_NAME.createWorkspaceCallback,
-            type: CANVAS_CALLBACK_TYPE.input,
-            data: { workspace: { id: 'workspaceId' } },
-          });
-
-          expect(popup.display).toHaveBeenCalledWith({ workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData);
-        });
-      });
-
-      describe('on "calibrateWorkspaceCallback"', () => {
-        it('should start workspace calibration', () => {
-          createComponent();
-          jest.spyOn(component.sharedGraphicalTakeoffFacade, 'setPendingCalibration').mockImplementation();
-
-          const data = {
-            workspace: { id: 'workspaceId' },
-            saveCallback: () => {},
-            cancelCallback: () => {},
-          } as SaveWorkspaceCallbackData;
-          component.onCanvasInputRequiredEvent({
-            name: CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback,
-            type: CANVAS_CALLBACK_TYPE.input,
-            data,
-          });
-
-          expect(component.sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
-            saveCallback: data.saveCallback,
-            cancelCallback: data.cancelCallback,
-          });
-        });
       });
     });
   });
