@@ -16,7 +16,7 @@ import {
   ProjectDetails,
   ProjectConfig,
 } from '@hcworkspace/ecui/shared/projects/data-access';
-import { WjInputDate } from '@grapecity/wijmo.angular2.input';
+import { WjInputDate } from '@mescius/wijmo.angular2.input';
 import { MockComponent } from 'ng-mocks';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';

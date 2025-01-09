@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import { Tooltip } from "@grapecity/wijmo"
+import { Tooltip } from "@mescius/wijmo"
 import { RibbonButtonCommand, BaseRibbonCommand } from "../ribbon-commands";
 //import { WindowProvider } from "../../../../../../apps/oldtwine/src/common/utilities/WindowProvider";
 

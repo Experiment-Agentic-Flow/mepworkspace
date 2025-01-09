@@ -1,5 +1,5 @@
 import { DataType } from "@hcworkspace/ecui/utils-common";
-import { GridPanel, Column } from '@grapecity/wijmo.grid';
+import { GridPanel, Column } from '@mescius/wijmo.grid';
 import { SpreadsheetHelper } from "./spreadsheet-helper";
 import { ViewColumnInfo } from "./view/view-info";
 import { CssStyleOverride } from "./view/view-rec-manager";
