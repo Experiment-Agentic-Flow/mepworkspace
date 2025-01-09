@@ -42,7 +42,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }>();
   @Output() toolSelected = new EventEmitter<any>();
 
-  readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
@@ -78,6 +77,13 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.polar,
   ];
 
+  readonly drawingUtilitySettingsDataSource = [
+    this.toolbarButtonsConfig.drawingCompare,
+    this.toolbarButtonsConfig.renameCurrentDrawing,
+    this.toolbarButtonsConfig.measurementSummary,
+    this.toolbarButtonsConfig.downloadActiveDrawing,
+  ];
+
   constructor(
     drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
@@ -87,14 +93,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     toolsService: ToolsService
   ) {
     super(drawingCompareApi, false, sharedGraphicalTakeoffFacade, toolsService);
-
-    this.drawingsApi.renameContext$.pipe(takeUntilDestroyed()).subscribe((renameDrawingContext) => {
-      const renameDrawingTool = this.drawingTools.find((tool) => tool.command === COMMAND.renameCurrentDrawing);
-      if (renameDrawingTool) {
-        renameDrawingTool.state = renameDrawingContext !== 'none';
-      }
-    });
-
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
     });
@@ -118,14 +116,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
       this.debugTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleDebugTools) {
           tool.state = isDebugToolsEnabled;
-        }
-      });
-    });
-
-    effect(() => {
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.drawingCompare) {
-          tool.enabled = !this.takeoffEditingDisabled();
         }
       });
     });
