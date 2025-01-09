@@ -189,23 +189,23 @@ describe('Projects Reducer', () => {
         filterState: [
           {
             type: null,
-            shouldUpdate: true,
+            shouldUpdate: null,
           },
           {
             type: null,
-            shouldUpdate: true,
+            shouldUpdate: null,
           },
           {
             type: null,
-            shouldUpdate: true,
+            shouldUpdate: null,
           },
           {
             type: null,
-            shouldUpdate: true,
+            shouldUpdate: null,
           },
           {
             type: null,
-            shouldUpdate: true,
+            shouldUpdate: null,
           },
         ],
         activeMainRoute: null,
@@ -720,6 +720,65 @@ describe('Projects Reducer', () => {
 
       expect(state.facets.material[0].active).toBe(true);
     });
+
+    it('should update filterState with correct priorities when user select filter option and then deselect it', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: true }],
+      };
+      const filterState = [
+        {
+          type: FilterType.ItemType,
+          shouldUpdate: true,
+        },
+        {
+          type: FilterType.Material,
+          shouldUpdate: true,
+        },
+        {
+          type: FilterType.Size,
+          shouldUpdate: true,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+      ];
+      const updatedFilterState = [
+        {
+          type: FilterType.ItemType,
+          shouldUpdate: true,
+        },
+        {
+          type: FilterType.Size,
+          shouldUpdate: true,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+      ];
+      const action = ProjectsActions.applyDropdownFilter({
+        items: [{ ...MOCK_FACETS.material[0], active: false }],
+        dropdownId: FilterType.Material,
+      });
+      const state = projectsReducer({ ...initialState, filterState, facets: initialFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(false);
+      expect(state.filterState).toEqual(updatedFilterState);
+    });
   });
 
   describe('toggleDropdownOptions', () => {
@@ -786,6 +845,10 @@ describe('Projects Reducer', () => {
             { id: 1, name: 'Manufacturer 1', active: true },
             { id: 2, name: 'Manufacturer 2', active: false },
           ],
+          itemType: [
+            { id: 1, name: 'Item Type 1', active: true },
+            { id: 2, name: 'Item Type 2', active: false },
+          ],
         },
       } as any;
 
@@ -808,6 +871,11 @@ describe('Projects Reducer', () => {
       expect(newState.facets.manufacturer).toEqual([
         { id: 1, name: 'Manufacturer 1', active: false },
         { id: 2, name: 'Manufacturer 2', active: false },
+      ]);
+
+      expect(newState.facets.itemType).toEqual([
+        { id: 1, name: 'Item Type 1', active: false },
+        { id: 2, name: 'Item Type 2', active: false },
       ]);
     });
   });

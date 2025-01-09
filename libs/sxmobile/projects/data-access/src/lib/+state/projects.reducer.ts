@@ -56,10 +56,12 @@ export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: SxmobileProjectsState;
 }
 
-const initialFilterState = Object.keys(FilterType).map(() => ({
+const defaultFilterStateItem = {
   type: null,
-  shouldUpdate: true,
-}));
+  shouldUpdate: null,
+};
+
+const initialFilterState = Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem }));
 
 export const initialState: SxmobileProjectsState = {
   projectBreadcrumbs: [],
@@ -239,8 +241,36 @@ export const projectsReducer = createReducer(
     searchText: initialState.searchText,
   })),
   on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => {
-    const filterState = [...state.filterState];
+    let filterState = [...state.filterState];
+    const excludeFilter = items?.every(item => !item.active);
     const index = filterState.findIndex((item) => item.type === dropdownId);
+
+    // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
+    if (excludeFilter && index > -1) {
+      const updatedFilterState = [...initialState.filterState];
+      const tempFilterState = [];
+      filterState.forEach((item, i) => {
+        if (item.type && index !== i) {
+          tempFilterState.push({ ...item, shouldUpdate: true });
+        }
+      });
+      updatedFilterState.forEach((item, i) => {
+        if (tempFilterState[i]) {
+          updatedFilterState[i] = tempFilterState[i];
+        }
+      });
+      filterState = updatedFilterState;
+      return {
+        ...state,
+        facets: {
+          ...state.facets,
+          [dropdownId]: items,
+        },
+        filterState,
+      };
+    }
+
+    // Default behaviour - find available index in filter state to assign the priority for current filter
     let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
     if (index === -1) {
       filterState[nextAvailableIndex] = {
