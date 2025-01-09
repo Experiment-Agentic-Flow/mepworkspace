@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
-import { ContactUsService } from '../../../services/contact-us.service';
+import { ContactUsService } from '../../../services/contact-us/contact-us.service';
 import { ContactUs } from '@hcworkspace/vendorweb3d/support/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Location } from '@angular/common';

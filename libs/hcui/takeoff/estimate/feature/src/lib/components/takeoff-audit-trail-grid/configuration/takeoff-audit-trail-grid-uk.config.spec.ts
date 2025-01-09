@@ -20,7 +20,6 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
-      isAutomaticFittingsEnabled$: of(),
     };
 
     const columnDefinitionsStub = {

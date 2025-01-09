@@ -85,26 +85,6 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
-
-  [
-    { featureFlagData: { TruEst_MCAA_Labor: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureMCAALabor$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
   [
     { featureFlagData: { TruEst_DuplicateRowAuditTrail: true } as FeatureToggleData, expectedResult: true },
     { featureFlagData: {} as FeatureToggleData, expectedResult: false },
@@ -123,26 +103,6 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([testCase.expectedResult]);
     });
   });
-
-  [
-    { featureFlagData: { TruEst_AutomaticFittings: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureAutomaticFittings$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
 
   [
     { featureFlagData: { TruEst_HVAC: true } as FeatureToggleData, expectedResult: true },
