@@ -13,7 +13,10 @@ export class ProductTileComponent {
   @Input() itemHeight: number;
   @Input() position: string;
   @Input() margin: number;
+  @Input() hasExtendedAccess: boolean;
   @Output() productClicked = new EventEmitter<VirtualProduct>();
+  @Output() selectProducts = new EventEmitter<Product>();
+  @Output() removeSelectedProduct = new EventEmitter<number>();
 
   isProductImageLoaded = false;
 
@@ -25,7 +28,7 @@ export class ProductTileComponent {
   }
 
   handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
-    event.event.stopPropagation()
-    console.log(event, data)
+    event.event.stopPropagation();
+    event.value ? this.selectProducts.emit(data) : this.removeSelectedProduct.emit(data.id);
   }
 }

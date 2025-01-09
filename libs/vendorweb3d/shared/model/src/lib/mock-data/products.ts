@@ -8,6 +8,7 @@ export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) =>
   image: '',
   path: '',
   isFergusonApproved: false,
+  fileTypes: ['itm']
 }));
 
 export const PRODUCT_MOCK: Product = {
@@ -18,6 +19,7 @@ export const PRODUCT_MOCK: Product = {
   image: '',
   path: '',
   isFergusonApproved: false,
+  fileTypes: ['itm']
 };
 
 export const VIRTUAL_PRODUCT_MOCK = {

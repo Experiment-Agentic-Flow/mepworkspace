@@ -11,3 +11,4 @@ export * from './lib/mock-data/filters';
 export * from './lib/mock-data/schedule';
 export * from './lib/enums/search-load-types.enum';
 export * from './lib/enums/products-view-types.enum';
+export * from './lib/enums/multi-download-options.enum';

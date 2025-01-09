@@ -6,6 +6,7 @@ export interface Product {
   image: string;
   path: string;
   isFergusonApproved: boolean;
+  fileTypes: string[];
 }
 
 export interface ProductCardConfig {

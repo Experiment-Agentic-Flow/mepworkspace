@@ -10,7 +10,10 @@
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
-          <dx-check-box (onValueChanged)="handleCheckboxClick($event, item.data)"></dx-check-box>
+          <dx-check-box
+            *ngIf="hasExtendedAccess"
+            (onValueChanged)="handleCheckboxClick($event, item.data)"
+          ></dx-check-box>
           <div class="manufacturers">{{ item.data.manufacturer }}</div>
         </div>
         <div id="item-{{ item.data.id }}" class="description">{{ item.data.description }}</div>
@@ -25,21 +28,21 @@
             {{ item.data.description }}
           </span>
         </dx-tooltip>
-
       </div>
       <div class="product-image">
         <ng-container *ngIf="item.data.image; else emptyImage">
-
           <ng-container *ngIf="!isProductImageLoaded">
             <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
           </ng-container>
 
           <ng-container>
-            <img [src]="item.data.image"
-                 appImageFallback="{{ DEFAULT_IMAGE }}"
-                 alt="Product Image"
-                 [ngClass]="{'hide-image': !isProductImageLoaded}"
-                 (load)="isProductImageLoaded = true" />
+            <img
+              [src]="item.data.image"
+              appImageFallback="{{ DEFAULT_IMAGE }}"
+              alt="Product Image"
+              [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+              (load)="isProductImageLoaded = true"
+            />
           </ng-container>
         </ng-container>
 

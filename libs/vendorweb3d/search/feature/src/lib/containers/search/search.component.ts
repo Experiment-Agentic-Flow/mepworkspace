@@ -57,7 +57,9 @@ export class SearchComponent implements OnInit {
   transformedFilters: FilterParam[] = [];
   items: Product[] = [];
   filtersData: Filters;
-  productDetails$: Observable<any>;
+  selectedProducts: Product[];
+  hasSelectedSchedule: boolean;
+  productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
   productDetailsLoadingError$: Observable<any>;
 
@@ -90,6 +92,7 @@ export class SearchComponent implements OnInit {
     this.subscribeToQueryParams();
     this.subscribeToProducts();
     this.subscribeToFilters();
+    this.subscribeToProductSelection();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -159,14 +162,15 @@ export class SearchComponent implements OnInit {
   subscribeToSchedule(): void {
     this.searchFacade.selectSchedule$
       .pipe(
-        takeUntil(this.unsubscribe),
-        skip(1),
-        filter((selectedSchedule: Schedule) => !!selectedSchedule.schedulePath)
+        takeUntil(this.unsubscribe)
       )
       .subscribe((selectedSchedule: Schedule) => {
-        const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
-        this.runScheduleFilter(selectedSchedule.schedulePath);
+        this.hasSelectedSchedule = !!selectedSchedule;
+        if(!!selectedSchedule) {
+          const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
+          this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
+          this.runScheduleFilter(selectedSchedule.schedulePath);
+        }
       });
   }
 
@@ -176,6 +180,17 @@ export class SearchComponent implements OnInit {
       this.calculateContainerWidth();
       this.getColumnCount();
     });
+  }
+
+  subscribeToProductSelection(): void {
+    this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
+      console.log(products)
+      this.selectedProducts = products;
+    });
+  }
+
+  handleCheckboxClick(event): void {
+      console.log( this.items)
   }
 
   runScheduleFilter(path: string): void {
