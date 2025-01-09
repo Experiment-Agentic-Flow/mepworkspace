@@ -402,14 +402,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return !this.allowDuplicate(rows);
+            return this.allowDuplicate(rows) !== 'ValidSelection';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowDuplicate(rows)
-              ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
-              : this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+            const allowDuplicate = this.allowDuplicate(rows);
+            switch (allowDuplicate) {
+              case 'NoRowSelected':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+              case 'InvalidSelection':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
+              case 'ValidSelection':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
+            }
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -453,13 +459,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     ];
   }
 
-  private allowDuplicate(rows: EstimateLineItem[]): boolean {
-    const allowDuplicateOnMultiSelect = this.isMultipleDuplicateInAuditTrailEnabled() && rows.length > 0;
-    const allowDuplicateOnSingleSelect =
-      rows.length === 1 &&
-      !this.isMultipleDuplicateInAuditTrailEnabled() &&
-      !rows.every((row) => row.catalog === Catalog.Typical);
-    return allowDuplicateOnMultiSelect || allowDuplicateOnSingleSelect;
+  private allowDuplicate(rows: EstimateLineItem[]): 'NoRowSelected' | 'ValidSelection' | 'InvalidSelection' {
+    if (rows.length === 0) {
+      return 'NoRowSelected';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelection';
+    }
+
+    return 'ValidSelection';
   }
 
   onUnableToEditPopupClosed() {
