@@ -29,7 +29,6 @@ export abstract class StateService {
   abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  abstract isAutomaticFittingsEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;
@@ -46,7 +45,6 @@ export abstract class StateService {
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
-  abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract featureRecommendedTakeoff$: Observable<boolean>;

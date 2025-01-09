@@ -26,7 +26,7 @@ Scenario: Draw a 3 segment iso length with custom layer and style, update layer,
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@basicIsometricUnlinkedLengthDraw
+@basicIsometricUnlinkedLengthDraw 
 Scenario: Merge isometric runs, delete a point in the run, paste on different iso scaled drawing and paste on scaled drawing
   Given the estimator for LcSelenium has logged in
   When the estimator merges two separate isometric three segment unlinked length runs
