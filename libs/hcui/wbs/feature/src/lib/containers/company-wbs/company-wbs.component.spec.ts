@@ -5,13 +5,14 @@ import { CompanyCategoryGridConfig } from './configuration/company-category-grid
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
 import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, of } from 'rxjs';
 import { DiscriminatorIndustry, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CommonModule } from '@angular/common';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompanyWbsComponent', () => {
   @Component({
@@ -19,7 +20,9 @@ describe('CompanyWbsComponent', () => {
     standalone: true,
   })
   class WbsCategoryGridComponentStub {}
-
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
   beforeEach(() => {
     const gridConfigStub = MockService(CompanyCategoryGridConfig, {
       getGridOptions: () =>
@@ -34,9 +37,6 @@ describe('CompanyWbsComponent', () => {
 
     const wbsStateService: WbsStateService = <any>{
       get companySettings$() {
-        return of([]);
-      },
-      get featureHvacIndustry$() {
         return of([]);
       },
     };
@@ -88,6 +88,7 @@ describe('CompanyWbsComponent', () => {
           },
           multi: true,
         },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     })
       .overrideComponent(CompanyWbsComponent, {
@@ -240,6 +241,7 @@ describe('CompanyWbsComponent', () => {
   });
 
   it('should remove hvac wbs from list when hvac is disabled', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     const region = 'UK';
     const companyCategories = [
       <WbsTreeResponse>{
@@ -270,7 +272,7 @@ describe('CompanyWbsComponent', () => {
 
     const wbsStateService = TestBed.inject(WbsStateService);
     jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-    jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(false));
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -318,6 +320,7 @@ describe('CompanyWbsComponent', () => {
   });
 
   it('should call getCompanyCategoriesWithoutTier and filter the list by region', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     const region = 'UK';
     const companyCategories = [
       <WbsTreeResponse>{
@@ -355,7 +358,7 @@ describe('CompanyWbsComponent', () => {
 
     const wbsStateService = TestBed.inject(WbsStateService);
     jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-    jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(true));
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
     jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));

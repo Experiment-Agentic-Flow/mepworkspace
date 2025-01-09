@@ -61,7 +61,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   userName$: Observable<string>;
-  hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
   isUnlinkedSuccessfully$: Observable<boolean>;
@@ -156,7 +155,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
-    this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
