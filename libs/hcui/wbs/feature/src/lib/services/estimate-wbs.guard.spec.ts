@@ -79,7 +79,7 @@ describe('Estimates Wbs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        redirectTo: ROUTE_PATHS.HOME_PAGE,
+        redirectTo: 'estimates-fake',
       },
     };
 
@@ -95,7 +95,7 @@ describe('Estimates Wbs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateWbsGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
+        estimateWbsGuard: { redirectTo: 'estimates-fake' },
       },
     };
 
@@ -161,7 +161,7 @@ describe('Estimates Wbs Guard', () => {
 
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE},
+          estimateWbsGuard: { redirectTo: 'estimates-fake' },
         },
       };
 
@@ -227,7 +227,7 @@ describe('Estimates Wbs Guard', () => {
       const expected$ = hot('d|', { d: 'test/test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: ROUTE_PATHS.HOME_PAGE },
+          estimateWbsGuard: { redirectTo: 'estimates-fake' },
         },
       };
 
