@@ -1,23 +1,16 @@
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  MODES,
+  MultiPageRunInfo,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 
 export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
-
-export type PendingCalibration =
-  | undefined
-  | {
-      drawingId: string;
-    }
-  | PendingWorkspaceCalibration;
-
-export type PendingWorkspaceCalibration = {
-  saveCallback: (detailScale?: any) => void;
-  cancelCallback: () => void;
-};
 
 export interface SharedGraphicalTakeoffState {
   isMigratingCompanyStylesInProgress: boolean;
@@ -25,7 +18,6 @@ export interface SharedGraphicalTakeoffState {
   canvasMode: MODES;
   canvasTool: CanvasTool;
   elevationValue: number;
-  setPendingCalibration: PendingCalibration;
   loadedDrawing: Drawing;
   dpi: number;
   takeoffEditingEnabled: boolean;
@@ -52,7 +44,6 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   canvasMode: MODES.select,
   canvasTool: undefined,
   elevationValue: 0,
-  setPendingCalibration: undefined,
   loadedDrawing: null,
   dpi: 96,
   takeoffEditingEnabled: true,
@@ -125,8 +116,16 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.setElevationValue, (state, action) => {
     return { ...state, elevationValue: action.elevationValue };
   }),
-  on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
-    return { ...state, setPendingCalibration: action.calibration };
+  on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
+    if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
+      return state;
+    }
+
+    const canvasTool = {
+      ...state.canvasTool,
+      pendingCalibration: { ...state.canvasTool.pendingCalibration, scale: action.pendingCalibrationScale },
+    };
+    return { ...state, canvasTool };
   }),
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };

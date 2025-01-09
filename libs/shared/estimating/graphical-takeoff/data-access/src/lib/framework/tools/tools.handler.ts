@@ -80,9 +80,6 @@ export class CanvasToolsHandler {
     if (tool.calculateCalibration) {
       canvas.on(Constants.EVENTS.calculateCalibration, this.createSimpleHandler(tool, 'calculateCalibration'));
     }
-    if (tool.cleanupCalibration) {
-      canvas.on(Constants.EVENTS.cleanupCalibration, this.createSimpleHandler(tool, 'cleanupCalibration'));
-    }
   }
 
   /**

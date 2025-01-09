@@ -217,10 +217,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
           this.dropdownButtons[index].items = dropdown.items;
           this.dropdownButtons[index].loading = false;
         }
-      });
-      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) =>
-        dropdown.items.some((item) => !item.active)
-      );
+      })
+      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => item.active));
     });
     this.projectsFacade.getFilterState$.pipe(takeUntil(this.unsubscribe$)).subscribe((filterState) => {
       this.filterState = filterState;
