@@ -11,7 +11,7 @@ import jsPDF from 'jspdf';
 import JSZip from 'jszip';
 import { map, take } from 'rxjs/operators';
 
-export const libs = {
+export const lib = {
   JSZip,
   jsPDF,
   saveAs,
@@ -38,14 +38,14 @@ export class ExportService {
       return this.exportDrawing(drawingIds[0]);
     }
 
-    const zip = new libs.JSZip();
+    const zip = new lib.JSZip();
 
     for (const drawingId of drawingIds) {
       await this.exportDrawing(drawingId, zip);
     }
 
     const content = await zip.generateAsync({ type: 'blob' });
-    libs.saveAs(content, `${estimateName}.zip`);
+    lib.saveAs(content, `${estimateName}.zip`);
   }
 
   async exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
@@ -87,12 +87,12 @@ export class ExportService {
   }
 
   async exportMultipleOverlays(overlays: DrawingOverlay[]): Promise<void> {
-    const zipFile = new libs.JSZip();
+    const zipFile = new lib.JSZip();
     for (let overlay of overlays) {
       await this.processOverlay(overlay, zipFile);
     }
     zipFile.generateAsync({ type: 'blob' }).then((content) => {
-      libs.saveAs(content, 'DrawingOverlays.zip');
+      lib.saveAs(content, 'DrawingOverlays.zip');
     });
   }
 
