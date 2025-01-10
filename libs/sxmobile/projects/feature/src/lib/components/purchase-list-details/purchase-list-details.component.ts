@@ -72,7 +72,9 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       loading: false,
     },
   ];
-  isClearFiltersButtonVisible;
+  get isClearFiltersButtonVisible() {
+    return this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => item.active));
+  }
   totalItems$: Observable<number>;
   toggleConfigs: ToggleConfigItem[] = [
     {
@@ -233,20 +235,42 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   subscribeOnDropdowns() {
-    this.projectsFacade.dropdownButtons$.pipe(takeUntil(this.unsubscribe$)).subscribe((dropdownButtons) => {
-      dropdownButtons?.forEach((dropdown) => {
-        const index = this.dropdownButtons.findIndex((item) => item.id === dropdown.id);
-        if (index > -1) {
-          this.dropdownButtons[index].items = dropdown.items;
-          this.dropdownButtons[index].loading = false;
-        }
-      });
-      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) =>
-        dropdown.items.some((item) => item.active)
-      );
-    });
     this.projectsFacade.getFilterState$.pipe(takeUntil(this.unsubscribe$)).subscribe((filterState) => {
       this.filterState = filterState;
+    });
+    const drodpdowns = [
+      {
+        id: FilterType.Commodity,
+        items$: this.projectsFacade.getFacetsCommodity$
+      },
+      {
+        id: FilterType.Material,
+        items$: this.projectsFacade.getFacetsMaterial$
+      },
+      {
+        id: FilterType.Size,
+        items$: this.projectsFacade.getFacetsSize$
+      },
+      {
+        id: FilterType.Manufacturer,
+        items$: this.projectsFacade.getFacetsManufacturer$
+      },
+      {
+        id: FilterType.ItemType,
+        items$: this.projectsFacade.getFacetsItemType$
+      },
+    ];
+    drodpdowns.forEach(drodpdown => {
+
+      drodpdown.items$?.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
+        if (items?.length) {
+          const index = this.dropdownButtons.findIndex(item => item.id === drodpdown.id);
+          if (index > -1) {
+            this.dropdownButtons[index].items = items;
+            this.dropdownButtons[index].loading = false;
+          }
+        }
+      });
     });
   }
 

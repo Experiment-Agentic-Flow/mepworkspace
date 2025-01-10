@@ -18,8 +18,6 @@ export class FeatureFlagsFacade {
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DuplicateRowAuditTrail ?? false)
   );
-  featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC ?? false));
-  featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms ?? false));
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_RecommendedProducts ?? false)
   );
