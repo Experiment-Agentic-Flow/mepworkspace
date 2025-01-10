@@ -1,8 +1,8 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
-import { Menu } from '@grapecity/wijmo.input';
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import { Menu } from '@mescius/wijmo.input';
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
-} from '@grapecity/wijmo.grid';
+} from '@mescius/wijmo.grid';
 
 import { Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -65,7 +65,7 @@ export interface AutoCompleteCustomEditor {
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP
-  styleUrls: ['./spreadsheet.component.css', '../../../../../shared/estimates/feature/src/lib/components/estimate/estimate.component.css']
+  styleUrls: ['./spreadsheet.component.css', '../../../../../shared/estimates/feature/src/lib/components/estimate/estimate.component.css'],
 })
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Public for UT

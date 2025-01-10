@@ -1,6 +1,3 @@
-@Ignore
-# This tests needs work , so putting under ignore tag
-
 Feature: GraphicalTakeoffCompanyValues
 
 As an estimator
@@ -14,12 +11,10 @@ Scenario: Takeoff a Trade Service item with company discount multiplier in graph
   And the estimator creates a project, estimate and uploads a drawing
   When the estimator searches and takes off in canvas the Trade Service item with company discount multiplier
   Then the Audit Trail Grid contains the Trade Service item with company discount multiplier
-  And selects the menu from Item Library-Trade Service <MyContent>
-  And the estimator adds back the initial value for discount multiplier for a Trade Service item
 
   Examples:
-  | regionIndustry | MyContent          |
-  | USElec         | Item Library-Trade Service       |
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |
 
 
 Scenario: Takeoff a Trade Service item with company labor in graphical with Neca Labor
@@ -29,12 +24,10 @@ Scenario: Takeoff a Trade Service item with company labor in graphical with Neca
   And the estimator creates a project, estimate with Neca labor and uploads a drawing
   When the estimator searches and takes off in canvas the Trade Service item with company labor
   Then the Audit Trail Grid contains the Trade Service item with no company labor with Neca Labor
-  And selects the menu from Item Library-Trade Service <MyContent>
-  And the estimator adds back the initial value for Labor for a Trade Service item
 
   Examples:
-  | regionIndustry | MyContent          |
-  | USElec         | Item Library-Trade Service  |
+  | regionIndustry | MyContent          |TypeOfItem |
+  | USElec         | Item Library-Trade Service  | Trade Service |
 
 Scenario: Takeoff Assembly Library item with company discount multiplier in graphical
   Given the estimator for <regionIndustry> has logged in
@@ -43,10 +36,18 @@ Scenario: Takeoff Assembly Library item with company discount multiplier in grap
   And the estimator creates an Assembly Library with a Trade Service item with company discount multiplier
   When the estimator creates an estimate and takes off in canvas the Assembly Library item with company discount multiplier
   Then the Audit Trail Grid contains the Assembly Library item with company discount multiplier
-  And the estimator deletes the Assembly
-  And selects the menu from Item Library-Trade Service <MyContent>
-  And the estimator adds back the initial value for discount multiplier for a Trade Service item
 
   Examples:
-  | regionIndustry | MyContent          |
-  | USPro          | Item Library-Trade Service  |
+  | regionIndustry | MyContent                  |
+  | USPro          | Item Library-Trade Service |
+
+Scenario: Takeoff Trimble Library item with company discount multiplier in graphical
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for net price for a Trade Service item specific to a Trimble assembly 
+  When the estimator creates an estimate and takes off in canvas the Trimble Assembly with company net price item 
+  Then the Audit Trail Grid contains the Trimble Assembly with company net price item
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trimble Assembly |

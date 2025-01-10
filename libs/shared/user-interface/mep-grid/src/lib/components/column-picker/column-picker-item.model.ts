@@ -6,4 +6,5 @@ export interface ColumnPickerItem {
   parentKey?: string;
   expanded: boolean;
   children: ColumnPickerItem[];
+  disabled?: boolean;
 }

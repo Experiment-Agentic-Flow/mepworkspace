@@ -6,7 +6,6 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
-import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 export const drawingRoutes: Route[] = [{ path: '', component: DetachedGraphicalTakeoffComponent }];
 
 @NgModule({
@@ -18,6 +17,5 @@ export const drawingRoutes: Route[] = [{ path: '', component: DetachedGraphicalT
     SharedAnnotationsFeatureModule,
     RouterModule.forChild(drawingRoutes),
   ],
-  providers: [DetachedGraphicalTakeoffStore],
 })
 export class DetachedGraphicalTakeoffModule {}

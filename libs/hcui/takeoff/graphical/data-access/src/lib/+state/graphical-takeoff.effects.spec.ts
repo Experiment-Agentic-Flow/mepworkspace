@@ -17,6 +17,8 @@ import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export default class JestHelper {
   static spyOnAllFunctions(service: any) {
@@ -31,6 +33,9 @@ export default class JestHelper {
 }
 
 describe('GraphicalTakeoffEffects', () => {
+  const featureFlagsApi = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
   let actions$: Observable<any>;
   let effects: GraphicalTakeoffEffects;
 
@@ -41,7 +46,6 @@ describe('GraphicalTakeoffEffects', () => {
       userId$: of(''),
       userName$: of(''),
       notifyActiveAnnotationsUpdated() {},
-      featureAutomaticFittings$: of(false),
     };
 
     const estimateTakeoffFacadeStub = {
@@ -108,6 +112,7 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -817,8 +822,7 @@ describe('GraphicalTakeoffEffects', () => {
       { featureAutomaticFittings: false, itemIds: undefined },
     ].forEach((testCase) => {
       it('should dispatch action GraphicalTakeoffActions.updateLineItemAnnotationGroup when there is no item to delete or when featureAutomaticFittings is not active or both', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureAutomaticFittings$ = of(testCase.featureAutomaticFittings);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.featureAutomaticFittings));
         const annotationGroup = {
           id: 'test-group-id',
           estimateLineItemId: 'test-takeoff-id',
@@ -851,8 +855,7 @@ describe('GraphicalTakeoffEffects', () => {
     });
 
     it('should dispatch action GraphicalTakeoffActions.deleteLineItemsByAnnotations when there are items to delete and featureAutomaticFittings is active ', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureAutomaticFittings$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',

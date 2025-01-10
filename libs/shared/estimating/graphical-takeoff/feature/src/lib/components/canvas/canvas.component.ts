@@ -299,13 +299,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
           break;
-        case TOOL_TYPE.custom:
-          if (command.command === COMMAND.drawingCompare) {
-            const active = !command.state;
-            this.drawingCompareApi.setDrawingCompareMode(active);
-          }
-
-          break;
         default:
           console.log('No handler for tool.type: ' + command.type);
           break;

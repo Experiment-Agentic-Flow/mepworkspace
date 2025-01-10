@@ -116,7 +116,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'mode-tool' } as CanvasCommand]);
-    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([{ id: 'drawing-tool' } as CanvasCommand]);
     (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
@@ -220,33 +219,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
     expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
-    expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
-  });
-
-  it('should set rename drawing tool state based on rename drawing context', () => {
-    const renameContext$ = drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>;
-    renameContext$.next('none');
-
-    const renameDrawingTool = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
-    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([renameDrawingTool]);
-
-    createComponent();
-
-    // none
-    expect(renameDrawingTool.state).toBeFalse();
-
-    renameContext$.next('chooseManualOrAuto');
-    expect(renameDrawingTool.state).toBeTrue();
-
-    renameContext$.next('manual');
-    expect(renameDrawingTool.state).toBeTrue();
-
-    renameContext$.next('auto');
-    expect(renameDrawingTool.state).toBeTrue();
-
-    renameContext$.next('none');
-    expect(renameDrawingTool.state).toBeFalse();
   });
 
   it('should emit toolSelected event when onToolSelected() is called', () => {
@@ -377,6 +350,16 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     ]);
   });
 
+  it('should define dataSource for drawingUtilitySettings toolbar buttons', () => {
+    createComponent();
+    expect(component.nonTakeoffButtonsDataSource).toEqual([
+      toolbarButtonsConfig.drawingCompare,
+      toolbarButtonsConfig.renameCurrentDrawing,
+      toolbarButtonsConfig.measurementSummary,
+      toolbarButtonsConfig.downloadActiveDrawing,
+    ]);
+  });
+
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
       const stateService = TestBed.inject(StateService);
@@ -400,28 +383,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent().setActiveLayerAndStyle(layer);
       expect(stateService.setActiveStyle).not.toHaveBeenCalled();
-    });
-  });
-
-  [false, true].forEach((takeoffEditingDisabled) => {
-    it(`should ${
-      takeoffEditingDisabled ? 'disable' : 'enable'
-    } workspace tools and compare drawing tool if takeoffEditingDisabled = ${takeoffEditingDisabled}`, () => {
-      const drawingCompareTool: CanvasCommand = {
-        id: 'drawing-compare',
-        command: COMMAND.drawingCompare,
-      } as CanvasCommand;
-      const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
-      (toolsService.getDrawingTools as jest.Mock).mockReturnValue([drawingCompareTool, otherTool]);
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
-        .mockImplementation(signal(takeoffEditingDisabled));
-
-      createComponent();
-
-      expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
-      expect(otherTool.enabled).toBeFalsy();
-      expect(component.takeoffEditingDisabled()).toEqual(takeoffEditingDisabled);
     });
   });
 

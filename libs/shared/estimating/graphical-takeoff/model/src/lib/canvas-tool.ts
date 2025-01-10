@@ -124,4 +124,4 @@ export type CanvasTool =
   | AutocountMissedSymbolsTool
   | ManualDrawingAlignTool
   // other
-  | ScaleCalibrationTool;
+  | ScaleCalibrationTool

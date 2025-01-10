@@ -254,6 +254,36 @@ describe('AnnotationSerializer', () => {
     });
   });
 
+  describe('group()', () => {
+    it('should return undefined annotation if annotations cannot be parsed', () => {
+      const result = annotationSerializer.group(undefined);
+      expect(result).toEqual({ annotations: undefined });
+    });
+
+    it('should set the sourceName on the annotation group', () => {
+      const result = annotationSerializer.group([{ sourceName: 'test Source' }] as UngroupedAnnotation[]);
+
+      expect(result.sourceName).toEqual('test Source');
+    });
+
+    describe('user', () => {
+      it('should be set group.user from annotation when you call group and group.user is undefined', () => {
+        const result = annotationSerializer.group([
+          {
+            id: '1',
+            userName: 'username1',
+          },
+          {
+            id: '2',
+            userName: 'username2',
+          },
+        ] as UngroupedAnnotation[]);
+
+        expect(result.user.name).toEqual('username1');
+      });
+    });
+  });
+
   describe('ungroup()', () => {
     it('should set group properties to each annotation', () => {
       const result = annotationSerializer.ungroup({
