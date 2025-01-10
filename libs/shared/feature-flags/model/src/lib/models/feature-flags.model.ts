@@ -24,7 +24,6 @@ export interface IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
@@ -68,7 +67,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -120,7 +118,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_LaborRate: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
-  TruEst_HCUI_ClearLocalStorage: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,

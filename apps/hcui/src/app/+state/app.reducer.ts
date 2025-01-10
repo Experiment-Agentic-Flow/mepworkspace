@@ -104,21 +104,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
   };
 }
 
-export function clearState(reducer) {
-  return function (state, action) {
-    if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN_FF) {
-      if (action.isClearLocalStorageEnabled) {
-        featureKeys.forEach((key) => (state[key] = undefined));
-      } else {
-        state = undefined;
-      }
-    }
-    return reducer(state, action);
-  };
-}
+
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
 const logrocketMiddleware = createNgrxMiddleware(LogRocket);
 
 //const logrocketMiddleware = createMetaReducer(LogRocket);
-export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState, logrocketMiddleware];
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, logrocketMiddleware];

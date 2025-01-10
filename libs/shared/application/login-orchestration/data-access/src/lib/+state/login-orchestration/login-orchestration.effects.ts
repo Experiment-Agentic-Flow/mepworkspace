@@ -85,14 +85,6 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  clearToken$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN),
-      withLatestFrom(this.stateService.clearLocalStorage$ ?? of(false)),
-      map(([_, clearLocalStorage]) => new MepAuthenticateActions.ClearTokenUnderFeatureFlag(clearLocalStorage))
-    )
-  );
-
   deleteLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActions.MepAuthenticateActionTypes.DeleteLicense),
