@@ -2018,10 +2018,9 @@ describe('DrawingGridComponent', () => {
 
       expect(component.totalDrawingsBeingConverted).toEqual(0);
       expect(component.showConvertedDrawingsProgress).toBeFalse();
-      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
-    it('should set the totalDrawingsBeingConverted count and show the converted progress if there are drawingConversionResults and total drawings = 0', () => {
+    it('should set the totalDrawingsBeingConverted count and show the summary if there are drawingConversionResults failures and total drawings = 0', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.totalDrawingsToConvert$ = of(0);
 
@@ -2030,13 +2029,51 @@ describe('DrawingGridComponent', () => {
       component.totalDrawingsBeingConverted = 0;
       component.showConvertedDrawingsProgress = false;
       component.showDrawingConversionSummary = false;
-      component.drawingConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
+      component.drawingRecentlyFailedConversionResults = [{ name: 'drawing-1', completedSuccessfully: false }];
 
       component.ngOnInit();
 
       expect(component.totalDrawingsBeingConverted).toEqual(0);
       expect(component.showConvertedDrawingsProgress).toBeFalse();
       expect(component.showDrawingConversionSummary).toBeTrue();
+    });
+
+    it('should set the totalDrawingsBeingConverted count and show the summary if there are drawingConversionResults successes and total drawings = 0', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = false;
+      component.showDrawingConversionSummarySuccess = true;
+      component.drawingConversionResults = [{ name: 'drawing-1', completedSuccessfully: true }];
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeTrue();
+    });
+
+    it('should set the totalDrawingsBeingConverted count and NOT show the summary if completed when user has navigated away', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      drawingFacade.totalDrawingsToConvert$ = of(0);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      component = fixture.componentInstance;
+      component.totalDrawingsBeingConverted = 0;
+      component.showConvertedDrawingsProgress = false;
+      component.showDrawingConversionSummary = false;
+      component.drawingConversionResults = [{ name: 'drawing-1', completedSuccessfully: true }];
+      component.showDrawingConversionSummarySuccess = false;
+
+      component.ngOnInit();
+
+      expect(component.totalDrawingsBeingConverted).toEqual(0);
+      expect(component.showConvertedDrawingsProgress).toBeFalse();
+      expect(component.showDrawingConversionSummary).toBeFalse();
     });
 
     it('should set hasPendingAIDetection = true if there are automated searches in pending', () => {
