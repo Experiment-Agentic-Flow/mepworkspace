@@ -53,7 +53,6 @@ describe('TakeoffItemGridComponent', () => {
   let sessionStorageService: SessionStorageService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    getUpdatedItemType$: EMPTY,
     selectedRowItem$: of({
       id: '1',
       itemDescription: 'item',
@@ -195,7 +194,6 @@ describe('TakeoffItemGridComponent', () => {
     );
 
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{ id: '1' });
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(false);
@@ -558,16 +556,14 @@ describe('TakeoffItemGridComponent', () => {
   it('should set up columns by job item type when takeoff manager is loaded for the first time', () => {
     let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
-
     const resetIsTakeoffManagerLoadedSpy = jest.spyOn(quantityTakeoffManagerFacade, 'resetIsTakeoffManagerLoaded');
     createComponent();
     fixture.detectChanges();
     component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
-    const view = { id: 'view-id', name: 'view-name', isDefaultView: false };
-    stateService.selectedView$ = of(view);
-
     let setUpColumnsSpy = jest.spyOn(component, 'setUpColumns');
+
     component.ngOnInit();
+
     expect(setUpColumnsSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasQuantityTakeoffIds).toBeFalsy();
@@ -1978,7 +1974,6 @@ describe('TakeoffItemGridComponent', () => {
       estimateId: '1',
     } as QuantityTakeoffItem;
 
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
       type: 'quantityTakeoffCommitted',
@@ -2005,7 +2000,6 @@ describe('TakeoffItemGridComponent', () => {
       estimateId: '1',
     } as QuantityTakeoffItem;
 
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(undefined);
     quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of({
       payload: takeoffItem,
       type: 'quantityTakeoffCommitted',

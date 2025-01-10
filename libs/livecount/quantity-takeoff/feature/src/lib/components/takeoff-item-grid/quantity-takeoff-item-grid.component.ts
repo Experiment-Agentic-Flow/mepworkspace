@@ -120,11 +120,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.setUpGridOptions();
       });
 
-    this.quantityTakeoffManagerFacade.columnOptions$.pipe(filter((columnOptions) => columnOptions != undefined),takeUntil(this.unsubscribe$)).subscribe((columnOptions) => {
-      this.areColumnOptionsLoaded = true;
-      this.isGridLoaded = false;
-      this.takeoffItems.reload();
-    });
+    this.quantityTakeoffManagerFacade.columnOptions$
+      .pipe(
+        filter((columnOptions) => columnOptions != undefined),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((columnOptions) => {
+        this.areColumnOptionsLoaded = true;
+        this.isGridLoaded = false;
+        this.takeoffItems.reload();
+      });
 
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
@@ -168,18 +173,22 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
         }
         this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-        this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$.pipe(
-          skip(1),take(1),filter((loaded) => loaded),
-          takeUntil(this.unsubscribe$)
-        ).subscribe(() => {
-          if (!this.hasQuantityTakeoffIds) {
-            this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-            this.toastService.success(
-              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
-            );
-          }
-          this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
-        })
+        this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
+          .pipe(
+            skip(1),
+            take(1),
+            filter((loaded) => loaded),
+            takeUntil(this.unsubscribe$)
+          )
+          .subscribe(() => {
+            if (!this.hasQuantityTakeoffIds) {
+              this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+              this.toastService.success(
+                this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
+              );
+            }
+            this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
+          });
       });
 
     combineLatest([
