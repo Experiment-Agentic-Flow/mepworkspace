@@ -76,9 +76,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingVersioningResults: DrawingVersioningResults;
   drawingsCount = 0;
   showDrawingConversionSummary = false;
+  showDrawingConversionSummarySuccess = false;
   showConvertedDrawingsProgress = false;
   drawingConversionResults: ConvertedDrawingStatus[] = [];
-  drawingRecentlyFailedConversionResults: ConvertedDrawingStatus[] = [];;
+  drawingRecentlyFailedConversionResults: ConvertedDrawingStatus[] = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -311,6 +312,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
         this.showConvertedDrawingsProgress = false;
         this.showDrawingConversionSummary = true
+        this.showDrawingConversionSummarySuccess = true;
         this.drawingsFacade.resetTotalDrawingsToConvert();
       }
     });
@@ -318,9 +320,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
     .subscribe((totalDrawingsToConvert) => {
       this.totalDrawingsBeingConverted = totalDrawingsToConvert;
-      this.showDrawingConversionSummary = false;
-      if (this.drawingConversionResults.length > 0 && totalDrawingsToConvert === 0) {
-        this.showDrawingConversionSummary = true;
+      if (totalDrawingsToConvert === 0) {
+        if (this.drawingRecentlyFailedConversionResults.length > 0 ||
+           (this.showDrawingConversionSummarySuccess && this.drawingConversionResults.length > 0))
+        {
+          this.showDrawingConversionSummary = true;
+        }
+      } else {
+        this.showDrawingConversionSummary = false;
       }
       this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
     });
