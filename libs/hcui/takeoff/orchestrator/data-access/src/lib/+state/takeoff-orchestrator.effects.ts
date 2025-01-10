@@ -247,7 +247,7 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.startDeleteTakeoff),
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       map(([action, annotationGroups]) => {
-        let estimateLineItemIdsToDelete = [action.deleteItem.estimateLineItemId];
+        let estimateLineItemIdsToDelete = action.deleteItem.estimateLineItemIdList;
         const annotationGroupIdList = action.deleteItem.annotationGroupIdList;
         if (annotationGroupIdList != null) {
           const takeoffIds = new Set<string>();
@@ -261,7 +261,7 @@ export class TakeoffOrchestratorEffects {
             }
           });
            //get the line item id from the action and the fittings ids from the annotation group
-          estimateLineItemIdsToDelete = [...new Set([action.deleteItem.estimateLineItemId, ...takeoffIds])];
+          estimateLineItemIdsToDelete = [...new Set([...action.deleteItem.estimateLineItemIdList, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
           deleteItem: {

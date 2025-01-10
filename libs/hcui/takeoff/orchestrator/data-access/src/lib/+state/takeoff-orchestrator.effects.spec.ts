@@ -899,7 +899,7 @@ describe('TakeoffOrchestratorEffects', () => {
     ].forEach((item) => {
       it('should dispatch deleteTakeoff action after the estimatelineItemIdList is set on startDeleteTakeoff action', () => {
         const itemToDelete = {
-          estimateLineItemId: item.expectedLineItemIds[0],
+          estimateLineItemIdList: [item.expectedLineItemIds[0]],
           annotationGroupIdList: [item.expectedAnnotationGroupId],
           estimateId: item.expectedEstimateId,
         };

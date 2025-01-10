@@ -70,7 +70,7 @@ describe('TakeoffOrchestrator Actions', () => {
     expect(
       TakeoffOrchestratorActions.startDeleteTakeoff({
         deleteItem: {
-          estimateLineItemId: 'estimateLineItemId',
+          estimateLineItemIdList: ['estimateLineItemId'],
           annotationGroupIdList: ['annotationGroupId'],
           estimateId: 'estimateId',
         },

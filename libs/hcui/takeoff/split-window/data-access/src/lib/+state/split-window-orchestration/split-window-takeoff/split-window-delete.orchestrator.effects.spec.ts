@@ -54,14 +54,14 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should call TakeoffOrchestratorActions.startDeleteTakeoff when have featureSpliWindowDrawing and isWindowDrawingDetached', () => {
       const deleteItem = {
-        estimateLineItemId: 'estimateLineItemId1',
+        estimateLineItemIdList: ['estimateLineItemId1'],
         annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estimateId1',
       };
 
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastStartDeleteTakeoff({
-          estimateLineItemId: 'estimateLineItemId1',
+          estimateLineItemIdList: ['estimateLineItemId1'],
           annotationGroupIdList: ['annotationGroupId1'],
           estimateId: 'estimateId1',
         }),
