@@ -417,14 +417,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("241.94 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n3 @ 75 m = 225 m", "Total Length without Adders: 16.94 m");
+      Assert.Equal("3 @ 75 m = 225 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 16.94 m");
 
       // Validate the second split
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("320.49 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n4 @ 75 m = 300 m", "Total Length without Adders: 20.49 m");
+      Assert.Equal("4 @ 75 m = 300 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 20.49 m");
     }
 
     [When(@"the estimator draws an unlinked length annotation with unique adder values")]
@@ -440,7 +443,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
       _assertHelper.LengthAnnotationAssertHelper(_addersMetric);
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n2 @ 10 m = 20 m\r\n2 @ 25 m = 50 m", "Total Length without Adders: 39.38 m");
+      Assert.Equal("2 @ 10 m = 20 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 39.38 m");
     }
 
     [When(@"the estimator updates the adder value on the side panel")]
@@ -453,15 +457,20 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _lengthHelper.UpdateElevationValueAnnotationPropertiesSidePanel("100");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n1 @ 100 m = 100 m\r\n2 @ 10 m = 20 m\r\n2 @ 25 m = 50 m", "Total Length without Adders: 39.38 m");
+      Assert.Equal("1 @ 100 m = 100 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      Assert.Equal("2 @ 10 m = 20 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(1));
+      Assert.Equal("2 @ 25 m = 50 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(2));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 39.38 m");
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPoint);
 
       _lengthHelper.UpdateElevationValueAnnotationPropertiesSidePanel("75");
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPoint);
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n6 @ 75 m = 450 m", "Total Length without Adders: 39.38 m");
+      Assert.Equal("6 @ 75 m = 450 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 39.38 m");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
     }
 

@@ -1349,6 +1349,26 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('getDrawingsWithAnnotationsOnDrawingsLoaded$', () => {
+    it('should get drawings with annotations if any drawings are loaded', () => {
+      actions$ = hot('a', { a: drawingsLoaded({ drawings: [{ estimateId: 'estimate-id' }] as Drawing[] }) });
+
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotationsOnDrawingsLoaded$).toBeObservable(
+        hot('a', { a: getDrawingsWithAnnotations({ estimateId: 'estimate-id' }) })
+      );
+    });
+
+    it('should not get drawings with annotations if no drawings are loaded', () => {
+      actions$ = hot('a', { a: drawingsLoaded({ drawings: [] as Drawing[] }) });
+
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotationsOnDrawingsLoaded$).toBeObservable(hot('')); // does not emit
+    });
+  });
+
   describe('getDrawingsWithAnnotations$', () => {
     it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
       const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];

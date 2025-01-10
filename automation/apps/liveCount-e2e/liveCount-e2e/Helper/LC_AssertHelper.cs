@@ -131,7 +131,7 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
       Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       // I commented on the validation of the transparency in order not to fail the tests, until the HON-29619 ticket is resolved.
-      //Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency()); 
+      //Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void CanvasStylePropertiesAssertHelperNoLine(CommonAnnotationData commonAnnotationData)
@@ -183,9 +183,8 @@ namespace liveCount_e2e.Helper
       Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
-    public void LengthAdderAssertHelper(string expectedAdders, string lengthWithoutAdders)
+    public void LengthAdderAssertHelper(string lengthWithoutAdders)
     {
-      Assert.Equal(expectedAdders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues());
       Assert.Equal(lengthWithoutAdders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLengthWithoutAdders());
     }
 
@@ -251,9 +250,6 @@ namespace liveCount_e2e.Helper
 
     public void WorkspaceAssertHelper(string expectedName, string expectedScale)
     {
-      //Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      //Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      //Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
       Assert.Equal(expectedName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceNameField());
       Assert.Equal(expectedScale, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextWorkspaceScaleField());
     }

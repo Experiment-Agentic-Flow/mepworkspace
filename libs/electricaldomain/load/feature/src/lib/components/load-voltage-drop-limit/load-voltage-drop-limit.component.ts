@@ -3,12 +3,14 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { VoltageDrop, VoltageDropOptions } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { Observable } from 'rxjs/internal/Observable';
 import { Subscription } from 'rxjs/internal/Subscription';
+import { loader } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-load-voltage-drop-limit',
@@ -19,7 +21,15 @@ import { Subscription } from 'rxjs/internal/Subscription';
     FormsModule,
     MatChipsModule,
     MatInputModule,
+    TranslocoDirective
   ],
+  providers: [
+    provideTranslocoScope({
+      scope: 'load',
+      loader: loader,
+    }),
+  ]
+,
   templateUrl: './load-voltage-drop-limit.component.html',
   styleUrls: ['./load-voltage-drop-limit.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
@@ -32,21 +42,26 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
   limitPercentage: number | undefined;
   localMinVoltage: number | undefined;
 
-  subscriptions: Subscription[] = []
+  subscriptions: Subscription[] = [];
+  notApplicableString: string;
 
-  constructor(private loadFacade: LoadFacade) {
+  constructor(
+    private loadFacade: LoadFacade,
+    translocoService: TranslocoService) {
     this.initialize();
     this.voltageDrop$ = loadFacade.voltageDrop$;
     this.voltageDropOptions$ = loadFacade.voltageDropOptions$;
-  }
+    this.notApplicableString = translocoService.translate("load.general.notApplicable");
+    //console.log('%cnotApplicableString = %s', 'background: black; color: LightBlue', this.notApplicableString);
+    }
 
   ngOnInit(): void { }
 
   initialize(): void {
     //console.log('initialize in mep-load-voltage-drop-limit');
 
-    var subscription1$ = this.loadFacade.supplySecondaryV1Actual$.pipe().subscribe(supplySecondaryV1Actual => {
-      //console.log('%cIn supplySecondaryV1Actual$.pipe() in mep-load-voltage-drop-limit', 'background: black; color: LightGreen');
+    var subscription1$ = this.loadFacade.supplySecondaryV1Actual$.subscribe(supplySecondaryV1Actual => {
+      //console.log('%cIn supplySecondaryV1Actual$ in mep-load-voltage-drop-limit', 'background: black; color: LightGreen');
       if (supplySecondaryV1Actual !== undefined) {
         this.supplySecondaryV1Actual = supplySecondaryV1Actual;
 
@@ -55,8 +70,8 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
     });
     this.subscriptions.push(subscription1$);
 
-    var subscription2$ = this.loadFacade.voltageDropLimitPercentage$.pipe().subscribe(limitPercentage => {
-      //console.log('%cIn limitPercentage$.pipe() in mep-load-voltage-drop-limit', 'background: black; color: LightGreen');
+    var subscription2$ = this.loadFacade.voltageDropLimitPercentage$.subscribe(limitPercentage => {
+      //console.log('%cIn limitPercentage$ in mep-load-voltage-drop-limit', 'background: black; color: LightGreen');
       if (limitPercentage !== undefined) {
         this.limitPercentage = limitPercentage;
 
@@ -235,21 +250,21 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
   uiLimitVoltDropApplied(isFedBySupply: boolean, limitVoltDropApplied: number | null, decimalPlaces: number): any {
     return isFedBySupply
       ? limitVoltDropApplied === null
-        ? this.getStringNotApplicable()
+        ? this.notApplicableString
         : decimalPlaceFormatter(limitVoltDropApplied, decimalPlaces)
       : "";
   }
 
   uiWiringSystemLength(wiringSystemLength: number | null, decimalPlaces: number): any {
     return wiringSystemLength === null
-      ? this.getStringNotApplicable()
+      ? this.notApplicableString
       : decimalPlaceFormatter(wiringSystemLength, decimalPlaces);
   }
 
   uiExtraAllowance(isFedBySupply: boolean, extraAllowance: number | null, decimalPlaces: number): any {
     return isFedBySupply
       ? extraAllowance === null
-        ? this.getStringNotApplicable()
+        ? this.notApplicableString
         : decimalPlaceFormatter(extraAllowance, decimalPlaces)
       : "";
   }
@@ -257,98 +272,12 @@ export class LoadVoltageDropLimitComponent implements OnInit, OnDestroy {
   uiTotalAllowance(isFedBySupply: boolean, totalAllowance: number | null, decimalPlaces: number): any {
     return isFedBySupply
       ? totalAllowance === null
-        ? this.getStringNotApplicable()
+        ? this.notApplicableString
         : decimalPlaceFormatter(totalAllowance, decimalPlaces)
-      : "";
-  }
-
-  //
-  // "Strings" region
-  //
-
-  getStringVoltageDropLimit(): string {
-    // en string
-    return "Voltage Drop Limit";
-
-    // nl string
-    //return "Grenswaarde spanningsverlies";
-  }
-
-  getStringApplyGlobalLimit(): string {
-    // en string
-    return "Apply Global Limit";
-
-    // nl string
-    //return "Grenswaarden van voeding toepassen";
-  }
-
-  getStringDefineSpecificLimit(): string {
-    // en string
-    return "Define Specific Limit";
-
-    // nl string
-    //return "Specifieke grenswaarde definiëren";
-  }
-
-  getStringVoltageDropLimitPercentage(): string {
-    return this.getStringVoltageDropLimit() + " (%)";
-  }
-
-  getStringLocalMinVoltage(): string {
-    // en string
-    return "Minimum Voltage at Load Terminals (V)";
-
-    // nl string
-    //return "Minimale spanning bij aansluitklemmen verbruikers (V)";
-  }
-  
-  getStringLocalMinVoltagePlaceholder(isFedBySupply: boolean): string {
-    return isFedBySupply
-      ? this.getStringLocalMinVoltage()
       : "";
   }
 
   getStringError(propertyName: string, numberOpts: NumberOptions): string {
     return numberValidationErrorShort(propertyName, numberOpts);
-  }
-
-  getStringLimitVoltDropApplied(): string {
-    // en string
-    return "Limit in active supply (%)";
-
-    // nl string
-    //return "Grenswaarde in actieve voeding (%)";
-  }
-
-  getStringWiringSystemLength(): string {
-    // en string
-    return "Wiring System Length (m)";
-
-    // nl string
-    //return "Lengte bedradingssysteem (m)";
-  }
-
-  getStringExtraAllowance(): string {
-    // en string
-    return "Extra Allowance (%)";
-
-    // nl string
-    //return "Aanvullende tolerantie (%)";
-  }
-
-  getStringTotalAllowance(): string {
-    // en string
-    return "Total Voltage Drop Allowance (%)";
-
-    // nl string
-    //return "Tolerantie totale spanningsverlies (%)";
-  }
-
-  getStringNotApplicable(): string {
-    // en string
-    return "N/A";
-
-    // nl string
-    //return "N.v.t.";
   }
 }

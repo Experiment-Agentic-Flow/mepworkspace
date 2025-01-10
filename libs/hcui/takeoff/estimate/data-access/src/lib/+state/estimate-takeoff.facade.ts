@@ -19,7 +19,8 @@ export class EstimateTakeoffFacade {
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
-  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
+  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
@@ -70,6 +71,14 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
   }
 
+  duplicateEstimateLineItems(estimateId: string, lineItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
+  }
+
+  resetIsDuplicatedSuccessfully() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsDuplicatedSuccessfully());
+  }
+
   setSelectedLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
@@ -115,5 +124,4 @@ export class EstimateTakeoffFacade {
       })
     );
   }
-
 }

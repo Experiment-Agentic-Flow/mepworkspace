@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
@@ -6,14 +6,18 @@ import { Observable, of } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../wbs-flags';
 
 @Injectable()
 export class EstimateWbsGuard {
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private wbsStateService: WbsStateService,
     private wbsFacade: WbsFacade,
-    private router: Router
+    private router: Router,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   buildTree(url: string): Observable<UrlTree> {
@@ -25,14 +29,13 @@ export class EstimateWbsGuard {
     return this.estimatesFacade.selectedEstimate$.pipe(
       withLatestFrom(
         this.wbsStateService.companySettings$,
-        this.wbsStateService.featureHvacIndustry$
       ),
-      switchMap(([estimate, companySettings, hvacIndustryEnabled]) => {
+      switchMap(([estimate, companySettings]) => {
 
         let companyWbsList = [];
         const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
           companySettings.region,
-          this.setAvailableIndustry(hvacIndustryEnabled)
+          this.setAvailableIndustry(this.hvacIndustryEnabled())
         );
         companyCategories.subscribe(
           (res) =>

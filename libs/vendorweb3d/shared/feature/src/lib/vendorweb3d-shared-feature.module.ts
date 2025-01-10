@@ -49,6 +49,7 @@ import { FileReplacementPopupTitleComponent } from './components/file-replacemen
 import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
+import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.component';
 
 @NgModule({
   imports: [
@@ -105,6 +106,7 @@ import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader
     FileReplacementPopupActionsComponent,
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
+    NavbarIconComponent,
   ],
   exports: [
     ProductTileComponent,
@@ -123,6 +125,7 @@ import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader
     FileReplacementPopupComponent,
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
+    NavbarIconComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

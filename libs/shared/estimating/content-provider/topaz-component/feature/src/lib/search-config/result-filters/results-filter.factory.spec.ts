@@ -7,6 +7,7 @@ import { ResultFilterFactory } from './results-filter.factory';
 
 describe('ResultFilterFactory', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -46,7 +47,7 @@ describe('ResultFilterFactory', () => {
       subject.getFilterCategories(testCase.provider).subscribe((result) => (categories = result));
 
       const actualFilterProperties = categories.map((f) => f.filterProperty);
-      expect(actualFilterProperties).toEqual(jasmine.arrayContaining(testCase.expectedFilterProperties));
+      expect(actualFilterProperties).toEqual(expect.arrayContaining(testCase.expectedFilterProperties));
       expect(categories.length).toEqual(testCase.expectedFilterProperties.length);
     });
   });
@@ -70,11 +71,12 @@ describe('ResultFilterFactory', () => {
   ].forEach((testCase) => {
     it(`should return a translated filter heading for result filter: ${testCase.filterProperty} `, () => {
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-        .and.returnValue(of(''))
-        .withArgs(`resultFilters.${testCase.filterProperty}`, jasmine.anything(), undefined)
-        .and.returnValue(of(testCase.expectedHeading));
+      jest.spyOn(transloco, 'selectTranslate').mockImplementation((key) => {
+        if (key === `resultFilters.${testCase.filterProperty}`) {
+          return of(testCase.expectedHeading);
+        }
+        return of('');
+      });
 
       const subject = TestBed.inject(ResultFilterFactory);
       let categories: { filterProperty: string; filterHeading: string }[];
@@ -88,7 +90,7 @@ describe('ResultFilterFactory', () => {
   it(`should not leave any active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ResultFilterFactory);
     subject.getFilterCategories(TopazComponentProvider.ElectricalNA).subscribe();
@@ -102,11 +104,11 @@ describe('ResultFilterFactory', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ResultFilterFactory);
     subject.getFilterCategories(TopazComponentProvider.ElectricalNA).subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });
