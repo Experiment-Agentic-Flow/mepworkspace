@@ -12,10 +12,10 @@ import { map } from 'rxjs';
   styleUrls: ['./symbol-point-selector.component.scss'],
 })
 export class SymbolPointSelectorComponent implements OnChanges {
-  @Input() selectedAnnotation: Annotation;
+  @Input() selectedAnnotations: Annotation[];
   @Output() onPointStyleChanged: EventEmitter<{ circleStyle: string; symbolPointId: string }> = new EventEmitter();
 
-  private defaultPointStyles = [
+  private readonly defaultPointStyles = [
     {
       label: this.transLoco.translate('stylesFeature.style.circle'),
       circleStyle: CircleStyle.circle,
@@ -60,6 +60,7 @@ export class SymbolPointSelectorComponent implements OnChanges {
 
   allPointStyles: { label: string; circleStyle: string; symbolPointId: string }[] = [];
   selectedPointStyle: { label: string; circleStyle: string; symbolPointId: string } = null;
+  areDifferentValuesForCircleStyle = false;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
@@ -85,15 +86,27 @@ export class SymbolPointSelectorComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes?.selectedAnnotation?.currentValue) {
-      const selectedAnnotation: Annotation = changes.selectedAnnotation.currentValue;
-
-      const pointStyle = this.allPointStyles.find(
-        (ps) =>
+    if (changes?.selectedAnnotations?.currentValue) {
+      const allSelectedAnnotations: Annotation[] = changes.selectedAnnotations.currentValue;
+      const selectedAnnotation = allSelectedAnnotations[0];
+      this.areDifferentValuesForCircleStyle = allSelectedAnnotations.some(
+        (annotation) =>
+          'circleStyle' in annotation &&
           'circleStyle' in selectedAnnotation &&
-          ps.circleStyle === selectedAnnotation.circleStyle &&
-          ps.symbolPointId === (selectedAnnotation.symbolPointId || null)
+          (annotation.circleStyle !== selectedAnnotation.circleStyle ||
+            annotation.symbolPointId !== selectedAnnotation.symbolPointId)
       );
+
+      let pointStyle: { label: string; circleStyle: string; symbolPointId: string } = null;
+
+      if (!this.areDifferentValuesForCircleStyle) {
+        pointStyle = this.allPointStyles.find(
+          (ps) =>
+            'circleStyle' in selectedAnnotation &&
+            ps.circleStyle === selectedAnnotation.circleStyle &&
+            ps.symbolPointId === (selectedAnnotation.symbolPointId || null)
+        );
+      }
       this.selectedPointStyle = pointStyle;
     }
   }
