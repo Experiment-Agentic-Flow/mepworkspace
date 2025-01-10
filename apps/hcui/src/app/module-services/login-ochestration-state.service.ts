@@ -13,21 +13,16 @@ export class LoginOrchestrationStateService extends StateService {
   customer$: Observable<Customer>;
   applicationSettings$: Observable<any>;
   license$: Observable<any>;
-  clearLocalStorage$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private licenseFacade: LicenseFacade,
-    private featureFlagsApi: FeatureFlagsApi,
   ) {
     super();
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.appSettingsFacade.applicationSettings$;
     this.license$ = this.licenseFacade.license$;
-    this.clearLocalStorage$ = this.featureFlagsApi.featureFlagData$.pipe(
-      map((data) => data.TruEst_HCUI_ClearLocalStorage)
-    );
      this.subscriptionIdSKU$ = of('estimationmepSku');
   }
 }

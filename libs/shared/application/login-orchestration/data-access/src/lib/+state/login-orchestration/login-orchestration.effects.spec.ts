@@ -44,9 +44,6 @@ describe('LoginOrchestrationEffects', () => {
       get subscriptionIdSKU$() {
         return of();
       },
-      get clearLocalStorage$(){
-      return of();
-      }
     } as StateService;
 
     const tokenParserService = {
@@ -370,27 +367,4 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  describe('clearToken$', () => {
-    it('should ClearTokenUnderFeatureFlag on MepAuthenticateActionTypes.CLEAR_TOKEN action type', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ id: 'id' } as TrimbleLicense));
-      jest.spyOn(stateService, 'clearLocalStorage$',"get").mockReturnValue(of(true));
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
-
-      expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(true) }));
-    });
-
-    it('should go with false if clearLocalStorage$ is undefined', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'license$',"get").mockReturnValue(of({ id: 'id' } as TrimbleLicense));
-      jest.spyOn(stateService, 'clearLocalStorage$',"get").mockReturnValue(undefined);
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      actions$ = hot('a', { a: new MepAuthenticateActions.ClearToken() });
-
-      expect(subject.clearToken$).toBeObservable(hot('a', { a: new MepAuthenticateActions.ClearTokenUnderFeatureFlag(false) }));
-    });
-  });
 });
