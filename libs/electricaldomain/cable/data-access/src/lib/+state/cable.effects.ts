@@ -10,6 +10,7 @@ import { ApplyResponse, ProjectSettingsRegulatoryAuthority } from '../../../../.
 import { CableService } from '../services/cable.services';
 import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
+import { convertRegulationToRegAuth } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Injectable()
 export class CableEffects {
@@ -148,8 +149,9 @@ getCalculatedCd$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.getCalculatedCd),
   withLatestFrom(this.cableFacade$.fetchedCable$),
+  withLatestFrom(this.cableFacade$.regulation$),
   switchMap(
-    ([action, cable]) => {
+    ([[action, cable],reg]) => {
       let cdCalculationRequest = {} as CdCalculationRequest;
 
       // console.log("depthOfLay: " +  cable?.inGroundProperties?.depthOfLay!);
@@ -164,7 +166,7 @@ this.actions$.pipe(
       cdCalculationRequest = {
         depthOfLay: cable?.inGroundProperties?.depthOfLay!,
         //TODO add real RegulatoryAuthority
-        regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
+        regulatoryAuthority: convertRegulationToRegAuth(reg),
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
         connectionType: cable?.connectionType!,
@@ -204,8 +206,9 @@ getCalculatedCs$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.getCalculatedCs),
   withLatestFrom(this.cableFacade$.fetchedCable$),
+  withLatestFrom(this.cableFacade$.regulation$),
   switchMap(
-    ([action, cable]) => {
+    ([[action, cable], reg]) => {
       let csCalculationRequest = {} as CsCalculationRequest;
 
       // console.log("soilThermalResistivity: " +  cable?.inGroundProperties?.soilThermalResistivity!);
@@ -220,7 +223,7 @@ this.actions$.pipe(
       csCalculationRequest = {
         thermalResistivity: cable?.inGroundProperties?.soilThermalResistivity!,
         //TODO add real RegulatoryAuthority
-        regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
+        regulatoryAuthority: convertRegulationToRegAuth(reg),
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
         connectionType: cable?.connectionType!,
@@ -318,14 +321,14 @@ getCalculatedCa$ = createEffect(() =>
     ofType(CableActions.getCalculatedCa),
     withLatestFrom(this.cableFacade$.fetchedCable$),
     withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
+    withLatestFrom(this.cableFacade$.regulation$),
     switchMap(
-      ([[action, cable], options]) => {
+      ([[[action, cable], options], reg]) => {
         let request: any;
        
         request =
         {
-          //TODO add real RegulatoryAuthority
-          regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
+          regulatoryAuthority: convertRegulationToRegAuth(reg),
           cableTypeId: cable?.cableType?.id as number,
           connectionType: cable?.connectionType,
           installationMethodId: cable?.installationMethod?.id,
