@@ -8,9 +8,9 @@ import {
   PresetList,
   PurchaseList,
   SortOrder,
-  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
@@ -103,23 +103,37 @@ export const resetSearchText = createAction('[Projects] Reset search text');
 
 export const applyDropdownFilter = createAction(
   '[Projects] Apply dropdown filter',
-  props<{ items: FacetsItem[]; dropdownId: string }>()
+  props<{ items: FacetsItem[]; dropdownId: FilterType }>()
 );
 
 export const toggleDropdownOptions = createAction(
   '[Projects] Toggle facets list dropdown options',
-  props<{ active: boolean; dropdownId: string }>()
+  props<{ active: boolean; dropdownId: FilterType }>()
 );
 
 export const loadProducts = createAction(
   '[Search] Load Products',
-  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; updateFacets: UpdateFacets }>()
+  props<{ mode: string; searchText: string; pageSize: number; pageNumber: number; }>()
 );
 
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: PaginatedProducts<ProductItem>; mode: string; updateFacets: UpdateFacets }>()
+  props<{ products: PaginatedProducts<ProductItem>; mode: string; }>()
 );
+
+export const updateChildFilters = createAction(
+  '[Search] Update Child Filters',
+  props<{ filterType: FilterType; parentFilters: FilterType[]; searchText: string; pageSize: number; pageNumber: number; }>()
+);
+
+export const updateChildFiltersSuccess = createAction(
+  '[Search] Update Child Filters Success',
+  props<{ products: PaginatedProducts<ProductItem>; filterType: FilterType; }>()
+);
+
+export const updateChildFiltersFailure = createAction('[Search] Update Child Filters Failure', props<{ errorMessage: any }>());
+
+export const updateChildFiltersEmptyResponse = createAction('[Search] Update Child Filters Empty Response');
 
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 

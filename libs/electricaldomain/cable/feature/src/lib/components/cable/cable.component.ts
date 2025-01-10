@@ -35,6 +35,10 @@ defineCustomElements();
       scope: 'cable',
       loader: loader,
     }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
   ]
 })
 

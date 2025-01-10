@@ -94,7 +94,6 @@ describe('CalibrateScaleTool', () => {
 
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
     jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({
@@ -224,7 +223,7 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 100, clientY: 400 }) });
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
 
-      tool.cleanupCalibration();
+      tool.cancelRun({ isExternal: true });
 
       expect(() => {
         tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
@@ -250,45 +249,16 @@ describe('CalibrateScaleTool', () => {
     });
   });
 
-  describe('cleanupCalibration', () => {
-    it('should clean up the elements from the canvas and invoke with calibrationCompleteCallBack name', () => {
-      PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
-      Calculate.getLineLength = jest.fn().mockReturnValue(4);
+  describe('cancelRun', () => {
+    it('should reset the tool state', () => {
+      tool.cancelRun({ isExternal: true });
 
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      const circle1 = jest.spyOn(canvas, 'add').mock.calls[0][0];
-      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
-
-      tool.onMouseMove({ e: new MouseEvent('test', { clientX: 450, clientY: 550 }) });
-
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 600, clientY: 700 }) });
-      const circle2 = jest.spyOn(canvas, 'add').mock.calls[2][0];
-
-      tool.cleanupCalibration();
-
-      expect(canvas.remove).toHaveBeenCalledWith(circle1);
-      expect(canvas.remove).toHaveBeenCalledWith(circle2);
-      expect(canvas.remove).toHaveBeenCalledWith(line);
-      expect(canvas.remove).toHaveBeenCalledTimes(3);
-
-      expect(canvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should create a new line after cleaning up calibration', () => {
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-      tool.cleanupCalibration();
-
-      jest.spyOn(objectFactory, 'buildCircle').mockImplementation();
-      jest.spyOn(objectFactory, 'buildLine').mockClear();
-
-      tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 400, clientY: 500 }) });
-
-      expect(objectFactory.buildLine).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
     });
   });
 
   describe('calculate', () => {
-    it('should call invokePresentCalibratedScaleCallBack with null if have undefined knownLength', () => {
+    it('should call setPendingCalibrationScale with null if have undefined knownLength', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -298,10 +268,10 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibrationScale).toHaveBeenCalledWith(undefined);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with null if have null knownLength', () => {
+    it('should call setPendingCalibrationScale with null if have null knownLength', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -311,10 +281,10 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibrationScale).toHaveBeenCalledWith(undefined);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with null if knownLength value is not entered', () => {
+    it('should call setPendingCalibrationScale with null if knownLength value is not entered', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -330,10 +300,10 @@ describe('CalibrateScaleTool', () => {
       tool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       tool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibrationScale).toHaveBeenCalledWith(undefined);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with null if nothing was drawn', () => {
+    it('should call setPendingCalibrationScale with null if nothing was drawn', () => {
       ActiveCanvas.knownLength.uom = {
         abbreviation: 'ft',
         id: '57868145abcf3357ba547073',
@@ -344,10 +314,10 @@ describe('CalibrateScaleTool', () => {
 
       tool.calculateCalibration();
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibrationScale).toHaveBeenCalledWith(undefined);
     });
 
-    it('should call invokePresentCalibratedScaleCallBack with a non null value', () => {
+    it('should call setPendingCalibrationScale with a non null value', () => {
       PolarUtils.getPointerOrPolarCoords = jest.fn().mockReturnValue({ x: 2, y: 3 });
       Calculate.getLineLength = jest.fn().mockReturnValue(4);
 
@@ -372,7 +342,7 @@ describe('CalibrateScaleTool', () => {
         scaleType: ScaleType.Calibrated,
       };
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibrationScale).toHaveBeenCalledWith(calculatedScale);
     });
 
     it('should multiply the line with the value for cm', () => {
@@ -400,7 +370,7 @@ describe('CalibrateScaleTool', () => {
         scaleType: ScaleType.Calibrated,
       };
 
-      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+      expect(sharedGraphicalTakeoffFacade.setPendingCalibrationScale).toHaveBeenCalledWith(calculatedScale);
     });
   });
 });

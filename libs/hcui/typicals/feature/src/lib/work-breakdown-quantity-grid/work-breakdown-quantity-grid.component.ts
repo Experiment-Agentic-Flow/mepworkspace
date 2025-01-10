@@ -104,6 +104,16 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
     this.onCategoryChanged.emit(category);
   }
 
+  onEditorPreparing = (evt) => {
+    if (evt.parentType === 'dataRow') {
+      evt.editorOptions.onFocusOut = function (e: any) {
+        if (evt.component.hasEditData()) {
+          evt.component.saveEditData();
+        }
+      };
+    }
+  };
+
   onSaved(event: any) {
     this.onWbsTagListUpdated.emit(<WbsTagForTypical>event.changes[0].data);
   }
@@ -124,6 +134,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
       this.gridOptions.scrolling.rowRenderingMode = 'virtual';
       this.gridOptions.scrolling.mode = 'virtual';
       this.gridOptions.onSaved = (event) => this.onSaved(event);
+      this.gridOptions.onEditorPreparing = this.onEditorPreparing.bind(this);
     }
   }
 

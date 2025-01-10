@@ -1,13 +1,11 @@
 import { Store } from '@ngrx/store';
 import { ModelsService } from './models.service';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ListPSetsResponse } from 'trimble-connect-sdk';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
 import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -59,7 +57,7 @@ describe('ModelsService', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
         isMetricJob: true,
       };
       subject.addModelAndTakeoffItems(model).subscribe();
@@ -81,7 +79,7 @@ describe('ModelsService', () => {
           id: 'id1',
           status: '1',
           connectFileId: 'connectFileId',
-          quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+          quantityMappings: [{ quantityName: 'Width', mappingFields: ['Frame Width,Construction'] }],
           isMetricJob: true,
         })
       );
@@ -90,10 +88,9 @@ describe('ModelsService', () => {
 
   describe('loadConnectFileThumbnail()', () => {
     it('should load file thumbnail from Trimble Connect', fakeAsync(() => {
-      const blob: Blob = {} as Blob;
-      const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
-      spyOn(okResponse, 'blob').and.returnValue(Promise.resolve(blob));
-      spyOn(window, 'fetch').and.resolveTo(okResponse);
+      const okResponse = { status: 200, statusText: 'OK', blob: jest.fn() };
+      const fetchMock = jest.fn().mockResolvedValue(okResponse as any);
+      window.fetch = fetchMock;
 
       const fileId = 'file-Id';
       const mockFile = {
@@ -116,7 +113,7 @@ describe('ModelsService', () => {
 
       tick();
 
-      expect(window.fetch).toHaveBeenCalledOnceWith('thumbnail-url');
+      expect(window.fetch).toHaveBeenCalledExactlyOnceWith('thumbnail-url');
       expect(okResponse.blob).toHaveBeenCalled();
     }));
   });
@@ -166,7 +163,7 @@ describe('ModelsService', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
         isMetricJob: true,
       };
       subject.addModelAndTakeoffItems(model).subscribe();

@@ -35,10 +35,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
         return EMPTY;
       },
       license$: EMPTY,
-      loaded$: EMPTY,
-      get featureAutomaticFittings$() {
-        return EMPTY;
-      },
+      loaded$: EMPTY,    
     };
 
     TestBed.configureTestingModule({

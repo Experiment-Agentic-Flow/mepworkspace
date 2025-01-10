@@ -1,6 +1,9 @@
 {
   "toolbar": {
-    "showHideColumns": "Show or hide columns"
+    "showHideColumns": "Show or hide columns",
+    "columnPicker": {
+      "itemRequired": "This item is mandatory and can't be hidden"
+    }
   },
   "grouping": {
     "groupings": "Groupings",

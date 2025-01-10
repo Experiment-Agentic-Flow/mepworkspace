@@ -59,7 +59,7 @@ describe('AnnotationLayerComponent', () => {
 
   it('should call toggleManageLayerSlider with true on onManageLayerClicked()', () => {
     const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'toggleManageLayerSlider');
+    const facadeSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
 
     component.onManageLayerClicked();
     fixture.detectChanges();
@@ -69,7 +69,7 @@ describe('AnnotationLayerComponent', () => {
 
   it('should call toggleManageLayerSlider with false on onManageLayerClosed()', () => {
     const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacade, 'toggleManageLayerSlider');
+    const facadeSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
 
     component.onManageLayerClosed();
     fixture.detectChanges();
@@ -80,7 +80,7 @@ describe('AnnotationLayerComponent', () => {
   describe('onSelectedAnnotationLayerChanged', () => {
     it('should call onSelectedAnnotationLayerChanged', () => {
       const stateService = TestBed.inject(StateService);
-      const stateServiceSpy = spyOn(stateService, 'selectedAnnotationLayerChanged');
+      const stateServiceSpy = jest.spyOn(stateService, 'selectedAnnotationLayerChanged');
       const layerNode = <any>{ id: 'test', metadata: { styleReferenceId: 'id' } };
 
       component.onSelectedAnnotationLayerChanged(layerNode);
