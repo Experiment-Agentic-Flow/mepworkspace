@@ -24,6 +24,7 @@ describe('WbsTagSelectComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(WbsTagSelectComponent);
     component = fixture.componentInstance;
+    component.wbsTags = [];
     fixture.detectChanges();
   }
 
@@ -39,11 +40,30 @@ describe('WbsTagSelectComponent', () => {
       fixture = TestBed.createComponent(WbsTagSelectComponent);
       component = fixture.componentInstance;
       component.selectedWbsTag = null;
+      component.wbsTags = [];
       fixture.detectChanges();
 
       component.onTagChange(wbsNode);
 
       expect(component.selectedWbsTag).toEqual(wbsNode);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should trim nodeName properties in ngOnInit', () => {
+      component.wbsTags = [
+        { id: '1', nodeName: '  a                   b                   c  ', treeId: '1', forestId: '1' },
+        { id: '2', nodeName: '  Tag 2  ', treeId: '2', forestId: '1' },
+        { id: '3', nodeName: '  Tag 3  ', treeId: '3', forestId: '1' },
+      ];
+
+      component.ngOnInit();
+
+      expect(component.wbsTags).toEqual([
+        { id: '1', nodeName: 'a                   b                   c', treeId: '1', forestId: '1' },
+        { id: '2', nodeName: 'Tag 2', treeId: '2', forestId: '1' },
+        { id: '3', nodeName: 'Tag 3', treeId: '3', forestId: '1' },
+      ]);
     });
   });
 });

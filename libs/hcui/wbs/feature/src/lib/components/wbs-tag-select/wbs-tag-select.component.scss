@@ -3,5 +3,16 @@
 :host ::ng-deep {
   .ng-select-container {
     margin-bottom: 14px;
-  }  
+  }
+}
+.preserve-whitespace {
+  white-space: pre;
+}
+
+.tag-name {
+  display: inline-block;
+  max-width: 340px;
+  overflow: hidden;
+  line-height: 27px;
+  text-overflow: ellipsis;
 }
