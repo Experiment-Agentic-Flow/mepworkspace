@@ -31,3 +31,33 @@ export interface QuantityMappingDetail {
   quantityName: MappingQuantities;
   mappingFields: string[];
 }
+
+export enum ReferenceObjectPsetProperties {
+  FileFormat = 'File Format',
+  CommonType = 'Common Type',
+  FileName = 'File Name',
+  GuidIFC = 'GUID (IFC)',
+  GuidMS = 'GUID (MS)'
+}
+
+export enum ProductPsetProperties {
+  ProductName = 'Product Name',
+  ProductDescription = 'Product Description',
+  ProductObjectType = 'Product Object Type',
+  OwningUser = 'Owning User',
+  CreationDate = 'Creation Date',
+  LastModifiedDate = 'Last Modified Date',
+  ChangeAction = 'Change Action',
+  State = 'State',
+  Application = 'Application'
+}
+
+export enum PresentationLayersPsetProperties {
+  Layer = 'Layer'
+}
+
+export enum AdditionalPsetTypes {
+  ReferenceObject = 'Reference Object',
+  PresentationLayers = 'Presentation Layers',
+  Product = 'Product'
+}
