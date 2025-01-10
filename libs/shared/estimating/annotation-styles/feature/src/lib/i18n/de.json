@@ -84,7 +84,8 @@
     "selectAll": "Alle auswählen",
     "pointAngle": "Point Rotation",
     "pointAngleRequired": "Point Rotation is required",
-    "pointAngleValidation": "Point Rotation must be a number between 0 and 359"
+    "pointAngleValidation": "Point Rotation must be a number between 0 and 359",
+    "multipleValues": "Mehrere Werte"
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile",
