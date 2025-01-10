@@ -1,6 +1,6 @@
-import { GroupRow as wjGroupRow } from '@grapecity/wijmo.grid'
-import { Row as wjRow } from '@grapecity/wijmo.grid'
-import { CellType } from '@grapecity/wijmo.grid'
+import { GroupRow as wjGroupRow } from '@mescius/wijmo.grid'
+import { Row as wjRow } from '@mescius/wijmo.grid'
+import { CellType } from '@mescius/wijmo.grid'
 export { CellType as GridCellType} 
 
 export class ViewGroupRow extends wjGroupRow {

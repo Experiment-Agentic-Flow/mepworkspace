@@ -1,9 +1,9 @@
 ﻿
-// import { CellRange, FlexGrid } from '@grapecity/wijmo.grid'
+// import { CellRange, FlexGrid } from '@mescius/wijmo.grid'
 // import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
 
 // // Define extensions to CellRange.
-// declare module '@grapecity/wijmo.grid' {
+// declare module '@mescius/wijmo.grid' {
 //     interface CellRange {
 //         toSelectionCellRange(flexGrid: FlexGrid): SelectionCellRange | null;
 //         setFromSelectionCellRange(flexGrid: FlexGrid, range: SelectionCellRange): void;
