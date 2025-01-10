@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -8,19 +8,20 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BehaviorSubject, combineLatest, filter, map, pairwise, take } from 'rxjs';
 import { StateService } from '../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../takeoff-flags';
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
-  private isAutomaticFittingsFeature = false;
   private isTakeoffItemAssembly = false;
   private automaticFittingsProcessEnabled = false;
   private shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
+  readonly isAutomaticFittingsFeature: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
 
-  constructor(private stateService: StateService) {
-    this.stateService.featureAutomaticFittings$.pipe(take(1)).subscribe((featureAutomaticFittings) => {
-      this.isAutomaticFittingsFeature = featureAutomaticFittings;
-    });
-
+  constructor(
+    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi,
+  ) {
     combineLatest([this.stateService.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
       .pipe(
         filter(([isFittingGenerationEnabled, _]) => isFittingGenerationEnabled != null),
@@ -53,7 +54,7 @@ export class TakeoffAutomaticFittingService {
   }
 
   public updateFittingsGeneration(takeoffItemMeasureType: ItemMeasureType) {
-    if (this.isAutomaticFittingsFeature) {
+    if (this.isAutomaticFittingsFeature()) {
       this.shouldGenerateFittings$.next(
         takeoffItemMeasureType === ItemMeasureType.Length && !this.isTakeoffItemAssembly
       );
