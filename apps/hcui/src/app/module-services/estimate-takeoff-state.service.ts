@@ -55,7 +55,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
-  isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
@@ -146,7 +145,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.isDuplicateRowAuditTrailEnabled$ = this.featureFlagsApi.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;

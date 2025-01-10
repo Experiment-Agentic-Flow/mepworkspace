@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { FormatValue } from '@hcworkspace/ecui/utils-common';
-import { Column } from '@grapecity/wijmo.grid'
+import { Column } from '@mescius/wijmo.grid'
 import { ViewRow } from '../view/view-row'
 
 /**
