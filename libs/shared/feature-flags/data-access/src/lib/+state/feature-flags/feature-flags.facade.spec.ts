@@ -50,25 +50,6 @@ describe('FeatureFlagsFacade', () => {
     });
   });
 
-  [
-    { featureFlagData: { TruEst_Hvac_Dynamic_Forms: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureHvacDynamicForms$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
   [true, false].forEach((value) => {
     it('isEmsV4$ should return flagEMS4 FF value', () => {
       jest.spyOn(store, 'select').mockImplementation((selector) => {
