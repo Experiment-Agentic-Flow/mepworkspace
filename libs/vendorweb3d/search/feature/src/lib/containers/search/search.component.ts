@@ -121,6 +121,7 @@ export class SearchComponent implements OnInit {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
       this.filtersState = filtersState;
+
       if (filtersState.touched) {
         this.pageNumber = 1;
         this.searchFacade.loadProducts(
@@ -276,7 +277,7 @@ export class SearchComponent implements OnInit {
   }
 
   getFilterData(type: string, param: string): string {
-    return this.filtersData?.[type]?.find((filter) => filter === param) || DEFAULT_FILTER_VALUE;
+    return param || DEFAULT_FILTER_VALUE;
   }
 
   ngOnDestroy(): void {
@@ -307,6 +308,7 @@ export class SearchComponent implements OnInit {
   }
 
   private getColumnCount(): void {
-    this.columnsCount = this.productsViewType === this.productsViewTypes.GridView ? this.gridColumnCount : this.listColumnCount;
+    this.columnsCount =
+      this.productsViewType === this.productsViewTypes.GridView ? this.gridColumnCount : this.listColumnCount;
   }
 }

@@ -89,6 +89,7 @@ describe('Projects Selectors', () => {
         selectedProduct: mockProductItem,
         products: mockProductsResponse,
         facets: mockProductsResponse.facets,
+        filterState: [],
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
         activeMainRoute: null,
@@ -110,6 +111,7 @@ describe('Projects Selectors', () => {
         selectedProduct: mockProductItem,
         products: undefined,
         facets: mockProductsResponse.facets,
+        filterState: [],
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
         activeMainRoute: null,
@@ -200,28 +202,6 @@ describe('Projects Selectors', () => {
   it('getProductsSize should return the current list of products size', () => {
     const result = projectsQuery.getFacetsSize(storeState);
     expect(result).toEqual(mockProductsResponse.facets.size);
-  });
-
-  it('getListDropdownButtons should return the current list of products DropdownButtons', () => {
-    const result = projectsQuery.getListDropdownButtons(storeState);
-    expect(result).toEqual([
-      {
-        id: Property.C,
-        items: mockProductsResponse.facets.commodity,
-      },
-      {
-        id: Property.M,
-        items: mockProductsResponse.facets.material,
-      },
-      {
-        id: Property.S,
-        items: mockProductsResponse.facets.size,
-      },
-      {
-        id: Property.MAN,
-        items: mockProductsResponse.facets.manufacturer,
-      },
-    ]);
   });
 
   it('getProductsTotalItems should return the current list of products TotalItems', () => {

@@ -395,51 +395,6 @@ export class ToolsProvider {
     };
   }
 
-  get drawingCompare(): CanvasCommand {
-    return {
-      id: 'canvasDrawingCompare',
-      type: TOOL_TYPE.custom,
-      command: COMMAND.drawingCompare,
-      category: TOOL_CATEGORY.drawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.drawingCompare'),
-      svgIcon: this.assetPath('drawing_compare.svg'),
-      enabled: true,
-      state: false,
-    };
-  }
-
-  get renameCurrentDrawing(): CanvasCommand {
-    return {
-      id: 'canvasRenameCurrentDrawing',
-      type: TOOL_TYPE.drawing,
-      command: COMMAND.renameCurrentDrawing,
-      category: TOOL_CATEGORY.drawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.renameDrawing'),
-      svgIcon: this.assetPath('rename-drawing.svg'),
-      enabled: true,
-      active: false,
-      state: false,
-    };
-  }
-
-  get manualRenameCurrentDrawing(): CanvasCommand {
-    return {
-      id: 'canvasManualRenameCurrentDrawing',
-      type: TOOL_TYPE.drawing,
-      command: COMMAND.manualRenameCurrentDrawing,
-      category: TOOL_CATEGORY.drawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.renameDrawing'),
-      enabled: true,
-      invisible: true,
-      active: false,
-      state: false,
-      hotkey: KEY_BINDING_ACTION.renameDrawing,
-    };
-  }
-
   get addImage(): CanvasCommand {
     return {
       id: 'canvasAddImage',
@@ -449,35 +404,6 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('canvas.addImage'),
       svgIcon: this.assetPath('add-image.svg'),
-      enabled: true,
-      active: false,
-      state: false,
-    };
-  }
-
-  get downloadActiveDrawing(): CanvasCommand {
-    return {
-      id: 'canvasDownloadActiveDrawing',
-      type: TOOL_TYPE.drawing,
-      command: COMMAND.downloadActiveDrawing,
-      category: TOOL_CATEGORY.drawing,
-      executeImmediately: true,
-      name: this.translocoService.translate('canvas.downloadActiveDrawing'),
-      svgIcon: this.assetPath('download-drawing.svg'),
-      enabled: true,
-      active: false,
-      state: false,
-    };
-  }
-
-  get measurementSummary(): CanvasCommand {
-    return {
-      id: 'canvasMeasurementSummary',
-      type: TOOL_TYPE.drawing,
-      command: COMMAND.measurementSummary,
-      category: TOOL_CATEGORY.drawing,
-      name: this.translocoService.translate('canvas.measurementSummary'),
-      svgIcon: this.assetPath('measurement-summary.svg'),
       enabled: true,
       active: false,
       state: false,

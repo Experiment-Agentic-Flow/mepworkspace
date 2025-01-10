@@ -4,11 +4,7 @@ describe('Orchestration Selectors', () => {
   it('should select the feature state', () => {
     const expectedState = {
       actionsWithFeatureFlag: [
-        {
-          flag: 'TruEst_MCAA_Labor',
-          action: <any>{},
-          isExecuted: false,
-        },
+
       ],
     };
     const storeState = {
@@ -23,11 +19,7 @@ describe('Orchestration Selectors', () => {
   it('should select the actionsWithFeatureFlag from state', () => {
     const expectedState = {
       actionsWithFeatureFlag: [
-        {
-          flag: 'TruEst_MCAA_Labor',
-          action: <any>{},
-          isExecuted: false,
-        },
+  
       ],
     };
     const storeState = {

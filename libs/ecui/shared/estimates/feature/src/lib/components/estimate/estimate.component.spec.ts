@@ -5,8 +5,8 @@
 // import { FormsModule } from '@angular/forms';
 // import { HttpClientModule } from '@angular/common/http';
 // import { StoreModule, Store } from '@ngrx/store';
-// import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
-// import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
+// import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
+// import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 // import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 // import { EMPTY, of, throwError } from 'rxjs';
 // import { MockComponent, MockService } from 'ng-mocks';

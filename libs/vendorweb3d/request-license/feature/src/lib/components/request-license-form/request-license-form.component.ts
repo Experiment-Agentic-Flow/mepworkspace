@@ -5,7 +5,7 @@ import { NUMBERS_PATTERN, PHONE_NUMBER_PATTERN, RequestLicense } from '@hcworksp
 import { Subject, takeUntil } from 'rxjs';
 import { RequestLicenseService } from '../../services/request-license.service';
 import { Vendorweb3dRequestLicenseFacade } from '@hcworkspace/vendorweb3d/request-license/data-access';
-import { FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
+import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-request-license-form',
@@ -76,7 +76,7 @@ export class RequestLicenseFormComponent {
     this.requestLicenseForm = this.formBuilder.group({
       firstName: ['', [Validators.required, Validators.maxLength(128)]],
       lastName: ['', [Validators.required, Validators.maxLength(128)]],
-      email: ['', [Validators.required, Validators.maxLength(128), Validators.email]],
+      email: ['', [Validators.required, Validators.maxLength(128), Validators.pattern(EMAIL_PATTERN)]],
       companyName: ['', [Validators.required, Validators.maxLength(128)]],
       companyAddress: ['', [Validators.required, Validators.maxLength(256)]],
       phoneNumber: ['', [Validators.required, Validators.pattern(PHONE_NUMBER_PATTERN)]],

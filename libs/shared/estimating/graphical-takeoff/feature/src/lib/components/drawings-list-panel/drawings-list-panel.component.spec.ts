@@ -4,27 +4,23 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ConnectDrawingsDropdownFoldersComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
-
-import { DrawingsListPanelComponent } from './drawings-list-panel.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingsListPanelItemComponent } from '../drawings-list-panel-item/drawings-list-panel-item.component';
-import { editDrawingStatus } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { DrawingsListPanelComponent } from './drawings-list-panel.component';
 
 describe('DrawingsListPanelComponent', () => {
   let component: DrawingsListPanelComponent;
   let fixture: ComponentFixture<DrawingsListPanelComponent>;
 
-  let detachedGraphicalTakeOffStore: DetachedGraphicalTakeoffStore;
   let stateService: StateService;
   let router: Router;
   let currentActiveDrawings: Drawing[];
@@ -66,14 +62,8 @@ describe('DrawingsListPanelComponent', () => {
 
     drawingsApi = MockService(DrawingsApiService);
 
-    detachedGraphicalTakeOffStore = MockService(DetachedGraphicalTakeoffStore, {
-      selectedDrawingId$: EMPTY,
-      selectedDrawing$: EMPTY,
-      updateSelectedDrawing: jest.fn(),
-    });
-
     stateService = MockService(StateService, {
-      drawingsListFilterText$: of(''),      
+      drawingsListFilterText$: of(''),
       setDrawingsListFilterText: () => {},
       currentActiveDrawings$: of(currentActiveDrawings),
       allActiveDrawings$: of([
@@ -107,12 +97,11 @@ describe('DrawingsListPanelComponent', () => {
         MockModule(ScrollingModule),
       ],
       declarations: [
-        DrawingsListPanelComponent, 
+        DrawingsListPanelComponent,
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
         MockComponent(DrawingsListPanelItemComponent),
       ],
       providers: [
-        { provide: DetachedGraphicalTakeoffStore, useValue: detachedGraphicalTakeOffStore },
         { provide: StateService, useValue: stateService },
         { provide: Router, useValue: router },
         { provide: DrawingsApi, useValue: drawingsApi },
@@ -249,27 +238,10 @@ describe('DrawingsListPanelComponent', () => {
       jest.spyOn(drawingsApi, 'selectDrawing').mockImplementation(() => {});
       component.setActiveDrawing('drawing-Id');
 
-      expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
       expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
     });
 
-    it('should set active drawing on detached window', () => {
-      createComponent();
-      component.activeDrawing = {
-        id: 'other-drawing-Id',
-      } as Drawing;
-
-      component.detachedMode = true;
-      jest.spyOn(drawingsApi, 'selectDrawing').mockImplementation(() => {});
-
-      const drawingId = 'drawing-Id';
-      component.setActiveDrawing(drawingId);
-
-      expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).toHaveBeenCalledWith(drawingId);
-      expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
-    });
-
-    it('should set active drawing on main window', () => {
+    it('should set active drawing ', () => {
       createComponent();
       component.activeDrawing = {
         id: 'other-drawing-Id',
@@ -279,7 +251,6 @@ describe('DrawingsListPanelComponent', () => {
       component.setActiveDrawing('drawing-Id');
 
       expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('drawing-Id');
-      expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
     });
   });
 
