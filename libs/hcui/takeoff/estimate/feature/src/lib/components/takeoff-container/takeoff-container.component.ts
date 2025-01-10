@@ -27,7 +27,8 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  summaryRouterLink = '/summary';  
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC); 
+  summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
   featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
   isAutoFittingsEnabled$: Observable<boolean>;
@@ -61,13 +62,8 @@ export class TakeoffContainerComponent implements OnInit {
   ngOnInit() {
     this.setInitialActiveToolbarItem();
 
-    this.showHvacTakeoff$ = combineLatest([
-      this.stateService.hvacIndustryEnabled$,
-      this.stateService.selectedEstimate$,
-    ]).pipe(
-      map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC;
-      })
+    this.showHvacTakeoff$ = this.stateService.selectedEstimate$.pipe(
+      map((selectedEstimate) => this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
     );
 
     this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(

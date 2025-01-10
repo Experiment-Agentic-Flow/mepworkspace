@@ -10,6 +10,7 @@ import {
   FilterItemState,
   FilterType,
   IndustryType,
+  Property,
   PurchaseList,
   SearchLoadTypes,
   SortOrder,
@@ -29,7 +30,11 @@ describe('PurchaseListDetailsComponent', () => {
     selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
     selectedPresetListsIndustry$: EMPTY,
-    dropdownButtons$: EMPTY,
+    getFacetsCommodity$: EMPTY,
+    getFacetsMaterial$: EMPTY,
+    getFacetsSize$: EMPTY,
+    getFacetsManufacturer$: EMPTY,
+    getFacetsItemType$: EMPTY,
     getFilterState$: EMPTY,
     isUpdateChildFiltersFailure$: EMPTY,
     isUpdateChildFiltersEmptyResponse$: EMPTY,
@@ -415,26 +420,62 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   describe('subscribeOnDropdowns', () => {
-    beforeEach(() => {
-      component.dropdownButtons = [
-        { id: FilterType.Commodity, items: [], loading: true },
-        { id: FilterType.Material, items: [], loading: true },
-      ] as CheckboxDropdownConfig[];
-    });
-
     it('should update dropdownButtons and visibility of the clear filters button', () => {
-      const dropdownButtonsMock = [
-        { id: FilterType.Commodity, items: [{ active: true }] },
-        { id: FilterType.Material, items: [{ active: false }] },
-      ] as CheckboxDropdownConfig[];
-      const dropdownButtons$ = new Subject<any>();
-      projectsFacadeStub.dropdownButtons$ = dropdownButtons$.asObservable();
+      const dropdownButtonsMock = [{ active: true }];
+      const dropdownButtonsMock1 = [{ active: false }];
+      const getFacetsCommodity$ = new Subject<any>();
+      const getFacetsMaterial$ = new Subject<any>();
+      const getFacetsSize$ = new Subject<any>();
+      const getFacetsManufacturer$ = new Subject<any>();
+      const getFacetsItemType$ = new Subject<any>();
+      projectsFacadeStub.getFacetsCommodity$ = getFacetsCommodity$.asObservable();
+      projectsFacadeStub.getFacetsMaterial$ = getFacetsMaterial$.asObservable();
+      projectsFacadeStub.getFacetsSize$ = getFacetsSize$.asObservable();
+      projectsFacadeStub.getFacetsManufacturer$ = getFacetsManufacturer$.asObservable();
+      projectsFacadeStub.getFacetsItemType$ = getFacetsItemType$.asObservable();
       component.subscribeOnDropdowns();
-      dropdownButtons$.next(dropdownButtonsMock);
+      getFacetsCommodity$.next(dropdownButtonsMock);
+      getFacetsMaterial$.next(dropdownButtonsMock1);
+      getFacetsSize$.next(dropdownButtonsMock);
+      getFacetsManufacturer$.next(dropdownButtonsMock1);
+      getFacetsItemType$.next(dropdownButtonsMock);
 
       expect(component.dropdownButtons).toEqual([
-        { id: FilterType.Commodity, items: [{ active: true }], loading: false },
-        { id: FilterType.Material, items: [{ active: false }], loading: false },
+        {
+          text: Property.CAT,
+          id: FilterType.Commodity,
+          items: [{ active: true }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: Property.M,
+          id: FilterType.Material,
+          items: [{ active: false }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: Property.S,
+          id: FilterType.Size,
+          items: [{ active: true }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: Property.MAN,
+          id: FilterType.Manufacturer,
+          items: [{ active: false }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: 'Item Type',
+          id: FilterType.ItemType,
+          items: [{ active: true }],
+          dropdownOpen: false,
+          loading: false,
+        },
       ]);
       expect(component.isClearFiltersButtonVisible).toBe(true);
     });

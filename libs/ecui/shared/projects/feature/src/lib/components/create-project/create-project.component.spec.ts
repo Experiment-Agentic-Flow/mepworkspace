@@ -12,7 +12,7 @@ import { WizardHelper } from './WizardHelper';
 import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Observable, of, throwError } from 'rxjs';
-import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import {

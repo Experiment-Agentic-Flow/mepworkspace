@@ -34,12 +34,14 @@ describe('TakeoffContainerComponent', () => {
   let fixture: ComponentFixture<TakeoffContainerComponent>;
   let stateService: StateService;
   let coreTakeoffFacade: CoreTakeoffFacade;
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(),
-      hvacIndustryEnabled$: EMPTY,
       selectedEstimate$: of({} as Estimate),
       featureRecommendedTakeoff$: EMPTY,
     });
@@ -99,7 +101,8 @@ describe('TakeoffContainerComponent', () => {
 
     describe('showHvacTakeoff$', () => {
       it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
-        stateService.hvacIndustryEnabled$ = of(true);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.HVAC } as Estimate);
 
         createComponent();

@@ -9,7 +9,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
-  abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract region$: Observable<Region>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
   abstract isAuthenticated$: Observable<boolean>;
