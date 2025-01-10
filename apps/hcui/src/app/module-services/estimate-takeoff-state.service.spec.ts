@@ -634,7 +634,7 @@ describe('EstimateTakeoffStateService', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
     const deleteInformation = {
-      estimateLineItemId: 'eliId1',
+      estimateLineItemIdList: ['eliId1'],
       estimateId: 'estId1',
       annotationGroupIdList: ['annotationGroupId1'],
     };

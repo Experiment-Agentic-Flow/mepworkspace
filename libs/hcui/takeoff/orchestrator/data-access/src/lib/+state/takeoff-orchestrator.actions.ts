@@ -67,7 +67,7 @@ export const unlinkLineItemAnnotationCompleted = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
-  props<{ deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{ deleteItem: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
 );
 
 export const deleteTakeoff = createAction(

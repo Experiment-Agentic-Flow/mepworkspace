@@ -75,7 +75,7 @@ describe('Service: TakeoffOrchestrator', () => {
     storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
-      estimateLineItemId: 'estimateLineItemId1',
+      estimateLineItemIdList: ['estimateLineItemId1'],
       annotationGroupIdList: ['annotationGroupId1'],
       estimateId: 'estId1',
     };
