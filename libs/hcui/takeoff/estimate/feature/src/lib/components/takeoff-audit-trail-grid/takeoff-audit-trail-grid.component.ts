@@ -265,8 +265,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
             if (
-              this.isTypicalsEnabled &&
-              (!this.hasGraphicalTakeoff || (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()))
+              (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+              (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled())
             ) {
               if (rows.length !== 1 || !rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
                 return this.translocoService.translate(
@@ -283,10 +283,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          if (
-            selectedItem.catalog === Catalog.Typical &&
-            (!this.hasGraphicalTakeoff || (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()))
-          ) {
+          if (selectedItem.catalog === Catalog.Typical) {
             this.openEditTypicalsDialog(selectedItem);
           } else {
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {

@@ -15,7 +15,6 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
-
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
   let fixture: ComponentFixture<TypicalItemsGridComponent>;
@@ -77,7 +76,7 @@ describe('TypicalItemsGridComponent', () => {
     };
 
     const estimateTakeoffApiStub = {
-      getSelectedItems : jest.fn().mockReturnValue([]),
+      getSelectedItems: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -124,6 +123,45 @@ describe('TypicalItemsGridComponent', () => {
   });
 
   describe('lengthAndCountCellLookupData() ', () => {
+    it('should set showAnnotation on true if there is annotationGroupId for count column', () => {
+      const cellData = {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
+      };
+
+      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+
+      initComponent();
+
+      const result = component.lengthAndCountCellLookupData(cellData);
+
+      expect(result).toEqual({ cellText: cellData.data.assemblyCount, isReadOnly: true, showAnnotationIcon: true });
+    });
+
+    it('should set showAnnotation on true if there is annotationGroupId for length column', () => {
+      const cellData = {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
+      };
+
+      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+
+      initComponent();
+      const result = component.lengthAndCountCellLookupData(cellData);
+
+      expect(result).toEqual({ cellText: cellData.data.assemblyLength, isReadOnly: true, showAnnotationIcon: true });
+    });
+
     it('should set cellText with value from assemblyCount for count column', () => {
       const cellData = {
         column: {
@@ -189,7 +227,7 @@ describe('TypicalItemsGridComponent', () => {
 
         const result = component.lengthAndCountCellLookupData(testcase);
 
-        expect(result).toEqual({ cellText: testcase.data.quantity });
+        expect(result).toEqual({ cellText: testcase.data.quantity, isReadOnly: false, showAnnotationIcon: false });
       });
     });
 
@@ -218,7 +256,7 @@ describe('TypicalItemsGridComponent', () => {
 
         const result = component.lengthAndCountCellLookupData(testcase);
 
-        expect(result).toEqual({ cellText: null });
+        expect(result).toEqual({ cellText: null, isReadOnly: true, showAnnotationIcon: false });
       });
     });
   });
