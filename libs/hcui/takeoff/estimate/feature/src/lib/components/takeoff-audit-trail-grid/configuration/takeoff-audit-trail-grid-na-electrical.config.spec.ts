@@ -17,7 +17,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
-      isAutomaticFittingsEnabled$: of(true),
     };
 
     const columnDefinitionsStub = {

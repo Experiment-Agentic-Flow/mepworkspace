@@ -1,46 +1,49 @@
-import { Component } from '@angular/core';
-import { ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
-import { ConnectApplication } from '@hcworkspace/vendorweb3d/support/model';
+import { Component, OnInit } from '@angular/core';
+import { ConnectApplicationItem, ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
+import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-connect-applications',
   templateUrl: './connect-applications.component.html',
   styleUrl: './connect-applications.component.scss',
 })
-export class ConnectApplicationsComponent {
-  connectApplications: ConnectApplication[] = [
-    {
-      id: 'Autodesk Revit 2024 Compatible',
-      files: [
-        {
-          fileId: '1',
-          fileName: 'Ferguson Connector App (V1.0.7.0).exe',
-        },
-        {
-          fileId: '2',
-          fileName: 'Ferguson Pipe Types (V2024.12.11.0).rvt',
-        },
-      ],
-    },
-    {
-      id: 'Autodesk Fabrication 2024 Compatible',
-      files: [
-        {
-          fileId: '3',
-          fileName: 'Ferguson Connector Fabrication (V1.0.7.0).exe',
-        },
-      ],
-    },
-  ];
-
+export class ConnectApplicationsComponent implements OnInit {
+  private unsubscribe = new Subject<void>();
   protected readonly ConnectItemTypesEnum = ConnectItemTypesEnum;
+  appConnectors: { [key: string]: string } = {
+    revit: 'Autodesk Revit 2024 Compatible',
+    fabrication: 'Autodesk Fabrication 2024 Compatible',
+  };
+  connectApplications: ConnectApplicationItem[];
   isExpanded: boolean = false;
+  areApplicationLoading = true;
 
-  onOpened() {
+  constructor(private connectApplicationService: ConnectApplicationService) {}
+
+  ngOnInit() {
+    this.connectApplicationService
+      .getConnectApplications()
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((response) => {
+        this.connectApplications = response.appConnectors;
+        this.areApplicationLoading = false;
+      });
+  }
+
+  onOpened(): void {
     this.isExpanded = true;
   }
 
-  onClosed() {
+  onClosed(): void {
     this.isExpanded = false;
+  }
+
+  onLoadingStateChange(isLoading: boolean): void {
+    this.areApplicationLoading = isLoading;
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

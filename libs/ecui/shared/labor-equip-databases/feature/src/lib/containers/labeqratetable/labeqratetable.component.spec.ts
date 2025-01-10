@@ -1,5 +1,5 @@
-import { CellType } from "@grapecity/wijmo.grid";
-import { Menu } from "@grapecity/wijmo.input";
+import { CellType } from "@mescius/wijmo.grid";
+import { Menu } from "@mescius/wijmo.input";
 import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
 //import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
@@ -54,8 +54,8 @@ import {
   TradePieceListCheckBox,
   TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
-import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
-import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { WjContextMenu, WjMenu } from '@mescius/wijmo.angular2.input';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@mescius/wijmo.angular2.grid';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
 import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';

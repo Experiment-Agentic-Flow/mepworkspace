@@ -62,7 +62,6 @@ describe('ManageEstimateComponent', () => {
       isUkLicense$: EMPTY,
       companySettings$: of(<CompanySettings>{ region: 'US', tenant: '12345678' }),
       estimateWbsReferenceTrees$: EMPTY,
-      featureMCAALabor$: EMPTY,
       mcaaAuthDetails$: of({}),
       applicationId$: of(),
       get allUserProjects$() {
@@ -1668,7 +1667,6 @@ describe('ManageEstimateComponent', () => {
   describe('isEstimateDataFormInvalid', () => {
     it('should return true when MCAA is not valid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1688,7 +1686,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when MCAA is valid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1709,7 +1706,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when form is invalid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1730,7 +1726,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when form is valid and creating a new estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1750,7 +1745,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when updating a estimate from TrimbleLabour to MCAALabour and MCAA is invalid', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1773,7 +1767,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when updating a estimate from TrimbleLabour to MCAALabour and MCAA is valid', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1797,7 +1790,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when form is invalid and editing an estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1821,7 +1813,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when form is valid and editing an estimate', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1845,7 +1836,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return true when selected project is invalid and isProjectRequired is true and isCreateNewProjectOption is false', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1866,7 +1856,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when selected project is invalid and isProjectRequired is false', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1887,7 +1876,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should return false when selected project is valid, isProjectRequired is true and isCreateNewProjectOption is true', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1912,7 +1900,6 @@ describe('ManageEstimateComponent', () => {
   describe('MCAA', () => {
     it('should set isValidMCAA to false if MCAA token is invalid', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1927,7 +1914,6 @@ describe('ManageEstimateComponent', () => {
 
     it('should set isValidMCAA to true if MCAA token is valid', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1959,7 +1945,6 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA error when MCAA valid', () => {
       const expectedResult = false;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -1980,7 +1965,6 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA error when not on submit', () => {
       const expectedResult = false;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2001,7 +1985,6 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA error when selected labour is not MCAALabour', () => {
       const expectedResult = false;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),
@@ -2022,7 +2005,6 @@ describe('ManageEstimateComponent', () => {
     it('should show MCAA error when MCAA is invalid', () => {
       const expectedResult = true;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureMCAALabor$ = of(true);
       stateServiceStub.mcaaAuthDetails$ = of({
         mcaaToken: 'ABCDE',
         mcaaLinkDate: new Date('01/01/2019'),

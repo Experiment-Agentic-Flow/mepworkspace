@@ -3,10 +3,14 @@
                       overrideOpts : overrideCgOpts$ | async,
                       shouldOverride: shouldOverrideCg$ | async,
                       shouldOverrideOpts: shouldOverrideCgOpts$ | async } as cgSettings">
+
     <ng-container *ngIf="cgSettings.calcValue !== undefined && cgSettings.calcValue !== null &&
-                         cgSettings.override !== undefined && cgSettings.overrideOpts !== undefined && 
-                         cgSettings.shouldOverride !== undefined && cgSettings.shouldOverrideOpts !== undefined">
-        <div class="grp-arrangement-container">
+                         cgSettings.override !== undefined && 
+                         cgSettings.overrideOpts !== undefined && cgSettings.overrideOpts !== null && 
+                         cgSettings.shouldOverride !== undefined && cgSettings.shouldOverride !== null &&
+                         cgSettings.shouldOverrideOpts !== undefined;
+                         else handleCaseOfMissingData">
+        <div class="grp-arrangement-container derating-block">
             <div class="modus-text-input cable-temp-label-inputtext-container">
                 <div class="label-container" style="display: flex; width: 270px;">
                     <label class="label-text-normal" style="width: 270px; line-height: 32px;">Cg</label>
@@ -16,10 +20,12 @@
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>
+
                 <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverride === false}"
                     *transloco="let t" style="padding: 0px;width: 276px;">
                     <div class="input-container medium cable-temp-input-text modus-text-input-custom" [ngClass]="{'readonly' : cgSettings.shouldOverride === false, 
                             'error' : checkIfCgValid(cg.value, cgSettings.overrideOpts) === false}" >
+
                         <input inputmode="numeric" maxlength="10" type="number" name="cg" id="cg" #cg
                             [ngModel]="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue" (ngModelChange)="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue = $event"
                             (change)="onUpdateOverrideCg(cg.value)" (keyup)="checkApplyBtnStatus()"
@@ -36,4 +42,7 @@
             </div>
         </div>
     </ng-container>
+    <ng-template #handleCaseOfMissingData>
+        <!-- todo: handle the case of missing data -->
+    </ng-template>    
 </ng-container>

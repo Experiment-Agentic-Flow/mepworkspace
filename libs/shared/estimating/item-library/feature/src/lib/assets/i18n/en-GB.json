@@ -8,6 +8,7 @@
     "uploadAreaErrorMessage": "Only .zip files are supported",
     "cancel": "Cancel",
     "import": "Import",
+    "exportTool": "Get the file export tool",
     "retryImport": "Retry import",
     "uploadingFile": {
       "messageUploading": "Step 1 of 2, Uploading the file",
