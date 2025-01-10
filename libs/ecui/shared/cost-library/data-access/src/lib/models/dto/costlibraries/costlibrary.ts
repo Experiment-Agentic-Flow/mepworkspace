@@ -1,4 +1,4 @@
-import { DateTime } from "@grapecity/wijmo";
+import { DateTime } from "@mescius/wijmo";
 import { CostCenterDto } from "../costlibraries/costcenter";
 
 export interface CostLibraryDto {

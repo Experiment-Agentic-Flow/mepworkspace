@@ -684,7 +684,6 @@ describe('ObjectEventsProcessor', () => {
     beforeEach(() => {
       jest.resetAllMocks();
       ActiveCanvas.processEvent = { moving: true } as any;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {

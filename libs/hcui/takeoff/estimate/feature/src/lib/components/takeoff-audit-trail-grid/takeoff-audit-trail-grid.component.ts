@@ -82,7 +82,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  isDuplicateRowAuditTrail: boolean;
+  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DuplicateRowAuditTrail);
+
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
@@ -402,20 +403,26 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return !this.allowDuplicate(rows);
+            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowDuplicate(rows)
-              ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
-              : this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+            const allowDuplicate = this.allowDuplicate(rows);
+            switch (allowDuplicate) {
+              case 'NoRowSelected':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+              case 'InvalidSelectionForDuplicate':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
+              case 'ValidSelectionForDuplicate':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');                
+            }
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
-        visible: this.isDuplicateRowAuditTrail,
+        visible: this.isDuplicateRowAuditTrail(),
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
@@ -453,13 +460,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     ];
   }
 
-  private allowDuplicate(rows: EstimateLineItem[]): boolean {
-    const allowDuplicateOnMultiSelect = this.isMultipleDuplicateInAuditTrailEnabled() && rows.length > 0;
-    const allowDuplicateOnSingleSelect =
-      rows.length === 1 &&
-      !this.isMultipleDuplicateInAuditTrailEnabled() &&
-      !rows.every((row) => row.catalog === Catalog.Typical);
-    return allowDuplicateOnMultiSelect || allowDuplicateOnSingleSelect;
+  private allowDuplicate(
+    rows: EstimateLineItem[]
+  ): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+    if (rows.length === 0) {
+      return 'NoRowSelected';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelectionForDuplicate';
+    }
+
+    return 'ValidSelectionForDuplicate';
   }
 
   onUnableToEditPopupClosed() {
@@ -492,10 +504,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
-    });
-
-    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isDuplicateRowAuditTrail = enabled;
     });
 
     this.prepareGridToolBar();
