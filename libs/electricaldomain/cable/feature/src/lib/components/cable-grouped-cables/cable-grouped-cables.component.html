@@ -7,7 +7,10 @@
         <label class="grouping-section-header">{{t('cable.grouping.noInGroup')}}</label>
         <div class="grouping-content-section">
             <label class="grouping-content-section-label">{{t('cable.grouping.totalNoGrpCkts')}}</label>
-            <div class="number-stepper-section-container" [ngClass]="{'error': checkNoInGroupValidStr(noGrpdCables.value, grp.opts) === false}">
+
+            @let isNoInGroupValid = checkNoInGroupValidStr(noGrpdCables.value, grp.opts);
+
+            <div class="number-stepper-section-container" [ngClass]="{'error': !isNoInGroupValid}">
 
                 <modus-button id="remGrpdCable" class="remove-button" button-style="borderless" color="secondary"
                     (buttonClick)="onRemoveGrpdCable(grp.noInGrp, grp.opts)">
@@ -31,7 +34,7 @@
                 </modus-button>
             </div>
         </div>
-        @if (validating(grp.noInGrp, grp.opts, noGrpdCablesModel)) {
+        @if (validateNoOfGroupedCablesModel(noGrpdCablesModel, grp.noInGrp, isNoInGroupValid, true, true)) {
             @if (noGrpdCablesModel.errors?.['required']) {
                 <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
             }

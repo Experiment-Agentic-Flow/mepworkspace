@@ -18,12 +18,9 @@
         <div class="modus-text-input" style="padding-top:8px; padding-left:25px; width: 200px;">
             <label class="label-text-normal">{{t('distributionboard.demandThreshold.localSetting')}}</label>
             
-            <div class="input-container medium"
-                [ngClass]="{
-                    'error' :
-                    localDemandThresholdModel.touched &&
-                    !checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbDiversity.opts.demandThreshold.localDemandThreshold)
-                }">
+            @let isLocalDemandThresholdValid = checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbDiversity.opts.demandThreshold.localDemandThreshold);
+
+            <div class="input-container medium" [ngClass]="{'error': localDemandThresholdModel.touched && !isLocalDemandThresholdValid}">
                 <input id="localDemandThreshold"
                     name="localDemandThreshold"
                     type="number"
@@ -31,9 +28,10 @@
                     #localDemandThresholdModel="ngModel"
                     [(ngModel)]="dbDiversity.setting.demandThreshold.localDemandThreshold"
                     (input)="onLocalDemandThresholdEditing(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)"
-                    (change)="onLocalDemandThresholdEditComplete(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)" />
+                    (change)="onLocalDemandThresholdEditComplete(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)" 
+                    />
             </div>
-            @if (validating(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold, localDemandThresholdModel)) {
+            @if (validateLocalDemandThresholdModel(localDemandThresholdModel, dbDiversity.setting.demandThreshold.localDemandThreshold, isLocalDemandThresholdValid, true, true)) {
                 @if (localDemandThresholdModel.errors?.['required']) {
                     <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
                 }

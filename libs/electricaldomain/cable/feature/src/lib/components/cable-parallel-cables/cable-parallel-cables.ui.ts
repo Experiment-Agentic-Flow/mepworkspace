@@ -1,12 +1,14 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { Observable } from 'rxjs';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
+
+import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 defineCustomElements();
 
@@ -29,6 +31,8 @@ export class CableParallelCablesUi {
     this.parallelCablesOptions$ = cableFacade.fetchedParallelCablesSettingsOptions$;
     this.isParallelCableValid = true;
   }
+
+  validateNoOfParallelCablesModel = validateNumberModel;
 
   private checkParallelCableValid(noParaCable: number, opts: NumberOptions) : boolean {
     this.isParallelCableValid = Number.isInteger(noParaCable) && isNumberValid(noParaCable, opts);
@@ -69,36 +73,6 @@ export class CableParallelCablesUi {
     }
   
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
-  }
-
-  validating(noParaCables: number | null, opts: NumberOptions, noParaCablesModel: NgModel): boolean {
-
-    const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
-
-    if (!isNoParaCablesValid) {
-      this.setErrors(noParaCables, noParaCablesModel);
-    }
-
-    return true;
-  }
-
-  private setErrors(noParaCables: number | null, noParaCablesModel: NgModel): void {
-
-    const updatedErrors: ValidationErrors = { ...(noParaCablesModel.control.errors || {}) };
-    
-    // Mark the input control as not valid:
-    updatedErrors['notValid'] = true;
-
-    // Check that a number has been entered:
-    if (noParaCables === null) {
-      updatedErrors['required'] = true;
-    }
-    // Check that the number is an integer:
-    else if (!Number.isInteger(noParaCables)) {
-      updatedErrors['notInteger'] = true;
-    }
-
-    noParaCablesModel.control.setErrors(updatedErrors);
   }
 
   isNoInParallelValid(): boolean {
