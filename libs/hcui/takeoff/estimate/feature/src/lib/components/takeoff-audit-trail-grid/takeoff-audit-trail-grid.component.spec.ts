@@ -288,11 +288,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isTypicalsGraphicalTakeoffEnabled to true when TypicalsGraphicalTakeoff feature enabled', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
-        return signal(true);
-      }
-    });
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -305,6 +301,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
         return signal(false);
       }
+      if (arg === FeatureFlags.TruEst_DuplicateRowAuditTrail) {
+        return signal(true);
+      }
     });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -314,33 +313,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
 
     component.ngOnInit();
 
-    expect(component.isDuplicateRowAuditTrail).toBeTruthy();
+    expect(component.isDuplicateRowAuditTrail()).toBeTruthy();
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to false when DuplicateRowAuditTrail feature enabled', () => {
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(false));
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(StateService);
-    stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
 
     component.ngOnInit();
 
-    expect(component.isDuplicateRowAuditTrail).toBeFalsy();
+    expect(component.isDuplicateRowAuditTrail()).toBeFalsy();
   });
 
   it('should set isMultipleDeleteEnabled to true when multiple delete feature are enabled', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_MultipleDeleteAuditTrail') {
-        return signal(true);
-      }
-    });
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(true));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -353,6 +346,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
       }
+      return signal(true);
     });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -680,6 +674,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
             return signal(testCase.isMultipleDuplicateInAuditTrailEnable);
           }
+          return signal(true);
         });
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -717,6 +712,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
           return signal(false);
         }
+        return signal(true);
       });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1111,7 +1107,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should not allow quantity to be edited when there are no values', () => {
-        const stateService = TestBed.inject(StateService);
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -1178,6 +1173,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
             return signal(false);
           }
+          return signal(true);
         });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
@@ -1254,6 +1250,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
             return signal(false);
           }
+          return signal(true);
         });
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1375,11 +1372,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be visible while isDuplicateRowAuditTrailEnabled is enabled', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_DuplicateRowAuditTrail) {
+          return signal(true);
+        }
+        return signal(false);
+      });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-      const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+     
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1391,11 +1393,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should NOT be visible while isDuplicateRowAuditTrailEnabled is false', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_DuplicateRowAuditTrail) {
+          return signal(false);
+        }
+        return signal(false);
+      });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-      const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrailEnabled$ = of(false);
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1407,6 +1413,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should emit the selected rows when clicked', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_DuplicateRowAuditTrail) {
+          return signal(true);
+        }
+        return signal(false);
+      });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -1417,8 +1429,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: mockData,
         },
       });
-      const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
+      
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -1442,10 +1453,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
           if (arg === FeatureFlags.TruEst_MultipleDuplicateAuditTrail) {
             return signal(true);
           }
+          return signal(true);
         });
-
-        const stateService = TestBed.inject(StateService);
-        stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
 
         initComponent();
         const mockData = [<EstimateLineItem>{ id: '1', quantity: 10 }, <EstimateLineItem>{ id: '2', quantity: 20 }];
@@ -1610,6 +1619,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
           return signal(true);
         }
+        return signal(true);
       });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1746,7 +1756,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fullName: 'filterValue',
         component: {
           getSelectedRowKeys: () => ['1'],
-          deselectRows: (param) => {},
+          deselectRows: () => {},
         },
       };
       jest.spyOn(optionChangeArgs.component, 'deselectRows');
@@ -3557,6 +3567,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(false);
       }
+      return signal(true);
     });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -3579,6 +3590,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
+      return signal(true);
     });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -3601,6 +3613,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       if (arg === 'TruEst_MultipleDeleteAuditTrail') {
         return signal(true);
       }
+      return signal(true);
     });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
