@@ -40,8 +40,6 @@ describe('UserSettingsMenuComponent', () => {
             canSignOut$: EMPTY,
             userName$: EMPTY,
             companyName$: EMPTY,
-            showMyTrimbleAccountMenuLink$: EMPTY,
-            myTrimbleAccountURI$: EMPTY,
             menuOptions$: EMPTY,
             logout: jest.fn(),
             getHeaderIcon: jest.fn(),

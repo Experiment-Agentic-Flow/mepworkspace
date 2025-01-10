@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -41,7 +42,6 @@ import {
 } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
-import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -52,7 +52,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let activatedRoute: ActivatedRoute;
-  let drawingViewerStore: DetachedGraphicalTakeoffStore;
+  let drawingsApi: DrawingsApi;
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
@@ -84,10 +84,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ drawingId: '1234' });
 
-    drawingViewerStore = MockService(DetachedGraphicalTakeoffStore);
-    drawingViewerStore.selectedDrawingId$ = of('test');
-    drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
-    drawingViewerStore.updateSelectedDrawing = jest.fn();
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing$: of({ id: 'drawing1' } as Drawing),
+      selectDrawing: jest.fn() as any,
+    });
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
@@ -106,17 +106,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           description: shortcuts.map((a) => a.description).join(' + '),
         } as KeyboardShortcutData;
       });
-
-    TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
-      set: {
-        providers: [
-          {
-            provide: DetachedGraphicalTakeoffStore,
-            useValue: drawingViewerStore,
-          },
-        ],
-      },
-    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -148,7 +137,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DetachedGraphicalTakeoffStore, useValue: drawingViewerStore },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
@@ -177,13 +166,12 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       createComponent();
       component.startSubscriptions();
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawing1');
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('drawing1');
     });
 
     it('should get selected drawing from getSelectedDrawing', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
-      drawingViewerStore.selectedDrawingId$ = of('drawing1');
-      drawingViewerStore.selectedDrawing$ = of(<any>{ id: 'drawing1' });
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing1' });
 
       createComponent();
       component.startSubscriptions();
@@ -196,7 +184,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     describe('detached messages', () => {
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if the message is for current drawing', () => {
-          drawingViewerStore.selectedDrawingId$ = of('drawing1');
           (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'drawing1' }, event: 'annotationsUpdated' })
           );
@@ -211,7 +198,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         });
 
         it('should not reload annotations if the message is not for current drawing', () => {
-          drawingViewerStore.selectedDrawingId$ = of('drawing1');
           (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'other-drawing-Id' }, event: 'annotationsUpdated' })
           );
@@ -230,7 +216,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
   describe('isScaleNotSetOrIso', () => {
     it('should be false if selected drawing scale is metric', () => {
-      drawingViewerStore.selectedDrawing$ = of({
+      drawingsApi.selectedDrawing$ = of({
         scale: {
           scaleType: ScaleType.Metric,
         } as Scale,
@@ -242,7 +228,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
 
     it('should be true if selected drawing scale is not set', () => {
-      drawingViewerStore.selectedDrawing$ = of({
+      drawingsApi.selectedDrawing$ = of({
         scale: null,
       } as Drawing);
 
@@ -252,7 +238,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
 
     it('should be true if selected drawing scale is isometric', () => {
-      drawingViewerStore.selectedDrawing$ = of({
+      drawingsApi.selectedDrawing$ = of({
         scale: {
           scaleType: ScaleType.NoScale,
         } as Scale,
@@ -444,9 +430,9 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   describe('onSelectedDrawingChanged', () => {
     it('should call updateSelectedDrawing on drawing change', () => {
       createComponent();
-      component.onSelectedDrawingChanged('drawing1');
+      component.onSelectedDrawingChanged({ id: 'drawing1' } as Drawing);
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('drawing1');
     });
   });
 

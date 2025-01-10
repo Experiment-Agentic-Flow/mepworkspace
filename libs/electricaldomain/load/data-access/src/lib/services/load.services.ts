@@ -33,9 +33,9 @@ export class LoadService {
     return this.httpClient.get<LoadEntity>(url, { headers: { 'Accept-Language': lang } });
   }
 
-  getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad): Observable<LoadEntity> {
+  getLoadOptionsWithCurrentState(projectId: string, loadId: string, currentState: ViewLoad, loadTypeChanged: boolean): Observable<LoadEntity> {
     console.log('%cGetLoadOptionsWithCurrentState URL:', 'background: black; color: Orange');
-    var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}`;
+    var url = `${this.env.loadLogic_URI}/${LOAD_ENDPOINT}/${projectId}/${loadId}?loadTypeChanged=${loadTypeChanged}`;
     console.log(url);
     let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     return this.httpClient.post<LoadEntity>(url, currentState, { headers: { 'Accept-Language': lang } });
