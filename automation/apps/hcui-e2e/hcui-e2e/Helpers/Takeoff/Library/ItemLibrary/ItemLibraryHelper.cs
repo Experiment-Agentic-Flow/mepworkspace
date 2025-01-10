@@ -292,13 +292,10 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary)
     {
-      if (fieldToFill != "RevertNetPriceAndLabor")
-      {
         _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
         _itemLibraryPage.ClickSearchButton();
         _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
-      }
 
       switch (fieldToFill)
       {

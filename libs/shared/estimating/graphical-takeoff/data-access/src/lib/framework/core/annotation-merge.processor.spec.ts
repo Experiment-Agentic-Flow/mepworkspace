@@ -59,11 +59,11 @@ describe('AnnotationMergeProcessor', () => {
     spyOnAllFunctions(annotationObjectInfo);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      setSplitMode: jest.fn(),
       get mergeMode() {
         return boolSignal;
       },
     });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
@@ -161,15 +161,15 @@ describe('AnnotationMergeProcessor', () => {
     });
     it('should call pendingSelectionManager.cancelSelection and unsubscribe from the annotationsSelected observable', fakeAsync(() => {
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
-      jest.spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
+      jest.spyOn(annotationMergeProcessor.annotationsSelectedSubscription, 'unsubscribe');
 
       boolSignal.set(false);
 
       tick();
 
-      expect(annotationMergeProcessor.subscription).toBeDefined();
+      expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
-      expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
+      expect(annotationMergeProcessor.annotationsSelectedSubscription.unsubscribe).toHaveBeenCalled();
     }));
   });
 
@@ -318,7 +318,7 @@ describe('AnnotationMergeProcessor', () => {
       });
       jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(true);
       jest.spyOn(annotationMergeProcessor, 'mergeGroups').mockReturnValue();
-      annotationMergeProcessor.subscription = { unsubscribe: function () {} };
+      annotationMergeProcessor.annotationsSelectedSubscription = { unsubscribe: function () {} };
 
       annotationMergeProcessor.mergeGroupsFromObjects(
         { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
@@ -383,16 +383,16 @@ describe('AnnotationMergeProcessor', () => {
       jest.spyOn(annotationMergeProcessor, 'isMergeSelectionValid').mockReturnValue(true);
 
       annotationMergeProcessor.startMerge({ id: '123456' } as FabricObject);
-      jest.spyOn(annotationMergeProcessor.subscription, 'unsubscribe');
+      jest.spyOn(annotationMergeProcessor.annotationsSelectedSubscription, 'unsubscribe');
 
       annotationMergeProcessor.mergeGroupsFromObjects(
         { groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'group1' },
         { groupId: 'group2' }
       );
 
-      expect(annotationMergeProcessor.subscription).toBeDefined();
+      expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
       expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
-      expect(annotationMergeProcessor.subscription.unsubscribe).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -447,7 +447,6 @@ describe('AnnotationMergeProcessor', () => {
         type: 'line',
         counted: true,
         totalIsoLength: 5,
-        isoText: 'test',
       });
       const recalculateLineFromPointSpy = jest.spyOn(utilities, 'recalculateLineFromPoint').mockReturnValue();
 
@@ -469,7 +468,6 @@ describe('AnnotationMergeProcessor', () => {
           type: 'line',
           counted: true,
           totalIsoLength: 5,
-          isoText: 'test',
         },
         {
           id: 'item3',
@@ -526,7 +524,6 @@ describe('AnnotationMergeProcessor', () => {
           type: 'line',
           counted: true,
           totalIsoLength: 5,
-          isoText: 'test',
         })
       );
       expect(utilities.connectLineToCircle).toHaveBeenCalledWith(
@@ -538,7 +535,6 @@ describe('AnnotationMergeProcessor', () => {
           type: 'line',
           counted: false,
           totalIsoLength: 0,
-          isoText: undefined,
         }),
         expect.objectContaining({ id: 'item3', groupId: 'group1', ordinal: 3 }),
         AttachPoint.start
@@ -567,7 +563,6 @@ describe('AnnotationMergeProcessor', () => {
                 type: 'line',
                 counted: false,
                 totalIsoLength: 0,
-                isoText: undefined,
               }),
               expect.objectContaining({ id: 'item4', ordinal: 5 }),
               expect.objectContaining({ id: 'item5', ordinal: 6 }),
@@ -576,6 +571,50 @@ describe('AnnotationMergeProcessor', () => {
             crudOperation: CrudOperation.save,
           },
           { group: [{ groupId: 'group2' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
+        ],
+        {
+          isNew: false,
+          unCount: false,
+          notify: true,
+          context: null,
+          actionType: ActionType.merge,
+        }
+      );
+    });
+
+    it('should delete the start group if the end group is the linked one', () => {
+      const obj1 = {
+        id: 'id-1',
+        groupId: 'gid-1',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        set: function (args) {
+          Object.assign(this, args);
+          return this;
+        },
+      };
+      const obj2 = {
+        id: 'id-2',
+        groupId: 'gid-2',
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        takeoffId: 'tid-2',
+        set: function (args) {
+          Object.assign(this, args);
+          return this;
+        },
+      };
+
+      annotationMergeProcessor.mergeGroups([obj1], [obj2]);
+
+      expect(dataSerializer.saveAnnotationGroups).toHaveBeenCalledWith(
+        [
+          {
+            group: [
+              expect.objectContaining({ id: 'id-1', groupId: 'gid-2', takeoffId: 'tid-2' }),
+              expect.objectContaining({ id: 'id-2', groupId: 'gid-2', takeoffId: 'tid-2' }),
+            ],
+            crudOperation: CrudOperation.save,
+          },
+          { group: [{ groupId: 'gid-1' } as FabricObjectWith<'groupId'>], crudOperation: CrudOperation.delete },
         ],
         {
           isNew: false,
@@ -597,7 +636,6 @@ describe('AnnotationMergeProcessor', () => {
         type: 'line',
         counted: true,
         totalIsoLength: 5,
-        isoText: 'test',
       });
 
       const firstGroupSelected = [
@@ -618,7 +656,6 @@ describe('AnnotationMergeProcessor', () => {
           type: 'line',
           counted: true,
           totalIsoLength: 5,
-          isoText: 'test',
         },
         {
           id: 'item3',
@@ -726,7 +763,6 @@ describe('AnnotationMergeProcessor', () => {
         locked: false,
         opacity: 0.6,
         subJobId: 'subJob-2',
-        takeoffId: 'takeoffId-2',
         set: function (args) {
           Object.assign(this, args);
           return this;

@@ -1,4 +1,4 @@
-import { Column as wjColumn } from '@grapecity/wijmo.grid'
+import { Column as wjColumn } from '@mescius/wijmo.grid'
 
 export class ViewColumn extends wjColumn {
 

@@ -1,4 +1,4 @@
-import { CellType } from '@grapecity/wijmo.grid';
+import { CellType } from '@mescius/wijmo.grid';
 import { CommandRouter, CommandExecuter, CommandState } from '@hcworkspace/ecui/ui-common';
 import { ContextMenuCommand, TwineContextMenu } from './twine-context-menu';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';

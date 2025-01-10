@@ -1,15 +1,15 @@
-import { PrintDocument, escapeHtml } from '@grapecity/wijmo';
-import { FlexGrid, HeadersVisibility, GridPanel, Column } from '@grapecity/wijmo.grid';
+import { PrintDocument, escapeHtml } from '@mescius/wijmo';
+import { FlexGrid, HeadersVisibility, GridPanel, Column } from '@mescius/wijmo.grid';
 // Add below to package.json (may not need the grid one if converting grid to table)
-/*"@grapecity/wijmo.xlsx": "5.20193.646",
-    "@grapecity/wijmo.pdf": "5.20193.646",
-    "@grapecity/wijmo.grid.pdf": "5.20193.646",
-    "@grapecity/wijmo.olap": "5.20193.646",*/
+/*"@mescius/wijmo.xlsx": "5.20193.646",
+    "@mescius/wijmo.pdf": "5.20193.646",
+    "@mescius/wijmo.grid.pdf": "5.20193.646",
+    "@mescius/wijmo.olap": "5.20193.646",*/
 // Then run npm update to get these
-import * as wjcXlsx from '@grapecity/wijmo.xlsx';
-/*import * as pdf from '@grapecity/wijmo.pdf';
-import * as gridPdf from '@grapecity/wijmo.grid.pdf';
-import * as wijmo from '@grapecity/wijmo';*/
+import * as wjcXlsx from '@mescius/wijmo.xlsx';
+/*import * as pdf from '@mescius/wijmo.pdf';
+import * as gridPdf from '@mescius/wijmo.grid.pdf';
+import * as wijmo from '@mescius/wijmo';*/
 
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { CssStyleOverride } from "./view/view-rec-manager";
