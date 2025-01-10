@@ -14,6 +14,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _byDirectLaborButton = By.Id("crewRateBtn");
     private By _byBreakdownFactoringButton = By.Id("breakBtn");
     private By _byIndirectLaborButton = By.Id("btnIndirectLaborStart");
+    private By _byLaborCostValues = By.CssSelector(".col-2 strong");
     #endregion By locators
 
     #region methods 
@@ -37,7 +38,7 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.Click(_byIndirectLaborButton);
     }
     public bool IsDirectLaborButtonVisible() => ActionsHelper.IsElementVisible(_byDirectLaborButton);
-
+    public void WaitUntilValuesAreVisible() => WaitHelper.WaitUntilAllElementsAreVisible(_byLaborCostValues);
     #endregion methods
   }
 }

@@ -93,7 +93,7 @@
     "save": "Save",
     "create": "Create",
     "industry": "Industry",
-    "invalidCharactersInEstimateName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
+    "invalidCharactersInEstimateName": "The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
   },
   "status": {
     "none": "None",
@@ -114,10 +114,5 @@
   "selectProject": "Select Project",
   "createNewProject": "Create New Project",
   "changeAssociatedProject": "Change Associated Project",
-  "notInvitedToProject": "Not Invited to Project",
-  "projectUnavailable": {
-    "title": "Project Unavailable",
-    "message": "The project of this job is no longer available because it has been deleted in Trimble Connect.<br><br>You can <b>move this job to another project</b> by editing the job.",
-    "okButtonMessage": "OK, I understand"
-  }
+  "notInvitedToProject": "Not Invited to Project"
 }

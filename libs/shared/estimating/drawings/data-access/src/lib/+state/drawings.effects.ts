@@ -350,7 +350,16 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
- 
+
+  getDrawingsWithAnnotationsOnDrawingsLoaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(drawingsLoaded),
+      map((action) => action.drawings[0]?.estimateId),
+      filter((estimateId) => Boolean(estimateId)),
+      switchMap((estimateId) => of(getDrawingsWithAnnotations({ estimateId })))
+    )
+  );
+
   getDrawingsWithAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(getDrawingsWithAnnotations),

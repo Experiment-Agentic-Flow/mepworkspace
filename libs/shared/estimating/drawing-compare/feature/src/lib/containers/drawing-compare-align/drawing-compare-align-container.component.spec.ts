@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -25,8 +24,6 @@ import {
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -393,7 +390,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
-       
+
         createComponent();
 
         component.estimateId = 'Est_1234';
@@ -455,7 +452,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
         const allActiveDrawingsSubject = new Subject<any>();
         drawingsApi.allActiveDrawings$ = allActiveDrawingsSubject.asObservable();
-       
+
         createComponent();
         component.estimateId = 'Est_1234';
         component.drawingCompareConfig = <any>{
@@ -492,7 +489,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
         jest.spyOn(drawingsApi, 'refreshDrawings');
         jest.spyOn(versionDrawingsApi, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
-       
+
         createComponent();
         component.estimateId = 'Est_1234';
         component.drawingCompareConfig = <any>{
@@ -1165,7 +1162,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(firstSmallest).toBeLessThan(secondSmallest);
     });
   });
-    
+
   describe('onCopyAllAnnotations()', () => {
     let returnedMatrix;
     beforeEach(() => {
@@ -1184,7 +1181,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should show the loading spinner', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.isDrawingsLoaded$ = of(false);
       drawingsApi.drawingOverlays$ = of([]);
 
       component.drawingCompareConfig = <any>{
@@ -1197,7 +1193,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       expect(spinnerSpy).toHaveBeenCalledWith(true);
     });
-   
+
     it(`should call orchestrateCopyAnnotations with a drawing request
       when the values are not null`, () => {
       const versionDrawingsApi = TestBed.inject(VersionDrawingsApi);
@@ -1238,12 +1234,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should return the user to graphical takeoff if original drawing name is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       component.drawingCompareConfig = <any>{
         originalDrawing: { id: 'foo123', name: null },
-        revisedDrawing: { id: "5678", name: 'Revised' },
+        revisedDrawing: { id: '5678', name: 'Revised' },
       };
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
@@ -1257,11 +1252,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should return the user to graphical takeoff if current matrix is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       component.drawingCompareConfig = <any>{
-        originalDrawing: { id: 'foo123', name: "test" },
+        originalDrawing: { id: 'foo123', name: 'test' },
         revisedDrawing: { id: null, name: 'Revised' },
       };
       component.currentMatrix = null;
@@ -1276,12 +1270,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should return the user to graphical takeoff if original drawing id is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       component.drawingCompareConfig = <any>{
-        originalDrawing: { id: null, name: "test" },
-        revisedDrawing: { id: "5678", name: 'Revised' },
+        originalDrawing: { id: null, name: 'test' },
+        revisedDrawing: { id: '5678', name: 'Revised' },
       };
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
@@ -1295,11 +1288,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should return the user to graphical takeoff if revised drawing id is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       component.drawingCompareConfig = <any>{
-        originalDrawing: { id: "1234", name: "test" },
+        originalDrawing: { id: '1234', name: 'test' },
         revisedDrawing: { id: null, name: 'Revised' },
       };
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };

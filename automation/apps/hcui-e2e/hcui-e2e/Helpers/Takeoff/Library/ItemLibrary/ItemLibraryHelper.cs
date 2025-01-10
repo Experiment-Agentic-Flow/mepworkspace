@@ -25,7 +25,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public ItemLibraryHelper(
         ContentSearchPage contentSearchPage, Spinners spinner, SummaryHelper summaryHelper,
-        FavoritesListsPage favoritesListsPage, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, ItemsPage itemsPage,
+         FavoritesListsPage favoritesListsPage, ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, ItemsPage itemsPage,
        WaitHelper waitHelper, WBSHelper wbsHelper
        )
     {
@@ -208,6 +208,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
         _itemsPage.SelectLengthQuantityIs(item.MeasureType);
       }
 
+      _itemsPage.HitTabKey();
+
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
       _itemsPage.WaitForGreenToastMessageToBeVisible();
@@ -290,13 +292,10 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void AddCompanyValuesInTopazViewer(EstimateLineItemData searchItem, string fieldToFill, int index, bool scroll, bool updateInItemLibrary)
     {
-      if (fieldToFill != "RevertNetPriceAndLabor")
-      {
         _itemLibraryPage.EnterItemSearchText(searchItem.CatalogNumber);
         _itemLibraryPage.ClickSearchButton();
         _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _itemLibraryPage.WaitForTopazViewerGridToBeVisible();
-      }
 
       switch (fieldToFill)
       {

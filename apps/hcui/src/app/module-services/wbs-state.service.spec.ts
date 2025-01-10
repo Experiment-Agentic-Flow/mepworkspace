@@ -23,9 +23,6 @@ describe('WbsStateService', () => {
   };
 
   const featureFlagsApiStub = <any>{
-    get featureHvacIndustry$() {
-      return of(false);
-    }
   };
 
   beforeEach(() =>
@@ -98,17 +95,6 @@ describe('WbsStateService', () => {
     subject.estimateRegion$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(region);
-  });
-
-  it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    spyOnProperty(featureFlagsApi, 'featureHvacIndustry$').and.returnValue(of(false));
-    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
-
-    const emit = [];
-    subject.featureHvacIndustry$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(false);
   });
 
   it('should return wbsTreeList$ from HcuiEstimatesFacade', () => {
