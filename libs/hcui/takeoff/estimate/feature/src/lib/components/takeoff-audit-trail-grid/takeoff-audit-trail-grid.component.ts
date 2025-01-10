@@ -414,7 +414,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
               case 'ValidSelectionForDuplicate':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');                
             }
           })
         ),
@@ -459,7 +459,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     ];
   }
 
-  private allowDuplicate(rows: EstimateLineItem[]): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  private allowDuplicate(
+    rows: EstimateLineItem[]
+  ): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
     if (rows.length === 0) {
       return 'NoRowSelected';
     }
