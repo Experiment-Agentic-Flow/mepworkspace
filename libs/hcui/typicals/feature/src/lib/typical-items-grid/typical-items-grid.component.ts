@@ -150,16 +150,14 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
     const countColumn = this.typicalItemsColumnDefinition.count.dataField;
     let quantityToDisplay = null;
-    let isReadOnlyCell = false;
     let showAnnotation = false;
 
     switch (cell.column.name) {
       case lengthColumn:
       case countColumn: {
-        [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
+        [quantityToDisplay, showAnnotation] = this.getCountLengthInfo(cell);
         return {
           cellText: quantityToDisplay,
-          isReadOnly: isReadOnlyCell,
           showAnnotationIcon: showAnnotation,
         };
       }
@@ -168,7 +166,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   getCountLengthInfo(cellData) {
     let quantityToDisplay = null;
-    let isReadOnlyCell = false;
     let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
@@ -185,7 +182,6 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
           quantityToDisplay = currentLineItem.quantity;
         } else {
-          isReadOnlyCell = true;
           shouldDisplayAnnotationIcon = false;
         }
         break;
@@ -199,17 +195,15 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           quantityToDisplay = currentLineItem.quantity;
         } else {
-          isReadOnlyCell = true;
           shouldDisplayAnnotationIcon = false;
         }
         break;
       }
     }
 
-    isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
     const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
 
-    return [quantityToDisplay, isReadOnlyCell, showAnnotation];
+    return [quantityToDisplay, showAnnotation];
   }
 
   loadWbsLookUpData = (cell) => {
