@@ -2,11 +2,11 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-cable-grouped-cables',
@@ -31,6 +31,8 @@ export class CableGroupedCablesComponent {
     this.isGrpdCablesValid = true;
 
   }
+
+  validateNoOfGroupedCablesModel = validateNumberModel;
 
   onRemoveGrpdCable(noInGroup: number | null, opts: NumberOptions): void {
     if (!noInGroup){
@@ -79,36 +81,6 @@ export class CableGroupedCablesComponent {
     }
   
     this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
-  }
-
-  validating(noInGroup: number | null, opts: NumberOptions, noInGroupModel: NgModel): boolean {
-
-    const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
-
-    if (!isNoGrpdCablesValid) {
-      this.setErrors(noInGroup, noInGroupModel);
-    }
-
-    return true;
-  }
-
-  private setErrors(noInGroup: number | null, noInGroupModel: NgModel): void {
-
-    const updatedErrors: ValidationErrors = { ...(noInGroupModel.control.errors || {}) };
-    
-    // Mark the input control as not valid:
-    updatedErrors['notValid'] = true;
-
-    // Check that a number has been entered:
-    if (noInGroup === null) {
-      updatedErrors['required'] = true;
-    }
-    // Check that the number is an integer:
-    else if (!Number.isInteger(noInGroup)) {
-      updatedErrors['notInteger'] = true;
-    }
-
-    noInGroupModel.control.setErrors(updatedErrors);
   }
 
   onUpdateIsSimultaneousOverload(isChecked: boolean): void {

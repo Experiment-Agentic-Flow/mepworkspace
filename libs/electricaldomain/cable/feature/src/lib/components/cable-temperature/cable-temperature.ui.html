@@ -5,6 +5,7 @@
     calcValue: (calculatedCa$ | async) ?? null
 };
 @if (cableTemp.settings && cableTemp.opts && cableTemp.opts.temperature && cableTemp.opts.overrideCa) {
+
     <div class="cable-temp-container" *transloco="let t">
         <div class="cable-temp-sub-container">
             <div class="modus-text-input cable-temp-label-inputtext-container">
@@ -14,27 +15,26 @@
                     </label>
                 </div>
 
-                <div class="input-container medium"
-                    [ngClass]="{
-                        'error' : !checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature)
-                    }">
+                @let isTemperatureValid = checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature);
+
+                <div class="input-container medium" [ngClass]="{'error' : !isTemperatureValid}">
                     <input id="ambTemp" 
                         name="ambTemp"
                         type="number"
-                        #tempInput="ngModel"
+                        #tempModel="ngModel"
                         [(ngModel)]="cableTemp.settings.temperature"
                         (input)="onTempEditing(cableTemp.settings.temperature, cableTemp.opts.temperature)"
                         (change)="onTempEditComplete(cableTemp.settings.temperature, cableTemp.opts.temperature)"
                         />
                 </div>
-                @if (validating(cableTemp.settings.temperature, cableTemp.opts.temperature, tempInput)) {
-                    @if (tempInput.errors?.['required']) {
+                @if (validateTemperatureModel(tempModel, cableTemp.settings.temperature, isTemperatureValid, true, true)) {
+                    @if (tempModel.errors?.['required']) {
                         <div class="sub-text error">{{t('cable.general.errors.required')}}</div>
                     }
-                    @if (tempInput.errors?.['notInteger']) {
+                    @if (tempModel.errors?.['notInteger']) {
                         <div class="sub-text error">{{t('cable.general.errors.notInteger')}}</div>
                     }
-                    @if (tempInput.invalid) {
+                    @if (tempModel.invalid) {
                         <div class="sub-text error">
                             <!-- todo: improve the error message so that the range of valid values is
                              more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->

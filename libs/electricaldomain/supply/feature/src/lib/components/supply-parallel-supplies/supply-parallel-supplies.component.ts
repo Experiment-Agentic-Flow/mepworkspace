@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 defineCustomElements();
@@ -49,6 +49,8 @@ export class SupplyParallelSuppliesComponent {
 
   parallelMode: string;
 
+  validateNoSuppliesInParallelModel = validateNumberModel;
+
   onAddParallelSupply(noSuppliesInPara: number | null, opts: NumberOptions): void {
     this.changeNoParallelSupplies(noSuppliesInPara, opts, 1);
   }
@@ -79,10 +81,6 @@ export class SupplyParallelSuppliesComponent {
  
     const isNoSuppliesInParaValid = (noSuppliesInPara !== null) && this.isNoInParallelValid(noSuppliesInPara, opts);
  
-    if (!isNoSuppliesInParaValid) {
-      this.setErrors(noSuppliesInPara, noSuppliesInParaModel);
-    }
-  
     // todo: Add to facade:
     // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
   }
@@ -95,31 +93,9 @@ export class SupplyParallelSuppliesComponent {
       // todo: Add to facade:
       this.store.dispatch(setNumberInParallel({ numberInParallel: noSuppliesInPara }));
     }
-    else {
-      this.setErrors(noSuppliesInPara, noSuppliesInParaModel);
-    }
   
     // todo: Add to facade:
     // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
-  }
-
-  private setErrors(noSuppliesInPara: number | null, noSuppliesInParaModel: NgModel): void {
-
-    const updatedErrors: ValidationErrors = { ...(noSuppliesInParaModel.control.errors || {}) };
-    
-    // Mark the input control as not valid:
-    updatedErrors['notValid'] = true;
-
-    // Check that a number has been entered:
-    if (noSuppliesInPara === null) {
-      updatedErrors['required'] = true;
-    }
-    // Check that the number is an integer:
-    else if (!Number.isInteger(noSuppliesInPara)) {
-      updatedErrors['notInteger'] = true;
-    }
-
-    noSuppliesInParaModel.control.setErrors(updatedErrors);
   }
 
   isNoInParallelValid(noSuppliesInPara: number, opts: NumberOptions): boolean {

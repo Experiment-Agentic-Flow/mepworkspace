@@ -86,7 +86,7 @@
         "notApplicable": "N/A",
         "errors": {
             "spacing": "Spacing should be a number between {{min}} and {{max}}.",
-            "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
+            "noInGroup": "No. in group should be an integer between {{min}} and {{max}}.",
             "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
         }
     },

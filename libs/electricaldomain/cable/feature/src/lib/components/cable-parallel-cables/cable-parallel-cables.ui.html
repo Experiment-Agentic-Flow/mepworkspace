@@ -6,8 +6,10 @@
         <label class="grouping-section-header">{{t('cable.grouping.parallelCables')}}</label>
         <div class="grouping-content-section">
             <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
-            <div class="number-stepper-section-container"
-                [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }">
+
+            @let isNoInParallelValid = checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel);
+
+            <div class="number-stepper-section-container" [ngClass]="{'error':  !isNoInParallelValid}">
 
                 <modus-button id="remParaCable" class="remove-button" button-style="borderless" color="secondary"
                     (buttonClick)="onRemoveParallelCable(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
@@ -31,7 +33,8 @@
                 </modus-button>
             </div>
         </div>
-        @if (validating(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel, noParallelCablesModel)) {
+
+        @if (validateNoOfParallelCablesModel(noParallelCablesModel, parallelCables.setting.noInParallel, isNoInParallelValid, true, true)) {
             @if (noParallelCablesModel.errors?.['required']) {
                 <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
             }
