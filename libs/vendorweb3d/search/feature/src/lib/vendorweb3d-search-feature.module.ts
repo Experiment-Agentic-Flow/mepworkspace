@@ -13,7 +13,8 @@ import {
   DxTreeViewModule,
   DxPopupModule,
   DxButtonModule,
-  DxTextBoxModule, DxSwitchModule,
+  DxTextBoxModule,
+  DxSwitchModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -27,7 +28,6 @@ import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/
 import { Vendorweb3dSharedDataAccessModule } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { NoResultsComponent } from './components/no-results/no-results.component';
 import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
-import { FiltersResolverService } from './services/filters-resolver.service';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ProductListItemComponent } from './components/products-list/product-list-item.component';
 
@@ -35,7 +35,6 @@ export const searchRoutes: Route[] = [
   {
     path: '',
     component: SearchComponent,
-    resolve: { data: FiltersResolverService },
   },
 ];
 @NgModule({
@@ -71,7 +70,7 @@ export const searchRoutes: Route[] = [
     NoResultsComponent,
     FilterItemComponent,
     ToolbarComponent,
-    ProductListItemComponent
+    ProductListItemComponent,
   ],
   exports: [],
   providers: [

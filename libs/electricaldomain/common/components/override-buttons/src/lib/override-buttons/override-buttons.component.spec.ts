@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { OverrideButtonsComponent } from './override-buttons.component';
 
 describe('OverrideButtonsComponent', () => {
@@ -7,7 +8,12 @@ describe('OverrideButtonsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OverrideButtonsComponent],
+      imports: [
+        OverrideButtonsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(OverrideButtonsComponent);

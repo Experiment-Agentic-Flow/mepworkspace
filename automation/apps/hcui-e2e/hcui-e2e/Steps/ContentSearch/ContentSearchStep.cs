@@ -850,5 +850,11 @@ namespace hcui_e2e.Steps.ContentSearch
 
       Assert.Equal(contentIndustry.LaborUnit, _contentSearchPage.LaborUnit());
     }
+
+    [Given(@"the estimator creates an estimate with library items")]
+    public void GivenTheEstimatorCreatesAnEstimateWithLibraryItems()
+    {
+      _commonHelper.CommonStepsToCreateEstimateAndTakeoffLibraryItemsInFullscreen();
+    }
   }
 }

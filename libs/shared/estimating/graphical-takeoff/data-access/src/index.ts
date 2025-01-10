@@ -1,6 +1,5 @@
 export * from './lib/+state/shared-graphical-takeoff.actions';
 export * from './lib/+state/shared-graphical-takeoff.facade';
-export { PendingCalibration, PendingWorkspaceCalibration } from './lib/+state/shared-graphical-takeoff.reducer';
 export * from './lib/application-services/image-annotation.processor';
 export * from './lib/application-services/state.service';
 export * from './lib/framework/canvas-manager';
@@ -19,4 +18,5 @@ export * from './lib/framework/events/keyboard-events.handler';
 export * from './lib/framework/renderers/point-style-renderer';
 export * from './lib/framework/renderers/svg-renderer';
 export * from './lib/services/linked-view.service';
+export * from './lib/services/export.service';
 export * from './lib/shared-estimating-graphical-takeoff-data-access.module';

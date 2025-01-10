@@ -11,8 +11,7 @@
                     <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
                     <div class="common-override-button-container">
                         <mep-electricaldomain-override-button [shouldOverride]="!sepCpc.val.isAuto"
-                            [unlockBtnToolTip]="t('cable.general.manual')" [lockBtnToolTip]="t('cable.general.auto')"
-                            (updateOverride)="onUpdateIsAuto(sepCpc.val, $event)"> <!---->
+                            (updateOverride)="onUpdateIsAuto(sepCpc.val, $event)">
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>

@@ -1339,7 +1339,7 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
 
-    public void CommonStepsToCreateEstimateWithItems()
+    public void CommonStepsToCreateEstimateWithCustomAndLibraryItems()
     {
       CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
@@ -1386,6 +1386,20 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickAuditTrailLink();
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       Takeoff(_countBasedAssembly, quantity, true);
+    }
+
+    public void CommonStepsToCreateLibraryItems()
+    {
+      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      Takeoff(_countBasedTradeServiceContent, quantity, true);
+      _contentSearchPage.ClickAuditTrailLink();
+      _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      Takeoff(_lengthBasedTradeService, quantity, true);
+    }
+    public void CommonStepsToCreateEstimateAndTakeoffLibraryItemsInFullscreen()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      CommonStepsToCreateLibraryItems();
     }
   }
 }

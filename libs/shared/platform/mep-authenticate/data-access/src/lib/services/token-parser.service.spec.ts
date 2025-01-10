@@ -11,14 +11,14 @@ describe('TokenParserService', () => {
 
   beforeEach(() => {
     service = TestBed.inject(TokenParserService);
-    jwt_decode = service.mepJwtDecode.jwt_decode = jasmine.createSpy('default');
+    jwt_decode = service.mepJwtDecode.jwt_decode = jest.fn();
   });
 
   describe('decodeJwtClaims', () => {
     it('should decode jwt', () => {
       const jwt = 'iamnotreallyajwt';
       const claims = { email: 'mona@louvre' } as AuthorizationClaims;
-      jwt_decode.and.returnValue(claims);
+      jwt_decode.mockReturnValue(claims);
 
       const result = service.decodeJwtClaims(jwt);
 
@@ -85,7 +85,7 @@ describe('TokenParserService', () => {
     ];
     testCases.forEach((testCase) =>
       it(`if ${testCase.scenario}, should decode session claims into session token`, () => {
-        spyOn(service, 'decodeJwtClaims').and.returnValue(testCase.claims);
+        jest.spyOn(service, 'decodeJwtClaims').mockReturnValue(testCase.claims);
 
         const result = service.buildSessionToken(testCase.session);
 

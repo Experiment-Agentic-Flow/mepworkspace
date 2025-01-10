@@ -28,8 +28,6 @@ describe('NavigationStateService', () => {
           provide: FeatureFlagsApi,
           useFactory: () =>
             MockService(FeatureFlagsApi, {
-              featureMCAALabor$: EMPTY,
-              featureLMP$: EMPTY,
               featureFlagData$: EMPTY,
               isEmsV4$: EMPTY
             }),
@@ -83,43 +81,6 @@ describe('NavigationStateService', () => {
     const subject = TestBed.inject(NavigationStateService);
 
     expect(subject.companyName$).toBeObservable(cold('a', { a: undefined }));
-  });
-
-  [
-    { featureLMP: true, region: 'UK', showMyTrimbleAccountMenuLink: false },
-    { featureLMP: true, region: 'US', showMyTrimbleAccountMenuLink: true },
-    { featureLMP: false, region: 'UK', showMyTrimbleAccountMenuLink: true },
-    { featureLMP: false, region: 'US', showMyTrimbleAccountMenuLink: true },
-  ].forEach(({ featureLMP, region, showMyTrimbleAccountMenuLink }) => {
-    it(`should set showMyTrimbleAccountMenuLink to ${showMyTrimbleAccountMenuLink} when featureLMP is ${featureLMP} and region is ${region}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureLMP$ = cold('a', { a: featureLMP });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = cold('a', {
-        a: { region } as any,
-      });
-
-      const subject = TestBed.inject(NavigationStateService);
-
-      expect(subject.showMyTrimbleAccountMenuLink$).toBeObservable(cold('a', { a: showMyTrimbleAccountMenuLink }));
-    });
-  });
-
-  [
-    { featureLMP: true, uri: environment.lmpURI, isEmsv4: false },
-    { featureLMP: true, uri: environment.myTrimbleURI, isEmsv4: true },
-    { featureLMP: false, uri: environment.ampURI, isEmsv4: false },
-    { featureLMP: false, uri: environment.myTrimbleURI, isEmsv4: true },
-  ].forEach(({ featureLMP, uri, isEmsv4 }) => {
-    it(`should set myTrimbleAccountURI to ${uri} when featureLMP is ${featureLMP} and isEmsv4 is ${isEmsv4}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureLMP$ = cold('a', { a: featureLMP });
-      featureFlagsApi.isEmsV4$ = of(isEmsv4);
-
-      const subject = TestBed.inject(NavigationStateService);
-
-      expect(subject.myTrimbleAccountURI$).toBeObservable(cold('a', { a: uri }));
-    });
   });
 
   it('should call authentication facade logout on logout', () => {
