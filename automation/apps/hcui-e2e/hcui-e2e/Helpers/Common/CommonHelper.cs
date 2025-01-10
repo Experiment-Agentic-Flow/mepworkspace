@@ -211,8 +211,6 @@ namespace hcui_e2e.Helpers.Common
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem[45], "RevertNetPriceAndLabor", index, true, true);
       _projectHelper.DeleteAllProjects();
-      //SelectMenuFromMyContent("Item Library-Trade Service");
-      //_itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesTradeServiceItemForTrimbleAssembly, "RevertNetPriceAndLabor", index, true, true);
     }
     public void CommonStepsAfterTakeoffTrimbleAssembly()
     {
