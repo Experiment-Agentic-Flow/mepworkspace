@@ -363,6 +363,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   loadProducts(): void {
+    //reset page number always to the first page
     this.paginationDetails.pageNumber = 1;
 
     this.projectsFacade.loadProducts(
