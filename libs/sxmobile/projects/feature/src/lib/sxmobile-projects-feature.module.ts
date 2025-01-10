@@ -32,7 +32,6 @@ import { ProjectListsResolverService } from './services/project-lists-resolver.s
 import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
 import { ProductDetailsComponent } from './components/product-details/product-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
@@ -109,7 +108,6 @@ export const projectRoutes: Route[] = [
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
     ProductDetailsComponent,
-    ProductsGridComponent,
     ProductTileComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
