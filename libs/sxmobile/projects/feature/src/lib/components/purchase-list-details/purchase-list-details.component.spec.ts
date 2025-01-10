@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -10,8 +10,16 @@ import {
   FilterItemState,
   FilterType,
   IndustryType,
+  PurchaseList,
+  SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
@@ -43,7 +51,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseListDetailsComponent],
+      declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
     }).compileComponents();
@@ -115,6 +123,74 @@ describe('PurchaseListDetailsComponent', () => {
   it('should return industrySecondBtn', () => {
     component.selectedIndustry = IndustryType.E;
     expect(component.industrySecondBtn).toEqual(IndustryType.P);
+  });
+
+  describe('handleChildFiltersUpdateFailure', () => {
+    beforeEach(() => {
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: true },
+        { id: FilterType.Material, items: [], loading: true },
+      ] as CheckboxDropdownConfig[];
+    });
+
+    it('should set showSpinner to false', () => {
+      component.showSpinner = true;
+
+      component.handleChildFiltersUpdateFailure();
+
+      expect(component.showSpinner).toBe(false);
+    });
+
+    it('should set loading to false for all dropdown buttons', () => {
+      component.handleChildFiltersUpdateFailure();
+
+      component.dropdownButtons.forEach((button) => {
+        expect(button.loading).toBe(false);
+      });
+    });
+
+    it('should handle an empty dropdownButtons array gracefully', () => {
+      component.dropdownButtons = [];
+
+      component.handleChildFiltersUpdateFailure();
+
+      expect(component.showSpinner).toBe(false);
+      expect(component.dropdownButtons.length).toBe(0);
+    });
+  });
+
+  describe('handleChildFiltersUpdateFailure', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: true },
+        { id: FilterType.Material, items: [], loading: true },
+      ] as CheckboxDropdownConfig[];
+    });
+    it('should call toggleDropdownOptions with correct arguments', () => {
+      jest.spyOn(mockProjectsFacade, 'toggleDropdownOptions');
+
+      component.handleDropdownToggle(true, FilterType.Material);
+      expect(mockProjectsFacade.toggleDropdownOptions).toHaveBeenCalledWith(true, FilterType.Material);
+    });
+
+    it('should update dropdownOpen property when dropdownId is found', () => {
+      jest.spyOn(component, 'changeDropdownOpen');
+
+      component.changeDropdownOpen(true, FilterType.Commodity);
+      expect(component.dropdownButtons.find((item) => item.id === FilterType.Commodity)?.dropdownOpen).toBe(true);
+    });
+
+    it('should not update dropdownOpen if dropdownId is not found', () => {
+      jest.spyOn(component, 'changeDropdownOpen');
+
+      component.changeDropdownOpen(true, FilterType.ItemType);
+
+      expect(component.dropdownButtons.every((item) => !item.dropdownOpen)).toBe(true);
+    });
   });
 
   describe('setIndustry', () => {
@@ -297,31 +373,6 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.sortSecondBtnTxt).toEqual('Descending Text');
   });
 
-  it('should not load products if pageNumber >= totalPages', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const loadProductsSpy = jest.spyOn(projectsFacade, 'loadProducts');
-
-    component.pageNumber = 5;
-    component.totalPages = 5;
-
-    component.onLoadNextProducts();
-
-    expect(loadProductsSpy).not.toHaveBeenCalled();
-  });
-
-  it('should update facets and increment pageNumber when loading next products', () => {
-    component.pageNumber = 1;
-    component.totalPages = 5;
-    component.searchText = 'test';
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    jest.spyOn(projectsFacade, 'loadProducts');
-
-    component.onLoadNextProducts();
-
-    expect(component.pageNumber).toBe(2);
-    expect(projectsFacade.loadProducts).toHaveBeenCalled();
-  });
-
   describe('subscribeToProducts', () => {
     beforeEach(() => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -342,7 +393,6 @@ describe('PurchaseListDetailsComponent', () => {
         { id: 2, name: 'Product 2' },
       ]);
 
-      expect(component.totalResultCount).toBe(2);
       expect(component['items']).toEqual([
         { id: 1, name: 'Product 1' },
         { id: 2, name: 'Product 2' },
@@ -360,7 +410,7 @@ describe('PurchaseListDetailsComponent', () => {
       component.clearAllFilters();
 
       expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
-      expect(projectsFacade.loadProducts).toHaveBeenCalled();
+      expect(component.loadProducts).toHaveBeenCalled();
     });
   });
 
@@ -415,11 +465,14 @@ describe('PurchaseListDetailsComponent', () => {
       ] as FilterItemState[];
 
       component.searchText = 'test search';
-      component.pageNumber = 1;
+      component.paginationDetails.pageNumber = 1;
       jest.spyOn(projectsFacadeStub, 'updateChildFilters');
     });
 
     it('should update loading states and call updateChildFilters for valid filters', () => {
+      component.paginationDetails.pageNumber = 1;
+      component.paginationDetails.pageSize = 100;
+
       component.updateChildFilters();
 
       expect(component.dropdownButtons.find((button) => button.id === FilterType.Commodity)?.loading).toBe(true);
@@ -451,6 +504,155 @@ describe('PurchaseListDetailsComponent', () => {
         expect.anything(),
         expect.anything()
       );
+    });
+  });
+
+  describe('onPageChange', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      component.paginationDetails = { pageNumber: 1, pageSize: 10, totalPages: 2, totalItems: 20 };
+      component.searchText = 'test';
+    });
+
+    it('should update pageNumber and call loadProducts with correct arguments on page change', () => {
+      jest.spyOn(mockProjectsFacade, 'loadProducts');
+      const event = { detail: 2 } as CustomEvent;
+
+      component.onPageChange(event);
+
+      expect(component.paginationDetails.pageNumber).toBe(2);
+      expect(mockProjectsFacade.loadProducts).toHaveBeenCalledWith(SearchLoadTypes.Next, 'test', 10, 2);
+    });
+  });
+
+  describe('isPaginationVisible and getMaxHeight', () => {
+    beforeEach(() => {
+      component.paginationDetails = { pageNumber: 1, pageSize: 10, totalPages: 2, totalItems: 20 };
+    });
+
+    describe('isPaginationVisible', () => {
+      it('should return true if items exist and totalItems is greater than items length', () => {
+        component.items = [
+          { id: '1', productName: 'Product 1' },
+          { id: '2', productName: 'Product 2' },
+        ];
+        component.paginationDetails.totalItems = 10;
+
+        expect(component.isPaginationVisible).toBe(true);
+      });
+
+      it('should return false if totalItems is less than or equal to items length', () => {
+        component.items = [
+          { id: '1', productName: 'Product 1' },
+          { id: '2', productName: 'Product 2' },
+        ];
+
+        component.paginationDetails.totalItems = 2;
+
+        expect(component.isPaginationVisible).toBe(false);
+      });
+    });
+
+    describe('getMaxHeight', () => {
+      it('should return correct height when pagination is visible', () => {
+        jest.spyOn(component, 'isPaginationVisible', 'get').mockReturnValue(true);
+
+        expect(component.getMaxHeight).toBe('calc(100dvh - 330px)');
+      });
+
+      it('should return correct height when pagination is not visible', () => {
+        jest.spyOn(component, 'isPaginationVisible', 'get').mockReturnValue(false);
+
+        expect(component.getMaxHeight).toBe('calc(100dvh - 285px)');
+      });
+    });
+  });
+
+  describe('handleChildFiltersUpdateFailure', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      jest.spyOn(component, 'handleChildFiltersUpdateFailure');
+    });
+
+    it('should call handleChildFiltersUpdateFailure when isUpdateChildFiltersFailure$ emits', () => {
+      mockProjectsFacade.isUpdateChildFiltersFailure$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.handleChildFiltersUpdateFailure).toHaveBeenCalled();
+    });
+
+    it('should call handleChildFiltersUpdateFailure when isUpdateChildFiltersEmptyResponse$ emits', () => {
+      mockProjectsFacade.isUpdateChildFiltersEmptyResponse$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.handleChildFiltersUpdateFailure).toHaveBeenCalled();
+    });
+  });
+
+  describe('allProductsTotalPages$', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should update totalPages when allProductsTotalPages$ emits a valid value', () => {
+      const totalPages = 5;
+      const allProductsTotalPages$ = new Subject();
+      mockProjectsFacade.allProductsTotalPages$ = allProductsTotalPages$.asObservable();
+
+      component.ngOnInit();
+
+      allProductsTotalPages$.next(totalPages);
+
+      expect(component.totalPages).toBe(totalPages);
+    });
+
+    it('should not update totalPages if allProductsTotalPages$ emits undefined or null', () => {
+      mockProjectsFacade.allProductsTotalPages$ = of(undefined);
+      component.ngOnInit();
+
+      expect(component.totalPages).toBeUndefined();
+
+      mockProjectsFacade.allProductsTotalPages$ = of(null);
+      expect(component.totalPages).toBeUndefined();
+    });
+  });
+
+  describe('selectedList$', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should set selectedList on selectedList$ emit', () => {
+      const mockPurchaseLists: PurchaseList[] = [
+        {
+          id: '1',
+          name: 'Office Supplies',
+          updatedAt: '2024-07-25T10:00:00Z',
+          ownerName: 'Alice Johnson',
+          itemCount: 15,
+          description: 'A collection of office supplies including pens, notepads, and staplers.',
+        },
+      ];
+
+      const selectedList$ = new Subject();
+      mockProjectsFacade.selectedList$ = selectedList$.asObservable();
+      component.ngOnInit();
+
+      selectedList$.next(mockPurchaseLists);
+
+      expect(component.selectedList).toBe(mockPurchaseLists);
     });
   });
 });

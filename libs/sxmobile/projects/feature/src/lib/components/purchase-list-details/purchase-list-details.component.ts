@@ -105,10 +105,14 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   selectedIndustry: IndustryType;
   productsLength: number;
   totalPages: number;
-  pageNumber = 1;
   searchText = '';
-  totalResultCount: number;
   items: ProductItem[];
+  paginationDetails = {
+    totalPages: 0,
+    totalItems: 0,
+    pageNumber: 1,
+    pageSize: 100,
+  };
   private filterState: FilterItemState[];
 
   get industryFirstBtn() {
@@ -133,6 +137,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   get sortSecondBtnTxt() {
     return this.selectedSortOrder === SortOrder.DESC ? this.sortAscTxt : this.sortDescTxt;
+  }
+
+  get isPaginationVisible() {
+    return this.items?.length && this.paginationDetails.totalItems > this.items?.length;
+  }
+
+  get getMaxHeight(): string {
+    const offset = this.isPaginationVisible ? 330 : 285;
+
+    return `calc(100dvh - ${offset}px)`;
   }
 
   constructor(private projectsFacade: SxmobileProjectsFacade) {}
@@ -170,19 +184,24 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       this.showSpinner = false;
       this.updateChildFilters();
     });
+
     this.projectsFacade.isLoadProductsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
     });
+
     this.projectsFacade.isUpdateChildFiltersFailure$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => this.handleChildFiltersUpdateFailure());
+
     this.projectsFacade.isUpdateChildFiltersEmptyResponse$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => this.handleChildFiltersUpdateFailure());
+
     this.projectsFacade.isRefreshProductsTriggered$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.showSpinner = false;
       this.productsLength = 0;
     });
+
     this.projectsFacade.searchText$
       .pipe(
         filter((searchText) => searchText !== undefined && searchText !== null),
@@ -192,6 +211,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
         this.searchText = searchText;
         this.loadProducts();
       });
+
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
@@ -203,9 +223,12 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
       if (products?.items?.length) {
         this.items = products.items;
-        this.totalResultCount = products.totalItems;
+
+        this.paginationDetails.pageNumber = products?.pageNumber;
+        this.paginationDetails.pageSize = products?.pageSize;
+        this.paginationDetails.totalPages = products?.totalPages;
+        this.paginationDetails.totalItems = products?.totalItems;
       }
-      this.items = products.items;
     });
   }
 
@@ -217,8 +240,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
           this.dropdownButtons[index].items = dropdown.items;
           this.dropdownButtons[index].loading = false;
         }
-      })
-      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) => dropdown.items.some((item) => item.active));
+      });
+      this.isClearFiltersButtonVisible = this.dropdownButtons.some((dropdown) =>
+        dropdown.items.some((item) => item.active)
+      );
     });
     this.projectsFacade.getFilterState$.pipe(takeUntil(this.unsubscribe$)).subscribe((filterState) => {
       this.filterState = filterState;
@@ -237,7 +262,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       if (targetIndex > -1) {
         parentFilters = [...this.filterState].slice(0, targetIndex).map((item) => item.type);
       }
-      this.projectsFacade.updateChildFilters(filter.type, parentFilters, this.searchText, 100, this.pageNumber);
+      this.projectsFacade.updateChildFilters(
+        filter.type,
+        parentFilters,
+        this.searchText,
+        this.paginationDetails.pageSize,
+        this.paginationDetails.pageNumber
+      );
     });
   }
 
@@ -289,6 +320,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
       .subscribe((industry: IndustryType) => {
         this.selectedIndustry = industry;
       });
+
     this.projectsFacade.presetListsIndustries$.pipe(takeUntil(this.unsubscribe$)).subscribe((industries: string[]) => {
       if (industries?.length > 1) {
         this.industrySwitcherVisible = true;
@@ -330,15 +362,15 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.cardView = $event === this.toggleConfigs[0].btnId;
   }
 
-  onLoadNextProducts(): void {
-    if (this.pageNumber >= this.totalPages) return;
-    this.pageNumber = this.pageNumber + 1;
-    this.projectsFacade.loadProducts(SearchLoadTypes.Next, this.searchText, 100, this.pageNumber);
-  }
-
   loadProducts(): void {
-    this.pageNumber = 1;
-    this.projectsFacade.loadProducts(SearchLoadTypes.New, this.searchText, 100, this.pageNumber);
+    this.paginationDetails.pageNumber = 1;
+
+    this.projectsFacade.loadProducts(
+      SearchLoadTypes.New,
+      this.searchText,
+      this.paginationDetails.pageSize,
+      this.paginationDetails.pageNumber
+    );
   }
 
   setProductsGridConfig() {
@@ -357,6 +389,17 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   clearAllFilters() {
     this.projectsFacade.clearAllFilters();
     this.loadProducts();
+  }
+
+  onPageChange(event: CustomEvent) {
+    this.paginationDetails.pageNumber = event.detail;
+
+    this.projectsFacade.loadProducts(
+      SearchLoadTypes.Next,
+      this.searchText,
+      this.paginationDetails.pageSize,
+      this.paginationDetails.pageNumber
+    );
   }
 
   protected readonly ProductTileType = ProductTileType;
