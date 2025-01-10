@@ -11,7 +11,6 @@ import {
   PaginatedProducts,
   PresetList,
   PurchaseList,
-  SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
@@ -242,7 +241,7 @@ export const projectsReducer = createReducer(
   })),
   on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => {
     let filterState = [...state.filterState];
-    const excludeFilter = items?.every(item => !item.active);
+    const excludeFilter = items?.every((item) => !item.active);
     const index = filterState.findIndex((item) => item.type === dropdownId);
 
     // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
@@ -327,11 +326,7 @@ export const projectsReducer = createReducer(
       ...state,
       products: {
         ...action.products,
-        items:
-          /* istanbul ignore next */
-          action.mode === SearchLoadTypes.New
-            ? action.products?.items ?? []
-            : [...state.products.items, ...(action.products?.items ?? [])],
+        items: action.products?.items,
       },
       facets,
     };
