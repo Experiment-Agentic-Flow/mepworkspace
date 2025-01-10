@@ -37,7 +37,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getPrimaryToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 
@@ -57,7 +57,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getSecondaryToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 
@@ -77,7 +77,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getDeleteToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 
@@ -97,7 +97,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getEditToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 
@@ -117,7 +117,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getAddToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 
@@ -137,7 +137,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getDefaultCustomHtmlToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 
@@ -157,7 +157,7 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getDefaultCustomButtonToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+      expect(toolbarItem).toEqual(expect.objectContaining({ ...options }));
     });
   });
 

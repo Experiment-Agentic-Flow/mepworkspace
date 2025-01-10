@@ -26,8 +26,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     };
     const stateServiceStub = MockService(StateService, {
       estimateWbsTrees$: EMPTY,
-      isAutomaticFittingsEnabled$: EMPTY,
-      featureLineItemAttachments$: EMPTY,
       allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
     });
@@ -447,26 +445,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     const result = definitions.formatWbsField('WorkBreakdown2');
     expect(result).toEqual('workBreakdown2');
-  });
-
-  describe('attachments', () => {
-    it('should hide the attachments columns when attachments are not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(false);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.attachments.visible).toBeFalsy();
-    });
-
-    it('should show the attachments columns when attachments are not enabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLineItemAttachments$ = of(true);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.attachments.visible).toBeTruthy();
-    });
   });
 
   describe('quantity', () => {

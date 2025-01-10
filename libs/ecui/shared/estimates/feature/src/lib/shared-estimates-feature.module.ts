@@ -18,8 +18,8 @@ import {
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 //import { environment } from 'apps/ecui/src/environments/environment';
 
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+import { WjGridModule } from '@mescius/wijmo.angular2.grid';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';

@@ -37,9 +37,3 @@ export interface SaveAnnotationGroupsCallbackDataCommand {
     absolutePanY: number;
   };
 }
-
-export interface SaveWorkspaceCallbackData {
-  workspace: any;
-  saveCallback: (detailScale?: any) => void;
-  cancelCallback: () => void;
-}

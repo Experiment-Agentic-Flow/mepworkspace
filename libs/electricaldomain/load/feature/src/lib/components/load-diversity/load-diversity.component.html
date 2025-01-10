@@ -1,37 +1,56 @@
-<div *ngIf="showDiversity()">
-    <div class="common-content-area-section-header-text">{{getStringDiversity()}}</div>
-    <div class="table">
-        <!-- 1st row -->
-        <div class="row">
-            <!-- 1st column -->
-            <div class="col" style="padding-top:8px; padding-left:25px;">
-                <!-- Diversity type -->
-                <mat-chip-list class="chips-section">
-                    <mat-chip id="diversityTypeDuty" class="common-chip" disableRipple [highlighted]="isDuty()"
-                        (click)="onClickDuty()">{{getStringDuty()}}</mat-chip>
-                    <mat-chip id="diversityTypeStandby" class="common-chip" disableRipple [highlighted]="isStandby()"
-                        (click)="onClickStandby()">{{getStringStandby()}}</mat-chip>
-                </mat-chip-list>
+@if (showDiversity()) {
+    <div *transloco="let t">
+        <div class="common-content-area-section-header-text">{{t('load.diversity.diversity')}}</div>
+        <div class="table">
+            <!-- 1st row -->
+            <div class="row">
+                <!-- 1st column -->
+                <div class="col" style="padding-top:8px; padding-left:25px;">
+                    <!-- Diversity type -->
+                    <mat-chip-list class="chips-section">
+                        <mat-chip id="diversityTypeDuty" class="common-chip" disableRipple [highlighted]="isDuty()"
+                            (click)="onClickDuty()">{{t('load.diversity.duty')}}</mat-chip>
+                        <mat-chip id="diversityTypeStandby" class="common-chip" disableRipple [highlighted]="isStandby()"
+                            (click)="onClickStandby()">{{t('load.diversity.standby')}}</mat-chip>
+                    </mat-chip-list>
+                </div>
             </div>
-        </div>
-        <!-- 2nd row -->
-        <div class="row">
-            <!-- 1st column -->
-            <!-- Diversity -->
-            <div class="col" style="padding-top:8px; padding-left:25px;">
-                <div class="modus-text-input" style="width:160px;"
-                    [ngClass]="{'disabled' : !isDiversityFactorEnabled()}">
-                    <div>
-                        <label class="label-text-normal">{{getStringDiversity()}}</label>
+            <!-- 2nd row -->
+            <div class="row">
+                <!-- 1st column -->
+                <!-- Diversity -->
+                <div class="col" style="padding-top:8px; padding-left:25px;">
+                    <div class="modus-text-input" style="width:160px;"
+                        [ngClass]="{'disabled' : !isDiversityFactorEnabled()}">
+                        <div>
+                            <label class="label-text-normal">{{t('load.diversity.diversity')}}</label>
+                        </div>
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : !isValidDiversityFactor }">
+                            <input id="diversityFactor" inputmode="numeric" type="number" maxlength="10" name="diversityFactor"
+                                [(ngModel)]="diversityFactor" (change)="onUpdateDiversityFactor()"/>
+                        </div>
+                        @if (!isValidDiversityFactor) {
+                            @let decimalPlaces = diversityOptions?.diversityFactor?.decimalPlaces ?? maxDecimalPlaces;
+                            @let decimalPlacesFormat = '1.0-' + decimalPlaces;
+                            @let minComparison = diversityOptions?.diversityFactor?.minValueInclusive ? '≤' : '<';
+                            @let maxComparison = diversityOptions?.diversityFactor?.maxValueInclusive ? '≤' : '<';
+
+                            <label class="sub-text error">
+                                {{t('load.general.numberRangeError', {
+                                    propertyName: t('load.diversity.diversity'),
+                                    decimalPlaces: diversityOptions?.diversityFactor?.decimalPlaces ?? 0,
+                                    min: diversityOptions?.diversityFactor?.minValue ?? 0 | number: decimalPlacesFormat,
+                                    minComparison: minComparison,
+                                    max: diversityOptions?.diversityFactor?.maxValue ?? 0 | number: decimalPlacesFormat,
+                                    maxComparison: maxComparison,
+                                    measurementUnit: ''})
+                                }}
+                            </label>
+                        }
                     </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : !isValidDiversityFactor }">
-                        <input id="diversityFactor" inputmode="numeric" type="number" maxlength="10" name="diversityFactor"
-                            [(ngModel)]="diversityFactor" (change)="onUpdateDiversityFactor()"/>
-                    </div>
-                    <label *ngIf="!isValidDiversityFactor" class="sub-text error">{{getStringDiversityFactorError()}}</label>
                 </div>
             </div>
         </div>
     </div>
-</div>
+}
