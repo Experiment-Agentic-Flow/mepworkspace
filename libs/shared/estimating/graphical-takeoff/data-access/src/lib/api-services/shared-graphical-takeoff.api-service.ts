@@ -51,6 +51,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
 
+  workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
+
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -103,5 +105,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void {
     this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(nextDrawingViewport);
+  }
+
+  resetWorkspaceToCreate(): void {
+    this.sharedGraphicalTakeoffFacade.resetWorkspaceToCreate();
   }
 }

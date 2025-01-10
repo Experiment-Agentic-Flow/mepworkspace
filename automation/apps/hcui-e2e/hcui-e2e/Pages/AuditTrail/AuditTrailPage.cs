@@ -53,7 +53,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
-
+    private By _byModalDialogDeleteButton = By.CssSelector("#modalContainer #modalSubmit");
     #endregion By elements
 
     #region methods
@@ -196,7 +196,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
-
+    public void ClickOnModalDialogDeleteButton() => ActionsHelper.Click(_byModalDialogDeleteButton);
     #endregion methods
   }
 }

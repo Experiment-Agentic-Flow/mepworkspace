@@ -71,9 +71,6 @@ describe('DrawingsResolverService', () => {
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
     actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve()).toBeObservable(expected$);
 
@@ -85,9 +82,6 @@ describe('DrawingsResolverService', () => {
     const drawing1 = { name: 'drawing1', isDigitalDrawing: false } as Drawing;
     actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-
     const expected$ = hot('(a|)', { a: true });
 
     expect(subject.resolve()).toBeObservable(expected$);
@@ -97,9 +91,6 @@ describe('DrawingsResolverService', () => {
   it('should NOT perform any redirects when the router state is blank', () => {
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
     actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
-
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
 
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve()).toBeObservable(expected$);
@@ -114,9 +105,6 @@ describe('DrawingsResolverService', () => {
 
     actions$ = hot('a', { a: drawingsLoaded({ drawings: [<any>'drawing'] }) });
 
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -125,9 +113,6 @@ describe('DrawingsResolverService', () => {
     actions$ = hot('a', { a: drawingsError });
 
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
 
     const expected$ = hot('#', null, drawingsError);
     expect(subject.resolve()).toBeObservable(expected$);
@@ -140,7 +125,7 @@ describe('DrawingsResolverService', () => {
     const selectedEstimateId$ = new BehaviorSubject(estimateId);
     stateService.selectedEstimateId$ = selectedEstimateId$;
 
-    subject.resolve().subscribe((result) => {
+    subject.resolve().subscribe(() => {
       expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
       done();
     });

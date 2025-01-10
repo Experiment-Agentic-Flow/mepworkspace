@@ -9,13 +9,11 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
   providedIn: 'root',
 })
 export class ApplicationSettingsStateService extends StateService {
-  readonly hvacIndustryEnabled$: Observable<boolean>;
   readonly customer$: Observable<Customer>;
 
   constructor(private readonly customerFacade: CustomerFacade) {
     super();
 
     this.customer$ = this.customerFacade.customer$;
-    this.hvacIndustryEnabled$ = of(true); // When there is an agreement, integrate this with the TruEst HVAC feature flag
   }
 }

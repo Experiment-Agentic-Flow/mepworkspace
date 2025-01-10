@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
@@ -19,6 +20,7 @@ import { ToolbarButtonData } from './toolbar-buttons.component';
 export class ToolbarButtonsConfig {
   constructor(
     private autocountApi: AutocountApi,
+    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private linkedViewService: LinkedViewService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -393,6 +395,62 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolPolar',
   };
 
+  readonly drawingCompare: ToolbarButtonData = {
+    onClick: () => {
+      const drawingCompareMode = this.drawingCompareApi.drawingCompareMode();
+      this.drawingCompareApi.setDrawingCompareMode(!drawingCompareMode);
+    },
+    isActive$: this.drawingCompareApi.drawingCompareMode$,
+    isDisabled$: combineLatest([
+      this.canDrawAnnotations$,
+      this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
+    ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
+    tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
+    icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
+    dataTestId: 'canvasDrawingCompare',
+  };
+
+  readonly renameCurrentDrawing: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.renameCurrentDrawing();
+    },
+    isActive$: this.drawingsApi.renameContext$.pipe(
+      map((renameDrawingContext) => {
+        return renameDrawingContext !== 'none';
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
+    icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
+    dataTestId: 'canvasRenameCurrentDrawing',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.renameDrawing)),
+      description: this.translocoService.translate('canvas.renameDrawing'),
+    },
+  };
+  
+  readonly measurementSummary: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.measurementSummary();
+    },
+    isActive$: of(false),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
+    icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
+    dataTestId: 'canvasMeasurementSummary',
+  };
+
+  readonly downloadActiveDrawing: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.downloadActiveDrawing();
+    },
+    isActive$: of(false),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('canvas.downloadActiveDrawing')),
+    icon$: of({ svgSrc: this.assetPath('download-drawing.svg') }),
+    dataTestId: 'canvasDownloadActiveDrawing',
+  };
+  
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;
