@@ -349,11 +349,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsMoving(e: any) {
-    if (
-      !ActiveCanvas.processEvent.moving ||
-      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan ||
-      this.sharedGraphicalTakeoffFacade.canvasTool()
-    ) {
+    if (!ActiveCanvas.processEvent.moving || this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       return;
     }
 

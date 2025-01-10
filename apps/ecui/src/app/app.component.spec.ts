@@ -7,7 +7,7 @@ import { EMPTY, of } from 'rxjs';
 import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { Key } from '@grapecity/wijmo';
+import { Key } from '@mescius/wijmo';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NavigationEnd, Router, Routes, UrlTree } from '@angular/router';

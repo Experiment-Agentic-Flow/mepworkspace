@@ -8,9 +8,9 @@ import {
   DrawingViewport,
   MODES,
   MultiPageRunInfo,
+  PendingCalibrationScale,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
 export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
 
@@ -41,7 +41,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Reset Canvas Tool': emptyProps(),
     'Change Canvas Mode': props<{ mode: MODES }>(),
     'Set Elevation Value': props<{ elevationValue: number }>(),
-    'Set Pending Calibration': props<{ calibration: PendingCalibration }>(),
     'Set Point Text': props<{ isActive: boolean }>(),
     'Toggle Annotations': emptyProps(),
     'Enable Takeoff Editing': emptyProps(),
@@ -60,9 +59,15 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
     'Set Dpi': props<{ dpi: number }>(),
     'Toggle Legend': emptyProps(),
+    'Set Pending Calibration Scale': props<{
+      pendingCalibrationScale: PendingCalibrationScale;
+    }>(),
     'Set Merge Mode': props<{ isMerged: boolean }>(),
     'Set Split Mode': props<{ isSplit: boolean }>(),
     'Calculate Canvas View Port': emptyProps(),
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
+    'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Measurement Summary': emptyProps(),
+    'Rename Current Drawing': emptyProps(),
   },
 });

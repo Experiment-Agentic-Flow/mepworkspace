@@ -5,12 +5,12 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { RequisitionDetails } from "@hcworkspace/sxmobile/requisitions/model";
+import { Paginated, PresetList, PropertyFilter, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import {
   SxmobileRequisitionsService
 } from "@hcworkspace/sxmobile/requisitions/data-access";
+import { FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 const mockProjectsResponse = {
   items: [],
@@ -39,23 +39,21 @@ const mockPurchaseListsResponse = {
   pageSize: 100,
 } as Paginated<PurchaseList>;
 
-const mockProductsResponse = {
-  items: [],
-  itemCount: 0,
-  totalPages: 1,
-  totalItems: 0,
-  pageNumber: 1,
-  pageSize: 100,
-} as Paginated<ProductItem>;
+const getParentFilters = (action, filterType: FilterType, filters: string[]): PropertyFilter => {
+  return {
+    property: filterType,
+    values:
+      action.filterType === filterType
+        ? []
+        : action.parentFilters.findIndex((item) => item === filterType) > -1
+          ? filters
+          : [],
+  };
+};
 
-const emptyRequisitionResponse = {
-  items: [],
-  itemCount: 0,
-  totalPages: 0,
-  totalItems: 0,
-  pageNumber: 1,
-  pageSize: 25,
-} as Paginated<RequisitionDetails>;
+const getFilters = (filterType: FilterType, filters: string[]): PropertyFilter => {
+  return { property: filterType, values: filters };
+};
 
 @Injectable()
 export class SxmobileProjectsEffects {
@@ -142,13 +140,17 @@ export class SxmobileProjectsEffects {
         this.projectsFacade.selectedList$,
         this.projectsFacade.selectedPresetListsIndustry$,
         this.projectsFacade.selectedSortOrder$,
-        this.projectsFacade.getActiveCommodity$,
-        this.projectsFacade.getActiveMaterial$,
-        this.projectsFacade.getActiveSize$,
-        this.projectsFacade.getActiveManufacturer$,
-        this.projectsFacade.getActiveItemType$,
+        this.projectsFacade.getActiveFilters$
       ),
-      concatMap(([action, selectedList, industry, sortOrder, commodityFilters, materialFilters, sizeFilters, manufacturerFilters, itemTypeFilters]) => {
+      concatMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
+        const filters = [
+          getFilters(FilterType.Commodity, activeFilters.commodity),
+          getFilters(FilterType.Material, activeFilters.material),
+          getFilters(FilterType.Size, activeFilters.size),
+          getFilters(FilterType.Manufacturer, activeFilters.manufacturer),
+          getFilters(FilterType.ItemType, activeFilters.itemType),
+        ].filter(item => item.values?.length);
+
         return this.projectsService
           .getProducts(
             action.searchText.trim(),
@@ -157,11 +159,7 @@ export class SxmobileProjectsEffects {
             action.pageSize,
             industry,
             sortOrder,
-            commodityFilters,
-            materialFilters,
-            sizeFilters,
-            manufacturerFilters,
-            itemTypeFilters,
+            filters,
           )
           .pipe(
             map((response) => {
@@ -171,12 +169,62 @@ export class SxmobileProjectsEffects {
               return ProjectsActions.loadProductsSuccess({
                 products: response.body as any,
                 mode: action.mode,
-                updateFacets: action.updateFacets,
               });
             }),
             catchError((error) => {
               return of(
                 ProjectsActions.loadProductsFailure({
+                  errorMessage: error,
+                })
+              );
+            })
+          );
+      })
+    )
+  );
+
+  updateChildFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.updateChildFilters),
+      withLatestFrom(
+        this.projectsFacade.selectedList$,
+        this.projectsFacade.selectedPresetListsIndustry$,
+        this.projectsFacade.selectedSortOrder$,
+        this.projectsFacade.getActiveFilters$
+      ),
+      concatMap(([action, selectedList, industry, sortOrder, activeFilters]) => {
+        const filters = [
+          getParentFilters(action, FilterType.Commodity, activeFilters.commodity),
+          getParentFilters(action, FilterType.Material, activeFilters.material),
+          getParentFilters(action, FilterType.Size, activeFilters.size),
+          getParentFilters(action, FilterType.Manufacturer, activeFilters.manufacturer),
+          getParentFilters(action, FilterType.ItemType, activeFilters.itemType),
+        ].filter(item => item.values?.length);
+
+        return this.projectsService
+          .getProducts(
+            action.searchText.trim(),
+            selectedList.id,
+            action.pageNumber,
+            action.pageSize,
+            industry,
+            sortOrder,
+            filters,
+            action.filterType
+          )
+          .pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return ProjectsActions.updateChildFiltersEmptyResponse();
+              }
+              return ProjectsActions.updateChildFiltersSuccess({
+                filterType: action.filterType,
+                products: response.body as any,
+              });
+            }),
+            catchError((error) => {
+              return of(
+                ProjectsActions.updateChildFiltersFailure({
                   errorMessage: error,
                 })
               );

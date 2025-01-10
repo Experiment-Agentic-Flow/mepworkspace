@@ -1,5 +1,5 @@
 ﻿// import { GridLocationFinder, GridOverlayElementLocationProvider, GridPanelType, OverlayBounds } from "common/grid/overlay/GridOverlayUtilities"
-// import { FlexGrid } from "@grapecity/wijmo.grid"
+// import { FlexGrid } from "@mescius/wijmo.grid"
 // import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
 
 // /**
