@@ -30,7 +30,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
@@ -38,6 +38,7 @@ import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { skip, take, filter, takeUntil } from 'rxjs/operators';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -561,7 +562,9 @@ describe('TakeoffItemGridComponent', () => {
     const resetIsTakeoffManagerLoadedSpy = jest.spyOn(quantityTakeoffManagerFacade, 'resetIsTakeoffManagerLoaded');
     createComponent();
     fixture.detectChanges();
-    component.selectedView = { id: 'default', name: 'Default' };
+    component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
+    const view = { id: 'view-id', name: 'view-name', isDefaultView: false };
+    stateService.selectedView$ = of(view);
 
     let setUpColumnsSpy = jest.spyOn(component, 'setUpColumns');
     component.ngOnInit();
@@ -817,15 +820,17 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   it('should delete annotation group and show success toast when deleted takeoff item has no annotation', () => {
+    
     createComponent();
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(MepToastService);
     const successSpy = jest.spyOn(toastService, 'success');
-
     stateService.selectedEstimateId$ = of(null);
+    let mockObservable$ = new Subject<boolean>();
+    quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = mockObservable$;
     const deleteAnnotationGroupSpy = jest.spyOn(stateService, 'deleteAnnotationGroupsByQuantityTakeoffIds');
+    const spy = jest.spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
     deleteAnnotationGroupSpy.mockClear();
-
     const row = {
       id: '1',
       itemDescription: 'Test 1',
@@ -836,7 +841,6 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>{});
     quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
     quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of([]);
-
     dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -844,8 +848,12 @@ describe('TakeoffItemGridComponent', () => {
       }),
     });
     component.takeoffItems = dataSource;
-
+    component.hasQuantityTakeoffIds = false;
+    
     component.ngOnInit();
+    fixture.detectChanges();
+    mockObservable$.next(false);
+    mockObservable$.next(true);
 
     expect(component.hasQuantityTakeoffIds).toBeFalsy();
     expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
@@ -1345,8 +1353,7 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     it('should set up column options changes when takeoff manager is loaded with the data', () => {
-      let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
+      const isTakeoffManagerLoaded$ = of(true);
 
       createComponent();
       fixture.detectChanges();
@@ -1365,11 +1372,15 @@ describe('TakeoffItemGridComponent', () => {
       const setGridEditedSpy = jest.spyOn(takeoffManagerFacade, 'setGridEdited');
 
       component.ngOnInit();
+      spy.mockClear();
 
+      isTakeoffManagerLoaded$.subscribe(() => { 
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
       expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
       expect(component.isColumnOptionsChangesPending).toBeFalsy();
       expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
+      });
+      
     });
   });
 
@@ -1470,6 +1481,18 @@ describe('TakeoffItemGridComponent', () => {
       component.gridOptions.onRowUpdated(<any>e);
       expect(component.mepGrid.dxGrid.instance.closeEditCell).not.toHaveBeenCalled();
     });
+
+    it('should call loadColumnOptions when updating the item type', () => {
+      createComponent();
+      const e = { data: { itemType: 'window' } };
+      const spy = jest.spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
+      quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ = of([]);
+
+      component.onRowUpdated(e);
+
+      expect(spy).toHaveBeenCalled();
+    })
+
   });
 
   describe('onCellPrepared', () => {
@@ -1940,35 +1963,6 @@ describe('TakeoffItemGridComponent', () => {
       'count',
     ]);
     expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should call loadColumnOptions when the updated itemType is not included in jobItemTypes', () => {
-    createComponent();
-    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
-    gridConfig.jobItemTypes = ['Window'];
-
-    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
-    const spy = jest.spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
-    fixture.detectChanges();
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalledTimes(1);
-  });
-
-  it('should not call loadColumnOptions when the updated itemType is included in jobItemTypes', () => {
-    createComponent();
-    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
-    gridConfig.jobItemTypes = ['Window'];
-
-    quantityTakeoffFacadeStub.quantityTakeoffCommitted$ = of(undefined);
-    quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.window);
-    const spy = jest.spyOn(quantityTakeoffManagerFacade, 'loadColumnOptions');
-    fixture.detectChanges();
-    spy.mockClear();
-    
-    component.ngOnInit();
-    
-    expect(spy).not.toHaveBeenCalled();
   });
 
   it('should not load the column options when the takeoff item is committed with existing item type', () => {
