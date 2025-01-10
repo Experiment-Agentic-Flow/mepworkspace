@@ -57,12 +57,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   userName$: Observable<string>;
-  hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
   isUnlinkedSuccessfully$: Observable<boolean>;
@@ -75,7 +73,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
@@ -153,13 +150,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
-    this.isAutomaticFittingsEnabled$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
-    this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
@@ -170,7 +165,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
 

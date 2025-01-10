@@ -1,6 +1,6 @@
 // Helper file to make estimate.component.spec.ts shorter
-import { CellType } from '@grapecity/wijmo.grid';
-import { Menu } from '@grapecity/wijmo.input';
+import { CellType } from '@mescius/wijmo.grid';
+import { Menu } from '@mescius/wijmo.input';
 import { ContextMenuCommand, CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common';
 import { EstimateComponent } from "../../..";

@@ -14,7 +14,6 @@ import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../application-services/state.service';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
-import { UNSYNCED_DRAWINGS_FEATURE_KEY, UnSyncedDrawingsState } from './unsynced-drawings.reducer';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -53,7 +52,6 @@ describe('Drawings Selectors', () => {
   let storeState: {
     [DRAWINGS_FEATURE_KEY]: DrawingsState;
     [PROJECTS_FEATURE_KEY]: ProjectsState;
-    [UNSYNCED_DRAWINGS_FEATURE_KEY]: UnSyncedDrawingsState;
   };
 
   beforeEach(() => {
@@ -73,12 +71,9 @@ describe('Drawings Selectors', () => {
           createDrawingPreviousVersion('DRAWING-PREV-VERSION', 'DRAWING-AAA'),
         ],
         selectedId: 'DRAWING-BBB',
+        currentDrawingsSelection: { type: DrawingsSelectionOptions.all },
         error: ERROR_MSG,
-        loaded: true,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
-        selectedDrawingScaleId: 'vidi',
-        calibratedDrawingScale: createScales('vici'),
-        scales: [createScales('veni', 5), createScales('vidi', 50)],
         selectedDrawingIds: [],
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
@@ -92,8 +87,7 @@ describe('Drawings Selectors', () => {
           {
             name: 'drawing-id-7',
             completedSuccessfully: false,
-          }
-
+          },
         ],
         totalDrawingsToConvert: 20,
       } as DrawingsState,
@@ -110,9 +104,6 @@ describe('Drawings Selectors', () => {
         filesAndFolders: [],
         address: undefined,
       } as ProjectsState,
-      [UNSYNCED_DRAWINGS_FEATURE_KEY]: {
-        currentDrawingsSelection: { type: 'all' },
-      } as UnSyncedDrawingsState,
     };
   });
 
@@ -134,7 +125,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'id', sortOrder: 'desc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllActiveDrawings(storeState);
@@ -156,7 +146,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'order', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
       const results = drawingsQuery.getAllActiveDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
@@ -176,7 +165,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
       const results = drawingsQuery.getAllActiveDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
@@ -196,7 +184,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllActiveDrawings(storeState);
@@ -223,7 +210,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'desc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllActiveDrawings(storeState);
@@ -255,7 +241,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'id', sortOrder: 'desc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllActiveDrawings(storeState);
@@ -277,7 +262,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'order', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
       const results = drawingsQuery.getAllActiveDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
@@ -297,7 +281,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
       const results = drawingsQuery.getAllActiveDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
@@ -317,7 +300,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllActiveDrawings(storeState);
@@ -344,7 +326,6 @@ describe('Drawings Selectors', () => {
           activeSort: { sortBy: 'scale', sortOrder: 'desc' },
         },
         projects: {} as ProjectsState,
-        [UNSYNCED_DRAWINGS_FEATURE_KEY]: {} as UnSyncedDrawingsState,
       };
 
       const results = drawingsQuery.getAllActiveDrawings(storeState);
@@ -365,12 +346,6 @@ describe('Drawings Selectors', () => {
     expect(selId).toBe('DRAWING-BBB');
   });
 
-  it("getDrawingsLoaded() should return the current 'loaded' status", () => {
-    const result = drawingsQuery.getDrawingsLoaded(storeState);
-
-    expect(result).toBe(true);
-  });
-
   it("getTotalDrawingsToConvert () should return the current 'totalDrawingsToConvert' value", () => {
     const result = drawingsQuery.getTotalDrawingsToConvert(storeState);
 
@@ -388,11 +363,9 @@ describe('Drawings Selectors', () => {
       {
         name: 'drawing-id-7',
         completedSuccessfully: false,
-      }
-
+      },
     ]);
   });
-
 
   it("getDrawingsRealigned() should return the current 'drawingsRealigned' status", () => {
     const result = drawingsQuery.getDrawingsRealigned(storeState);
@@ -445,13 +418,6 @@ describe('Drawings Selectors', () => {
       expect(results[0].drawingName).toEqual('bar');
       expect(results[0].scale).toEqual('baz');
     });
-
-    it('should return an empty list', () => {
-      storeState.drawings.loaded = false;
-      const results = drawingsQuery.getAllDrawingScales(storeState);
-
-      expect(results.length).toEqual(0);
-    });
   });
 
   describe('getIsDigitalDrawing()', () => {
@@ -472,28 +438,7 @@ describe('Drawings Selectors', () => {
     });
   });
 
-  it('getSelectedScaleId() should return the selected drawing scale ID', () => {
-    const result = drawingsQuery.getSelectedScaleId(storeState);
-
-    expect(result).toEqual('vidi');
-  });
-
-  it('getCalibratedDrawingScale() should return the calibrated drawing scale', () => {
-    const result = drawingsQuery.getCalibratedDrawingScale(storeState);
-
-    expect(result.id).toEqual('vici');
-  });
-
   describe('getActiveDrawingScale()', () => {
-    it('should return the active drawing scale', () => {
-      let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
-      selDrawing.scaleId = 'vidi';
-
-      const result = drawingsQuery.getActiveDrawingScale(storeState);
-
-      expect(result.id).toEqual('vidi');
-    });
-
     it('should return the scale directly from the drawing if it exists', () => {
       let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
       let testScale = <Scale>{ name: 'testScale' };
@@ -535,51 +480,6 @@ describe('Drawings Selectors', () => {
 
       expect(result.length).toBe(1);
       expect(result[0].id).toBe('scale1');
-    });
-
-    it('should return calibrated scales from the scales list', () => {
-      const oldCalibratedScale = createScales('oldCalibratedScale', 100, 0, 'DRAWING-AAA');
-      storeState.drawings.scales.push(oldCalibratedScale);
-
-      const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
-
-      expect(result.length).toBe(1);
-      expect(result[0].id).toBe('oldCalibratedScale');
-    });
-  });
-
-  describe('getSelectedDrawingScale()', () => {
-    it('should return the selected drawing scale', () => {
-      const result = drawingsQuery.getSelectedDrawingScale(storeState);
-
-      expect(result.id).toEqual('vidi');
-    });
-
-    it('should return undefined', () => {
-      storeState.drawings.selectedDrawingScaleId = undefined;
-
-      const result = drawingsQuery.getSelectedDrawingScale(storeState);
-
-      expect(result).toBeUndefined();
-    });
-  });
-
-  describe('getSuggestedScale()', () => {
-    it('should return the suggested drawing scale', () => {
-      storeState.drawings.calibratedDrawingScale.drawingLength = 42;
-
-      const result = drawingsQuery.getSuggestedScale(storeState);
-
-      expect(result.id).toEqual('vidi');
-      expect(result.drawingLength).toEqual(50);
-    });
-
-    it('should return null', () => {
-      storeState.drawings.calibratedDrawingScale = null;
-
-      const result = drawingsQuery.getSuggestedScale(storeState);
-
-      expect(result).toBeNull();
     });
   });
 
@@ -627,7 +527,7 @@ describe('Drawings Selectors', () => {
 
   describe('getCurrentDrawingsSelection()', () => {
     it('should return the currentDrawingsSelection from state', () => {
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         name: 'folder_1',
         id: 'folder_id',
@@ -726,7 +626,7 @@ describe('Drawings Selectors', () => {
       ] as FSObject[];
 
       storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.unmanaged,
       };
       const result = drawingsQuery.getCurrentActiveDrawings(storeState);
@@ -748,7 +648,7 @@ describe('Drawings Selectors', () => {
       ] as FSObject[];
 
       storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.all,
       };
       const result = drawingsQuery.getCurrentActiveDrawings(storeState);
@@ -774,7 +674,7 @@ describe('Drawings Selectors', () => {
       ] as FSObject[];
 
       storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         id: 'folder1-id',
         name: 'folder1',
@@ -804,7 +704,7 @@ describe('Drawings Selectors', () => {
       ] as FSObject[];
 
       storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.unmanaged,
       };
       const result = drawingsQuery.getCurrentActiveAndInactiveDrawings(storeState);
@@ -829,7 +729,7 @@ describe('Drawings Selectors', () => {
       ] as FSObject[];
 
       storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.all,
       };
       const result = drawingsQuery.getCurrentActiveAndInactiveDrawings(storeState);
@@ -856,7 +756,7 @@ describe('Drawings Selectors', () => {
       ] as FSObject[];
 
       storeState[PROJECTS_FEATURE_KEY].selectedProject = { id: 'test', rootId: 'root1-id' } as ProjectResponse;
-      storeState[UNSYNCED_DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
+      storeState[DRAWINGS_FEATURE_KEY].currentDrawingsSelection = {
         type: DrawingsSelectionOptions.folder,
         id: 'folder1-id',
         name: 'folder1',
