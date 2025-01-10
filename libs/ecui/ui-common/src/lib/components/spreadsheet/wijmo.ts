@@ -1,2 +1,2 @@
-import * as wijmo from '@grapecity/wijmo';
+import * as wijmo from '@mescius/wijmo';
 export { wijmo }

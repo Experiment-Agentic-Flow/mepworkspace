@@ -2,7 +2,7 @@ import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, 
 import { FieldValueGetter } from "../field/fieldinfo"
 
 // TODO: use intl
-import { Globalize } from "@grapecity/wijmo";
+import { Globalize } from "@mescius/wijmo";
 import { Translation, TranslocoService } from "@ngneat/transloco";
 import { DataType } from "../field/datatype";
 import { LocaleId } from "./LocalizationManager";
