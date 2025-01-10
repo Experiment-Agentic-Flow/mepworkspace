@@ -1,6 +1,5 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
-using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -37,53 +36,8 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
       _summaryPage = summary;
     }
 
-    [Given(@"the estimator creates a count based item with labor one")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborOne()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
-    [Given(@"the estimator creates a count based item with labor two")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborTwo()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
-    [Given(@"the estimator creates a count based item with labor three")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborThree()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
-    [Given(@"the estimator creates a count based item with labor neca normal")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborNecaNormal()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
-    [Given(@"the estimator creates a count based item with labor neca difficult")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborNecaDifficult()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
-    [Given(@"the estimator creates a count based item with labor neca very difficult")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborNecaVeryDifficult()
+    [When(@"the estimator creates a count based item")]
+    public void WhenTheEstimatorCreatesACountBasedItem()
     {
       _itemLibraryHelper.CommonStepsForMyContentSetUp();
       _commonHelper.CommonStepsToCreateList("Item Library");
@@ -190,36 +144,10 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     }
 
     //Mechanical
-    [Given(@"the estimator creates a count based item with labor one and mechanical")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborOneAndMechanical()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
-    [Given(@"the estimator creates a count based item with labor two and mechanical")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborTwoAndMechanical()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-    [Given(@"the estimator creates a count based item with labor three and mechanical")]
-    public void GivenTheEstimatorCreatesACountBasedItemWithLaborThreeAndMechanical()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
-    }
-
+  
     [When(@"the estimator take off a count item without drawing and labor one for mechanical")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborOneForMechanical()
     {
-      CreateAndTakeoffItemSliderPage();
       _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor1");
       _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
       _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
@@ -266,13 +194,6 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(itemlibraryData[0].Labor3, _summaryPage.ReturnTextForLabor(0));
       _projectHelper.DeleteAllProjects();
-    }
-    private void CreateAndTakeoffItemSliderPage()
-    {
-      _itemLibraryHelper.CommonStepsForMyContentSetUp();
-      _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[0] };
-      _itemLibraryHelper.CreateItemAllFields(item, listIndex, toastMessageDataList[10], true);
     }
   }
 }
