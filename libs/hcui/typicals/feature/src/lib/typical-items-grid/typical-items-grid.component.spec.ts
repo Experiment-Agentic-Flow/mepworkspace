@@ -562,7 +562,7 @@ describe('TypicalItemsGridComponent', () => {
     const gridInstanceMock = {
       getSelectedRowsData: jest.fn().mockReturnValue([
         { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
-        { id: 66, annotationGroupId: null, estimatelineitem: 'item1' }
+        { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
       ]),
       getDataSource: jest.fn().mockReturnValue({
         store: jest.fn().mockReturnValue({
@@ -591,7 +591,8 @@ describe('TypicalItemsGridComponent', () => {
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().load).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
+    expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(66);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith([55]);
+    expect(emitSpy).toHaveBeenCalledWith([55, 66]);
   }));
 });
