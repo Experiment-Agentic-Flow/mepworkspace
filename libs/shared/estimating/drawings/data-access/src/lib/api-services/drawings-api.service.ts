@@ -34,7 +34,6 @@ export class DrawingsApiService implements DrawingsApi {
   readonly renameContext$ = this.drawingsFacade.renameContext$;
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
-  readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
   constructor(

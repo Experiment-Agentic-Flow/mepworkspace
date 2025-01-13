@@ -15,6 +15,4 @@ export abstract class JobsPageConfig {
   configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => EstimateInfo[];
 
   storageKey: string;
-
-  resetSelectedData: () => void;
 }

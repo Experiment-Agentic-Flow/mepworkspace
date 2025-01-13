@@ -10,7 +10,7 @@ import jsPDF from 'jspdf';
 import JSZip from 'jszip';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ExportService, libs } from './export.service';
+import { ExportService, lib } from './export.service';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 
@@ -80,15 +80,15 @@ describe('ExportService', () => {
 
     downloadUtils = MockService(DownloadUtils);
     spyOnAllFunctions(downloadUtils);
-    spyOnAllFunctions(libs);
+    spyOnAllFunctions(lib);
     mockZipObj = {
       generateAsync: jest.fn(() => Promise.resolve(<any>{})),
       file: jest.fn().mockName('JSZip.file'),
     } as JSZip;
-    Object.assign(libs, {
+    Object.assign(lib, {
       JSZip: jest.fn(),
   });
-    (libs.JSZip as jest.Mock).mockImplementation(function () {
+    (lib.JSZip as jest.Mock).mockImplementation(function () {
       return mockZipObj;
     });
 
@@ -114,7 +114,7 @@ describe('ExportService', () => {
   describe('exportDrawings', () => {
     describe('multiple drawings', () => {
       beforeEach(() => {
-        jest.spyOn(libs, 'saveAs').mockImplementation();
+        jest.spyOn(lib, 'saveAs').mockImplementation();
       });
       it('should export canvas to jpeg and save the zip when the drawings are not of type pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
@@ -134,7 +134,7 @@ describe('ExportService', () => {
         expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(drawing2, mockAnnotationGroups);
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
-        expect(libs.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalled();
       });
 
       it('should export canvas to pdf and save the zip when the drawings are of type pdf', async () => {
@@ -158,7 +158,7 @@ describe('ExportService', () => {
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-1-name.pdf', blob);
         expect(mockZipObj.file).toHaveBeenCalledWith('drawing-2-name.pdf', blob);
-        expect(libs.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalled();
       });
 
       it('should throw "missing blob output" error when the document cannot return a blob', async () => {
@@ -181,7 +181,7 @@ describe('ExportService', () => {
         expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledWith(canvas);
         expect(jsPdfDoc.output).toHaveBeenCalled();
         expect(jsPdfDoc.save).toHaveBeenCalled();
-        expect(libs.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalled();
       });
 
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and save the zip', async () => {
@@ -211,7 +211,7 @@ describe('ExportService', () => {
 
         // expects zip
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
-        expect(libs.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalled();
       });
 
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and not save the zip when zip fails', async () => {
@@ -246,7 +246,7 @@ describe('ExportService', () => {
 
         // expects zip
         expect(mockZipObj.file).toHaveBeenCalledTimes(2);
-        expect(libs.saveAs).toHaveBeenCalled();
+        expect(lib.saveAs).toHaveBeenCalled();
       });
     });
 

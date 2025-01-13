@@ -108,7 +108,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     stateService = MockService(StateService, {
       currentAnnotation$: of({ id: '12345' } as AnnotationGroup),
-      featureAutomaticFittings$: of(false),
       selectedDrawing$: of({} as Drawing),
       selectedEstimateId$: of('1234'),
       currentAnnotationLinkedQty$: of({} as Quantities),
@@ -410,7 +409,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       describe('Automatic fittings', () => {
         beforeEach(() => {
-          stateService.featureAutomaticFittings$ = of(true);
           fixture.detectChanges();
         });
 

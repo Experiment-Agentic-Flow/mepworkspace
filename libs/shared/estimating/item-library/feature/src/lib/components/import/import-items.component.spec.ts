@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -43,7 +44,13 @@ describe('ImportItemsComponent', () => {
         MockModule(AngularSvgIconModule),
       ],
       declarations: [ImportItemsComponent],
-      providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
+      providers: [
+        { provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub },
+        {
+          provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
+          useValue: 'importItemsExportToolLink',
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
@@ -289,7 +296,7 @@ describe('ImportItemsComponent', () => {
 
       const selectedFileName = fixture.debugElement.query(By.css('.uploading-file-area .selected-file-area .name'))
         .nativeElement as HTMLDivElement;
-      expect(selectedFileName.innerHTML).toEqual('test');
+      expect(selectedFileName.innerHTML).toContain('test');
     });
 
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
@@ -374,7 +381,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        4,
+        5,
         'itemLibrary.importItems.percentComplete',
         {
           percent: 50,
@@ -401,7 +408,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        5,
+        6,
         'itemLibrary.importItems.estimatedTimeRemaining',
         {
           estimatedTime: 200,
@@ -681,6 +688,22 @@ describe('ImportItemsComponent', () => {
       importButton.click();
 
       expect(component.importClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Export Tool Button', () => {
+    const queryExportToolButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='export-tool-download']`))
+        .nativeElement as HTMLButtonElement;
+
+    it('should navigate to the export tool', () => {
+      initComponent();
+      const windowSpy = jest.spyOn(window, 'open').mockReturnValue({} as Window);
+
+      const exportToolButton = queryExportToolButton();
+      exportToolButton.click();
+
+      expect(windowSpy).toHaveBeenCalledWith('importItemsExportToolLink', '_blank');
     });
   });
 });

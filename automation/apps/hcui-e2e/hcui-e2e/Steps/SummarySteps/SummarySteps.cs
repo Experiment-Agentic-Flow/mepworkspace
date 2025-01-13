@@ -458,12 +458,25 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid is displayed with no Item Type grouping header")]
     public void ThenTheSummaryGridIsDisplayedWithNoItemTypeGroupingHeader()
     {
-      {
         Assert.True(_summaryPage.IsItemTypeFilterInvisible());
         Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
         var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
         _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
       }
+
+    [Then(@"items added to typicals exist in Summary grid")]
+    public void ThenItemsAddedToTypicalsExistInSummaryGrid()
+    {
+      var _libraryItems = new List<EstimateLineItemData>() { summaryDataList[2], summaryDataList[3]};
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("Typical Items", _libraryItems);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"items added to typicals does not exist in Summary grid")]
+    public void ThenItemsAddedToTypicalsDoesNotExistInSummaryGrid()
+    {
+      Assert.Equal(0, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

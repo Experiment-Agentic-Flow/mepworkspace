@@ -8,7 +8,7 @@ import { TradePieceListCheckBox, TradePieceListSidePanelComponent } from "./trad
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
 import { LabEqTradeDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { Key } from "@grapecity/wijmo";
+import { Key } from "@mescius/wijmo";
 
 describe(TradePieceListSidePanelComponent.name, () => {
   let component: TradePieceListSidePanelComponent;
