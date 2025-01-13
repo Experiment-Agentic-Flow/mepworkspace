@@ -27,9 +27,9 @@ export const environment = {
   //laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units',
   wbsURI: 'https://dev-services.trimbleplatform.ninja/workbreakdowns',
-  formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas',
+  formulaEngineURI: 'https://localhost:56517/formulas', //'https://dev-services.trimbleplatform.ninja/formulas', // 'https://localhost:56517/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
-  estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
+  estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem', // 'https://localhost:49791/constructestimateitem',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   get drawingCompareSettings() {
     return {
@@ -48,11 +48,9 @@ export const environment = {
   // costLibraryURI: 'http://localhost:38035/costlibraries',
   // unitURI: "http://localhost:49991/units",
   // wbsURI: "http://localhost:49791/workbreakdowns",
-  //formulaEngineURI: "http://localhost:56517/formulas",
   //estimateTotalsURI:"http://localhost:55043/estimatetotals",
   //takeoffURI: "http://localhost:49792/takeoffs/v2/takeoff",
   //batchTakeoffURI: "http://localhost:49792/takeoffs/v2/batchtakeoff",
-  //estimateItemURI: 'http://localhost:49791/constructestimateitem',
   //laborEquipDatabasesURI: 'https://localhost:30402/ratestable',
   //laborEquipTradesURI: 'https://localhost:30402/ratestable',
 
