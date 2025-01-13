@@ -21,6 +21,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
@@ -57,6 +58,7 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
+  displayCanvasTooltip$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.displayCanvasTooltip));
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -482,7 +484,9 @@ export class SharedGraphicalTakeoffFacade {
 
   downloadActiveDrawing() {
     const annotationsInActiveDrawing = this.areAnnotationsHidden() ? undefined : this.loadedAnnotations();
-    this.store.dispatch(SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: annotationsInActiveDrawing }));
+    this.store.dispatch(
+      SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: annotationsInActiveDrawing })
+    );
   }
 
   measurementSummary() {
@@ -506,5 +510,9 @@ export class SharedGraphicalTakeoffFacade {
 
   setNextDrawingViewport(nextDrawingViewport: DrawingViewport) {
     this.store.dispatch(SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport }));
+  }
+
+  displayCanvasTooltip(tooltipInfo: CanvasTooltipInfo) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.displayCanvasTooltip(tooltipInfo));
   }
 }

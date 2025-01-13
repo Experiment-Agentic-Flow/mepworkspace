@@ -25,7 +25,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
-  defaultKnownLength
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -62,8 +62,9 @@ import {
   CanvasCallback,
   CanvasCommand,
   CanvasToolSource,
+  CanvasTooltipInfo,
   LinkType,
-  patternSearchToolName
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -71,7 +72,7 @@ import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -405,6 +406,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       if (multiPageRunInfo && !this.showDrawingsPanel) {
         this.drawingTab.toggleMenu();
       }
+    });
+
+    this.sharedGraphicalTakeoffFacade.displayCanvasTooltip$.pipe(takeUntilDestroyed()).subscribe((tooltipInfo) => {
+      this.toggleHoverPanel(tooltipInfo);
     });
   }
 
@@ -871,9 +876,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
         break;
-      case CANVAS_CALLBACK_NAME.displayTooltipCallBack:
-        this.toggleHoverPanel(event.data.tooltipInfo);
-        break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
           cannotDeleteMultiDrawingLinkCallback: () => {
@@ -1039,31 +1041,31 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  private toggleHoverPanel(event) {
+  private toggleHoverPanel(info: CanvasTooltipInfo) {
     this.displayHoverPanel = false;
     this.hoverInfo = null;
 
-    if (event.display) {
+    if (info?.display) {
       this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
-        if (event.object.groupType === AnnotationGroupType.linkedView) {
-          if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
+        if (info.groupType === AnnotationGroupType.linkedView) {
+          if (!info.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }
 
-          hoverInfo = { linkedView: { ...event.object.linkedView } };
+          hoverInfo = { linkedView: { ...info.linkedView } };
           const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
           hoverInfo.linkedView.linkDrawingName = drawing?.name;
         } else {
-          hoverInfo = { multiDrawingLink: { ...event.object.multiDrawingLink } };
+          hoverInfo = { multiDrawingLink: { ...info.multiDrawingLink } };
           const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
           hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
         }
 
         this.displayHoverPanel = true;
         this.hoverInfo = hoverInfo;
-        this.hoverPanelPosition.left = event.coords.x + 'px';
-        this.hoverPanelPosition.top = event.coords.y + 'px';
+        this.hoverPanelPosition.left = info.coords.x + 'px';
+        this.hoverPanelPosition.top = info.coords.y + 'px';
       });
     }
   }
