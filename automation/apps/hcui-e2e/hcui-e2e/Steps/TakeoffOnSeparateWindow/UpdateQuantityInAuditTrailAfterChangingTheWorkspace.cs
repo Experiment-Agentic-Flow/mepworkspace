@@ -135,19 +135,19 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the changed workspace scale")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheChangedWorkspaceScale()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[58], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[61], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the drawing scale")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheDrawingScale()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[59], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[62], 0, false);
     }
 
     [Then(@"the length based Trade Service item is updated in the Audit Trail using the workspace scale")]
     public void ThenTheLengthBasedTradeServiceItemIsUpdatedInTheAuditTrailUsingTheWorkspaceScale()
     {
-      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[60], 0, false);
+      _workspaceHelper.VerifyAuditTrail(_scenarioRegionIndustry, contentData[63], 0, false);
     }
 
     public void CreateAProjectEstimateAndUploadADrawing()
