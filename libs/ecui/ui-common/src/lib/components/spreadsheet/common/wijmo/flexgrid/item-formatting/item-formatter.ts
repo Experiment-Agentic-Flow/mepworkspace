@@ -1,5 +1,5 @@
 ﻿// import { ItemFormatterCollection } from './ItemFormatterCollection'
-// import { CellType, FlexGrid, FormatItemEventArgs } from '@grapecity/wijmo.grid'
+// import { CellType, FlexGrid, FormatItemEventArgs } from '@mescius/wijmo.grid'
 
 // export abstract class ItemFormatter {
 

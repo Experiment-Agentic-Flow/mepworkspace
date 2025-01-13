@@ -39,8 +39,6 @@ describe('SummaryComponent', () => {
     });
 
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      featureTruEstDevTopazPriceUpdateMock$: of(false),
-      featureCalculationsStateMachine$: of(false),
       getFlagStatus: () => signal(false),
     });
 
@@ -171,8 +169,7 @@ describe('SummaryComponent', () => {
       stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(acceptMockUpdatePrices));
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -323,7 +320,6 @@ describe('SummaryComponent', () => {
       );
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureCalculationsStateMachine$ = of(true);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {

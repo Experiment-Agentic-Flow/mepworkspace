@@ -1,6 +1,9 @@
 {
   "toolbar": {
-    "showHideColumns": "Afficher ou masquer les colonnes"
+    "showHideColumns": "Afficher ou masquer les colonnes",
+    "columnPicker": {
+      "itemRequired": "Cet élément est obligatoire et ne peut être masqué."
+    }
   },
   "grouping": {
     "groupings": "Groupements",

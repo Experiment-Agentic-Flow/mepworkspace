@@ -10,9 +10,15 @@ import { take } from 'rxjs/operators';
 import { EstimateWbsGuard } from './estimate-wbs.guard';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Estimates Wbs Guard', () => {
   let subject: EstimateWbsGuard;
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(() => {
     const estimatesFacadeStub = <any>{};
@@ -39,9 +45,6 @@ describe('Estimates Wbs Guard', () => {
       get companySettings$() {
         return of(companySettings);
       },
-      get featureHvacIndustry$() {
-        return of([true]);
-      },
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
@@ -57,6 +60,7 @@ describe('Estimates Wbs Guard', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
         { provide: Router, useFactory: () => routerStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     });
 
@@ -77,7 +81,7 @@ describe('Estimates Wbs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        redirectTo: 'estimates',
+        redirectTo: 'estimates-fake',
       },
     };
 
@@ -93,7 +97,7 @@ describe('Estimates Wbs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateWbsGuard: { redirectTo: 'estimates' },
+        estimateWbsGuard: { redirectTo: 'estimates-fake' },
       },
     };
 
@@ -105,6 +109,7 @@ describe('Estimates Wbs Guard', () => {
 
   [{ hvac: true }, { hvac: false }].forEach((featureEnabled) =>
     it('should activate, when estimate not contain company wbs', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const region = 'UK';
       const companyCategories = [
         <WbsTreeResponse>{
@@ -135,7 +140,7 @@ describe('Estimates Wbs Guard', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-      jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(featureEnabled.hvac));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(featureEnabled.hvac));
 
       const wbsFacade = TestBed.inject(WbsFacade);
       jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -159,7 +164,7 @@ describe('Estimates Wbs Guard', () => {
 
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: 'estimates' },
+          estimateWbsGuard: { redirectTo: 'estimates-fake' },
         },
       };
 
@@ -171,6 +176,7 @@ describe('Estimates Wbs Guard', () => {
 
   [true, false].forEach((hvacEnabled) =>
     it('should redirect, when estimate contain company wbs', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const region = 'UK';
       const companyCategories = [
         <WbsTreeResponse>{
@@ -201,7 +207,7 @@ describe('Estimates Wbs Guard', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-      jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(hvacEnabled));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
       jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -225,7 +231,7 @@ describe('Estimates Wbs Guard', () => {
       const expected$ = hot('d|', { d: 'test/test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: 'estimates' },
+          estimateWbsGuard: { redirectTo: 'estimates-fake' },
         },
       };
 

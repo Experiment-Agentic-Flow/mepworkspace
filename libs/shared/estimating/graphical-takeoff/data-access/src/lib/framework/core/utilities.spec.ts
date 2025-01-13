@@ -206,7 +206,7 @@ describe('Utilities', () => {
         });
       });
 
-      it(`should display decoration(s) for annotation with type="line", groupType="connectedLine"`, function () {
+      it(`should display decoration(s) for non-isometric length takeoff line`, function () {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
 
@@ -215,6 +215,21 @@ describe('Utilities', () => {
 
         expect(connectedLine.updateDecorations).toHaveBeenCalled();
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
+
+        expect(annotationsByGroup).toEqual([connectedLine]);
+      });
+
+      it('should not display decoration(s) for isometric length takeoff line', () => {
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'gid', {
+          isIsometric: true,
+        })[1];
+        jest.spyOn(Selector, 'getObjectGroup').mockImplementation(() => [connectedLine]);
+
+        const utilities = TestBed.inject(Utilities);
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
+
+        expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
+        expect(connectedLine.showDecorations).not.toHaveBeenCalled();
 
         expect(annotationsByGroup).toEqual([connectedLine]);
       });

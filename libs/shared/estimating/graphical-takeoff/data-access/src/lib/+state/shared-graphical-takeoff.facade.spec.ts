@@ -19,12 +19,17 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  CancelRunData,
+  TakeoffInProgress,
+  WorkspaceToCreate,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   MODES,
   MultiPageRunInfo,
+  PendingCalibrationScale,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -35,7 +40,6 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 
 describe('SharedGraphicalTakeoffFacade', () => {
@@ -663,16 +667,23 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('setPendingCalibration', () => {
-    it('should dispatch action to set pending calibration', () => {
+  describe('setPendingCalibrationScale', () => {
+    it('should dispatch action to set the pending calibration scale', () => {
+      const pendingCalibrationScale = {
+        drawingUoM: {
+          isMetric: false,
+        },
+        drawingLength: 12.34,
+      } as PendingCalibrationScale;
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-      const calibration = { drawingId: 'drawingId' } as PendingCalibration;
 
-      subject.setPendingCalibration({ drawingId: 'drawingId' });
+      subject.setPendingCalibrationScale(pendingCalibrationScale);
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.setPendingCalibration({ calibration }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.setPendingCalibrationScale({ pendingCalibrationScale })
+      );
     });
   });
 
@@ -1215,6 +1226,27 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('setWorkspaceToCreate', () => {
+    it('should set the workspace to create', () => {
+      const data = {} as WorkspaceToCreate;
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.setWorkspaceToCreate(data);
+
+      expect(subject.workspaceToCreate()).toEqual(data);
+    });
+  });
+
+  describe('resetWorkspaceToCreate', () => {
+    it('should reset the workspace to create', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.resetWorkspaceToCreate();
+
+      expect(subject.workspaceToCreate()).toEqual(undefined);
+    });
+  });
+
   describe('isIsometric', () => {
     it('should return false for non-iso scale', () => {
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
@@ -1501,6 +1533,61 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.nextDrawingViewport({ nextDrawingViewport })
       );
+    });
+  });
+  describe('renameCurrentDrawing()', () => {
+    it('should dispatch action to rename current drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.renameCurrentDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.renameCurrentDrawing());
+    });
+  });
+
+  describe('downloadActiveDrawing()', () => {
+    it('should dispatch action to download active drawing with ungrouped annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      jest.spyOn(facade, 'areAnnotationsHidden').mockImplementation(() => false);
+      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => [{ id: '1' }] as UngroupedAnnotation[]);
+
+      facade.downloadActiveDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: [{ id: '1' }] as UngroupedAnnotation[]}));
+    });
+
+    it('should dispatch action to download active drawing with ungrouped annotations', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      jest.spyOn(facade, 'areAnnotationsHidden').mockImplementation(() => true);
+      jest.spyOn(facade, 'loadedAnnotations').mockImplementation(() => [{ id: '1' }] as UngroupedAnnotation[]);
+
+      facade.downloadActiveDrawing();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing(undefined));
+    });
+  });
+
+  describe('measurementSummary()', () => {
+    it('should dispatch action measurementSummary', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.measurementSummary();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.measurementSummary());
     });
   });
 });
