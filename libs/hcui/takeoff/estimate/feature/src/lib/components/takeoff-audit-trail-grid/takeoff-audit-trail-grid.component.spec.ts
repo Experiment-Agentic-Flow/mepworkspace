@@ -1276,7 +1276,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('duplicate audit trail item button', () => {
     [
-      {        
+      {
         emptySelection: true,
         multipleRowsWithoutTypical: false,
         multipleRowsWithTypical: true,
@@ -1284,8 +1284,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         singleRowTypical: true,
       },
     ].forEach((testcase) => {
-      it('should be enable or disable according to selection', () => {       
-
+      it('should be enable or disable according to selection', () => {
         initComponent();
 
         const disabledStates = [];
@@ -1382,7 +1381,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-     
+
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1430,7 +1429,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: mockData,
         },
       });
-      
+
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -1655,6 +1654,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
           return signal(false);
         }
+        return signal(false);
       });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -3300,11 +3300,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should enable editAssemblyOrTypical if grid row selected, is typical, hasGraphicalTakeoff is true and isTypicalsGraphicalTakeoff enabled', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true); // de ce am nevoie de asta ???
+      stateService.isTypicalsEnabled$ = of(true);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
           return signal(true);
         }
+        return signal(true);
       });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
