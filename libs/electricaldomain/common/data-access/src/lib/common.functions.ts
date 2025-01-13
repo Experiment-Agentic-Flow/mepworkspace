@@ -315,7 +315,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
 export function convertRegulationToRegAuth (regulation: Regulation | null | undefined): RegulatoryAuthority {
 
   const reg = regulation ?? DefaultRegulation;
-  switch (regulation) {
+  switch (reg) {
     case Regulation.Uk:
       return RegulatoryAuthority.UK;
     case Regulation.UkAmendment2:
