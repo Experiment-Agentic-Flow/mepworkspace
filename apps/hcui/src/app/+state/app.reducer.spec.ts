@@ -1,0 +1,52 @@
+import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { clearState } from './app.reducer';
+
+describe('App Reducer', () => {
+  describe('clearState', () => {
+    it('should set the state keys to undefined if the actionType is CLEAR_TOKEN', () => {
+      const result = {
+        mepauthenticate: undefined,
+        ipAddress: undefined,
+        terms: undefined,
+        workBreakdownStructures: undefined,
+        orchestration: undefined,
+        estimateTakeoff: undefined,
+        scales: undefined,
+        symbolPoints: undefined,
+        userSettings: undefined,
+        styles: undefined,
+        projects: undefined,
+        layers: undefined,
+      };
+
+      const reducer = (state, action) => {
+        expect(action).toEqual({
+          type: MepAuthenticateActionTypes.CLEAR_TOKEN,
+        });
+        expect(state).toEqual(jasmine.objectContaining(result));
+      };
+
+      const originalState = {
+        mepauthenticate: true,
+        ipAddress: true,
+        terms: true,
+        workBreakdownStructures: true,
+        orchestration: true,
+        estimateTakeoff: true,
+        scales: true,
+        symbolPoints: true,
+        userSettings: true,
+        styles: true,
+        projects: true,
+        layers: true,
+      };
+
+      const action = {
+        type: MepAuthenticateActionTypes.CLEAR_TOKEN,
+      };
+      const returnedMethod = clearState(reducer);
+
+      returnedMethod(originalState, action);
+    });
+  });
+});
