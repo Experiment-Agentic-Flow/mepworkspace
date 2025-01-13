@@ -32,11 +32,11 @@
                     />
             </div>
             @if (validateLocalDemandThresholdModel(localDemandThresholdModel, dbDiversity.setting.demandThreshold.localDemandThreshold, isLocalDemandThresholdValid, true, true)) {
-                @if (localDemandThresholdModel.errors?.['required']) {
-                    <div class="sub-text error">{{t('distributionboard.errors.required')}}</div>
+                @if (localDemandThresholdModel.errors?.['errorRequired']) {
+                    <div class="sub-text error">{{t('distributionboard.error.errorRequired')}}</div>
                 }
-                @if (localDemandThresholdModel.errors?.['notInteger']) {
-                    <div class="sub-text error">{{t('distributionboard.errors.notInteger')}}</div>
+                @if (localDemandThresholdModel.errors?.['errorNotInteger']) {
+                    <div class="sub-text error">{{t('distributionboard.error.errorNotInteger')}}</div>
                 }
                 @if (localDemandThresholdModel.invalid) {
                     <div class="sub-text error">{{

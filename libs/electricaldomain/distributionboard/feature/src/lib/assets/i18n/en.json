@@ -44,9 +44,5 @@
         "voltageDropReserve": "Voltage Drop Reserve",
         "percentage": "Percentage",
         "voltage": "Voltage"
-    },
-    "errors": {
-        "required": "A number is required.",
-        "notInteger": "The number must be an integer."
     }
 }

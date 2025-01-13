@@ -4,12 +4,6 @@
         "applyBtn": "Toepassen",
         "applyingState": "Aan het toepassen"
     },
-    "general": {
-        "errors": {
-            "required": "Er is een nummer vereist.",
-            "notInteger": "Het getal moet een geheel getal zijn."
-        }
-    },
     "navigation": {
         "overview": "Overzicht",
         "connectionAndVoltage": "Voedingsfrequentie & Spanning",
