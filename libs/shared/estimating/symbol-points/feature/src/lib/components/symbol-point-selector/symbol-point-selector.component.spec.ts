@@ -111,16 +111,18 @@ describe('SymbolPointSelectorComponent', () => {
       createComponent();
 
       component.ngOnChanges({
-        selectedAnnotation: {
+        selectedAnnotations: {
           previousValue: null,
-          currentValue: {
-            id: 'id_1',
-            pointText: 'Text',
-            radius: 5,
-            opacity: 0.7,
-            strokeWidth: 8,
-            circleStyle: CircleStyle.crossDiagonal,
-          } as Annotation,
+          currentValue: [
+            {
+              id: 'id_1',
+              pointText: 'Text',
+              radius: 5,
+              opacity: 0.7,
+              strokeWidth: 8,
+              circleStyle: CircleStyle.crossDiagonal,
+            } as Annotation,
+          ],
           firstChange: false,
           isFirstChange: () => false,
         },
@@ -137,17 +139,19 @@ describe('SymbolPointSelectorComponent', () => {
       createComponent();
 
       component.ngOnChanges({
-        selectedAnnotation: {
+        selectedAnnotations: {
           previousValue: null,
-          currentValue: {
-            id: 'id_1',
-            pointText: 'Text',
-            radius: 5,
-            opacity: 0.7,
-            strokeWidth: 8,
-            circleStyle: CircleStyle.symbolPoint,
-            symbolPointId: 'mock-symbol2',
-          } as Annotation,
+          currentValue: [
+            {
+              id: 'id_1',
+              pointText: 'Text',
+              radius: 5,
+              opacity: 0.7,
+              strokeWidth: 8,
+              circleStyle: CircleStyle.symbolPoint,
+              symbolPointId: 'mock-symbol2',
+            } as Annotation,
+          ],
           firstChange: false,
           isFirstChange: () => false,
         },
