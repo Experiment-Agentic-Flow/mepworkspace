@@ -1689,7 +1689,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should NOT be visible while isTypicalsGraphicalTakeoffEnabled is false and hasGraphicalTakeoff is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+          return signal(false);
+        }
+      });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = false;
@@ -3313,6 +3317,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       component.isAlive = true;
       component.hasGraphicalTakeoff = false;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'editAssemblyOrTypical'
+      );
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeTruthy();
+
+      buttonIsDisabled = false;
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ isAssembly: false, catalog: Catalog.Typical }],
+      });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should enable editAssemblyOrTypical if grid row selected, is typical, hasGraphicalTakeoff is true and isTypicalsGraphicalTakeoff enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true); // de ce am nevoie de asta ???
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+          return signal(true);
+        }
+      });
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      component.hasGraphicalTakeoff = true;
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
