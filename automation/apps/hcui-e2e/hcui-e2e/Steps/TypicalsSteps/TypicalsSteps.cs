@@ -1,9 +1,12 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Helpers.Typicals;
+using hcui_e2e.Model;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Typicals;
@@ -43,8 +46,11 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private EstimateWBSHelper _estimateWbsHelper;
     private NavigationMenuPage _navigationMenuPage;
     private AuditTrailHelper _auditTrailHelper;
+    private BreakdownFactoringHelper _breakdownFactoringHelper;
     string wbsAreaTag,wbsPhaseTag;
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper)
+    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
+
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -59,6 +65,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _estimateWbsHelper = estimateWbsHelper;
       _navigationMenuPage = navigationMenuPage;
       _auditTrailHelper = auditTrailHelper;
+      _breakdownFactoringHelper = breakdownFactoringHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       wbsAreaTag = _commonHelper.GenerateRandomValue();
@@ -177,7 +184,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Given(@"the estimator creates an estimate with items and typical")]
     public void GivenTheEstimatorCreatesAnEstimateWithItemsAndTypical()
     {
-      _commonHelper.CommonStepsToCreateEstimateWithItems();
+      _commonHelper.CommonStepsToCreateEstimateWithCustomAndLibraryItems();
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
       WhenTheEstimatorCreatesATypical();
     }
@@ -205,7 +212,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorDeletesATypical()
     {
       _auditTrailHelper.ClickAuditTrailAndWait();
-      _auditTrailHelper.DeleteItemFromAuditTrail(0);
+      _typicalsHelper.DeleteTypical(0);
     }
 
     [Then(@"deleted typical should not be displayed in audit trail grid")]
@@ -271,8 +278,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenItemsShouldBeDeletedFromEditTypicalDialog()
     {
       _typicalsPage.ClickEditTypicalIcon();
-      bool value = _typicalsPage.IsNoItemPlaceHolderDisplayed();
-      Assert.True(value);
+      Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -381,6 +387,27 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenTypicalAddedWithAssemblyShouldBeUpdatedInAuditTrailGrid()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[8], 0);
+    }
+
+    [Given(@"the estimator creates typical with name and wbs category")]
+    public void GivenTheEstimatorCreatesTypicalWithNameAndWbsCategory()
+    {
+      WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog();
+      _typicalsHelper.CreateTypicalWithNameWbsCategory(typicalsDataList[0]);
+    }
+
+    [Given(@"the estimator creates a typical with library items in an estimate")]
+    public void GivenTheEstimatorCreatesATypicalWithLibraryItemsInAnEstimate()
+    {
+      _commonHelper.CommonStepsToCreateEstimateAndTakeoffLibraryItemsInFullscreen();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0, wbsAreaTag);
+      WhenTheEstimatorCreatesATypical();
+    }
+
+    [Then(@"area workbreakdown values should be displayed correctly")]
+    public void ThenAreaWorkbreakdownValuesShouldBeDisplayedCorrectly()
+    {
+      _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag,closeoutDataList[5]);
     }
   }
 }

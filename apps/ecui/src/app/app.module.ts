@@ -20,10 +20,10 @@ import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransl
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+import { WjGridModule } from '@mescius/wijmo.angular2.grid';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 
-import * as wijmo from '@grapecity/wijmo';
+import * as wijmo from '@mescius/wijmo';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { SharedProjectsDataAccessModule } from '@hcworkspace/ecui/shared/projects/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/ecui/shared/projects/feature';

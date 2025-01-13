@@ -88,7 +88,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
     (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
     (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
     (toolsService.getModeTools as jest.Mock).mockReturnValue(modeTools);
-    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([{ id: 'drawingToolId' } as CanvasCommand]);
     (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({

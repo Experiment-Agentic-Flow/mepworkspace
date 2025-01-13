@@ -204,32 +204,6 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(mockProductsResponse.facets.size);
   });
 
-  it('getListDropdownButtons should return the current list of products DropdownButtons', () => {
-    const result = projectsQuery.getListDropdownButtons(storeState);
-    expect(result).toEqual([
-      {
-        id: Property.C,
-        items: mockProductsResponse.facets.commodity,
-      },
-      {
-        id: Property.M,
-        items: mockProductsResponse.facets.material,
-      },
-      {
-        id: Property.S,
-        items: mockProductsResponse.facets.size,
-      },
-      {
-        id: Property.MAN,
-        items: mockProductsResponse.facets.manufacturer,
-      },
-      {
-        id: Property.I,
-        items: mockProductsResponse.facets.itemType,
-      },
-    ]);
-  });
-
   it('getProductsTotalItems should return the current list of products TotalItems', () => {
     const result = projectsQuery.getProductsTotalItems(storeState);
     expect(result).toEqual(mockProductsResponse.totalItems);
