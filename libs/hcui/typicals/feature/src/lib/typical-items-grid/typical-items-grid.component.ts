@@ -255,19 +255,20 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
         ? store.load().then((items) => {
             const additionalKeys = (items as any)
               .filter(
-                (item) => validAnnotationGroupIds.includes(item.annotationGroupId) || selectedItems.includes(item)
+                (item) =>
+                  validAnnotationGroupIds.includes(item.annotationGroupId) ||
+                  selectedItems.some((selectedItem) => selectedItem.id === item.id)
               )
               .map((item) => item.id);
             selectedItemsIds.push(...additionalKeys);
           })
         : Promise.resolve((selectedItemsIds = selectedItems.map((item) => item.id)));
 
-    loadItems
-      .then(() => {
-        selectedItemsIds.map((key) => store.remove(key));
-        dataSource.reload();
-        this.onItemRemoved.emit(selectedItemsIds);
-      });
+    loadItems.then(() => {
+      selectedItemsIds.map((key) => store.remove(key));
+      dataSource.reload();
+      this.onItemRemoved.emit(selectedItemsIds);
+    });
   }
 
   private prepareGridToolBar() {
