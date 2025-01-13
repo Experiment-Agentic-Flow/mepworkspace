@@ -13,6 +13,7 @@
     "Labor": "1.540",
     "LaborUnit": "1",
     "Drawing": "SinglePage",
+    "Length": "",
     "Count": "2.00",
     "DiscountMultiplier": "1.000",
     "NetPrice": "778.81",
@@ -303,27 +304,28 @@
     "Supplier": "",
     "QuoteRequest": ""
   },
-  // 13 Length based assembly in audit trail after graphical takeoff with multiple drawings 
+  // 13 Length based assembly in audit trail after graphical takeoff with multiple drawings
   {
-      "ItemDescription": "2 x 3\" EB Duct Bank",
-      "CatalogNumber": "",
-      "MeasureType": "Length Based",
-      "Quantity": "15.08",
-      "Area": "",
-      "Size": "",
-      "Manufacturer": "",
-      "Price": "117.98",
-      "PriceUnit": "1",
-      "Labor": "0.084",
-      "LaborUnit": "1",
-      "Drawing": "MultiPageDrawing1",
-      "Length": "15.08",
-      "DiscountMultiplier": "1.000",
-      "NetPrice": "117.98",
-      "TotalPrice": "1,779.17",
-      "TotalLabor": "1.266",
-      "Origin": "Manual",
-      "Source": "Trimble Assemblies",
-      "Measure": "L"
-    }
+    "ItemDescription": "2 x 3\" EB Duct Bank",
+    "CatalogNumber": "",
+    "MeasureType": "Length Based",
+    "Quantity": "15.08",
+    "Area": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Price": "117.98",
+    "PriceUnit": "1",
+    "Labor": "0.084",
+    "LaborUnit": "1",
+    "Drawing": "MultiPageDrawing1",
+    "Length": "15.08",
+    "Count": "",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "117.98",
+    "TotalPrice": "1,779.17",
+    "TotalLabor": "1.266",
+    "Origin": "Manual",
+    "Source": "Trimble Assemblies",
+    "Measure": "L"
+  }
 ]

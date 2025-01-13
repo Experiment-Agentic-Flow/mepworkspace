@@ -53,7 +53,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     {
       _waitHelper.PowerNap();
       var _lengthAndCountAssembly = new List<EstimateLineItemData>() { auditTrailDataList[13], assemblyData[6] };
-      _auditTrailHelper.VerifyMultipleDuplicateRowsWithEditedLengthAndCount(_lengthAndCountAssembly);
+      _auditTrailHelper.VerifyMultipleDuplicateRows(_lengthAndCountAssembly);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -62,7 +62,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     {
       _waitHelper.PowerNap();
       var _lengthBasedAssembly = new List<EstimateLineItemData>() { auditTrailDataList[12], assemblyData[13] };
-      _auditTrailHelper.VerifyMultipleDuplicateRowsWithEditedLengthAndDrawing(_lengthBasedAssembly);
+      _auditTrailHelper.VerifyMultipleDuplicateRows(_lengthBasedAssembly);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -71,7 +71,7 @@ namespace hcui_e2e.Steps.DuplicateRowAuditTrailSteps
     {
       _waitHelper.PowerNap();
       var _countBasedAssembly = new List<EstimateLineItemData>() { auditTrailDataList[11], assemblyData[0] };
-      _auditTrailHelper.VerifyMultipleDuplicateRowsWithEditedCountAndWbs(_countBasedAssembly);
+      _auditTrailHelper.VerifyMultipleDuplicateRows(_countBasedAssembly);
       _projectHelper.DeleteAllProjects();
     }
 
