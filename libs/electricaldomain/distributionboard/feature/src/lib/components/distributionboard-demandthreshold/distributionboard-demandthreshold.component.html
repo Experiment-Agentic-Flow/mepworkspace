@@ -20,7 +20,7 @@
             
             @let isLocalDemandThresholdValid = checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbDiversity.opts.demandThreshold.localDemandThreshold);
 
-            <div class="input-container medium" [ngClass]="{'error': localDemandThresholdModel.touched && !isLocalDemandThresholdValid}">
+            <div class="input-container medium" [ngClass]="{'error': !isLocalDemandThresholdValid}">
                 <input id="localDemandThreshold"
                     name="localDemandThreshold"
                     type="number"

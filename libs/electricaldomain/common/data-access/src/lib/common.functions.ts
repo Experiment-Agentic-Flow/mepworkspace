@@ -46,12 +46,12 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
-  if (isNaN(value)) {
+export const isNumberValid = (value: number | null, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if(!isNumber(value)){
     return false;
   }
 
-  if(!isNumber(value)){
+  if (isNaN(value)) {
     return false;
   }
 

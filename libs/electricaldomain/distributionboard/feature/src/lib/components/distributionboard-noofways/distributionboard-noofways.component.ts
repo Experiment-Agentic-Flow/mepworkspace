@@ -33,8 +33,6 @@ export class DistributionboardNoofwaysComponent {
 
   isNoOfWaysValid(noOfWays: number | null, numberOfWaysOptions: NumberOptions): boolean {
 
-    if (noOfWays === null) { return false }
-
     return isNumberValid(noOfWays, numberOfWaysOptions, false);
   }
 
