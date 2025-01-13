@@ -66,5 +66,8 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Set Split Mode': props<{ isSplit: boolean }>(),
     'Calculate Canvas View Port': emptyProps(),
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
+    'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Measurement Summary': emptyProps(),
+    'Rename Current Drawing': emptyProps(),
   },
 });

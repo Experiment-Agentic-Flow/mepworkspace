@@ -5,7 +5,10 @@ import { AppAction, AppActionTypes } from './app.actions';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ESTIMATEITEMS_FEATURE_KEY, ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DRAWINGS_FEATURE_KEY,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -60,13 +63,12 @@ export class ClearToken implements Action {
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
+    const commonKeys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       COSTLIBRARIES_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       ESTIMATES_FEATURE_KEY,
-      DRAWINGS_FEATURE_KEY,
       SCALES_FEATURE_KEY,
       SYMBOL_POINTS_FEATURE_KEY,
       USER_SETTINGS_FEATURE_KEY,
@@ -75,12 +77,14 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       TERMS_FEATURE_KEY,
       ESTIMATEITEMS_FEATURE_KEY,
       UNITS_FEATURE_KEY,
-      ANNOTATIONS_FEATURE_KEY,
       LABEQDBS_FEATURE_KEY,
-      FEATURE_FLAGS_FEATURE_KEY
+      FEATURE_FLAGS_FEATURE_KEY,
     ];
 
-    if (action.type === STORAGE && keys.includes(action.payload)) {
+    const featureKeys = [...commonKeys, , DRAWINGS_FEATURE_KEY];
+    const localStorageSyncKeys = [...commonKeys, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
+
+    if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, true);
       return { ...state, ...rehydratedState };
     }
@@ -90,10 +94,10 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     }
 
     return localStorageSync({
-      keys,
+      keys: localStorageSyncKeys,
       rehydrate: true,
       removeOnUndefined: true,
-      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
+      syncCondition: (nextState) => featureKeys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }

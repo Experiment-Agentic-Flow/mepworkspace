@@ -36,7 +36,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@grapecity/wijmo.input';
+import { Menu } from '@mescius/wijmo.input';
 import {
   WbsDto,
   WbsTypeClients,

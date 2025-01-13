@@ -6,6 +6,7 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
@@ -148,8 +149,9 @@ namespace hcui_e2e.Hooks
     public void Cleanup()
     {
       var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
 
-      if (scenarioRegionIndustry == "USPro")
+      if (scenarioRegionIndustry == "USPro" && myContent != "Item Library-Trade Service")
       {
         _assemblyBuilderHelper.HandleCloseModalIfVisible();
         _commonHelper.CommonStepsAfterTakeoffAssemblyLibrary();
@@ -158,17 +160,29 @@ namespace hcui_e2e.Hooks
         _commonHelper.SelectMenuFromMyContent("Item Library");
         _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       }
+      if (scenarioRegionIndustry == "USPro" && myContent == "Item Library-Trade Service")
+      {
+        _commonHelper.CommonStepsAfterTakeoffAssemblyLibrary();
+        _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+        _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
+      }
     }
 
     [AfterScenario]
     public void CleanupItemLibraryTradeService()
     {
       var myContent = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(1).Value?.ToString();
+      var typeOfItem = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().ElementAtOrDefault(2).Value?.ToString();
 
-      if (myContent == "Item Library-Trade Service")
+      if (myContent == "Item Library-Trade Service" && typeOfItem == "Trade Service")
       {
         _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
         _commonHelper.CommonStepsAfterTakeoffItemLibraryTradeService();
+      }
+      if (myContent == "Item Library-Trade Service" && typeOfItem == "Trimble Assembly")
+      {
+        _commonHelper.SelectMenuFromMyContent("Item Library-Trade Service");
+        _commonHelper.CommonStepsAfterTakeoffTrimbleAssembly();
       }
     }
 

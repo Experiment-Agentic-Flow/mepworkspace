@@ -1,5 +1,5 @@
 [
-  // [0] Create Typicals 
+  // [0] Create Typicals
   {
     "TypicalName": "Typical1",
     "ItemDescription": "Typical1",
@@ -178,13 +178,13 @@
     "Quantity": "5",
     "Length": "",
     "Count": "5.00",
-    "Price": "7,997.76",
+    "Price": "8,056.84",
     "DiscountMultiplier": "",
-    "NetPrice": "7,997.76",
+    "NetPrice": "8,056.84",
     "PriceUnit": "",
     "Labor": "19.947",
     "LaborUnit": "",
-    "TotalPrice": "39,988.80",
+    "TotalPrice": "40,284.20",
     "TotalLabor": "99.736",
     "Origin": "Manual",
     "Source": "Typical"
@@ -205,13 +205,13 @@
     "Quantity": "6",
     "Length": "",
     "Count": "6.00",
-    "Price": "1,389.44",
+    "Price": "1,448.51",
     "DiscountMultiplier": "",
-    "NetPrice": "1,389.44",
+    "NetPrice": "1,448.51",
     "PriceUnit": "",
     "Labor": "5.387",
     "LaborUnit": "",
-    "TotalPrice": "8,336.61",
+    "TotalPrice": "8,691.08",
     "TotalLabor": "32.323",
     "Origin": "Manual",
     "Source": "Typical"
@@ -232,13 +232,13 @@
     "Quantity": "4",
     "Length": "",
     "Count": "4.00",
-    "Price": "9,177.58",
+    "Price": "9,236.65",
     "DiscountMultiplier": "",
-    "NetPrice": "9,177.58",
+    "NetPrice": "9,236.65",
     "PriceUnit": "",
     "Labor": "20.787",
     "LaborUnit": "",
-    "TotalPrice": "36,710.30",
+    "TotalPrice": "36,946.62",
     "TotalLabor": "83.149",
     "Origin": "Manual",
     "Source": "Typical"
