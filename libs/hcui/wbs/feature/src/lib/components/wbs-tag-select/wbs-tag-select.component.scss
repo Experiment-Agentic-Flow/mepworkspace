@@ -2,13 +2,10 @@
 
 :host ::ng-deep {
   .ng-select-container {
-    padding: $spacing-01 $spacing-02 !important;
-    border-radius: 4px;
-    border: 1px solid $col_neutral_gray_6;
-
     margin-bottom: 14px;
   }
-  .ng-select-container .ng-value-container {
-    padding: 2px;
+
+  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+    background-color: $col_blue_pale ;
   }
 }

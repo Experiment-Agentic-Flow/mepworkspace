@@ -3,6 +3,7 @@ import { mockRequisitions } from '../assets/constants/mock-requisition-items.con
 import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
 import { getRequisitionsState, requisitionsQuery } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Requisitions Selectors', () => {
   let storeState: {
@@ -31,6 +32,7 @@ describe('Requisitions Selectors', () => {
         requisitionBreadcrumbs: mockBreadcrumbs,
         selectedRequisitionId: mockedRequisitionId,
         selectedRequisitionDetails: mockRequisitions[0],
+        activeTabId: requisitionTabsConst.Submitted.id,
       },
     };
   });
@@ -42,6 +44,7 @@ describe('Requisitions Selectors', () => {
         requisitionBreadcrumbs: mockBreadcrumbs,
         selectedRequisitionId: mockedRequisitionId,
         selectedRequisitionDetails: mockRequisitions[0],
+        activeTabId: null,
       };
       const state = {
         [REQUISITIONS_FEATURE_KEY]: mockRequisitionsState,
@@ -69,5 +72,10 @@ describe('Requisitions Selectors', () => {
   it('getRequisitionDetails should return of the selected requisition', () => {
     const result = requisitionsQuery.getRequisitionDetails(storeState);
     expect(result).toEqual(mockRequisitions[0]);
+  });
+
+  it('getActiveTabId should return requisition active tab id', () => {
+    const result = requisitionsQuery.getActiveTabId(storeState);
+    expect(result).toEqual(requisitionTabsConst.Submitted.id);
   });
 });

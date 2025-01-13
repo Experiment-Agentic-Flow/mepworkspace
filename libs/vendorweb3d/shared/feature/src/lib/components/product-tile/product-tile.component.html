@@ -21,11 +21,22 @@
             {{ item.data.description }}
           </span>
         </dx-tooltip>
-        
+
       </div>
       <div class="product-image">
         <ng-container *ngIf="item.data.image; else emptyImage">
-          <img [src]="item.data.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="Product Image" />
+
+          <ng-container *ngIf="!isProductImageLoaded">
+            <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
+          </ng-container>
+
+          <ng-container>
+            <img [src]="item.data.image"
+                 appImageFallback="{{ DEFAULT_IMAGE }}"
+                 alt="Product Image"
+                 [ngClass]="{'hide-image': !isProductImageLoaded}"
+                 (load)="isProductImageLoaded = true" />
+          </ng-container>
         </ng-container>
 
         <ng-template #emptyImage>

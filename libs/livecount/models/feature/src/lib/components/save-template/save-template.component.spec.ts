@@ -4,19 +4,23 @@ import { DialogRef } from '@ngneat/dialog';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('SaveTemplateComponent', () => {
   let component: SaveTemplateComponent;
   let fixture: ComponentFixture<SaveTemplateComponent>;
-  let dialogRefSpy: jasmine.SpyObj<DialogRef>;
+  let dialogRefSpy: jest.Mocked<Partial<DialogRef>>;
 
   beforeEach(async () => {
-    dialogRefSpy = jasmine.createSpyObj('DialogRef', ['close']);
+    dialogRefSpy = {
+      'close': jest.fn()
+    };
 
     await TestBed.configureTestingModule({
       declarations: [SaveTemplateComponent],
       imports: [CommonModule, FormsModule],
       providers: [{ provide: DialogRef, useValue: dialogRefSpy }],
+      schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
 

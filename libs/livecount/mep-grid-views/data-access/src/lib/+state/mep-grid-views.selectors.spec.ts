@@ -1,17 +1,17 @@
+import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { MepGridViewsPartialState, initialMepGridViewsState } from './mep-grid-views.reducer';
-import { isPopupVisible, getViews, getSelectedView, getSelectedViewGridConfig, getIsApplicationSettingsGroupExists, isGridViewUpdated, getDeletedView } from './mep-grid-views.selectors';
+import { isPopupVisible, getViews, getSelectedView, getSelectedViewGridConfig, getIsApplicationSettingsGroupExists, isGridViewUpdated, getViewById } from './mep-grid-views.selectors';
 
 describe('MepGridViews Selectors', () => {
   let state: MepGridViewsPartialState;
+  const view1: View = { id: '1', name: 'View 1', gridConfig: { columns: [], filters: [] } };
+  const view2: View = { id: '2', name: 'View 2', gridConfig: { columns: [], filters: [] } };
 
   beforeEach(() => {
     state = {
       mepGridViews:{
         ...initialMepGridViewsState,
-        views: [
-          { id: '1', name: 'View 1', gridConfig: { columns: [], filters: [] } },
-          { id: '2', name: 'View 2', gridConfig: { columns: [], filters: [] } },
-        ],
+        views: [ view1, view2 ],
         selectedView: { id: '1', name: 'View 1', gridConfig: { columns: [], filters: [] } },
         createViewPopupVisible: false,
         isApplicationSettingsGroupExists: true,
@@ -50,8 +50,8 @@ describe('MepGridViews Selectors', () => {
     expect(result).toBeFalsy();
   });
 
-  it('should select getDeletedView', () => {
-    const result = getDeletedView(state);
-    expect(result).toEqual(state.mepGridViews.deletedView);
+  it('getViewById should return the expected view', () => {
+    const selector = getViewById(view2.id);
+    expect(selector(state)).toEqual(view2);
   });
 });

@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/shared/util/breadcrumbs/src/test.ts",
         "tsConfig": "libs/hcui/shared/util/breadcrumbs/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js"
+        "jestConfig": "libs/hcui/shared/util/breadcrumbs/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-shared-util-breadcrumbs"]
     }

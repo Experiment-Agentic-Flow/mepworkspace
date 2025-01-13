@@ -8,6 +8,7 @@ import { RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { RequisitionsPartialState } from './requisitions.reducer';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 describe('SxmobileRequisitionsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -130,6 +131,18 @@ describe('SxmobileRequisitionsFacade', () => {
       requisitionsFacade.resetRequisitionDetails();
 
       expect(store.dispatch).toHaveBeenCalledWith(RequisitionsActions.resetRequisitionDetails());
+    });
+  });
+
+  describe('setActiveTabId', () => {
+    it('should dispatch a setActiveTabId action', () => {
+      const requisitionsFacade = TestBed.inject(SxmobileRequisitionsFacade);
+
+      requisitionsFacade.setActiveTabId(requisitionTabsConst.Submitted.id);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        RequisitionsActions.setActiveTabId({ tabId: requisitionTabsConst.Submitted.id })
+      );
     });
   });
 });

@@ -6,9 +6,16 @@ import { CellValidationComponent } from '../templates/cell-validation/cell-valid
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
+import { stripInvisibleUnicodeCharacters } from '../../../constants/take-off-item-description.constants';
+import { ValidationCallbackData } from 'devextreme/common';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
+
+  public static descriptionCustomValidation = function(cellData: ValidationCallbackData) {
+    return stripInvisibleUnicodeCharacters(cellData.value ?? '') !== ''
+  }
+
   constructor(
     private translocoService: TranslocoService,
     private stateService: StateService
@@ -34,6 +41,11 @@ export class TakeoffItemGridColumnDefinition {
         type: 'required',
         message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired'),
       }),
+      {
+        type: 'custom',
+        validationCallback: TakeoffItemGridColumnDefinition.descriptionCustomValidation,
+        message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired')
+      }
     ],
   });
 

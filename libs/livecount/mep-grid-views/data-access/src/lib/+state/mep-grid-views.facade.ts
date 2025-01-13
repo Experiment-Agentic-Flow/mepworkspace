@@ -14,10 +14,13 @@ export class MepGridViewsFacade {
   selectedView$ = this.store.select(MepGridViewsSelectors.getSelectedView);
   isGridViewUpdated$ = this.store.select(MepGridViewsSelectors.isGridViewUpdated);
   isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
-  deletedView$ = this.store.select(MepGridViewsSelectors.getDeletedView);
   saveMepGridViewSuccessEvent$ = this.actions$.pipe(
     ofType(MepGridViewsActions.saveMepGridViewSuccess),
     map(action => action.view)
+  );
+  deleteMepGridViewSuccessEvent$ = this.actions$.pipe(
+    ofType(MepGridViewsActions.deleteMepGridViewSuccess),
+    map(action => action.deletedView)
   );
 
   constructor(private store: Store<MepGridViewsPartialState>, private readonly actions$: Actions) {}

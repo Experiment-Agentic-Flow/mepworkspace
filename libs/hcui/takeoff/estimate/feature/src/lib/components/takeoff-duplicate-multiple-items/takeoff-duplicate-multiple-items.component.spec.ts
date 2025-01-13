@@ -3,12 +3,16 @@ import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-mult
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { signal } from '@angular/core';
+import { signal, SimpleChange } from '@angular/core';
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { By } from '@angular/platform-browser';
+import {
+  DrawingSelectionComponent,
+  SharedDrawingsFeatureModule,
+} from '@hcworkspace/shared/estimating/drawings/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('TakeoffDuplicateMultipleItemsComponent', () => {
   let component: TakeoffDuplicateMultipleItemsComponent;
@@ -42,7 +46,12 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     spyOnAllFunctions(selectedItemsSignalService);
 
     await TestBed.configureTestingModule({
-      declarations: [MockDirective(SpinnerDirective)],
+      declarations: [
+        TakeoffDuplicateMultipleItemsComponent,
+        MockDirective(SpinnerDirective),
+        MockComponent(WbsSelectComponent),
+        MockComponent(DrawingSelectionComponent),
+      ],
       imports: [
         TranslocoModule,
         TranslocoTestingModule.forRoot({
@@ -52,8 +61,8 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TakeoffDuplicateMultipleItemsComponent,
         MockModule(SharedUserInterfaceMepSpinnerModule),
+        MockModule(SharedDrawingsFeatureModule),
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'estimateTakeoffFeature' },
@@ -86,18 +95,61 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
     });
   });
 
+  describe('ngOnChanges', () => {
+    it('should set selectedEstimateLineItems when visible is true', () => {
+      createComponent();
+      const spy = jest.spyOn(selectedItemsSignalService, 'getSelectedItems');
+
+      component.ngOnChanges({ visible: new SimpleChange(null, true, true) });
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should not set selectedEstimateLineItems when visible is false', () => {
+      createComponent();
+      const spy = jest.spyOn(selectedItemsSignalService, 'getSelectedItems');
+
+      component.ngOnChanges({ visible: new SimpleChange(null, false, true) });
+
+      expect(spy).toHaveBeenCalledTimes(0);
+    });
+
+    it('should set selectedDrawingId when visible is true', () => {
+      createComponent();
+      jest
+        .spyOn(selectedItemsSignalService, 'getSelectedItems')
+        .mockReturnValue([{ drawingId: 'drawing_123' } as EstimateLineItem]);
+      component.ngOnChanges({ visible: new SimpleChange(null, true, true) });
+
+      expect(component.selectedDrawingId).toBe('drawing_123');
+    });
+
+    it('should not set selectedDrawingId when visible is false', () => {
+      createComponent();
+      jest
+        .spyOn(selectedItemsSignalService, 'getSelectedItems')
+        .mockReturnValue([{ drawingId: 'drawing_123' } as EstimateLineItem]);
+      component.ngOnChanges({ visible: new SimpleChange(null, false, true) });
+
+      expect(component.selectedDrawingId).toBeUndefined();
+    });
+  });
+
   describe('onSubmit', () => {
     it('should call duplicateEstimateLineItems', () => {
+      // Arrange
       createComponent();
-
       jest.spyOn(estimateApi, 'selectedEstimateId').mockImplementation(signal('estimate_123'));
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue([
         { id: '1', quantity: 10 },
         { id: '2', quantity: 20 },
       ] as EstimateLineItem[]);
+      component.ngOnChanges({ visible: new SimpleChange(null, true, true) });
 
+      // Act
       component.onSubmit();
 
+      // Assert
       expect(estimateTakeoffFacade.duplicateEstimateLineItems).toHaveBeenLastCalledWith('estimate_123', [
         { id: '1', quantity: 10 },
         { id: '2', quantity: 20 },

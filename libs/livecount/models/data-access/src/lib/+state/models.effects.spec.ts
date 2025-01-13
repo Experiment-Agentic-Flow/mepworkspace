@@ -9,7 +9,6 @@ import * as ModelsActions from './models.actions';
 import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 import { ApplicationSettingsGroup, ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
@@ -49,7 +48,7 @@ describe(ModelsEffects.name, () => {
     itemTypes: ['other', 'beam', 'column'],
     modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
     groupProperties: ['Class,Tekla Common'],
-    quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+    quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
     isMetricJob: true,
   };
   const applicationId = 'test-application-id';
@@ -96,7 +95,7 @@ describe(ModelsEffects.name, () => {
           versionId: '1',
         },
       ];
-      const serviceSpy = spyOn(serviceStub, 'loadModels').and.returnValue(of(modelList));
+      const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
       const expected = hot('-a-|', {
         a: ModelsActions.modelsLoaded({ models: modelList }),
@@ -109,7 +108,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'loadModels').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -120,7 +119,7 @@ describe(ModelsEffects.name, () => {
   describe('add3DModelAndTakeoffItems$', () => {
     it('should dispatch addModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'addModelAndTakeoffItems').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(true));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
         a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModel }),
@@ -133,7 +132,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.addModel({ model: addModel }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'addModelAndTakeoffItems').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -146,7 +145,7 @@ describe(ModelsEffects.name, () => {
   describe('deleteModel$', () => {
     it('should dispatch deleteModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'deleteModel').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(of(true));
 
       actions = hot('-a-|', { a: ModelsActions.deleteModel({ model }) });
       const expected = hot('-a-|', {
@@ -161,7 +160,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.deleteModel({ model }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'deleteModel').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -198,7 +197,7 @@ describe(ModelsEffects.name, () => {
         total: 0,
         count: 0,
       };
-      const serviceSpy = spyOn(serviceStub, 'loadModelProperties').and.returnValue(of(response));
+      const serviceSpy = jest.spyOn(serviceStub, 'loadModelProperties').mockReturnValue(of(response));
       actions = hot('-a-|', {
         a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
@@ -228,7 +227,7 @@ describe(ModelsEffects.name, () => {
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {
       const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
-      const saveSpy = spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup').and.returnValue(of(response));
+      const saveSpy = jest.spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup').mockReturnValue(of(response));
 
       actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
       const expected = hot('-a-|', {
@@ -249,7 +248,7 @@ describe(ModelsEffects.name, () => {
       const { template, appSetting } = getSampleTemplateAndAppSettingData();
       const response = [appSetting];
 
-      const getAllSpy = spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups').and.returnValue(of(response));
+      const getAllSpy = jest.spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups').mockReturnValue(of(response));
       actions = hot('-a-|', { a: ModelsActions.getAllTemplates() });
       const expected = hot('-a-|', {
         a: ModelsActions.getAllTemplatesSuccess({ templates: [template] }),
@@ -263,7 +262,7 @@ describe(ModelsEffects.name, () => {
   describe('updateModel$', () => {
     it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'updateModel').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModel').mockReturnValue(of(true));
       actions = hot('-a-|', {
         a: ModelsActions.updateModel({
           update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
@@ -285,7 +284,7 @@ describe(ModelsEffects.name, () => {
         }),
       });
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'updateModel').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'updateModel').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -308,11 +307,11 @@ function getSampleTemplateAndAppSettingData(): { template: Template, appSetting:
     ],
     quantityMappings: [
       {
-        quantityName: MappingQuantities.netVolume,
+        quantityName: 'Net Volume' as any,
         mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
       },
       {
-        quantityName: MappingQuantities.bottomSurfaceArea,
+        quantityName: 'Bottom Surface Area',
         mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
       },
     ],

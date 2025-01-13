@@ -1,5 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 @import 'ferguson-colors.scss';
+@import 'breakpoints.scss';
 
 .category-link {
   text-decoration: none;
@@ -15,6 +16,14 @@
   padding: 8px;
   box-shadow: 0 0 2px 0 #3635454D;
   cursor: pointer;
+
+  @include wide {
+    width: 164px;
+  }
+
+  @include ultra {
+    width: 148.20px;
+  }
 }
 
 .category-logo {
@@ -42,4 +51,8 @@
   -webkit-box-orient: vertical;
   overflow-wrap: anywhere;
   overflow: hidden;
+}
+
+.hide-logo {
+  display: none;
 }

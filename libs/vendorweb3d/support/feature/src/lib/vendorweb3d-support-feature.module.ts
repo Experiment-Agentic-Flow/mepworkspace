@@ -12,11 +12,23 @@ import { SupportComponent } from './containers/support/support.component';
 import { Vendorweb3dSharedFeatureModule } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dHomePageFeatureModule } from '@hcworkspace/vendorweb3d/homepage/feature';
 import { HelpComponent } from './components/help/help.component';
-import { DxAccordionModule, DxButtonModule, DxTextAreaModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  DxAccordionModule,
+  DxButtonModule,
+  DxDropDownBoxModule,
+  DxListModule,
+  DxSelectBoxModule,
+  DxTextAreaModule,
+  DxTextBoxModule,
+} from 'devextreme-angular';
 import { ContactUsComponent } from './components/contact-us/contact-us.component';
 import { ContactUsBlockComponent } from './components/contact-us/contact-us-block/contact-us-block.component';
 import { ContactUsFormComponent } from './components/contact-us/contact-us-form/contact-us-form.component';
 import { LetterListPipe } from './pipes/letter-list.pipe';
+import { ConnectApplicationsComponent } from './components/connect-applications/connect-applications.component';
+import { ConnectApplicationsItemComponent } from './components/connect-applications/connect-applications-item/connect-applications-item.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ConnectApplicationsGuard } from './guards/connect-applications.guard';
 
 export const supportRoutes: Route[] = [
   {
@@ -25,6 +37,11 @@ export const supportRoutes: Route[] = [
     children: [
       { path: 'help', component: HelpComponent },
       { path: 'contact-us', component: ContactUsComponent },
+      {
+        path: 'connect-applications',
+        canActivate: [ConnectApplicationsGuard],
+        component: ConnectApplicationsComponent,
+      },
     ],
   },
 ];
@@ -46,6 +63,10 @@ export const supportRoutes: Route[] = [
     Vendorweb3dHomePageFeatureModule,
     DxButtonModule,
     DxAccordionModule,
+    DxSelectBoxModule,
+    DxDropDownBoxModule,
+    DxListModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     SupportComponent,
@@ -54,6 +75,8 @@ export const supportRoutes: Route[] = [
     ContactUsBlockComponent,
     ContactUsFormComponent,
     LetterListPipe,
+    ConnectApplicationsComponent,
+    ConnectApplicationsItemComponent,
   ],
   exports: [],
   providers: [

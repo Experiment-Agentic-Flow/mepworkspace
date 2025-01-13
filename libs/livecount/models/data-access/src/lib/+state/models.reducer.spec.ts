@@ -1,7 +1,6 @@
 import { Model3D, PropertyInfo, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('Models Reducer', () => {
   const models = <any>[{ id: '123', name: 'model', estimateId: 'estimateId' }];
@@ -188,11 +187,11 @@ describe('Models Reducer', () => {
         ],
         quantityMappings: [
           {
-            quantityName: MappingQuantities.netVolume,
+            quantityName: 'Net Volume' as any,
             mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
           },
           {
-            quantityName: MappingQuantities.bottomSurfaceArea,
+            quantityName: 'Bottom Surface Area',
             mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
           },
         ],
@@ -225,11 +224,11 @@ describe('Models Reducer', () => {
           ],
           quantityMappings: [
             {
-              quantityName: MappingQuantities.netVolume,
+              quantityName: 'Net Volume' as any,
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
             {
-              quantityName: MappingQuantities.bottomSurfaceArea,
+              quantityName: 'Bottom Surface Area',
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
           ],
@@ -246,11 +245,11 @@ describe('Models Reducer', () => {
           ],
           quantityMappings: [
             {
-              quantityName: MappingQuantities.netVolume,
+              quantityName: 'Net Volume',
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
             {
-              quantityName: MappingQuantities.bottomSurfaceArea,
+              quantityName: 'Bottom Surface Area',
               mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
             },
           ],

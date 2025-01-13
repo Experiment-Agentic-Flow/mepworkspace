@@ -7,6 +7,7 @@ describe('Distributor Pricing Selectors', () => {
     distributorPricing: DistributorPricingState;
   };
   beforeEach(() => {
+    jest.clearAllMocks();
     storeState = {
       distributorPricing: {
         pricingRequestId: undefined,

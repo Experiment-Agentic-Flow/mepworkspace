@@ -37,7 +37,11 @@ export class Vendorweb3dSearchEffects {
       concatMap((action) => {
         return this.searchService.getItems(action.searchWords, action.pageSize, action.pageNumber, action.filters).pipe(
           map((response) => {
-            return SearchActions.loadProductsSuccess({ products: response, mode: action.mode });
+            return SearchActions.loadProductsSuccess({
+              products: response,
+              mode: action.mode,
+              filters: response?.facets,
+            });
           }),
           catchError((error) => {
             return of(
@@ -48,18 +52,6 @@ export class Vendorweb3dSearchEffects {
           })
         );
       })
-    )
-  );
-
-  loadFilters$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SearchActions.loadFiltersData),
-      switchMap(() =>
-        this.searchService.getFilters().pipe(
-          map((filters) => SearchActions.loadFiltersDataSuccess({ filters })),
-          catchError((error) => of(SearchActions.loadFiltersDataFailure({ errorMessage: error })))
-        )
-      )
     )
   );
 }

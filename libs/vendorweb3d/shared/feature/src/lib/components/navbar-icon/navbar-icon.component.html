@@ -1,0 +1,18 @@
+<div id="navbar-icon" class="navbar-icon" (click)="onNavbarIconClick()">
+  <img src="/assets/images/icons/navbar.svg" />
+</div>
+<dx-tooltip
+  target="#navbar-icon"
+  showEvent="mouseenter"
+  hideEvent="mouseleave"
+  [position]="{
+    my: 'center',
+    at: 'bottom',
+    offset: '-6 10'
+  }"
+  [hideOnOutsideClick]="false"
+>
+  <div *dxTemplate="let data = data; of: 'content'">
+    Connect Applications
+  </div>
+</dx-tooltip>

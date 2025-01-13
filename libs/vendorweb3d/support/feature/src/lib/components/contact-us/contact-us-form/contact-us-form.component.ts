@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
-import { ContactUsService } from '../../../services/contact-us.service';
+import { EMAIL_PATTERN, FormValidTypes } from '@hcworkspace/vendorweb3d/shared/model';
+import { ContactUsService } from '../../../services/contact-us/contact-us.service';
 import { ContactUs } from '@hcworkspace/vendorweb3d/support/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Location } from '@angular/common';
@@ -51,7 +51,7 @@ export class ContactUsFormComponent implements OnInit {
     this.challengeUrl = this.contactUsService.getChallengeUrl();
     this.contactUsForm = this.formBuilder.group({
       fullName: ['', [Validators.required, Validators.maxLength(128)]],
-      email: ['', [Validators.required, Validators.maxLength(256), Validators.email]],
+      email: ['', [Validators.required, Validators.maxLength(256), Validators.pattern(EMAIL_PATTERN)]],
       companyName: ['', Validators.maxLength(128)],
       jobTitle: ['', Validators.maxLength(128)],
       message: ['', [Validators.required, Validators.maxLength(1024)]],

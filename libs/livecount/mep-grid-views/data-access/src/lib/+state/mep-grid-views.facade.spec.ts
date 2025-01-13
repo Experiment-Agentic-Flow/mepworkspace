@@ -20,14 +20,14 @@ describe('MepGridViewsFacade', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<MepGridViewsPartialState>;
-    spyOn(store, 'dispatch');
-    spyOn(store, 'select');
+    jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+    jest.spyOn(store, 'select').mockImplementation(() => of({}));
   });
 
   it('should load selected view grid config', async () => {
     const facade = TestBed.inject(MepGridViewsFacade);
     const mockGridConfig = [{ id: 'testId', name: 'testName', type: 'testType' }];
-    spyOn(store, 'pipe').and.returnValue(of(mockGridConfig));
+    jest.spyOn(store, 'pipe').mockReturnValue(of(mockGridConfig));
     const result = await facade.loadSelectedViewGridConfig();
     expect(result).toEqual(mockGridConfig);
   });
@@ -113,6 +113,18 @@ describe('MepGridViewsFacade', () => {
     facade.saveMepGridViewSuccessEvent$.subscribe((action) => {
       
       expect(action).toEqual(mockAction.view);
+    });
+  });
+
+  it('should emit deleteMepGridViewSuccessEvent$', () => {
+    const facade = TestBed.inject(MepGridViewsFacade);
+    const mockView: View = { id: 'testId', name: 'testName', gridConfig: [] };
+    const mockAction = MepGridViewsActions.deleteMepGridViewSuccess({ deletedView: mockView });
+    actions$ = of(mockAction);
+
+    facade.deleteMepGridViewSuccessEvent$.subscribe((view) => {
+      
+      expect(view).toEqual(mockAction.deletedView);
     });
   });
 });

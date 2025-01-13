@@ -121,21 +121,21 @@ describe('LayerSelectorComponent', () => {
   });
 
   it('onLayerSelectionChanged should emit layerSelectionChanged event', () => {
-    spyOn(component.layerSelectionChanged, 'emit');
+    jest.spyOn(component.layerSelectionChanged, 'emit').mockImplementation();
     component.onLayerSelectionChanged(<any>{ id: 'layer1' });
     expect(component.layerSelectionChanged.emit).toHaveBeenCalledWith(<any>{ id: 'layer1' });
   });
 
   it('onManageLayerClicked should call toggleManageLayerSlider on facade to open manage layer slider', () => {
     const layersFacade = TestBed.inject(LayersFacade);
-    const toggleManageLayerSliderSpy = spyOn(layersFacade, 'toggleManageLayerSlider');
+    const toggleManageLayerSliderSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
 
     component.onManageLayerClicked();
     expect(toggleManageLayerSliderSpy).toHaveBeenCalled();
   });
 
   it('openLayerSelector() should open selectComponent', () => {
-    const layerSpy = spyOn(component.selectComponent, 'open');
+    const layerSpy = jest.spyOn(component.selectComponent, 'open');
     component.openLayerSelector();
     fixture.detectChanges();
 
@@ -143,7 +143,7 @@ describe('LayerSelectorComponent', () => {
   });
 
   it('onLayerClosed() should blur selectComponent', () => {
-    const layerSpy = spyOn(component.selectComponent, 'blur');
+    const layerSpy = jest.spyOn(component.selectComponent, 'blur');
     component.onLayerClosed();
     fixture.detectChanges();
 

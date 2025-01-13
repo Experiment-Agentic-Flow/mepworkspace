@@ -13,6 +13,8 @@ export class ProductListItemComponent {
   @Input() margin: number;
   @Output() productClicked = new EventEmitter<VirtualProduct>();
 
+  isProductImageLoaded = false;
+
   handleProductClick(product: VirtualProduct) {
     this.productClicked.emit(product);
   }
