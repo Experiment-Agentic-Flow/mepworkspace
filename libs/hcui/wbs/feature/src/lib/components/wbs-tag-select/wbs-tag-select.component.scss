@@ -3,5 +3,28 @@
 :host ::ng-deep {
   .ng-select-container {
     margin-bottom: 14px;
-  }  
+  }
+}
+
+.drawing-select-filter {
+  position: relative;
+  input::placeholder {
+    visibility: hidden;
+  }
+
+  input {
+    border-radius: 4px;
+  }
+
+  & div.theme-input-icon {
+    top: 7px;
+    left: 8px;
+    color: $col_gray_5;
+    font-size: 20px;
+  }
+}
+
+#btnClear {
+  font-size: $font-size-16;
+  top: 8px;
 }
