@@ -32,7 +32,7 @@ export class DistributionboardDemandthresholdComponent {
 
   validateLocalDemandThresholdModel = validateNumberModel;
 
-  checkIfLocalDemandThresholdValid(localDemandThreshold: number, numberOptions: NumberOptions) : boolean{
+  checkIfLocalDemandThresholdValid(localDemandThreshold: number | null, numberOptions: NumberOptions) : boolean{
     return isNumberValid(localDemandThreshold, numberOptions, false);
   }
 
