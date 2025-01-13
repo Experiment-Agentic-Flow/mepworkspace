@@ -5,6 +5,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  CanvasTooltipInfo,
   DrawingViewport,
   MODES,
   MultiPageRunInfo,
@@ -69,5 +70,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
     'Measurement Summary': emptyProps(),
     'Rename Current Drawing': emptyProps(),
+    'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
   },
 });
