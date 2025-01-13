@@ -11,6 +11,7 @@ namespace liveCount_e2e.Helper
     #region Private Variables
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -30,6 +31,7 @@ namespace liveCount_e2e.Helper
     public PolygonWorkspaceHelper
       (
         CanvasAnnotationHelper canvasAnnotationHelper,
+        CanvasContextMenuHelper canvasContextMenuHelper,
         CanvasLayerHelper canvasLayerHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasSetupHelper canvasSetupHelper,
@@ -44,6 +46,7 @@ namespace liveCount_e2e.Helper
        )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -75,21 +78,15 @@ namespace liveCount_e2e.Helper
 
     public void DrawPolygonWorkspaceOnLayerStyle(PointCoords[] xyPointCoords, string styleType, string name = null, string scale = null)
     {
-      if (styleType == "default")
-      {
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
-        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
-      }
-      else
+      if (styleType != "default")
       {
         _leftHandNavigationPanelPage.ClickDrawingsLink();
         _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
-        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
       }
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "commit");
+      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }
 
     public void UpdatePolygonWorkspaceLayer(PointCoords[] selectWSCoords, PointCoords[] deselectWSCoords)
