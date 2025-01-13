@@ -22,7 +22,7 @@ getSupplyOptions(projectId: string, supplyId: string) : Observable<SupplyEntity>
     console.log(url);
 
     let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    return this.httpClient.get<SupplyEntity>(url, { headers: {'Accept-Language': lang} });
+    return this.httpClient.get<SupplyEntity>(url, { headers: { 'Accept-Language': lang } });
 }
 
 getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentState: ViewSupply ) : Observable<SupplyEntity>{
@@ -31,7 +31,7 @@ getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentSta
     console.log(url);
 
     let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
-    return this.httpClient.post<SupplyEntity>(url, currentState, { headers: {'Accept-Language': lang} })
+    return this.httpClient.post<SupplyEntity>(url, currentState, { headers: { 'Accept-Language': lang } })
 }
 
 getSinglePhaseNominalVoltage(threePhaseVoltage: number): Observable<number>{

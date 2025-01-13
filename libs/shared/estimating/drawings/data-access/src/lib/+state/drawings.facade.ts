@@ -19,11 +19,13 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../drawings-flags';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
+  convertDrawings,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
@@ -43,6 +45,7 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
+  resetConvertDrawings,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -59,32 +62,30 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
-  convertDrawings,
-  resetConvertDrawings,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { FeatureFlags } from '../../../../drawings-flags';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsFacade {
-
-  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales);
+  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales
+  );
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi
   ) {}
-
-  loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
+
+  selectedDrawing = toSignal(this.selectedDrawing$);
 
   isDigitalDrawing$ = this.store.select(drawingsQuery.getIsDigitalDrawing);
 
@@ -95,12 +96,6 @@ export class DrawingsFacade {
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
-
-  selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
-
-  selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
-
-  suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
@@ -164,21 +159,23 @@ export class DrawingsFacade {
     estimateId: string
   ) {
     this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
-    
+
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
-      const runScaleDetection = await firstValueFrom(this.estimatesApi.selectedEstimate$.pipe(
-        map((estimate) => {
-          if (!this.runScaleDetectionFlag()) {
-            return RunScaleDetectionOption.No;
-          }
+      const runScaleDetection = await firstValueFrom(
+        this.estimatesApi.selectedEstimate$.pipe(
+          map((estimate) => {
+            if (!this.runScaleDetectionFlag()) {
+              return RunScaleDetectionOption.No;
+            }
 
-          return estimate?.measurementSystem === MeasurementSystem.MetricScale
-            ? RunScaleDetectionOption.YesMetric
-            : RunScaleDetectionOption.YesImperial;
-        })
-      ));
+            return estimate?.measurementSystem === MeasurementSystem.MetricScale
+              ? RunScaleDetectionOption.YesMetric
+              : RunScaleDetectionOption.YesImperial;
+          })
+        )
+      );
 
       this.saveDocumentToConvert(fileName, {
         estimateId,
@@ -195,8 +192,7 @@ export class DrawingsFacade {
       .select(drawingsQuery.getAllActiveDrawings)
       .pipe(take(1))
       .subscribe((allDrawings) => {
-        const loadDrawingsAction = loadDrawings({ estimateId });
-        this.store.dispatch(loadDrawingsAction);
+        this.store.dispatch(loadDrawings({ estimateId }));
 
         const previousEstimateId = allDrawings[0]?.estimateId;
 
@@ -353,7 +349,7 @@ export class DrawingsFacade {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
   }
 
-  resetConvertDrawings(){
+  resetConvertDrawings() {
     this.store.dispatch(resetConvertDrawings());
   }
 }

@@ -70,11 +70,38 @@ describe('AccessGuard', () => {
     jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
     jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
+    jest.spyOn(accessGuard, 'buildTree');
     const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
 
+    expect(accessGuard.buildTree).not.toHaveBeenCalled();
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(true);
+  });
+
+  it(`should navigate to customers route when there is no customer selected 
+    and set the return url when returnUrl contains create-estimate`, () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    const termsFacade = TestBed.inject(TermsOfServiceFacade);
+    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    const authfacade = TestBed.inject(MepAuthenticateFacade);
+
+    jest.spyOn(customerFacade, 'customerSelected$', 'get').mockReturnValue(of(false));
+    jest.spyOn(licenseFacade, 'licenseCheckedOut$', 'get').mockReturnValue(of(true));
+    jest.spyOn(appSettingsFacade, 'isValidRegion$', 'get').mockReturnValue(of(true));
+    jest.spyOn(termsFacade, 'isTermsAccepted$', 'get').mockReturnValue(of(true));
+    jest.spyOn(authfacade, 'sessionAcquired$', 'get').mockReturnValue(of(true));
+   
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
+    const customerUrl = new UrlTree();
+    jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(customerUrl));
+    const emits = [];
+    (accessGuard.canActivate(<any>{}, <any>{url: 'create-estimate?id=123456'}) as Observable<boolean>).subscribe((result) => emits.push(result));
+
+    expect(accessGuard.buildTree).toHaveBeenCalledWith('customers', { returnUrl: 'create-estimate?id=123456' });
+    expect(emits.length).toEqual(1);
+    expect(emits[0]).toEqual(customerUrl);
   });
 
   it('should navigate to customers route when there is no customer selected', () => {
@@ -95,11 +122,11 @@ describe('AccessGuard', () => {
     const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(customerUrl));
 
     const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+    (accessGuard.canActivate(<any>{}, <any>{url: ""}) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(customerUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('customers');
+    expect(spyOnBuildTree).toHaveBeenCalledWith("customers");
   });
 
   it('should navigate to region route when there is no region for selected customer', () => {
@@ -120,7 +147,7 @@ describe('AccessGuard', () => {
     const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(regionUrl));
 
     const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(regionUrl);
@@ -145,7 +172,7 @@ describe('AccessGuard', () => {
     const spyOnBuildTree = jest.spyOn(accessGuard, 'buildTree').mockReturnValue(of(apiErrorUrl));
 
     const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(apiErrorUrl);
@@ -154,14 +181,15 @@ describe('AccessGuard', () => {
 
   it('should return a UrlTree on buildTree', () => {
     const router: Router = TestBed.inject(Router);
-    jest.spyOn(router, 'parseUrl').mockReturnValue(new UrlTree());
+    const urlTree = new UrlTree();
+    jest.spyOn(router, 'parseUrl').mockReturnValue(urlTree);
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
     const emits = [];
     accessGuard.buildTree('').subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(new UrlTree());
+    expect(emits[0]).toBe(urlTree);
   });
 
   it('should logout when terms are not accepted', () => {
@@ -181,7 +209,7 @@ describe('AccessGuard', () => {
     const spylogout = jest.spyOn(authfacade, 'logout');
 
     const emits = [];
-    (accessGuard.canActivate() as Observable<boolean>).subscribe((result) => emits.push(result));
+    (accessGuard.canActivate(<any>{}, <any>{}) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toBeFalsy();

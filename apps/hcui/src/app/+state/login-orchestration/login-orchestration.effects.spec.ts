@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import {
   updateApplicationForWbs,
@@ -44,6 +44,7 @@ import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { query } from '@angular/animations';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -51,6 +52,7 @@ describe('LoginOrchestrationEffects', () => {
   beforeEach(() => {
     const router: Router = <any>{
       navigate() {},
+      navigateByUrl() {},
     };
 
     const mepCredentialService = {
@@ -103,6 +105,8 @@ describe('LoginOrchestrationEffects', () => {
       },
     };
 
+    const activatedRoute = MockService(ActivatedRoute);
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -117,6 +121,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRoute },
         provideMockActions(() => actions$),
       ],
     });
@@ -345,21 +350,48 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should navigate to the correct home path on navigateToHome action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('navigateToHome$', () => {
+    it('should navigate to the correct home path on navigateToHome action', () => {
+      const activatedRoute = TestBed.inject(ActivatedRoute);
+      activatedRoute.snapshot = <any>{
+        queryParams: {},
+      };
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  
+      actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
+  
+      expect(subject.navigateToHome$).toBeObservable(
+        hot('a', {
+          a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
+      );
+      expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
+    });
 
-    actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
-
-    expect(subject.navigateToHome$).toBeObservable(
-      hot('a', {
-        a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
-      })
-    );
-    expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
+    it('should navigate to the create-estimate path if the returnUrl contains create-estimate', () => {
+      const activatedRoute = TestBed.inject(ActivatedRoute);
+      activatedRoute.snapshot = <any>{
+        queryParams: { returnUrl: '/project_id/estimates/create-estimate?id=12345&name=test@number=678910' },
+      };
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  
+      actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
+  
+      expect(subject.navigateToHome$).toBeObservable(
+        hot('a', {
+          a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
+      );
+      expect(routerSpy).toHaveBeenCalledWith('/project_id/estimates/create-estimate?id=12345&name=test@number=678910');
+    });
+  
   });
 
+ 
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch loadWbsReferenceData action', () => {
       actions$ = hot('a', {

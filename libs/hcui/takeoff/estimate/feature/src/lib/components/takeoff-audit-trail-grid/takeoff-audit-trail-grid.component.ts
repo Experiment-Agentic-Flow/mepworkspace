@@ -52,6 +52,9 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -79,8 +82,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  isDuplicateRowAuditTrail: boolean;
-  isLineItemAttachmentsEnabled: boolean;
+  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DuplicateRowAuditTrail);
+
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
@@ -90,7 +93,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
-  isTypicalsGraphicalTakeoffEnabled: boolean;
+  isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
+  );
   disableTypicalButton$ = this.selectedRows
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
@@ -102,13 +107,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
-  @Input() gridStoreKey = 'audit-trail-grid';
+
   @Input() hasGraphicalTakeoff: boolean = false;
 
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
 
@@ -128,14 +132,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router,
     private viewContainerRef: ViewContainerRef,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private dialogService: MepDialogService,
+    private authenticateApi: AuthenticateApi,
+    private estimatesApi: EstimatesApi
   ) {
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
-    });
-
-    this.stateService.isTypicalsGraphicalTakeoffEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isTypicalsGraphicalTakeoffEnabled = enabled;
     });
 
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -153,6 +156,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
+  private customLoad(gridStoreKey: string): any {
+    return JSON.parse(localStorage.getItem(gridStoreKey));
+  }
+
+  private customSave(state: any, gridStoreKey: string) {
+    state.selectedRowKeys = []; // Empties selected row keys before state is saved
+    localStorage.setItem(gridStoreKey, JSON.stringify(state));
+  }
+
   private createGridOptions() {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -164,7 +176,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
 
     this.gridOptions.filterRow.showOperationChooser = true;
-    this.gridOptions.stateStoring.type = 'localStorage';
+
+    const gridStoreKey = `audit-trail-grid-user-state-${this.authenticateApi.userId()}-estimateId-${this.estimatesApi.selectedEstimateId()}`;
+    this.gridOptions.stateStoring = {
+      enabled: true,
+      type: 'custom',
+      customSave: (state) => {
+        this.customSave(state, gridStoreKey);
+      },
+      customLoad: () => {
+        return this.customLoad(gridStoreKey);
+      },
+    };
 
     if (this.isTypicalsEnabled || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
@@ -173,13 +196,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         allowSelectAll: true,
         showCheckBoxesMode: 'none',
       });
-
-      this.gridOptions.stateStoring = {
-        customSave: (state) => {
-          delete state.selectedRowKeys; // Exclude selectedRowKeys from being saved
-          localStorage.setItem('gridState', JSON.stringify(state));
-        },
-      };
     }
 
     this.gridOptions.selection.showRowSelector = true;
@@ -238,12 +254,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                !rows.every((row) => row.isAssembly || (row.catalog === Catalog.Typical && !this.hasGraphicalTakeoff))
+                !rows.every(
+                  (row) =>
+                    row.isAssembly ||
+                    (row.catalog === Catalog.Typical &&
+                      (!this.hasGraphicalTakeoff ||
+                        (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled())))
+                )
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) {
+            if (
+              (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+              (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled())
+            ) {
               if (rows.length !== 1 || !rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
                 return this.translocoService.translate(
                   'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip'
@@ -259,7 +284,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          if (selectedItem.catalog === Catalog.Typical && !this.hasGraphicalTakeoff) {
+          if (selectedItem.catalog === Catalog.Typical) {
             this.openEditTypicalsDialog(selectedItem);
           } else {
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
@@ -289,7 +314,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           ),
         visible:
           (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
-          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled),
+          (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -357,25 +382,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'attachments',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
-        tooltipText$: this.selectedRows
-          .asObservable()
-          .pipe(
-            map((rows) =>
-              rows?.length > 0
-                ? this.translocoService.translate('estimateTakeoffFeature.attachmentsButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledAttachmentsButtonTooltip')
-            )
-          ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.openAttachmentsPanel();
-        },
-        visible: this.isLineItemAttachmentsEnabled,
-        templateCssClass: 'theme-input-icon ticons ticons-attach_file action-icon',
-      },
-      {
-        ...defaultCustomButtonToolbarItem,
         id: 'replace',
         disableItem$: this.selectedRows
           .asObservable()
@@ -406,20 +412,26 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'duplicate',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return !this.allowDuplicate(rows);
+            return this.allowDuplicate(rows) !== 'ValidSelectionForDuplicate';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            return this.allowDuplicate(rows)
-              ? this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip')
-              : this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+            const allowDuplicate = this.allowDuplicate(rows);
+            switch (allowDuplicate) {
+              case 'NoRowSelected':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+              case 'InvalidSelectionForDuplicate':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
+              case 'ValidSelectionForDuplicate':
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');                
+            }
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
-        visible: this.isDuplicateRowAuditTrail,
+        visible: this.isDuplicateRowAuditTrail(),
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
@@ -441,19 +453,34 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           })
         ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedRow();
+          if (this.isMultipleDeleteEnabled()) {
+            const deleteDialog = this.dialogService.deleteMultipleItemsConfirmation();
+
+            deleteDialog.afterClosed$.subscribe((dialogResult) => {
+              if (dialogResult) {
+                this.deleteSelectedRows();
+              }
+            });
+          } else {
+            this.deleteSelectedRows();
+          }
         },
       },
     ];
   }
 
-  private allowDuplicate(rows: EstimateLineItem[]): boolean {
-    const allowDuplicateOnMultiSelect = this.isMultipleDuplicateInAuditTrailEnabled() && rows.length > 0;
-    const allowDuplicateOnSingleSelect =
-      rows.length === 1 &&
-      !this.isMultipleDuplicateInAuditTrailEnabled() &&
-      !rows.every((row) => row.catalog === Catalog.Typical);
-    return allowDuplicateOnMultiSelect || allowDuplicateOnSingleSelect;
+  private allowDuplicate(
+    rows: EstimateLineItem[]
+  ): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+    if (rows.length === 0) {
+      return 'NoRowSelected';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelectionForDuplicate';
+    }
+
+    return 'ValidSelectionForDuplicate';
   }
 
   onUnableToEditPopupClosed() {
@@ -488,23 +515,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.estimateWbsTrees = estimateTrees;
     });
 
-    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isDuplicateRowAuditTrail = enabled;
-    });
-
-    this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
-      this.isLineItemAttachmentsEnabled = enabled;
-    });
-
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
-      )
-      .subscribe(([selectedEstimateId, userId]) => {
-        const gridStorageKey = `${this.gridStoreKey}-user-state-${userId}-estimateId-${selectedEstimateId}`;
-        this.gridOptions.stateStoring.storageKey = gridStorageKey;
-      });
     this.prepareGridToolBar();
 
     combineLatest([this.stateService.isUnlinkedSuccessfully$, this.stateService.linkSuccessResult$])
@@ -621,14 +631,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .subscribe(() => {
         this.refreshGrid();
       });
-
-    this.stateService.featureLineItemAttachments$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((featureLineItemAttachments) => {
-        if (!featureLineItemAttachments) {
-          this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
-        }
-      });
   }
 
   onOptionChanged(e) {
@@ -654,7 +656,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedItemIds = e.selectedRowsData.map((row) => row.id);
   }
 
-  deleteSelectedRow() {
+  deleteSelectedRows() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
     const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
@@ -714,18 +716,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  openAttachmentsPanel() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
-    this.showAttachments.emit(selectedRowsData[0]);
-  }
-
   openCreateTypicalsDialog() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
-    const selectedItems = cloneDeep(selectedRowsData);
+    const selectedItems = this.cloneSelectedRows();
     this.selectedItemsSignalService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
@@ -883,10 +875,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private duplicateMultipleItems() {
+    const selectedItems = this.cloneSelectedRows();
+    this.selectedItemsSignalService.setSelectedItems(selectedItems);
     this.isMultipleDuplicateItemsPopUpVisible.emit(true);
   }
 
+  private cloneSelectedRows(): EstimateLineItem[] {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
+
+    return cloneDeep(selectedRowsData);
+  }
+
   ngOnDestroy() {
+    this.selectedItemsSignalService.setSelectedItems([]);
     this.isAlive = false;
     this.unsubscribe$.next();
   }

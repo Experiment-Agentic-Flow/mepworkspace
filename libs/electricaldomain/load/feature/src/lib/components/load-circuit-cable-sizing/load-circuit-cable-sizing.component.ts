@@ -8,6 +8,7 @@ import { getSelectionOptionDisplayValue, getSelectionOptionValue } from 'libs/el
 import { setMaxCableSize } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.actions';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-load-circuit-cable-sizing',
@@ -18,6 +19,7 @@ import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldoma
     FormsModule,
     MatInputModule,
     MatSelectModule,
+    TranslocoDirective
   ],
   templateUrl: './load-circuit-cable-sizing.component.html',
   styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
@@ -35,15 +37,15 @@ export class LoadCircuitCableSizingComponent implements OnInit {
   initialize(): void {
     //console.log('initialize in mep-load-circuit-cable-sizing');
 
-    this.loadFacade.fetchedLoad$.pipe().subscribe(load => {
-      //console.log('%cIn fetchedLoad$.pipe() in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoad$.subscribe(load => {
+      //console.log('%cIn fetchedLoad$ in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.cableSizing = load.cableSizing;
       }
     });
 
-    this.loadFacade.cableSizingOptions$.pipe().subscribe(cableSizingOpts => {
-      //console.log('%cIn cableSizingOptions$.pipe() in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
+    this.loadFacade.cableSizingOptions$.subscribe(cableSizingOpts => {
+      //console.log('%cIn cableSizingOptions$ in mep-load-circuit-cable-sizing', 'background: black; color: LightGreen');
       if (cableSizingOpts !== null && cableSizingOpts !== undefined) {
         this.cableSizingOptions = cableSizingOpts;
       }
@@ -89,41 +91,5 @@ export class LoadCircuitCableSizingComponent implements OnInit {
 
     //console.log("Called the \"setMaxCableSize\" action");
     this.store!.dispatch(setMaxCableSize({ maxCableSize: this.cableSizing!.maxCableSize }));
-  }
-
-  //
-  // "Strings" region
-  //
-
-  getStringLoadCircuitCableSizing(): string {
-    // en string
-    return "Load Circuit Cable Sizing";
-
-    // nl string
-    //return "Kabeldimensionering belastingsstroomkring";
-  }
-
-  getStringCableSizeLimitCaption(): string {
-    // en string
-    return "Limit maximum cable size to";
-
-    // nl string
-    //return "Maximale kabeldoorsnede beperkt tot";
-  }
-
-  getStringFixedCableSizeCaption(): string {
-    // en string
-    return "Cable size fixed at (mm²)";
-
-    // nl string
-    //return "Kabeldoorsnede gefixeerd op (mm²)";
-  }
-
-  getStringNotConnectedToCable(): string {
-    // en string
-    return "The load is not connected to a cable.";
-
-    // nl string
-    //return "De belasting is niet aangesloten op een kabel.";
   }
 }

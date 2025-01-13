@@ -2,15 +2,17 @@ import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
 import { SearchService } from '../../services/search.service';
-import { Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
+import { ProductsViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
   Product,
   ProductDetails,
-  ProductListConfig,
   SearchViewModes,
   VirtualProduct,
+  DEFAULT_RECORD_COUNT,
+  MARGIN,
+  PRODUCT_GRID_ITEM_WIDTH,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -21,11 +23,9 @@ import {
   FiltersState,
   GRID_COLUMN_COUNT_FOUR,
   GRID_COLUMN_COUNT_THREE,
-  PRODUCT_SEARCH_CONFIG,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { Store } from '@ngrx/store';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -37,10 +37,15 @@ import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb
 })
 export class SearchComponent implements OnInit {
   private unsubscribe = new Subject<void>();
-  toggleTreeView$: Observable<boolean>;
-  gridColumnCount$: Observable<number>;
+  toggleTreeView: boolean;
+  gridColumnCount: number;
+  listColumnCount: number = LIST_COLUMN_COUNT;
+  columnsCount: number;
 
-  productListConfig: ProductListConfig = PRODUCT_SEARCH_CONFIG;
+  productsViewTypes = ProductsViewTypes;
+  productsViewType: string = ProductsViewTypes.GridView;
+  containerWidth: number;
+
   pageNumber = 1;
   searchKey = '';
   totalResultCount: number;
@@ -50,6 +55,7 @@ export class SearchComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
+  items: Product[] = [];
   filtersData: Filters;
   productDetails$: Observable<any>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -69,10 +75,8 @@ export class SearchComponent implements OnInit {
     private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
     private route: ActivatedRoute,
-    private popupControlService: PopupControlService,
-    private store: Store
+    private popupControlService: PopupControlService
   ) {}
-  items: Product[] = [];
 
   ngOnInit() {
     this.subscribeToFiltersData();
@@ -81,9 +85,8 @@ export class SearchComponent implements OnInit {
     this.setDefaultFilters();
     this.subscribeToSchedule();
     this.searchFacade.resetToggleTreeView();
-    this.toggleTreeView$ = this.searchFacade.toggleTreeView$;
     this.subscribeToToggleTreeView();
-    this.gridColumnCount$ = this.searchFacade.gridColumnCount$;
+    this.subscribeToGridColumnCount();
     this.subscribeToQueryParams();
     this.subscribeToProducts();
     this.subscribeToFilters();
@@ -118,12 +121,13 @@ export class SearchComponent implements OnInit {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
       this.filtersState = filtersState;
+
       if (filtersState.touched) {
         this.pageNumber = 1;
         this.searchFacade.loadProducts(
           SearchLoadTypes.New,
           this.searchKey,
-          this.productListConfig.perPage,
+          DEFAULT_RECORD_COUNT,
           this.pageNumber,
           this.transformedFilters
         );
@@ -166,6 +170,14 @@ export class SearchComponent implements OnInit {
       });
   }
 
+  subscribeToGridColumnCount(): void {
+    this.searchFacade.gridColumnCount$.pipe(takeUntil(this.unsubscribe)).subscribe((count) => {
+      this.gridColumnCount = count;
+      this.calculateContainerWidth();
+      this.getColumnCount();
+    });
+  }
+
   runScheduleFilter(path: string): void {
     this.searchKey = '';
     this.isActiveSchedule = true;
@@ -177,7 +189,8 @@ export class SearchComponent implements OnInit {
   }
 
   subscribeToToggleTreeView(): void {
-    this.toggleTreeView$.pipe(takeUntil(this.unsubscribe)).subscribe((browseCategory) => {
+    this.searchFacade.toggleTreeView$.pipe(takeUntil(this.unsubscribe)).subscribe((browseCategory) => {
+      this.toggleTreeView = browseCategory;
       const count = this.getColumnsCount(browseCategory);
       this.searchFacade.setGridColumnCount(count);
     });
@@ -189,7 +202,7 @@ export class SearchComponent implements OnInit {
     this.searchFacade.loadProducts(
       SearchLoadTypes.Next,
       this.searchKey,
-      this.productListConfig.perPage,
+      DEFAULT_RECORD_COUNT,
       this.pageNumber,
       this.transformedFilters
     );
@@ -201,7 +214,7 @@ export class SearchComponent implements OnInit {
     this.searchFacade.loadProducts(
       SearchLoadTypes.New,
       searchKey,
-      this.productListConfig.perPage,
+      DEFAULT_RECORD_COUNT,
       this.pageNumber,
       this.transformedFilters
     );
@@ -244,6 +257,7 @@ export class SearchComponent implements OnInit {
     const materials = this.getFilterData('materials', params['materials']);
     const installTypes = this.getFilterData('installTypes', params['installTypes']);
     const productTypes = this.getFilterData('productTypes', params['productTypes']);
+    const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
       ...FILTER_INITIAL_STATE,
@@ -254,11 +268,16 @@ export class SearchComponent implements OnInit {
       productTypes,
       touched: true,
     };
+
+    if (fergusonFeatured) {
+      this.filtersState.fergusonFeatured = 'true';
+    }
+
     this.searchFacade.setFiltersState(this.filtersState);
   }
 
   getFilterData(type: string, param: string): string {
-    return this.filtersData?.[type]?.find((filter) => filter === param) || DEFAULT_FILTER_VALUE;
+    return param || DEFAULT_FILTER_VALUE;
   }
 
   ngOnDestroy(): void {
@@ -277,5 +296,19 @@ export class SearchComponent implements OnInit {
   showProductViewPopup(productDetails: ProductDetails): void {
     this.popupControlService.switchPopup(true, PopupType.Product);
     this.popupControlService.setData(productDetails);
+  }
+
+  toggleProductsView(viewType: string): void {
+    this.productsViewType = viewType;
+    this.getColumnCount();
+  }
+
+  private calculateContainerWidth(): void {
+    this.containerWidth = this.gridColumnCount * PRODUCT_GRID_ITEM_WIDTH + MARGIN * (this.gridColumnCount - 1);
+  }
+
+  private getColumnCount(): void {
+    this.columnsCount =
+      this.productsViewType === this.productsViewTypes.GridView ? this.gridColumnCount : this.listColumnCount;
   }
 }

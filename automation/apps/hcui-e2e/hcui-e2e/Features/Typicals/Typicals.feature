@@ -1,4 +1,4 @@
-@Ignore
+
 Feature: Typicals
 
 Tests to verify typicals functionality in full screen estimate
@@ -109,7 +109,7 @@ Examples:
   | regionIndustry |
   | USPro          |
 
-Scenario:Edit Typicals - Delete all item from items tag
+Scenario:Edit Typicals - Delete all item from items grid
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a typical in an estimate
   When the estimator deletes all items from items grid
@@ -127,6 +127,92 @@ Scenario:Edit Typicals - Change name,delete item and update quantity for differe
   Then edited typical values should be updated in audit trail grid
   And edited wbs category and quantity should be displayed correctly in edit typical dialog
     
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical with count only length only assembly items
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with wbs,count only length only assembly items in full screen 
+  When the estimator creates a typical with count only length only assembly items
+  Then created typical with count only length only assembly item should be displayed in audit trail grid
+  And items added to typicals doesn't exist in Audit Trail grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical with count only and LnC assembly items
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with wbs,count only lnc assembly items in full screen 
+  When the estimator creates a typical with count only lnc assembly items
+  Then created typical with count only lnc assembly item should be displayed in audit trail grid
+  And items added to typicals doesn't exist in Audit Trail grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical with length only and LnC assembly items
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with wbs,length only lnc assembly items in full screen 
+  When the estimator creates a typical with length only lnc assembly items
+  Then created typical with length only lnc assembly item should be displayed in audit trail grid
+  And items added to typicals doesn't exist in Audit Trail grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Add Assembly Item to existing Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with assembly items in full screen 
+  When the estimator adds assembly item to existing typical
+  Then typical added with assembly should be updated in audit trail grid
+  And items added to typicals doesn't exist in Audit Trail grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical without assigning wbs quantity and verify work breakdown in closeout
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with library items
+  And the estimator creates typical with name and wbs category
+  When the estimator adds area breakdown in closeout breakdown factoring page
+  Then No Data should be displayed in the workbreakdown
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical assigning wbs quantity and verify work breakdown in closeout
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  When the estimator adds area breakdown in closeout breakdown factoring page
+  Then area workbreakdown values should be displayed correctly
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical assigning wbs quantity and verify Typical in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  When the estimator navigates to Summary
+  Then items added to typicals exist in Summary grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical without assigning wbs quantity and verify Typical in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with library items
+  And the estimator creates typical with name and wbs category
+  When the estimator navigates to Summary
+  Then items added to typicals does not exist in Summary grid
+
 Examples:
   | regionIndustry |
   | USPro          |

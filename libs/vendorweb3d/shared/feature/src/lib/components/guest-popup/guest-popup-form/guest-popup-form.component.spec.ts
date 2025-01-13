@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { GUEST_TERMS_MOCK, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { HttpResponse } from '@angular/common/http';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 const mockHttpResponse = new HttpResponse<any>({
   body: { status: 202 },
@@ -36,7 +37,6 @@ describe('GuestPopupFormComponent', () => {
     const guestTermsServiceStub = MockService(GuestTermsService, {
       setGuestTerms: jest.fn(),
       setTermsComplete: jest.fn(),
-      getUserIp: jest.fn().mockReturnValue(of('127.0.0.1')),
     });
 
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -48,6 +48,8 @@ describe('GuestPopupFormComponent', () => {
       setGuestTerms: jest.fn(),
     });
 
+    const baseUri = 'https://cloud.dev.api.trimblecloud.com';
+
     await TestBed.configureTestingModule({
       declarations: [GuestPopupFormComponent],
       imports: [ReactiveFormsModule],
@@ -56,6 +58,7 @@ describe('GuestPopupFormComponent', () => {
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
+        { provide: CONTENT_BASE_URI, useValue: baseUri },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -78,6 +81,7 @@ describe('GuestPopupFormComponent', () => {
     expect(component.email).toBeDefined();
     expect(component.companyName).toBeDefined();
     expect(component.termsAgreement).toBeDefined();
+    expect(component.challenge).toBeDefined();
   });
 
   it('should submit the form and handle response', () => {
@@ -87,7 +91,7 @@ describe('GuestPopupFormComponent', () => {
       termsAgreement: true,
     });
     component.onSubmit();
-    expect(guestTermsService.setGuestTerms).toHaveBeenCalledWith({ ...GUEST_TERMS_MOCK, clientIP: null });
+    expect(guestTermsService.setGuestTerms).toHaveBeenCalledWith({ ...GUEST_TERMS_MOCK });
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.Guest);
     expect(guestTermsFacade.setGuestTerms).toHaveBeenCalledWith(true);
     expect(guestTermsService.setTermsComplete).toHaveBeenCalledWith(true);
@@ -99,11 +103,24 @@ describe('GuestPopupFormComponent', () => {
       email: 'invalid-email',
       companyName: '',
       termsAgreement: false,
+      challenge: '',
     });
     guestTermsService.setGuestTerms.mockReturnValue(of(mockHttpErrorResponse));
     component.onSubmit();
     expect(popupControlService.switchPopup).not.toHaveBeenCalled();
     expect(guestTermsFacade.setGuestTerms).not.toHaveBeenCalled();
     expect(guestTermsService.setTermsComplete).not.toHaveBeenCalled();
+  });
+
+  it('should set challenge value when onAltchaComplete is called with verified state', () => {
+    const event = { detail: { state: 'verified', payload: 'test-payload' } };
+    component.onAltchaComplete(event);
+    expect(component.challenge.value).toBe('test-payload');
+  });
+
+  it('should not set challenge value when onAltchaComplete is called with non-verified state', () => {
+    const event = { detail: { state: 'unverified', payload: 'test-payload' } };
+    component.onAltchaComplete(event);
+    expect(component.challenge.value).toBeNull();
   });
 });

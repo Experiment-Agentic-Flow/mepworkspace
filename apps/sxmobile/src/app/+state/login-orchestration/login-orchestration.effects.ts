@@ -4,25 +4,40 @@ import {
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
+  TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LicenseApiService } from '../../module-services/license-api.service';
 import { SyncTSOAccountPayload } from '../orchestration.model';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 @Injectable()
 export class LoginOrchestrationEffects {
+  static readonly tsoSkuEntitlement = 'TSO Entitlement';
+
   constructor(
     private actions$: Actions,
     private router: Router,
     private customerFacade: CustomerFacade,
     private licenseApiService: LicenseApiService,
-    private readonly authenticateFacade: MepAuthenticateFacade
+    private readonly authenticateFacade: MepAuthenticateFacade,
+    private aptrinsicService: AptrinsicService,
+    private licenseFacade: LicenseFacade,
+    private tokenParserService: TokenParserService
   ) {}
 
   applicationSettingsError$ = createEffect(() =>
@@ -57,9 +72,14 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
-      )
+      map(([_, customer]) => {
+        //because we check both EMS and TSO licenses, we don't want to load the EMS license if the customer has a TSO one
+        if (customer?.sku === LoginOrchestrationEffects.tsoSkuEntitlement) {
+          return OrchestrationActions.customerFromTSOLicense();
+        }
+
+        return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
+      })
     )
   );
 
@@ -78,14 +98,30 @@ export class LoginOrchestrationEffects {
       withLatestFrom(this.authenticateFacade.sessionToken$),
       switchMap(([_, sessionToken]) => {
         return this.licenseApiService.getAccountInTSO(sessionToken.jwt).pipe(
-          map((response) => {
+          mergeMap((response) => {
             if (response.status === 204) {
-              return OrchestrationActions.loadTSOLicenceFailure();
+              return [OrchestrationActions.loadTSOLicenceFailure()];
             }
 
-            return response?.body?.account.userHasTsoEntitlements
-              ? OrchestrationActions.loadTSOLicenseSuccess()
-              : OrchestrationActions.loadTSOLicenceFailure();
+            const account = response?.body?.account;
+
+            const actions = [];
+            if (account?.userHasTsoEntitlements) {
+              actions.push(
+                CustomerActions.CustomerSelected({
+                  customer: {
+                    accountId: account.accountId,
+                    accountName: account.accountName,
+                    sku: LoginOrchestrationEffects.tsoSkuEntitlement,
+                  } as Customer,
+                })
+              );
+              actions.push(OrchestrationActions.loadTSOLicenseSuccess());
+            } else {
+              actions.push(OrchestrationActions.loadTSOLicenceFailure());
+            }
+
+            return actions;
           }),
           catchError((error) => {
             return of(OrchestrationActions.loadTSOLicenceFailure());
@@ -177,6 +213,60 @@ export class LoginOrchestrationEffects {
         ofType(OrchestrationActions.navigateToHome),
         tap(() => {
           this.router.navigate(['projects']);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  dispatchGainSight$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        LicenseActions.loadLicenseSuccess,
+        OrchestrationActions.loadTSOLicenseSuccess,
+        OrchestrationActions.loadTSOLicenceFailure
+      ),
+      map(() => OrchestrationActions.sendGainsightInfo())
+    )
+  );
+
+  sendGainSightInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(OrchestrationActions.sendGainsightInfo),
+        withLatestFrom(
+          this.authenticateFacade.sessionToken$,
+          this.licenseFacade.license$,
+          this.customerFacade.customer$
+        ),
+        map(([_, sessionToken, license, customer]) => {
+          const userFields = new GainsightUser();
+          let userDetails;
+          try {
+            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+          } catch {
+            userDetails = {
+              given_name: 'unknown',
+              family_name: 'unknown',
+            };
+          }
+
+          userFields.id = sessionToken.uuid;
+          userFields.email = sessionToken.email;
+          userFields.lastName = userDetails.family_name;
+          userFields.firstName = userDetails.given_name;
+
+          userFields.subscriptionId = license?.productSku;
+          userFields.BrowserLanguage = getBrowserCultureLang();
+
+          let accountFields = null;
+          if (customer) {
+            accountFields = new GainsightAccount();
+            accountFields.id = customer.accountId;
+            accountFields.name = customer.accountName;
+            accountFields.Program = customer.sku;
+          }
+
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
         })
       ),
     { dispatch: false }

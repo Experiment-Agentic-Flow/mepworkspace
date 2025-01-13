@@ -51,6 +51,7 @@
     //TODO: Consider changing these to percentages of the window height if required to be visible on smaller screens.
     top: 72px;
     bottom: 80px;
+    background-color: #FFF;
 }
 
 .common-item-content-area {
@@ -60,6 +61,12 @@
     align-items: flex-start;
     gap: 40px;
     align-self: stretch;
+}
+
+.common-side-nav-container,
+.common-side-nav-content {
+    width: 100%;
+    height: 100%;
 }
 
 .common-side-nav {

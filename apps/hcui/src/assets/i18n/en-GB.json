@@ -989,6 +989,7 @@
     "deleteTag": "Delete Tag",
     "tagName": "Tag Name",
     "selectTagToDelete": "To delete a tag, select a row",
+    "noTagsFound": "No tags found",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",

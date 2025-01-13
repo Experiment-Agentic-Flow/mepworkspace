@@ -68,6 +68,7 @@ export const duplicateAssembly = createAction(
   '[EstimateTakeoff] Duplicate Assembly',
   props<{ assembly: EstimateLineItem }>()
 );
+
 export const duplicateAssemblySuccess = createAction(
   '[EstimateTakeoff] Duplicate Assembly Success',
   props<{ assembly: EstimateLineItem }>()
@@ -77,10 +78,22 @@ export const duplicateEstimateLineItem = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Item',
   props<{ lineItem: EstimateLineItem }>()
 );
+
 export const duplicateEstimateLineItemSuccess = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Item Success',
   props<{ lineItem: EstimateLineItem }>()
 );
+
+export const duplicateEstimateLineItems = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Items',
+  props<{ estimateId: string; lineItems: EstimateLineItem[] }>()
+);
+
+export const duplicateEstimateLineItemsSuccess = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Items Success'
+);
+
+export const resetIsDuplicatedSuccessfully = createAction('[EstimateTakeoff] Reset Is Duplicated Successfully');
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -163,6 +176,9 @@ const estimateTakeoffActions = union({
   duplicateAssemblySuccess,
   duplicateEstimateLineItem,
   duplicateEstimateLineItemSuccess,
+  duplicateEstimateLineItems,
+  duplicateEstimateLineItemsSuccess,
+  resetIsDuplicatedSuccessfully,
   estimateTakeoffError,
   setSelectedLineItem,
   updateLineItemQuantity,

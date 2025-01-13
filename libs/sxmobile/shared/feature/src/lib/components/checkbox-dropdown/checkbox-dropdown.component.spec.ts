@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CheckboxDropdownComponent } from './checkbox-dropdown.component';
 import { DxButtonModule, DxCheckBoxModule } from 'devextreme-angular';
-import { By } from '@angular/platform-browser';
 import { ElementRef, Renderer2 } from '@angular/core';
+import { FilterType } from '@hcworkspace/sxmobile/projects/model';
+import { SharedUserInterfaceMepSpinnerModule } from "@hcworkspace/shared/user-interface/mep-spinner";
 
 describe('CheckboxDropdownComponent', () => {
   let component: CheckboxDropdownComponent;
@@ -15,7 +16,7 @@ describe('CheckboxDropdownComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CheckboxDropdownComponent],
-      imports: [DxButtonModule, DxCheckBoxModule],
+      imports: [DxButtonModule, DxCheckBoxModule, SharedUserInterfaceMepSpinnerModule],
       providers: [Renderer2, { provide: ElementRef, useValue: mockElementRef }],
     }).compileComponents();
   });
@@ -29,13 +30,9 @@ describe('CheckboxDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize dropdownOpen as false', () => {
-    expect(component.dropdownOpen).toBeFalsy();
-  });
-
   it('should correctly identify when all items are active', () => {
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: true },
@@ -47,7 +44,7 @@ describe('CheckboxDropdownComponent', () => {
 
   it('should correctly identify when all items are not active', () => {
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false },
@@ -59,7 +56,7 @@ describe('CheckboxDropdownComponent', () => {
 
   it('should filter active items correctly', () => {
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: true },
@@ -72,7 +69,7 @@ describe('CheckboxDropdownComponent', () => {
 
   it('should return "All" when all items are active or not active', () => {
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: true },
@@ -82,7 +79,7 @@ describe('CheckboxDropdownComponent', () => {
     expect(component.selectedItemsText).toBe('All');
 
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false },
@@ -94,7 +91,7 @@ describe('CheckboxDropdownComponent', () => {
 
   it('should return single active item text if only one item is active', () => {
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: true },
@@ -106,13 +103,13 @@ describe('CheckboxDropdownComponent', () => {
 
   it('should return the count of active items when multiple are active', () => {
     component.config = {
-      id: '1',
+      id: FilterType.Commodity,
       text: 'Dropdown',
       items: [
         { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: true },
         { id: 2, name: 'Item 2', value: 'Item 2', count: 1, active: false },
-        { id: 1, name: 'Item 3', value: 'Item 3', count: 1, active: true },
-        { id: 2, name: 'Item 4', value: 'Item 4', count: 1, active: false },
+        { id: 3, name: 'Item 3', value: 'Item 3', count: 1, active: true },
+        { id: 4, name: 'Item 4', value: 'Item 4', count: 1, active: false },
       ],
     };
     expect(component.selectedItemsText).toBe(2);
@@ -122,28 +119,13 @@ describe('CheckboxDropdownComponent', () => {
     jest.spyOn(component.selectionChange, 'emit');
     const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
     component.config = {
-      id: '1',
+      id: FilterType.Manufacturer,
       text: 'Dropdown',
       items: [item],
     };
 
     component.handleItemClick(item);
     expect(component.config.items[0].active).toBeTruthy();
-  });
-
-  it('should toggle dropdownOpen state when button is clicked', () => {
-    const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
-    component.config = {
-      id: 'id',
-      text: 'Dropdown',
-      items: [item],
-    };
-    fixture.detectChanges();
-    const button = fixture.debugElement.query(By.css('#id'));
-
-    expect(component.dropdownOpen).toBeFalsy();
-    button.triggerEventHandler('click', null);
-    expect(component.dropdownOpen).toBeTruthy();
   });
 
   it('should select all items if not all are active', () => {
@@ -156,22 +138,23 @@ describe('CheckboxDropdownComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(true);
   });
 
-  describe('MockComponent', () => {
+  describe('onClickOutside', () => {
     let renderer: Renderer2;
 
     beforeEach(async () => {
       renderer = fixture.debugElement.injector.get(Renderer2);
       const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
       component.config = {
-        id: 'id',
+        id: FilterType.Manufacturer,
         text: 'Dropdown',
         items: [item],
+        dropdownOpen: true,
       };
       fixture.detectChanges();
     });
 
     it('should close dropdown and emit selectionChange when clicking outside', () => {
-      component.dropdownOpen = true;
+      const changeDropdownOpenSpy = jest.spyOn(component.changeDropdownOpen, 'emit');
       const outsideClickEvent = new MouseEvent('click');
       const outsideElement = document.createElement('div');
       Object.defineProperty(outsideElement, 'classList', {
@@ -179,7 +162,7 @@ describe('CheckboxDropdownComponent', () => {
       });
       Object.defineProperty(outsideClickEvent, 'target', {
         value: outsideElement,
-        writable: false
+        writable: false,
       });
       jest.spyOn(component.selectionChange, 'emit');
       jest.spyOn(component['eRef'].nativeElement, 'contains').mockReturnValue(false);
@@ -193,7 +176,20 @@ describe('CheckboxDropdownComponent', () => {
         contains: jest.fn().mockReturnValue(false), // Mock contains method
       } as ElementRef;
       component.onClickOutside();
-      expect(component.dropdownOpen).toBe(false);
+      expect(changeDropdownOpenSpy).toHaveBeenCalledWith(false);
     });
+  });
+
+  it('should toggle dropdownOpen and emit changeDropdownOpen', () => {
+    const changeDropdownOpenSpy = jest.spyOn(component.changeDropdownOpen, 'emit');
+    const item = { id: 1, name: 'Item 1', value: 'Item 1', count: 1, active: false };
+    component.config = {
+      id: FilterType.Manufacturer,
+      text: 'Dropdown',
+      items: [item],
+      dropdownOpen: false,
+    };
+    component.dropdownBtnClick();
+    expect(changeDropdownOpenSpy).toHaveBeenCalledWith(true);
   });
 });

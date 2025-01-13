@@ -1,8 +1,8 @@
 import { 
     FormatItemEventArgs, CellEditEndingEventArgs , CellRangeEventArgs, CellRange, Column as WijmoColumn, 
     FlexGrid, Row as WijmoRow, CellType, GridPanel, AutoSizeMode
-} from '@grapecity/wijmo.grid'
-import * as wjcCore from '@grapecity/wijmo';
+} from '@mescius/wijmo.grid'
+import * as wjcCore from '@mescius/wijmo';
 
 import { DataType } from "@hcworkspace/ecui/utils-common";
 //import { SpreadsheetViewState } from "../../../spreadsheet/SpreadsheetViewState";

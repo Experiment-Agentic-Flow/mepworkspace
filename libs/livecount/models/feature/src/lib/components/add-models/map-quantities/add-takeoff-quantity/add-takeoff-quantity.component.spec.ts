@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule, DxScrollViewComponent, DxScrollViewModule } from 'devextreme-angular';
+import { DxScrollViewComponent, DxScrollViewModule } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
-import { SimpleChanges } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
 import { QuantityField } from '@hcworkspace/livecount/models/model';
 import { MockComponent } from 'ng-mocks';
 
@@ -14,10 +14,7 @@ describe('AddTakeoffQuantityComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        AddTakeoffQuantityComponent,
-        MockComponent(DxScrollViewComponent),
-      ],
+      declarations: [AddTakeoffQuantityComponent, MockComponent(DxScrollViewComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -29,6 +26,7 @@ describe('AddTakeoffQuantityComponent', () => {
         DxScrollViewModule,
       ],
       providers: [provideMockStore()],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddTakeoffQuantityComponent);
@@ -100,7 +98,7 @@ describe('AddTakeoffQuantityComponent', () => {
     component.selectedQuantityFields = [{ id: '1', name: 'length' }];
     component.appliedFields = [{ id: '2', name: 'width' }];
     component.dropdownOpen = true;
-    spyOn(component, 'closeDropdownEventListener');
+    jest.spyOn(component, 'closeDropdownEventListener').mockImplementation(() => {});
     component.onDropdownClose();
     expect(component.selectedQuantityFields).toEqual([{ id: '2', name: 'width' }]);
     expect(component.dropdownOpen).toBeFalse();
@@ -135,7 +133,7 @@ describe('AddTakeoffQuantityComponent', () => {
   it('should add event listener on open dropdown', () => {
     createComponent();
     component.dropdownOpen = true;
-    spyOn(document, 'addEventListener');
+    jest.spyOn(document, 'addEventListener').mockImplementation(() => {});
     component.closeDropdownEventListener();
     expect(document.addEventListener).toHaveBeenCalled();
   });
@@ -143,7 +141,7 @@ describe('AddTakeoffQuantityComponent', () => {
   it('should remove event listener on close dropdown', () => {
     createComponent();
     component.dropdownOpen = false;
-    spyOn(document, 'removeEventListener');
+    jest.spyOn(document, 'removeEventListener').mockImplementation(() => {});
     component.closeDropdownEventListener();
     expect(document.removeEventListener).toHaveBeenCalled();
   });
@@ -152,8 +150,8 @@ describe('AddTakeoffQuantityComponent', () => {
     createComponent();
     component.dropdownOpen = true;
     let event = new MouseEvent('click');
-    spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
-    spyOn(document, 'removeEventListener');
+    jest.spyOn(document, 'getElementById').mockReturnValue(document.createElement('div'));
+    jest.spyOn(document, 'removeEventListener').mockImplementation(() => {});
     component.closeDropdownIfClickedOutside(event);
     expect(component.dropdownOpen).toBeFalse();
     expect(document.removeEventListener).toHaveBeenCalled();

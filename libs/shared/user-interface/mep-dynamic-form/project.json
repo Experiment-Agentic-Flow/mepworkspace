@@ -14,13 +14,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-dynamic-form/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-dynamic-form/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-dynamic-form/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-dynamic-form/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-dynamic-form"]
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-dynamic-form"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

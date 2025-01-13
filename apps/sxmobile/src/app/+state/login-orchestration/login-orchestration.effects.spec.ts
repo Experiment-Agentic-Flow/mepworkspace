@@ -1,17 +1,24 @@
+import { loadTSOLicenceFailure } from './../orchestration.actions';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 
 import {
   GetSession,
   MepAuthenticateFacade,
   SessionAcquired,
+  TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import {
+  CustomerActions,
+  CustomerFacade,
+  LicenseActions,
+  LicenseFacade,
+} from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { ObservableWithSubscriptions } from 'jest-marbles';
@@ -21,6 +28,8 @@ import { MockService } from 'ng-mocks';
 import { LicenseApiService } from '../../module-services/license-api.service';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { HttpResponse } from '@angular/common/http';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -50,6 +59,18 @@ describe('LoginOrchestrationEffects', () => {
       },
     });
 
+    const licenseFacadeStub: LicenseFacade = <any>{
+      license$: EMPTY,
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
+    };
+
+    const tokenParserService = {
+      decodeJwtClaims() {},
+    };
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
@@ -57,6 +78,9 @@ describe('LoginOrchestrationEffects', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
         { provide: LicenseApiService, useFactory: () => licenseServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        { provide: TokenParserService, useFactory: () => tokenParserService },
         provideMockActions(() => actions$),
       ],
     });
@@ -110,7 +134,7 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
+  it('should dispatch loadLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
@@ -121,6 +145,20 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
+    );
+  });
+
+  it('should dispatch customerFromTSOLicense on CustomerActions.CustomerSelected action when SKU is "TSO Entitlement"', () => {
+    const customer = { accountId: '1234', sku: 'TSO Entitlement' } as any;
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(customer));
+
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
+
+    expect(subject.loadLicense$).toBeObservable(
+      hot('a', { a: OrchestrationActions.customerFromTSOLicense() })
     );
   });
 
@@ -218,7 +256,6 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('checkTSOLicense$', () => {
     it('should dispatch loadTSOLicenceFailure when the response status is 204', () => {
-      const sessionToken = { jwt: 'mockJwt' };
       const response = new HttpResponse({
         status: 204,
         body: null,
@@ -234,11 +271,10 @@ describe('LoginOrchestrationEffects', () => {
       expect(subject.checkTSOLicense$).toBeObservable(hot('a', { a: OrchestrationActions.loadTSOLicenceFailure() }));
     });
 
-    it('should dispatch loadTSOLicenseSuccess when the response contains userHasTsoEntitlements', () => {
-      const sessionToken = { jwt: 'mockJwt' };
+    it('should dispatch CustomerSelected and loadTSOLicenseSuccess when the response contains userHasTsoEntitlements', () => {
       const response = new HttpResponse({
         status: 200,
-        body: { account: { userHasTsoEntitlements: true } },
+        body: { account: { userHasTsoEntitlements: true, accountId: '123', accountName: 'Test Account' } },
       });
 
       const licenseApiService: LicenseApiService = TestBed.inject(LicenseApiService);
@@ -248,11 +284,24 @@ describe('LoginOrchestrationEffects', () => {
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-      expect(subject.checkTSOLicense$).toBeObservable(hot('a', { a: OrchestrationActions.loadTSOLicenseSuccess() }));
+      const expectedActions = [
+        CustomerActions.CustomerSelected({
+          customer: {
+            accountId: response.body.account.accountId,
+            accountName: response.body.account.accountName,
+            sku: LoginOrchestrationEffects.tsoSkuEntitlement,
+          } as Customer,
+        }),
+        OrchestrationActions.loadTSOLicenseSuccess(),
+      ];
+
+      expect(subject.checkTSOLicense$).toBeObservable(hot('(ab)', {
+        a: expectedActions[0],
+        b: expectedActions[1],
+      }));
     });
 
     it('should dispatch loadTSOLicenceFailure when the response does not contain userHasTsoEntitlements', () => {
-      const sessionToken = { jwt: 'mockJwt' };
       const response = new HttpResponse({
         status: 200,
         body: { account: { userHasTsoEntitlements: false } },
@@ -390,6 +439,206 @@ describe('LoginOrchestrationEffects', () => {
             a: OrchestrationActions.navigateToHome(),
           })
         );
+      });
+    });
+
+    describe('sendGainSightInfo$', () => {
+      it(`should setup the Gainsight with customer details when customer available`, () => {
+        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+        mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+        const customerFacade = TestBed.inject(CustomerFacade);
+        jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+        const aptrinsicService = TestBed.inject(AptrinsicService);
+        jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        const tokenValue = {
+          given_name: 'test',
+          family_name: 'test2',
+        };
+        const tokenParserService = TestBed.inject(TokenParserService);
+        jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
+
+        actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+        subject.sendGainSightInfo$.subscribe(() => {
+          expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              firstName: 'test',
+              lastName: 'test2',
+              id: 'uuid',
+              email: 'email',
+              subscriptionId: 'productSku',
+              BrowserLanguage: getBrowserCultureLang(),
+            }),
+            jasmine.objectContaining({
+              id: 'accountId',
+              name: 'accountName',
+              Program: 'sku',
+            })
+          );
+          getTestScheduler().flush();
+        });
+      });
+
+      it(`should setup the Gainsight without customer details when no customer`, () => {
+        const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+        mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.license$ = of(null);
+        const customerFacade = TestBed.inject(CustomerFacade);
+        jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(null));
+        const aptrinsicService = TestBed.inject(AptrinsicService);
+        jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+        const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+        const tokenValue = {
+          given_name: 'test',
+          family_name: 'test2',
+        };
+        const tokenParserService = TestBed.inject(TokenParserService);
+        jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
+
+        actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+        subject.sendGainSightInfo$.subscribe(() => {
+          expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              firstName: 'test',
+              lastName: 'test2',
+              id: 'uuid',
+              email: 'email',
+              subscriptionId: null,
+              BrowserLanguage: getBrowserCultureLang(),
+            }),
+            null
+          );
+          getTestScheduler().flush();
+        });
+      });
+
+      describe('sendGainsightInfo$', () => {
+        it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
+          const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+          const trimbleLicense: TrimbleLicense = {
+            id: 'id-license',
+            accountName: 'account-name',
+            features: [],
+            accountId: 'account-id',
+            uuid: 'uuid',
+            expires: new Date(),
+            productSku: '',
+          };
+
+          actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({ license: trimbleLicense }) });
+
+          expect(effects.dispatchGainSight$).toBeObservable(
+            hot('a', {
+              a: OrchestrationActions.sendGainsightInfo(),
+            })
+          );
+        });
+
+        it('should dispatch sendGainsightInfo on loadTSOLicenseSuccess action', () => {
+          const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+          actions$ = hot('a', { a: OrchestrationActions.loadTSOLicenseSuccess() });
+
+          expect(effects.dispatchGainSight$).toBeObservable(
+            hot('a', {
+              a: OrchestrationActions.sendGainsightInfo(),
+            })
+          );
+        });
+
+        it('should dispatch sendGainsightInfo on loadTSOLicenceFailure action', () => {
+          const effects: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+          actions$ = hot('a', { a: OrchestrationActions.loadTSOLicenceFailure() });
+
+          expect(effects.dispatchGainSight$).toBeObservable(
+            hot('a', {
+              a: OrchestrationActions.sendGainsightInfo(),
+            })
+          );
+        });
+      });
+
+      describe('sendGainSightInfo$', () => {
+        it(`should setup the Gainsight with customer details when customer available`, () => {
+          const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+          mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+          const customerFacade = TestBed.inject(CustomerFacade);
+          jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' }));
+          const aptrinsicService = TestBed.inject(AptrinsicService);
+          jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          const tokenValue = {
+            given_name: 'test',
+            family_name: 'test2',
+          };
+          const tokenParserService = TestBed.inject(TokenParserService);
+          jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
+
+          actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+          subject.sendGainSightInfo$.subscribe(() => {
+            expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                firstName: 'test',
+                lastName: 'test2',
+                id: 'uuid',
+                email: 'email',
+                subscriptionId: 'productSku',
+                BrowserLanguage: getBrowserCultureLang(),
+              }),
+              jasmine.objectContaining({
+                id: 'accountId',
+                name: 'accountName',
+                Program: 'sku',
+              })
+            );
+            getTestScheduler().flush();
+          });
+        });
+
+        it(`should setup the Gainsight without customer details when no customer`, () => {
+          const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+          mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+          const licenseFacade = TestBed.inject(LicenseFacade);
+          licenseFacade.license$ = of(null);
+          const customerFacade = TestBed.inject(CustomerFacade);
+          jest.spyOn(customerFacade, 'customer$', 'get').mockReturnValue(of(null));
+          const aptrinsicService = TestBed.inject(AptrinsicService);
+          jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
+          const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+          const tokenValue = {
+            given_name: 'test',
+            family_name: 'test2',
+          };
+          const tokenParserService = TestBed.inject(TokenParserService);
+          jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
+
+          actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+          subject.sendGainSightInfo$.subscribe(() => {
+            expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+              jasmine.objectContaining({
+                firstName: 'test',
+                lastName: 'test2',
+                id: 'uuid',
+                email: 'email',
+                subscriptionId: null,
+                BrowserLanguage: getBrowserCultureLang(),
+              }),
+              null
+            );
+            getTestScheduler().flush();
+          });
+        });
       });
     });
   });

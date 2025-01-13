@@ -27,7 +27,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   viewSettingsGroupKey: string;
   views$: Observable<View[]> = this.mepGridViewsFacade.views$;
   selectedView$: Observable<View> = this.mepGridViewsFacade.selectedView$;
-  createdView$: Observable<View> = this.mepGridViewsFacade.createdView$;
   isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
   allDocumentNames: { id: string; name: string }[] = [];

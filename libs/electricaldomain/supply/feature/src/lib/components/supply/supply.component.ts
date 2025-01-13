@@ -56,7 +56,7 @@ export class SupplyComponent implements OnInit {
 
     translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     translocoService.setDefaultLang('en');
-    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
       console.log("Language does not exist:", lang);
       lang = 'en';

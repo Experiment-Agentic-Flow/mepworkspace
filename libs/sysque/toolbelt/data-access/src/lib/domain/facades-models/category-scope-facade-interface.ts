@@ -23,7 +23,7 @@ export interface ICategoryScopeFacade {
   getLocalStorageUpdate(): BehaviorSubject<string>;
   getLocalStorage(key: string): SysqueElectricalState | any;
   menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any;
-  downloadFitting(itemId: string, selectedSystem: string): Observable<boolean>;
+  downloadFitting(itemId: string, releaseVersion: string, selectedSystem?: string): Observable<boolean>;
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes>;
@@ -32,7 +32,7 @@ export interface ICategoryScopeFacade {
   deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
   getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
   createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
-  sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;
+  sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): Observable<boolean>;
   getSysqueConnectState(): boolean;
   getManageSrcState(): SysqueElectricalState;
   updateManageSrcStateFittingListProperty(srcState : SysqueElectricalState): void;

@@ -21,20 +21,22 @@ describe('CustomDialogComponent', () => {
       message: 'test Message',
       secondaryButtonText: 'Secondary text',
       primaryButtonText: 'Primary text',
-      useInnerHTML : false
+      useInnerHTML: false,
     },
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        MockModule(DxTooltipModule)
+        MockModule(DxTooltipModule),
       ],
       declarations: [CustomDialogComponent, DialogCloseStubDirective],
       providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
@@ -70,7 +72,7 @@ describe('CustomDialogComponent', () => {
 
   describe('afterViewInit', () => {
     it('should set focus to the submit button', () => {
-      const focusSpy = spyOn(component.submitButton.nativeElement, 'focus');
+      const focusSpy = jest.spyOn(component.submitButton.nativeElement, 'focus');
 
       component.ngAfterViewInit();
 
@@ -79,10 +81,9 @@ describe('CustomDialogComponent', () => {
   });
 
   it('should set the message as html from the values passed in the Dialog ref when useInnerHTML is true', () => {
-
     fixture = TestBed.createComponent(CustomDialogComponent);
     fixture.componentInstance.ref.data.useInnerHTML = true;
-    fixture.componentInstance.ref.data.message ="Test message <b>bold color</b>"
+    fixture.componentInstance.ref.data.message = 'Test message <b>bold color</b>';
     fixture.detectChanges();
 
     let title = fixture.nativeElement.querySelector('#modalTitle');

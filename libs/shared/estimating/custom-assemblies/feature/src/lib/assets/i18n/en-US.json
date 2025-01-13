@@ -53,7 +53,13 @@
     "deleteButtonTooltip": "Delete",
     "successDeleteItem": "Item was deleted from assembly",
     "failureDeleteItem": "Item was not deleted from assembly",
-    "sanitizedTooltip": "Imported value was {{sanitizedValue}}, which is out of range"
+    "sanitizedTooltip": "Imported value was {{sanitizedValue}}, which is out of range",
+    "catalogNumber" :"Catalog Number",
+    "manufacturerName":"Manufacturer",
+    "installationType":"Installation Type",
+    "color":"Color",
+    "material":"Material",
+    "finish" :"Finish"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Leave?",

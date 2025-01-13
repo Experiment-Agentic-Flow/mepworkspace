@@ -48,3 +48,36 @@
 .no-results {
   margin-top: 105px;
 }
+
+.result-and-view-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.view-toggle-container {
+  display: flex;
+}
+
+.card-view,
+.list-view {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+
+  &:hover, &.selected {
+    background-color: $neutral-prog-grey11;
+    border-radius: 4px;
+  }
+
+  img {
+    object-fit: none;
+  }
+}
+
+.card-view {
+  margin-right: 6px;
+}

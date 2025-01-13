@@ -5,6 +5,7 @@ export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
 export * from './lib/canvas-tool-source';
 export * from './lib/canvasCommand';
+export * from './lib/drawing-view-port';
 export * from './lib/enums/canvas-mode.enum';
 export * from './lib/fabric-objects/annotation/fabric.annotation';
 export * from './lib/fabric-objects/annotation/fabric.area-takeoff-annotation';

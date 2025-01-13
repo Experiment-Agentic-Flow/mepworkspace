@@ -48,4 +48,23 @@ describe('DownloadsFilesComponent', () => {
     component.onLoad(event);
     expect(emitSpy).toHaveBeenCalledWith(2);
   });
+
+  it('should set product file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {};
+
+    component.setFileImageLoadedState('testId');
+
+    expect(component.productFilesImageLoadStateMap['testId']).toBeTruthy();
+  });
+
+  it('should clear file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {
+      key1: 'testId',
+      key2: 'testId2',
+    };
+
+    component.clearProductFilesImageLoadStateMap();
+
+    expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(0);
+  });
 });

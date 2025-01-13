@@ -3,15 +3,18 @@ import { ToolbarComponent } from './toolbar.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ICON_PATHS, TOGGLE_TEXT } from '@hcworkspace/vendorweb3d/search/model';
 import { of } from 'rxjs';
+import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import { SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
   let fixture: ComponentFixture<ToolbarComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
-  let router: Router;
+  let mockActivatedRoute: any;
+  let mockSearchControlService: Partial<SearchControlService>;
 
   beforeEach(async () => {
     const searchFacadeStub = MockService(Vendorweb3dSearchFacade, {
@@ -21,6 +24,14 @@ describe('ToolbarComponent', () => {
 
     const routerStub = {
       navigate: jest.fn(),
+    };
+
+    mockActivatedRoute = {
+      queryParams: of({ showCategories: true }),
+    };
+
+    mockSearchControlService = {
+      setIgnoreToggle: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -35,6 +46,11 @@ describe('ToolbarComponent', () => {
           provide: Router,
           useValue: routerStub,
         },
+        {
+          provide: ActivatedRoute,
+          useValue: mockActivatedRoute,
+        },
+        { provide: SearchControlService, useValue: mockSearchControlService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -42,7 +58,6 @@ describe('ToolbarComponent', () => {
     fixture = TestBed.createComponent(ToolbarComponent);
     component = fixture.componentInstance;
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade);
-    router = TestBed.inject(Router);
     fixture.detectChanges();
   });
 
@@ -81,5 +96,13 @@ describe('ToolbarComponent', () => {
     component.toggleButton();
     expect(component.icon).toBe(ICON_PATHS.toggled);
     expect(component.text).toBe(TOGGLE_TEXT.toggled);
+  });
+
+  it('should set setIgnoreToggle false', () => {
+    mockActivatedRoute.queryParams = of({ mode: SearchViewModes.TreeView });
+    component.isToggled = true;
+    component.ngOnInit();
+    component.toggleButton();
+    expect(mockSearchControlService.setIgnoreToggle).toHaveBeenCalledWith(false);
   });
 });

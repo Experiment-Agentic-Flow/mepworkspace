@@ -8,6 +8,8 @@ import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/comm
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { setDiversityFactor, setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { MAX_DECIMAL_PLACES_FOR_DISPLAY } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-diversity',
@@ -18,6 +20,7 @@ import { setDiversityFactor, setIsDuty } from '../../../../../../load/data-acces
     FormsModule,
     MatChipsModule,
     MatInputModule,
+    TranslocoDirective
   ],
   templateUrl: './load-diversity.component.html',
   styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],
@@ -27,6 +30,7 @@ export class LoadDiversityComponent implements OnInit {
   diversityOptions: DiversityOptions | undefined;
 
   isValidDiversityFactor: boolean;
+  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();
@@ -39,18 +43,16 @@ export class LoadDiversityComponent implements OnInit {
   initialize(): void {
     //console.log('initialize in mep-load-diversity');
 
-    this.loadFacade.fetchedLoad$.pipe().subscribe(load => {
-      //console.log('%cIn fetchedLoad$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
+    this.loadFacade.fetchedLoad$.subscribe(load => {
+      //console.log('%cIn fetchedLoad$ in mep-load-diversity', 'background: black; color: LightGreen');
       if (load !== null && load !== undefined) {
         this.diversity = load.diversity;
       }
     });
 
-    this.loadFacade.diversityOptions$.pipe().subscribe(diversityOpts => {
-      //console.log('%cIn diversityOptions$.pipe() in mep-load-diversity', 'background: black; color: LightGreen');
-      if (diversityOpts !== null && diversityOpts !== undefined) {
-        this.diversityOptions = diversityOpts;
-      }
+    this.loadFacade.diversityOptions$.subscribe(diversityOpts => {
+      //console.log('%cIn diversityOptions$ in mep-load-diversity', 'background: black; color: LightGreen');
+      this.diversityOptions = diversityOpts;
     });
   }
 
@@ -123,49 +125,5 @@ export class LoadDiversityComponent implements OnInit {
       //console.log("Called the \"setDiversityFactor\" action");
       this.store!.dispatch(setDiversityFactor({ diversityFactor: this.diversity!.diversityFactor }));
     }
-  }
-
-  //
-  // "Strings" region
-  //
-
-  getStringDiversity(): string {
-    // en string
-    return "Diversity";
-
-    // nl string
-    //return "Gelijktijdigheid";
-  }
-
-  getStringDuty(): string {
-    // en string
-    return "Duty";
-
-    // nl string
-    //return "Actief";
-  }
-
-  getStringStandby(): string {
-    // en string
-    return "Standby";
-
-    // nl string
-    //return "Standby";
-  }
-
-  getStringDiversityFactorError(): string {
-    var decimalPlaces = this.diversityOptions!.diversityFactor.decimalPlaces;
-
-    // en string
-    return `Diversity must be a number with a maximum of
-    ${decimalPlaces} decimal places, such that
-    ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.minValue, decimalPlaces)} ≤ Diversity ≤
-    ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`;
-
-    // nl string
-    // return `Diversity must be a number with a maximum of
-    // ${decimalPlaces} decimal places, such that
-    // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.minValue, decimalPlaces)} ≤ Diversity ≤
-    // ${decimalPlaceFormatter(this.diversityOptions!.diversityFactor.maxValue, decimalPlaces)}`;
   }
 }

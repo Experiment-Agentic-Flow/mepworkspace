@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { DownloadFilesService } from '../../services/download-files/download-files.service';
-import { PopupControlService } from '../../services/popup/popup-control.service';
+import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   ActionType,
   PopupType,
@@ -16,7 +16,7 @@ import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { GuestTermsService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-product-popup',

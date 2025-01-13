@@ -27,6 +27,7 @@ import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -85,11 +86,13 @@ describe('TakeoffContainerComponent', () => {
       get cancelRunSuccess$() {
         return EMPTY;
       },
-      startTakeoff: jasmine.createSpy('startTakeoff'),
+      startTakeoff: jest.fn(),
     });
 
     let guidIndex = 0;
-    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` }) as Guid);
+    jest.spyOn(Guid, 'create').mockImplementation(() => (({
+      toString: () => `new-guid-${++guidIndex}`
+    }) as Guid));
 
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
@@ -145,7 +148,7 @@ describe('TakeoffContainerComponent', () => {
 
   it('should be configured to load the component with the newly calculated canvas and bottom panel sizes based on the locally stored split size', () => {
     const localStorageService = TestBed.inject(LocalStorageService);
-    spyOn(localStorageService, 'get').and.returnValue(50);
+    jest.spyOn(localStorageService, 'get').mockReturnValue(50);
     createComponent();
 
     fixture.detectChanges();
@@ -156,14 +159,14 @@ describe('TakeoffContainerComponent', () => {
 
   it('should store the size of the bottom panel in local storage when dragging the slider', () => {
     const localStorageService = TestBed.inject(LocalStorageService);
-    const localStorageSpy = spyOn(localStorageService, 'set');
+    const localStorageSpy = jest.spyOn(localStorageService, 'set');
 
     createComponent();
     fixture.detectChanges();
     component.onDragEnd({ sizes: [35, 65] });
 
     expect(component.showIframeHider).toBeFalsy();
-    expect(localStorageSpy).toHaveBeenCalledOnceWith(component.splitSizeStorageKey, 65);
+    expect(localStorageSpy).toHaveBeenCalledExactlyOnceWith(component.splitSizeStorageKey, 65);
   });
 
   it('should collapse bottom panel on side panel open', () => {
@@ -248,7 +251,7 @@ describe('TakeoffContainerComponent', () => {
     describe('handleCancelRunSuccess', () => {
       it('should reset quantity value when cancelling with incomplete annotation drawn', () => {
         const annotationGroupId = 'ag-id';
-        spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(
+        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(
           of({ groupId: annotationGroupId, isExternal: true })
         );
 
@@ -261,7 +264,7 @@ describe('TakeoffContainerComponent', () => {
 
       it('should cancel quantity takeoff when cancelling by undo', () => {
         const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
-        spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(cancelRunSuccess$);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
 
         const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
         quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
@@ -276,7 +279,7 @@ describe('TakeoffContainerComponent', () => {
 
       it('should cancel quantity takeoff when cancelling with escape key', () => {
         const cancelRunSuccess$ = new Subject<{ groupId: string; isExternal: boolean }>();
-        spyOnProperty(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').and.returnValue(cancelRunSuccess$);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRunSuccess$', 'get').mockReturnValue(cancelRunSuccess$);
 
         const quantityTakeoffStarted$ = new Subject<QuantityTakeoffItem>();
         quantityTakeoffFacade.quantityTakeoffStarted$ = quantityTakeoffStarted$;
@@ -433,7 +436,7 @@ describe('TakeoffContainerComponent', () => {
 
   it('should emit selected Takeoff Id From Grid', () => {
     createComponent();
-    let spy = spyOn(component.selectedTakeoffId$, 'next');
+    let spy = jest.spyOn(component.selectedTakeoffId$, 'next');
     component.selectedTakeoffIdFromGrid('123');
     expect(spy).toHaveBeenCalledWith('123');
   });

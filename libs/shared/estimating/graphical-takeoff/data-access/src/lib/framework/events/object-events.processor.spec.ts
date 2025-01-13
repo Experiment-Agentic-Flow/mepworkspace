@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
@@ -69,6 +70,9 @@ describe('ObjectEventsProcessor', () => {
     spyOnAllFunctions(annotationObjectStyler);
 
     autocountApi = MockService(AutocountApi, {
+      get activeContext() {
+        return signal({ type: AutocountContextType.None } as AutocountContext);
+      },
       updateSelectedMatches: jest.fn().mockName('updateSelectedMatches').mockImplementation(),
     });
 
@@ -680,7 +684,6 @@ describe('ObjectEventsProcessor', () => {
     beforeEach(() => {
       jest.resetAllMocks();
       ActiveCanvas.processEvent = { moving: true } as any;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -1042,6 +1045,12 @@ describe('ObjectEventsProcessor', () => {
     });
 
     describe('updateSelectedMatches', () => {
+      beforeEach(() => {
+        jest.spyOn(autocountApi, 'activeContext').mockReturnValue({
+          type: AutocountContextType.ReviewingOnDrawing,
+        } as AutocountContext);
+      });
+
       it('should do not call updateSelectedMatches if selected objects are not review circles', () => {
         const manualCountObject = {
           groupType: AnnotationGroupType.manualCountTakeoff,
@@ -1069,8 +1078,8 @@ describe('ObjectEventsProcessor', () => {
 
         expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
         expect(autocountApi.updateSelectedMatches).not.toHaveBeenCalled();
-        expect(manualCountObject.canvas.discardActiveObject).not.toHaveBeenCalled();
-        expect(manualCountObject.canvas.requestRenderAll).not.toHaveBeenCalled();
+        expect(manualCountObject.canvas.discardActiveObject).toHaveBeenCalledOnce();
+        expect(manualCountObject.canvas.requestRenderAll).toHaveBeenCalledOnce();
       });
 
       it('should call updateSelectedMatches if selected objects are review circles', () => {

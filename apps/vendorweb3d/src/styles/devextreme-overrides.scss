@@ -353,6 +353,10 @@
   height: 5px;
 }
 
+.dx-toast-content {
+  padding: 10px !important;
+}
+
 // TODO: this block overrides styles for all components, not only popups.
 //  Investigate how changes like ".dx-popup-wrapper > .dx-overlay-content" will affect existing functionality
 // DevExtreme Popup Override

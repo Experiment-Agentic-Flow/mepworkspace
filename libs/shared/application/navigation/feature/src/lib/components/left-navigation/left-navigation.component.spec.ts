@@ -1,40 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { AppMenuComponent } from '../app-menu/app-menu.component';
 import { LeftNavigationComponent } from './left-navigation.component';
 
 describe('LeftNavigationComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  let navigationFacade: NavigationFacade;
+
+  beforeEach(() => {
+    navigationFacade = MockService(NavigationFacade, { menuType$: NEVER, isMenuTypeLoaded$: NEVER });
+    TestBed.configureTestingModule({
       declarations: [LeftNavigationComponent, MockComponent(AppMenuComponent)],
       providers: [
-        {
-          provide: NavigationConfig,
-          useFactory: () => MockService(NavigationConfig, { isDevelopment: true }),
-        },
+        { provide: NavigationConfig, useValue: MockService(NavigationConfig, { isDevelopment: true }) },
         {
           provide: NAVIGATION_STATE_SERVICE,
-          useFactory: () =>
-            MockProvider(NAVIGATION_STATE_SERVICE, {
-              menuOptions$: of({
-                menuTop: [],
-                menuBottom: [],
-              }),
-            }),
+          useValue: MockProvider(NAVIGATION_STATE_SERVICE, { menuOptions$: of({ menuTop: [], menuBottom: [] }) }),
         },
-        {
-          provide: NavigationFacade,
-          useFactory: () => MockService(NavigationFacade, { menuType$: of('Estimates'), isMenuTypeLoaded$: EMPTY }),
-        },
-        {
-          provide: Router,
-          useValue: { url: 'test/estimates' },
-        },
+        { provide: NavigationFacade, useValue: navigationFacade },
       ],
     }).compileComponents();
   });
@@ -48,7 +34,6 @@ describe('LeftNavigationComponent', () => {
   });
 
   it('should not call setMenuOptions is menu type is not loaded', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isMenuTypeLoaded$ = of(false);
     navigationFacade.menuType$ = of('Estimates');
 
@@ -61,7 +46,6 @@ describe('LeftNavigationComponent', () => {
   });
 
   it('should call setMenuOptions if menu type is loaded', () => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.isMenuTypeLoaded$ = of(true);
     navigationFacade.menuType$ = of('Estimates');
 
@@ -74,9 +58,6 @@ describe('LeftNavigationComponent', () => {
   });
 
   it('should display an error message when the menutype is not defined and enviroment is dev', () => {
-    const config: NavigationConfig = TestBed.inject(NavigationConfig);
-    config.isDevelopment = true;
-
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

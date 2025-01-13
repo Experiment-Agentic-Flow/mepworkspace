@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.WBS;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
@@ -13,13 +14,14 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     private WaitHelper _waitHelper;
     private Spinners _spinner;
     private WebDriverManager _webDriverManager;
-
-    public EstimateWBSHelper(WBSPage wbsPage,WaitHelper waitHelper,Spinners spinner,WebDriverManager webDriverManager)
+    private NavigationMenuPage _navigationMenuPage;
+    public EstimateWBSHelper(WBSPage wbsPage,WaitHelper waitHelper,Spinners spinner,WebDriverManager webDriverManager, NavigationMenuPage navigationMenuPage)
     {
       _spinner = spinner;
       _wbsPage = wbsPage;
       _waitHelper= waitHelper;
       _webDriverManager= webDriverManager;
+      _navigationMenuPage= navigationMenuPage;
     }
     public void AddWBSTag(string tagName,int categoryIndex)
     {
@@ -88,6 +90,12 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     {
       bool value = _wbsPage.IsTagDisplayedInGrid(tagName);
       Assert.False(value);
+    }
+    public void AddWbsTagAndNavigateToTakeoff(int wbsCategory,string wbsTag)
+    {
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      AddWBSTag(wbsTag, wbsCategory);
+      _navigationMenuPage.ClickTakeoffLink();
     }
   }
 }

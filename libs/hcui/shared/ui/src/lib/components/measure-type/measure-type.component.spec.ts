@@ -7,6 +7,7 @@ import { MockComponent } from 'ng-mocks';
 import { MeasureTypeComponent } from './measure-type.component';
 import { Component, Directive, Input } from '@angular/core';
 
+
 @Directive({ selector: '[value]' })
 class ValueStubDirective {
   @Input() value;
@@ -75,7 +76,7 @@ describe('MeasureTypeComponent', () => {
   });
 
   it('should emit measureTypeChanged when a measure type is selected', () => {
-    const measureSpy = spyOn(component.measureTypeChanged, 'emit');
+    const measureSpy = jest.spyOn(component.measureTypeChanged, 'emit');
 
     const select = fixture.debugElement.query(By.css('#measureTypeSelect')).componentInstance as NgSelectComponent;
     select.changeEvent.emit(ItemMeasureType.Count);

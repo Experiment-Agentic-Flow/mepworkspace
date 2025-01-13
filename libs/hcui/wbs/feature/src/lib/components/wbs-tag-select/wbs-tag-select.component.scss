@@ -1,0 +1,11 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep {
+  .ng-select-container {
+    margin-bottom: 14px;
+  }
+
+  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+    background-color: $col_blue_pale ;
+  }
+}

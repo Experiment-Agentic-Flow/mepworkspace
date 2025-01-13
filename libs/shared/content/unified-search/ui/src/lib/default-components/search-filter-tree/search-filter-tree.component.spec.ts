@@ -492,4 +492,19 @@ describe('SearchFilterTreeComponent', () => {
       }));
     });
   });
+  describe('isRowSelected', () => {
+    it('should return true if the row is selected', () => {
+      component.selectedRowKeys = ['row1', 'row2', 'row3'];
+      expect(component.isRowSelected('row1')).toBeTrue();
+      expect(component.isRowSelected('row2')).toBeTrue();
+      expect(component.isRowSelected('row3')).toBeTrue();
+    });
+
+    it('should return false if the row is not selected', () => {
+      component.selectedRowKeys = ['row1', 'row2', 'row3'];
+      expect(component.isRowSelected('row4')).toBeFalse();
+      expect(component.isRowSelected('row5')).toBeFalse();
+
+    });
+  });
 });

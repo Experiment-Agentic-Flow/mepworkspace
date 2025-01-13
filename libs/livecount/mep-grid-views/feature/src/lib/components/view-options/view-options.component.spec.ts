@@ -9,6 +9,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ViewOptionsComponent } from './view-options.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
@@ -35,7 +36,8 @@ describe('ViewOptionsComponent', () => {
     mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
       selectedView$: EMPTY,
-      deletedView$: EMPTY,
+      saveMepGridViewSuccessEvent$: EMPTY,
+      deleteMepGridViewSuccessEvent$: EMPTY
     });
     spyOnAllFunctions(mepGridViewsFacade);
 
@@ -94,11 +96,11 @@ describe('ViewOptionsComponent', () => {
   });
 
   it('on discard changes option Click', () => {
-    (mepDialogService.customDialog as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+    (mepDialogService.customDialog as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
 
     createComponent();
 
-    const discardChangesSpy = spyOn(component.discardViewChanges, 'emit');
+    const discardChangesSpy = jest.spyOn(component.discardViewChanges, 'emit');
     component.currentView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
 
     component.onItemClick({ itemData: { id: component.optionsIds.discardChanges } });
@@ -131,7 +133,7 @@ describe('ViewOptionsComponent', () => {
 
   it('on save changes option Click', () => {
     createComponent();
-    const saveViewChangesSpy = spyOn(component.saveViewChanges, 'emit');
+    const saveViewChangesSpy = jest.spyOn(component.saveViewChanges, 'emit');
 
     component.onItemClick({ itemData: { id: component.optionsIds.saveChanges } });
 
@@ -148,7 +150,7 @@ describe('ViewOptionsComponent', () => {
 
   it('deletedView$ should remove edited tag from views selector and display success toast message', () => {
     const deletedView = { id: 'view-id', name: 'view-name' };
-    mepGridViewsFacade.deletedView$ = of(deletedView);
+    mepGridViewsFacade.deleteMepGridViewSuccessEvent$ = of(deletedView);
 
     createComponent();
 
@@ -157,7 +159,7 @@ describe('ViewOptionsComponent', () => {
   });
 
   it('should delete view when user click delete view option', () => {
-    (mepDialogService.customDialog as jasmine.Spy).and.returnValue({ afterClosed$: of(true) });
+    (mepDialogService.customDialog as jest.Mock).mockReturnValue({ afterClosed$: of(true) });
     stateService.viewSettingsGroupKey$ = of('test-key');
 
     createComponent();
@@ -166,5 +168,25 @@ describe('ViewOptionsComponent', () => {
     component.onItemClick({ itemData: { id: component.optionsIds.deleteView } });
 
     expect(mepGridViewsFacade.deleteMepGridView).toHaveBeenCalledWith('test-key', component.currentView.id);
+  });
+
+  describe('Save view event', () => {
+    it('should show toast message when view is saved', () => {
+      const view = { name: 'User View' } as View;
+      mepGridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
+  
+      createComponent();
+  
+      expect(toastService.success).toHaveBeenCalledWith('mepGridViewsFeature.createView.successMessage');
+    });
+
+    it('should NOT show toast message when the default view is saved', () => {
+      const view = { name: 'User View', isDefaultView: true } as View;
+      mepGridViewsFacade.saveMepGridViewSuccessEvent$ = of(view);
+  
+      createComponent();
+  
+      expect(toastService.success).not.toHaveBeenCalledWith('mepGridViewsFeature.createView.successMessage');
+    });
   });
 });

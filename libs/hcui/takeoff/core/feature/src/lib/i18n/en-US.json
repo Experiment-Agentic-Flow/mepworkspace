@@ -38,8 +38,5 @@
     "hrs": "Hrs",
     "laborValidationMessage": "Labor must be a number greater than or equal to 0.000",
     "laborUnitValidationMessage": "Labor Unit must be a number greater than 0"
-  },
-  "auditTrailAttachments": {
-    "title": "Attachments"
   }
 }

@@ -133,5 +133,23 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _navigationMenuPage.ClickCloseoutLink();
       WhenTheEstimatorEditsGlobalFactorForBreakdownFactoring();
     }
+
+    [When(@"the estimator adds area breakdown in closeout breakdown factoring page")]
+    public void WhenTheEstimatorAddsAreaBreakdownInCloseoutBreakdownFactoringPage()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.WaitUntilValuesAreVisible();
+      _laborPage.ClickBreakdownFactoring();
+      _waitHelper.PowerNap("large");
+      _breakdownFactoringHelper.AddaBreakdown("Area");
+    }
+
+    [Then(@"No Data should be displayed in the workbreakdown")]
+    public void ThenNoDataShouldBeDisplayedInTheWorkbreakdown()
+    {
+      Assert.True(_breakdownFactoringPage.IsNoDataTextInGridDisplayed());
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }

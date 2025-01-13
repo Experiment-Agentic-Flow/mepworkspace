@@ -26,5 +26,19 @@
     },
     "specificPhase": {
         "headerText": "Specifieke Fase"
+    },
+    "error": {
+        "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
+        "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
+        "errorInteger": "{{propertyName}} moet een geheel getal zijn, zodanig dat {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
+        "errorIntegerWithMeasurementUnit": "{{propertyName}} moet een geheel getal zijn, zodanig dat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
+    },
+    "earthFaultDisconnectionLimit": {
+        "headerText": "Grenswaarde voor afschakeling wegens aardlekstroom",
+        "earthFaultTable": "Tabel 41.1"
+    },
+    "overrideButtons": {
+        "auto": "Automatisch",
+        "manual": "Handmatig"
     }
 }
