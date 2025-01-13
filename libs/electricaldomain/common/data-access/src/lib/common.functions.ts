@@ -1,5 +1,5 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
 
 import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
@@ -48,6 +48,10 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  */
 export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
   if (isNaN(value)) {
+    return false;
+  }
+
+  if(!isNumber(value)){
     return false;
   }
 
@@ -233,19 +237,19 @@ export const setNumberErrors = (model: NgModel, value: number | null, isRequired
     // Check that a number has been entered:
   if (value === null) {
     if (isRequired) {
-      updatedErrors['required'] = true;
+      updatedErrors['errorRequired'] = true;
     }
   }
   else { // (value !== null)
     // Check that the number is an integer:
     if (mustBeInteger && (!Number.isInteger(value))) {
-      updatedErrors['notInteger'] = true;
+      updatedErrors['errorNotInteger'] = true;
     }
   }
 
   model.control.setErrors(updatedErrors);
 }
-  
+
 /**
  * Calculate the value for voltage drop setting limit percent
  * @param actual1PhaseVoltage Single phase actual voltage
@@ -285,7 +289,7 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
-  return Number(value.toFixed(allowedDecimalPlaces));
+  return Number(value?.toFixed(allowedDecimalPlaces));
 }
 
 /**

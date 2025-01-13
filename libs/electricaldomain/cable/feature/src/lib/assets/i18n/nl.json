@@ -6,11 +6,7 @@
     },
     "general": {
         "auto": "Automatisch",
-        "manual": "Handmatig",
-        "errors": {
-            "required": "Er is een nummer vereist.",
-            "notInteger": "Het getal moet een geheel getal zijn."
-        }
+        "manual": "Handmatig"
     },
     "navigation": {
         "overview": "Overzicht",

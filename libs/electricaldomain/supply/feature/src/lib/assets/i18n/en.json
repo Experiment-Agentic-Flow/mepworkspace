@@ -4,12 +4,6 @@
         "applyBtn": "Apply",
         "applyingState": "Applying"
     },
-    "general": {
-        "errors": {
-            "required": "A number is required.",
-            "notInteger": "The number must be an integer."
-        }
-    },
     "navigation": {
         "overview": "Overview",
         "connectionAndVoltage": "Connection & Voltage",

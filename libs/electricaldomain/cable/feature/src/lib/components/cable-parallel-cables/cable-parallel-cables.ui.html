@@ -35,11 +35,11 @@
         </div>
 
         @if (validateNoOfParallelCablesModel(noParallelCablesModel, parallelCables.setting.noInParallel, isNoInParallelValid, true, true)) {
-            @if (noParallelCablesModel.errors?.['required']) {
-                <div class="grp-subtext-error">{{t('cable.general.errors.required')}}</div>
+            @if (noParallelCablesModel.errors?.['errorRequired']) {
+                <div class="grp-subtext-error">{{t('cable.error.errorRequired')}}</div>
             }
-            @if (noParallelCablesModel.errors?.['notInteger']) {
-                <div class="grp-subtext-error">{{t('cable.general.errors.notInteger')}}</div>
+            @if (noParallelCablesModel.errors?.['errorNotInteger']) {
+                <div class="grp-subtext-error">{{t('cable.error.errorNotInteger')}}</div>
             }
             @if (noParallelCablesModel.invalid) {
                 <div class="grp-subtext-error">

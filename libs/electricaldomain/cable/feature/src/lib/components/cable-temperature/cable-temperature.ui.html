@@ -28,11 +28,11 @@
                         />
                 </div>
                 @if (validateTemperatureModel(tempModel, cableTemp.settings.temperature, isTemperatureValid, true, true)) {
-                    @if (tempModel.errors?.['required']) {
-                        <div class="sub-text error">{{t('cable.general.errors.required')}}</div>
+                    @if (tempModel.errors?.['errorRequired']) {
+                        <div class="sub-text error">{{t('cable.error.errorRequired')}}</div>
                     }
-                    @if (tempModel.errors?.['notInteger']) {
-                        <div class="sub-text error">{{t('cable.general.errors.notInteger')}}</div>
+                    @if (tempModel.errors?.['errorNotInteger']) {
+                        <div class="sub-text error">{{t('cable.error.errorNotInteger')}}</div>
                     }
                     @if (tempModel.invalid) {
                         <div class="sub-text error">
