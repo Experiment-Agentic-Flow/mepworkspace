@@ -44,7 +44,6 @@ describe('McaaAuthenticationComponent', () => {
     };
 
     const stateServiceStub: StateService = <any>{
-      featureFlagData$: of({ TruEst_MCAA_Labor: true }),
     };
 
     const mcaaFacadeStub = {

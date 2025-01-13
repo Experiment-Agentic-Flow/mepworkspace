@@ -9,7 +9,7 @@
 // import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
 // import { TranslocoTestingModule } from "@ngneat/transloco";
 // import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-// import { Key } from '@grapecity/wijmo';
+// import { Key } from '@mescius/wijmo';
 
 //Can be Covered Later
 

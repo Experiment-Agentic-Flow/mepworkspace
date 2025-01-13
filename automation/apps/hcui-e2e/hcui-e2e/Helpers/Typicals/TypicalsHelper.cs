@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.TestData;
@@ -14,16 +15,18 @@ namespace hcui_e2e.Helpers.Typicals
     private Spinners _spinners;
     private WaitHelper _waitHelper;
     private Toast _toastPage;
+    private AuditTrailHelper _auditTrailHelper;
     private int index = 1;
     private int[] xyCoords = { 0, 0, 500, 0 };
    
-    public TypicalsHelper(TypicalsPage typicalsPage, AuditTrailPage auditTrailPage, Spinners spinners, WaitHelper waitHelper, Toast toastPage)
+    public TypicalsHelper(TypicalsPage typicalsPage, AuditTrailPage auditTrailPage, Spinners spinners, WaitHelper waitHelper, Toast toastPage,AuditTrailHelper auditTrailHelper)
     {
       _typicalsPage = typicalsPage;
       _auditTrailPage = auditTrailPage;
       _spinners = spinners;
       _waitHelper = waitHelper;
       _toastPage = toastPage;
+      _auditTrailHelper = auditTrailHelper;
     }
 
     public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData, string wbsTag)
@@ -170,6 +173,28 @@ namespace hcui_e2e.Helpers.Typicals
       Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
       Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
       Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(0));
+    }
+    public void CreateTypicalWithNameWbsCategory(EstimateLineItemData typicalsData)
+    {
+      _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory("Area");
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _typicalsPage.ClickCreateButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _toastPage.WaitForToastSuccessToBeVisible();
+      _toastPage.WaitForToastSuccessToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+    public void DeleteTypical(int index)
+    {
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnDeleteIcon();
+      _auditTrailPage.ClickOnModalDialogDeleteButton();
+      _spinners.WaitForBigBlueSpinnerToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }
 }

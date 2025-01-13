@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { CheckboxDropdownConfig, FacetsItem, FilterType, Property } from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 
 const getActiveFacets = (facets: FacetsItem[]) => {
   // this condition should be treated as all facets selected
@@ -52,37 +52,6 @@ const getActiveFilters = createSelector(
   }
 );
 
-const getListDropdownButtons = createSelector(
-  getFacetsMaterial,
-  getFacetsSize,
-  getFacetsCommodity,
-  getFacetsManufacturer,
-  getFacetsItemType,
-  (material, size, commodity, manufacturer, itemType): CheckboxDropdownConfig[] => {
-    return [
-      {
-        id: FilterType.Commodity,
-        items: commodity,
-      },
-      {
-        id: FilterType.Material,
-        items: material,
-      },
-      {
-        id: FilterType.Size,
-        items: size,
-      },
-      {
-        id: FilterType.Manufacturer,
-        items: manufacturer,
-      },
-      {
-        id: FilterType.ItemType,
-        items: itemType,
-      },
-    ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items?.length);
-  }
-);
 const getProductsTotalItems = createSelector(getProducts, (state) => state?.totalItems);
 const getProductsTotalPages = createSelector(getProducts, (state) => state?.totalPages);
 
@@ -117,10 +86,11 @@ export const projectsQuery = {
   getActiveMaterial,
   getFacetsSize,
   getActiveSize,
+  getFacetsManufacturer,
   getActiveManufacturer,
+  getFacetsItemType,
   getActiveItemType,
   getActiveFilters,
-  getListDropdownButtons,
   getProductsTotalItems,
   getProductsTotalPages,
   getSelectedProject,

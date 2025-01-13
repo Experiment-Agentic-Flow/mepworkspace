@@ -55,7 +55,6 @@ import { KeyboardShortcutsComponent } from './components/keyboard-shortcuts/keyb
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-buttons.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
-import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -137,7 +136,6 @@ import { featureScopeFactory } from './transloco.scope';
     KeyboardShortcutsComponent,
   ],
   providers: [
-    DetachedGraphicalTakeoffStore,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,

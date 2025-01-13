@@ -24,7 +24,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
   allActiveDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
-  featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   region$: Observable<Region>;
@@ -55,7 +54,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   ) {
     super();
     this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;
-    this.featureMCAALabor$ = featureFlagsApi.featureMCAALabor$;
     this.isEUContent$ = featureFlagsApi.isEUContent$;
     this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
