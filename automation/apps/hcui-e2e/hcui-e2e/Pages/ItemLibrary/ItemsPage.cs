@@ -20,8 +20,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
     private By _byDeleteButton = By.Id("deleteContentListItem");
     private By _byDropdownArrow = By.CssSelector("[class='dx-dropdowneditor-icon']");
-    private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
-    private By _byFirstDataTestRowCustomItem = By.CssSelector("[class='dx-row dx-data-row']");
+    private By _byFirstDataTestRow = By.CssSelector("#mepGrid [data-test-row='0']");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byGridCatalogueNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byGridItemDecription = By.CssSelector("[data-test-field='description']");
@@ -86,7 +85,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
-    public void ClickFirstDataRowCustomItem() => ActionsHelper.Click(_byFirstDataTestRowCustomItem);
 
     public void ClickItemDecription(int index) => ActionsHelper.Click(_byGridItemDecription, index);
 
