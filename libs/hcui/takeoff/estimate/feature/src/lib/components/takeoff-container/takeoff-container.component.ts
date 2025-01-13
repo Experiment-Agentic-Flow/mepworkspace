@@ -27,8 +27,10 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  summaryRouterLink = '/summary';  
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC); 
+  summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
+  featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
   isAutoFittingsEnabled$: Observable<boolean>;
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
@@ -48,13 +50,12 @@ export class TakeoffContainerComponent implements OnInit {
       })
     );
 
-    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean, boolean]>([
-      stateService.featureAutomaticFittings$,
+    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean]>([
       isDrawingSelected$,
       coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
     ]).pipe(
-      map(([isAutoFittingsFeatureEnabled, isDrawingSelected, isLengthMeasure]) => {
-        return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
+      map(([isDrawingSelected, isLengthMeasure]) => {
+        return this.featureAutomaticFittings() && isDrawingSelected && isLengthMeasure;
       })
     );
   }
@@ -62,13 +63,8 @@ export class TakeoffContainerComponent implements OnInit {
   ngOnInit() {
     this.setInitialActiveToolbarItem();
 
-    this.showHvacTakeoff$ = combineLatest([
-      this.stateService.hvacIndustryEnabled$,
-      this.stateService.selectedEstimate$,
-    ]).pipe(
-      map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC;
-      })
+    this.showHvacTakeoff$ = this.stateService.selectedEstimate$.pipe(
+      map((selectedEstimate) => this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
     );
 
     this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(

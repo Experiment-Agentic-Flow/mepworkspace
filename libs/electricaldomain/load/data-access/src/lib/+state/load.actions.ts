@@ -7,7 +7,7 @@ export const getLoadOptions = createAction('[Get Load Options]', props<{ project
 export const getLoadOptionsSuccess = createAction('[Load/API] Load Load Success', props<{ projectId: string, loadId: string, load: LoadEntity }>());
 export const getLoadOptionsFailure = createAction('[Load/API] Load Load Failure', props<{ error: any }>());
 
-export const updateLoadOptions = createAction('[Update Load Options]', props<{ projectId: string, loadId: string, load: ViewLoad }>());
+export const updateLoadOptions = createAction('[Update Load Options]', props<{ projectId: string, loadId: string, load: ViewLoad, loadTypeChanged: boolean }>());
 export const updateLoadOptionsSuccess = createAction('[Update Load Options] Success', props<{ load: LoadEntity }>());
 export const updateLoadOptionsFailure = createAction('[Update Load Options] Failure', props<{ error: any }>());
 

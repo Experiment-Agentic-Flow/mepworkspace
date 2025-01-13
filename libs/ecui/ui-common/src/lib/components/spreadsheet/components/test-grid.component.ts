@@ -1,6 +1,6 @@
 // Simple component for testing FlexGrid related functionality w/o using our real components like EstimateComponent
 import { Component, ViewChild, Input, AfterViewInit } from "@angular/core";
-import { FlexGrid, Row } from "@grapecity/wijmo.grid";
+import { FlexGrid, Row } from "@mescius/wijmo.grid";
 
 export class BaseGridWrapper {
   columns: any[] = [];

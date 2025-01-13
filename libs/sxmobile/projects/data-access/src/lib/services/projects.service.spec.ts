@@ -4,7 +4,7 @@ import { SxmobileProjectsService } from './projects.service';
 import { MockModule } from 'ng-mocks';
 import { SxmobileProjectsDataAccessModule } from '../sxmobile-projects-data-access.module';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
-import { IndustryType, Property, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { FilterType, IndustryType, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { HttpResponse } from '@angular/common/http';
 
@@ -132,19 +132,13 @@ describe('ProjectsService', () => {
       const mockItemTypeFilters = ['itemType1'];
 
       service
-        .getProducts(
-          mockSearchText,
-          mockListId,
-          mockPageNumber,
-          mockPageSize,
-          mockIndustryType,
-          mockSortOrder,
-          mockCommodityFilters,
-          mockMaterialFilters,
-          mockSizeFilters,
-          mockManufacturerFilters,
-          mockItemTypeFilters,
-        )
+        .getProducts(mockSearchText, mockListId, mockPageNumber, mockPageSize, mockIndustryType, mockSortOrder, [
+          { property: FilterType.Commodity, values: mockCommodityFilters },
+          { property: FilterType.Material, values: mockMaterialFilters },
+          { property: FilterType.Size, values: mockSizeFilters },
+          { property: FilterType.Manufacturer, values: mockManufacturerFilters },
+          { property: FilterType.ItemType, values: mockItemTypeFilters },
+        ], FilterType.Commodity)
         .subscribe();
 
       const req = httpMock.expectOne(
@@ -156,14 +150,15 @@ describe('ProjectsService', () => {
         industryType: mockIndustryType,
         searchText: mockSearchText,
         filters: [
-          { property: Property.C, values: mockCommodityFilters },
-          { property: Property.M, values: mockMaterialFilters },
-          { property: Property.S, values: mockSizeFilters },
-          { property: Property.MAN, values: mockManufacturerFilters },
-          { property: Property.I, values: mockItemTypeFilters },
+          { property: FilterType.Commodity, values: mockCommodityFilters },
+          { property: FilterType.Material, values: mockMaterialFilters },
+          { property: FilterType.Size, values: mockSizeFilters },
+          { property: FilterType.Manufacturer, values: mockManufacturerFilters },
+          { property: FilterType.ItemType, values: mockItemTypeFilters },
         ],
         sortOrder: mockSortOrder,
         returnFacets: true,
+        filterType: FilterType.Commodity,
       });
 
       req.flush({});
@@ -185,10 +180,6 @@ describe('ProjectsService', () => {
           mockPageSize,
           mockIndustryType,
           mockSortOrder,
-          [],
-          [],
-          [],
-          [],
           [],
         )
         .subscribe();

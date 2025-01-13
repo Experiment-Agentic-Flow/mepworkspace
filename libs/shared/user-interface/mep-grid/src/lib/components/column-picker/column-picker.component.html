@@ -1,4 +1,9 @@
-<div class="items-container" [style.max-height]="maxHeight" data-test="itemsContainer">
+<div
+  class="items-container"
+  *transloco="let t; read: 'mepGrid.toolbar.columnPicker'"
+  [style.max-height]="maxHeight"
+  data-test="itemsContainer"
+>
   <dx-tree-view [items]="items" keyExpr="key" itemTemplate="displayItems" itemsExpr="children">
     <div class="theme-checkbox-input" *dxTemplate="let item of 'displayItems'" data-id="{{ item.key }}">
       <input
@@ -8,7 +13,23 @@
         data-test="itemCheck"
         (change)="onItemCheckChanged(item, $event)"
       />
-      <label class="theme-checkbox-label" data-test="itemText">{{ item.text }}</label>
+      <label
+        class="theme-checkbox-label"
+        [ngClass]="{ 'theme-input-required-asterisk': item.disabled }"
+        data-test="itemText"
+        >{{ item.text }}</label
+      >
+      <dx-tooltip
+        *ngIf="item.disabled"
+        target="[data-item-id='{{ item.key }}']"
+        position="bottom"
+        showEvent="mouseenter"
+        hideEvent="mouseleave"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('itemRequired') }}</p>
+        </div>
+      </dx-tooltip>
     </div>
   </dx-tree-view>
 </div>

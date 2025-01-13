@@ -1,6 +1,6 @@
 // this is TEMP
 /* Uncomment if needed
-import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid';
+import { GroupRow as WjGroupRow, Row as WjRow } from '@mescius/wijmo.grid';
 import { FlexGridUpdatableWrapper } from "../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/FlexGridUpdatableWrapper";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { ViewStateCellEdit } from '../../../../../ecui/shared/estimates/feature/src/lib/components/estimate/spreadsheet/view/ViewStateCellEdit';

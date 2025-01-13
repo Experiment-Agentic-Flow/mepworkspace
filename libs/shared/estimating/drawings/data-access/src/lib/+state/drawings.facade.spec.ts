@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -62,7 +63,6 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
-import { signal } from '@angular/core';
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -98,20 +98,6 @@ describe('DrawingsFacade', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('loaded$', () => {
-    it('should provide the loaded flag from state', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let loadedResult;
-      subject.loaded$.subscribe((loaded) => (loadedResult = loaded));
-
-      expect(loadedResult).toEqual(true);
-    });
   });
 
   describe('drawingsRealigned$', () => {
@@ -165,8 +151,7 @@ describe('DrawingsFacade', () => {
         {
           name: 'drawing-id-7',
           completedSuccessfully: false,
-        }
-
+        },
       ]);
 
       const subject = TestBed.inject(DrawingsFacade);
@@ -181,8 +166,7 @@ describe('DrawingsFacade', () => {
         {
           name: 'drawing-id-7',
           completedSuccessfully: false,
-        }
-
+        },
       ]);
     });
   });
@@ -218,7 +202,6 @@ describe('DrawingsFacade', () => {
   describe('allActiveDrawings$', () => {
     it('should provide drawings list from state for the currently selected estimate', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getAllActiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id2', estimateId: 'estimate-id-2' },
@@ -236,7 +219,6 @@ describe('DrawingsFacade', () => {
   describe('allActiveAndInactiveDrawings$', () => {
     it('should provide drawings list from state for the currently selected estimate versions', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getAllActiveAndInactiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id2', estimateId: 'estimate-id-2' },
@@ -258,7 +240,6 @@ describe('DrawingsFacade', () => {
   describe('currentActiveDrawings$', () => {
     it('should provide drawings list from state ', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getCurrentActiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id2', estimateId: 'estimate-id-2' },
@@ -277,7 +258,6 @@ describe('DrawingsFacade', () => {
   describe('currentDrawingsIncludeCurrentVersions$', () => {
     it('should provide drawings list from state versions', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getCurrentActiveAndInactiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' },
