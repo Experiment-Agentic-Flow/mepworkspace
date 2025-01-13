@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -22,13 +22,19 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   templateUrl: './annotation-style-inputs.component.html',
   styleUrls: ['./annotation-style-inputs.component.scss'],
 })
-export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit {
   @ViewChild('angleInput') angleInputCtrl: ElementRef<HTMLInputElement>;
 
   private readonly unsubscribe$ = new Subject<void>();
-  private selectedAnnotationGroup: AnnotationGroup;
   private calculatePositionForDegreeSymbolTimeoutId: ReturnType<typeof setTimeout>;
 
+  differentValues = {
+    areDifferentValuesForAngle: false,
+    areDifferentValuesForPointText: false,
+    areDifferentValuesForRadius: false,
+    areDifferentValuesForLinePattern: false,
+    areDifferentValuesForStrokeWidth: false,
+  };
   updateAnnotationStyleForm: FormGroup<{
     radius: FormControl<number>;
     angle: FormControl<number>;
@@ -42,7 +48,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   }>;
   selectedAnnotationIds: string[];
   groupId: string;
-  currentLinePattern: any;
   selectedAnnotation: Annotation = null;
 
   readonly fontFamilyList = [
@@ -75,10 +80,13 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.annotationsFacade.selectedAnnotationGroup$,
     this.annotationsFacade.selectedAnnotationIds$,
   ]).pipe(
-    map(([selectedAnnotationGroup, selectedAnnotationIds]) => {
-      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    map(([selectedAnnotationGroup, initialSelectedAnnotationIds]) => {
+      const { selectedAnnotations, selectedAnnotationIds } = this.getSelectedAnnotations(
+        selectedAnnotationGroup,
+        initialSelectedAnnotationIds
+      );
       this.selectedAnnotationIds = selectedAnnotationIds;
-      return selectedAnnotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
+      return selectedAnnotations;
     })
   );
 
@@ -286,35 +294,15 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  ngOnInit(): void {
+  ngAfterViewInit() {
     this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
       if (selectedAnnotations && selectedAnnotations.length > 0) {
-        const areDifferentValuesForAngle = selectedAnnotations.some(
-          (annotation) => annotation.angle !== selectedAnnotations[0].angle
-        );
-        this.angleInputCtrl.nativeElement.placeholder = areDifferentValuesForAngle
-          ? this.transLoco.translate('sharedAnnotations.annotationDetails.multipleValues')
-          : '';
+        this.differentValues = this.getDifferentValues(selectedAnnotations);
 
-        this.calculatePositionForDegreeSymbol(!areDifferentValuesForAngle);
-        this.groupId = selectedAnnotations[0].groupId;
+        this.calculatePositionForDegreeSymbol(!this.differentValues.areDifferentValuesForAngle);
+
         this.selectedAnnotation = selectedAnnotations[0];
-
-        // we have multi selection on canvas
-        if (selectedAnnotations.length > 0) {
-          if (
-            this.selectedAnnotation.groupType === AnnotationGroupType.lineHighlighter &&
-            this.selectedAnnotation.type === AnnotationType.circle
-          ) {
-            const lineId = this.selectedAnnotation.connectionIds.find(
-              (connection) => connection.attach === 'start'
-            )?.lineId;
-
-            if (lineId) {
-              this.selectedAnnotation = this.selectedAnnotationGroup.annotations.find((a) => a.id === lineId);
-            }
-          }
-        }
+        this.groupId = this.selectedAnnotation.groupId;
 
         if (this.selectedAnnotation) {
           //reset the form to clear the previous values -- see the bug HON-21887
@@ -322,29 +310,39 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
           this.updateAnnotationStyleForm.setValue(
             {
-              radius: ('radius' in this.selectedAnnotation && this.selectedAnnotation.radius) || null,
+              radius:
+                'radius' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForRadius
+                  ? this.selectedAnnotation.radius
+                  : null,
               angle:
-                'angle' in this.selectedAnnotation && !areDifferentValuesForAngle
+                'angle' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForAngle
                   ? this.selectedAnnotation.angle
                   : null,
-              pointText: ('pointText' in this.selectedAnnotation && this.selectedAnnotation.pointText) || null,
-              linePattern: LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
-                'baseStrokeDashArray' in this.selectedAnnotation ? this.selectedAnnotation.baseStrokeDashArray : null
-              ),
-              strokeWidth: this.selectedAnnotation.strokeWidth,
+              pointText:
+                'pointText' in this.selectedAnnotation && !this.differentValues.areDifferentValuesForPointText
+                  ? this.selectedAnnotation.pointText
+                  : null,
+              linePattern:
+                'baseStrokeDashArray' in this.selectedAnnotation &&
+                !this.differentValues.areDifferentValuesForLinePattern
+                  ? LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
+                      this.selectedAnnotation.baseStrokeDashArray
+                    )
+                  : null,
+              strokeWidth: !this.differentValues.areDifferentValuesForStrokeWidth
+                ? this.selectedAnnotation.strokeWidth
+                : null,
               transparency: this.opacityToTransparency(this.selectedAnnotation.opacity),
-              fontFamily: ('fontFamily' in this.selectedAnnotation && this.selectedAnnotation.fontFamily) || null,
-              fontSize: ('fontSize' in this.selectedAnnotation && this.selectedAnnotation.fontSize) || null,
-              fontWeight: ('fontWeight' in this.selectedAnnotation && this.selectedAnnotation.fontWeight) || null,
+              fontFamily: 'fontFamily' in this.selectedAnnotation ? this.selectedAnnotation.fontFamily : null,
+              fontSize: 'fontSize' in this.selectedAnnotation ? this.selectedAnnotation.fontSize : null,
+              fontWeight: 'fontWeight' in this.selectedAnnotation ? this.selectedAnnotation.fontWeight : null,
             },
             { emitEvent: false }
           );
         }
       }
     });
-  }
 
-  ngAfterViewInit() {
     this.updateAnnotationStyleForm.valueChanges
       .pipe(
         distinctUntilChanged(),
@@ -352,11 +350,17 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         takeUntil(this.unsubscribe$),
         filter(() => {
           const allControls = Object.values(this.updateAnnotationStyleForm.controls);
-          const invalidControls = allControls.some((c) => c.dirty && c.invalid);
+          const areInvalidControls = allControls.some((c) => c.dirty && c.invalid);
 
-          return !invalidControls;
+          return !areInvalidControls;
         }),
         map((values) => {
+          Object.keys(values).forEach((key: string) => {
+            if (values[key] === null || values[key] === undefined) {
+              delete values[key];
+            }
+          });
+
           const linePattern =
             values.linePattern > -1
               ? LinePatternProvider.getLinePatternFromLinePatternType(values.linePattern)
@@ -368,11 +372,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
             baseStrokeDashArray: linePattern?.strokeDashArray,
           };
 
-          Object.keys(propsToUpdate).forEach((key: string) => {
-            if (propsToUpdate[key] === null || propsToUpdate[key] === undefined) {
-              delete propsToUpdate[key];
-            }
-          });
+          if (!linePattern) {
+            delete propsToUpdate.linePattern;
+            delete propsToUpdate.baseStrokeDashArray;
+          }
 
           if (values.transparency > -1) {
             propsToUpdate.opacity =
@@ -399,6 +402,69 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       .subscribe((props) => {
         this.annotationsFacade.updateAnnotationProperties(props);
       });
+  }
+
+  private getSelectedAnnotations(
+    selectedAnnotationGroup: AnnotationGroup,
+    selectedAnnotationIds: string[]
+  ): {
+    selectedAnnotations: Annotation[];
+    selectedAnnotationIds: string[];
+  } {
+    let selectedAnnotations = selectedAnnotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
+    let newSelectedAnnotationIds = [...selectedAnnotationIds];
+
+    if (selectedAnnotationGroup && selectedAnnotations.length > 0) {
+      if (
+        selectedAnnotations[0]?.type === AnnotationType.circle &&
+        selectedAnnotations[0]?.groupType === AnnotationGroupType.lineHighlighter
+      ) {
+        const lineIds = selectedAnnotations
+          .map((x) => 'connectionIds' in x && x.connectionIds.find((connection) => connection.attach === 'start'))
+          .map((connection) => connection?.lineId)
+          .filter((lineId) => lineId);
+
+        if (lineIds) {
+          newSelectedAnnotationIds = lineIds;
+          selectedAnnotations = selectedAnnotationGroup.annotations.filter((annotation) =>
+            lineIds.includes(annotation.id)
+          );
+        }
+      }
+    }
+
+    return { selectedAnnotations, selectedAnnotationIds: newSelectedAnnotationIds };
+  }
+
+  private getDifferentValues(selectedAnnotations: Annotation[]): {
+    areDifferentValuesForAngle: boolean;
+    areDifferentValuesForPointText: boolean;
+    areDifferentValuesForRadius: boolean;
+    areDifferentValuesForLinePattern: boolean;
+    areDifferentValuesForStrokeWidth: boolean;
+  } {
+    return {
+      areDifferentValuesForAngle: this.areDifferentValueForProperty(selectedAnnotations, 'angle'),
+      areDifferentValuesForPointText: this.areDifferentValueForProperty(selectedAnnotations, 'pointText'),
+      areDifferentValuesForRadius: this.areDifferentValueForProperty(selectedAnnotations, 'radius'),
+      areDifferentValuesForLinePattern: this.areDifferentValueForProperty(selectedAnnotations, 'linePattern.name'),
+      areDifferentValuesForStrokeWidth: this.areDifferentValueForProperty(selectedAnnotations, 'strokeWidth'),
+    };
+  }
+
+  private areDifferentValueForProperty(selectedAnnotations: Annotation[], path: string): boolean {
+    const keys = path.split('.');
+
+    return selectedAnnotations.some(
+      (annotation) =>
+        this.getDeepValueByKeys(annotation, keys) !== this.getDeepValueByKeys(selectedAnnotations[0], keys)
+    );
+  }
+
+  private getDeepValueByKeys(annotation: Annotation, keys: string[]): any {
+    return keys.reduce((acc, key) => {
+      return acc && key in acc ? acc[key] : undefined;
+    }, annotation);
   }
 
   ngOnDestroy() {
@@ -428,6 +494,10 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
     // we need to wait for the next tick to calculate the correct position of the degree symbol
     this.calculatePositionForDegreeSymbolTimeoutId = setTimeout(() => {
+      if (!this.angleInputCtrl?.nativeElement) {
+        return;
+      }
+
       if (show) {
         this.degreeSymbolStyle.hidden = false;
 
