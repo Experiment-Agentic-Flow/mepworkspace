@@ -15,7 +15,6 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract userId$: Observable<string>;
-  abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract activeDrawingScale$: Observable<Scale>;
   abstract currentDrawingScale$: Observable<any>;
   abstract enableAddersElevation$: Observable<boolean>;

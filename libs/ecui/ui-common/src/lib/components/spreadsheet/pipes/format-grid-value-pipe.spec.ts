@@ -1,5 +1,5 @@
 import { FormatGridValuePipe } from './format-grid-value-pipe';
-import { Column } from '@grapecity/wijmo.grid'
+import { Column } from '@mescius/wijmo.grid'
 import { ViewRow } from '../view/view-row'
 import { DataType } from "@hcworkspace/ecui/utils-common";
 

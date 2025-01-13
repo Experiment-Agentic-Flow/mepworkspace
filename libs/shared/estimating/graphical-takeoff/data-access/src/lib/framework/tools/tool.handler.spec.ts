@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
@@ -8,6 +9,9 @@ import { CanvasToolHandler } from './tool.handler';
 
 describe('CanvasToolHandler', () => {
   class BaseTestTool extends CanvasToolHandler {
+    cancelRun(args: { isExternal?: boolean }): CancelRunData {
+      return {};
+    }
     protected getDefaultOptions() {
       return {};
     }
