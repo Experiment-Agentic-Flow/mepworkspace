@@ -54,16 +54,15 @@ export class WbsTagSelectComponent implements OnInit {
   }
 
   filterItems(searchText: string) {
-    let sortedFiltered = [];
+    let sortedWbsList = [];
     const allWbsTags = this.wbsInputTags();
     if (allWbsTags && allWbsTags.length > 0) {
       if (searchText === '') {
-        sortedFiltered = allWbsTags;
+        sortedWbsList = allWbsTags;
       } else {
-        sortedFiltered = allWbsTags.filter((item) => item.nodeName.toLowerCase().includes(searchText.toLowerCase()));
+        sortedWbsList = allWbsTags.filter((item) => item.nodeName.toLowerCase().includes(searchText.toLowerCase()));
       }
-      sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
     }
-    this.wbsTags = sortedFiltered;
+    this.wbsTags = sortedWbsList;
   }
 }
