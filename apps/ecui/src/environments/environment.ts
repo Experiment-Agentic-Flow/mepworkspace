@@ -27,7 +27,7 @@ export const environment = {
   //laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units',
   wbsURI: 'https://dev-services.trimbleplatform.ninja/workbreakdowns',
-  formulaEngineURI: 'https://localhost:56517/formulas', //'https://dev-services.trimbleplatform.ninja/formulas', // 'https://localhost:56517/formulas',
+  formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas', // 'https://localhost:56517/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem', // 'https://localhost:49791/constructestimateitem',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
