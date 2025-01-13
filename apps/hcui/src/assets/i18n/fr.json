@@ -989,6 +989,7 @@
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
     "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
+    "noTagsFound": "Aucune étiquette trouvée",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
@@ -1023,7 +1024,7 @@
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
-      "alreadyExists": "Cette étiquette est déjà disponible"
+      "alreadyExists": "Cette étiquette est déjà disponible"      
     }
   },
   "countries": {

@@ -33,6 +33,7 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
+import { signal } from '@angular/core';
 
 describe('EstimateTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -59,6 +60,7 @@ describe('EstimateTakeoffStateService', () => {
       },
     };
     const featureFlagsApiStub = <any>{
+      getFlagStatus: () => signal(false),
       get isNALicenseFlag$() {
         return of(false);
       },
@@ -84,7 +86,6 @@ describe('EstimateTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
-      toggleAttachmentsSlider() { },
     };
     const mepAuthenticateFacadeStub = <any>{
       get userId$() {
@@ -423,52 +424,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
   });
 
-  it('should return isAttachmentsSliderOpened$ from HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    estimatesFacade.isAttachmentsSliderOpened$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isAttachmentsSliderOpened$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should call toggleAttachmentsSlider on the HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOn(estimatesFacade, 'toggleAttachmentsSlider');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.toggleAttachmentsSlider(true);
-
-    expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
-  });
-
-  it('should return isDuplicateRowAuditTrailEnabled$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDuplicateRowAuditTrail$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureHvacIndustry$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
     const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     const expected: Drawing = <any>{
@@ -759,18 +714,6 @@ describe('EstimateTakeoffStateService', () => {
 
     const emit = [];
     subject.isTypicalsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return isTypicalsGraphicalTakeoffEnabled$ from LicenseFacade', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevTypicalsGraphicalTakeoff$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isTypicalsGraphicalTakeoffEnabled$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });

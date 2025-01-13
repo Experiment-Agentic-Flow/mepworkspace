@@ -20,6 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -113,20 +114,20 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
-    let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
+    let facadeSpy = jest.spyOn(facade, 'onAddQuantityTakeoffButtonClick');
     component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: false });
     expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
-    let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
+    let commitSpy = jest.spyOn(facade, 'commitQuantityTakeoff');
     component.onTakeoffPanelAddTakeoff();
     expect(commitSpy).toHaveBeenCalled();
   });
 
   it('should emit selected Takeoff Id From Grid', () => {
-    let spy = spyOn(component.takeoffIdToSelect, 'emit');
+    let spy = jest.spyOn(component.takeoffIdToSelect, 'emit');
     component.selectedTakeoffIdFromGrid('123');
     expect(spy).toHaveBeenCalledWith('123');
   });
@@ -154,7 +155,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should open takeoff Element slider panel on AddTakeoff Element Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
-    let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
+    let facadeSpy = jest.spyOn(facade, 'onAddQuantityTakeoffButtonClick');
     component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: true });
     expect(facadeSpy).toHaveBeenCalled();
     expect(component.isTakeoffElementButtonClick).toBeTruthy();

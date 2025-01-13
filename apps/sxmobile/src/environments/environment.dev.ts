@@ -5,6 +5,7 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'sxmobile',
   applicationName: 'SupplierXchange Mobile',
+  aptrinsicKey: 'AP-AUXLNBM1QDPZ-2-4',
   clientIdQ: '&client_id=',
   consumerKey: 'db5ec075-da55-4c43-bf44-5edc434370b1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',

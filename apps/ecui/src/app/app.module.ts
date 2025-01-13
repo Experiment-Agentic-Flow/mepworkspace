@@ -20,10 +20,10 @@ import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransl
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
-import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+import { WjGridModule } from '@mescius/wijmo.angular2.grid';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 
-import * as wijmo from '@grapecity/wijmo';
+import * as wijmo from '@mescius/wijmo';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { SharedProjectsDataAccessModule } from '@hcworkspace/ecui/shared/projects/data-access';
 import { SharedProjectsFeatureModule } from '@hcworkspace/ecui/shared/projects/feature';
@@ -190,6 +190,8 @@ import { SharedLayerStateService } from './module-services/shared-layer-state.se
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -221,6 +223,10 @@ const env = browserWindow['__environment'] || {};
       config: getTranslocoConfig(),
       loader: TranslocoHttpLoader,
     }),
+    {
+      provide: EstimatesApi,
+      useClass: EstimatesApiService,
+    },
     provideTranslocoLocale(),
     ApplicationSettingsFacade,
     { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },

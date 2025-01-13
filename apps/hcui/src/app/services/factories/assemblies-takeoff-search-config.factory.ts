@@ -6,7 +6,6 @@ import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimati
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
 import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
-import * as env from '../../../environments/environment';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 

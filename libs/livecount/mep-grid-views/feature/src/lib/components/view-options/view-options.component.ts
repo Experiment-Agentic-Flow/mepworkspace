@@ -55,7 +55,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
 
-      this.mepGridViewsFacade.deletedView$
+      this.mepGridViewsFacade.deleteMepGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((deletedView) => !!deletedView)
@@ -65,6 +65,16 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
         const message = this.translocoService.translate('mepGridViewsFeature.deleteDialog.viewDeleted', {
           viewName: deletedView.name,
+        });
+        this.toastService.success(message);
+      });
+
+      this.mepGridViewsFacade.saveMepGridViewSuccessEvent$.pipe(
+        takeUntil(this.unsubscribe$),
+        filter(view => !view.isDefaultView)
+      ).subscribe((createdView) => {
+        const message = this.translocoService.translate('mepGridViewsFeature.createView.successMessage', {
+          viewName: createdView.name,
         });
         this.toastService.success(message);
       });

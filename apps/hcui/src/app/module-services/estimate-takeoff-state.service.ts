@@ -54,17 +54,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
-  isAttachmentsSliderOpened$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
-  isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   userName$: Observable<string>;
-  hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
   isUnlinkedSuccessfully$: Observable<boolean>;
@@ -77,7 +72,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
@@ -151,19 +145,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
-    this.isDuplicateRowAuditTrailEnabled$ = this.featureFlagsApi.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
-    this.featureLineItemAttachments$ = this.featureFlagsApi.featureLineItemAttachments$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
-    this.isAutomaticFittingsEnabled$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
-    this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
@@ -174,20 +163,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
 
     this.isTypicalsEnabled$ = this.featureFlagsApi.featureDevTypicals$;
-    this.isTypicalsGraphicalTakeoffEnabled$ = this.featureFlagsApi.featureDevTypicalsGraphicalTakeoff$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
-  }
-
-  toggleAttachmentsSlider(isOpened: boolean) {
-    this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
   createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {

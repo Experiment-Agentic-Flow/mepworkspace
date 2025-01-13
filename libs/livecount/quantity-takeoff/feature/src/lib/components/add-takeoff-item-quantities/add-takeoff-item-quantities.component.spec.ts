@@ -17,6 +17,7 @@ import { Guid } from 'guid-typescript';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('AddTakeoffItemQuantitiesComponent', () => {
   let component: AddTakeoffItemQuantitiesComponent;
@@ -52,7 +53,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     });
 
     let guidIndex = 0;
-    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
+    jest.spyOn(Guid, 'create').mockImplementation(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
 
     await TestBed.configureTestingModule({
       imports: [
@@ -224,7 +225,7 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     createComponent();
 
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
+    const setQuantityFieldAsReadOnlySpy = jest.spyOn(component as any, 'setQuantityFieldAsReadOnly');
     fixture.detectChanges();
 
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalled();
@@ -345,8 +346,8 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
     component.currentQuantityTakeoffId = '1';
     component.currentAnnotationId = '1';
 
-    const setQuantityFieldAsReadOnlySpy = spyOn<any>(component, 'setQuantityFieldAsReadOnly');
-    const quantityFocusInSpy = spyOn<any>(component, 'quantityFocusIn');
+    const setQuantityFieldAsReadOnlySpy = jest.spyOn(component as any, 'setQuantityFieldAsReadOnly');
+    const quantityFocusInSpy = jest.spyOn(component, 'quantityFocusIn');
     const quantity = { element: { nativeElement: { id: QuantityNames.count } }, readOnly: true };
 
     component.onValueCleared(quantity, "count");
@@ -356,7 +357,8 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
       component.currentQuantityTakeoffId,
     ]);
     expect(setQuantityFieldAsReadOnlySpy).toHaveBeenCalledWith(QuantityNames.count, false);
-    expect(quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup).toHaveBeenCalledBefore(quantityTakeoffItemQuantitiesFacade.quantityValueCleared);
+    expect(quantityTakeoffItemQuantitiesFacade.clearCommittedAnnotationGroup)
+        .toHaveBeenCalledBefore(quantityTakeoffItemQuantitiesFacade.quantityValueCleared as any);
     expect(quantityFocusInSpy).toHaveBeenCalledWith(quantity, 'count');
   });
 
@@ -368,9 +370,9 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     expect(component.fields.length).toBeGreaterThan(0);
 
-    let changeSpy = spyOn(component, "onQuantityValueChange");
+    let changeSpy = jest.spyOn(component, "onQuantityValueChange");
     component.fields[0].fieldGroup[0].props.change({value: 1} as any, "count");
-    expect(changeSpy).toHaveBeenCalledOnceWith({value: 1} as any, "count");
+    expect(changeSpy).toHaveBeenCalledExactlyOnceWith({value: 1} as any, "count");
   });
 
   it('should trigger quantityFocusIn function on control focus event', () => {
@@ -381,9 +383,9 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     expect(component.fields.length).toBeGreaterThan(0);
 
-    let focusSpy = spyOn(component, "quantityFocusIn");
+    let focusSpy = jest.spyOn(component, "quantityFocusIn");
     component.fields[0].fieldGroup[0].props.focus({value: 1} as any, "count");
-    expect(focusSpy).toHaveBeenCalledOnceWith({value: 1} as any, "count");
+    expect(focusSpy).toHaveBeenCalledExactlyOnceWith({value: 1} as any, "count");
   });
 
   it('should trigger onValueCleared function on control onValueCleared event', () => {
@@ -394,8 +396,8 @@ describe('AddTakeoffItemQuantitiesComponent', () => {
 
     expect(component.fields.length).toBeGreaterThan(0);
 
-    let valueClearedSpy = spyOn(component, "onValueCleared");
+    let valueClearedSpy = jest.spyOn(component, "onValueCleared");
     component.fields[0].fieldGroup[0].props.onValueCleared({value: 1} as any, "count");
-    expect(valueClearedSpy).toHaveBeenCalledOnceWith({value: 1} as any, "count");
+    expect(valueClearedSpy).toHaveBeenCalledExactlyOnceWith({value: 1} as any, "count");
   });
 });

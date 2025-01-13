@@ -1,17 +1,18 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatChipsModule } from '@angular/material/chips';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { BoardDiversityOptions, Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
-import { MatChipsModule } from '@angular/material/chips';
-import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { Observable } from 'rxjs';
-import { NumberOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-db-diversity',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule],
+  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
   templateUrl: './distributionboard-diversity.component.html',
   styleUrls: ['./distributionboard-diversity.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -24,9 +25,30 @@ export class DistributionboardDiversityComponent {
   powerFactorL1: number | undefined;
   thirdHarmonicL1: number | undefined;
   
-  constructor(private distributionBoardFacade: DistributionBoardFacade) {
+  constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
     this.diversity$ = distributionBoardFacade.diversity$;
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
+    
+    this.setStyles();
+  }
+
+  setStyles(): void {
+    const language = this.translocoService.getActiveLang();
+    let diversityPropertyInputWidth: number;
+    let manualDiversityItemAlignItems: string;
+    switch (language) {
+      case 'nl':
+        diversityPropertyInputWidth = 120;
+        manualDiversityItemAlignItems = 'stretch';
+        break;
+      default:
+        diversityPropertyInputWidth = 100;
+        manualDiversityItemAlignItems = 'baseline';
+        break;
+    }
+
+    document.documentElement.style.setProperty('--diversity-property-input-width', `${diversityPropertyInputWidth}px`);
+    document.documentElement.style.setProperty('--manualdiversity-item-align-items', manualDiversityItemAlignItems);
   }
 
   getDiversityError(propertyName: string, numberOptions: NumberOptions): string {

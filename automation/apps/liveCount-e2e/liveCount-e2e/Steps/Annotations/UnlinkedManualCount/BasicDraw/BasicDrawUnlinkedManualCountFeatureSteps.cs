@@ -401,13 +401,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
       PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
       PointCoords[] lastManualCountPoint = { new(250, 85) };
-
+      PointCoords[] selectCoords = { new(85, 85) };
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
       _expectedLinkState = _unlinkedState;
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+      ;
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");

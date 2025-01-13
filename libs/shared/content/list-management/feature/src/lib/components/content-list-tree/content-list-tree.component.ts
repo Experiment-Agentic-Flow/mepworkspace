@@ -9,12 +9,17 @@ import {
   SimpleChanges,
   TemplateRef,
   ViewChild,
+  WritableSignal,
   computed,
+  effect,
   input,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ContentListFacade, ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import {
+  ContentListFacade,
+  ContentListItemFacade,
+  ContextFacade,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -28,8 +33,6 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { SelectionChangedEvent } from 'devextreme/ui/tree_list';
 import { OperationToastService } from '../../services/operation-toast.service';
@@ -57,15 +60,17 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isListSelected = signal(false);
   isListReadOnly = signal(false);
   sanitizedItemsCount: Signal<number>;
-  contentListTreeDataSource: DataSource;
+  contentListTreeDataSource: WritableSignal<DataSource>;
   noDataText: string;
-  selectedList: ContentList;
-  selectedRowKeys: string[] = [];
+  selectedList: Signal<ContentList>;
+  selectedRowKeys = signal([]);
   toolbarItems = [];
   isManageListPopUpVisible = false;
   isEditModeEnabled = false;
   expandedRowKeys: string[] = [];
-  isSpinnerVisible$: Observable<boolean>;
+  isSpinnerVisible = signal(false);
+  isPopupVisible: WritableSignal<boolean> = signal(false);
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
@@ -75,33 +80,23 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private dialogService: MepDialogService,
     private translocoService: TranslocoService,
     private contentListFacade: ContentListFacade,
-    private contentListItemFacade: ContentListItemFacade
+    private contentListItemFacade: ContentListItemFacade,
+    private contextFacade: ContextFacade
   ) {
     this.onAdd = this.onAdd.bind(this);
 
     this.noDataText = this.translocoService.translate(`${featureScopeName}.contentListsTree.noData`);
+    this.selectedList = this.contentListFacade.selectedList;
+    this.isListSelected = computed(() => !!this.contentListFacade.selectedList()) as any;
+    this.isListReadOnly = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
+    this.selectedRowKeys = computed(() => [this.contentListFacade.selectedList()?.id]) as any;
+    this.contentListTreeDataSource = computed(
+      () => new DataSource({ store: new ArrayStore({ key: 'id', data: this.contentListFacade.lists() }) })
+    ) as any;
 
-    this.contentListFacade.lists$.pipe(takeUntilDestroyed()).subscribe((lists) => {
-      this.contentListTreeDataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: lists,
-        }),
-      });
-    });
+    effect(() => (this.expandedRowKeys = this.contentListFacade.expandedListIds()));
 
-    this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
-      this.selectedList = selectedList;
-      this.isListSelected.set(!!selectedList);
-      this.isListReadOnly.set(selectedList?.isSeeded);
-      this.selectedRowKeys = [selectedList?.id];
-    });
-
-    this.contentListFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
-      this.expandedRowKeys = expandedListIds;
-    });
-
-    this.isSpinnerVisible$ = this.contentListFacade.isSpinnerVisible$;
+    this.isSpinnerVisible = this.contentListFacade.isSpinnerVisible as any;
 
     this.operationToastService.toastOnOperationSuccess({
       created: {
@@ -149,14 +144,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       },
     });
 
-    this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
-      this.selectedList = selectedList;
-      this.isListSelected.set(!!selectedList);
-      this.isListReadOnly.set(selectedList?.isSeeded);
-      this.selectedRowKeys = [selectedList?.id];
-    });
-
     this.sanitizedItemsCount = this.contentListItemFacade.sanitizedItemsCount;
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   ngOnInit(): void {
@@ -174,7 +163,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onSelectionChanged(e: SelectionChangedEvent) {
-    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedList?.id) {
+    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedList()?.id) {
       if (this.isSelectionChangeDisabled) {
         e.component.selectRows(e.currentDeselectedRowKeys, false);
       } else {
@@ -203,13 +192,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   onListAdded(e: listAddedEvent) {
     const contentList = {
       description: e.description,
-      parentId: e.isRootList ? null : this.selectedList?.id,
+      parentId: e.isRootList ? null : this.selectedList()?.id,
     } as ContentList;
     this.contentListFacade.listAdded(this.categories, contentList);
   }
 
   onListEdited(e: listEditedEvent) {
-    this.contentListFacade.listRenamed(this.selectedList?.id, e.description);
+    this.contentListFacade.listRenamed(this.selectedList()?.id, e.description);
   }
 
   onAdd(e) {
@@ -226,6 +215,11 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
       //cancel drop when destination folder is itself or its parent
       if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
+        e.cancel = true;
+        return;
+      }
+
+      if (this.isListManagementDisabledSignal()) {
         e.cancel = true;
         return;
       }
@@ -258,6 +252,36 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     return rowData.isSeeded ? 0 : rowData.description;
   }
 
+  onViewSanitizedItemsClicked() {
+    this.contextFacade.showSanitizedContent();
+    this.isPopupVisible.set(false);
+  }
+
+  onAcceptAllSanitizedItemsClicked() {
+    this.isPopupVisible.set(false);
+    const acceptAllDialog = `${featureScopeName}.sanitizedItemsNotification.acceptAllDialog`;
+    const acceptAllDialogTitle = this.translocoService.translate(`${acceptAllDialog}.title`);
+    const acceptAllDialogDescription = this.translocoService.translate(`${acceptAllDialog}.description`);
+    const acceptAllDialogPrimaryButtonText = this.translocoService.translate(`${acceptAllDialog}.yesAccept`);
+    const acceptAllDialogSecondaryButtonText = this.translocoService.translate(`${acceptAllDialog}.cancel`);
+
+    const dialogOptions = createDialogOptions({
+      title: acceptAllDialogTitle,
+      message: acceptAllDialogDescription,
+      primaryButtonText: acceptAllDialogPrimaryButtonText,
+      secondaryButtonText: acceptAllDialogSecondaryButtonText,
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((acceptAllConfirmed) => {
+      if (acceptAllConfirmed) {
+        this.contextFacade.acceptAllSanitizedItems();
+      } else {
+        (document.querySelector('#sanitizedItemsButton') as HTMLElement).click();
+      }
+    });
+  }
+
   private setupToolbarItems() {
     this.toolbarItems = [
       getDefaultCustomButtonToolbarItem({
@@ -265,6 +289,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         location: 'before',
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)),
+        isDisabled: this.isListManagementDisabledSignal,
         isVisible: this.isImportEnabled,
         templateCssClass: 'ticons ticons-content_export',
         itemClicked: () => this.importItemsClicked.emit(),
@@ -277,8 +302,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.sanitizedItems`)),
         isVisible: computed(() => this.isImportEnabled() && this.sanitizedItemsCount() >= 1),
         templateCssClass: 'ticons ticons-warning',
+        templateClass: computed(() => (this.contextFacade.isSanitizedContentShown() ? 'santitized-items-active' : '')),
         popupTemplateRef: this.notificationsTemplate,
         showPopupOnClick: true,
+        isPopupVisible: this.isPopupVisible,
       }),
 
       getDeleteToolbarItem({
@@ -318,45 +345,27 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   // Convert to using pure signal over observable > signal
   private getEditTooltip() {
-    const editTooltipSignal = signal('');
-    this.contentListFacade.selectedList$
-      .pipe(
-        map((list) =>
-          list
-            ? this.translocoService.translate(
-                `${featureScopeName}.contentListsTree.toolbar.${
-                  list.isSeeded ? 'seededListTooltipDisabled' : 'editListTooltip'
-                }`
-              )
-            : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`)
-        )
-      )
-      .subscribe((tooltip) => {
-        editTooltipSignal.set(tooltip);
-      });
-
-    return editTooltipSignal.asReadonly();
+    return computed(() =>
+      this.contentListFacade.selectedList()
+        ? this.translocoService.translate(
+            `${featureScopeName}.contentListsTree.toolbar.${
+              this.contentListFacade.selectedList().isSeeded ? 'seededListTooltipDisabled' : 'editListTooltip'
+            }`
+          )
+        : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.editListTooltipDisabled`)
+    );
   }
 
   private getDeleteTooltip() {
-    const deleteTooltipSignal = signal('');
-    this.contentListFacade.selectedList$
-      .pipe(
-        map((list) =>
-          list
-            ? this.translocoService.translate(
-                `${featureScopeName}.contentListsTree.toolbar.${
-                  list.isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'
-                }`
-              )
-            : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`)
-        )
-      )
-      .subscribe((tooltip) => {
-        deleteTooltipSignal.set(tooltip);
-      });
-
-    return deleteTooltipSignal.asReadonly();
+    return computed(() =>
+      this.contentListFacade.selectedList()
+        ? this.translocoService.translate(
+            `${featureScopeName}.contentListsTree.toolbar.${
+              this.contentListFacade.selectedList().isSeeded ? 'seededListTooltipDisabled' : 'deleteListTooltip'
+            }`
+          )
+        : this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.deleteListTooltipDisabled`)
+    );
   }
 
   private deleteList() {
@@ -373,7 +382,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListFacade.listDeleted(this.selectedList?.id);
+        this.contentListFacade.listDeleted(this.selectedList()?.id);
       }
     });
   }

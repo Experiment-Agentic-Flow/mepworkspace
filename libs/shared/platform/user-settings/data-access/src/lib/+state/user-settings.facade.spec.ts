@@ -10,13 +10,14 @@ describe('SharedUserSettingsDataAccessFacade', () => {
   let store: MockStore<SettingsPartialState>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [SharedUserSettingsFacade, provideMockStore()],
     });
 
     store = TestBed.inject(Store) as MockStore<SettingsPartialState>;
-    spyOn(store, 'dispatch');
-    spyOn(store, 'select');
+    jest.spyOn(store, 'dispatch');
+    jest.spyOn(store, 'select');
   });
 
   it('should be created', () => {

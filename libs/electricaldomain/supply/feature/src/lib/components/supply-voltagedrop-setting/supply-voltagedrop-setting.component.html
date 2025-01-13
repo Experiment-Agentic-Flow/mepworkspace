@@ -34,7 +34,6 @@
 
             <div class="user-defined-limits-container"
                 *ngIf="voltageDropSettings.sup!.voltageDropSettings!.voltageDropMode == VoltageDropMode.UserDefined">
-
                 <div class="user-defined-limits-input" style="align-items: flex-start;">
                     <label class="user-defined-limits-label">{{t('supply.voltageDropSetting.limit')}}</label>
                     <div
@@ -63,9 +62,9 @@
                         style="display: flex; flex-direction: row; align-items: flex-start; gap: 16px;align-self: stretch;">
                         <div class="modus-text-input" style="width: 106px">
                             <div class="input-container medium"
-                                [ngClass]="{'error' : showLimitVoltageValidationError(false) === true }">
+                                [ngClass]="{'error' : showLimitVoltageValidationError(false, voltageDropSettings.voltDropSettingsOpts) === true }">
                                 <input id="voltDropLimit" type="number" [(ngModel)]="limitVoltage" name="VoltDropLimit"
-                                    (change)="onUpdateLimitVoltage(false)"
+                                    (change)="onUpdateLimitVoltage(false, voltageDropSettings.voltDropSettingsOpts)"
                                     [disabled]="!voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.available"/>
 
                                 <div class="unit-container2">
@@ -73,7 +72,7 @@
                                 </div>
                                 
                             </div>
-                            <label *ngIf="showLimitVoltageValidationError(false)" class="sub-text error">
+                            <label *ngIf="showLimitVoltageValidationError(false, voltageDropSettings.voltDropSettingsOpts)" class="sub-text error">
                                 {{t('supply.voltageDropSetting.error', {
                                     decimalPlaces: voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.decimalPlaces,
                                     min: voltageDropSettings.voltDropSettingsOpts!.voltageDropLimits.minValue,
@@ -87,9 +86,9 @@
                     <label class="user-defined-limits-label" style="width: auto;">{{t('supply.voltageDropSetting.minimumVoltageAtLoadTerminals')}}</label>
                     <div class="modus-text-input" style="width: 106px">
                         <div class="input-container medium"
-                            [ngClass]="{'error' : showLimitVoltageValidationError(true) === true }">
+                            [ngClass]="{'error' : showLimitVoltageValidationError(true, voltageDropSettings.voltDropSettingsOpts) === true }">
                             <input id="minVoltDropLimit" type="number" [(ngModel)]="minimumVoltage" name="MinVoltDropLimit"
-                                (change)="onUpdateLimitVoltage(true)"
+                                (change)="onUpdateLimitVoltage(true, voltageDropSettings.voltDropSettingsOpts)"
                                 [disabled]="!voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.available"/>
 
                             <div class="unit-container2">
@@ -97,7 +96,7 @@
                             </div>
                             
                         </div>
-                        <label *ngIf="showLimitVoltageValidationError(true)" class="sub-text error">
+                        <label *ngIf="showLimitVoltageValidationError(true, voltageDropSettings.voltDropSettingsOpts)" class="sub-text error">
                             {{t('supply.voltageDropSetting.error', {
                                 decimalPlaces: voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.decimalPlaces,
                                 min: voltageDropSettings.voltDropSettingsOpts!.minVoltageDropLimits.minValue,
@@ -106,7 +105,7 @@
                     </div>
                 </div>
             </div>
-
+        
             <modus-switch id="addAdditionalWiringSystems" #alw *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
                       voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null 
                       && voltageDropSettings.sup!.voltageDropSettings!.voltageDropMode == VoltageDropMode.Standard"

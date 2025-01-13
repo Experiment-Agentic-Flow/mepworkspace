@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/livecount/quantity-takeoff/ui/src/test.ts",
         "tsConfig": "libs/livecount/quantity-takeoff/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/quantity-takeoff/ui/karma.conf.js"
+        "jestConfig": "libs/livecount/quantity-takeoff/ui/jest.conf.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-quantity-takeoff-ui"]
     }

@@ -1,29 +1,16 @@
 import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CanvasCallback,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import {
-  DeletePreventedCallbackData,
-  SaveAnnotationGroupsCallbackData,
-  SaveWorkspaceCallbackData,
-} from './callback.data';
+import { DeletePreventedCallbackData, SaveAnnotationGroupsCallbackData } from './callback.data';
 
 export default class CallbackInvoker {
   static invoke = function (args: CanvasCallback) {
     console.log('callback handler not set.', args);
   };
-
-  static invokeInput(name: CANVAS_CALLBACK_NAME, data = {}) {
-    CallbackInvoker.invoke({
-      type: CANVAS_CALLBACK_TYPE.input,
-      name,
-      data,
-    });
-  }
 
   static invokeNotify(name: CANVAS_CALLBACK_NAME, data = {}) {
     CallbackInvoker.invoke({
@@ -62,26 +49,8 @@ export default class CallbackInvoker {
     this.invokeData(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack, 'deleteLinkedViews', data);
   }
 
-  static invokeCreateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
-    this.invokeInput(CANVAS_CALLBACK_NAME.createWorkspaceCallback, data);
-  }
-
-  static invokeCalibrateWorkspaceCallback(data: SaveWorkspaceCallbackData) {
-    this.invokeInput(CANVAS_CALLBACK_NAME.calibrateWorkspaceCallback, data);
-  }
-
   static invokeDeleteAnnotationCallBack(args: { groupId: string; takeoffId?: string }) {
     this.invokeNotify(CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, args);
-  }
-
-  static invokePresentCalibratedScaleCallBack(calculatedScale: {
-    screenLength: number;
-    screenUoM: UnitOfMeasure;
-    drawingLength: number;
-    drawingUoM: UnitOfMeasure;
-    scaleType: ScaleType;
-  }) {
-    this.invokeNotify(CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack, { calculatedScale });
   }
 
   static setCallbackHandler(handler: any) {

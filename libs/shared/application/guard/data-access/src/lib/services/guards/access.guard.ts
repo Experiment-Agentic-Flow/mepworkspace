@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router, UrlTree } from '@angular/router';
+import { Router, UrlTree, ActivatedRouteSnapshot, RouterStateSnapshot, CanActivate, Params } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -10,7 +10,7 @@ import { switchMap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class AccessGuard  {
+export class AccessGuard implements CanActivate {
   constructor(
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
@@ -20,7 +20,7 @@ export class AccessGuard  {
     private router: Router
   ) {}
 
-  canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+  canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
     return combineLatest([
       this.customerFacade.customerSelected$,
       this.licenseFacade.licenseCheckedOut$,
@@ -33,7 +33,11 @@ export class AccessGuard  {
           return of(true);
         } else {
           if (!isSelectedCustomer) {
-            return this.buildTree('customers');
+            if (state.url.includes('create-estimate')) {
+              return this.buildTree('customers', { returnUrl: state.url } as Params);
+            }else{
+              return this.buildTree('customers');
+            }
           }
           if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
@@ -48,8 +52,9 @@ export class AccessGuard  {
     );
   }
 
-  buildTree(url: string): Observable<UrlTree> {
+  buildTree(url: string, queryParams?: Params): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
+    tree.queryParams = queryParams ?? {};
     return of(tree);
   }
 }

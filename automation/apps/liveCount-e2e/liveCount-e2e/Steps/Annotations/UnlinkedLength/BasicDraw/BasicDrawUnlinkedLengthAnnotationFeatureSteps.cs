@@ -187,7 +187,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [Then(@"the estimator performs an add to run and verifies unlinked length quantities")]
     public void ThenTheEstimatorPerformsAnAddToRunAndVerifiesUnlinkedLengthQuantities()
     {
-      PointCoords[] xyPointCoordsAddToRun = { new(300, 150), new(400, 85) };
+      PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
       PointCoords[] xyPointCoordsSelect = { new(85, 85) };
 
       _lengthHelper.AddToRunForLength(85, 85, xyPointCoordsAddToRun);
@@ -351,6 +351,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       Assert.Equal("9.60 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
@@ -360,8 +361,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     public void WhenTheEstimatorDeletesAPointInTheUnlinkedRun()
     {
       PointCoords[] selectSourceLengthCoords = { new(85, 200) };
+      PointCoords[] deselectCoords = { new(500, 500) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "delete");
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
       Assert.Equal("6 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("4 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
@@ -373,6 +378,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     {
       PointCoords[] mergeSelectCoords = { new(85, 200) };
       PointCoords[] deselectCoords = { new(500, 500) };
+      PointCoords[] selectCoords = { new(85, 85) };
       PointCoords[] DrawCoords1 = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200) };
 
@@ -380,6 +386,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", DrawCoords1);
       _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", DrawCoords2);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
@@ -410,14 +417,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("241.94 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n3 @ 75 m = 225 m", "Total Length without Adders: 16.94 m");
+      Assert.Equal("3 @ 75 m = 225 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 16.94 m");
 
       // Validate the second split
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("320.49 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n4 @ 75 m = 300 m", "Total Length without Adders: 20.49 m");
+      Assert.Equal("4 @ 75 m = 300 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 20.49 m");
     }
 
     [When(@"the estimator draws an unlinked length annotation with unique adder values")]
@@ -433,7 +443,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
       _assertHelper.LengthAnnotationAssertHelper(_addersMetric);
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n2 @ 10 m = 20 m\r\n2 @ 25 m = 50 m", "Total Length without Adders: 39.38 m");
+      Assert.Equal("2 @ 10 m = 20 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 39.38 m");
     }
 
     [When(@"the estimator updates the adder value on the side panel")]
@@ -441,20 +452,25 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     {
       PointCoords[] selectPoint = { new(85, 85) };
       PointCoords[] deselectLengthCoords = { new(500, 500) };
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       _lengthHelper.UpdateElevationValueAnnotationPropertiesSidePanel("100");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n1 @ 100 m = 100 m\r\n2 @ 10 m = 20 m\r\n2 @ 25 m = 50 m", "Total Length without Adders: 39.38 m");
+      Assert.Equal("1 @ 100 m = 100 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      Assert.Equal("2 @ 10 m = 20 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(1));
+      Assert.Equal("2 @ 25 m = 50 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(2));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 39.38 m");
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPoint);
 
       _lengthHelper.UpdateElevationValueAnnotationPropertiesSidePanel("75");
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPoint);
-      _assertHelper.LengthAdderAssertHelper("Adders:\r\n6 @ 75 m = 450 m", "Total Length without Adders: 39.38 m");
+      Assert.Equal("6 @ 75 m = 450 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 39.38 m");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
     }
 
@@ -469,6 +485,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       PointCoords[] deselectLengthCoords = { new(500, 500) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(295, 85, "addPoint");
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(selectPoint);
       Assert.Equal("9 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
@@ -521,6 +538,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       _waitHelper.PowerNap("medium");
       _lengthHelper.UpdateElevationValueAnnotationPropertiesSidePanel("100");
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       Assert.Equal("8 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());

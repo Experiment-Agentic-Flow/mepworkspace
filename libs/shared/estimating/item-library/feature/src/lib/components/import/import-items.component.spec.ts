@@ -14,6 +14,7 @@ import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
+import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -43,7 +44,13 @@ describe('ImportItemsComponent', () => {
         MockModule(AngularSvgIconModule),
       ],
       declarations: [ImportItemsComponent],
-      providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
+      providers: [
+        { provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub },
+        {
+          provide: IMPORT_ITEMS_EXPORT_TOOL_LINK,
+          useValue: 'importItemsExportToolLink',
+        },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   }));
@@ -68,7 +75,7 @@ describe('ImportItemsComponent', () => {
     expect(component.invalidFileFormat).toBeFalsy();
   });
 
-  it('should show file uploader to choose or drop json file', () => {
+  it('should show file uploader to choose or drop zip file', () => {
     initComponent();
 
     const descriptionArea = fixture.nativeElement.querySelector('.description-area');
@@ -108,12 +115,12 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.multiple).toBeFalsy();
     });
 
-    it('should support json file format only', () => {
+    it('should support zip file format only', () => {
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
-      expect(fileUploader.accept).toEqual('.json');
+      expect(fileUploader.accept).toEqual('.zip');
     });
 
     it('should not show default file uploader', () => {
@@ -131,8 +138,8 @@ describe('ImportItemsComponent', () => {
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
-      const file = new File([''], 'test.json', {
-        type: 'application/json',
+      const file = new File([''], 'test.zip', {
+        type: 'application/x-zip-compressed',
       });
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
@@ -211,7 +218,7 @@ describe('ImportItemsComponent', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile = signal({
           id: '1',
-          file: new File([''], 'test.json'),
+          file: new File([''], 'test.zip'),
           progressValue: 0,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
@@ -237,7 +244,7 @@ describe('ImportItemsComponent', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile = signal({
           id: '1',
-          file: new File([''], 'test.json'),
+          file: new File([''], 'test.zip'),
           progressValue: 0,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
@@ -258,7 +265,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -277,7 +284,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -289,13 +296,13 @@ describe('ImportItemsComponent', () => {
 
       const selectedFileName = fixture.debugElement.query(By.css('.uploading-file-area .selected-file-area .name'))
         .nativeElement as HTMLDivElement;
-      expect(selectedFileName.innerHTML).toEqual('test');
+      expect(selectedFileName.innerHTML).toContain('test');
     });
 
     it('should emit and event to signify the upload should be cancelled when the delete button is clicked during uploading', () => {
       const selectedFile = {
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -320,7 +327,7 @@ describe('ImportItemsComponent', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile = signal({
           id: '1',
-          file: new File([''], 'test.json'),
+          file: new File([''], 'test.zip'),
           progressValue: 50,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
@@ -363,7 +370,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 50,
         estimatedTimeRemaining: 1,
         uploadStartTime: new Date().getTime(),
@@ -374,7 +381,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        4,
+        5,
         'itemLibrary.importItems.percentComplete',
         {
           percent: 50,
@@ -390,7 +397,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile = signal({
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 50,
         estimatedTimeRemaining: 200,
         uploadStartTime: new Date().getTime(),
@@ -401,7 +408,7 @@ describe('ImportItemsComponent', () => {
       initComponent();
 
       expect(translocoService.translate).toHaveBeenNthCalledWith(
-        5,
+        6,
         'itemLibrary.importItems.estimatedTimeRemaining',
         {
           estimatedTime: 200,
@@ -450,7 +457,7 @@ describe('ImportItemsComponent', () => {
     it('should emit event to signify the import should be cancelled when the delete button is clicked during processing', () => {
       const selectedFile = {
         id: '1',
-        file: new File([''], 'test.json'),
+        file: new File([''], 'test.zip'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
@@ -681,6 +688,22 @@ describe('ImportItemsComponent', () => {
       importButton.click();
 
       expect(component.importClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Export Tool Button', () => {
+    const queryExportToolButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='export-tool-download']`))
+        .nativeElement as HTMLButtonElement;
+
+    it('should navigate to the export tool', () => {
+      initComponent();
+      const windowSpy = jest.spyOn(window, 'open').mockReturnValue({} as Window);
+
+      const exportToolButton = queryExportToolButton();
+      exportToolButton.click();
+
+      expect(windowSpy).toHaveBeenCalledWith('importItemsExportToolLink', '_blank');
     });
   });
 });

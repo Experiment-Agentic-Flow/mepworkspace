@@ -39,7 +39,7 @@
     //5
     // Scenario : Secondary Search Original Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "551/551"
+    "secondaryAutoCountSearchCount": "103/103"
   },
 
   {
@@ -54,7 +54,7 @@
     //7
     // Scenario : Secondary Search 90 Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "1110/1110"
+    "secondaryAutoCountSearchCount": "103/103"
   },
 
   {
@@ -109,22 +109,22 @@
     //16
     // Scenario : Secondary Search Custom Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "935/935"
+    "secondaryAutoCountSearchCount": "104/104"
   },
   {
     //17
     // Scenario : Count of secondary search points drawn with original rotation
-    "secondaryAutoCountSearchCount": "551 of 551"
+    "secondaryAutoCountSearchCount": "103 of 103"
   },
   {
     //18
     // Scenario : Count of secondary search points drawn with 90 rotation
-    "secondaryAutoCountSearchCount": "1,110 of 1,110"
+    "secondaryAutoCountSearchCount": "103 of 103"
   },
   {
     //19
     // Scenario : Count of secondary search points drawn with original rotation
-    "secondaryAutoCountSearchCount": "935 of 935"
+    "secondaryAutoCountSearchCount": "104 of 104"
   },
   {
     //20
@@ -144,7 +144,7 @@
     "primaryAutoCountSearchName": "A1 Original 50%",
     "primaryAutoCountSearchCount": "199/199",
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "1673/1673"
+    "secondaryAutoCountSearchCount": "153/153"
   },
   {
     //23
@@ -204,18 +204,18 @@
   {
     // 33
     // Scenario : Remaining Search Results - Missing Results Added
-    "primaryAutoCountSearchCount": "24 uncounted search results"
+    "primaryAutoCountSearchCount": "4 uncounted search results"
   },
   {
     // 34
     // Scenario : Secondary Search Review On Drawing Selected Results Drawn
-    "secondaryAutoCountSearchCount": "547 of 547"
+    "secondaryAutoCountSearchCount": "99 of 99"
   },
   {
     // 35
     // Scenario : Secondary Search Review On Drawing Selected Results Drawn
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "25/551"
+    "secondaryAutoCountSearchCount": "5/103"
   }
 
 ]

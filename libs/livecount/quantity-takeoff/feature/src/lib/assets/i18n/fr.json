@@ -117,13 +117,15 @@
   "manualOverwrittenValue": "La valeur a été écrasée manuellement",
   "views": {
     "defaultView": "Par défaut",
-    "viewSavedSuccessfully": "Votre vue \" {{ViewName}} \" a été enregistrée.",
     "viewUpdatedSuccessfully": "Les modifications ont été enregistrées sur \" {{ViewName}} \" View."
   },
   "origin": {
     "manual": "Manuel",
     "model3D": "modèle 3D",
     "varies": "Varie"
+  },
+  "itemDescription": {
+    "unassigned": "Non attribué"
   },
   "columnOptions": "Options de colonne",
   "downloadTakeoffData": {

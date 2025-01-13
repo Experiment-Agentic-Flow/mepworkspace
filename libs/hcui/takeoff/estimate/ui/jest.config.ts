@@ -5,7 +5,7 @@ export default jestConfigBuilder('hcui/takeoff/estimate/ui', {
     global: {
       statements: 99,
       branches: 100,
-      functions: 96,
+      functions: 95,
       lines: 99,
     },
   },

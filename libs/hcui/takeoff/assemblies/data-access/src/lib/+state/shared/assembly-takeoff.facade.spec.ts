@@ -29,7 +29,7 @@ describe('AssemblyTakeoffFacade', () => {
   describe('takeoffAssemblyContent', () => {
     it('should dispatch the takeoffAssemblyContent action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
       subject.takeoffAssembly('catalog', 'item-id', 'assembly-name');
@@ -43,7 +43,7 @@ describe('AssemblyTakeoffFacade', () => {
   describe('assemblySelectedForEdit', () => {
     it('should dispatch the AssemblyTakeoffAction.assemblySelectedForEdit action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
       subject.assemblySelectedForEdit({} as any);
@@ -57,7 +57,7 @@ describe('AssemblyTakeoffFacade', () => {
   describe('takeoffRecommendedAssembly', () => {
     it('should dispatch the takeoffRecommendedAssembly action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
       subject.takeoffRecommendedAssembly('catalog', 'item-id', <any>{id: '123'});

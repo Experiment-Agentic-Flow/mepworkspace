@@ -31,6 +31,7 @@ import {
   CANVAS_CALLBACK_NAME,
   CanvasToolSource,
   ConnectableLine,
+  DrawingViewport,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
@@ -39,6 +40,7 @@ import {
   MODES,
   MiscFabricGroupType,
   ObjectConnection,
+  Viewport,
   patternSearchToolName,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -57,7 +59,6 @@ import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import Calculate from './core/calculate';
 import CallbackInvoker from './core/callback-invoker';
-import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
@@ -103,7 +104,7 @@ export class CanvasManager {
     })
   );
 
-  private nextView: { a: number; tx: number; ty: number };
+  private nextViewport: Viewport;
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
@@ -418,16 +419,15 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
   }
 
-  setDrawingView(drawingId: string, viewport: { a: number; tx: number; ty: number }) {
-    if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== drawingId) {
-      this.nextView = viewport; // When the drawing has finished loading, this view will be applied
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.changeDrawingCallBack, drawingId);
+  setDrawingView(drawingViewport: DrawingViewport) {
+    if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== drawingViewport.drawingId) {
+      this.nextViewport = drawingViewport.viewport; // When the drawing has finished loading, this view will be applied
     } else {
-      this.setView(viewport);
+      this.setView(drawingViewport.viewport);
     }
   }
 
-  setView(viewport: { a: number; tx: number; ty: number }) {
+  setView(viewport: Viewport) {
     ActiveCanvas.setPosition({ scale: viewport.a, x: viewport.tx, y: viewport.ty });
   }
 
@@ -471,9 +471,9 @@ export class CanvasManager {
     this.sharedGraphicalTakeoffFacade.setLoadedDrawing(drawing);
 
     if (backgroundLoaded) {
-      if (this.nextView) {
-        this.setView(this.nextView);
-        this.nextView = null;
+      if (this.nextViewport) {
+        this.setView(this.nextViewport);
+        this.nextViewport = null;
       } else {
         this.fitToViewport();
       }
@@ -1186,19 +1186,24 @@ export class CanvasManager {
         obj.dirty = true;
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
-          const data: SaveWorkspaceCallbackData = {
-            workspace: obj,
-            saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
-              if (detailScale) {
-                obj.detailScale = detailScale;
-              }
-              this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+          this.sharedGraphicalTakeoffFacade.setCanvasTool(
+            {
+              name: scaleCalibrationToolName,
+              pendingCalibration: {
+                saveCallback: (detailScale: AnnotationWith<'detailScale'>['detailScale']) => {
+                  if (detailScale) {
+                    obj.detailScale = detailScale;
+                  }
+                  this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+                },
+                cancelCallback: () => {
+                  this.clearSelection();
+                },
+                scale: undefined,
+              },
             },
-            cancelCallback: () => {
-              this.clearSelection();
-            },
-          };
-          CallbackInvoker.invokeCalibrateWorkspaceCallback(data);
+            false
+          );
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1489,27 +1494,13 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
-  calibrateScaleMode(knownLength?: CalibrationKnownLength) {
+  setCalibrationKnownLength(knownLength?: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
-    this.sharedGraphicalTakeoffFacade.setCanvasTool(
-      {
-        name: scaleCalibrationToolName,
-      },
-      false
-    );
-
-    Utilities.disableAll();
   }
 
   setCalibrateKnownLength(knownLength: CalibrationKnownLength) {
     ActiveCanvas.knownLength = knownLength;
     ActiveCanvas.canvas.fire(Constants.EVENTS.calculateCalibration);
-  }
-
-  cleanupCalibration() {
-    ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
-
-    this.utilities.setAllObjectsSelectionBehavior();
   }
 
   setDrawingRotation(rotation: number) {
@@ -1527,6 +1518,7 @@ export class CanvasManager {
     activeColor?: string;
     overlayOpacity?: number;
     activeOpacity?: number;
+    overlayRotation?: number;
   }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
@@ -1547,7 +1539,7 @@ export class CanvasManager {
 
     ActiveCanvas.applyOverlayImageOptions(
       overlayMatrix,
-      0,
+      options.overlayRotation || 0,
       options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
       options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );

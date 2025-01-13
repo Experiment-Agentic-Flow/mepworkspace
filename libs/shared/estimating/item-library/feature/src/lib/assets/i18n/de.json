@@ -5,9 +5,10 @@
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
     "uploadAreaUploadMessage": " to upload",
-    "uploadAreaErrorMessage": "Only .json files are supported",
+    "uploadAreaErrorMessage": "Only .zip files are supported",
     "cancel": "Cancel",
     "import": "Import",
+    "exportTool": "Get the file export tool",
     "retryImport": "Retry import",
     "uploadingFile": {
       "messageUploading": "Step 1 of 2, Uploading the file",
@@ -35,8 +36,7 @@
       "caption": "Preis",
       "maxRangeError": "Price must be between 0.00 and 99999.00"
     },
-    "discountMultiplier":
-    {
+    "discountMultiplier": {
       "caption": "Discount Multiplier",
       "minRangeError": "Discount multiplier must be a number greater than or equal to 0"
     },
@@ -77,11 +77,11 @@
     "priceUnit": "Preis Einheit",
     "laborQuantity": "Arbeit Einheit"
   },
-  "trimbleContentExplorer":{
+  "trimbleContentExplorer": {
     "searchResults": {
       "noResultsText": "Keine Ergebnisse gefunden"
     },
-    "gridColumns":{
+    "gridColumns": {
       "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
       "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
       "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben"

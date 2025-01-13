@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { WjInputDate } from '@grapecity/wijmo.angular2.input';
+import { WjInputDate } from '@mescius/wijmo.angular2.input';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 

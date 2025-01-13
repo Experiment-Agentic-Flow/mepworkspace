@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
 import { ApplicationSettingsApiService } from './application-settings-api.service';
+import { of } from 'rxjs';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('ApplicationSettingsApiService', () => {
   let applicationSettingsFacade: ApplicationSettingsFacade;
@@ -13,6 +15,7 @@ describe('ApplicationSettingsApiService', () => {
       get region() {
         return region;
       },
+      applicationSettings$: of({} as ApplicationSettings),
     });
 
     TestBed.configureTestingModule({
@@ -27,6 +30,13 @@ describe('ApplicationSettingsApiService', () => {
     it('should be region from ApplicationSettingsFacade', () => {
       const api = TestBed.inject(ApplicationSettingsApiService);
       expect(api.region).toBe(applicationSettingsFacade.region);
+    });
+  });
+
+  describe('applicationSettings$', () => {
+    it('should be applicationSettings$ from ApplicationSettingsFacade', () => {
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      expect(api.applicationSettings$).toBe(applicationSettingsFacade.applicationSettings$);
     });
   });
 });

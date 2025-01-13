@@ -114,11 +114,11 @@
     #customButtonActionElement
     *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id }}"
-    class="{{ action.templateCssClass }}"
+    class="{{ action.templateCssClass }} {{ action.useSignals ? action.templateClass() : '' }}"
     [ngClass]="{
       'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
       'btn image-button': action.imageSrc || action.iconOnly,
-      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
+      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick,
     }"
     type="button"
     [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
@@ -151,8 +151,8 @@
     [shading]="false"
     [showCloseButton]="false"
     [hideOnOutsideClick]="true"
-    [visible]="activeActionPopupTarget && action?.popupTemplateRef"
-    (onHidden)="onActionPopupHidden($event)"
+    [visible]="activeActionPopupTarget && action?.popupTemplateRef && action?.isPopupVisible()"
+    (onHidden)="onActionPopupHidden(action)"
     (onShowing)="onActionPopupShowing($event)"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeActionPopupTarget"></dxo-position>
@@ -164,12 +164,17 @@
 </div>
 
 <div *dxTemplate="let action of 'customHtmlAction'" #customHtmlAction>
-  <div *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}" data-test="customHtmlAction">
+  <div
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
+    id="{{ action.id }}"
+    data-test="customHtmlAction"
+  >
     <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
   </div>
 
   <ng-container
-    *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"></ng-container>
+    *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"
+  ></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">

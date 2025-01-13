@@ -7,6 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -37,6 +38,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       multiPageRunInfo: signal(undefined),
       isMultiPageRunInProgress$: EMPTY,
       isMultiPageRunInProgress: signal(undefined),
+      workspaceToCreate: signal(undefined),
       setMergeMode: jest.fn().mockName('setMergeMode'),
       setSplitMode: jest.fn().mockName('setSplitMode'),
       get mergeMode() {
@@ -121,6 +123,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('isMultiPageRunInProgress should be sharedGraphicalTakeoffFacade.isMultiPageRunInProgress', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.isMultiPageRunInProgress).toBe(sharedGraphicalTakeoffFacade.isMultiPageRunInProgress);
+  });
+
+  it('workspaceToCreate should be sharedGraphicalTakeoffFacade.workspaceToCreate', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.workspaceToCreate).toBe(sharedGraphicalTakeoffFacade.workspaceToCreate);
   });
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
@@ -265,5 +272,26 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.disableTakeoffEditing();
 
     expect(sharedGraphicalTakeoffFacade.disableTakeoffEditing).toHaveBeenCalled();
+  });
+
+  describe('setNextDrawingViewport()', () => {
+    it('should call facade with nextDrawingViewport', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const nextDrawingViewport: DrawingViewport = { drawingId: 'drawingId', viewport: { a: 1, tx: 1, ty: 1 } };
+
+      api.setNextDrawingViewport(nextDrawingViewport);
+
+      expect(sharedGraphicalTakeoffFacade.setNextDrawingViewport).toHaveBeenCalledWith(nextDrawingViewport);
+    });
+  });
+
+  describe('resetWorkspaceToCreate()', () => {
+    it('should call resetWorkspaceToCreate from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+      api.resetWorkspaceToCreate();
+
+      expect(sharedGraphicalTakeoffFacade.resetWorkspaceToCreate).toHaveBeenCalled();
+    });
   });
 });

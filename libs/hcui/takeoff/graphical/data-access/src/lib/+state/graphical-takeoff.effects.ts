@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -10,9 +10,13 @@ import { concatMap, map, retry, switchMap, take, withLatestFrom } from 'rxjs/ope
 import { StateService } from '../../../../application-services/state.service';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { FeatureFlags } from '../../../../takeoff-graphical-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
+  readonly featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
+  
   constructor(
     private actions$: Actions,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -21,7 +25,8 @@ export class GraphicalTakeoffEffects {
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     private canvasManager: CanvasManager,
-    private stateService: StateService
+    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {}
 
   updateAnnotationGroup$ = createEffect(() =>
@@ -242,9 +247,8 @@ export class GraphicalTakeoffEffects {
   updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup),
-      withLatestFrom(this.stateService.featureAutomaticFittings$),
-      map(([action, featureAutomaticFittings]) => {
-        if (featureAutomaticFittings && action.itemIds && action.itemIds.length > 0) {
+      map((action) => {
+        if (this.featureAutomaticFittings() && action.itemIds && action.itemIds.length > 0) {
 
           return GraphicalTakeoffActions.deleteLineItemsByAnnotations({
             itemIds: action.itemIds,

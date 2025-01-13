@@ -39,8 +39,6 @@ describe('SummaryComponent', () => {
     });
 
     const featureFlagsApiStub = MockService(FeatureFlagsApi, {
-      featureTruEstDevTopazPriceUpdateMock$: of(false),
-      featureCalculationsStateMachine$: of(false),
       getFlagStatus: () => signal(false),
     });
 
@@ -71,7 +69,7 @@ describe('SummaryComponent', () => {
     const procurementServiceStub: ProcurementService = <any>{ publishItemsForContentProcurement() {} };
     const toastServiceStub = MockService(MepToastService);
     const manufacturerPriceUpdateService = MockService(ManufacturerPriceUpdateService, {
-      updateManufacturerPrices(manufacturerPrices) {
+      updateManufacturerPrices() {
         return EMPTY;
       },
     });
@@ -109,23 +107,23 @@ describe('SummaryComponent', () => {
     it('should set isGridEmpty$ to true if event is true', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.isGridEmpty$.next(false);
+      component.isGridEmpty.set(false);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(true);
 
-      expect(component.isGridEmpty$.value).toEqual(true);
+      expect(component.isGridEmpty()).toEqual(true);
     });
 
     it('should set isGridEmpty$ to false if event is false', () => {
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
-      component.isGridEmpty$.next(true);
+      component.isGridEmpty.set(true);
       fixture.detectChanges();
 
       component.onGridEmptyStatusCheck(false);
 
-      expect(component.isGridEmpty$.value).toEqual(false);
+      expect(component.isGridEmpty()).toEqual(false);
     });
   });
 
@@ -141,28 +139,28 @@ describe('SummaryComponent', () => {
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.sendBomText',
-        templateCssClass: 'theme-button-secondary btn-sm',
       })
     );
+    expect(component.toolbarItems[0].templateClass()).toBe('theme-button-secondary btn-sm');
+
     expect(component.toolbarItems[1]).toEqual(
       expect.objectContaining({
         iconOnly: false,
         template: 'customAction',
         text: 'summaryFeature.updatePricesText',
-        templateCssClass: 'theme-button-secondary btn-sm ticons ticons-autorenew',
       })
     );
-    component.toolbarItems[1].tooltipText$.subscribe((text) =>
-      expect(text).toEqual('summaryFeature.updatePricesTooltip')
-    );
+    expect(component.toolbarItems[1].templateClass()).toEqual('theme-button-secondary btn-sm ticons ticons-autorenew');
+    expect(component.toolbarItems[1].tooltip()).toEqual('summaryFeature.updatePricesTooltip');
+
     expect(component.toolbarItems[2]).toEqual(
       expect.objectContaining({
         id: 'uploadManufacturerPricesButton',
-        tooltipText: 'Upload Manufacturer Updated prices file',
-        templateCssClass: 'ticons ticons-file_upload',
         iconOnly: true,
+        useSignals: true,
       })
     );
+    expect(component.toolbarItems[2].templateClass()).toBe('ticons ticons-file_upload');
   });
 
   [true, false].forEach((acceptMockUpdatePrices) => {
@@ -171,32 +169,33 @@ describe('SummaryComponent', () => {
       stateService.selectedEstimate$ = of({ region: 'US', industry: 'Electrical', id: 'id-1', name: 'name-1' } as any);
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-      featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(acceptMockUpdatePrices));
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      let emit: boolean;
-      component.toolbarItems[2].hideItem$.subscribe((hidden) => (emit = hidden));
-
-      expect(emit).toEqual(!acceptMockUpdatePrices);
+      let emit = component.toolbarItems[2].isVisible();
+      expect(emit).toEqual(acceptMockUpdatePrices);
     });
   });
 
   describe('send bom button SX 1.0', () => {
     [
-      { disabled: true, tooltipText: 'summaryFeature.sendBomTooltip' },
-      { disabled: false, tooltipText: 'summaryFeature.sendBomText' },
+      { gridEmpty: true, isSX10UnsupportedEstimate: true, tooltipText: 'summaryFeature.sendBomOldEstimateTooltip' },
+      { gridEmpty: true, isSX10UnsupportedEstimate: false, tooltipText: 'summaryFeature.sendBomEmptyListTooltip' },
+      { gridEmpty: false, isSX10UnsupportedEstimate: false, tooltipText: 'summaryFeature.sendBomText' },
     ].forEach((input) => {
       it('should set tooltipText based on button state ${enabled}', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.isGridEmpty$.next(input.disabled);
+        component.isGridEmpty.set(input.gridEmpty);
+        component.isSX10UnsupportedEstimate.set(input.isSX10UnsupportedEstimate);
 
         expect(component.toolbarItems.length).toBe(3);
-        component.toolbarItems[0].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        expect(component.toolbarItems[0].isVisible()).toEqual(true);
+        expect(component.toolbarItems[0].tooltip()).toEqual(input.tooltipText);
+        expect(component.toolbarItems[0].isDisabled()).toEqual(input.gridEmpty || input.isSX10UnsupportedEstimate);
       });
     });
 
@@ -256,6 +255,7 @@ describe('SummaryComponent', () => {
         const selectedEstimate = {
           region: testCase.region,
           industry: 'Mechanical',
+          createdDate: '2024-11-27',
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
 
@@ -263,24 +263,27 @@ describe('SummaryComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        expect(component.sendBomHidden$.value).toEqual(testCase.expected);
+        expect(component.sendBomHidden()).toEqual(testCase.expected);
+        expect(component.isSX10UnsupportedEstimate()).toEqual(true);
       });
     });
   });
 
   describe('update prices button', () => {
     [
-      { disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
-      { disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
+      { updatePriceHidden: true, disabled: true, tooltipText: 'summaryFeature.updatePricesTooltip' },
+      { updatePriceHidden: false, disabled: false, tooltipText: 'summaryFeature.updatePricesText' },
     ].forEach((input) => {
       it('should set tooltipText based on button state ${enabled}', () => {
         const fixture = TestBed.createComponent(SummaryComponent);
         fixture.detectChanges();
         const component = fixture.componentInstance;
-        component.isGridEmpty$.next(input.disabled);
+        component.isGridEmpty.set(input.disabled);
+        component.updatePricesHidden.set(input.updatePriceHidden);
 
         expect(component.toolbarItems.length).toBe(3);
-        component.toolbarItems[1].tooltipText$.subscribe((text) => expect(text).toEqual(input.tooltipText));
+        expect(component.toolbarItems[1].tooltip()).toEqual(input.tooltipText);
+        expect(component.toolbarItems[1].isVisible()).toEqual(!input.updatePriceHidden);
       });
     });
 
@@ -317,7 +320,6 @@ describe('SummaryComponent', () => {
       );
 
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureCalculationsStateMachine$ = of(true);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {

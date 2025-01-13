@@ -173,5 +173,12 @@ namespace hcui_e2e.Helpers.AuditTrail
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
+
+    public void NavigateToAuditTrailAndWait()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
   }
 }

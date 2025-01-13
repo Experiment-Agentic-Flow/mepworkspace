@@ -30,11 +30,8 @@ import {
   SharedGraphicalTakeoffApi,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  DrawingCanvasSnackbarService,
-  LinkedViewService,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -111,7 +108,6 @@ describe('GraphicalTakeoffComponent', () => {
 
     stateService = MockService(StateService, {
       currentAnnotation$: of({ id: '12345' } as AnnotationGroup),
-      featureAutomaticFittings$: of(false),
       selectedDrawing$: of({} as Drawing),
       selectedEstimateId$: of('1234'),
       currentAnnotationLinkedQty$: of({} as Quantities),
@@ -413,7 +409,6 @@ describe('GraphicalTakeoffComponent', () => {
 
       describe('Automatic fittings', () => {
         beforeEach(() => {
-          stateService.featureAutomaticFittings$ = of(true);
           fixture.detectChanges();
         });
 
@@ -791,6 +786,8 @@ describe('GraphicalTakeoffComponent', () => {
       },
       { scaleId: '', isDigitalDrawing: true, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: LinkedViewStep.firstLinkAdded, expectedResult: false },
+      { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
+      { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
     ].forEach((testCase) => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId} 
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {

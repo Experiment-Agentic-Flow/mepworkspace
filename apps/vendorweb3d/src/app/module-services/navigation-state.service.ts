@@ -11,8 +11,6 @@ export class NavigationStateService implements StateService {
   userName$: Observable<string>;
   userMail$: Observable<string>;
   companyName$: Observable<string>;
-  showMyTrimbleAccountMenuLink$: Observable<boolean>;
-  myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 

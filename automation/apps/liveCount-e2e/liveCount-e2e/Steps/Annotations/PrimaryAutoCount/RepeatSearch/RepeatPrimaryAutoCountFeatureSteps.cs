@@ -5,10 +5,8 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
@@ -47,7 +45,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
@@ -64,7 +61,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       CanvasSetupHelper canvasSetupHelper,
       CanvasToasterPage canvasToasterPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
       GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper,
       GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
@@ -78,7 +74,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
       _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
@@ -114,19 +109,18 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     public void WhenTheEstimatorRepeatsAPrimaryAndSecondarySearchToANewDrawing()
     {
       RectangleCoords xyRecCoords = new(510, 459, 558, 543);
-      int[] secondarySearchxyCoords = { -26, -163, 11, -98 };
+      int[] secondarySearchxyCoords = { -155, -330, 35, -150 };
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
-
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
-
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
       _graphicalTakeoffAutoCountPage.ClickOpenRepeatSearchDialogButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(1);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);
       RepeatSelectedAutoCountSearches();
-
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
@@ -144,6 +138,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotationOption.ninetyDegreeRotation);
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       _graphicalTakeoffAutoCountPage.ClickOpenRepeatSearchDialogButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(0);

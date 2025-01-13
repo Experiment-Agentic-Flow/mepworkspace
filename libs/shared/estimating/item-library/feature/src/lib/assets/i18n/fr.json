@@ -5,9 +5,10 @@
     "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
     "uploadAreaBrowseMessage": "parcourez-le",
     "uploadAreaUploadMessage": " pour le télécharger",
-    "uploadAreaErrorMessage": "Seuls les fichiers .json sont pris en charge",
+    "uploadAreaErrorMessage": "Seuls les fichiers .zip sont pris en charge",
     "cancel": "Annuler",
     "import": "Importation",
+    "exportTool": "Obtenir l'outil d'exportation de fichiers",
     "retryImport": "Réessayer l'importation",
     "uploadingFile": {
       "messageUploading": "Étape 1 de 2, téléchargement du fichier",

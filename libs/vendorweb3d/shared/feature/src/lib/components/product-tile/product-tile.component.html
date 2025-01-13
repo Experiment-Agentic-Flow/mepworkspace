@@ -9,11 +9,34 @@
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers">{{item.data.manufacturer}}</div>
-        <div class="description">{{item.data.description}}</div>
+        <div id="item-{{ item.data.id }}" class="description">{{ item.data.description }}</div>
+        <dx-tooltip
+          [target]="'#item-' + item.data.id"
+          position="top"
+          showEvent="mouseenter"
+          hideEvent="mouseleave"
+          [hideOnOutsideClick]="false"
+        >
+          <span>
+            {{ item.data.description }}
+          </span>
+        </dx-tooltip>
+
       </div>
       <div class="product-image">
         <ng-container *ngIf="item.data.image; else emptyImage">
-          <img [src]="item.data.image" appImageFallback="{{DEFAULT_IMAGE}}" alt="Product Image" />
+
+          <ng-container *ngIf="!isProductImageLoaded">
+            <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
+          </ng-container>
+
+          <ng-container>
+            <img [src]="item.data.image"
+                 appImageFallback="{{ DEFAULT_IMAGE }}"
+                 alt="Product Image"
+                 [ngClass]="{'hide-image': !isProductImageLoaded}"
+                 (load)="isProductImageLoaded = true" />
+          </ng-container>
         </ng-container>
 
         <ng-template #emptyImage>

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoveryHvacRectangularProvider,
@@ -12,9 +12,9 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
+import { FeatureFlags } from '../../../hcui-flags';
 
 @Injectable({
   providedIn: 'root',
@@ -30,9 +30,9 @@ export class ContentProviderFactory {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
   recommendedItemsContentProviders$: Observable<ContentProvider[]>;
+  readonly isHvacFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
@@ -45,12 +45,7 @@ export class ContentProviderFactory {
   ) {
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
-    this.hvacContentProviders$ = this.featureFlagsApi.featureHvacIndustry$.pipe(
-      takeUntil(this.unsubscribe$),
-      map((isHvacFeatureEnabled) => {
-        return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
-      })
-    );
+    this.hvacContentProviders$ = of(this.isHvacFeatureEnabled() ? [this.hvacRectangularProvider, this.hvacRoundProvider] : []);
 
     this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
@@ -59,15 +54,7 @@ export class ContentProviderFactory {
         return this.getLibraryContentProviders();
       })
     );
-
-    this.assembliesContentProviders$ = this.licenseFacade.license$.pipe(
-      filter((license) => !!license),
-      map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1),
-      takeUntil(this.unsubscribe$),
-      map((isWorkbenchAssembliesEnabled) => {
-        return this.getAssembliesContentProviders(isWorkbenchAssembliesEnabled);
-      })
-    );
+    this.assembliesContentProviders$ = of(this.getAssembliesContentProviders());
 
     this.libraryContentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
@@ -93,14 +80,12 @@ export class ContentProviderFactory {
     return contentProviders;
   }
 
-  private getAssembliesContentProviders(isWorkbenchAssembliesEnabled: boolean) {
+  private getAssembliesContentProviders() {
     const contentProviders: ContentProvider[] = [];
 
     contentProviders.push(this.trimbleLibraryAssembliesContentProvider);
 
-    if (isWorkbenchAssembliesEnabled) {
-      contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
-    }
+    contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
 
     return contentProviders;
   }

@@ -25,7 +25,7 @@
                         <mep-electricaldomain-override-button
                             [shouldOverride]="cableLength.setting.shouldOverrideDesignAllowance"
                             (updateOverride)="updateOverrideDesignAllowance($event, cableLength.setting)"
-                            lockBtnToolTip="Reset design allowance" unlockBtnToolTip="Set design allowance"><!--TODO: Localize-->
+                            [lockBtnToolTip]="t('cable.details.resetDesignAllowance')" [unlockBtnToolTip]="t('cable.details.setDesignAllowance')">
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>
