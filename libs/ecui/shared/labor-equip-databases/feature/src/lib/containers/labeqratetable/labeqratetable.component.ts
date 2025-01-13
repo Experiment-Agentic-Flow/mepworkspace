@@ -13,7 +13,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@grapecity/wijmo.input';
+import { Menu } from '@mescius/wijmo.input';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
   DataEntryMode,

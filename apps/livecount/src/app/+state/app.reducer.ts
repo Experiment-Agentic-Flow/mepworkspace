@@ -8,7 +8,10 @@ import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-la
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ANNOTATIONS_ACTIONS_SOURCE } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DRAWINGS_FEATURE_KEY,
+  DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ESTIMATES_FEATURE_KEY,
   ESTIMATES_LOCAL_STORAGE_SYNC_KEYS,
@@ -65,7 +68,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       PROJECTS_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
-      DRAWINGS_FEATURE_KEY,
       SCALES_FEATURE_KEY,
       SYMBOL_POINTS_FEATURE_KEY,
       USER_SETTINGS_FEATURE_KEY,
@@ -77,8 +79,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       FEATURE_FLAGS_FEATURE_KEY,
     ];
 
-    const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY];
-    const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS];
+    const featureKeys = [...commonKeys, ESTIMATES_FEATURE_KEY, DRAWINGS_FEATURE_KEY];
+    const localStorageSyncKeys = [...commonKeys, ESTIMATES_LOCAL_STORAGE_SYNC_KEYS, DRAWINGS_LOCAL_STORAGE_SYNC_KEYS];
 
     if (action.type === STORAGE && featureKeys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0

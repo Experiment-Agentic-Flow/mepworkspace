@@ -1,17 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectApplicationsComponent } from './connect-applications.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { MockModule } from 'ng-mocks';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { MockModule, MockService } from 'ng-mocks';
 import { DxDropDownBoxModule } from 'devextreme-angular';
+import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
+import { of } from 'rxjs';
+import { CONNECT_APPLICATION_MOCK } from '@hcworkspace/vendorweb3d/support/model';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('ConnectApplicationsComponent', () => {
   let component: ConnectApplicationsComponent;
   let fixture: ComponentFixture<ConnectApplicationsComponent>;
 
+  const connectApplicationServiceStub = MockService(ConnectApplicationService, {
+    getConnectApplications: () => of(CONNECT_APPLICATION_MOCK),
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConnectApplicationsComponent],
+      declarations: [ConnectApplicationsComponent, MepSpinnerDirectiveStub],
       imports: [MockModule(DxDropDownBoxModule)],
+      providers: [{ provide: ConnectApplicationService, useValue: connectApplicationServiceStub }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -32,5 +46,15 @@ describe('ConnectApplicationsComponent', () => {
   it('should set isExpanded to false on close', () => {
     component.onClosed();
     expect(component.isExpanded).toBeFalsy();
+  });
+
+  it('should set areApplicationLoading to true', () => {
+    component.onLoadingStateChange(true);
+    expect(component.areApplicationLoading).toBeTruthy();
+  });
+
+  it('should set areApplicationLoading to false', () => {
+    component.onLoadingStateChange(false);
+    expect(component.areApplicationLoading).toBeFalsy();
   });
 });
