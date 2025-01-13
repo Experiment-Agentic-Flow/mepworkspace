@@ -320,7 +320,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     public void TakeoffItem(EstimateLineItemData item, string quantity)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _itemsPage.ClickFirstDataRowCustomItem();
+      _itemsPage.ClickFirstDataRow();
       _itemsPage.ClickTakeoffButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
