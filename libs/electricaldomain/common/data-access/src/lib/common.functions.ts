@@ -1,6 +1,6 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
-import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
+import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -46,6 +46,10 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  */
 export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
   if (isNaN(value)) {
+    return false;
+  }
+
+  if(!isNumber(value)){
     return false;
   }
 
@@ -99,43 +103,16 @@ export const countDecimals = (value: number): number => {
 };
 
 /**
- * Creates the proper validation error message for value of type number based on the numberOptions.
- * @param propertyName
- * @param includePropertyMeasurementUnit
- * @param propertyMeasurementUnit
- * @param numberOptions
- * @returns the proper validation error message for value of type number based on the numberOptions.
- */
-export const numberValidationError = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
-  var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
-
-  var typeText = "";
-  // (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-  if (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) {
-    typeText = "an integer, which is "
-  }
-  else if (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces > 0) {
-    typeText = "a number with a maximum of " + numberOptions.decimalPlaces + " decimal places, which is "
-  }
-
-  return propertyName + " must be " + typeText +
-    (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
-    measurementUnitText + " and " +
-    (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
-    measurementUnitText + ".";
-};
-
-/**
-* Creates the proper validation error message for value of type integer number based on the numberOptions.
+* Creates the proper localized validation error message for value of type number based on the numberOptions.
 * @param propertyName
 * @param value
 * @param includePropertyMeasurementUnit
 * @param propertyMeasurementUnit
 * @param numberOptions
 * @param translocoService
-* @returns the proper validation error message for value of type integer number based on the numberOptions.
+* @returns the proper localized validation error message for value of type number based on the numberOptions.
 */
-export const numberIntegerValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
+export const numberValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
   translocoService: TranslocoService): string => {
   if (!Number.isInteger(value)) {
     // (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0), checks if the number must be an integer.
@@ -234,7 +211,7 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
-  return Number(value.toFixed(allowedDecimalPlaces));
+  return Number(value?.toFixed(allowedDecimalPlaces));
 }
 
 /**
@@ -332,4 +309,32 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   }
 
   return pdName;
+}
+
+//Temporary solution
+export function convertRegulationToRegAuth (regulation: Regulation | null | undefined): RegulatoryAuthority {
+
+  const reg = regulation ?? DefaultRegulation;
+  switch (reg) {
+    case Regulation.Uk:
+      return RegulatoryAuthority.UK;
+    case Regulation.UkAmendment2:
+      return RegulatoryAuthority.UKAMD2;
+    case Regulation.Addc:
+      return RegulatoryAuthority.ADDC;
+    case Regulation.Dewa:
+      return RegulatoryAuthority.DEWA;
+    case Regulation.Iec:
+      return RegulatoryAuthority.IEC;
+    case Regulation.Nen:
+      return RegulatoryAuthority.NEN;
+    case Regulation.Nen2020:
+      return RegulatoryAuthority.NEN2020;
+    case Regulation.Vde:
+      return RegulatoryAuthority.VDE;
+      
+  }
+
+  return RegulatoryAuthority.UKAMD2;
+
 }

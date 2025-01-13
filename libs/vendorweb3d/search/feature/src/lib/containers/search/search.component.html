@@ -22,7 +22,7 @@
 
           <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
         </div>
-        <mep-filters [width]="containerWidth"></mep-filters>
+        <mep-filters [width]="containerWidth" *ngIf="this.items.length || !areProductsLoading"></mep-filters>
         <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
         </div>

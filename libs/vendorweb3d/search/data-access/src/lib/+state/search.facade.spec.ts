@@ -95,11 +95,6 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setGridColumnCount({ count: null }));
     });
 
-    it('should dispatch loadFilters', () => {
-      searchFacade.loadFilters();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadFiltersData());
-    });
-
     it('setFiltersState should dispatch an action to set filters', () => {
       searchFacade.setFiltersState(FILTER_INITIAL_STATE);
       expect(store.dispatch).toHaveBeenCalledWith(

@@ -10,15 +10,16 @@ import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/esti
 import { of } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal, WritableSignal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, WritableSignal } from '@angular/core';
 import { DialogRef, DialogService } from '@ngneat/dialog';
 import { SaveTemplateComponent } from '../save-template/save-template.component';
-import { FeatureFlags } from 'libs/livecount/models/models-flags';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { FeatureFlags } from '../../../../../models-flags';
 
 describe(AddModelsComponent.name, () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
-  let modelsFacade: jasmine.SpyObj<ModelsFacade>;
+  let modelsFacade: jest.Mocked<ModelsFacade>;
   let estimatesApiStub = MockService(EstimatesApi);
   let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
@@ -32,7 +33,7 @@ describe(AddModelsComponent.name, () => {
   };
 
   beforeEach(async () => {
-    modelsFacade = MockService(ModelsFacade) as jasmine.SpyObj<ModelsFacade>;
+    modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
     featureFlagSignalMock = signal(false);
@@ -63,6 +64,7 @@ describe(AddModelsComponent.name, () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DialogService, useValue: dialogServiceStub }
       ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
 
@@ -71,7 +73,7 @@ describe(AddModelsComponent.name, () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {
@@ -100,7 +102,7 @@ describe(AddModelsComponent.name, () => {
       expect(component.close.emit).toHaveBeenCalledTimes(1);
     }));
 
-    it('should not add model if load file thumbnail from Trimble Connect fails', fakeAsync(() => {
+    it('should not add model if load file thumbnail from Trimble Connect fails', async () => {
       createComponent();
       component.selectedModelDetails = {
         allFilesPromises: [Promise.reject('error')],
@@ -108,24 +110,29 @@ describe(AddModelsComponent.name, () => {
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
-      component.addModel([]);
-
-      flush();
+      await component.addModel([]);
+      
       expect(component.close.emit).toHaveBeenCalledTimes(1);
       expect(modelsFacade.addModel).not.toHaveBeenCalled();
-    }));
+    });
   });
 
   describe('Save Template Dialog', () => {
-    let dialogSpy: jasmine.Spy;
-    let processModelSpy: jasmine.Spy;
+    let dialogSpy: jest.SpyInstance;
+    let processModelSpy: jest.SpyInstance;
     beforeEach(() => {
-      dialogSpy = spyOn(dialogServiceStub, 'open').and.returnValue({
+      dialogSpy = jest.spyOn(dialogServiceStub, 'open').mockReturnValue({
         afterClosed$: of(undefined),
       } as DialogRef);
 
       createComponent();
-      processModelSpy = spyOn(component, 'processModel');
+      component.selectedModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'selected_estimate_Id',
+        selectedProjectId: 'selected_project_Id',
+        selectedCustomerId: 'customerId',
+      };
+      processModelSpy = jest.spyOn(component, 'processModel');
     });
 
     describe(`When the feature flag ${FeatureFlags.LC_AddModelTemplate} is disabled`, () => {
@@ -154,7 +161,7 @@ describe(AddModelsComponent.name, () => {
       describe('when "Save Template" button is clicked (indicates a truthy value being returned from prompt)', () => {
         const templateName = 'templateName';
         beforeEach(() => {
-          dialogSpy.and.returnValue({ afterClosed$: of(templateName) } as DialogRef);
+          dialogSpy.mockReturnValue({ afterClosed$: of(templateName) } as DialogRef);
           component.selectedItemTypes = ['wall'];
           component.selectedProperties = [
             {
@@ -223,7 +230,7 @@ describe(AddModelsComponent.name, () => {
   
       describe('When "Continue without saving" button is clicked (indicates a falsy value being returned from prompt)', () => {
         beforeEach(async () => {
-          dialogSpy.and.returnValue({ afterClosed$: of(undefined) } as DialogRef);
+          dialogSpy.mockReturnValue({ afterClosed$: of(undefined) } as DialogRef);
         })
   
         it('should NOT save template', async () => {

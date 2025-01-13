@@ -14,6 +14,8 @@ export class ProductTileComponent {
   @Input() margin: number;
   @Output() productClicked = new EventEmitter<VirtualProduct>();
 
+  isProductImageLoaded = false;
+
   protected readonly ProductTileType = ProductTileType;
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 

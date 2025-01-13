@@ -48,8 +48,6 @@ export class EstimatesFacade {
   pendingUpdate$ = this.store.select(estimatesQuery.getPendingUpdate);
   nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
 
-  private AttachmentsSliderOpened = new BehaviorSubject<boolean>(false);
-  isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
 
   constructor(protected store: Store<EstimatePartialState>) {}
 
@@ -83,10 +81,6 @@ export class EstimatesFacade {
 
   clearSelectedEstimate() {
     this.store.dispatch(EstimateActions.clearSelectedEstimate());
-  }
-
-  toggleAttachmentsSlider(status: boolean) {
-    this.AttachmentsSliderOpened.next(status);
   }
 
   //used by all estimate effects when api call fails

@@ -5,6 +5,7 @@ import { HubConnection, HubConnectionBuilder, LogLevel } from '@microsoft/signal
 
 describe('DistributorPricingSignalrBuilderService', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const hubConnectionBuilderStub = <HubConnectionBuilder>{
       build: () => <HubConnection>{},
       withUrl: (url: string) => <HubConnectionBuilder>{},
@@ -40,9 +41,9 @@ describe('DistributorPricingSignalrBuilderService', () => {
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
       hubConnectionBuilder = TestBed.inject(HubConnectionBuilder);
-      spyOn(hubConnectionBuilder, 'withUrl').and.returnValue(hubConnectionBuilder);
-      spyOn(hubConnectionBuilder, 'configureLogging').and.returnValue(hubConnectionBuilder);
-      spyOn(hubConnectionBuilder, 'build').and.returnValue(hubConnection);
+      jest.spyOn(hubConnectionBuilder, 'withUrl').mockReturnValue(hubConnectionBuilder);
+      jest.spyOn(hubConnectionBuilder, 'configureLogging').mockReturnValue(hubConnectionBuilder);
+      jest.spyOn(hubConnectionBuilder, 'build').mockReturnValue(hubConnection);
       subject = TestBed.inject(DistributorPricingSignalrBuilderService);
       result = subject.createHubConnection('group-id-1');
     });

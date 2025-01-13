@@ -19,6 +19,7 @@ import { StateService } from '../../application-services/state.service';
 import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
 import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TakeoffPanelComponent', () => {
   let commitTakeoffSubject: Subject<void>;
@@ -124,7 +125,7 @@ describe('TakeoffPanelComponent', () => {
   describe('ngOnDestroy', () => {
     it('should publish an action that the panel has been destroyed', () => {
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
-      const panelDestroyedSpy = spyOn(takeoffPanelFacade, 'quantityTakeoffPanelDestroyed');
+      const panelDestroyedSpy = jest.spyOn(takeoffPanelFacade, 'quantityTakeoffPanelDestroyed');
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
 
       fixture.destroy();
@@ -148,7 +149,7 @@ describe('TakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.formGroupRef = <any>{ onSubmit() {} };
-      const onSubmitSpy = spyOn(component.formGroupRef, 'onSubmit');
+      const onSubmitSpy = jest.spyOn(component.formGroupRef, 'onSubmit');
 
       commitTakeoffSubject.next();
 
@@ -170,7 +171,7 @@ describe('TakeoffPanelComponent', () => {
   describe('onPanelCloseClicked', () => {
     it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelClosed');
+      jest.spyOn(takeoffPanelFacade, 'quantityTakeoffPanelClosed').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
@@ -192,7 +193,7 @@ describe('TakeoffPanelComponent', () => {
   describe('onCancelButtonClicked', () => {
     it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCancelled');
+      jest.spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCancelled').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
@@ -212,11 +213,11 @@ describe('TakeoffPanelComponent', () => {
       quantityTakeoffItemQuantitiesFacade.annotationGroups$ = of([]);
       const takeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
-      spyOn(takeoffItemDetailsFacade, 'updateReferenceId');
+      jest.spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted').mockImplementation(() => {});
+      jest.spyOn(takeoffItemDetailsFacade, 'updateReferenceId').mockImplementation(() => {});
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffCommitted, 'emit');
+      jest.spyOn(component.takeoffCommitted, 'emit').mockImplementation(() => {});
 
       const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
@@ -237,9 +238,9 @@ describe('TakeoffPanelComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const takeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      spyOn(takeoffItemDetailsFacade, 'updateReferenceId');
+      jest.spyOn(takeoffItemDetailsFacade, 'updateReferenceId').mockImplementation(() => {});
       const component = fixture.componentInstance;
-      spyOn(component.takeoffCommitted, 'emit');
+      jest.spyOn(component.takeoffCommitted, 'emit').mockImplementation(() => {});
 
       const saveAnnotationGroupsSubject = new Subject<void>();
       component.saveAnnotationGroups$ = saveAnnotationGroupsSubject;
@@ -259,11 +260,11 @@ describe('TakeoffPanelComponent', () => {
     it('should emit an event that the panel has been committed after annotation has been saved when addTakeoff in progress', () => {
       stateService.annotationsSaved$ = of(<any>{ annotationGroupIds: ['1'] });
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
+      jest.spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffCommitted, 'emit');
+      jest.spyOn(component.takeoffCommitted, 'emit').mockImplementation(() => {});
 
       component.addTakeoffInProgress = true;
       fixture.detectChanges();
@@ -275,11 +276,11 @@ describe('TakeoffPanelComponent', () => {
     it('should not emit an event that the panel has been committed after annotation has been saved when addTakeoff not in progress', () => {
       stateService.annotationsSaved$ = of(<any>{ annotationGroupIds: ['1'] });
       const takeoffPanelFacade = TestBed.inject(QuantityTakeoffPanelFacade);
-      spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted');
+      jest.spyOn(takeoffPanelFacade, 'quantityTakeoffPanelCommitted').mockImplementation(() => {});
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.takeoffCommitted, 'emit');
+      jest.spyOn(component.takeoffCommitted, 'emit').mockImplementation(() => {});
 
       component.addTakeoffInProgress = false;
       fixture.detectChanges();

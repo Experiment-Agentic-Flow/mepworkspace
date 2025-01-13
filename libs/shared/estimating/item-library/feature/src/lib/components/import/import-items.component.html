@@ -34,13 +34,18 @@
     ></dx-file-uploader>
   </div>
 
-  <div class="uploading-file-area" *ngIf="!!selectedFile() && selectedFile().importStatus != ImportStatus.importSuccess">
+  <div
+    class="uploading-file-area"
+    *ngIf="!!selectedFile() && selectedFile().importStatus != ImportStatus.importSuccess"
+  >
     <div class="message">
       {{ t(importStatusMessageKey()) }}
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
-        <div class="name" title="{{ selectedFile().file.name | withoutFileExtension }}">{{ selectedFile().file.name | withoutFileExtension }}</div>
+        <div class="name" title="{{ selectedFile().file.name | withoutFileExtension }}">
+          {{ selectedFile().file.name | withoutFileExtension }}
+        </div>
 
         <button
           #retryImportButton
@@ -63,7 +68,12 @@
           </div>
         </dx-tooltip>
 
-        <button #deleteButton data-test-button="deleteImport" class="theme-input-icon delete-button" (click)="onDeleteClicked()">
+        <button
+          #deleteButton
+          data-test-button="deleteImport"
+          class="theme-input-icon delete-button"
+          (click)="onDeleteClicked()"
+        >
           <i class="modus-icons">delete</i>
         </button>
         <dx-tooltip
@@ -112,6 +122,14 @@
     </div>
   </div>
   <div class="buttons-area">
+    <button
+      id="exportToolDownload"
+      data-test-button="export-tool-download"
+      class="theme-button-primary-outline"
+      (click)="onExportToolDownloadClicked()"
+    >
+      {{ t('exportTool') }}
+    </button>
     <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
       {{ t('cancel') }}
     </button>

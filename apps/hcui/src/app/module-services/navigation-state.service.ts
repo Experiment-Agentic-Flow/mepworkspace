@@ -17,8 +17,6 @@ export class NavigationStateService implements StateService {
   canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
-  showMyTrimbleAccountMenuLink$: Observable<boolean>;
-  myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
@@ -37,21 +35,6 @@ export class NavigationStateService implements StateService {
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.customer$.pipe(map((customer) => customer?.accountName));
-
-    this.showMyTrimbleAccountMenuLink$ = combineLatest([
-      this.featureFlagsApi.featureLMP$,
-      this.applicationSettingsFacade.applicationSettings$,
-    ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
-
-    this.myTrimbleAccountURI$ = combineLatest([this.featureFlagsApi.featureLMP$, this.featureFlagsApi.isEmsV4$]).pipe(
-      map(([featureLMP, isEmsV4]) => {
-        let myTrimbleURI = featureLMP ? environment.lmpURI : environment.ampURI;
-        if (isEmsV4) {
-          myTrimbleURI = environment.myTrimbleURI;
-        }
-        return myTrimbleURI;
-      })
-    );
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
       filter(([menuType, isLoaded]) => menuType && isLoaded),

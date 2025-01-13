@@ -9,6 +9,7 @@ import { hot } from 'jasmine-marbles';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ModelsResolver', () => {
   let subject: ModelsResolver;
@@ -30,8 +31,8 @@ describe('ModelsResolver', () => {
     };
 
     router = MockService(Router, {
-      navigate: jasmine.createSpy('router.navigate'),
-      getCurrentNavigation: jasmine.createSpy('router.getCurrentNavigation').and.returnValue({}),
+      navigate: jest.fn() as any,
+      getCurrentNavigation: jest.fn(() => ({})) as any,
     });
 
     stateService = MockService(StateService, {
@@ -59,7 +60,7 @@ describe('ModelsResolver', () => {
   });
   
   it('should load models if not loaded', fakeAsync(() => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
@@ -74,13 +75,13 @@ describe('ModelsResolver', () => {
   }));
 
   it('should load models if models length is 0', fakeAsync(() => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
 
     modelsFacade.modelsLoaded$ = of(true);
-    spyOn(modelsFacade,'loadModels');
+    jest.spyOn(modelsFacade,'loadModels').mockImplementation(() => {});
 
     const selectedEstimate$ = new BehaviorSubject(<Estimate>{ id: 'estimateId' });
     stateService.selectedEstimate$ = selectedEstimate$;
@@ -92,14 +93,14 @@ describe('ModelsResolver', () => {
   }));
 
   it('should load models if estimateId does not match', fakeAsync(() => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const modelsLoadedMock = modelsLoaded({ models: [] });
     actions$ = hot('(a)', { a: modelsLoadedMock });
     const modelsFacade = TestBed.inject(ModelsFacade);
 
     modelsFacade.modelsLoaded$ = of(true);
     modelsFacade.models$ = of([<any>{ estimateId: 'otherEstimateId' }]);
-    spyOn(modelsFacade,'loadModels');
+    jest.spyOn(modelsFacade,'loadModels').mockImplementation(() => {});
 
     const selectedEstimate$ = new BehaviorSubject(<Estimate>{ id: 'estimateId' });
     stateService.selectedEstimate$ = selectedEstimate$;
@@ -111,13 +112,13 @@ describe('ModelsResolver', () => {
   }));
 
   it('should NOT perform any redirects when there is an error loading models ', () => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const loadError = ModelsActions.modelsLoadError({ error: Error('error') });
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(ModelsFacade);
-    spyOn(facadeStub, 'loadModels');
-    spyOnProperty(facadeStub, 'modelsLoadError$').and.returnValue(hot('a', { a: 'error' }));
+    jest.spyOn(facadeStub, 'loadModels').mockImplementation(() => {});
+    jest.spyOn(facadeStub, 'modelsLoadError$', 'get').mockReturnValue(hot('a', { a: 'error' }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, loadError);
@@ -125,7 +126,7 @@ describe('ModelsResolver', () => {
   });
 
   it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
-    (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{
+    (router.getCurrentNavigation as jest.Mock).mockReturnValue(<any>{
       extras: { state: { waitForResolver: false } },
     });
 

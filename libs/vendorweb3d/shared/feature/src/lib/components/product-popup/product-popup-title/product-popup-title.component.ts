@@ -10,6 +10,8 @@ export class ProductPopupTitleComponent {
   @Input() product: ProductDetails;
   @Output() closePopup = new EventEmitter<void>();
 
+  isProductImageLoaded = false;
+
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor() {}

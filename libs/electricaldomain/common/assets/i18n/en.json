@@ -30,11 +30,15 @@
     "error": {
         "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
-        "errorInteger": "{{propertyName}} must be a number an integer such that {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
-        "errorIntegerWithMeasurementUnit": "{{propertyName}} must be a number an integer such that, such that {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
+        "errorInteger": "{{propertyName}} must be an integer, such that {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
+        "errorIntegerWithMeasurementUnit": "{{propertyName}} must be an integer, such that {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },
     "earthFaultDisconnectionLimit": {
         "headerText": "Earth Fault Disconnection Limit",
         "earthFaultTable": "Table 41.1"
+    },
+    "overrideButtons": {
+        "auto": "Auto",
+        "manual": "Manual"
     }
 }

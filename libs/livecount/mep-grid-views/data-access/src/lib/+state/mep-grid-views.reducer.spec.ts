@@ -91,11 +91,10 @@ describe('mepGridViewsReducer', () => {
   });
 
   it('should delete selected view and set selected view as default on delete view success', () => {
-    const action = MepGridViewsActions.deleteMepGridViewSuccess({ deletedViewId: view2.id });
+    const action = MepGridViewsActions.deleteMepGridViewSuccess({ deletedView: view2 });
     const state = mepGridViewsReducer({ ...initialMepGridViewsState, views }, action);
 
     expect(state.views.length).toEqual(2);
     expect(state.selectedView).toEqual(defaultView);
-    expect(state.deletedView).toEqual(view2);
   });
 });

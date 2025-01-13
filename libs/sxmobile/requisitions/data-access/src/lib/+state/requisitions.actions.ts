@@ -63,3 +63,5 @@ export const setSelectedRequisitionId = createAction(
 );
 
 export const resetRequisitionDetails = createAction('[Requisitions] Reset Requisition Details');
+
+export const setActiveTabId = createAction('[Requisitions] Set Active Tab Id', props<{ tabId: number }>());

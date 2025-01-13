@@ -8,6 +8,7 @@ import {
   FERGUSON_FEATURED_LABEL,
   FILTER_DATA_ADAPTED_MOCK,
   FILTERS_DATA_MOCK,
+  FILTERS_TEST_DATA_MOCK,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { ActivatedRoute } from '@angular/router';
 import { QueryParamsService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -21,7 +22,7 @@ describe('FiltersComponent', () => {
 
   beforeEach(async () => {
     mockSearchFacade = {
-      filtersData$: of(FILTERS_DATA_MOCK),
+      filtersData$: of(FILTERS_TEST_DATA_MOCK) as any,
     };
 
     mockActivatedRoute = {
@@ -83,6 +84,17 @@ describe('FiltersComponent', () => {
   it('should subscribe to filters data on init', () => {
     component.ngOnInit();
     expect(component.filtersData).toEqual(FILTER_DATA_ADAPTED_MOCK);
+  });
+
+  it('should subscribe to filters data on init when there are saved invalid filters in query params', () => {
+    mockSearchFacade.filtersData$ = of(null) as any;
+    mockActivatedRoute['snapshot'] = { queryParams: { manufacturers: 'testInvalidFilterValue' } };
+
+    const spy = jest.spyOn(component, 'clearFilters');
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should getSelectedData return proper value', () => {

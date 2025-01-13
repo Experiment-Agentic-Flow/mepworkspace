@@ -1,15 +1,13 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CellValidationEditTemplateComponent } from './cell-validation-edit-template.component';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
+import { Component } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-import { validateDevExtremeLicense } from 'devextreme-license-validator';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
-validateDevExtremeLicense();
+
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-cell-validation-edit-template
@@ -118,7 +116,7 @@ describe('CellValidationEditTemplateComponent', () => {
     fixture.detectChanges();
 
     const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2', '3'] }, setValue: () => {} };
-    const setSpy = spyOn(cellInfo, 'setValue');
+    const setSpy = jest.spyOn(cellInfo, 'setValue');
     component.onDataChange({ value: 2 }, cellInfo);
 
     expect(setSpy).toHaveBeenCalled();

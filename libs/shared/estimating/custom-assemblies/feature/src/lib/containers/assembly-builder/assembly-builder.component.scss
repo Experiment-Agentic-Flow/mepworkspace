@@ -27,7 +27,6 @@
   }
 
   .breadcrumb {
-
     //Prevent overflowing only for the last breadcrumb
     &:has(.breadcrumb-active) {
       overflow: hidden;
@@ -39,7 +38,6 @@
       white-space: nowrap;
     }
   }
-
 
   .breadcrumb-ellipsis-item:hover {
     cursor: default !important;
@@ -64,4 +62,50 @@
 #saveAssemblyButton,
 #closeAssemblyButton {
   margin: 0px 8px 8px 8px;
+}
+
+.custom-assembly-builder-gutter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+
+  .as-vertical & {
+    flex-direction: row;
+  }
+
+  .as-horizontal & {
+    flex-direction: column;
+  }
+}
+
+.custom-assembly-builder-gutter-header {
+  display: flex;
+  flex: 1;
+
+  .as-vertical & {
+    flex-direction: row;
+  }
+
+  .as-horizontal & {
+    flex-direction: column;
+  }
+
+  & > div {
+    cursor: pointer;
+  }
+}
+
+//Represents the default gutter icon, the same method is used in the example to add it back
+.custom-assembly-builder-gutter-icon {
+  background-position: center center;
+  background-repeat: no-repeat;
+  width: 5px;
+  height: 30px;
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAeCAYAAADkftS9AAAAIklEQVQoU2M4c+bMfxAGAgYYmwGrIIiDjrELjpo5aiZeMwF+yNnOs5KSvgAAAABJRU5ErkJggg==');
+}
+
+.custom-assembly-builder-gutter-ghost {
+  flex: 1;
 }

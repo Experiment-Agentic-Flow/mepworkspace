@@ -4,4 +4,5 @@ export enum Property {
   C = 'commodity',
   CAT = 'categories',
   MAN = 'manufacturer',
+  I = 'itemType',
 }

@@ -31,7 +31,7 @@ describe('MepAuthenticateFacade', () => {
   describe('logou', () => {
     it(`should dispatch 'Logout' action`, () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const component = TestBed.inject(MepAuthenticateFacade);
       component.logout();
@@ -44,9 +44,9 @@ describe('MepAuthenticateFacade', () => {
   describe('userName$', () => {
     it('should provide the authenticated user name from the stored session token', () => {
       const storeStub = TestBed.inject(Store);
-      spyOn(storeStub, 'select').and.callFake((selector) =>
-        selector === mepAuthenticateQuery.getUserName ? hot('a', { a: 'user-name' }) : hot('-')
-      );
+      jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
+              selector === mepAuthenticateQuery.getUserName ? hot('a', { a: 'user-name' }) : hot('-')
+            );
 
       const component = TestBed.inject(MepAuthenticateFacade);
       expect(component.userName$).toBeObservable(hot('a', { a: 'user-name' }));
@@ -57,7 +57,7 @@ describe('MepAuthenticateFacade', () => {
     it('should provide the authenticated flag from state', () => {
       const storeStub = TestBed.inject(Store);
 
-      spyOn(storeStub, 'select').and.callFake((selector) =>
+      jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
         selector === mepAuthenticateQuery.getAuthenticated ? hot('a', { a: true }) : hot('-')
       );
 
@@ -69,7 +69,7 @@ describe('MepAuthenticateFacade', () => {
   describe('user id', () => {
     it('should return a user id', () => {
       const storeStub = TestBed.inject(Store);
-      const spy = spyOn(storeStub, 'select').and.callFake((selector) =>
+      const spy = jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
         selector === mepAuthenticateQuery.getUserId ? hot('a', { a: { uuid: 'booya' } }) : hot('-')
       );
       const component = TestBed.inject(MepAuthenticateFacade);
@@ -82,7 +82,7 @@ describe('MepAuthenticateFacade', () => {
   describe('token', () => {
     it('should return a token', () => {
       const storeStub = TestBed.inject(Store);
-      const spy = spyOn(storeStub, 'select').and.callFake((selector) =>
+      const spy = jest.spyOn(storeStub, 'select').mockImplementation((selector :any) =>
         selector === mepAuthenticateQuery.getAccessToken ? hot('a', { a: { token: { accessToken: 'at' } } }) : hot('-')
       );
       const component = TestBed.inject(MepAuthenticateFacade);
@@ -96,7 +96,7 @@ describe('MepAuthenticateFacade', () => {
     it('should return true', () => {
       const storeStub = TestBed.inject(Store);
 
-      const spy = spyOn(storeStub, 'select').and.callFake((selector) =>
+      const spy = jest.spyOn(storeStub, 'select').mockImplementation((selector: any) =>
         selector === mepAuthenticateQuery.isTrimbleAdmin ? hot('a', { a: true }) : hot('-')
       );
 
@@ -111,13 +111,13 @@ describe('MepAuthenticateFacade', () => {
     it('should dispatch a ClearSession action', () => {
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.clearSession();
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(ClearSession));
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(expect.any(ClearSession));
     });
   });
 
@@ -125,13 +125,13 @@ describe('MepAuthenticateFacade', () => {
     it('should dispatch a GetSession action', () => {
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.getSession();
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(GetSession));
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(expect.any(GetSession));
     });
   });
 
@@ -139,13 +139,13 @@ describe('MepAuthenticateFacade', () => {
     it('should dispatch a deleteSession action', () => {
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.deleteSession();
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(DeleteSession));
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(expect.any(DeleteSession));
     });
   });
 
@@ -154,13 +154,13 @@ describe('MepAuthenticateFacade', () => {
     it('should dispatch a SetToken action with the current session token', () => {
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.setToken({} as any);
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(SetToken));
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(expect.any(SetToken));
     });
   });
 
@@ -170,13 +170,13 @@ describe('MepAuthenticateFacade', () => {
 
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.authorize(accessToken);
 
-      const action = dispatchSpy.calls.first().args[0] as Authorize;
-      expect(action).toEqual(jasmine.any(Authorize));
+      const action = dispatchSpy.mock.calls[0][0] as Authorize;
+      expect(action).toEqual(expect.any(Authorize));
       expect(action.accessToken).toBe(accessToken);
     });
   });
@@ -187,13 +187,13 @@ describe('MepAuthenticateFacade', () => {
 
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.updateAccessToken(accessToken);
 
-      const action = dispatchSpy.calls.first().args[0] as UpdateAccessToken;
-      expect(action).toEqual(jasmine.any(UpdateAccessToken));
+      const action = dispatchSpy.mock.calls[0][0] as UpdateAccessToken;
+      expect(action).toEqual(expect.any(UpdateAccessToken));
       expect(action.accessToken).toBe(accessToken);
     });
   });
@@ -202,13 +202,13 @@ describe('MepAuthenticateFacade', () => {
     it('should dispatch a Login action', () => {
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.login({} as any, {} as any);
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(Login));
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(expect.any(Login));
     });
   });
 
@@ -216,14 +216,14 @@ describe('MepAuthenticateFacade', () => {
     it('should dispatch an AuthenticatedLogin action', () => {
       const storeStub = TestBed.inject(Store);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
 
       const facade = new MepAuthenticateFacade(storeStub);
       facade.sessionToken$ = of({} as any);
       facade.authenticatedLogin();
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(AuthenticatedLogin));
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(expect.any(AuthenticatedLogin));
     });
   });
 });
