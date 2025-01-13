@@ -903,7 +903,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
@@ -1151,7 +1151,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
   });
-  
+
 
   describe('delete audit trail item button', () => {
     [
@@ -1507,7 +1507,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
             data: mockData,
           },
         });
-        
+
         component.mepGrid.dxGrid = <any>{
           instance: <any>{
             getSelectedRowsData: jest.fn().mockReturnValue([
@@ -1522,7 +1522,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         component.isMultipleDuplicateItemsPopUpVisible.emit = jest.fn();
 
         const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
-        item.itemClicked(undefined);      
+        item.itemClicked(undefined);
 
         expect(component.isMultipleDuplicateItemsPopUpVisible.emit).toHaveBeenCalledWith(true);
         expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
@@ -3080,7 +3080,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
@@ -3120,7 +3120,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
@@ -3164,7 +3164,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: null,
         estimateId: selectedRowData.estimateId,
       };
