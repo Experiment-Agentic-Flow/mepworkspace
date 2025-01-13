@@ -45,17 +45,17 @@
 .footer-support {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: end;
 }
 
 .help-link, .contact-us-link, .email-link {
-  font-size: $font-size-16;
+  font-size: $font-size-14;
   font-weight: $font-weight-semi-bold;
   color: $col_black;
   text-decoration: none;
 }
 
-.help-link, .contact-us-link {
+.help-link {
   margin-bottom: 13px;
 }
 

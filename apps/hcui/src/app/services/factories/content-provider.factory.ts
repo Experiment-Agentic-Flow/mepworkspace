@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoveryHvacRectangularProvider,
@@ -14,6 +14,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
+import { FeatureFlags } from '../../../hcui-flags';
 
 @Injectable({
   providedIn: 'root',
@@ -29,6 +30,7 @@ export class ContentProviderFactory {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
   recommendedItemsContentProviders$: Observable<ContentProvider[]>;
+  readonly isHvacFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -43,12 +45,7 @@ export class ContentProviderFactory {
   ) {
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
-    this.hvacContentProviders$ = this.featureFlagsApi.featureHvacIndustry$.pipe(
-      takeUntil(this.unsubscribe$),
-      map((isHvacFeatureEnabled) => {
-        return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
-      })
-    );
+    this.hvacContentProviders$ = of(this.isHvacFeatureEnabled() ? [this.hvacRectangularProvider, this.hvacRoundProvider] : []);
 
     this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),

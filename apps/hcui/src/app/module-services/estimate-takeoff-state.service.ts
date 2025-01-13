@@ -55,13 +55,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
-  isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
   userName$: Observable<string>;
-  hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
   isUnlinkedSuccessfully$: Observable<boolean>;
@@ -147,7 +145,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.isDuplicateRowAuditTrailEnabled$ = this.featureFlagsApi.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
@@ -156,7 +153,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
-    this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;

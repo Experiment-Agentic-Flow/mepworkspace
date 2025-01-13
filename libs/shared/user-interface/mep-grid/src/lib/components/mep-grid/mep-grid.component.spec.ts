@@ -2062,6 +2062,47 @@ describe('MEPGridComponent', () => {
         ]);
       });
 
+      it('should disable column picker item when column can hide as false', () => {
+        component.gridOptions.columns = [
+          {
+            caption: '',
+            name: 'columnA',
+            showInColumnChooser: true,
+            visible: true,
+            allowHiding: true
+          },
+          {
+            caption: '',
+            name: 'columnB',
+            showInColumnChooser: true,
+            visible: true,
+            allowHiding: true
+          },
+          {
+            caption: '',
+            name: 'columnC',
+            showInColumnChooser: true,
+            visible: true,
+            allowHiding: false
+          },
+        ];
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
+        };
+        component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnB' }, { name: 'columnC' }];
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        expect(component.columnPickerItems.filter((c) => c.disabled)).toEqual([
+          expect.objectContaining({ key: 'columnC' }),
+        ]);
+      });
+
       it('should show also band columns that have been hidden as de-selected', () => {
         component.gridOptions.columns = [
           {
@@ -2118,6 +2159,7 @@ describe('MEPGridComponent', () => {
             isIndeterminate: false,
             expanded: false,
             parentKey: undefined,
+            disabled: true,
             children: [
               {
                 key: 'columnC',
@@ -2127,6 +2169,7 @@ describe('MEPGridComponent', () => {
                 expanded: true,
                 children: undefined,
                 parentKey: 'columnBand',
+                disabled: true,
               },
               {
                 key: 'columnD',
@@ -2136,6 +2179,7 @@ describe('MEPGridComponent', () => {
                 expanded: true,
                 children: undefined,
                 parentKey: 'columnBand',
+                disabled: true,
               },
             ],
           },

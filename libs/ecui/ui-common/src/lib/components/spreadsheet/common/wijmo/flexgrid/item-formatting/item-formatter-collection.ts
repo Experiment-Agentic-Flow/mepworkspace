@@ -1,7 +1,7 @@
 ﻿
 // import { Directive, Optional } from '@angular/core'
-// import { CellType, FlexGrid, FormatItemEventArgs } from '@grapecity/wijmo.grid'
-// import { WjFlexGrid } from '@grapecity/wijmo.angular2.grid'
+// import { CellType, FlexGrid, FormatItemEventArgs } from '@mescius/wijmo.grid'
+// import { WjFlexGrid } from '@mescius/wijmo.angular2.grid'
 // import { ItemFormatter } from './ItemFormatter'
 
 // /**

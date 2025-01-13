@@ -21,7 +21,6 @@ describe('GraphicalTakeoffToolbar', () => {
   let modeTools: CanvasCommand[];
   let takeoffTools: CanvasCommand[];
   let nonTakeoffTools: CanvasCommand[];
-  let drawingTools: CanvasCommand[];
 
   @Component({})
   class TestGraphicalTakeoffToolbar extends GraphicalTakeoffToolbar {
@@ -87,24 +86,6 @@ describe('GraphicalTakeoffToolbar', () => {
       },
     ];
 
-    drawingTools = [
-      {
-        type: TOOL_TYPE.custom,
-        command: COMMAND.drawingCompare,
-        category: TOOL_CATEGORY.drawing,
-        executeImmediately: true,
-        name: 'drawingCompare',
-        enabled: true,
-        state: false,
-      },
-    ];
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      get drawingCompareMode() {
-        return signal(false);
-      },
-    });
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
         return signal(undefined);
@@ -116,7 +97,6 @@ describe('GraphicalTakeoffToolbar', () => {
       getTakeoffTools: jest.fn(() => takeoffTools),
       getNonTakeoffTools: jest.fn(() => nonTakeoffTools),
       getModeTools: jest.fn(() => modeTools),
-      getDrawingTools: jest.fn(() => drawingTools),
     });
 
     await TestBed.configureTestingModule({
@@ -171,21 +151,6 @@ describe('GraphicalTakeoffToolbar', () => {
       canvasTool.set({ name: AnnotationGroupType.arrow });
       fixture.detectChanges();
       expect(annotationTool.state).toBeFalsy();
-    });
-
-    it('should change the state for drawingCompare tool', () => {
-      const drawingCompareTool = drawingTools.find((tool) => tool.command === COMMAND.drawingCompare);
-
-      const isDrawingCompareModeActive = signal(false);
-      jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(isDrawingCompareModeActive);
-
-      createComponent();
-      expect(drawingCompareTool.state).toEqual(false);
-
-      isDrawingCompareModeActive.set(true);
-      fixture.detectChanges();
-
-      expect(drawingCompareTool.state).toEqual(true);
     });
   });
 });

@@ -1,7 +1,7 @@
-﻿// import { CellRange, Column, FlexGrid, Row } from '@grapecity/wijmo.grid'
+﻿// import { CellRange, Column, FlexGrid, Row } from '@mescius/wijmo.grid'
 
 // // Declare matching module to extend.
-// declare module '@grapecity/wijmo.grid' {
+// declare module '@mescius/wijmo.grid' {
 // /**
 //  * Defines the members that extend the FlexGrid functionality.
 //  */
