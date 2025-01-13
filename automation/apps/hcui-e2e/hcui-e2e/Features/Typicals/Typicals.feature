@@ -174,3 +174,45 @@ Scenario:Add Assembly Item to existing Typicals
 Examples:
   | regionIndustry |
   | USPro          |
+
+Scenario:Create Typical without assigning wbs quantity and verify work breakdown in closeout
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with library items
+  And the estimator creates typical with name and wbs category
+  When the estimator adds area breakdown in closeout breakdown factoring page
+  Then No Data should be displayed in the workbreakdown
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical assigning wbs quantity and verify work breakdown in closeout
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  When the estimator adds area breakdown in closeout breakdown factoring page
+  Then area workbreakdown values should be displayed correctly
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical assigning wbs quantity and verify Typical in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  When the estimator navigates to Summary
+  Then items added to typicals exist in Summary grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical without assigning wbs quantity and verify Typical in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with library items
+  And the estimator creates typical with name and wbs category
+  When the estimator navigates to Summary
+  Then items added to typicals does not exist in Summary grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |

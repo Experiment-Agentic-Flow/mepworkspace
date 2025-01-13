@@ -1,4 +1,4 @@
-import { Column as WijmoColumn } from '@grapecity/wijmo.grid'
+import { Column as WijmoColumn } from '@mescius/wijmo.grid'
 import { FlexGridUpdatableWrapper } from "./flexgrid-updatable-wrapper";
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { ViewState } from './view-state';
