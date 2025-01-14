@@ -10,6 +10,7 @@ import {
   GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { uniqBy } from 'lodash';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -78,7 +79,7 @@ export const searchReducer = createReducer(
     toggleTreeView: initialState.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: null })),
+  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
@@ -123,7 +124,7 @@ export const searchReducer = createReducer(
   })),
   on(searchActions.selectProductsWithFiles, (state, { productFiles }) => ({
     ...state,
-    selectedProductsWithFiles: [...state.selectedProductsWithFiles, ...productFiles],
+    selectedProductsWithFiles: uniqBy([...state.selectedProductsWithFiles, ...productFiles], 'id'),
   })),
   on(searchActions.clearSelectedProductsWithFiles, (state) => ({
     ...state,

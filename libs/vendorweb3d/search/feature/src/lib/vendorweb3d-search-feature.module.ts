@@ -17,6 +17,7 @@ import {
   DxTextBoxModule,
   DxSwitchModule,
   DxDropDownBoxModule,
+  DxLoadIndicatorModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -32,7 +33,8 @@ import { NoResultsComponent } from './components/no-results/no-results.component
 import { FilterItemComponent } from './components/filters/filter-item/filter-item.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ProductListItemComponent } from './components/products-list/product-list-item.component';
-import { MultiDownloadToolbarComponent } from './components/multi-download-toolbar/multi-download-toolbar.component';
+import { MultiDownloadToolbarComponent } from './components/multi-download/multi-download-toolbar/multi-download-toolbar.component';
+import { MultiSelectCheckboxComponent } from './components/multi-download/multi-select-checkbox/multi-select-checkbox.component';
 
 export const searchRoutes: Route[] = [
   {
@@ -65,7 +67,8 @@ export const searchRoutes: Route[] = [
     DxTextBoxModule,
     DxSwitchModule,
     DxCheckBoxModule,
-    DxDropDownBoxModule
+    DxDropDownBoxModule,
+    DxLoadIndicatorModule
   ],
   declarations: [
     SearchComponent,
@@ -76,7 +79,8 @@ export const searchRoutes: Route[] = [
     FilterItemComponent,
     ToolbarComponent,
     ProductListItemComponent,
-    MultiDownloadToolbarComponent
+    MultiDownloadToolbarComponent,
+    MultiSelectCheckboxComponent
   ],
   exports: [],
   providers: [

@@ -12,6 +12,7 @@
         <div class="manufacturers-container">
           <dx-check-box
             *ngIf="hasExtendedAccess"
+            [value]="item.data.selected"
             (onValueChanged)="handleCheckboxClick($event, item.data)"
           ></dx-check-box>
           <div class="manufacturers">{{ item.data.manufacturer }}</div>

@@ -29,7 +29,7 @@ export class GeneralPageHeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkUserAccess();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
-      this.downloadListLength = downloadList.length;
+      this.downloadListLength = downloadList.items.length;
     });
   }
 
