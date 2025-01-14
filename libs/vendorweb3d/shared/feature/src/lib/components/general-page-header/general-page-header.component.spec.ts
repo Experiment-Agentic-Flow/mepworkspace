@@ -25,7 +25,7 @@ describe('GeneralPageHeaderComponent', () => {
     };
 
     const mepAuthenticateFacadeMock = {
-      isAuthenticated$: of(true),
+      validAuthentication$: of(true),
     };
 
     const mockLicenseFacade = {

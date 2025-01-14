@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { DownloadFilesService } from '../../services/download-files/download-files.service';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
   DownloadFilesData,
@@ -19,7 +19,7 @@ import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { GuestTermsService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 
 @Component({
   selector: 'mep-product-popup',
@@ -120,7 +120,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;
