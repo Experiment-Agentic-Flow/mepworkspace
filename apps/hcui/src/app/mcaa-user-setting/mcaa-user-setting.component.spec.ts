@@ -1,20 +1,16 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { cold } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('McaaUserSettingComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
       declarations: [McaaUserSettingComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
@@ -27,11 +23,6 @@ describe('McaaUserSettingComponent', () => {
         {
           provide: McaaFacade,
           useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
-        },
-        {
-          provide: FeatureFlagsApi,
-          useFactory: () =>
-            MockService(FeatureFlagsApi, { featureMCAALabor$: EMPTY}),
         },
         {
           provide: ApplicationSettingsFacade,
@@ -94,28 +85,6 @@ describe('McaaUserSettingComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalled();
     expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
-  });
-
-  [
-    {
-      featureMCAALabor: true,
-      showMcaa: true,
-    },
-    {
-      featureMCAALabor: false,
-      showMcaa: false,
-    },
-  ].forEach(({ featureMCAALabor, showMcaa }) => {
-    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
-     
-      const fixture = TestBed.createComponent(McaaUserSettingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.showMcaa$).toBeObservable(cold('a', { a: showMcaa }));
-    });
   });
 
   describe('ngOnDestroy', () => {

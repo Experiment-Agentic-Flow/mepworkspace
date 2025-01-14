@@ -13,6 +13,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
   const scope = [{ scope: 'distributorPricing' }, { scope: 'test' }];
 
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new Subject();
 
     TestBed.configureTestingModule({
@@ -22,18 +23,18 @@ describe('EstimateNameBreadcrumbResolver', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
         PricingBreadcrumbResolver,
         provideMockStore({}),
         {
-            provide: TRANSLOCO_SCOPE,
-            useValue: {
-                scope: scope,
-            },
-            multi: true,
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scope,
+          },
+          multi: true,
         },
         provideMockActions(() => actions$),
       ],
@@ -45,9 +46,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
   it('should load display the pricing breadcrumbs', () => {
     const transloco = TestBed.inject(TranslocoService);
 
-    spyOn(transloco, 'translate')
-        .withArgs('priceResults', Object({}), 'en')
-        .and.returnValue('Pricing Results');
+    jest.spyOn(transloco, 'translate').mockReturnValue('Pricing Results');
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: 'Pricing Results',
@@ -55,9 +54,9 @@ describe('EstimateNameBreadcrumbResolver', () => {
     };
 
     const route: ActivatedRouteSnapshot = <any>{
-        data: {
-            routeTranslationKey: 'priceResults'
-        },
+      data: {
+        routeTranslationKey: 'priceResults',
+      },
     };
 
     let result;

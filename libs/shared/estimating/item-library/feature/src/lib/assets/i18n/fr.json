@@ -8,6 +8,7 @@
     "uploadAreaErrorMessage": "Seuls les fichiers .zip sont pris en charge",
     "cancel": "Annuler",
     "import": "Importation",
+    "exportTool": "Obtenir l'outil d'exportation de fichiers",
     "retryImport": "Réessayer l'importation",
     "uploadingFile": {
       "messageUploading": "Étape 1 de 2, téléchargement du fichier",

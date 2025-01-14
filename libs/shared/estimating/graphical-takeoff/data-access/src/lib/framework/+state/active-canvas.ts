@@ -429,7 +429,6 @@ export default class ActiveCanvas {
 
   static subJobId: string;
   static industry: string;
-  static activeIndustry: string;
 
   static adderValue = 0;
   static isInAdderMode = false;

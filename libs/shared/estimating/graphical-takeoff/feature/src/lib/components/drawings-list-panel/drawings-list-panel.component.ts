@@ -2,12 +2,11 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { AfterViewInit, Component, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-drawings-list-panel',
@@ -21,11 +20,10 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
   allDrawingsCount = 0;
   filteredDrawings: Drawing[];
   drawingSearchText = '';
- 
+
   @ViewChild(CdkVirtualScrollViewport) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
 
   constructor(
-    private detachedGraphicalTakeoffStore: DetachedGraphicalTakeoffStore,
     private stateService: StateService,
     private router: Router,
     private drawingsApi: DrawingsApi
@@ -91,11 +89,6 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
 
   setActiveDrawing(drawingId: string) {
     if (this.activeDrawing?.id === drawingId) {
-      return;
-    }
-
-    if (this.detachedMode) {
-      this.detachedGraphicalTakeoffStore.updateSelectedDrawing(drawingId);
       return;
     }
 

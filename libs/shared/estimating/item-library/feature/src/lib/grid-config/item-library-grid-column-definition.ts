@@ -75,6 +75,7 @@ export class ItemLibraryGridColumnDefinition {
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
         }),
       ],
+      allowHiding: false,
     });
   }
 
@@ -132,6 +133,7 @@ export class ItemLibraryGridColumnDefinition {
         // Math.floor is used to avoid floating point arithmetic errors
         newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.discountMultiplier * 100) / 100;
       },
+      allowHiding: false,
     });
   }
 
@@ -156,6 +158,7 @@ export class ItemLibraryGridColumnDefinition {
         // Math.floor is used to avoid floating point arithmetic errors
         newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.unitPrice * 100) / 100;
       },
+      allowHiding: false,
     });
   }
 
@@ -186,6 +189,7 @@ export class ItemLibraryGridColumnDefinition {
           newData.itemProps.unitPrice = value;
         }
       },
+      allowHiding: false,
     });
   }
 
@@ -197,6 +201,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.priceQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
+      allowHiding: false,
     });
   }
 
@@ -216,6 +221,7 @@ export class ItemLibraryGridColumnDefinition {
           message: `${this.translocoService.translate(`${featureScopeName}.columns.laborHours.maxRangeError`)}`,
         }),
       ],
+      allowHiding: false,
     });
   }
 
@@ -322,6 +328,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.laborQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
+      allowHiding: false
     });
   }
 
@@ -344,6 +351,7 @@ export class ItemLibraryGridColumnDefinition {
         displayExpr: 'text',
         valueExpr: 'key',
       },
+      allowHiding: false,
     });
   }
 }
