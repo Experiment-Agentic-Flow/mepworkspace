@@ -14,10 +14,11 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffDataAccessStateService } from './estimate-takeoff-data-access-state.service';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('EstimateTakeoffDataAccessStateService', () => {
   let estimatesFacade: HcuiEstimatesFacade;
-  let mepAuthenticateFacade: MepAuthenticateFacade; 
+  let mepAuthenticateFacade: MepAuthenticateFacade;
   let annotationsFacade: AnnotationsFacade;
   let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
   let automaticFittingsFacade: AutomaticFittingsFacade;
