@@ -83,7 +83,7 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.startDeleteTakeoff(item);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: item })
+      TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: item })
     );
   });
 

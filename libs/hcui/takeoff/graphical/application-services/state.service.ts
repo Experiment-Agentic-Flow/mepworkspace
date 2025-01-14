@@ -32,7 +32,7 @@ export abstract class StateService {
   abstract isLineItemReplaced$: Observable<boolean>;
 
   abstract notifyActiveAnnotationsUpdated();
-  abstract startDeleteTakeoff(deleteItem: {
+  abstract startDeleteTakeoff(deleteItems: {
     estimateLineItemIdList: string[];
     annotationGroupIdList: string[];
     estimateId: string;

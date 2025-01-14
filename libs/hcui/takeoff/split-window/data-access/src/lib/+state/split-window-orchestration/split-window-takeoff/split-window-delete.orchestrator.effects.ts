@@ -28,7 +28,7 @@ export class SplitWindowDeleteOrchestratorEffects {
           annotationGroupIdList: action.payload.annotationGroupIdList,
           estimateId: action.payload.estimateId,
         };
-        return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem });
+        return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItem });
       })
     )
   );
