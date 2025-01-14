@@ -153,7 +153,7 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;

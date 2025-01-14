@@ -78,7 +78,7 @@ const mockedChanges = {
 };
 
 const mockAuthFacade = {
-  isAuthenticated$: of(true),
+  validAuthentication$: of(true),
 };
 
 const mockLicenseFacade = {
@@ -163,7 +163,7 @@ describe('ProductsViewComponent', () => {
     component.config = gridMockedConfig;
     component.columns = GRID_COLUMN_COUNT_THREE;
     component.ngOnInit();
-    expect(authFacade.isAuthenticated$).toBeDefined();
+    expect(authFacade.validAuthentication$).toBeDefined();
     expect(component.hasExtendedAccess).toBe(true);
     expect(licenseFacade.licenseCheckedOut$).toBeDefined();
     expect(component.hasExtendedAccess).toBe(true);
