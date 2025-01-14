@@ -55,7 +55,7 @@
 </div>
 
 <mep-drawing-compare-side-panel
-  [isOpen]="drawingCompareMode().type === DrawingCompareContextType.Setup"
+  [isOpen]="showDrawingCompareSidePanel()"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
   (realignClicked)="realignDrawings()"

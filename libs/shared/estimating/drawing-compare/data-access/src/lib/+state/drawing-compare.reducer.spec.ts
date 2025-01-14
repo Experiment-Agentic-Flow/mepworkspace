@@ -1,4 +1,3 @@
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import * as DrawingCompareActions from './drawing-compare.actions';
 import { DrawingCompareState, drawingCompareReducer, initialDrawingCompareState } from './drawing-compare.reducer';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -29,7 +28,7 @@ describe('DrawingCompare Reducer', () => {
   });
 
   describe('setDrawingCompareMode', () => {
-    it('should set drawingCompareMode and context type to setup', () => {
+    it('should set drawingCompareMode', () => {
       const action = DrawingCompareActions.setDrawingCompareMode({
         isActive: true,
       });
@@ -37,34 +36,10 @@ describe('DrawingCompare Reducer', () => {
       const result = drawingCompareReducer(undefined, action);
 
       expect(result.drawingCompareMode).toBe(true);
-      expect(result.activeContext).toEqual({ type: DrawingCompareContextType.Setup });
-    });
-
-    it('should set drawingCompareMode and context type to none', () => {
-      const action = DrawingCompareActions.setDrawingCompareMode({
-        isActive: false,
-      });
-
-      const result = drawingCompareReducer(undefined, action);
-
-      expect(result.drawingCompareMode).toBe(false);
-      expect(result.activeContext).toEqual({ type: DrawingCompareContextType.None });
     });
   });
 
-  describe('setDrawingCompareAlignmentMode', () => {
-    it('should set activeContext', () => {
-      const action = DrawingCompareActions.setDrawingCompareAlignmentMode({
-        drawingCompareContextType: DrawingCompareContextType.Setup,
-      });
-
-      const result = drawingCompareReducer(undefined, action);
-
-      expect(result.activeContext).toEqual({ type: DrawingCompareContextType.Setup });
-    });
-  });
-
-  describe('setDrawingCompareConfig', () => {
+  describe('drawingCompareActivated', () => {
     it('should set drawingCompareConfig', () => {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: {id: 'drawing1'} as Drawing,
@@ -72,13 +47,24 @@ describe('DrawingCompare Reducer', () => {
         realignMode: true
       }
 
-      const action = DrawingCompareActions.setDrawingCompareConfig({
+      const action = DrawingCompareActions.drawingCompareActivated({
         drawingCompareConfig: drawingCompareConfig,
       });
 
       const result = drawingCompareReducer(undefined, action);
 
       expect(result.drawingCompareConfig).toBe(drawingCompareConfig);
+    });
+  });
+
+  describe('drawingCompareDeactivated', () => {
+    it('should set drawingCompareConfig to null', () => {
+
+      const action = DrawingCompareActions.drawingCompareDeactivated();
+
+      const result = drawingCompareReducer(undefined, action);
+
+      expect(result.drawingCompareConfig).toBe(null);
     });
   });
 

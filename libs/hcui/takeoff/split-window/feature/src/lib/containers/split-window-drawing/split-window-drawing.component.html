@@ -4,7 +4,7 @@
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
-  <ng-container *ngIf="(drawingCompareMode().type === DrawingCompareContextType.None) || (drawingCompareMode().type === DrawingCompareContextType.Setup)">
+  <ng-container *ngIf="!isDrawingCompareMode">
     <mep-main-graphical-takeoff
       [class.disabled]="isPrimaryDrawingDisabled"
       (scaleChanged)="onScaleChanged($event)"
@@ -23,7 +23,7 @@
     [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
   ></mep-snackbar>
 
-  <ng-container *ngIf="(drawingCompareMode().type !== DrawingCompareContextType.None) && (drawingCompareMode().type !== DrawingCompareContextType.Setup)">
+  <ng-container *ngIf="isDrawingCompareMode">
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
