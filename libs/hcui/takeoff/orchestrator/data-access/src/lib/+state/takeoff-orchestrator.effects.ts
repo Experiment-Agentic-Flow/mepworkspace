@@ -247,8 +247,8 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.startDeleteTakeoff),
       withLatestFrom(this.annotationsFacade.annotationGroups$),
       map(([action, annotationGroups]) => {
-        let estimateLineItemIdsToDelete = action.deleteItem.estimateLineItemIdList;
-        const annotationGroupIdList = action.deleteItem.annotationGroupIdList;
+        let estimateLineItemIdsToDelete = action.deleteItems.estimateLineItemIdList;
+        const annotationGroupIdList = action.deleteItems.annotationGroupIdList;
         if (annotationGroupIdList != null) {
           const takeoffIds = new Set<string>();
           annotationGroupIdList.forEach((groupId) => {
@@ -278,14 +278,14 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteTakeoff),
       switchMap((action) =>
-        this.takeoffOrchestratorService.deleteTakeoff(action.deleteItem).pipe(
+        this.takeoffOrchestratorService.deleteTakeoff(action.deleteItems).pipe(
           switchMap(() => {
             return EMPTY;
           }),
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItem.annotationGroupIdList },
+                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItems.annotationGroupIdList },
               })
             );
           })
