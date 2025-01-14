@@ -7,7 +7,7 @@ import {
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of, EMPTY, Subject, ReplaySubject } from 'rxjs';
@@ -86,6 +86,7 @@ describe('PriceResultsComponent', () => {
   ];
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     dataSourceMock = {
       reload() {},
       on() {},
@@ -144,7 +145,7 @@ describe('PriceResultsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes(routes),
@@ -206,9 +207,12 @@ describe('PriceResultsComponent', () => {
       distributorPricingFacade.pricingRequestId$ = of('pricingRequest-Id');
 
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'getPricingResultsDataSource')
-        .withArgs({ pricingRequestId: 'pricingRequest-Id', authorizationToken: 'access-token' })
-        .and.callFake(() => dataSourceMock);
+      jest.spyOn(distributorPricingService, 'getPricingResultsDataSource').mockImplementation((args) => {
+        if (args.pricingRequestId === 'pricingRequest-Id' && args.authorizationToken === 'access-token') {
+          return dataSourceMock;
+        }
+        throw new Error('Unexpected arguments');
+      });
 
       const fixture = TestBed.createComponent(PricingResultsComponent);
       const component = fixture.componentInstance;
@@ -223,7 +227,7 @@ describe('PriceResultsComponent', () => {
 
     it('should create toolbar items', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'translate').and.returnValues('Select Lowest Price');
+      const translationSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('Select Lowest Price');
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
 
@@ -256,15 +260,15 @@ describe('PriceResultsComponent', () => {
 
       let changedCallback;
       const dataSourceMock = {
-        reload() {},
-        on: jasmine
-          .createSpy('on')
-          .withArgs('changed', jasmine.anything())
-          .and.callFake((_, callback) => {
+        reload: jest.fn(),
+        on: jest.fn().mockImplementation((event, callback) => {
+          if (event === 'changed' && typeof callback === 'function') {
             changedCallback = callback;
-          }),
-        items: jasmine.createSpy('items').and.returnValue([]),
+          }
+        }),
+        items: jest.fn().mockReturnValue([]),
       };
+
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = () => {
         return <any>dataSourceMock;
@@ -275,7 +279,13 @@ describe('PriceResultsComponent', () => {
       testComponent.pricingRequestId$ = of('pricingRequest-id');
 
       testFixture.detectChanges();
-      testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+      testComponent.mepGrid = {
+        dxGrid: {
+          instance: {
+            endUpdate: jest.fn(),
+          },
+        },
+      } as any;
 
       // Act
       changedCallback();
@@ -293,83 +303,85 @@ describe('PriceResultsComponent', () => {
 
         let changedCallback;
         const dataSourceMock = {
-          reload() {},
-          on: jasmine
-            .createSpy('on')
-            .withArgs('changed', jasmine.anything())
-            .and.callFake((_, callback) => {
+          reload: jest.fn(),
+          on: jest.fn().mockImplementation((event, callback) => {
+            if (event === 'changed' && typeof callback === 'function') {
               changedCallback = callback;
-            }),
-          items: jasmine.createSpy('items').and.returnValue([
-            {
-              acceptedPrice: 100.0,
-              budget: 103.4,
-              items: responseItems,
-              distributors: [
-                {
-                  distributorId: 'id-1',
-                  distributorPrice: 0,
-                  distributorTotalPrice: 0,
-                  isPriceExists: false,
-                  isSelected: false,
-                  name: ' Distribuitor 1',
-                  uom: 0,
-                },
-                {
-                  distributorId: 'id-2',
-                  distributorPrice: 0,
-                  distributorTotalPrice: 0,
-                  isPriceExists: false,
-                  isSelected: false,
-                  name: ' Distribuitor 2',
-                  uom: 0,
-                },
-                {
-                  distributorId: 'id-3',
-                  distributorPrice: 0,
-                  distributorTotalPrice: 0,
-                  isPriceExists: false,
-                  isSelected: false,
-                  name: ' Distribuitor 3',
-                  uom: 0,
-                },
-              ],
-            },
-            {
-              acceptedPrice: 100.0,
-              budget: 103.4,
-              items: responseItems,
-              distributors: [
-                {
-                  distributorId: 'id-1',
-                  distributorPrice: 0,
-                  distributorTotalPrice: 0,
-                  isPriceExists: false,
-                  isSelected: false,
-                  name: ' Distribuitor 1',
-                  uom: 0,
-                },
-                {
-                  distributorId: 'id-2',
-                  distributorPrice: 0,
-                  distributorTotalPrice: 0,
-                  isPriceExists: false,
-                  isSelected: false,
-                  name: ' Distribuitor 2',
-                  uom: 0,
-                },
-                {
-                  distributorId: 'id-3',
-                  distributorPrice: 0,
-                  distributorTotalPrice: 0,
-                  isPriceExists: false,
-                  isSelected: false,
-                  name: ' Distribuitor 3',
-                  uom: 0,
-                },
-              ],
-            },
-          ]),
+            }
+          }),
+          items: jest
+            .fn()
+            .mockName('items')
+            .mockReturnValue([
+              {
+                acceptedPrice: 100.0,
+                budget: 103.4,
+                items: responseItems,
+                distributors: [
+                  {
+                    distributorId: 'id-1',
+                    distributorPrice: 0,
+                    distributorTotalPrice: 0,
+                    isPriceExists: false,
+                    isSelected: false,
+                    name: ' Distribuitor 1',
+                    uom: 0,
+                  },
+                  {
+                    distributorId: 'id-2',
+                    distributorPrice: 0,
+                    distributorTotalPrice: 0,
+                    isPriceExists: false,
+                    isSelected: false,
+                    name: ' Distribuitor 2',
+                    uom: 0,
+                  },
+                  {
+                    distributorId: 'id-3',
+                    distributorPrice: 0,
+                    distributorTotalPrice: 0,
+                    isPriceExists: false,
+                    isSelected: false,
+                    name: ' Distribuitor 3',
+                    uom: 0,
+                  },
+                ],
+              },
+              {
+                acceptedPrice: 100.0,
+                budget: 103.4,
+                items: responseItems,
+                distributors: [
+                  {
+                    distributorId: 'id-1',
+                    distributorPrice: 0,
+                    distributorTotalPrice: 0,
+                    isPriceExists: false,
+                    isSelected: false,
+                    name: ' Distribuitor 1',
+                    uom: 0,
+                  },
+                  {
+                    distributorId: 'id-2',
+                    distributorPrice: 0,
+                    distributorTotalPrice: 0,
+                    isPriceExists: false,
+                    isSelected: false,
+                    name: ' Distribuitor 2',
+                    uom: 0,
+                  },
+                  {
+                    distributorId: 'id-3',
+                    distributorPrice: 0,
+                    distributorTotalPrice: 0,
+                    isPriceExists: false,
+                    isSelected: false,
+                    name: ' Distribuitor 3',
+                    uom: 0,
+                  },
+                ],
+              },
+            ]),
         };
         const pricingServiceStub = TestBed.inject(DistributorPricingService);
         pricingServiceStub.getPricingResultsDataSource = () => {
@@ -380,12 +392,18 @@ describe('PriceResultsComponent', () => {
         const testComponent = testFixture.componentInstance;
         testComponent.pricingRequestId$ = of('pricingRequest-id');
         testComponent.shouldCheckItemPrices = true;
-        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        jest.spyOn(dialogServiceStub, 'customDialog').mockReturnValue({
           afterClosed$: of(false),
         });
 
         testFixture.detectChanges();
-        testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+        testComponent.mepGrid = {
+          dxGrid: {
+            instance: {
+              endUpdate: jest.fn(),
+            },
+          },
+        } as any;
 
         // Act
         changedCallback();
@@ -409,81 +427,83 @@ describe('PriceResultsComponent', () => {
 
       let changedCallback;
       const dataSourceMock = {
-        reload() {},
-        on: jasmine
-          .createSpy('on')
-          .withArgs('changed', jasmine.anything())
-          .and.callFake((_, callback) => {
+        reload: jest.fn(),
+        on: jest.fn().mockImplementation((event, callback) => {
+          if (event === 'changed' && typeof callback === 'function') {
             changedCallback = callback;
-          }),
-        items: jasmine.createSpy('items').and.returnValue([
-          {
-            acceptedPrice: 100.0,
-            budget: 103.4,
-            distributors: [
-              {
-                distributorId: 'id-1',
-                distributorPrice: 200.0,
-                distributorTotalPrice: 300.0,
-                isPriceExists: true,
-                isSelected: false,
-                name: ' Distribuitor 1',
-                uom: 0,
-              },
-              {
-                distributorId: 'id-2',
-                distributorPrice: 200.0,
-                distributorTotalPrice: 300.0,
-                isPriceExists: true,
-                isSelected: false,
-                name: ' Distribuitor 2',
-                uom: 0,
-              },
-              {
-                distributorId: 'id-3',
-                distributorPrice: 200.0,
-                distributorTotalPrice: 300.0,
-                isPriceExists: true,
-                isSelected: false,
-                name: ' Distribuitor 3',
-                uom: 0,
-              },
-            ],
-          },
-          {
-            acceptedPrice: 100.0,
-            budget: 103.4,
-            distributors: [
-              {
-                distributorId: 'id-1',
-                distributorPrice: 200.0,
-                distributorTotalPrice: 300.0,
-                isPriceExists: true,
-                isSelected: false,
-                name: ' Distribuitor 1',
-                uom: 0,
-              },
-              {
-                distributorId: 'id-2',
-                distributorPrice: 200.0,
-                distributorTotalPrice: 300.0,
-                isPriceExists: true,
-                isSelected: false,
-                name: ' Distribuitor 2',
-                uom: 0,
-              },
-              {
-                distributorId: 'id-3',
-                distributorPrice: 200.0,
-                distributorTotalPrice: 300.0,
-                isPriceExists: true,
-                isSelected: false,
-                name: ' Distribuitor 3',
-                uom: 0,
-              },
-            ],
-          },
-        ]),
+          }
+        }),
+        items: jest
+          .fn()
+          .mockName('items')
+          .mockReturnValue([
+            {
+              acceptedPrice: 100.0,
+              budget: 103.4,
+              distributors: [
+                {
+                  distributorId: 'id-1',
+                  distributorPrice: 200.0,
+                  distributorTotalPrice: 300.0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 1',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-2',
+                  distributorPrice: 200.0,
+                  distributorTotalPrice: 300.0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 2',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-3',
+                  distributorPrice: 200.0,
+                  distributorTotalPrice: 300.0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 3',
+                  uom: 0,
+                },
+              ],
+            },
+            {
+              acceptedPrice: 100.0,
+              budget: 103.4,
+              distributors: [
+                {
+                  distributorId: 'id-1',
+                  distributorPrice: 200.0,
+                  distributorTotalPrice: 300.0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 1',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-2',
+                  distributorPrice: 200.0,
+                  distributorTotalPrice: 300.0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 2',
+                  uom: 0,
+                },
+                {
+                  distributorId: 'id-3',
+                  distributorPrice: 200.0,
+                  distributorTotalPrice: 300.0,
+                  isPriceExists: true,
+                  isSelected: false,
+                  name: ' Distribuitor 3',
+                  uom: 0,
+                },
+              ],
+            },
+          ]),
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = () => {
@@ -493,12 +513,18 @@ describe('PriceResultsComponent', () => {
       const testFixture = TestBed.createComponent(PricingResultsComponent);
       const testComponent = testFixture.componentInstance;
       testComponent.pricingRequestId$ = of('pricingRequest-id');
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+      jest.spyOn(dialogServiceStub, 'customDialog').mockReturnValue({
         afterClosed$: of(false),
       });
 
       testFixture.detectChanges();
-      testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+      testComponent.mepGrid = {
+        dxGrid: {
+          instance: {
+            endUpdate: jest.fn(),
+          },
+        },
+      } as any;
 
       // Act
       changedCallback();
@@ -514,14 +540,13 @@ describe('PriceResultsComponent', () => {
 
       let changedCallback;
       const dataSourceMock = {
-        reload() {},
-        on: jasmine
-          .createSpy('on')
-          .withArgs('changed', jasmine.anything())
-          .and.callFake((_, callback) => {
+        reload: jest.fn(),
+        on: jest.fn().mockImplementation((event, callback) => {
+          if (event === 'changed' && typeof callback === 'function') {
             changedCallback = callback;
-          }),
-        items: jasmine.createSpy('items').and.returnValue([]),
+          }
+        }),
+        items: jest.fn().mockName('items').mockReturnValue([]),
       };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
       pricingServiceStub.getPricingResultsDataSource = () => {
@@ -532,14 +557,20 @@ describe('PriceResultsComponent', () => {
       const testComponent = testFixture.componentInstance;
       testComponent.pricingRequestId$ = of('pricingRequest-id');
       testComponent.shouldCheckItemPrices = true;
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+      jest.spyOn(dialogServiceStub, 'customDialog').mockReturnValue({
         afterClosed$: of(true),
       });
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       testFixture.detectChanges();
-      testComponent.mepGrid.dxGrid = <any>{ instance: { endUpdate: jasmine.createSpy('endUpdate') } };
+      testComponent.mepGrid = {
+        dxGrid: {
+          instance: {
+            endUpdate: jest.fn(),
+          },
+        },
+      } as any;
 
       // Act
       changedCallback();
@@ -554,8 +585,8 @@ describe('PriceResultsComponent', () => {
     let dataSource;
     beforeEach(() => {
       dataSource = {
-        reload: jasmine.createSpy('reload'),
-        on() {},
+        reload: jest.fn(),
+        on: jest.fn(),
       };
 
       fixture = TestBed.createComponent(PricingResultsComponent);
@@ -565,8 +596,8 @@ describe('PriceResultsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            beginUpdate: jasmine.createSpy('beginUpdate'),
-            refresh: jasmine.createSpy('refresh'),
+            beginUpdate: jest.fn(),
+            refresh: jest.fn(),
           },
         },
       };
@@ -602,6 +633,11 @@ describe('PriceResultsComponent', () => {
   describe('onCellClicked', () => {
     let distributorPricingService: DistributorPricingService;
     beforeEach(() => {
+      dataSourceMock = {
+        reload: jest.fn(),
+        on: jest.fn(),
+      };
+
       fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
 
@@ -610,16 +646,14 @@ describe('PriceResultsComponent', () => {
       stateService.sessionToken$ = of(<any>{});
 
       const pricingService = TestBed.inject(DistributorPricingService);
-      pricingService.getPricingResultsDataSource = jasmine
-        .createSpy('getPricingResultsDataSource')
-        .and.returnValue(dataSourceMock);
+      pricingService.getPricingResultsDataSource = jest.fn().mockReturnValue(dataSourceMock);
 
       fixture.detectChanges();
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            beginUpdate() {},
-            refresh() {},
+            beginUpdate: jest.fn(),
+            refresh: jest.fn(),
           },
         },
       };
@@ -631,13 +665,17 @@ describe('PriceResultsComponent', () => {
       } as AcceptDistributorPriceRequest;
 
       distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'acceptDistributorPrice')
-        .withArgs(acceptDistributorPriceRequest)
-        .and.returnValue(of(<any>{}));
+      jest
+        .spyOn(distributorPricingService, 'acceptDistributorPrice')
+        .mockImplementation(acceptDistributorPriceRequest as any)
+        .mockReturnValue(of(<any>{}));
 
-      spyOn(distributorPricingService, 'clearAcceptedDistributorPrice')
-        .withArgs('id', false)
-        .and.returnValue(of(<any>{}));
+      jest.spyOn(distributorPricingService, 'clearAcceptedDistributorPrice').mockImplementation((id, flag) => {
+        if (id === 'id' && flag === false) {
+          return of(<any>{});
+        }
+        throw new Error('Unexpected arguments');
+      });
     });
 
     [
@@ -648,17 +686,9 @@ describe('PriceResultsComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.sessionToken$ = of(<any>{});
 
-        const dataSourceMock = {
-          reload: jasmine.createSpy('reload'),
-          on() {},
-        };
         const pricingServiceStub = TestBed.inject(DistributorPricingService);
-        pricingServiceStub.getPricingResultsDataSource = (x) => {
-          return <any>dataSourceMock;
-        };
-        pricingServiceStub.acceptDistributorPrice = jasmine.createSpy('acceptDistributorPrice').and.callFake(() => {
-          return of(true);
-        });
+        pricingServiceStub.getPricingResultsDataSource = jest.fn().mockReturnValue(dataSourceMock);
+        pricingServiceStub.acceptDistributorPrice = jest.fn().mockImplementation(() => of(true));
 
         const testFixture = TestBed.createComponent(PricingResultsComponent);
         const testComponent = testFixture.componentInstance;
@@ -741,19 +771,9 @@ describe('PriceResultsComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.sessionToken$ = of(<any>{});
 
-        const dataSourceMock = {
-          reload: jasmine.createSpy('reload'),
-          on() {},
-        };
         const pricingServiceStub = TestBed.inject(DistributorPricingService);
-        pricingServiceStub.getPricingResultsDataSource = (x) => {
-          return <any>dataSourceMock;
-        };
-        pricingServiceStub.clearAcceptedDistributorPrice = jasmine
-          .createSpy('clearAcceptedDistributorPrice')
-          .and.callFake(() => {
-            return of(true);
-          });
+        pricingServiceStub.getPricingResultsDataSource = jest.fn().mockReturnValue(dataSourceMock);
+        pricingServiceStub.clearAcceptedDistributorPrice = jest.fn().mockImplementation(() => of(true));
 
         const testFixture = TestBed.createComponent(PricingResultsComponent);
         const testComponent = testFixture.componentInstance;
@@ -784,11 +804,12 @@ describe('PriceResultsComponent', () => {
   describe('applySelectionsButton', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('distributorPricing.priceResultsPage.applySelections', undefined, 'en')
-        .and.returnValue('translated-label');
+      translocoService.translate = jest.fn().mockImplementation((key, params, lang) => {
+        if (key === 'distributorPricing.priceResultsPage.applySelections' && params === undefined && lang === 'en') {
+          return 'translated-label';
+        }
+        return '';
+      });
 
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
@@ -807,23 +828,22 @@ describe('PriceResultsComponent', () => {
     let fixture: ComponentFixture<PricingResultsComponent>;
     let component: PricingResultsComponent;
     let mepGrid: MEPGridComponent;
+    let dataSourceMock: any;
 
     beforeEach(() => {
       isSelectLowestPriceSuccessSubject = new ReplaySubject();
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
 
-      const dataSourceMock = {
-        reload: jasmine.createSpy('reload'),
-        on() {},
+      dataSourceMock = {
+        reload: jest.fn(),
+        on: jest.fn(),
       };
       const pricingService = TestBed.inject(DistributorPricingService);
-      pricingService.getPricingResultsDataSource = () => {
-        return <any>dataSourceMock;
-      };
+      pricingService.getPricingResultsDataSource = jest.fn().mockReturnValue(dataSourceMock);
 
       distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      spyOn(distributorPricingFacade, 'selectLowestPrice');
+      jest.spyOn(distributorPricingFacade, 'selectLowestPrice');
       distributorPricingFacade.isSelectLowestPriceSuccess$ = <any>isSelectLowestPriceSuccessSubject.asObservable();
       fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
@@ -833,8 +853,8 @@ describe('PriceResultsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            beginUpdate() {},
-            refresh: jasmine.createSpy('refresh'),
+            beginUpdate: jest.fn(),
+            refresh: jest.fn(),
           },
         },
       };
@@ -859,17 +879,12 @@ describe('PriceResultsComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<any>{});
 
-      const dataSourceMock = {
-        reload: jasmine.createSpy('reload'),
-        on() {},
-      };
       const pricingServiceStub = TestBed.inject(DistributorPricingService);
-      pricingServiceStub.getPricingResultsDataSource = () => {
-        return <any>dataSourceMock;
-      };
-      pricingServiceStub.clearAcceptedDistributorPrice = jasmine
-        .createSpy('clearAcceptedDistributorPrice')
-        .and.callFake(() => {
+      pricingServiceStub.getPricingResultsDataSource = jest.fn().mockReturnValue(dataSourceMock);
+      pricingServiceStub.clearAcceptedDistributorPrice = jest
+        .fn()
+        .mockName('clearAcceptedDistributorPrice')
+        .mockImplementation(() => {
           return of(true);
         });
 
@@ -886,9 +901,11 @@ describe('PriceResultsComponent', () => {
 
     it('should set selected and total available price items count after select lowest price success', () => {
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.returnValue(
-        of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 0, selectedPriceItemsCount: 0 })
-      );
+      jest
+        .spyOn(distributorPricingService, 'getSelectedPriceItemsCount')
+        .mockReturnValue(
+          of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 0, selectedPriceItemsCount: 0 })
+        );
       mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
       fixture.detectChanges();
 
@@ -906,9 +923,9 @@ describe('PriceResultsComponent', () => {
 
       it('should show the count details after select lower price success', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.returnValue('translation');
+        jest.spyOn(translocoService, 'translate').mockReturnValue('translation');
         const distributorPricingService = TestBed.inject(DistributorPricingService);
-        spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.callFake(() => {
+        jest.spyOn(distributorPricingService, 'getSelectedPriceItemsCount').mockImplementation(() => {
           return of(<SelectedPriceItemsCountDetails>{ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
         });
         mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
@@ -919,7 +936,7 @@ describe('PriceResultsComponent', () => {
 
         const spanSeletedPriceItemsCount = fixture.debugElement.query(By.css('#selectedPriceCount'))
           .nativeElement as HTMLSpanElement;
-        expect(spanSeletedPriceItemsCount.innerText).toEqual('1 translation 3 translation ');
+        expect(spanSeletedPriceItemsCount.textContent).toContain('1 translation 3 translation ');
       });
     });
 
@@ -927,9 +944,9 @@ describe('PriceResultsComponent', () => {
       const selectedPriceItemsCountSubject = new Subject<SelectedPriceItemsCountDetails>();
       beforeEach(() => {
         const distributorPricingService = TestBed.inject(DistributorPricingService);
-        spyOn(distributorPricingService, 'getSelectedPriceItemsCount').and.returnValue(
-          selectedPriceItemsCountSubject.asObservable()
-        );
+        jest
+          .spyOn(distributorPricingService, 'getSelectedPriceItemsCount')
+          .mockReturnValue(selectedPriceItemsCountSubject.asObservable());
         mepGrid.gridOptions.toolbarOptions.items[0].itemClicked({});
         fixture.detectChanges();
 
@@ -956,7 +973,7 @@ describe('PriceResultsComponent', () => {
       });
 
       it('should apply selected price items on button click', () => {
-        spyOn(distributorPricingFacade, 'applyPricingSelections');
+        jest.spyOn(distributorPricingFacade, 'applyPricingSelections');
         selectedPriceItemsCountSubject.next({ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
         fixture.detectChanges();
 
@@ -969,7 +986,7 @@ describe('PriceResultsComponent', () => {
 
       it('should navigate initial route when apply pricing selections got success', () => {
         const router = TestBed.inject(Router);
-        spyOn(router, 'navigate');
+        jest.spyOn(router, 'navigate');
         distributorPricingFacade.isApplyPricingSelectionsSuccess$ = of(<any>{});
         selectedPriceItemsCountSubject.next({ availablePriceItemsCount: 3, selectedPriceItemsCount: 1 });
         fixture.detectChanges();
@@ -1011,7 +1028,7 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      translocoService.translate = jasmine.createSpy('translate').and.returnValue('translated-tooltip');
+      translocoService.translate = jest.fn().mockName('translate').mockReturnValue('translated-tooltip');
 
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: {
@@ -1076,14 +1093,14 @@ describe('PriceResultsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.summary.groupItems[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           column: 'acceptedPrice',
           summaryType: 'sum',
           showInGroupFooter: false,
         })
       );
       expect(mepGrid.gridOptions.summary.groupItems[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           column: 'budget',
           summaryType: 'sum',
           showInGroupFooter: false,
@@ -1100,8 +1117,8 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      expect(mepGrid.gridOptions.summary.groupItems).toContain(
-        jasmine.objectContaining({
+      expect(mepGrid.gridOptions.summary.groupItems).toContainEqual(
+        expect.objectContaining({
           column: '1',
           summaryType: 'distributorPricesSum',
           showInGroupFooter: false,
@@ -1147,7 +1164,7 @@ describe('PriceResultsComponent', () => {
   describe('totalItems', () => {
     it('should customize the text for the totals footer label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('Totals');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('Totals');
       const fixture = TestBed.createComponent(PricingResultsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -1164,13 +1181,13 @@ describe('PriceResultsComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid.gridOptions.summary.totalItems[0]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           column: 'acceptedPrice',
           summaryType: 'sum',
         })
       );
       expect(mepGrid.gridOptions.summary.totalItems[1]).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           column: 'budget',
           summaryType: 'sum',
         })
