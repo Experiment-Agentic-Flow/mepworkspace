@@ -418,6 +418,32 @@ describe('ImportItemsComponent', () => {
       );
     });
 
+    it('should show less than a minute remaining when file is processing', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
+      importItemsFacade.selectedFile = signal({
+        id: '1',
+        file: new File([''], 'test.zip'),
+        progressValue: 50,
+        estimatedTimeRemaining: 0,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      });
+
+      initComponent();
+
+      expect(translocoService.translate).toHaveBeenNthCalledWith(
+        5,
+        'itemLibrary.importItems.lessThanAMinute',
+        undefined,
+        'en'
+      );
+    });
+
     [
       {
         importStatus: ImportItemsStatus.awaitingFileUpload,

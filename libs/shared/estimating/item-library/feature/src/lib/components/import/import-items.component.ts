@@ -47,7 +47,8 @@ export class ImportItemsComponent implements OnChanges {
       () =>
         this.importItemFacade.importStatus() < ImportItemsStatus.dataStaged &&
         this.importItemFacade.importStatus() != ImportItemsStatus.dataStagingFailed &&
-        this.importItemFacade.importStatus() != ImportItemsStatus.fileExtractionFailed
+        this.importItemFacade.importStatus() != ImportItemsStatus.fileExtractionFailed &&
+        this.importItemFacade.importStatus() != ImportItemsStatus. dataAlreadyExtracted
     );
 
     this.selectedFile = this.importItemFacade.selectedFile;

@@ -115,7 +115,12 @@
         <div class="progress-info-area">
           <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile().progressValue }) }}</p>
           <p class="estimated-time" *ngIf="isEstimatedTimeRemainingVisible()">
-            | {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile().estimatedTimeRemaining }) }}
+            |
+            {{
+              selectedFile().estimatedTimeRemaining > 0
+                ? t('estimatedTimeRemaining', { estimatedTime: selectedFile().estimatedTimeRemaining })
+                : t('lessThanAMinute')
+            }}
           </p>
         </div>
       </ng-template>
