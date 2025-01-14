@@ -66,25 +66,7 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
-  [
-    { featureFlagData: { TruEst_DuplicateRowAuditTrail: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureDuplicateRowAuditTrail$ should return whether the current user has the TruEst_DuplicateRowAuditTrail feature flag', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDuplicateRowAuditTrail$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
+ 
   describe('isEUContent$', () => {
     [
       { featureFlagData: { TruEst_UKLicense: true } as FeatureToggleData, expectedResult: true },
@@ -126,26 +108,7 @@ describe('FeatureFlagsFacade', () => {
       });
     });
   });
-
-  [
-    { featureFlagData: { TruEst_DEV_TopazPriceUpdate_Mock: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureTruEstDevTopazPriceUpdateMock$ should return TruEst_DEV_TopazPriceUpdate_Mock FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureTruEstDevTopazPriceUpdateMock$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
+ 
   [
     { featureFlagData: { TruEst_DEV_RecommendedProducts: true } as FeatureToggleData, expectedResult: true },
     { featureFlagData: {} as FeatureToggleData, expectedResult: false },
@@ -181,25 +144,7 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([testCase.expectedResult]);
     });
   });
-
-  [
-    { featureFlagData: { TruEst_Calculations_State_Machine: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureCalculationsStateMachine$ should return TruEst_Calculations_State_Machine FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureCalculationsStateMachine$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
+ 
   [
     { featureFlagData: { TruEst_DEV_Typicals: true } as FeatureToggleData, expectedResult: true },
     { featureFlagData: {} as FeatureToggleData, expectedResult: false },

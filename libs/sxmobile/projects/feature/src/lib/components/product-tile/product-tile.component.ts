@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { PresetList, ProductTileType, PurchaseList, VirtualProduct } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
@@ -14,11 +14,8 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
   styleUrl: './product-tile.component.scss',
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
-  @Input() item: VirtualProduct;
+  @Input() item: ProductItem;
   @Input() type: string;
-  @Input() itemHeight: number;
-  @Input() position: string;
-  @Input() margin: number;
   @Input() cardView: boolean;
   @Input() mobileView: boolean;
   @Input() cardImageWrapperHeight: number;

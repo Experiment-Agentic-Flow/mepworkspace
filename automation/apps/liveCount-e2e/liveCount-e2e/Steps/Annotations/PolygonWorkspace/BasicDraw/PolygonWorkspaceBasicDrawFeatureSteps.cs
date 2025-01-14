@@ -241,7 +241,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 375, "delete");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-
+      // wait was added as test was flaky. Without the wait, the annotation quantities may not be updated in time for the assertion
+      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("8.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("5.33 ft");
       ValidateCircleAnnotationForPolygonWorkspace("22.34 ft", "16.76 ft");

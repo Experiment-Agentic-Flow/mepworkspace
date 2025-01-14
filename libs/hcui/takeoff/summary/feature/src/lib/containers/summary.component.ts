@@ -1,4 +1,4 @@
-import { Component, computed, signal, ViewChild } from '@angular/core';
+import { Component, computed, Signal, signal, ViewChild } from '@angular/core';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
@@ -29,6 +29,7 @@ import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { FeatureFlags } from '../../../../summary-flags';
 
 @Component({
   selector: 'mep-summary',
@@ -49,8 +50,8 @@ export class SummaryComponent implements CanComponentDeactivate {
   progressDialogRef: DialogRef;
 
   private unsubscribe$ = new Subject<void>();
-  private featureTruEstDevTopazPriceUpdateMock = false;
-  private featureCalculationsStateMachine = false;
+  readonly featureTruEstDevTopazPriceUpdateMock: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TopazPriceUpdate_Mock);
+  readonly featureCalculationsStateMachine: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Calculations_State_Machine);
   private manufacturerPriceUpdateId: string;
 
   @ViewChild(DxFileUploaderComponent, { static: true }) fileUploader: DxFileUploaderComponent;
@@ -91,18 +92,6 @@ export class SummaryComponent implements CanComponentDeactivate {
     this.projectsFacade.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
       this.projectName = selectedProject.name || null;
     });
-
-    this.featureFlagsApi.featureTruEstDevTopazPriceUpdateMock$
-      .pipe(takeUntilDestroyed())
-      .subscribe((featureTruEstDevTopazPriceUpdateMock) => {
-        this.featureTruEstDevTopazPriceUpdateMock = featureTruEstDevTopazPriceUpdateMock;
-      });
-
-    this.featureFlagsApi.featureCalculationsStateMachine$
-      .pipe(takeUntilDestroyed())
-      .subscribe((calculationsStateMachine) => {
-        this.featureCalculationsStateMachine = calculationsStateMachine;
-      });
   }
 
   onGridEmptyStatusCheck(event: boolean) {
@@ -197,7 +186,7 @@ export class SummaryComponent implements CanComponentDeactivate {
       createToolbarItem({
         ...defaultCustomButtonToolbarItem,
         id: 'uploadManufacturerPricesButton',
-        isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock),
+        isVisible: computed(() => !this.updatePricesHidden() && this.featureTruEstDevTopazPriceUpdateMock()),
         tooltip: signal('Upload Manufacturer Updated prices file'),
         templateClass: signal('ticons ticons-file_upload'),
         isDisabled:signal(false),
@@ -255,7 +244,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    if (this.featureCalculationsStateMachine) {
+    if (this.featureCalculationsStateMachine()) {
       this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
         this.manufacturerPriceUpdateId,
         this.estimateId,
@@ -267,7 +256,7 @@ export class SummaryComponent implements CanComponentDeactivate {
     this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
       this.manufacturerPriceUpdateId,
       this.estimateId,
-      this.featureTruEstDevTopazPriceUpdateMock
+      this.featureTruEstDevTopazPriceUpdateMock()
     );
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
