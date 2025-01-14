@@ -14,18 +14,17 @@ namespace hcui_e2e.Pages.WBS
     #region By locators
 
     private By _byAddWbsIcon = By.CssSelector("button[id='Area'] i[class='ticons ticons-add_circle_outline']");
+    private By _byChipText = By.Id("chipText");
     private By _byCloseManageWbsPanel = By.Id("closePanel");
     private By _byDeleteWbsIcon = By.Id("deleteButton");
     private By _byEmptyAddWbsTag = By.CssSelector(".ticons.ticons-add_circle_outline");
     private By _byManageWbsButton = By.Id("manageWbsButton");
     private By _byNewWbsRowInputBox = By.CssSelector("#manageExtendedWbsSlider .dx-texteditor-input");
+    private By _bySelectComboBoxOnDupplicatePanel = By.CssSelector("#wbsExtendedGrid [aria-rowindex='2']");
     private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
+    private By _byWbsDropDownOnDuplicatePanel = By.CssSelector("#wbsSelectionExtended .dx-dropdowneditor-icon");
     private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
-    private By _byChipText = By.Id("chipText");
-
     public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
-
-    public bool IsDeleteWbsIconDisabled() => ActionsHelper.IsElementEnabled(_byDeleteWbsIcon, Times.THREE_SECONDS);
 
     public void ClickDeleteWbsIcon() => ActionsHelper.Click(_byDeleteWbsIcon);
 
@@ -43,6 +42,8 @@ namespace hcui_e2e.Pages.WBS
       }
     }
 
+    public void ClickTagNameFromComboBox(string wbsTagName) => ActionsHelper.ClickOnEqualText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"), wbsTagName);
+
     public void ClickWbsDropDownList()
     {
       try
@@ -55,9 +56,17 @@ namespace hcui_e2e.Pages.WBS
       }
     }
 
-    public bool IsWbsNameEnabled() => ActionsHelper.IsElementEnabled(_byWbsName, Times.THREE_SECONDS);
-
-    public bool IsWbsNameDisplayed() => ActionsHelper.IsElementDisplayed(_byWbsName, Times.THREE_SECONDS);
+    public void ClickWbsDropDownListOnDuplicatePanel()
+    {
+      try
+      {
+        ActionsHelper.Click(_byWbsDropDownOnDuplicatePanel);
+      }
+      catch
+      {
+        ActionsHelper.Click(_byWbsDropDownOnDuplicatePanel);
+      }
+    }
 
     public void ClickWbsName(int index) => ActionsHelper.Click(_byWbsName, index);
 
@@ -77,30 +86,34 @@ namespace hcui_e2e.Pages.WBS
 
     public bool IsChipTextNotDisplayed() => ActionsHelper.IsElementDisplayed(_byChipText, Times.FIVE_SECONDS);
 
+    public bool IsDeleteWbsIconDisabled() => ActionsHelper.IsElementEnabled(_byDeleteWbsIcon, Times.THREE_SECONDS);
     public bool IsDeleteWbsIconDisplayed() => ActionsHelper.IsElementDisplayed(_byDeleteWbsIcon);
 
     public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.FIVE_SECONDS);
 
     public bool IsWbsComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsComboBox, Times.FIVE_SECONDS);
 
+    public bool IsWbsNameDisplayed() => ActionsHelper.IsElementDisplayed(_byWbsName, Times.THREE_SECONDS);
+
+    public bool IsWbsNameEnabled() => ActionsHelper.IsElementEnabled(_byWbsName, Times.THREE_SECONDS);
     public bool IsWbsTagDisplayed(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("div[title='" + tagName + "']"));
 
     public int ReturnCountOfWbsName() => ActionsHelper.ReturnCount(_byWbsName);
-
-    public void ClickTagNameFromComboBox(string wbsTagName) => ActionsHelper.ClickOnEqualText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"), wbsTagName);
-
     public string ReturnTagNameFromComboBox(string wbsTagName) => ActionsHelper.ReturnText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"));
 
     public string ReturnTagNameFromSlider(string wbsTagName) => ActionsHelper.ReturnText(_byWbsName);
 
     public void SelectWBSTagFromCombo(string wbsTagName) => ActionsHelper.Click(By.CssSelector("div[title=\"" + wbsTagName + "\"]"));
 
+    public void SelectWbsTagFromComboOnDuplicatePanel(string wbsTagName) => ActionsHelper.Click(_bySelectComboBoxOnDupplicatePanel);
+
     public void WaitForCloseManageWbsPanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCloseManageWbsPanel);
 
     public void WaitForWBSComboToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
 
-    public void WaitForWbsDropDownListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
+    public void WaitForWbsDropDownListDuplicatePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byWbsDropDownOnDuplicatePanel);
 
+    public void WaitForWbsDropDownListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
     #endregion By locators
   }
 }
