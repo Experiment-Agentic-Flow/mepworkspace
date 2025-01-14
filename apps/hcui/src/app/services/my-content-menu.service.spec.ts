@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -68,7 +68,7 @@ describe('MyContentMenuService', () => {
       { feature: 'FEA-MEP-OTHER' },
     ].forEach((testCase) =>
       it(`should NOT contain the assemblies sub-menu in myContentManagement when
-        feature is ${testCase.feature}`, fakeAsync(() => {
+        feature is ${testCase.feature}`, async () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
 
         const expectedResult = {
@@ -86,10 +86,10 @@ describe('MyContentMenuService', () => {
         subject.myContentManagement$.subscribe((result) => {
           expect(result).toEqual(expectedResult);
         });
-      }))
+      })
     );
 
-    it('should contain the assemblies sub-menu in myContentManagement when feature is FEA-MEP-CRAFTTABLE', fakeAsync(() => {
+    it('should contain the assemblies sub-menu in myContentManagement when feature is FEA-MEP-CRAFTTABLE', async () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
 
       const expectedResult = {
@@ -106,7 +106,7 @@ describe('MyContentMenuService', () => {
       subject.myContentManagement$.subscribe((result) => {
         expect(result).toEqual(expectedResult);
       });
-    }));
+    });
   });
 
   describe('Item Library', () => {
