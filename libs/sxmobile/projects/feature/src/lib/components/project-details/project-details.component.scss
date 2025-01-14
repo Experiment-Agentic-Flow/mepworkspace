@@ -1,5 +1,7 @@
+@import 'trimbleThemes/theme.scss';
+
 :host {
-  background-color: #fff;
+  background-color: $col_neutral_white;
   position: relative;
   width: 100%;
   display: block;

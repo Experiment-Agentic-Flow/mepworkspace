@@ -1,15 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
 :host {
-  .projects-container {
-    padding: 24px;
+  .page-container {
 
     .icon {
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
 
     .no-data-text {
-      color: #6a6e79;
       margin-top: 185px;
 
       @media screen and (max-width: 767px) {
@@ -20,14 +18,6 @@
         margin-top: 70px;
       }
     }
-  }
-
-  .page-title {
-    line-height: 38px;
-    margin-bottom: 16px;
-    font-size: 24px;
-    font-weight: $font-weight-regular;
-    color: $col_trimble_brand_neutral_gray;
   }
 
   mep-project-item {
