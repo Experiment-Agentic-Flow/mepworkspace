@@ -35,6 +35,14 @@
               {
                 "sourceTag": "type:util",
                 "onlyDependOnLibsWithTags": ["type:util", "type:model"]
+              },
+              {
+                "sourceTag": "type:estimating",
+                "onlyDependOnLibsWithTags": ["type:estimating", "type:shared"]
+              },
+              {
+                "sourceTag":"type:api",
+                "onlyDependOnLibsWithTags": ["type:model"]
               }
             ]
           }
