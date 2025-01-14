@@ -20,7 +20,7 @@ describe('ProductPopupFilesComponent', () => {
 
   beforeEach(async () => {
     downloadFilesFacadeMock = {
-      downloadsList$: of({ items: [], screenType: '' }),
+      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null }),
     };
 
     await TestBed.configureTestingModule({

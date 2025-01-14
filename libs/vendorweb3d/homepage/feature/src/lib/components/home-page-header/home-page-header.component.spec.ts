@@ -33,7 +33,7 @@ describe('HomePageHeaderComponent', () => {
     };
 
     const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
-      downloadsList$: of({ items: [], screenType: '' }),
+      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null  }),
     });
 
     const routerMock = {
