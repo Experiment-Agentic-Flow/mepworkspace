@@ -261,13 +261,13 @@ export class TakeoffOrchestratorEffects {
             }
           });
            //get the line item id from the action and the fittings ids from the annotation group
-          estimateLineItemIdsToDelete = [...new Set([...action.deleteItem.estimateLineItemIdList, ...takeoffIds])];
+          estimateLineItemIdsToDelete = [...new Set([...action.deleteItems.estimateLineItemIdList, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
-          deleteItem: {
+          deleteItems: {
             estimateLineItemIdList: estimateLineItemIdsToDelete,
             annotationGroupIdList: annotationGroupIdList,
-            estimateId: action.deleteItem.estimateId,
+            estimateId: action.deleteItems.estimateId,
           },
         });
       })

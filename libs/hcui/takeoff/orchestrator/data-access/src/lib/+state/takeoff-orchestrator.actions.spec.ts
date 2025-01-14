@@ -69,7 +69,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return startDeleteTakeoff action', () => {
     expect(
       TakeoffOrchestratorActions.startDeleteTakeoff({
-        deleteItem: {
+        deleteItems: {
           estimateLineItemIdList: ['estimateLineItemId'],
           annotationGroupIdList: ['annotationGroupId'],
           estimateId: 'estimateId',
@@ -81,7 +81,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return deleteTakeoff action', () => {
     expect(
       TakeoffOrchestratorActions.deleteTakeoff({
-        deleteItem: {
+        deleteItems: {
           estimateLineItemIdList: ['estimateLineItemId'],
           annotationGroupIdList: ['annoationGroupId'],
           estimateId: 'estimateId',
