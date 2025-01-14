@@ -76,7 +76,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  featureRecommendedTakeoff$ = this.featureFlagsApi.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
   isTypicalsGraphicalTakeoffEnabled$: Observable<boolean>;
 
