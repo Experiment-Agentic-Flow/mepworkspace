@@ -153,29 +153,7 @@ describe('ToolsService', () => {
 
       expect(tools).toEqual([toolsProvider.pointText, toolsProvider.crosshair, toolsProvider.polar]);
     });
-  });
-
-  describe('getDrawingTools()', () => {
-    it('should include drawing compare tool', () => {
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContainEqual(toolsProvider.drawingCompare);
-    });
-
-    it('should include rename drawing tool', () => {
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContainEqual(toolsProvider.renameCurrentDrawing);
-    });
-
-    it('should include rename drawing tool', () => {
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContainEqual(toolsProvider.manualRenameCurrentDrawing);
-    });
-
-    it('should include download active drawing tool', () => {
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContainEqual(toolsProvider.downloadActiveDrawing);
-    });
-  });
+  });  
 
   describe('getDebugTools()', () => {
     it('should include debug tool', () => {

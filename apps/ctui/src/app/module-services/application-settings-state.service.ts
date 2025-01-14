@@ -11,12 +11,10 @@ import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-acces
   providedIn: 'root',
 })
 export class ApplicationSettingsStateService extends StateService {
-  hvacIndustryEnabled$: Observable<boolean>;
   customer$: Observable<Customer>;
 
   constructor(private customerFacade: CustomerFacade, private featureFlagsFacade: FeatureFlagsFacade) {
     super();
     this.customer$ = this.customerFacade.customer$;
-    this.hvacIndustryEnabled$ = this.featureFlagsFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC ?? false));
   }
 }

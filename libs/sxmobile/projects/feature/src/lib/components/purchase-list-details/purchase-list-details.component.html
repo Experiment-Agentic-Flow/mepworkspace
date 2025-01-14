@@ -53,13 +53,29 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" [mepSpinner]="showSpinner" mepSpinnerSize="large">
-  <div class="results-text" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria</div>
-  <mep-products-grid #productsGrid
-                     (onscrollend)="onScrollEnd()"
-                     [currentPage]="pageNumber"
-                     (loadProducts)="onLoadNextProducts()"
-  ></mep-products-grid>
+<div class="products-container d-flex flex-column" [mepSpinner]="showSpinner" mepSpinnerSize="large"
+     [ngStyle]="{ 'max-height': getMaxHeight }">
+  <ng-container *ngIf="!showSpinner">
+    <div class="results-text d-flex w-100" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria
+    </div>
+    <div class="products-grid d-flex flex-wrap">
+      <ng-container *ngFor="let item of items">
+        <mep-product-tile
+          [item]="item"
+          [type]="ProductTileType.Search"
+          [cardView]="cardView"
+          [mobileView]="mobileView"
+        ></mep-product-tile>
+      </ng-container>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="isPaginationVisible">
+    <modus-pagination [activePage]="paginationDetails?.pageNumber"
+                      [maxPage]="paginationDetails.totalPages"
+                      min-page="1"
+                      (pageChange)="onPageChange($event)"></modus-pagination>
+
+  </ng-container>
 </div>
 <div class="no-data-text d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">

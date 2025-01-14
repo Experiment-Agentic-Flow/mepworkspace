@@ -81,8 +81,6 @@ export class DrawingsFacade {
     private estimatesApi: EstimatesApi
   ) {}
 
-  loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
-
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
@@ -98,12 +96,6 @@ export class DrawingsFacade {
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);
 
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
-
-  selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
-
-  selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
-
-  suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
@@ -200,8 +192,7 @@ export class DrawingsFacade {
       .select(drawingsQuery.getAllActiveDrawings)
       .pipe(take(1))
       .subscribe((allDrawings) => {
-        const loadDrawingsAction = loadDrawings({ estimateId });
-        this.store.dispatch(loadDrawingsAction);
+        this.store.dispatch(loadDrawings({ estimateId }));
 
         const previousEstimateId = allDrawings[0]?.estimateId;
 

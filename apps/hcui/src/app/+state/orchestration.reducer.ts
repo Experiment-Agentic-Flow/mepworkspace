@@ -26,11 +26,6 @@ export interface OrchestrationPartialState {
 
 export const initialState: OrchestrationState = {
   actionsWithFeatureFlag: [
-    {
-      flag: 'TruEst_MCAA_Labor',
-      action: MccaActions.authenticateMcaaTokenOnLogin(),
-      isExecuted: false,
-    },
   ],
 };
 

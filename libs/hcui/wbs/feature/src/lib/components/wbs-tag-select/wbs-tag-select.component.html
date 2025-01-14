@@ -43,7 +43,13 @@
       </button>
     </div>
   </ng-template>
+  <ng-template ng-label-tmp let-item="item">
+    <span #tooltipWbsTag class="preserve-whitespace tag-name" [innerHTML]="item.nodeName"></span>
+    <dx-tooltip [target]="tooltipWbsTag" position="bottom" [showEvent]="'mouseenter'" [hideEvent]="'mouseleave'">
+      <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
+    </dx-tooltip>
+  </ng-template>
   <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
-    <span [innerHTML]="item.nodeName"></span>
+    <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
   </ng-template>
 </ng-select>

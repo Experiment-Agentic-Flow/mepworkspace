@@ -1,15 +1,13 @@
 import { Component, DestroyRef, Injector, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AllJobsPageConfig } from './configuration/all-jobs-page-config';
@@ -33,11 +31,6 @@ import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config'
 })
 export class JobsComponent implements OnInit, CanComponentDeactivate {
   private readonly destroy: DestroyRef = inject(DestroyRef);
-  private isSelectedEstimateProjectDeleted = false;
-  private projectUnavailableDialog: {
-    afterClosed$: Observable<boolean>;
-  };
-  private navigateAway: Subject<boolean> = new Subject<boolean>();
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
@@ -48,20 +41,16 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
   hideEditEstimateButton: boolean;
-  isNewJob: boolean = false;
-  isOnManageEstimate = false;
 
-  isOnEditJob$ = new BehaviorSubject<boolean>(false);
+  isOnEditJob = this.livecountJobsFacade.isOnEditJob;
   isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private jobsPageConfig: JobsPageConfig,
+    private livecountJobsFacade: LivecountJobsFacade,
     private stateService: StateService,
     private estimatesApi: EstimatesApi,
-    private authenticateApi: AuthenticateApi,
-    private projectsApi: ProjectsApi,
-    private translocoService: TranslocoService,
-    private mepDialog: MepDialogService
+    private authenticateApi: AuthenticateApi
   ) {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
@@ -72,12 +61,6 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit(): void {
-    this.stateService.featureFlagData$.pipe(takeUntilDestroyed(this.destroy)).subscribe((featureFlagData) => {
-      if (featureFlagData.LC_AllJobsPage) {
-        this.jobsPageConfig.resetSelectedData();
-      }
-    });
-
     this.isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
 
     this.authenticateApi.userId$.pipe(take(1)).subscribe((userId) => {
@@ -102,9 +85,7 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
       this.estimatesApi.loadAllEstimatesInfo(null);
     }
 
-    this.isOnEditJob$.subscribe((isOnEdit) => (this.isOnManageEstimate = isOnEdit));
-
-    combineLatest([this.estimatesApi.selectedEstimate$, this.isOnEditJob$])
+    combineLatest([this.estimatesApi.selectedEstimate$, this.livecountJobsFacade.isOnEditJob$])
       .pipe(
         filter(([selectedEstimate, isEditJobClicked]) => !!selectedEstimate && isEditJobClicked),
         takeUntilDestroyed(this.destroy)
@@ -113,14 +94,6 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
         this.selectedEstimate = { ...estimate };
         this.isCreateJobPopUpVisible = true;
       });
-
-    combineLatest([this.projectsApi.deletedProjectsIds$, this.estimatesApi.selectedEstimateProjectId$])
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe(([deletedProjectsIds, selectedEstimateProjectId]) => {
-        if (deletedProjectsIds.includes(selectedEstimateProjectId) && !this.isOnManageEstimate) {
-          this.isSelectedEstimateProjectDeleted = true;
-        }
-      });
   }
 
   get isDataLoaded(): boolean {
@@ -128,15 +101,14 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
   }
 
   onCreateEstimate() {
-    this.isNewJob = true;
+    this.livecountJobsFacade.setIsOnEditJob(false);
     this.isCreateJobPopUpVisible = true;
   }
 
   onCloseCreateJobPopup() {
-    this.isNewJob = false;
     this.isCreateJobPopUpVisible = false;
     this.estimatesApi.clearSelectedEstimate();
-    this.isOnEditJob$.next(false);
+    this.livecountJobsFacade.setIsOnEditJob(false);
   }
 
   onCopyEstimate(estimate: Estimate) {
@@ -157,39 +129,10 @@ export class JobsComponent implements OnInit, CanComponentDeactivate {
 
   onEditEstimate(estimate: Estimate) {
     this.stateService.selectEstimate(estimate.id);
-    this.isOnEditJob$.next(true);
+    this.livecountJobsFacade.setIsOnEditJob(true);
   }
 
   canDeactivate(): boolean | Observable<boolean> {
-    if (this.isOnManageEstimate) {
-      return false;
-    }
-    if (!this.isSelectedEstimateProjectDeleted) {
-      return true;
-    }
-    if (this.isSelectedEstimateProjectDeleted) {
-      return this.showProjectUnavailableDialog().pipe(take(1));
-    }
-  }
-
-  private showProjectUnavailableDialog(): Observable<boolean> {
-    if (!this.projectUnavailableDialog) {
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate('mepEstimates.projectUnavailable.title'),
-        message: this.translocoService.translate('mepEstimates.projectUnavailable.message'),
-        primaryButtonText: this.translocoService.translate('mepEstimates.projectUnavailable.okButtonMessage'),
-        dialogWidth: '475px',
-        useInnerHTML: true,
-      });
-      this.projectUnavailableDialog = this.mepDialog.customDialog(dialogOptions);
-    }
-
-    this.projectUnavailableDialog.afterClosed$.subscribe(() => {
-      this.projectUnavailableDialog = null;
-      this.isSelectedEstimateProjectDeleted = false;
-      this.navigateAway.next(true);
-      this.navigateAway.complete();
-    });
-    return this.navigateAway.asObservable();
+    return !this.isOnEditJob();
   }
 }
