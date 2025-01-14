@@ -1,10 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import {
-  MepAuthenticateGuard,
-  SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
@@ -30,6 +27,8 @@ import { ContactUsFormComponent } from './components/contact-us/contact-us-form/
 import { LetterListPipe } from './pipes/letter-list.pipe';
 import { ConnectApplicationsComponent } from './components/connect-applications/connect-applications.component';
 import { ConnectApplicationsItemComponent } from './components/connect-applications/connect-applications-item/connect-applications-item.component';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ConnectApplicationsGuard } from './guards/connect-applications.guard';
 
 export const supportRoutes: Route[] = [
   {
@@ -40,7 +39,7 @@ export const supportRoutes: Route[] = [
       { path: 'contact-us', component: ContactUsComponent },
       {
         path: 'connect-applications',
-        canActivate: [MepAuthenticateGuard],
+        canActivate: [ConnectApplicationsGuard],
         component: ConnectApplicationsComponent,
       },
     ],
@@ -67,6 +66,7 @@ export const supportRoutes: Route[] = [
     DxSelectBoxModule,
     DxDropDownBoxModule,
     DxListModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   declarations: [
     SupportComponent,

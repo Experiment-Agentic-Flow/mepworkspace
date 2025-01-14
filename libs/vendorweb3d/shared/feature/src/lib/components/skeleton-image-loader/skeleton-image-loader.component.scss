@@ -1,11 +1,20 @@
 .skeleton-image-loader {
-  background-image: url('/assets/images/search/empty-image.png');
+
   background-size: cover;
   background-repeat: no-repeat;
+
+}
+
+.empty-image-loader {
+  background-image: url('/assets/images/search/empty-image.png');
   animation: pulse 1s infinite ease-in-out;
 }
 
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
+}
+
+.folder-structure-loader {
+  background-image: url('/assets/images/structure-files-loader.svg');
 }

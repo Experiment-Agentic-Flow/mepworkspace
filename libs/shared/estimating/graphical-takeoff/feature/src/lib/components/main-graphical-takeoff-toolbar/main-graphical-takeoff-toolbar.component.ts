@@ -3,17 +3,14 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { COMMAND, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
-import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -21,7 +18,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
-export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnDestroy {
+export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
@@ -43,7 +40,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }>();
   @Output() toolSelected = new EventEmitter<any>();
 
-  readonly drawingTools = this.toolsService.getDrawingTools();
   readonly debugTools = this.toolsService.getDebugTools();
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
@@ -79,23 +75,21 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.polar,
   ];
 
+  readonly drawingUtilitySettingsDataSource = [
+    this.toolbarButtonsConfig.drawingCompare,
+    this.toolbarButtonsConfig.renameCurrentDrawing,
+    this.toolbarButtonsConfig.measurementSummary,
+    this.toolbarButtonsConfig.downloadActiveDrawing,
+  ];
+
+  readonly unsubscribe$ = new Subject<void>();
+
   constructor(
-    drawingCompareApi: DrawingCompareApi,
-    private drawingsApi: DrawingsApi,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    toolsService: ToolsService
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private toolsService: ToolsService
   ) {
-    super(drawingCompareApi, false, sharedGraphicalTakeoffFacade, toolsService);
-
-    this.drawingsApi.renameContext$.pipe(takeUntilDestroyed()).subscribe((renameDrawingContext) => {
-      const renameDrawingTool = this.drawingTools.find((tool) => tool.command === COMMAND.renameCurrentDrawing);
-      if (renameDrawingTool) {
-        renameDrawingTool.state = renameDrawingContext !== 'none';
-      }
-    });
-
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
     });
@@ -122,14 +116,6 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
         }
       });
     });
-
-    effect(() => {
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.drawingCompare) {
-          tool.enabled = !this.takeoffEditingDisabled();
-        }
-      });
-    });
   }
 
   ngOnDestroy(): void {
@@ -145,7 +131,10 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
   }
 
   onCalibrateClicked() {
-    this.sharedGraphicalTakeoffFacade.setPendingCalibration({ drawingId: this.activeDrawing().id });
+    this.sharedGraphicalTakeoffFacade.setCanvasTool(
+      { name: scaleCalibrationToolName, pendingCalibration: { drawingId: this.activeDrawing().id, scale: undefined } },
+      false
+    );
   }
 
   openScaleSelector() {

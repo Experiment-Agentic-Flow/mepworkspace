@@ -3,9 +3,9 @@
 //     AfterViewInit, Renderer2
 // } from "@angular/core"
 
-// import { EventArgs } from "@grapecity/wijmo"
+// import { EventArgs } from "@mescius/wijmo"
 // import { Point } from "common/drawing/Point"
-// import { FlexGrid, GridPanel, Column, Row, GroupRow } from "@grapecity/wijmo.grid"
+// import { FlexGrid, GridPanel, Column, Row, GroupRow } from "@mescius/wijmo.grid"
 // import { GridOverlayComponent } from "common/grid/overlay/GridOverlayComponent"
 // import { OverlayBounds, GridPanelType } from "common/grid/overlay/GridOverlayUtilities"
 // import { WindowProvider } from "common/utilities/WindowProvider"
