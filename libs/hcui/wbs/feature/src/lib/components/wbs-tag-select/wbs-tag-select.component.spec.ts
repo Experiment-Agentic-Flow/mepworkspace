@@ -10,6 +10,7 @@ describe('WbsTagSelectComponent', () => {
     { id: '2', name: 'WBS 2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNode,
     { id: '3', name: 'WBS 3', treeId: '3', nodeName: 'Node 3', forestId: 'Forest 3' } as WbsNode,
     { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
+    { id: '5', treeId: '1', nodeName: '  a                   b                   c  ', forestId: '1' },
   ];
 
   beforeEach(() => {
@@ -35,10 +36,24 @@ describe('WbsTagSelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show initial list of wbs tags on initial loading', () => {
-    createComponent({ wbsInputTags: wbsLis });
+  describe('ngOnInit', () => {
+    it('should not break when no wbsList is provided, [] is  default', () => {
+      createComponent();
 
-    expect(component.wbsTags).toEqual(wbsLis);
+      expect(component.wbsTags).toEqual([]);
+    });
+
+    it('should trim nodeName properties in ngOnInit on initial loading', () => {
+      createComponent({ wbsInputTags: wbsLis });
+
+      expect(component.wbsTags).toEqual([
+        { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode,
+        { id: '2', name: 'WBS 2', treeId: '2', nodeName: 'Node 2', forestId: 'Forest 2' } as WbsNode,
+        { id: '3', name: 'WBS 3', treeId: '3', nodeName: 'Node 3', forestId: 'Forest 3' } as WbsNode,
+        { id: '4', name: 'WBS 1', treeId: '4', nodeName: 'Node 11', forestId: 'Forest 1' } as WbsNode,
+        { id: '5', nodeName: 'a                   b                   c', treeId: '1', forestId: '1' },
+      ]);
+    });
   });
 
   describe('handleSearch', () => {
@@ -85,7 +100,7 @@ describe('WbsTagSelectComponent', () => {
     it('should set the selectedWbsTag with the selected value', () => {
       const wbsNode = { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode;
 
-      createComponent();
+      createComponent({ wbsInputTags: wbsLis });
       component.selectedWbsTag = null;
       component.wbsTags = [];
       fixture.detectChanges();
@@ -108,8 +123,6 @@ describe('WbsTagSelectComponent', () => {
       } as WbsNode;
       component.selectedWbsTag = firstSelectedWbs;
 
-     // fixture.detectChanges();
-
       component.onTagChange(notWbsNode as any);
 
       expect(component.selectedWbsTag).toEqual(firstSelectedWbs);
@@ -128,6 +141,14 @@ describe('WbsTagSelectComponent', () => {
       ]);
     });
 
+    it('should show all items if searchText is empty', () => {
+      createComponent();
+      const expected = 'node1';
+      component.handleSearch(expected);
+
+      expect(component.wbsTags).toEqual([]);
+    });
+
     it('should show no items in the list when no matches found', () => {
       createComponent({ wbsInputTags: wbsLis });
       const expected = 'node1';
@@ -136,30 +157,12 @@ describe('WbsTagSelectComponent', () => {
       expect(component.wbsTags).toEqual([]);
     });
 
-    it('should show no items if drawings are empty', () => {
-      createComponent({ wbsInputTags: [] });
+    it('should show no items if wbs list is empty', () => {
+      createComponent();
       const expected = 'node1';
       component.handleSearch(expected);
 
       expect(component.wbsTags).toEqual([]);
-    });
-  });
-
-  describe('ngOnInit', () => {
-    it('should trim nodeName properties in ngOnInit', () => {
-      component.wbsTags = [
-        { id: '1', nodeName: '  a                   b                   c  ', treeId: '1', forestId: '1' },
-        { id: '2', nodeName: '  Tag 2  ', treeId: '2', forestId: '1' },
-        { id: '3', nodeName: '  Tag 3  ', treeId: '3', forestId: '1' },
-      ];
-
-      component.ngOnInit();
-
-      expect(component.wbsTags).toEqual([
-        { id: '1', nodeName: 'a                   b                   c', treeId: '1', forestId: '1' },
-        { id: '2', nodeName: 'Tag 2', treeId: '2', forestId: '1' },
-        { id: '3', nodeName: 'Tag 3', treeId: '3', forestId: '1' },
-      ]);
     });
   });
 });

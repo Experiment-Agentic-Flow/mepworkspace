@@ -4,7 +4,6 @@
   .ng-select-container {
     margin-bottom: 14px;
   }
-  }
 
   .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
     background-color: $col_blue_pale ;
@@ -19,13 +18,13 @@
   display: inline-block;
   max-width: 340px;
   overflow: hidden;
-  line-height: 27px;
-  height: 27px;
+  padding-top: 3px;
   text-overflow: ellipsis;
 }
 
 .drawing-select-filter {
   position: relative;
+
   input::placeholder {
     visibility: hidden;
   }
@@ -36,13 +35,13 @@
 
   & div.theme-input-icon {
     top: 7px;
-    left: 8px;
+    left: $spacing-02;
     color: $col_gray_5;
-    font-size: 20px;
+    font-size: $font-size-20;
   }
 }
 
 #btnClear {
   font-size: $font-size-16;
-  top: 8px;
+  top: $spacing-02;
 }
