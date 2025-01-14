@@ -1,9 +1,8 @@
-import { Component, OnInit, input, OnInit } from '@angular/core';
+import { Component, input, OnInit } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { DxTooltipModule } from 'devextreme-angular';import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
 
@@ -22,17 +21,16 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent implements OnInit implements OnInit {
-  readonly wbsInputTags = input<WbsNode[]>(undefined);
-  readonly noWbsTagsFoundText = input<string>(undefined);
+export class WbsTagSelectComponent implements OnInit {
+  readonly wbsInputTags = input<WbsNode[]>([]);
+  readonly noWbsTagsFoundText = input<string>('');
 
   selectedWbsTag: WbsNode;
   wbsTags: WbsNode[];
   searchText = '';
 
   ngOnInit(): void {
-    this.wbsTags = this.wbsInputTags();
-    this.wbsTags = this.wbsTags.map((tag) => ({
+    this.wbsTags = this.wbsInputTags().map((tag) => ({
       ...tag,
       nodeName: tag.nodeName.trim(),
     }));
