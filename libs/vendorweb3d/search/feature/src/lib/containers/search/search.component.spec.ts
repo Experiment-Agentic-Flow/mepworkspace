@@ -10,13 +10,14 @@ import {
   ProductsViewTypes,
   FILTERS_DATA_MOCK,
   FILTERS_TYPES,
-  GRID_COLUMN_COUNT_FOUR,
   MOCKED_SCHEDULE,
   Schedule,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
   DEFAULT_RECORD_COUNT,
+  PRODUCT_DETAILS_MOCK,
+  PRODUCT_MOCK,
   ProductDetails,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -26,6 +27,8 @@ import {
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 const SEARCH_KEY_MOCK = 'mock-search-key';
 
@@ -39,6 +42,8 @@ describe('SearchComponent', () => {
   let searchControlService: SearchControlService;
   let queryParamsService: QueryParamsService;
   let mockActivatedRoute: any;
+  let licenseFacade: LicenseFacade;
+  let authFacade: MepAuthenticateFacade;
 
   beforeEach(async () => {
     const selectSchedule$ = new Subject<Schedule>();
@@ -46,12 +51,15 @@ describe('SearchComponent', () => {
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
+      selectProductsWithFiles$: of(PRODUCT_MOCK),
+      selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
       toggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
       setFiltersState: jest.fn(),
       setGridColumnCount: jest.fn(),
+      removeSelectedProductsWithFiles: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
       gridColumnCount$: of(4),
       filtersData$: of(FILTERS_DATA_MOCK),
@@ -86,6 +94,14 @@ describe('SearchComponent', () => {
       select() {},
     };
 
+    const mockAuthFacade = {
+      isAuthenticated$: of(true),
+    };
+
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
+    };
+
     mockActivatedRoute = {
       queryParams: of({ mode: SearchViewModes.TreeView, path: MOCKED_SCHEDULE.path }),
     };
@@ -104,6 +120,8 @@ describe('SearchComponent', () => {
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useFactory: () => storeStub },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -116,10 +134,20 @@ describe('SearchComponent', () => {
     productFacade = TestBed.inject(Vendorweb3dProductFacade);
     searchControlService = TestBed.inject(SearchControlService);
     queryParamsService = TestBed.inject(QueryParamsService);
+    licenseFacade = TestBed.inject(LicenseFacade);
+    authFacade = TestBed.inject(MepAuthenticateFacade);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should check user authentication on initialization', () => {
+    component.ngOnInit();
+    expect(authFacade.isAuthenticated$).toBeDefined();
+    expect(component.hasExtendedAccess).toBe(true);
+    expect(licenseFacade.licenseCheckedOut$).toBeDefined();
+    expect(component.hasExtendedAccess).toBe(true);
   });
 
   it('should call list of methods on init', () => {
@@ -260,7 +288,7 @@ describe('SearchComponent', () => {
   it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
     jest.spyOn(component, 'showProductViewPopup');
     const product: VirtualProduct = VIRTUAL_PRODUCT_MOCK;
-    const productDetails: ProductDetails = VIRTUAL_PRODUCT_MOCK.data as ProductDetails;
+    const productDetails: ProductDetails = PRODUCT_DETAILS_MOCK as ProductDetails;
     component.productDetails$ = of({}, productDetails);
     component.fetchAndShowProductDetails(product);
     expect(productFacade.loadProductDetails).toHaveBeenCalledWith(VIRTUAL_PRODUCT_MOCK.data.id);
@@ -269,9 +297,44 @@ describe('SearchComponent', () => {
 
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView)
+    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
 
     component.toggleProductsView(ProductsViewTypes.ListView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView)
+    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
+  });
+
+  it('should call selectProductsWithFiles when event is true and not all items are selected', () => {
+    component.isAllItemsSelected = false;
+
+    component.handleCheckboxClick(true);
+
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(component.items);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
+  });
+
+  it('should call removeSelectedProductsWithFiles when event is false and all items are selected', () => {
+    component.isAllItemsSelected = true;
+
+    component.handleCheckboxClick(false);
+
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([]);
+    expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalled();
+  });
+
+  it('should set isAllItemsSelected to true when products.length equals items.length', () => {
+    searchFacade.selectProductsWithFiles$ = of([PRODUCT_MOCK]);
+    component.items = [PRODUCT_MOCK];
+
+    component.subscribeToProductSelection();
+
+    expect(component.isAllItemsSelected).toBe(true);
+  });
+
+  it('should set isAllItemsSelected to false when products.length does not equal items.length', () => {
+    searchFacade.selectProductsWithFiles$ = of([]);
+
+    component.subscribeToProductSelection();
+
+    expect(component.isAllItemsSelected).toBe(false);
   });
 });

@@ -104,3 +104,52 @@
     }
   }
 }
+
+.selected-items-count {
+  margin: 0;
+}
+
+.multi-download-container {
+  display: flex;
+  align-items: center;
+}
+
+.downloading-container {
+  display: flex;
+  align-items: center;
+  margin-left: 26px;
+}
+
+.downloading {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  color: $primary-prog-grey9;
+  line-height: 24px;
+  margin-right: 16px;
+}
+
+#small-indicator {
+  vertical-align: middle;
+  margin-right: 10px;
+  color: $primary-prog-grey9;
+}
+
+.btn {
+  height: 32px;
+  background: white;
+  color: $col_neutral_gray_10;
+  border: 1px solid $col_neutral_gray_10;
+  border-radius: 4px;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  line-height: 16px;
+  letter-spacing: 0.15px;
+
+  .dx-button-has-text {
+    .dx-button-content {
+      padding: 8px;
+    }
+  }
+}

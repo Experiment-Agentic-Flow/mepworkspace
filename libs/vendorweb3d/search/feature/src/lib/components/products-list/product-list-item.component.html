@@ -6,22 +6,26 @@
   (click)="handleProductClick(item)"
 >
   <div class="product-main-info-container" [style.height.px]="itemHeight">
-    <div class="chekbox-container">
-      <dx-check-box (onValueChanged)="handleCheckboxClick($event, item.data)"></dx-check-box>
+    <div *ngIf="hasExtendedAccess" class="chekbox-container">
+      <dx-check-box
+        [value]="item.data.selected"
+        (onValueChanged)="handleCheckboxClick($event, item.data)"
+      ></dx-check-box>
     </div>
     <div class="product-image">
       <ng-container *ngIf="item.data.image; else emptyImage">
-
         <ng-container *ngIf="!isProductImageLoaded">
           <mep-skeleton-image-loader width="72px" height="70px"></mep-skeleton-image-loader>
         </ng-container>
 
         <ng-container>
-          <img [src]="item.data.image"
-               appImageFallback="{{ DEFAULT_IMAGE }}"
-               alt="Product Image"
-               [ngClass]="{'hide-image': !isProductImageLoaded}"
-               (load)="isProductImageLoaded = true" />
+          <img
+            [src]="item.data.image"
+            appImageFallback="{{ DEFAULT_IMAGE }}"
+            alt="Product Image"
+            [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+            (load)="isProductImageLoaded = true"
+          />
         </ng-container>
       </ng-container>
 
@@ -59,7 +63,6 @@
       </ng-container>
     </div>
   </div>
-
 
   <div class="review">
     <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>

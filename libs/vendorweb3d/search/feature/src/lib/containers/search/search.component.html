@@ -28,19 +28,25 @@
         </div>
 
         <div class="result-and-view-controls" [style.width.px]="containerWidth">
-          <ng-container *ngIf="items.length">
+          <ng-container *ngIf="items.length && !areProductsLoading">
             <div class="multi-download-container">
-              <div *ngIf="hasSelectedSchedule" class="check-box-container">
-                <dx-check-box (onValueChanged)="handleCheckboxClick($event)"></dx-check-box>
-              </div>
+              <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
+                <mep-multi-select-checkbox
+                  class="check-box-container"
+                  [isChecked]="isAllItemsSelected"
+                  (checkboxChanged)="handleCheckboxClick($event)"
+                ></mep-multi-select-checkbox>
+              </ng-container>
 
               <ng-container *ngIf="!selectedProducts.length">
                 <p class="total-result-count">{{ totalResultCount }} results</p>
               </ng-container>
 
               <ng-container *ngIf="selectedProducts.length">
-                <p class="selected-items-count">{{ selectedProducts.length }} of {{ totalResultCount }} selected</p>
-                <mep-multi-download-toolbar [selectedProducts]="selectedProducts"></mep-multi-download-toolbar>
+                <mep-multi-download-toolbar
+                  [selectedProducts]="selectedProducts"
+                  [totalResultCount]="totalResultCount"
+                ></mep-multi-download-toolbar>
               </ng-container>
             </div>
 
@@ -70,6 +76,7 @@
           [searchKey]="searchKey"
           [issetPages]="issetPages"
           [transformedFilters]="transformedFilters"
+          [selectedProducts]="selectedProducts"
           (loadProducts)="onLoadNextProducts()"
           (productClicked)="fetchAndShowProductDetails($event)"
         ></mep-products-view>

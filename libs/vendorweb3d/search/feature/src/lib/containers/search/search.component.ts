@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { filter, Observable, skip, Subject, takeUntil, take } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
@@ -29,6 +29,8 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-search',
@@ -58,8 +60,10 @@ export class SearchComponent implements OnInit {
   items: Product[] = [];
   filtersData: Filters;
   selectedProducts: Product[];
+  isAllItemsSelected: boolean;
   hasSelectedSchedule: boolean;
-  productDetails$: Observable<ProductDetails>;
+  hasExtendedAccess: boolean;
+  productDetails$: Observable<any>;
   areProductDetailsLoading$: Observable<boolean>;
   productDetailsLoadingError$: Observable<any>;
 
@@ -77,7 +81,9 @@ export class SearchComponent implements OnInit {
     private searchControlService: SearchControlService,
     private queryParamsService: QueryParamsService,
     private route: ActivatedRoute,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private licenseFacade: LicenseFacade,
+    private authenticateFacade: MepAuthenticateFacade
   ) {}
 
   ngOnInit() {
@@ -93,6 +99,7 @@ export class SearchComponent implements OnInit {
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
+    this.checkUserAccess();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -160,18 +167,14 @@ export class SearchComponent implements OnInit {
   }
 
   subscribeToSchedule(): void {
-    this.searchFacade.selectSchedule$
-      .pipe(
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe((selectedSchedule: Schedule) => {
-        this.hasSelectedSchedule = !!selectedSchedule;
-        if(!!selectedSchedule) {
-          const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-          this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
-          this.runScheduleFilter(selectedSchedule.schedulePath);
-        }
-      });
+    this.searchFacade.selectSchedule$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSchedule: Schedule) => {
+      this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
+      if (this.hasSelectedSchedule) {
+        const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
+        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
+        this.runScheduleFilter(selectedSchedule.schedulePath);
+      }
+    });
   }
 
   subscribeToGridColumnCount(): void {
@@ -184,13 +187,17 @@ export class SearchComponent implements OnInit {
 
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
-      console.log(products)
+      this.isAllItemsSelected = !!products.length && products.length === this.items.length;
       this.selectedProducts = products;
     });
   }
 
-  handleCheckboxClick(event): void {
-      console.log( this.items)
+  handleCheckboxClick(event: boolean): void {
+    if (event && !this.isAllItemsSelected) {
+      this.searchFacade.selectProductsWithFiles(this.items);
+    } else if (!event && this.isAllItemsSelected) {
+      this.searchFacade.removeSelectedProductsWithFiles(this.items.map((item) => item.id));
+    }
   }
 
   runScheduleFilter(path: string): void {
@@ -325,5 +332,13 @@ export class SearchComponent implements OnInit {
   private getColumnCount(): void {
     this.columnsCount =
       this.productsViewType === this.productsViewTypes.GridView ? this.gridColumnCount : this.listColumnCount;
+  }
+
+  private checkUserAccess(): void {
+    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
+        this.hasExtendedAccess = isAuthenticated && hasLicense;
+      });
   }
 }

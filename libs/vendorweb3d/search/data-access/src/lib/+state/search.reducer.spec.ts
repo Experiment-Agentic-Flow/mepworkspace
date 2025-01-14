@@ -12,7 +12,6 @@ import {
   MOCK_TREE_DATA_RESPONSE,
   TreeNode,
   FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
@@ -96,7 +95,7 @@ describe('Search Reducer', () => {
 
       const result = searchReducer(initialState, action);
 
-      expect(result.selectedSchedule).toEqual(null);
+      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '' });
     });
   });
 
