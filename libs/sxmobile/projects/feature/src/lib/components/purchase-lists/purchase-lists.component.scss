@@ -1,3 +1,5 @@
+@import 'trimbleThemes/theme.scss';
+
 $project-details-xs-height: 203px;
 $project-details-md-height: 180px;
 $project-details-margin: 20px;
@@ -5,7 +7,7 @@ $navbar-height: 56px;
 
 .breadcrumbs-container {
   padding: 24px 24px 0;
-  background-color: #fff;
+  background-color: $col_neutral_white;
 }
 
 .project-details-container {
@@ -36,7 +38,6 @@ mep-purchase-list-item {
 }
 
 .no-data-text {
-  color: #6a6e79;
   margin-top: 65px;
 
   @media screen and (max-width: 767px) {

@@ -174,7 +174,7 @@ body {
   border-radius: 8px !important;
   height: initial !important;
   background: #fff;
-  box-shadow: 0 0 2px 0 rgba(54, 53, 69, 0.3);
+  box-shadow: none !important;
 }
 
 .non-body {
@@ -186,6 +186,18 @@ body {
 
   .item-name {
     word-break: break-word;
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    margin-bottom: 0;
+  }
+
+  .item-description-container {
+    font-size: $font-size-10;
+    font-weight: $font-weight-bold;
+    line-height: 15px;
+    letter-spacing: 0.05px;
   }
 }
 
@@ -195,7 +207,6 @@ body {
 }
 
 .item-description {
-  font-size: 14px;
   line-height: 24px;
   color: #6a6e79;
 
@@ -281,3 +292,22 @@ button#userSettings {
     }
  }
 
+.page-container {
+  padding: 16px;
+}
+
+.page-title {
+  font-family: $sans-serif;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+.no-data-text {
+  color: $col_gray_6;
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  line-height: 18px;
+  letter-spacing: 0.15px;
+}
