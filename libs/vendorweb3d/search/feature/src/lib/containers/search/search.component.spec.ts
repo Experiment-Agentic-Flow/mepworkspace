@@ -95,7 +95,7 @@ describe('SearchComponent', () => {
     };
 
     const mockAuthFacade = {
-      isAuthenticated$: of(true),
+      validAuthentication$: of(true),
     };
 
     const mockLicenseFacade = {
@@ -144,7 +144,7 @@ describe('SearchComponent', () => {
 
   it('should check user authentication on initialization', () => {
     component.ngOnInit();
-    expect(authFacade.isAuthenticated$).toBeDefined();
+    expect(authFacade.validAuthentication$).toBeDefined();
     expect(component.hasExtendedAccess).toBe(true);
     expect(licenseFacade.licenseCheckedOut$).toBeDefined();
     expect(component.hasExtendedAccess).toBe(true);
