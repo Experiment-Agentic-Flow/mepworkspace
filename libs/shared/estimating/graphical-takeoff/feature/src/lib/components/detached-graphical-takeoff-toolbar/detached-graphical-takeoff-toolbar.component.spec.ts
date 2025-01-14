@@ -1,94 +1,41 @@
-import { signal, SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  CanvasCommand,
-  CanvasTool,
-  COMMAND,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { ToolsService } from '../../services/tools.service';
-import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let drawingCompareApi: DrawingCompareApi;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let toolsService: ToolsService;
-  let modeTools: CanvasCommand[];
+  let toolbarButtonsConfig: ToolbarButtonsConfig;
+  let stateService: StateService;
 
   beforeEach(async () => {
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      get drawingCompareMode() {
-        return signal(false);
-      },
-    });
+    toolbarButtonsConfig = {
+      pointText: {},
+      crosshair: {},
+      polar: {},
+      polygon: {},
+      rectangle: {},
+      circle: {},
+      note: {},
+      arrow: {},
+      lineHighlighter: {},
+      freehandHighlighter: {},
+      dimension: {},
+      lengthTakeoff: {},
+      manualCountTakeoff: {},
+      areaTakeoff: {},
+      image: {},
+    } as ToolbarButtonsConfig;
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get pointText() {
-        return signal(false);
-      },
-      get isCrossHairEnabled() {
-        return signal(false);
-      },
-      get polarMode() {
-        return signal(false);
-      },
-      get canvasTool() {
-        return signal({} as CanvasTool);
-      },
-    });
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    modeTools = [
-      {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePointText,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        name: 'pointText',
-        state: false,
-        enabled: true,
-        active: false,
-      } as CanvasCommand,
-      {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleCrosshair,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        name: 'Crosshair Tools',
-        state: false,
-        enabled: true,
-        active: false,
-      } as CanvasCommand,
-      {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePolar,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        name: 'polarMode',
-        state: false,
-        enabled: true,
-        active: false,
-      } as CanvasCommand,
-    ];
-
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-    (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
-    (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
-    (toolsService.getModeTools as jest.Mock).mockReturnValue(modeTools);
-    (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
+    stateService = {
+      enableAreaTool$: of(true),
+      enableTrimbleConnectProjects$: of(true),
+    } as StateService;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -101,11 +48,10 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
           },
         }),
       ],
-      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
+      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(ToolbarButtonsComponent)],
       providers: [
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: ToolsService, useValue: toolsService },
+        { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -123,67 +69,61 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       expect(createComponent()).toBeTruthy();
     });
 
-    it('should have detached takeoff tools', () => {
+    it('should initialize modeButtonsDataSource correctly', () => {
       createComponent();
-      expect(component.takeoffTools).toContainEqual({ id: 'takeoffToolId' } as CanvasCommand);
-      expect(toolsService.getTakeoffTools).toHaveBeenCalledWith(true);
+      expect(component.modeButtonsDataSource).toEqual([
+        toolbarButtonsConfig.pointText,
+        toolbarButtonsConfig.crosshair,
+        toolbarButtonsConfig.polar,
+      ]);
     });
 
-    it('should have detached non-takeoff tools', () => {
+    it('should initialize nonTakeoffButtonsDataSource correctly', () => {
       createComponent();
-      expect(component.nonTakeoffTools).toContainEqual({ id: 'nonTakeoffToolId' } as CanvasCommand);
-      expect(toolsService.getNonTakeoffTools).toHaveBeenCalledWith(true);
+      expect(component.nonTakeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.polygon,
+        toolbarButtonsConfig.rectangle,
+        toolbarButtonsConfig.circle,
+        toolbarButtonsConfig.note,
+        toolbarButtonsConfig.arrow,
+        toolbarButtonsConfig.lineHighlighter,
+        toolbarButtonsConfig.freehandHighlighter,
+        toolbarButtonsConfig.dimension,
+        toolbarButtonsConfig.image,
+      ]);
     });
 
-    it('should have detached mode tools', () => {
+    it('should initialize takeoffButtonsDataSource correctly', () => {
       createComponent();
-      expect(component.modeTools).toEqual(modeTools);
-      expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.areaTakeoff,
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
     });
 
-    it('should change the state for pointTextTool', () => {
-      const isPointTextActive = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockImplementation(isPointTextActive);
-
+    it('should not include areaTakeoff button when enableAreaTool FF is disabled', () => {
+      stateService.enableAreaTool$ = of(false);
       createComponent();
-
-      const pointTextTool = component.modeTools.find((tool) => tool.command === COMMAND.togglePointText);
-      expect(pointTextTool.state).toEqual(false);
-
-      isPointTextActive.set(true);
-      fixture.detectChanges();
-
-      expect(pointTextTool.state).toEqual(true);
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
     });
 
-    it('should change the state for isCrossHairEnabled', () => {
-      const isCrossHairEnabled = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isCrossHairEnabled').mockImplementation(isCrossHairEnabled);
-
+    it('should not include image button when enableImageTool  is disabled', () => {
+      stateService.enableTrimbleConnectProjects$ = of(false);
       createComponent();
-
-      const crosshairTool = component.modeTools.find((tool) => tool.command === COMMAND.toggleCrosshair);
-      expect(crosshairTool.state).toEqual(false);
-
-      isCrossHairEnabled.set(true);
-      fixture.detectChanges();
-
-      expect(crosshairTool.state).toEqual(true);
-    });
-
-    it('should change the state for polarTool', () => {
-      const polarMode = signal(false);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockImplementation(polarMode);
-
-      createComponent();
-
-      const polarTool = component.modeTools.find((tool) => tool.command === COMMAND.togglePolar);
-      expect(polarTool.state).toEqual(false);
-
-      polarMode.set(true);
-      fixture.detectChanges();
-
-      expect(polarTool.state).toEqual(true);
+      expect(component.nonTakeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.polygon,
+        toolbarButtonsConfig.rectangle,
+        toolbarButtonsConfig.circle,
+        toolbarButtonsConfig.note,
+        toolbarButtonsConfig.arrow,
+        toolbarButtonsConfig.lineHighlighter,
+        toolbarButtonsConfig.freehandHighlighter,
+        toolbarButtonsConfig.dimension,
+      ]);
     });
   });
 
@@ -195,82 +135,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       component.ngOnDestroy();
 
       expect(unsubscribeSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('ngOnChanges', () => {
-    it('should enable dimension tools when scale is not isometric', () => {
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-      const drawing: Drawing = {
-        scale: {
-          scaleType: ScaleType.Imperial,
-        } as Scale,
-      } as Drawing;
-
-      const changes: SimpleChanges = {
-        selectedDrawing: new SimpleChange(null, drawing, false),
-      };
-
-      createComponent().ngOnChanges(changes);
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeTrue();
-    });
-
-    it('should disable dimension tool when scale is isometric', () => {
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-
-      const drawing: Drawing = {
-        scale: {
-          scaleType: ScaleType.NoScale,
-        } as Scale,
-      } as Drawing;
-
-      const changes: SimpleChanges = {
-        selectedDrawing: new SimpleChange(null, drawing, false),
-      };
-
-      createComponent().ngOnChanges(changes);
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
-
-    it('should disable dimension tool when scale is not set', () => {
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-
-      const drawing: Drawing = {} as Drawing;
-      const changes: SimpleChanges = {
-        selectedDrawing: new SimpleChange(null, drawing, false),
-      };
-
-      createComponent().ngOnChanges(changes);
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
-  });
-
-  describe('onToolSelected()', () => {
-    it('should emit toolSelected', () => {
-      createComponent();
-
-      const toolSelectedSpy = jest.spyOn(component.toolSelected, 'emit');
-
-      const canvasCommand: CanvasCommand = { id: 'canvasCommandId' } as CanvasCommand;
-
-      component.onToolSelected(canvasCommand);
-
-      expect(toolSelectedSpy).toHaveBeenCalledWith(canvasCommand);
     });
   });
 });
