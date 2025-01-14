@@ -52,7 +52,7 @@ describe('ProductPopupComponent', () => {
       addDownloads: jest.fn(),
     };
     const mockAuthFacade = {
-      isAuthenticated$: of(true),
+      validAuthentication$: of(true),
     };
     const mockLicenseFacade = {
       licenseCheckedOut$: of(true),
@@ -116,7 +116,7 @@ describe('ProductPopupComponent', () => {
 
     it('should check user authentication on initialization', () => {
       component.ngOnInit();
-      expect(authFacade.isAuthenticated$).toBeDefined();
+      expect(authFacade.validAuthentication$).toBeDefined();
       expect(component.hasExtendedAccess).toBe(true);
       expect(licenseFacade.licenseCheckedOut$).toBeDefined();
       expect(component.hasExtendedAccess).toBe(true);
@@ -236,16 +236,16 @@ describe('ProductPopupComponent', () => {
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
     });
-  
+
     it('should initiate file download and call hideRoutePopupResolver', () => {
       component.hasExtendedAccess = true;
       const spy = jest.spyOn(component, 'hideRoutePopupResolver');
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
-  
+
       component.initiateFileDownload();
       acceptedGuestTerms$.next(false);
-  
+
       expect(spy).toHaveBeenCalled();
     });
   });
@@ -289,8 +289,6 @@ describe('ProductPopupComponent', () => {
       expect(component.showToastNotification).toBe(true);
     });
   });
-
-
 
   it('should call switchPopup and setData with correct parameters', () => {
     component['switchPopups']();
