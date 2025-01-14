@@ -16,9 +16,6 @@ export class FeatureFlagsFacade {
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense ?? false));
   featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems ?? false));
-  featureCalculationsStateMachine$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_Calculations_State_Machine ?? false)
-  );
 
 
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) {}

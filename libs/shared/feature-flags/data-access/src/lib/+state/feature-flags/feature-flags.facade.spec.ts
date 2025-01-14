@@ -126,22 +126,4 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([testCase.expectedResult]);
     });
   });
-
-  [
-    { featureFlagData: { TruEst_Calculations_State_Machine: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureCalculationsStateMachine$ should return TruEst_Calculations_State_Machine FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureCalculationsStateMachine$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
 });
