@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -29,6 +30,7 @@ describe('ToolbarButtonsConfig', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
+  let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
@@ -49,6 +51,10 @@ describe('ToolbarButtonsConfig', () => {
       drawingCompareMode$: EMPTY,
     });
     spyOnAllFunctions(drawingCompareApi);
+
+    detachedWindowService = MockService(DetachedWindowService, {
+      isThisWindowDetached: jest.fn(),
+    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isDigitalDrawingLoaded$: of(false),
@@ -85,6 +91,7 @@ describe('ToolbarButtonsConfig', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: DetachedWindowService, useValue: detachedWindowService },
       ],
     });
   });
@@ -356,6 +363,15 @@ describe('ToolbarButtonsConfig', () => {
       expect(await firstValueFrom(config.areaTakeoff.isDisabled$)).toBeTrue();
     });
 
+    it('should disabled when scale is Isometric and detached window', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+      detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.areaTakeoff.isDisabled$)).toBeTrue();
+    });
+
     it('should disable when autocountContext is ReviewingOnDrawing', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
@@ -436,6 +452,15 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should disable when isDigitalDrawingLoaded is true', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.lengthTakeoff.isDisabled$)).toBeTrue();
+    });
+
+    it('should disabled when scale is Isometric and detached window', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+      detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.lengthTakeoff.isDisabled$)).toBeTrue();
@@ -549,6 +574,15 @@ describe('ToolbarButtonsConfig', () => {
     it('should disabled when loadedDrawingScale is not set', async () => {
       sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       drawingsApi.activeDrawingScale$ = of(undefined);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+      expect(await firstValueFrom(config.manualCountTakeoff.isDisabled$)).toBeTrue();
+    });
+
+    it('should disabled when scale is Isometric and detached window', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ scaleType: ScaleType.NoScale } as Scale);
+      detachedWindowService.isThisWindowDetached = jest.fn().mockReturnValue(true);
 
       const config = TestBed.inject(ToolbarButtonsConfig);
       expect(await firstValueFrom(config.manualCountTakeoff.isDisabled$)).toBeTrue();

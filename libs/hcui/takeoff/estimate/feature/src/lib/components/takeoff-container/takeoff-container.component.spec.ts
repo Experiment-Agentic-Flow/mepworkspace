@@ -43,7 +43,6 @@ describe('TakeoffContainerComponent', () => {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(),
       selectedEstimate$: of({} as Estimate),
-      featureRecommendedTakeoff$: EMPTY,
     });
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
@@ -169,7 +168,8 @@ describe('TakeoffContainerComponent', () => {
         { industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false },
       ].forEach((testCase) => {
         it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
-          stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.showRecommendedTakeoff));
           stateService.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
           createComponent();
 

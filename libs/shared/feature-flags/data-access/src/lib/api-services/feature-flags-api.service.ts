@@ -21,7 +21,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
 
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
-  featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
 
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;

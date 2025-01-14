@@ -201,98 +201,11 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.SelectDrawingFromDuplicatePanelList(drawing, 2);
     }
 
-    public void VerifyMultipleDuplicateRowsWithEditedCountAndWbs(List<EstimateLineItemData> auditTrailDataList)
+    public void VerifyMultipleDuplicateRows(List<EstimateLineItemData> auditTrailDataList)
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
       {
-        Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-        Assert.Equal(auditTrailDataList[index].Area, _auditTrailPage.ReturnTextForArea(index));
-        Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-        Assert.Equal(auditTrailDataList[index].Count, _auditTrailPage.ReturnTextForCount(index));
-        Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
-        Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-        Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-        Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
-      }
-    }
-
-    public void VerifyMultipleDuplicateRowsWithEditedLengthAndCount(List<EstimateLineItemData> auditTrailDataList)
-    {
-      for (int index = 0; index < auditTrailDataList.Count; index++)
-      {
-        Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-        Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-        Assert.Equal(auditTrailDataList[index].Length, _auditTrailPage.ReturnTextForLength(index));
-        Assert.Equal(auditTrailDataList[index].Count, _auditTrailPage.ReturnTextForCount(index));
-        Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
-        Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-        Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-        Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
-      }
-    }
-
-    public void VerifyMultipleDuplicateRowsWithEditedLengthAndDrawing(List<EstimateLineItemData> auditTrailDataList)
-    {
-      for (int index = 0; index < auditTrailDataList.Count; index++)
-      {
-        Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-        Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-        Assert.Equal(auditTrailDataList[index].Length, _auditTrailPage.ReturnTextForLength(index));
-        Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
-        Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-        Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-        Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
-      }
-    }
-
-    public void VerifyMultipleDuplicateRows(List<EstimateLineItemData> auditTrailDataList, List<string> propertiesToVerify)
-    {
-      for (int index = 0; index < auditTrailDataList.Count; index++)
-      {
-        if (propertiesToVerify.Contains("ItemDescription"))
-        {
-          Assert.Equal(auditTrailDataList[index].ItemDescription, _auditTrailPage.ReturnTextForItemDescription(index));
-        }
-
-        if (propertiesToVerify.Contains("Area"))
-        {
-          Assert.Equal(auditTrailDataList[index].Area, _auditTrailPage.ReturnTextForArea(index));
-        }
-
-        if (propertiesToVerify.Contains("Drawing"))
-        {
-          Assert.Equal(auditTrailDataList[index].Drawing, _auditTrailPage.ReturnTextForDrawing(index));
-        }
-
-        if (propertiesToVerify.Contains("Count"))
-        {
-          Assert.Equal(auditTrailDataList[index].Count, _auditTrailPage.ReturnTextForCount(index));
-        }
-
-        if (propertiesToVerify.Contains("Length"))
-        {
-          Assert.Equal(auditTrailDataList[index].Length, _auditTrailPage.ReturnTextForLength(index));
-        }
-
-        if (propertiesToVerify.Contains("Price"))
-        {
-          Assert.Equal(auditTrailDataList[index].Price, _auditTrailPage.ReturnTextForPrice(index));
-        }
-
-        if (propertiesToVerify.Contains("Labor"))
-        {
-          Assert.Equal(auditTrailDataList[index].Labor, _auditTrailPage.ReturnTextForLaborHrs(index));
-        }
-
-        if (propertiesToVerify.Contains("TotalPrice"))
-        {
-          Assert.Equal(auditTrailDataList[index].TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
-        }
-
-        if (propertiesToVerify.Contains("TotalLabor"))
-        {
-          Assert.Equal(auditTrailDataList[index].TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
-        }
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index],index);
       }
     }
 
