@@ -1,10 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
+import { Component, Input, OnInit, Signal } from '@angular/core';
 import { filter, map, startWith } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { FormArray, FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';
 import { FieldsService } from '../../services/fields.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../hvac-flags';
 
 @Component({
   selector: 'mep-hvac-dimensions-tab',
@@ -21,11 +22,14 @@ export class HvacDimensionsTabComponent implements OnInit{
   rows: FormArray;
   errors$: Observable<string[]>;
 
-  isDynamicFormsEnabled$: Observable<boolean>;
   dynamicFormfields: FormlyFieldConfig[];
+  readonly isDynamicFormsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Hvac_Dynamic_Forms);
   
-  constructor(private stateService: TakeoffHvacFeatureStateServiceInterface, private formBuilder: FormBuilder, private fieldsService: FieldsService ) { 
-    this.isDynamicFormsEnabled$ = this.stateService.featureHvacDynamicForms$;
+  constructor(
+    private formBuilder: FormBuilder, 
+    private fieldsService: FieldsService,
+    private featureFlagsApi: FeatureFlagsApi 
+  ) { 
     this.dynamicFormfields = this.fieldsService.getFields();
   }
 

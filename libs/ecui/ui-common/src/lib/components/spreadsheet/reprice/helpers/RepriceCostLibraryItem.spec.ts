@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { NotifyCollectionChangedEventArgs } from '@grapecity/wijmo';
+import { NotifyCollectionChangedEventArgs } from '@mescius/wijmo';
 import {
   Cost,
   CostCenterDto,
