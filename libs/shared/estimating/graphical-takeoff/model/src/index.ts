@@ -4,6 +4,7 @@ export * from './lib/canvas-command.model';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
 export * from './lib/canvas-tool-source';
+export * from './lib/canvas-tooltip-info';
 export * from './lib/canvasCommand';
 export * from './lib/drawing-view-port';
 export * from './lib/enums/canvas-mode.enum';
