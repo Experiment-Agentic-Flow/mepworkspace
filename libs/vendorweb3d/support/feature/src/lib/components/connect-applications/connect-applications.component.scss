@@ -85,6 +85,14 @@
       }
     }
   }
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+      width: 96px !important;
+      height: 96px !important;
+    }
+  }
 }
 
 :host ::ng-deep {
