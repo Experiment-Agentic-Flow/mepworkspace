@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -8,7 +8,6 @@ import { filter, take } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-drawing-compare-setup-container',
@@ -35,8 +34,7 @@ export class DrawingCompareSetupContainerComponent {
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
 
-  readonly DrawingCompareContextType = DrawingCompareContextType;
-  readonly drawingCompareMode = this.drawingCompareFacade.activeContext;
+  readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
   readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
 
   constructor(
@@ -122,9 +120,8 @@ export class DrawingCompareSetupContainerComponent {
         revisedDrawing: revisedDrawing,
         realignMode: true,
       };
-      this.drawingCompareFacade.setDrawingCompareConfig(drawingCompareConfig);
+      this.drawingCompareFacade.drawingCompareActivated(drawingCompareConfig);
       this.activateDrawingCompareMode.emit();
-      this.drawingCompareFacade.setDrawingCompareAlignmentMode(DrawingCompareContextType.AlignmentRealign);
     }
   }
 
@@ -149,9 +146,8 @@ export class DrawingCompareSetupContainerComponent {
         revisedDrawing: this.revisedDrawingForCompare,
         realignMode: false,
       };
-      this.drawingCompareFacade.setDrawingCompareConfig(drawingCompareConfig);
+      this.drawingCompareFacade.drawingCompareActivated(drawingCompareConfig);
       this.activateDrawingCompareMode.emit();
-      this.drawingCompareFacade.setDrawingCompareAlignmentMode(DrawingCompareContextType.AlignmentAuto);
     }
   }
 }

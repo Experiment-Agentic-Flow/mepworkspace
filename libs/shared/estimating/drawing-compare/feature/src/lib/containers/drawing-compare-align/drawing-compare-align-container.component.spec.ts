@@ -8,7 +8,7 @@ import {
   DrawingCompareConfig,
   DrawingCompareMode,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareContextType, ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
@@ -130,7 +130,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         revisedDrawing: {id: 'id2'} as Drawing,
         realignMode: false
       }),
-      setDrawingCompareAlignmentMode() {},
+      drawingCompareDeactivated() {},
       setRealignDrawingOverlay() {},
     });
 
@@ -922,12 +922,9 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
   describe('onActivateManualAlignMode()', () => {
     it('should reset manual alignment values', () => {
-      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      jest.spyOn(drawingCompareFacade, 'setDrawingCompareAlignmentMode')
       createComponent();
       component.onActivateManualAlignMode();
 
-      expect(drawingCompareFacade.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.AlignmentManual);
       expect(component.isInManualAlignMode()).toBe(true);
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep1Annotations).toEqual([]);
@@ -988,6 +985,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should deactivate drawing compare by calling deactivateDrawingCompareMode()', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       jest.spyOn(drawingCompareFacade, 'setRealignDrawingOverlay');
+      jest.spyOn(drawingCompareFacade, 'drawingCompareDeactivated');
 
       createComponent();
       const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
@@ -996,6 +994,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       expect(deactivateSpy).toHaveBeenCalledWith(null);
       expect(drawingCompareFacade.setRealignDrawingOverlay).toHaveBeenCalledWith(null);
+      expect(drawingCompareFacade.drawingCompareDeactivated).toHaveBeenCalled();
     });
   });
 
@@ -1015,7 +1014,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       jest.spyOn(canvasManager, 'resetDrawingCompare');
-      jest.spyOn(drawingCompareFacade, 'setDrawingCompareAlignmentMode');
       const drawingConfig = {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
@@ -1039,7 +1037,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       component.cancelManualAlignMode();
 
       expect(component.automaticallyAlignDrawings).toHaveBeenCalled();
-      expect(drawingCompareFacade.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.AlignmentAuto);
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
       expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();

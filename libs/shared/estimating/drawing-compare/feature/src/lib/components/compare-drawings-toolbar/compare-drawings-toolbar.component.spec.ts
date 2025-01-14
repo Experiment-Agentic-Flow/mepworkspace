@@ -27,7 +27,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       revisedDrawing: {id: 'id2'} as Drawing,
       realignMode: false
     }),
-    setDrawingCompareAlignmentMode() {},
     setRealignDrawingOverlay() {},
   });
 

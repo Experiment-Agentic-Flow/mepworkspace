@@ -9,7 +9,7 @@
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"
 >
-  <ng-container *ngIf="(drawingCompareMode().type === DrawingCompareContextType.None) || (drawingCompareMode().type === DrawingCompareContextType.Setup)">
+  <ng-container *ngIf="!isDrawingCompareMode">
     <as-split direction="vertical" [useTransition]="true" [disabled]="isSplitDisabled" (dragEnd)="onDragEnd($event)">
       <as-split-area
         id="takeoffCanvasSplitArea"
@@ -64,7 +64,7 @@
     </as-split>
   </ng-container>
 
-  <ng-container *ngIf="(drawingCompareMode().type !== DrawingCompareContextType.None) && (drawingCompareMode().type !== DrawingCompareContextType.Setup)">
+  <ng-container *ngIf="isDrawingCompareMode">
     <mep-drawing-compare-align-container
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"

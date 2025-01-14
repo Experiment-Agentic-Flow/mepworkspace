@@ -4,7 +4,6 @@ import * as DrawingCompareSelectors from './drawing-compare.selectors';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { DrawingCompareFacade } from './drawing-compare.facade';
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -68,20 +67,6 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
-  describe('setDrawingCompareAlignmentMode', () => {
-    it('should dispatch set drawing compare alignment mode action', () => {
-      const store = TestBed.inject(MockStore);
-      const subject = TestBed.inject(DrawingCompareFacade);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-      const drawingCompareContextType = DrawingCompareContextType.None;
-
-      subject.setDrawingCompareAlignmentMode(drawingCompareContextType);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.setDrawingCompareAlignmentMode({ drawingCompareContextType: drawingCompareContextType }));
-    });
-  });
-
   describe('setDrawingCompareMode', () => {
     it('should dispatch set drawing compare mode action', () => {
       const store = TestBed.inject(MockStore);
@@ -94,8 +79,8 @@ describe('DrawingCompareFacade', () => {
     });
   });
 
-  describe('setDrawingCompareConfig', () => {
-    it('should dispatch set drawing compare config action', () => {
+  describe('drawingCompareActivated', () => {
+    it('should dispatch drawing compare activated action', () => {
       const store = TestBed.inject(MockStore);
       const subject = TestBed.inject(DrawingCompareFacade);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -106,9 +91,21 @@ describe('DrawingCompareFacade', () => {
         realignMode: true
       }
 
-      subject.setDrawingCompareConfig(drawingCompareConfig);
+      subject.drawingCompareActivated(drawingCompareConfig);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.setDrawingCompareConfig({ drawingCompareConfig: drawingCompareConfig }));
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.drawingCompareActivated({ drawingCompareConfig: drawingCompareConfig }));
+    });
+  });
+
+  describe('drawingCompareDeactivated', () => {
+    it('should dispatch drawing compare deactivated action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.drawingCompareDeactivated();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.drawingCompareDeactivated());
     });
   });
 

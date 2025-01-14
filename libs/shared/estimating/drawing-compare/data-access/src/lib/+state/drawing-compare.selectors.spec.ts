@@ -1,4 +1,3 @@
-import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { initialDrawingCompareState } from './drawing-compare.reducer';
 import * as DrawingCompareSelectors from './drawing-compare.selectors';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
@@ -24,24 +23,6 @@ describe('DrawingCompare Selectors', () => {
       };
 
       expect(result).toEqual(expected);
-    });
-  });
-
-  describe('getActiveContext()', () => {
-    it('should return the current activeContext state', () => {
-      state.drawingCompare.activeContext = { type: DrawingCompareContextType.None };
-      const result = DrawingCompareSelectors.getActiveContext(state);
-      expect(result).toEqual({ type: DrawingCompareContextType.None });
-
-      const state2 = {
-        drawingCompare: {
-          ...initialDrawingCompareState,
-          activeContext: { type: DrawingCompareContextType.Setup },
-        },
-      };
-
-      const result2 = DrawingCompareSelectors.getActiveContext(state2);
-      expect(result2).toEqual({ type: DrawingCompareContextType.Setup });
     });
   });
 

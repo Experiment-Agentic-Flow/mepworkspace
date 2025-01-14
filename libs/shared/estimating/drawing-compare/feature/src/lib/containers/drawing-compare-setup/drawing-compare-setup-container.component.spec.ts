@@ -14,7 +14,6 @@ import { By } from '@angular/platform-browser';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DrawingCompareContext, DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 
 
@@ -28,11 +27,9 @@ describe('DrawingCompareSetupContainerComponent ', () => {
   beforeEach(async () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: () => {},
-      setDrawingCompareConfig: () => {},
-      setDrawingCompareAlignmentMode: () => {},
+      drawingCompareActivated: () => {},
       toggleNewVersionOverlay: () => {},
       toggleNewVersionToast: () => {},
-      activeContext: signal<DrawingCompareContext>({ type: DrawingCompareContextType.None }),
       drawingCompareMode: signal<boolean>(false),
       drawingCompareConfig : signal<DrawingCompareConfig>(null),
       realignDrawingOverlay : signal<DrawingOverlay>(null),
@@ -162,8 +159,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     it('should set the drawings config if original and revised drawing are selected', () => {
       createComponent();
       jest.spyOn(component.activateDrawingCompareMode, 'emit');
-      jest.spyOn(drawingCompareFacade, 'setDrawingCompareConfig');
-      jest.spyOn(drawingCompareFacade, 'setDrawingCompareAlignmentMode');
+      jest.spyOn(drawingCompareFacade, 'drawingCompareActivated');
       component.activeDrawing = <any>{ id: 'abc' };
       component.revisedDrawingForCompare = <any>{ id: 'def' };
       const expected = {
@@ -174,9 +170,8 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
       component.compareDrawings();
 
-      expect(drawingCompareFacade.setDrawingCompareConfig).toHaveBeenCalledWith(expected);
+      expect(drawingCompareFacade.drawingCompareActivated).toHaveBeenCalledWith(expected);
       expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
-      expect(drawingCompareFacade.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.AlignmentAuto);
     });
 
     [
@@ -323,8 +318,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     it('should set the drawings config and realignMode', () => {
       createComponent();
       jest.spyOn(component.activateDrawingCompareMode, 'emit');
-      jest.spyOn(drawingCompareFacade, 'setDrawingCompareConfig');
-      jest.spyOn(drawingCompareFacade, 'setDrawingCompareAlignmentMode');
+      jest.spyOn(drawingCompareFacade, 'drawingCompareActivated');
 
       const drawing1 = {
         id: 'abc',
@@ -357,9 +351,8 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3];
       component.realignDrawings();
 
-      expect(drawingCompareFacade.setDrawingCompareConfig).toHaveBeenCalledWith(expected);
+      expect(drawingCompareFacade.drawingCompareActivated).toHaveBeenCalledWith(expected);
       expect(component.activateDrawingCompareMode.emit).toHaveBeenCalled();
-      expect(drawingCompareFacade.setDrawingCompareAlignmentMode).toHaveBeenCalledWith(DrawingCompareContextType.AlignmentRealign);
     });
   });
 
