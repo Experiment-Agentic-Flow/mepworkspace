@@ -3,16 +3,14 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
-import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -20,7 +18,7 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
-export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnDestroy {
+export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   @ViewChild(DrawingScaleSelectComponent) scaleSelector: DrawingScaleSelectComponent;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
@@ -84,15 +82,14 @@ export class MainGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolba
     this.toolbarButtonsConfig.downloadActiveDrawing,
   ];
 
+  readonly unsubscribe$ = new Subject<void>();
+
   constructor(
-    drawingCompareApi: DrawingCompareApi,
-    private drawingsApi: DrawingsApi,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    toolsService: ToolsService
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private toolsService: ToolsService
   ) {
-    super(drawingCompareApi, false, sharedGraphicalTakeoffFacade, toolsService);
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
     });
