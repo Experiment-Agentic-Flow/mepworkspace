@@ -74,7 +74,7 @@ export class GraphicalTakeoffStateService extends StateService {
   }
 
   startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) {
-      return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+      return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItems);
   }
 
   notifyActiveAnnotationsUpdated() {
