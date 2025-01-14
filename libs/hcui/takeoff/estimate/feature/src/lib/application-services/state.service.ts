@@ -28,7 +28,6 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
-  abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;

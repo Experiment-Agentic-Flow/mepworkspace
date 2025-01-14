@@ -19,6 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAddToRunContextMenu = By.Id("addToRunMenuItem");
     private By _byCancelRunContextMenu = By.Id("cancelRunMenuItem");
     private By _byCanvasContextMenu = By.ClassName("mep-canvas-context-menu");
+    private By _byCommitContextMenu = By.Id("commitRunMenuItem");
     private By _byCopyContextMenu = By.Id("copyMenuItem");
     private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
     private By _byElevationContextMenu = By.Id("toggleElevationMenuItem");
@@ -41,6 +42,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickAddToRunContextMenu() => ActionsHelper.Click(_byAddToRunContextMenu);
 
     public void ClickCancelRunContextMenu() => ActionsHelper.Click(_byCancelRunContextMenu);
+
+    public void ClickCommitContextMenu() => ActionsHelper.Click(_byCommitContextMenu);
 
     public void ClickCopyContextMenu() => ActionsHelper.Click(_byCopyContextMenu);
 

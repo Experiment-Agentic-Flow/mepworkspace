@@ -7,6 +7,7 @@ describe('AlternatesGroupingTemplateComponent', () => {
   let fixture: ComponentFixture<AlternatesGroupingTemplateComponent>;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -50,10 +51,10 @@ describe('AlternatesGroupingTemplateComponent', () => {
 
   it('displayItemSummary() should return the item description from key when there no are items on the row', () => {
     const rowData = <any>{
-      data: 
+      data:
       {
         items: null,
-        
+
       },
       key:['Item Description']
     }
@@ -79,9 +80,9 @@ describe('AlternatesGroupingTemplateComponent', () => {
         },
       };
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translateObject = jasmine
-        .createSpy('translateObject')
-        .and.returnValue(<any>'Items without alternates');
+      translocoService.translateObject = jest.fn()
+        .mockName('translateObject')
+        .mockReturnValue(<any>'Items without alternates');
 
       expect(component.displayItemSummary(rowData)).toEqual('Items without alternates');
     });

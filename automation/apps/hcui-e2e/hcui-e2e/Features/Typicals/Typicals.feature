@@ -195,3 +195,24 @@ Scenario:Create Typical assigning wbs quantity and verify work breakdown in clos
 Examples:
   | regionIndustry |
   | USPro          |
+
+Scenario:Create Typical assigning wbs quantity and verify Typical in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical with library items in an estimate
+  When the estimator navigates to Summary
+  Then items added to typicals exist in Summary grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Create Typical without assigning wbs quantity and verify Typical in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates an estimate with library items
+  And the estimator creates typical with name and wbs category
+  When the estimator navigates to Summary
+  Then items added to typicals does not exist in Summary grid
+
+Examples:
+  | regionIndustry |
+  | USPro          |

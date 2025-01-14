@@ -82,7 +82,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  isDuplicateRowAuditTrail: boolean;
+  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DuplicateRowAuditTrail);
+
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
@@ -253,12 +254,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                !rows.every((row) => row.isAssembly || (row.catalog === Catalog.Typical && !this.hasGraphicalTakeoff))
+                !rows.every(
+                  (row) =>
+                    row.isAssembly ||
+                    (row.catalog === Catalog.Typical &&
+                      (!this.hasGraphicalTakeoff ||
+                        (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled())))
+                )
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) {
+            if (
+              (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+              (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled())
+            ) {
               if (rows.length !== 1 || !rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
                 return this.translocoService.translate(
                   'estimateTakeoffFeature.disabledEditAssemblyOrTypicalButtonTooltip'
@@ -274,7 +284,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
-          if (selectedItem.catalog === Catalog.Typical && !this.hasGraphicalTakeoff) {
+          if (selectedItem.catalog === Catalog.Typical) {
             this.openEditTypicalsDialog(selectedItem);
           } else {
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
@@ -421,7 +431,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         itemClicked: (action: MEPToolbarItem) => {
           this.isMultipleDuplicateInAuditTrailEnabled() ? this.duplicateMultipleItems() : this.duplicateSelectedRow();
         },
-        visible: this.isDuplicateRowAuditTrail,
+        visible: this.isDuplicateRowAuditTrail(),
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
@@ -505,10 +515,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.estimateWbsTrees = estimateTrees;
     });
 
-    this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isDuplicateRowAuditTrail = enabled;
-    });
-
     this.prepareGridToolBar();
 
     combineLatest([this.stateService.isUnlinkedSuccessfully$, this.stateService.linkSuccessResult$])
@@ -586,8 +592,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     runInInjectionContext(this.injector, () => {
       effect(() => {
+        const selectedItems = this.selectedItemsSignalService.getSelectedItems();
         if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
-          const selectedItems = this.selectedItemsSignalService.getSelectedItems();
           const idsToSelect = selectedItems.map((item) => item.id);
           const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
           const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
