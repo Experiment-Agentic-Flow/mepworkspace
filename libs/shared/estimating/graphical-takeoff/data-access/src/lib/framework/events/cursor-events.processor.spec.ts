@@ -1,19 +1,21 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  DecorationSpecialTypes,
+  FabricLengthTakeoffAnnotation,
+  FabricLinkedViewAnnotation,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import CallbackInvoker from '../core/callback-invoker';
 import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
-
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   let mouseEvent: MouseEvent;
@@ -42,10 +44,6 @@ describe('CursorEventsProcessor', () => {
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
-    CallbackInvoker.invoke = () => {};
-
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-
     subject = TestBed.configureTestingModule({
       providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
     }).inject(CursorEventsProcessor);
@@ -67,26 +65,58 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseOver(mouseEvent, target);
     });
 
-    it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
+    it('should display canvas tooltip if mouse is over linkedView and run is not in progress', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-      const target = { groupType: AnnotationGroupType.linkedView };
-      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
-      const args = {
-        name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
-        type: 'notify',
-        data: {
-          tooltipInfo: {
-            object: target,
-            display: true,
-            coords,
-          },
+      const target: FabricLinkedViewAnnotation = {
+        groupType: AnnotationGroupType.linkedView,
+        linkedView: {
+          linkedViewPartnerDrawingId: 'linkedViewPartnerDrawingId',
+          linkedViewPartnerGroupId: 'linkedViewPartnerGroupId',
+          viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         },
-      };
+      } as FabricLinkedViewAnnotation;
+      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
+
       subject.onMouseOver(mouseEvent, target);
-      expect(CallbackInvoker.invoke as jest.Mock).toHaveBeenCalledWith(args);
+
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
+        display: true,
+        groupType: target.groupType,
+        coords,
+        linkedView: 'linkedView' in target ? target.linkedView : undefined,
+        multiDrawingLink: undefined,
+      });
+    });
+    it('should display canvas tooltip if mouse is over multi-drawing link and run is not in progress', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
+      const target: FabricLengthTakeoffAnnotation = {
+        groupType: AnnotationGroupType.lengthTakeoff,
+        selectable: true,
+        supportHover: true,
+        multiDrawingLink: {
+          linkDrawingName: 'linkDrawingName',
+          linkGroupId: 'linkGroupId',
+          linkPointId: 'linkPointId',
+          linkRevisionId: 'linkRevisionId',
+          thisDrawingName: 'thisDrawingName',
+          thisRevisionId: 'thisRevisionId',
+          allCounts: [],
+        },
+      } as FabricLengthTakeoffAnnotation;
+      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
+
+      subject.onMouseOver(mouseEvent, target);
+
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
+        display: true,
+        groupType: target.groupType,
+        coords,
+        linkedView: undefined,
+        multiDrawingLink: 'multiDrawingLink' in target ? target.multiDrawingLink : undefined,
+      });
     });
 
-    it('should not invoke callback if mouse is over linkedView and run is progress', () => {
+    it('should not display canvas tooltip if mouse is over linkedView and run is progress', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
         .mockImplementation(signal({ name: AnnotationGroupType.arrow }));
@@ -94,8 +124,10 @@ describe('CursorEventsProcessor', () => {
         specialType: DecorationSpecialTypes.linkDecoration,
         groupType: AnnotationGroupType.linkedView,
       };
+
       subject.onMouseOver(mouseEvent, target);
-      expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
+
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).not.toHaveBeenCalled();
     });
   });
 

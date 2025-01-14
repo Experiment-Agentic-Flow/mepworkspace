@@ -12,7 +12,6 @@ export abstract class FeatureFlagsApi {
 
   isNALicenseFlag$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  featureDevRecommendedTakeoff$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
 
