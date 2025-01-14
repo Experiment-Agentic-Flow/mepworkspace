@@ -40,7 +40,7 @@ export class CableTemperatureUi {
 
   validateTemperatureModel = validateNumberModel;
 
-  checkIfTempValid(temp: number, tempOpts: NumberOptions): boolean {
+  checkIfTempValid(temp: number | null, tempOpts: NumberOptions): boolean {
     this.isTempValid = isNumberValid(temp, tempOpts);
     return this.isTempValid;
   }
@@ -52,16 +52,16 @@ export class CableTemperatureUi {
 
   onTempEditing(temp: number | null, tempOpts: NumberOptions) : void {
 
-    const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
+    const isTempValid = this.checkIfTempValid(temp, tempOpts);
 
     this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
   }
 
   onTempEditComplete(temp: number | null, tempOpts: NumberOptions): void {
 
-    const isTempValid = (temp !== null) && this.checkIfTempValid(temp, tempOpts);
+    const isTempValid = this.checkIfTempValid(temp, tempOpts);
 
-    if (isTempValid) {
+    if ((temp !== null) && isTempValid) {
       this.cableFacade.tempUpdated(temp);
     }
   

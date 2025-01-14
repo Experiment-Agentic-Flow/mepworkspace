@@ -36,10 +36,10 @@
         </div>
         @if (validateNoOfGroupedCablesModel(noGrpdCablesModel, grp.noInGrp, isNoInGroupValid, true, true)) {
             @if (noGrpdCablesModel.errors?.['errorRequired']) {
-                <div class="grp-subtext-error">{{t('cable.error.errorRequired')}}</div>
+                <div class="grp-subtext-error">{{t('common.error.errorRequired')}}</div>
             }
             @if (noGrpdCablesModel.errors?.['errorNotInteger']) {
-                <div class="grp-subtext-error">{{t('cable.error.errorNotInteger')}}</div>
+                <div class="grp-subtext-error">{{t('common.error.errorNotInteger')}}</div>
             }
             @if (noGrpdCablesModel.invalid) {
                 <div class="grp-subtext-error">

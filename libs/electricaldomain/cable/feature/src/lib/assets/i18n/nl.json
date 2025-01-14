@@ -4,10 +4,6 @@
         "applyBtn": "Toepassen",
         "applyingState": "Aan het toepassen"
     },
-    "general": {
-        "auto": "Automatisch",
-        "manual": "Handmatig"
-    },
     "navigation": {
         "overview": "Overzicht",
         "details": "Details",

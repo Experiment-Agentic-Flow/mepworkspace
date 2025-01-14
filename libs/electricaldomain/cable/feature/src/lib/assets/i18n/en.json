@@ -4,10 +4,6 @@
         "applyBtn": "Apply",
         "applyingState": "Applying"
     },
-    "general": {
-        "auto": "Auto",
-        "manual": "Manual"
-    },
     "navigation": {
         "overview": "Overview",
         "details": "Details",
