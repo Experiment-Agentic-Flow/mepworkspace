@@ -1,5 +1,5 @@
 // this is TEMP
-import { GroupRow as WjGroupRow, Row as WjRow } from '@grapecity/wijmo.grid'
+import { GroupRow as WjGroupRow, Row as WjRow } from '@mescius/wijmo.grid'
 import { ViewState, ViewInfo, ViewStateCellEdit, ViewStateColumns, ViewTable, FlexGridUpdatableWrapper, ViewRow, ViewGroupRow, ViewRec, ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { InsertColumnManager } from "./insert-column/insert-column.component";

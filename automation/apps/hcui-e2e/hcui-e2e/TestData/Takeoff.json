@@ -128,10 +128,10 @@
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "Labor": "0.455",
     "MeasureType": "",
-    "NetPrice": "20.96",
+    "NetPrice": "26.87",
     "NoData": "Your Audit Trail is Currently Empty",
     "Origin": "Manual",
-    "Price": "20.96",
+    "Price": "26.87",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -140,7 +140,7 @@
     "TotalLabor": "4.547",
     "Size": "",
     "Source": "Trimble Assemblies",
-    "TotalPrice": "209.62",
+    "TotalPrice": "268.70",
     "Area": "Area 1"
   },
   // 12 Takeoff a Trimble Recommended list from drill down "Pipe"

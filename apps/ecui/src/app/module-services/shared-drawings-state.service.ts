@@ -5,7 +5,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';

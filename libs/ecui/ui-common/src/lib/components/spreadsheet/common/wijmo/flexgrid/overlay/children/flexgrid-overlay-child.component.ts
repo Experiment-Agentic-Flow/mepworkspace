@@ -1,7 +1,7 @@
 ﻿// import { GridOverlayComponent, GridOverlayChildComponent } from "common/grid/overlay/GridOverlayComponent"
 // import { GridOverlayVisualChildComponent } from "common/grid/overlay/children/GridOverlayVisualChildComponent"
 // import { FlexGridOverlayComponent } from "../FlexGridOverlayComponent"
-// import { FlexGrid } from "@grapecity/wijmo.grid"
+// import { FlexGrid } from "@mescius/wijmo.grid"
 
 // /**
 //  * A base class for overlay components that require a FlexGrid.
