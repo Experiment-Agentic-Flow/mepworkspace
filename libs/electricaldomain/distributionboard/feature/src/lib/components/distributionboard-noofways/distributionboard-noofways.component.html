@@ -19,10 +19,10 @@
         </div>
         @if (validateNoOfWaysModel(noOfWaysModel, noOfWaysSettings.ways, isValidNoOfWays, true, true)) {
             @if (noOfWaysModel.errors?.['errorRequired']) {
-                <div class="sub-text error">{{t('distributionboard.error.errorRequired')}}</div>
+                <div class="sub-text error">{{t('common.error.errorRequired')}}</div>
             }
             @if (noOfWaysModel.errors?.['errorNotInteger']) {
-                <div class="sub-text error">{{t('distributionboard.error.errorNotInteger')}}</div>
+                <div class="sub-text error">{{t('common.error.errorNotInteger')}}</div>
             }
             @if (noOfWaysModel.invalid) {
                 <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>

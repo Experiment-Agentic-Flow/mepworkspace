@@ -32,10 +32,10 @@
                 @if (noSuppliesInParallelModel.invalid) {
                     <div class="parallel-supplies-input-validation-container">
                         @if (noSuppliesInParallelModel.errors?.['errorRequired']) {
-                            <div class="parallel-supply-subtext-error">{{t('supply.error.errorRequired')}}</div>
+                            <div class="parallel-supply-subtext-error">{{t('common.error.errorRequired')}}</div>
                         }
                         @if (noSuppliesInParallelModel.errors?.['errorNotInteger']) {
-                            <div class="parallel-supply-subtext-error">{{t('supply.error.errorNotInteger')}}</div>
+                            <div class="parallel-supply-subtext-error">{{t('common.error.errorNotInteger')}}</div>
                         }
                         <div class="parallel-supply-subtext-error">
                             <!-- todo: normalise the error message so that the range of valid values is

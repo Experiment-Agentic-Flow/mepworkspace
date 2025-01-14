@@ -15,8 +15,8 @@ export const loader = availableLanguages.reduce((acc: any, lang) => {
     acc[lang] = () => Promise.all([
         import(`./assets/i18n/${lang}.json`),
         import(`./../../../../common/assets/i18n/${lang}.json`)
-    ]).then(([distributionboardTranslations, commonTranslations]) => ({
-        ...distributionboardTranslations.default,
+    ]).then(([supplyTranslations, commonTranslations]) => ({
+        ...supplyTranslations.default,
         ...commonTranslations.default
     }));
     return acc;
