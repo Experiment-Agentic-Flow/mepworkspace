@@ -95,7 +95,6 @@ export class MultiDownloadToolbarComponent implements OnInit {
         });
       }
     });
-
     return result;
   }
 
@@ -137,8 +136,8 @@ export class MultiDownloadToolbarComponent implements OnInit {
   }
 
   private initializeDownloadProcess(): void {
-    this.fileDownloadService.openHistoryTab.next(false);
-    this.fileDownloadService.openHistoryTab.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
+    this.fileDownloadService.downloadFilesInit.next(false);
+    this.fileDownloadService.downloadFilesInit.pipe(takeUntil(this.unsubscribe$)).subscribe((initDownload) => {
       if (initDownload) {
         this.fileDownloadService.initDownloadFiles(
           this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
