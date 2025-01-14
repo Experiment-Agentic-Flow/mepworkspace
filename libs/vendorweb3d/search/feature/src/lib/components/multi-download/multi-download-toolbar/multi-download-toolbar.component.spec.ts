@@ -36,6 +36,7 @@ describe('MultiDownloadToolbarComponent', () => {
       stopDownloading: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       openHistoryTab: new Subject<boolean>(),
+      downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
     };
 
@@ -97,11 +98,11 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(productFiles, DownloadScreenType.ProductView);
   });
 
-  it('should call initDownloadFiles when openHistoryTab emits true', () => {
+  it('should call initDownloadFiles when downloadFilesInit emits true', () => {
     component.downloadOption = MultiDownloadOptions.ITM;
 
     component.ngOnInit();
-    downloadFilesService.openHistoryTab.next(true);
+    downloadFilesService.downloadFilesInit.next(true);
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
