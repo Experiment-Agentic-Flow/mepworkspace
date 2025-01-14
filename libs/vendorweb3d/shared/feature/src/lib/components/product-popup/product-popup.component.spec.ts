@@ -59,7 +59,7 @@ describe('ProductPopupComponent', () => {
       addDownloads: jest.fn(),
     };
     const mockAuthFacade = {
-      isAuthenticated$: of(true),
+      validAuthentication$: of(true),
     };
     const mockLicenseFacade = {
       licenseCheckedOut$: of(true),
@@ -123,7 +123,7 @@ describe('ProductPopupComponent', () => {
 
     it('should check user authentication on initialization', () => {
       component.ngOnInit();
-      expect(authFacade.isAuthenticated$).toBeDefined();
+      expect(authFacade.validAuthentication$).toBeDefined();
       expect(component.hasExtendedAccess).toBe(true);
       expect(licenseFacade.licenseCheckedOut$).toBeDefined();
       expect(component.hasExtendedAccess).toBe(true);
