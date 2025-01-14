@@ -592,8 +592,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     runInInjectionContext(this.injector, () => {
       effect(() => {
+        const selectedItems = this.selectedItemsSignalService.getSelectedItems();
         if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
-          const selectedItems = this.selectedItemsSignalService.getSelectedItems();
           const idsToSelect = selectedItems.map((item) => item.id);
           const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
           const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
