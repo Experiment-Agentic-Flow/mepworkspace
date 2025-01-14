@@ -105,6 +105,8 @@ namespace hcui_e2e.Helpers.Common
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
     private PointCoords[] drawingPoint3Coords = { new(207, 200), new(407, 400), new(607, 600) };
+    private PointCoords[] offsetDrawingPointCoords = { new(807, 200), new(1007, 400) };
+    private PointCoords[] offsetSinglePointCoordsSelection = { new(1007, 400) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
@@ -305,30 +307,35 @@ namespace hcui_e2e.Helpers.Common
       _estimateHelper.CreateEstimate();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
+
     public void CommonStepsTillLaborTakeOffWithoutDrawings(string estimateType)
     {
       SelectMenuFromMyContent("Work Breakdown");
       _estimateWbsHelper.AddWBSTag("Area 1", 0);
       _estimateHelper.NavigateToAllEstimates();
       _estimatesPage.IsEstimatesPageVisible();
-        switch (estimateType)
-        {
-          case "MechanicalLabor1":
-            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor1EstimateData, true);
-            break;
-          case "MechanicalLabor2":
-            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor2EstimateData, true);
-            break;
-          case "MechanicalLabor3":
-            _estimateHelper.CreateLaborEstimate(_createMechanicalLabor3EstimateData, true);
-            break;
-          case "ElectricalLabor2":
-            _estimateHelper.CreateLaborEstimate(_createLabor2EstimateData);
-            break;
-          case "ElectricalLabor3":
-            _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
-            break;
-        }
+      switch (estimateType)
+      {
+        case "MechanicalLabor1":
+          _estimateHelper.CreateLaborEstimate(_createMechanicalLabor1EstimateData, true);
+          break;
+
+        case "MechanicalLabor2":
+          _estimateHelper.CreateLaborEstimate(_createMechanicalLabor2EstimateData, true);
+          break;
+
+        case "MechanicalLabor3":
+          _estimateHelper.CreateLaborEstimate(_createMechanicalLabor3EstimateData, true);
+          break;
+
+        case "ElectricalLabor2":
+          _estimateHelper.CreateLaborEstimate(_createLabor2EstimateData);
+          break;
+
+        case "ElectricalLabor3":
+          _estimateHelper.CreateLaborEstimate(_createLabor3EstimateData);
+          break;
+      }
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
@@ -357,9 +364,16 @@ namespace hcui_e2e.Helpers.Common
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsToContextMenuCommit()
+    public void CommonStepsToContextMenuCommit(bool standardDrawingPointCoords = true)
     {
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "commit");
+      if (standardDrawingPointCoords)
+      {
+        _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "commit");
+      }
+      else
+      {
+        _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(offsetSinglePointCoordsSelection, "commit");
+      }
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -371,12 +385,19 @@ namespace hcui_e2e.Helpers.Common
       _estimatesPage.IsEstimatesPageVisible();
     }
 
-    public void CommonStepsToDrawInCanvasAndContextMenuCommit()
+    public void CommonStepsToDrawInCanvasAndContextMenuCommit(bool standardDrawingPointCoords = true)
     {
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+      if (standardDrawingPointCoords)
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
+      }
+      else
+      {
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(offsetDrawingPointCoords);
+      }
       _waitHelper.PowerNap("large");
-      CommonStepsToContextMenuCommit();
+      CommonStepsToContextMenuCommit(standardDrawingPointCoords);
     }
 
     public void CommonStepsToDrawInCanvasUsingCanvasToolCountIcon(bool doneInSplit = false, bool notNedeedInSplit = true)
@@ -1363,6 +1384,7 @@ namespace hcui_e2e.Helpers.Common
       _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
+
     public void CommonStepsToCreateEstimateWithLengthOnlyLnCAssemblyInFullscreen()
     {
       CommonStepsTillTakeOffWithoutDrawings();
