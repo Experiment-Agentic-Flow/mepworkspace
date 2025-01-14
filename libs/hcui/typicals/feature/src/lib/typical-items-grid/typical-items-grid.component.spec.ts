@@ -497,7 +497,9 @@ describe('TypicalItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        getSelectedRowKeys: jest.fn().mockReturnValue(['2']),
+        getSelectedRowsData: jest.fn().mockReturnValue([
+          { id: '2', catalogNumber: 'test2' }
+        ]),
         getDataSource: jest.fn().mockImplementation(() => ({
           store: jest.fn().mockReturnValue({
             remove: jest.fn(),
@@ -513,7 +515,7 @@ describe('TypicalItemsGridComponent', () => {
     item.itemClicked(undefined);
     fixture.detectChanges();
 
-    expect(component.mepGrid.dxGrid.instance.getSelectedRowKeys).toHaveBeenCalled();
+    expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
   });
 
   it('should set hasItems true if there is minimum one item when onContentReady is called', () => {
@@ -558,30 +560,39 @@ describe('TypicalItemsGridComponent', () => {
 
   it('should remove selected items and emit onItemRemoved event on deleteSelectedRows', fakeAsync(() => {
     const gridInstanceMock = {
-      getSelectedRowKeys: jest.fn().mockReturnValue([55]),
+      getSelectedRowsData: jest.fn().mockReturnValue([
+        { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
+        { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
+      ]),
       getDataSource: jest.fn().mockReturnValue({
         store: jest.fn().mockReturnValue({
+          load: jest.fn().mockImplementation(() => Promise.resolve([
+            { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
+            { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
+          ])),
           remove: jest.fn().mockImplementation((key) => Promise.resolve()),
         }),
         reload: jest.fn(),
       }),
     };
-
+  
     component.mepGrid = {
       dxGrid: {
         instance: gridInstanceMock,
       },
     } as any;
-
+  
     const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
-
+  
     component.deleteSelectedRows();
     tick();
-
-    expect(gridInstanceMock.getSelectedRowKeys).toHaveBeenCalled();
+  
+    expect(gridInstanceMock.getSelectedRowsData).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
+    expect(gridInstanceMock.getDataSource().store().load).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
+    expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(66);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith([55]);
+    expect(emitSpy).toHaveBeenCalledWith([55, 66]);
   }));
 });
