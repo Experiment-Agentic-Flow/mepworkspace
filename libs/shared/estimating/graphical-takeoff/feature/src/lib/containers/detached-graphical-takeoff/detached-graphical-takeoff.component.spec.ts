@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -10,15 +11,15 @@ import {
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CanvasTool,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -56,11 +57,17 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
     (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasTool: signal<CanvasTool>(undefined),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
@@ -142,6 +149,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -158,6 +166,22 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  describe('signal effects', () => {
+    it('should set isOpenAddImage = true when the tool name is image', () => {
+      const toolSignal = signal({ name: AnnotationGroupType.arrow } as CanvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
+
+      createComponent();
+
+      expect(component.isOpenAddImage).toBeFalse();
+
+      toolSignal.set({ name: AnnotationGroupType.image } as CanvasTool);
+      fixture.detectChanges();
+
+      expect(component.isOpenAddImage).toBeTrue();
+    });
+  });
 
   describe('startSubscriptions', () => {
     it('should set the active drawing to the one provided by the route parameters ', () => {
@@ -211,42 +235,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('isScaleNotSetOrIso', () => {
-    it('should be false if selected drawing scale is metric', () => {
-      drawingsApi.selectedDrawing$ = of({
-        scale: {
-          scaleType: ScaleType.Metric,
-        } as Scale,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(false);
-    });
-
-    it('should be true if selected drawing scale is not set', () => {
-      drawingsApi.selectedDrawing$ = of({
-        scale: null,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(true);
-    });
-
-    it('should be true if selected drawing scale is isometric', () => {
-      drawingsApi.selectedDrawing$ = of({
-        scale: {
-          scaleType: ScaleType.NoScale,
-        } as Scale,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(true);
     });
   });
 
@@ -315,19 +303,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     it('should do nothing if command is null', () => {
       component.processCommand(null);
-      expect(canvasComponent.processCommand).not.toHaveBeenCalled();
-    });
-
-    it('should set isOpenAddImage = true when the command is addImage', () => {
-      const command = <CanvasCommand>{
-        id: 'command-id',
-        command: COMMAND.addImage,
-      };
-
-      createComponent();
-      component.processCommand(command);
-
-      expect(component.isOpenAddImage).toBe(true);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
   });

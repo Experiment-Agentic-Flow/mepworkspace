@@ -726,19 +726,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    //TODO: this will go away when we refactor tools, HON-28005
-    if (command.id === CanvasToolSource.autoCountSearch) {
-      const tool = this.sharedGraphicalTakeoffApi.canvasTool();
-      if (tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch) {
-        this.autocountFacade.closeContext();
-      } else {
-        // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
-        // the appropriate context. The actual tool will be activated as a result of the context change.
-        this.autocountApi.drawPrimarySearch();
-      }
-      return;
-    }
-
     this.processCommand(command);
   }
 

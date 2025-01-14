@@ -8,24 +8,12 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService {
-  private enableAutoCountTool = false;
-  private enableAreaTool = false;
-  private enableAddImageTool = false;
   private enableDebugTool = false;
 
   constructor(
     private toolsProvider: ToolsProvider,
     stateService: StateService
   ) {
-    stateService.enableAutoCountTool$.pipe(takeUntilDestroyed()).subscribe((enableAutoCountTool) => {
-      this.enableAutoCountTool = enableAutoCountTool;
-    });
-    stateService.enableAreaTool$.pipe(takeUntilDestroyed()).subscribe((enableAreaTool) => {
-      this.enableAreaTool = enableAreaTool;
-    });
-    stateService.enableTrimbleConnectProjects$.pipe(takeUntilDestroyed()).subscribe((enableTrimbleConnectProjects) => {
-      this.enableAddImageTool = enableTrimbleConnectProjects;
-    });
     stateService.enableDebugTool$.pipe(takeUntilDestroyed()).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
@@ -40,66 +28,6 @@ export class ToolsService {
     tools.push(this.toolsProvider.zoomOut);
     tools.push(this.toolsProvider.actualSize);
     tools.push(this.toolsProvider.fitToWindow);
-
-    return tools;
-  }
-
-  /**
-   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
-   */
-  getNonTakeoffTools(detached = false) {
-    const tools: CanvasCommand[] = [];
-
-    tools.push(this.toolsProvider.polygonAnnotation);
-    tools.push(this.toolsProvider.rectangleAnnotation);
-    tools.push(this.toolsProvider.circleAnnotation);
-    tools.push(this.toolsProvider.noteAnnotation);
-    tools.push(this.toolsProvider.arrowAnnotation);
-    tools.push(this.toolsProvider.lineHighlighterAnnotation);
-    tools.push(this.toolsProvider.freehandHighlighterAnnotation);
-    tools.push(this.toolsProvider.dimensionAnnotation);
-
-    if (this.enableAddImageTool) {
-      tools.push(this.toolsProvider.addImage);
-    }
-
-    return tools;
-  }
-
-  /**
-   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
-   */
-  getTakeoffTools(detached = false) {
-    const tools: CanvasCommand[] = [];
-
-    if (this.enableAreaTool) {
-      tools.push(this.toolsProvider.areaTakeoffAnnotation);
-    }
-
-    tools.push(this.toolsProvider.lengthTakeoffAnnotation);
-
-    tools.push(this.toolsProvider.manualCountTakeoffAnnotation);
-
-    if (this.enableAutoCountTool) {
-      !detached && tools.push(this.toolsProvider.autoCount);
-    }
-
-    return tools;
-  }
-
-  /**
-   * @param detached if true, excludes tools that cannot be used on a detached (secondary) window
-   */
-  getModeTools(detached = false): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    if (!detached) {
-      return;
-    }
-
-    tools.push(this.toolsProvider.pointText);
-    tools.push(this.toolsProvider.crosshair);
-    tools.push(this.toolsProvider.polar);
 
     return tools;
   }
