@@ -29,6 +29,7 @@ import {
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
+  MultiDrawingLink,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -87,6 +88,7 @@ import {
   CanvasCommand,
   CanvasTool,
   CanvasToolSource,
+  CanvasTooltipInfo,
   LinkType,
   MultiPageRunInfo,
   patternSearchToolName,
@@ -327,6 +329,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
+      displayCanvasTooltip$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -2523,58 +2526,80 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
-      createComponent();
+    describe('toggleHoverPanel', () => {
+      it('should display hover panel and set hoverInfo when display=true and groupType is not linkedView', fakeAsync(() => {
+        drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
 
-      const multiDrawingLink = {
-        linkRevisionId: 'drawingId',
-      };
-      const data = {
-        tooltipInfo: {
+        const displayCanvasTooltipSubject = new Subject<any>();
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+
+        createComponent();
+
+        const multiDrawingLink: MultiDrawingLink = {
+          linkRevisionId: 'drawingId',
+          allCounts: [],
+          linkDrawingName: 'drawing name',
+          linkGroupId: 'groupId',
+          linkPointId: 'pointId',
+          thisDrawingName: 'this drawing name',
+          thisRevisionId: 'thisRevisionId',
+        };
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
           display: true,
-          object: { multiDrawingLink },
-          coords: { x: 1, y: 1 },
-        },
-      };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
-      component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual({
-        multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' },
-      });
-      expect(component.displayHoverPanel).toBeTruthy();
-    }));
+          groupType: AnnotationGroupType.lengthTakeoff,
+          multiDrawingLink,
+        };
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+        displayCanvasTooltipSubject.next(canvasTooltipInfo);
 
-      createComponent();
-      const data = {
-        tooltipInfo: {
+        expect(component.hoverInfo).toEqual({
+          multiDrawingLink: { ...multiDrawingLink, linkDrawingName: 'drawing name' },
+        });
+        expect(component.displayHoverPanel).toBeTruthy();
+      }));
+
+      it('should display hover panel and set hoverInfo when received canvasTooltipInfo with display=true and groupType is linkedView', fakeAsync(() => {
+        drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+
+        const displayCanvasTooltipSubject = new Subject<any>();
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+
+        createComponent();
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
           display: true,
-          object: { groupType: 'linkedView', linkedView: { linkedViewPartnerDrawingId: 'drawingId' } },
-          coords: { x: 1, y: 1 },
-        },
-      };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data } as CanvasCallback;
-      component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual(
-        expect.objectContaining({
-          linkedView: { linkedViewPartnerDrawingId: 'drawingId', linkDrawingName: 'drawing name' },
-        })
-      );
-      expect(component.displayHoverPanel).toBeTruthy();
-    }));
+          groupType: AnnotationGroupType.linkedView,
+          linkedView: {
+            linkedViewPartnerDrawingId: 'drawingId',
+            linkedViewPartnerGroupId: 'groupId',
+            viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          },
+        };
 
-    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', fakeAsync(() => {
-      const data = { tooltipInfo: { display: false } };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
+        displayCanvasTooltipSubject.next(canvasTooltipInfo);
 
-      createComponent().onNotifyUser(event);
+        expect(component.hoverInfo).toEqual(
+          expect.objectContaining({
+            linkedView: {
+              ...canvasTooltipInfo.linkedView,
+              linkDrawingName: 'drawing name',
+            },
+          })
+        );
+        expect(component.displayHoverPanel).toBeTruthy();
+      }));
 
-      expect(component.hoverInfo).toBe(null);
-      expect(component.displayHoverPanel).toBeFalsy();
-    }));
+      it('should hide hover panel and clear hoverInfo when received undefined displayCanvasTooltip', fakeAsync(() => {
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = of();
+        createComponent();
+
+        expect(component.hoverInfo).toBe(null);
+        expect(component.displayHoverPanel).toBeFalsy();
+      }));
+    });
 
     it('should handle change drawing', () => {
       createComponent();

@@ -28,7 +28,12 @@ export class SxmobileProjectsFacade {
   allProducts$ = this.store.select(projectsQuery.getProducts);
   getActiveFilters$ = this.store.select(projectsQuery.getActiveFilters);
   getFilterState$ = this.store.select(projectsQuery.getFilterState);
-  dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
+  getFacetsCommodity$ = this.store.select(projectsQuery.getFacetsCommodity);
+  getFacetsMaterial$ = this.store.select(projectsQuery.getFacetsMaterial);
+  getFacetsSize$ = this.store.select(projectsQuery.getFacetsSize);
+  getFacetsManufacturer$ = this.store.select(projectsQuery.getFacetsManufacturer);
+  getFacetsItemType$ = this.store.select(projectsQuery.getFacetsItemType);
+
   allProductsTotalItems$ = this.store.select(projectsQuery.getProductsTotalItems);
   allProductsTotalPages$ = this.store.select(projectsQuery.getProductsTotalPages);
   getProductsItemsLength$ = this.store.select(projectsQuery.getProductsItemsLength);

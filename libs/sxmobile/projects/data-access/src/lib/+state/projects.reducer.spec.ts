@@ -578,7 +578,7 @@ describe('Projects Reducer', () => {
         });
 
         const newState = projectsReducer(initialState, action);
-        expect(newState.products).toEqual(next.expected);
+        expect(newState.products).toEqual(next.value);
       });
     });
   });
@@ -635,8 +635,7 @@ describe('Projects Reducer', () => {
       });
 
       const newState = projectsReducer({ ...initialState, ...stateWithExistingItems }, action);
-
-      expect(newState.products.items).toEqual([{ id: '0', commodityName: 'Wood' }, ...mockProducts.items]);
+      expect(newState.products.items).toEqual(mockProducts.items);
     });
   });
 

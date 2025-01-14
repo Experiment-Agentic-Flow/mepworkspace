@@ -10,7 +10,6 @@ export enum CANVAS_CALLBACK_NAME {
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  displayTooltipCallBack = 'displayTooltipCallBack',
   endRunCallBack = 'endRunCallBack',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',

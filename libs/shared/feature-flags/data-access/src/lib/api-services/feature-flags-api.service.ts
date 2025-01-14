@@ -21,11 +21,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
 
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
-  featureDuplicateRowAuditTrail$ = this.featureFlagsFacade.featureDuplicateRowAuditTrail$;
-  featureHvacDynamicForms$ = this.featureFlagsFacade.featureHvacDynamicForms$;
-  featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
-  featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
-  featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
 
   featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;

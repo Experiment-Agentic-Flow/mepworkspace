@@ -187,14 +187,5 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
-    public void DeleteTypical(int index)
-    {
-      _auditTrailPage.ClickOnLineItem(index);
-      _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
-      _auditTrailPage.ClickOnDeleteIcon();
-      _auditTrailPage.ClickOnModalDialogDeleteButton();
-      _spinners.WaitForBigBlueSpinnerToBeInvisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-    }
   }
 }

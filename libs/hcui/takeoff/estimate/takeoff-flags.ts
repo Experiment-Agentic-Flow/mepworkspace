@@ -3,5 +3,7 @@ export const FeatureFlags = {
   TruEst_DEV_TypicalsGraphicalTakeoff: 'TruEst_DEV_TypicalsGraphicalTakeoff',
   TruEst_MultipleDuplicateAuditTrail: 'TruEst_MultipleDuplicateAuditTrail',
   TruEst_HVAC: 'TruEst_HVAC',
-  TruEst_AutomaticFittings: 'TruEst_AutomaticFittings'
+  TruEst_AutomaticFittings: 'TruEst_AutomaticFittings',
+  TruEst_DuplicateRowAuditTrail: 'TruEst_DuplicateRowAuditTrail',
+  TruEst_DEV_RecommendedProducts: 'TruEst_DEV_RecommendedProducts'
 };
