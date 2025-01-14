@@ -26,14 +26,5 @@ namespace hcui_e2e.TestData.CustomItems
     public string LaborUnit { get; set; }
     public string MeasureType { get; set; }
     public string Source { get; set; }
-
-
-    public static ManualLaborCustomLibraryItem LoadFromJsonFile(string filePath, int index)
-    {
-      {
-        return JsonConvert.DeserializeObject<List<ManualLaborCustomLibraryItem>>(File.ReadAllText(filePath))[index];
-      }
-
-    }
   }
 }

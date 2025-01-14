@@ -57,18 +57,12 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     [When(@"the estimator take off a count item without drawing and labor two")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborTwo()
     {
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("ElectricalLabor2");
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
-      _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
-      _commonHelper.CommonStepsAfterTakeoff();
+      SetLaborSteps("ElectricalLabor2");
     }
     [When(@"the estimator take off a count item without drawing and labor three")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborThree()
     {
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("ElectricalLabor3");
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
-      _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
-      _commonHelper.CommonStepsAfterTakeoff();
+      SetLaborSteps("ElectricalLabor3");
     }
     [When(@"the estimator take off a count item without drawing and labor neca normal")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborNecaNormal()
@@ -98,49 +92,37 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     [Then(@"the item is displayed in the audit trail with labor one set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborOneSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].Labor, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].Labor);
     }
 
     [Then(@"the item is displayed in the audit trail with labor two set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborTwoSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].Labor2, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].Labor2);
     }
 
     [Then(@"the item is displayed in the audit trail with labor three set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborThreeSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].Labor3, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].Labor3);
     }
 
     [Then(@"the item is displayed in the audit trail with labor neca normal set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborNecaNormalSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].NecaNormal, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].NecaNormal);
     }
 
     [Then(@"the item is displayed in the audit trail with labor neca difficult set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborNecaDifficultSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].NecaDifficult, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].NecaDifficult);
     }
 
     [Then(@"the item is displayed in the audit trail with labor neca very difficult set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborNecaVeryDifficultSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].NecaVeryDifficult, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].NecaVeryDifficult); ;
     }
 
     //Mechanical
@@ -148,51 +130,50 @@ namespace hcui_e2e.Steps.ManualLaborTakeoffSteps
     [When(@"the estimator take off a count item without drawing and labor one for mechanical")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborOneForMechanical()
     {
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor1");
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
-      _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
-      _commonHelper.CommonStepsAfterTakeoff();
+      SetLaborSteps("MechanicalLabor1");
     }
 
     [When(@"the estimator take off a count item without drawing and labor two for mechanical")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborTowForMechanical()
     {
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor2");
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
-      _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
-      _commonHelper.CommonStepsAfterTakeoff();
+      SetLaborSteps("MechanicalLabor2");
     }
 
     [When(@"the estimator take off a count item without drawing and labor three for mechanical")]
     public void WhenTheEstimatorTakeOffACountItemWithoutDrawingAndLaborThreeForMechanical()
     {
-      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings("MechanicalLabor3");
-      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
-      _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
-      _commonHelper.CommonStepsAfterTakeoff();
+      SetLaborSteps("MechanicalLabor3");
     }
 
     [Then(@"the item is displayed in the audit trail with labor one mechanical set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborOneMechanicalSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].Labor, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].Labor);
     }
 
     [Then(@"the item is displayed in the audit trail with labor two mechanical set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborTwoMechanicalSet()
     {
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].Labor2, _summaryPage.ReturnTextForLabor(0));
-      _projectHelper.DeleteAllProjects();
+      AssertLaborValue(itemlibraryData[0].Labor2);
     }
 
     [Then(@"the item is displayed in the audit trail with labor three mechanical set")]
     public void ThenTheItemIsDisplayedInTheAuditTrailWithLaborThreeMechanicalSet()
     {
+      AssertLaborValue(itemlibraryData[0].Labor3);
+    }
+
+    private void SetLaborSteps(string labor)
+    {
+      _commonHelper.CommonStepsTillLaborTakeOffWithoutDrawings(labor); 
+      _itemLibraryHelper.SearchForItemLibrary(itemlibraryData[0].Source);
+      _itemLibraryHelper.TakeoffItem(itemlibraryData[0], quantity);
+      _commonHelper.CommonStepsAfterTakeoff();
+    }
+    private void AssertLaborValue(string laborValue)
+    {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(itemlibraryData[0].Labor3, _summaryPage.ReturnTextForLabor(0));
+      Assert.Equal(laborValue, _summaryPage.ReturnTextForLabor(0));
       _projectHelper.DeleteAllProjects();
     }
   }
