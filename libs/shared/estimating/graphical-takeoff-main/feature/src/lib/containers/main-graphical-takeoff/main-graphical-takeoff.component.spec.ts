@@ -16,6 +16,7 @@ import {
   AnnotationFlyoutComponent,
   AnnotationPropertiesComponent,
   CanvasAlertComponent,
+  CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   DeleteTakeOffPopupComponent,
   QuantityPopupComponent,
@@ -28,7 +29,6 @@ import {
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
-  MeasurementReportRequest,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -55,7 +55,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -83,7 +83,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
   CanvasTool,
@@ -147,18 +146,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     toolsProvider = MockService(ToolsProvider, {
       actualSize: { id: 'actual-size' } as CanvasCommand,
-      autoCount: { id: 'auto-count' } as CanvasCommand,
-      autoCountSearch: {
-        id: CanvasToolSource.autoCountSearch,
-        tool: { source: CanvasToolSource.autoCountSearch },
-      } as CanvasCommand,
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
-      polar: { id: 'polar' } as CanvasCommand,
-      lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
-      manualCountTakeoffAnnotation: {
-        id: 'manual-count-takeoff-annotation',
-        command: COMMAND.manualRenameCurrentDrawing,
-      } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -473,6 +461,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
+        MockComponent(CreateWorkspacePopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -1312,7 +1301,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           jest.spyOn(component, 'processCommand');
         });
 
-        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
+        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'fitToWindow'];
         simpleCommandNames.forEach((simpleCommandName) =>
           it(`should set given ${simpleCommandName} command as active`, () => {
             component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
@@ -1320,14 +1309,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
           })
         );
-
-        it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
-
-          component.onToolSelected(toolsProvider['autoCount']);
-
-          expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
-        });
 
         it(`should not call process command when the command has callback function`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -1340,28 +1321,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        describe('autoCountSearch tool', () => {
-          it('should draw primary search if tool is not already active', () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue(undefined);
-
-            createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-            expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
-          });
-
-          it('should close the autocount context if tool is already active', () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue({
-              name: patternSearchToolName,
-              source: CanvasToolSource.autoCountSearch,
-              secondarySearchArea: undefined,
-            });
-
-            createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-            expect(autocountFacade.closeContext).toHaveBeenCalled();
-          });
         });
       });
 

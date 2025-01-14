@@ -25,7 +25,7 @@ import {
   AnnotationGroupType,
   DetachedMessage,
   DrawingCompareConfig,
-  defaultKnownLength
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -63,7 +63,7 @@ import {
   CanvasCommand,
   CanvasToolSource,
   LinkType,
-  patternSearchToolName
+  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -71,7 +71,7 @@ import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -718,19 +718,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onToolSelected(command: CanvasCommand) {
     if (command.callback) {
       command.callback();
-      return;
-    }
-
-    //TODO: this will go away when we refactor tools, HON-28005
-    if (command.id === CanvasToolSource.autoCountSearch) {
-      const tool = this.sharedGraphicalTakeoffApi.canvasTool();
-      if (tool?.name === patternSearchToolName && tool.source === CanvasToolSource.autoCountSearch) {
-        this.autocountFacade.closeContext();
-      } else {
-        // If a new primary search was initiated with the keyboard shortcut we still go via the autocount facade to set
-        // the appropriate context. The actual tool will be activated as a result of the context change.
-        this.autocountApi.drawPrimarySearch();
-      }
       return;
     }
 
