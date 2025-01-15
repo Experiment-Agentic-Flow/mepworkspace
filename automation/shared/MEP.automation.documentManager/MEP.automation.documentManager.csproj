@@ -1,23 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
     <ProjectReference Include="..\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <None Update="ModelFiles\RevitBasicSampleProject.ifc">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
 </Project>

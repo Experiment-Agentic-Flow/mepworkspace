@@ -90,6 +90,72 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           width: 90,
         },
       },
+      {
+        propertyName: 'catalogNumber',
+        expected: {
+          dataField: 'catalogNumber',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'installationType',
+        expected: {
+          dataField: 'installationType',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'manufacturerName',
+        expected: {
+          dataField: 'manufacturerName',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'color',
+        expected: {
+          dataField: 'color',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'material',
+        expected: {
+          dataField: 'material',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'finish',
+        expected: {
+          dataField: 'finish',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {

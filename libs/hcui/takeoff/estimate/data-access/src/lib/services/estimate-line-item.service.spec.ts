@@ -531,6 +531,62 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
+  it('should duplicate the EstimateLineItems', () => {
+    const estimateLineItem: EstimateLineItem = {
+      id: null,
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      priceQuantity: 1,
+      laborQuantity: 1,
+      sizeString: 'No Size',
+      sizes: [],
+      unitPrice: 123.89,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+      laborValues: {},
+      workBreakdown2: 'workBreakdown2',
+      workBreakdown3: 'workBreakdown3',
+      workBreakdown4: 'workBreakdown4',
+    };
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    subject.duplicateEstimateLineItems('123', [estimateLineItem]).subscribe();
+
+    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+    const request = httpTestingController.expectOne(
+      `${estimateLineItemURI}/v2/estimatelineitem/records/duplicate-items`
+    );
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.body).toEqual({
+      duplicateLineItems: [
+        {
+          id: estimateLineItem.id,
+          drawingId: estimateLineItem.drawingId,
+          wbsMetadata: estimateLineItem.wbsMetadata,
+          workBreakdown2: estimateLineItem.workBreakdown2,
+          workBreakdown3: estimateLineItem.workBreakdown3,
+          workBreakdown4: estimateLineItem.workBreakdown4,
+        },
+      ],
+      estimateId: '123',
+    });
+  });
+
   it('should update the EstimateLineItem when the scale is changed', () => {
     const mockDrawingId = 'mock-drawing-id';
     const mockScaleMultiplier = 10;

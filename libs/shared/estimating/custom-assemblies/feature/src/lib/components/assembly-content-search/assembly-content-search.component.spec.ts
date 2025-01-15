@@ -37,11 +37,11 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const toastServiceStub = MockService(MepToastService, {
-    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {},
+    error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) { },
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() {},
+    addAssemblyItem() { },
   };
 
   const applicationSettingsApi = MockService(ApplicationSettingsApi, {
@@ -212,6 +212,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 0,
       priceUnit: 1,
       laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const itemUndefinedValues = {
@@ -224,6 +230,12 @@ describe('AssemblyContentSearchComponent', () => {
       laborUnit: 0,
       measureType: MeasureType.Count,
       modelSources: ['buildingData'],
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const expectedAssemblyItemProvidedValue: AssemblyItemUi = {
@@ -240,6 +252,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 3,
       laborUnit: 5,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const itemProvidedValue = {
@@ -252,6 +270,12 @@ describe('AssemblyContentSearchComponent', () => {
       laborQuantity: 5,
       measureType: MeasureType.Length,
       modelSources: ['buildingData'],
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const expectedAssemblyItemNoPriceQty: AssemblyItemUi = {
@@ -268,6 +292,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 5,
       laborUnit: 5,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const itemNoPriceQty = {
@@ -280,6 +310,12 @@ describe('AssemblyContentSearchComponent', () => {
       laborQuantity: 5,
       measureType: MeasureType.Count,
       modelSources: ['buildingData'],
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const expectedAssemblyItemNoLaborQty: AssemblyItemUi = {
@@ -296,6 +332,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 7,
       laborUnit: 7,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const itemNoLaborQty = {
@@ -308,6 +350,12 @@ describe('AssemblyContentSearchComponent', () => {
       laborQuantity: 0,
       measureType: MeasureType.Count,
       modelSources: ['buildingData'],
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
     const assemblyItem = {
@@ -385,6 +433,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 0,
       priceUnit: 1,
       laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: null,
+      color: null,
+      material: 'material',
+      finish: null,
     };
 
     const customItemUndefinedValues = {
@@ -398,6 +452,9 @@ describe('AssemblyContentSearchComponent', () => {
         laborUnit: 0,
         measureType: MeasureType.Count,
         modelSources: ['buildingData'],
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        material: 'material',
       },
     };
 
@@ -415,6 +472,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 3,
       laborUnit: 5,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: null,
+      color: null,
+      material: 'material',
+      finish: null,
     };
 
     const customItemProvidedValue = {
@@ -426,8 +489,14 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 3,
         laborQuantity: 5,
-        measureType: MeasureType.Length,
+        measureType: 'length',
         modelSources: ['buildingData'],
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     };
 
@@ -445,6 +514,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 5,
       laborUnit: 5,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: null,
+      color: null,
+      material: 'material',
+      finish: null,
     };
 
     const customItemNoPriceQty = {
@@ -456,8 +531,14 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 0,
         laborQuantity: 5,
-        measureType: MeasureType.Count,
+        measureType: 'count',
         modelSources: ['buildingData'],
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     };
 
@@ -475,6 +556,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 7,
       laborUnit: 7,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: null,
+      color: null,
+      material: 'material',
+      finish: null,
     };
 
     const expectedAssemblyCustomLenghtItemNoLaborQty: AssemblyItemUi = {
@@ -491,6 +578,12 @@ describe('AssemblyContentSearchComponent', () => {
       labor: 3,
       priceUnit: 7,
       laborUnit: 7,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: null,
+      color: null,
+      material: 'material',
+      finish: null,
     };
 
     const customItemNoLaborQty = {
@@ -502,8 +595,14 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 7,
         laborQuantity: 0,
-        measureType: MeasureType.Count,
+        measureType: 'count',
         modelSources: ['buildingData'],
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     };
 
@@ -516,8 +615,14 @@ describe('AssemblyContentSearchComponent', () => {
         laborHours: 3,
         priceQuantity: 7,
         laborQuantity: 0,
-        measureType: MeasureType.Length,
+        measureType: 'length',
         modelSources: ['buildingData'],
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     };
 
@@ -531,6 +636,12 @@ describe('AssemblyContentSearchComponent', () => {
       size: '1/2',
       itemDescription: 'description',
       calculationBase: CalculationBaseType.Count,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     } as AssemblyItemUi;
 
     [

@@ -110,6 +110,16 @@ describe('EstimatesApiService', () => {
     });
   });
 
+  describe('clearSelectedEstimate', () => {
+    it('should dispatch the clearSelectedEstimate action', () => {
+      let storeSpy = jest.spyOn(storeMock, 'dispatch');
+
+      subject.loadAllEstimatesInfo([]);
+
+      expect(storeSpy).toHaveBeenCalledWith(EstimateActions.loadAllEstimatesInfo({ userProjects: [] }));
+    });
+  });
+
   describe('selectedEstimateProjectId$', () => {
     it('should provide the currently selected estimate project id', (done) => {
       storeMock.overrideSelector(estimatesQuery.getSelectedEstimateProjectId, 'project-id');

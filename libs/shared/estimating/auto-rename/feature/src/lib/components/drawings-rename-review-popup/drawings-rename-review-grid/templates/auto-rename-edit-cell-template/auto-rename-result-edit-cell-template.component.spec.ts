@@ -12,6 +12,7 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
   let fixture: ComponentFixture<AutoRenameResultEditCellTemplateComponent>;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         MockModule(DxTemplateModule),
@@ -43,7 +44,7 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
     it('should call closeEditCell', () => {
       const cell = {
         component: {
-          closeEditCell: jasmine.createSpy('closeEditCell'),
+          closeEditCell: jest.fn().mockName('closeEditCell'),
         },
       };
 
@@ -57,13 +58,13 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
     it('should save the drawing name and close the edit cell if name is valid', () => {
       const cell = {
         component: {
-          closeEditCell: jasmine.createSpy('closeEditCell'),
+          closeEditCell: jest.fn().mockName('closeEditCell'),
         },
       };
       component.renameDrawingForm.get('drawingName')?.setValue('Some Value');
       component.extensionMethods = {
         checkIfNameIsUnique: () => of(null),
-        saveNewDrawingName: jasmine.createSpy('saveNewDrawingName'),
+        saveNewDrawingName: jest.fn().mockName('saveNewDrawingName'),
       };
 
       component.onSaveButtonClicked(cell);
@@ -75,13 +76,13 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
     it('should not save the drawing name and close the edit cell if name is not unique', () => {
       const cell = {
         component: {
-          closeEditCell: jasmine.createSpy('closeEditCell'),
+          closeEditCell: jest.fn().mockName('closeEditCell'),
         },
       };
       component.renameDrawingForm.get('drawingName')?.setValue('Some Value');
       component.extensionMethods = {
         checkIfNameIsUnique: () => of({}),
-        saveNewDrawingName: jasmine.createSpy('saveNewDrawingName'),
+        saveNewDrawingName: jest.fn().mockName('saveNewDrawingName'),
       };
 
       component.onSaveButtonClicked(cell);
@@ -94,13 +95,13 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
       it(`should not save the drawing name and close the edit cell if name is ${testCase}`, () => {
         const cell = {
           component: {
-            closeEditCell: jasmine.createSpy('closeEditCell'),
+            closeEditCell: jest.fn().mockName('closeEditCell'),
           },
         };
         component.renameDrawingForm.get('drawingName')?.setValue(testCase);
         component.extensionMethods = {
           checkIfNameIsUnique: () => of(null),
-          saveNewDrawingName: jasmine.createSpy('saveNewDrawingName'),
+          saveNewDrawingName: jest.fn().mockName('saveNewDrawingName'),
         };
 
         component.onSaveButtonClicked(cell);

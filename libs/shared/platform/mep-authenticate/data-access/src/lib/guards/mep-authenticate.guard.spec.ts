@@ -41,8 +41,8 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: true });
     const expected$ = hot('d', { d: true });
 
-    spyOnProperty(mepAuthenticateFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
-    const authenticatedLoginSpy = spyOn(mepAuthenticateFacade, 'authenticatedLogin');
+    jest.spyOn(mepAuthenticateFacade, 'validAuthentication$', 'get').mockReturnValue(validAuthMarbles);
+    const authenticatedLoginSpy = jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin');
 
     expect(gguard.canActivate()).toBeObservable(expected$);
     expect(authenticatedLoginSpy).toHaveBeenCalled();
@@ -52,7 +52,7 @@ describe('MepAuthGuard', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const validAuthMarbles = hot('a', { a: false });
 
-    spyOnProperty(mepAuthenticateFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
+    jest.spyOn(mepAuthenticateFacade, 'validAuthentication$', 'get').mockReturnValue(validAuthMarbles);
     expect(gguard.canActivate().pipe(take(1)).toPromise()).toBeTruthy();
   });
 });

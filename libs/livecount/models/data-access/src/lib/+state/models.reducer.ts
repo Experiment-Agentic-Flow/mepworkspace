@@ -1,8 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
 
 export const MODELS_FEATURE_KEY = 'models';
+export const MODELS_TEMPLATE_APP_SETTING_KEY = 'ModelTemplates';
 
 export interface ModelsState {
   modelsList: Model3D[];
@@ -12,6 +13,8 @@ export interface ModelsState {
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
   properties: PropertyInfo[];
+  templates: Template[];
+  templatesLoaded?: boolean;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -21,6 +24,8 @@ export const initialState: ModelsState = {
   model3DTakeoffItemsAdding: false,
   model3DTakeoffItemsAdded: undefined,
   properties: undefined,
+  templates: [],
+  templatesLoaded: false,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -76,10 +81,14 @@ export const modelsReducer = createReducer<ModelsState>(
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
   })),
   on(ModelsActions.updateModelSuccess, (state, action) => {
-    const updatedModelsList = state.modelsList.filter((model) => model.id !== action.model.id);
+    const updatedModelsList = state.modelsList.map((model) =>
+      model.id === action.update3DModelRequest.id
+        ? { ...model, [action.update3DModelRequest.fieldName]: action.update3DModelRequest.updatedValue }
+        : model
+    );
     return {
       ...state,
-      modelsList: [...updatedModelsList, action.model],
+      modelsList: updatedModelsList,
     };
   }),
   on(ModelsActions.loadModelProperties, (state, action) => {
@@ -91,5 +100,18 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.modelPropertiesLoaded, (state, action) => ({
     ...state,
     properties: action.properties,
+  })),
+  on(ModelsActions.saveTemplateSuccess, (state, action) => ({
+    ...state,
+    templates: [...state.templates, action.template],
+  })),
+  on(ModelsActions.getAllTemplates, (state) => ({
+    ...state,
+    templatesLoaded: false,
+  })),
+  on(ModelsActions.getAllTemplatesSuccess, (state, action) => ({
+    ...state,
+    templates: action.templates,
+    templatesLoaded: true,
   }))
 );

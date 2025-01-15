@@ -1,5 +1,5 @@
 [
-  //Default Global Factor
+  // [0] Default Global Factor
   {
     "GlobalFactor": "1",
     "GlobalAdjHours": "0.000",
@@ -9,7 +9,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$444.00"
   },
-  //Edit Global Factor
+  // [1] Edit Global Factor
   {
     "GlobalFactor": "2",
     "GlobalAdjHours": "+999.900",
@@ -19,7 +19,7 @@
     "TotalLaborHours": "1,999.800",
     "ProjectTotal": "$444.00"
   },
-  //Add a Drawing Breakdown
+  // [2] Add a Drawing Breakdown
   {
     "Breakdown": "Drawing",
     "Drawing": "No drawing",
@@ -33,7 +33,7 @@
     "TotalLaborHours": "999.900",
     "ProjectTotal": "$444.00"
   },
-  //Edit Drawing Breakdown
+  // [3] Edit Drawing Breakdown
   {
     "Breakdown": "Drawing",
     "Drawing": "No drawing",
@@ -47,8 +47,22 @@
     "TotalLaborHours": "1,999.800",
     "ProjectTotal": "$444.00"
   },
-  //Global Factor Details
+  // [4] Global Factor Details
   {
     "GlobalFactor": "2.000"
+  },
+  // [5] Add a Area Breakdown
+  {
+    "Breakdown": "Area 1",
+    "InitialHours": "20.448",
+    "WorkBreakdownFactor": "1.000",
+    "WorkBreakdownAdjHours": "0.000",
+    "GlobalAdjHoursInWorkBreakdown": "0.000",
+    "TotalWorkBreakdownHours": "20.448",
+    "UnfactoredLaborHours": "20.448",
+    "TotalLaborFactor": "1.000",
+    "TotalLaborHoursFactoringFooter": "20.448",
+    "TotalLaborHours": "20.448",
+    "ProjectTotal": "$1,050.32"
   }
 ]

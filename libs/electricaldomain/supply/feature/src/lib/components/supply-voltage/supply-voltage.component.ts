@@ -1,18 +1,20 @@
-import { Component, OnInit} from '@angular/core';
-import { Store } from '@ngrx/store';
-import { SupplyEntity, set3PhaseVoltage, set1PhaseVoltage, SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
-import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
-import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { set1PhaseVoltage, set3PhaseVoltage, SupplyEntity, SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
+import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
 
 @Component({
   selector: 'mep-supply-voltage',
   templateUrl: './supply-voltage.component.html',
   styleUrls: ['./supply-voltage.component.scss', '../../../../../../common/styles/common.modus.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule]
+  imports: [CommonModule, FormsModule, TranslocoDirective],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyVoltageComponent implements OnInit {
   constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {

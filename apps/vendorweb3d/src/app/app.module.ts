@@ -34,10 +34,7 @@ import { loggerConfig } from './module-configs/logger.config';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-import {
-  SharedApplicationSettingsDataAccessModule,
-  StateService as AppSettingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
   StateService as SharedLoginOrchestrationStateServiceInterface,
@@ -52,7 +49,6 @@ import {
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
-import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
@@ -70,7 +66,7 @@ import { DxToastModule } from 'devextreme-angular';
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], {}),
+    RouterModule.forRoot([], { scrollPositionRestoration: 'enabled' }),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -131,7 +127,6 @@ import { DxToastModule } from 'devextreme-angular';
       useExisting: NavigationStateService,
     },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),

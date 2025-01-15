@@ -1,35 +1,35 @@
-import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakremoveComponent } from './breakremove.component';
 import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { MockService } from 'ng-mocks';
 
 describe('BreakremoveComponent', () => {
   let component: BreakremoveComponent;
   let fixture: ComponentFixture<BreakremoveComponent>;
-  const closeoutFacade = <any>{
-    breakdown$: of({ selectedBreakdown: 0 }), // Defaults to System
-    onshowDefineBreakdownDDL: of(),
-    BreakdownDefineDDLShow: function () {},
-  };
+  let closeoutFacade: CloseoutFacade;
 
   beforeEach(() => {
+    (closeoutFacade = MockService(CloseoutFacade)),
+      {
+        breakdown$: of({ selectedBreakdown: 0 }), // Defaults to System
+        onshowDefineBreakdownDDL: of(),
+        BreakdownDefineDDLShow: function () {},
+      };
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [BreakremoveComponent],
-      providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BreakremoveComponent);
@@ -41,12 +41,11 @@ describe('BreakremoveComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases(BreakdownType.Drawing, BreakdownType.WorkBreakdown, BreakdownType.System)
-    .it('should translate button text and remove dialog content on init', (breakdownType) => {
+  [BreakdownType.Drawing, BreakdownType.WorkBreakdown, BreakdownType.System].forEach((testCase) => {
+    it('should translate button text and remove dialog content on init', () => {
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-      const spy = spyOn(translocoService, 'translate');
-      component.selectedBreakdownType = breakdownType;
+      const spy = jest.spyOn(translocoService, 'translate');
+      component.selectedBreakdownType = testCase;
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -54,10 +53,11 @@ describe('BreakremoveComponent', () => {
       //buttonText and removeText translations
       expect(spy).toHaveBeenCalledTimes(2);
     });
+  });
 
   it('should translate remove dialog content on changes', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    const spy = spyOn(translocoService, 'translate');
+    const spy = jest.spyOn(translocoService, 'translate');
     component.selectedBreakdownType = BreakdownType.Drawing;
 
     component.ngOnChanges();
@@ -67,7 +67,7 @@ describe('BreakremoveComponent', () => {
   });
 
   it('onCancel() should emit', () => {
-    const emitSpy = spyOn(component.cancelRemove, 'emit');
+    const emitSpy = jest.spyOn(component.cancelRemove, 'emit');
     component.onCancel(null);
     expect(emitSpy).toHaveBeenCalled();
   });
@@ -75,8 +75,8 @@ describe('BreakremoveComponent', () => {
   it('onRemoveBreakdown() should call BreakdownDefineDDLShow() and emit', () => {
     // Arrange
     const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-    const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
-    const emitSpy = spyOn(component.removeBreakdownType, 'emit');
+    const breakSpy = jest.spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
+    const emitSpy = jest.spyOn(component.removeBreakdownType, 'emit');
 
     // Act
     component.onRemoveBreakdown();
@@ -95,8 +95,8 @@ describe('BreakremoveComponent', () => {
       'Removing your Work Breakdown will clear out any factoring changes you have made with that breakdown.';
 
     const translation = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translation, 'translate');
-    translationSpy.and.returnValue(content);
+    const translationSpy = jest.spyOn(translation, 'translate');
+    translationSpy.mockReturnValue(content);
 
     fixture.detectChanges();
 

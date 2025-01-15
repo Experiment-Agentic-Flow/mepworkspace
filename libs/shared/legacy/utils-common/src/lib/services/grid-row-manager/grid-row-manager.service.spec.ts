@@ -189,7 +189,7 @@ describe('Grid Row Manager Service', () => {
    */
   it('should force edit of cells that have failed validation so that error messages are always visible', () => {
     const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-    dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+    dataGridStub.instance.editCell = jest.fn().mockName('editCell');
 
     subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -212,7 +212,7 @@ describe('Grid Row Manager Service', () => {
 
         // Assert
         expect(subject.dataGrid.dataSource[0]).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             description: null,
             quantity: 0,
           })
@@ -227,7 +227,7 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue(descriptionOptions);
         newRowOptionsStub.newRowData = { description: null };
 
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -250,7 +250,7 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField) => {
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField) => {
           if (dataField === 'description') return descriptionOptions;
           if (dataField === 'category') return { visibleIndex: 1, validationRules: [{ type: 'required' }] };
         });
@@ -301,7 +301,7 @@ describe('Grid Row Manager Service', () => {
           validationRules: [{ type: 'required', validationCallback: null }],
         };
         const categoryOptions = { visibleIndex: 1, validationRules: [{ type: 'required', validationCallback: null }] };
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField) => {
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField) => {
           if (dataField === 'description') return descriptionOptions;
           if (dataField === 'category') return categoryOptions;
         });
@@ -348,7 +348,7 @@ describe('Grid Row Manager Service', () => {
       it('should NOT display required validation errors when editing a cell that is blank', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
         const descriptionOptions = { validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField) => {
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField) => {
           return descriptionOptions;
         });
         newRowOptionsStub.newRowData = { description: null };
@@ -372,9 +372,8 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jasmine
-          .createSpy('columnOption')
-          .and.returnValue(descriptionColumnOptions);
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption')
+          .mockReturnValue(descriptionColumnOptions);
         newRowOptionsStub.newRowData = { description: null };
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
         subject.addRow();
@@ -397,7 +396,7 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
         newRowOptionsStub.newRowPosition = 'top';
-        dataGridStub.instance.addColumn = jasmine.createSpy('addColumn');
+        dataGridStub.instance.addColumn = jest.fn().mockName('addColumn');
 
         // Act
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -416,7 +415,7 @@ describe('Grid Row Manager Service', () => {
 
       it('should add the new row at the top of the grid regardless of if a user has sorted on a column when configured with the new row position of "top"', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ validationRules: [] });
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ validationRules: [] });
         newRowOptionsStub.newRowPosition = 'top';
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -435,7 +434,7 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
         newRowOptionsStub.newRowPosition = 'bottom';
-        dataGridStub.instance.addColumn = jasmine.createSpy('addColumn');
+        dataGridStub.instance.addColumn = jest.fn().mockName('addColumn');
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
         // Act
@@ -453,7 +452,7 @@ describe('Grid Row Manager Service', () => {
 
       it('should add the new row at the bottom of the grid regardless of if a user has sorted on a column when configured with the new row position of "bottom" ', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ validationRules: [] });
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ validationRules: [] });
         newRowOptionsStub.newRowPosition = 'bottom';
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
@@ -494,11 +493,11 @@ describe('Grid Row Manager Service', () => {
           validationRules: [{ type: 'required', validationCallback: null }],
         }; // callback will be overwritten.
         const typeOptions = { visibleIndex: 1, validationRules: [{ type: 'required', validationCallback: null }] };
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField: string) => {
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation((dataField: string) => {
           if (dataField === 'description') return descriptionOptions;
           if (dataField === 'type') return typeOptions;
         });
-        dataGridStub.instance.refresh = jasmine.createSpy('refresh');
+        dataGridStub.instance.refresh = jest.fn().mockName('refresh');
 
         newRowOptionsStub.newRowData = { description: null, type: null };
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -545,7 +544,7 @@ describe('Grid Row Manager Service', () => {
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
         // Assert
-        expect(subject.dataGrid.dataSource[0]).toEqual(jasmine.objectContaining({ description: null, quantity: 0 }));
+        expect(subject.dataGrid.dataSource[0]).toEqual(expect.objectContaining({ description: null, quantity: 0 }));
       });
 
       it('should NOT create an inital new row when auto add is disabled', () => {
@@ -562,9 +561,8 @@ describe('Grid Row Manager Service', () => {
 
       it('should re-create a new row with default values when the current invalid new row is deleted', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jasmine
-          .createSpy('columnOption')
-          .and.returnValue({ visibleIndex: 0, validationRules: [{ type: 'required' }] });
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption')
+          .mockReturnValue({ visibleIndex: 0, validationRules: [{ type: 'required' }] });
         newRowOptionsStub.newRowData = { description: null };
         newRowOptionsStub.autoAddNewRow = true;
 
@@ -577,7 +575,7 @@ describe('Grid Row Manager Service', () => {
         dataGridStub.instance.onRowRemoved({ key: addedRowData }); // Grid passes the row data as the key.
 
         // Assert
-        expect(subject.dataGrid.dataSource[1]).toEqual(jasmine.objectContaining({ description: null }));
+        expect(subject.dataGrid.dataSource[1]).toEqual(expect.objectContaining({ description: null }));
       });
 
       it('should automatically add another new row after the current new row becomes valid.', fakeAsync(() => {
@@ -586,10 +584,10 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue(descriptionOptions);
         dataGridStub.instance.getRowIndexByKey = () => 0;
-        dataGridStub.instance.focus = jasmine.createSpy('focus');
-        dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+        dataGridStub.instance.focus = jest.fn().mockName('focus');
+        dataGridStub.instance.editCell = jest.fn().mockName('editCell');
         dataGridStub.onContentReady = new ReplaySubject(1);
 
         newRowOptionsStub.autoAddNewRow = true;
@@ -608,7 +606,7 @@ describe('Grid Row Manager Service', () => {
 
         // Assert
         expect((<any[]>subject.dataGrid.dataSource).length).toEqual(2);
-        expect(subject.dataGrid.dataSource[1]).toEqual(jasmine.objectContaining({ description: null }));
+        expect(subject.dataGrid.dataSource[1]).toEqual(expect.objectContaining({ description: null }));
         expect(dataGridStub.instance.focus).toHaveBeenCalled();
         expect(dataGridStub.instance.editCell).toHaveBeenCalled();
       }));
@@ -619,11 +617,11 @@ describe('Grid Row Manager Service', () => {
           visibleIndex: 0,
           validationRules: [{ type: 'required', validationCallback: null }],
         };
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue(descriptionOptions);
         dataGridStub.instance.getRowIndexByKey = () => 0;
         dataGridStub.instance.getScrollable = () => ({ scrollTo() {}, scrollHeight() {} });
-        dataGridStub.instance.focus = jasmine.createSpy('focus');
-        dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+        dataGridStub.instance.focus = jest.fn().mockName('focus');
+        dataGridStub.instance.editCell = jest.fn().mockName('editCell');
         dataGridStub.onContentReady = new ReplaySubject(1);
 
         newRowOptionsStub.autoAddNewRow = true;
@@ -642,14 +640,14 @@ describe('Grid Row Manager Service', () => {
 
         // Assert
         expect((<any[]>subject.dataGrid.dataSource).length).toEqual(2);
-        expect(subject.dataGrid.dataSource[1]).toEqual(jasmine.objectContaining({ description: null }));
+        expect(subject.dataGrid.dataSource[1]).toEqual(expect.objectContaining({ description: null }));
         expect(dataGridStub.instance.focus).not.toHaveBeenCalled();
         expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
       }));
 
       it('should disable user sorting of all columns', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ validationRules: [] });
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ validationRules: [] });
         const newRowOptions = new NewRowConfig();
         newRowOptions.autoAddNewRow = true;
         newRowOptions.newRowData = { description: null, category: null };
@@ -661,7 +659,7 @@ describe('Grid Row Manager Service', () => {
 
       it('should NOT disable user sorting of all columns when the option to auto insert new rows is disabled', () => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ visibleIndex: -1 });
+        dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue({ visibleIndex: -1 });
         const newRowOptions = new NewRowConfig();
         newRowOptions.autoAddNewRow = false;
         newRowOptions.newRowData = { description: null, category: null };
@@ -677,11 +675,10 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
 
-        (dataGridStub.instance.getCellElement = jasmine
-          .createSpy('getCellElement')
-          .and.returnValue({ mockElement: true })),
-          (dataGridStub.instance.focus = jasmine.createSpy('focus')),
-          (dataGridStub.instance.editCell = jasmine.createSpy('editCell')),
+        (dataGridStub.instance.getCellElement = jest.fn().mockName('getCellElement')
+          .mockReturnValue({ mockElement: true })),
+          (dataGridStub.instance.focus = jest.fn().mockName('focus')),
+          (dataGridStub.instance.editCell = jest.fn().mockName('editCell')),
           (dataGridStub.onContentReady = new ReplaySubject(1));
         subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
 
@@ -699,11 +696,10 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
 
-        (dataGridStub.instance.getCellElement = jasmine
-          .createSpy('getCellElement')
-          .and.returnValue({ mockElement: true })),
-          (dataGridStub.instance.focus = jasmine.createSpy('focus')),
-          (dataGridStub.instance.editCell = jasmine.createSpy('editCell')),
+        (dataGridStub.instance.getCellElement = jest.fn().mockName('getCellElement')
+          .mockReturnValue({ mockElement: true })),
+          (dataGridStub.instance.focus = jest.fn().mockName('focus')),
+          (dataGridStub.instance.editCell = jest.fn().mockName('editCell')),
           (dataGridStub.onContentReady = new ReplaySubject(1));
 
         newRowOptionsStub.autoAddNewRow = true;
@@ -723,11 +719,10 @@ describe('Grid Row Manager Service', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
 
-        (dataGridStub.instance.getCellElement = jasmine
-          .createSpy('getCellElement')
-          .and.returnValue({ mockElement: true })),
-          (dataGridStub.instance.focus = jasmine.createSpy('focus')),
-          (dataGridStub.instance.editCell = jasmine.createSpy('editCell')),
+        (dataGridStub.instance.getCellElement = jest.fn().mockName('getCellElement')
+          .mockReturnValue({ mockElement: true })),
+          (dataGridStub.instance.focus = jest.fn().mockName('focus')),
+          (dataGridStub.instance.editCell = jest.fn().mockName('editCell')),
           (dataGridStub.instance.getRowIndexByKey = () => 100);
         newRowOptionsStub.newRowData = { description: null };
         dataGridStub.onContentReady = new ReplaySubject(1);
@@ -748,8 +743,8 @@ describe('Grid Row Manager Service', () => {
       it('should put an auto added new row in to edit mode after the user presses the "Enter" key on a new row that becomes valid.', fakeAsync(() => {
         const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
         dataGridStub.instance.getRowIndexByKey = () => 0;
-        dataGridStub.instance.focus = jasmine.createSpy('focus');
-        dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+        dataGridStub.instance.focus = jest.fn().mockName('focus');
+        dataGridStub.instance.editCell = jest.fn().mockName('editCell');
         dataGridStub.onContentReady = new ReplaySubject(1);
 
         newRowOptionsStub.autoAddNewRow = true;
@@ -818,7 +813,7 @@ describe('Grid Row Manager Service', () => {
         return index === 0 && field === 'itemType' ? 'cell-element' : undefined;
       };
       subject.initialize(<any>dataGridStub, newRowOptionsStub, existingItems);
-      dataGridStub.instance.focus = jasmine.createSpy('focus');
+      dataGridStub.instance.focus = jest.fn().mockName('focus');
 
       // Act
       dataGridStub.instance.onEditingStart({ column: { dataField: 'itemType' }, data: {} });
@@ -842,7 +837,7 @@ describe('Grid Row Manager Service', () => {
         return index === 0 && field === 'itemType' ? 'cell-element' : undefined;
       };
       subject.initialize(<any>dataGridStub, newRowOptionsStub, existingItems);
-      dataGridStub.instance.focus = jasmine.createSpy('focus');
+      dataGridStub.instance.focus = jest.fn().mockName('focus');
 
       // Act
       dataGridStub.instance.onEditingStart({ column: { dataField: 'itemType' }, data: {} });
@@ -881,7 +876,7 @@ describe('Grid Row Manager Service', () => {
     it('should always report the required field validation outcome for an existing row', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
       const descriptionOptions = { visibleIndex: 0, validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
+      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue(descriptionOptions);
       newRowOptionsStub.newRowData = { description: null };
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: '1', description: 'item a' }]);
 
@@ -895,8 +890,8 @@ describe('Grid Row Manager Service', () => {
     it('should NOT start editing the new row after comitting a cell edit using the "Enter" key when on a row that is not directly next to the new row', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.focus = jasmine.createSpy('focus');
-      dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+      dataGridStub.instance.focus = jest.fn().mockName('focus');
+      dataGridStub.instance.editCell = jest.fn().mockName('editCell');
       dataGridStub.onContentReady = new ReplaySubject(1);
       dataGridStub.instance.getRowIndexByKey = () => 2; // New row index
 
@@ -920,8 +915,8 @@ describe('Grid Row Manager Service', () => {
     it('should start editing the new row when after comitting a cell edit using the "Enter" key when on a row that is directly above the new row and and auto add position is set to "bottom"', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.focus = jasmine.createSpy('focus');
-      dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+      dataGridStub.instance.focus = jest.fn().mockName('focus');
+      dataGridStub.instance.editCell = jest.fn().mockName('editCell');
       dataGridStub.onContentReady = new ReplaySubject(1);
       dataGridStub.instance.getRowIndexByKey = () => 1; // New row index
 
@@ -945,8 +940,8 @@ describe('Grid Row Manager Service', () => {
     it('should move start editing the new row after comitting a cell edit using the "Enter" key when on a row that is directly below the new row and auto add position is set to "top"', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.focus = jasmine.createSpy('focus');
-      dataGridStub.instance.editCell = jasmine.createSpy('editCell');
+      dataGridStub.instance.focus = jest.fn().mockName('focus');
+      dataGridStub.instance.editCell = jest.fn().mockName('editCell');
       dataGridStub.onContentReady = new ReplaySubject(1);
       dataGridStub.instance.getRowIndexByKey = () => 0; // New row index
 
@@ -984,7 +979,7 @@ describe('Grid Row Manager Service', () => {
 
     it('should cancel any current edits when deleting the row', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.cancelEditData = jasmine.createSpy('cancelEditData');
+      dataGridStub.instance.cancelEditData = jest.fn().mockName('cancelEditData');
       dataGridStub.instance.getRowIndexByKey = () => 1;
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
         { id: '1', description: 'item a' },
@@ -1007,7 +1002,7 @@ describe('Grid Row Manager Service', () => {
         { id: '1', description: 'item a' },
         { id: '2', description: 'item b' },
       ]);
-      dataGridStub.instance.deleteRow = jasmine.createSpy('deleteRow');
+      dataGridStub.instance.deleteRow = jest.fn().mockName('deleteRow');
 
       // Act
       subject.deleteRow('2');
@@ -1029,7 +1024,7 @@ describe('Grid Row Manager Service', () => {
 
     it('should remove a new row on pressing the "Escape" Key when editing a new row which is not valid', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(() => {
+      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation(() => {
         return { visibleIndex: 0, validationRules: [{ type: 'required' }] };
       });
 
@@ -1061,7 +1056,7 @@ describe('Grid Row Manager Service', () => {
 
     it('should NOT remove the new row on pressing the "Escape" Key when auto add mode is enabled', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(() => {
+      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockImplementation(() => {
         return { visibleIndex: 0, validationRules: [{ type: 'required' }] };
       });
       newRowOptionsStub.autoAddNewRow = true;
@@ -1082,7 +1077,7 @@ describe('Grid Row Manager Service', () => {
     it('should NOT emit as deleted when deleting a new row that has not passed required validation', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
       const descriptionOptions = { visibleIndex: 0, validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
+      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue(descriptionOptions);
 
       newRowOptionsStub.newRowData = { description: null };
       subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -1100,7 +1095,7 @@ describe('Grid Row Manager Service', () => {
     it('should emit as deleted when deleting a new row that has passed required validation', () => {
       const subject: GridRowManagerService<any> = TestBed.inject(GridRowManagerService);
       const descriptionOptions = { visibleIndex: 0, validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
+      dataGridStub.instance.columnOption = jest.fn().mockName('columnOption').mockReturnValue(descriptionOptions);
 
       newRowOptionsStub.newRowData = { description: null };
       subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -1158,7 +1153,7 @@ describe('Grid Row Manager Service', () => {
         { id: '1', description: 'item a', price: 5, quantity: 1, total: 0 },
       ]);
 
-      const updateSpy = jasmine.createSpy();
+      const updateSpy = jest.fn();
       // Act
       const success = subject.applyHotUpdate('X', updateSpy);
 

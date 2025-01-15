@@ -1,15 +1,13 @@
+import { HttpClientModule } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
-
-import * as DistributionboardActions from './distributionboard.actions';
-import { HttpClientModule } from '@angular/common/http';
-import { DistributionBoardEffects } from './distributionboard.effects';
 import { DbDataAccessConfig } from '../config/db.config';
-import {DistributionBoardFacade } from './distributionboard.facade';
+import { DistributionBoardEffects } from './distributionboard.effects';
+import { DistributionBoardFacade } from './distributionboard.facade';
 
 describe('DistributionboardEffects', () => {
   let actions: Observable<Action>;
@@ -17,7 +15,16 @@ describe('DistributionboardEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule],
+      imports: [
+        HttpClientModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [DistributionBoardFacade, DistributionBoardEffects, provideMockActions(() => actions), provideMockStore(), DbDataAccessConfig],
     });
 

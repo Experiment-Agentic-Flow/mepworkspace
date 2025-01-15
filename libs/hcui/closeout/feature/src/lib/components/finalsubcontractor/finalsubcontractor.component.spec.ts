@@ -1,55 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalsubcontractorComponent } from './finalsubcontractor.component';
-import { SubContractorsPricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BehaviorSubject } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('FinalsubcontractorComponent', () => {
   let component: FinalsubcontractorComponent;
   let fixture: ComponentFixture<FinalsubcontractorComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutFacade: CloseoutFacade;
 
   beforeEach(() => {
-    closeoutFacadeStub = <any>{
-      closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
-      setCloseoutNavModel(arg: any) {
-        this.closeoutNavModel$.next(arg);
-      },
-    };
+    closeoutFacade = MockService(CloseoutFacade);
 
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
-        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
       declarations: [FinalsubcontractorComponent],
-      providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
-    const dummySubContractorsPricingModel: SubContractorsPricingModel = {
-      subtotal: 0,
-      adjustment: 0,
-      total: 0,
-    };
 
     fixture = TestBed.createComponent(FinalsubcontractorComponent);
     component = fixture.componentInstance;
-    component.subContractorsPricingModel = dummySubContractorsPricingModel;
     fixture.detectChanges();
   });
 
@@ -59,13 +41,13 @@ describe('FinalsubcontractorComponent', () => {
 
   it('should navigate correctly with onViewSubcontractor', () => {
     const facadeStub = TestBed.inject(CloseoutFacade);
-    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
+    const setSpy = jest.spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewSubcontractor();
     expect(setSpy).toHaveBeenCalled();
   });
 
   it('should emit with onDataChange call', () => {
-    spyOn(component.subContractorsChanged, 'emit');
+    jest.spyOn(component.subContractorsChanged, 'emit');
     component.onDataChange({});
     expect(component.subContractorsChanged.emit).toHaveBeenCalled();
   });

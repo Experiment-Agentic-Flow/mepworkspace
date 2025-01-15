@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Actions, ofType } from '@ngrx/effects';
-import { merge, throwError } from 'rxjs';
-import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { of } from 'rxjs';
+import { filter, mapTo, switchMap, take, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -14,19 +13,19 @@ import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators
 export class JobsResolverService {
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private actions$: Actions,
     private stylesFacade: StylesFacade,
     private router: Router,
     private layersFacade: LayersFacade,
     private drawingsFacade: DrawingsFacade
   ) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+  resolve() {
     this.drawingsFacade.sortDrawings('name', 'asc');
     this.stylesFacade.clearJobStyles();
     this.stylesFacade.resetActiveStyle();
     this.layersFacade.resetActiveLayer();
-    const success$ = this.estimatesFacade.nextEstimate$.pipe(
+
+    return this.estimatesFacade.nextEstimate$.pipe(
       take(1),
       switchMap((nextEstimate) => {
         if (nextEstimate) {
@@ -38,22 +37,10 @@ export class JobsResolverService {
             }),
             mapTo(true)
           );
-        } else {
-          this.estimatesFacade.loadAllEstimatesInfo(null); 
-          return this.actions$.pipe(
-            ofType(EstimateActions.loadAllEstimatesInfoSuccess),
-            switchMapTo(this.estimatesFacade.loaded$),
-            filter((loaded) => loaded === true)
-          );
         }
+
+        return of(true);
       })
     );
-
-    const error$ = this.actions$.pipe(
-      ofType(EstimateActions.loadAllEstimatesInfoFailure),
-      switchMap((error) => throwError(error))
-    );
-
-    return merge(success$, error$).pipe(take(1));
   }
 }

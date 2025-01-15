@@ -33,6 +33,8 @@ export class SupplyFacade {
   specificPhase$ = this.store.pipe(select(SupplySelectors.specificPhase));
   specificPhaseOptions$ = this.store.pipe(select(SupplySelectors.specificPhaseOptions));
 
+  nominalSinglePhaseVoltage$ = this.store.pipe(select(SupplySelectors.nominalSinglePhaseVoltage));
+
   // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
   // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));
 

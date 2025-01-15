@@ -61,8 +61,6 @@ export class HcuiEstimateGridComponent implements OnInit {
         const projectIdIndex = 0;
         const projectId = pathParts[projectIdIndex];
 
-        console.log('Browser projectId=' + projectId);
-
         this.autoCreateEstimateMode = pathParts[createEstimatePartIndex] === this.createEstimateUrlFragmentPath;
         if (this.autoCreateEstimateMode) {
           // remove 'create-estimate'
@@ -79,11 +77,6 @@ export class HcuiEstimateGridComponent implements OnInit {
         estimateNumber: params['number'],
         estimateName: params['name'],
       };
-      if (this.autoCreateEstimateMode) {
-        console.log(
-          `Browser create-estimate parameters: id=${this.autoCreateEstimateQueryParams.estimateId}, number=${this.autoCreateEstimateQueryParams.estimateNumber}, name=${this.autoCreateEstimateQueryParams.estimateName} }`
-        );
-      }
     });
 
     this.estimatesFacade.allEstimatesInfo$
@@ -107,6 +100,7 @@ export class HcuiEstimateGridComponent implements OnInit {
           this.onCreateEstimate();
         }
       });
+    this.estimatesFacade.loadAllEstimatesInfo(null);
   }
 
   isValidGuid(text: string) {

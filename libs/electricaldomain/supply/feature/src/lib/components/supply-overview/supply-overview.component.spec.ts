@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SupplyOverviewComponent } from './supply-overview.component';
-import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
+import { SupplyOverviewComponent } from './supply-overview.component';
 
 describe('SupplyOverviewComponent', () => {
   let component: SupplyOverviewComponent;
@@ -9,7 +10,16 @@ describe('SupplyOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SupplyOverviewComponent],
+      imports: [
+        SupplyOverviewComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers:[provideMockStore({}), SupplyFacade]
     }).compileComponents();
 

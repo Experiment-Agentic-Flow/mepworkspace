@@ -3,7 +3,8 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import { Urls } from '../../assets/constants/project.constants';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, Observable, skip, Subject, takeUntil } from 'rxjs';
-import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 
 @Component({
@@ -103,6 +104,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.projectsFacade.resetSearchText();
     this.projectsFacade.refreshFacets();
     this.projectsFacade.refreshProducts();
+    this.projectsFacade.clearAllFilters();
     this.projectsFacade.setSelectedList(list);
     this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${list.id}`]);
   }

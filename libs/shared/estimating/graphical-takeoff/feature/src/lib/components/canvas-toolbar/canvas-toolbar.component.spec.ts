@@ -7,6 +7,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -15,7 +16,6 @@ import { NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -160,28 +160,6 @@ describe('CanvasToolbarComponent', () => {
         category: TOOL_CATEGORY.modes,
         executeImmediately: true,
         name: 'Crosshair Tools',
-        state: false,
-        enabled: true,
-        active: false,
-      },
-      {
-        id: '9',
-        type: TOOL_TYPE.drawing,
-        command: COMMAND.renameCurrentDrawing,
-        category: TOOL_CATEGORY.drawing,
-        executeImmediately: true,
-        name: 'Rename Drawing',
-        enabled: true,
-        active: false,
-        state: false,
-      },
-      {
-        id: '10',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleAnnotations,
-        category: TOOL_CATEGORY.modes,
-        executeImmediately: true,
-        name: 'toggle annotations',
         state: false,
         enabled: true,
         active: false,

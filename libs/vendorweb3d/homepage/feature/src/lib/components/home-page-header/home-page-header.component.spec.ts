@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomePageHeaderComponent } from './home-page-header.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { EnvironmentsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -25,7 +25,7 @@ describe('HomePageHeaderComponent', () => {
     };
 
     const mepAuthenticateFacadeMock = {
-      isAuthenticated$: of(false),
+      validAuthentication$: of(false),
     };
 
     const mockLicenseFacade = {
@@ -33,11 +33,15 @@ describe('HomePageHeaderComponent', () => {
     };
 
     const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
-      downloadsList$: of([]),
+      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null  }),
     });
 
     const routerMock = {
       navigate: jest.fn(),
+    };
+
+    const mockEnvironmentService = {
+      isNotProduction: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -48,6 +52,7 @@ describe('HomePageHeaderComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: EnvironmentsService, useValue: mockEnvironmentService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -89,7 +94,7 @@ describe('HomePageHeaderComponent', () => {
   });
 
   it('should set hasExtendedAccess to true if is authenticated and has license', () => {
-    mepAuthenticateFacade.isAuthenticated$ = of(true);
+    mepAuthenticateFacade.validAuthentication$ = of(true);
 
     component.ngOnInit();
 

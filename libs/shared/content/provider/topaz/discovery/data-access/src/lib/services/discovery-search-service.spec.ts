@@ -367,4 +367,45 @@ describe('DiscoverySearchService', () => {
       expect(testRequest.request.body).toEqual(searchOptions);
     });
   });
+
+  describe('escapeSpecialCharacters()', () => {
+    it('should return a string where special character " is replaced by \\\"', () => {
+      const subject = TestBed.inject(DiscoverySearchService);
+      let searchOptions = <DiscoverySearchFilter>{
+        filters: [
+          {
+            property: 'filter1',
+            values: ['4" Octagon Steel Plaster Ring', '4" x 4" Steel Plaster Ring'],
+          },
+          {
+            property: 'filter2',
+            values: ['4" x 4" Steel Plaster Ring'],
+          },
+        ],
+      };
+
+      let expectedSearchOptions = <DiscoverySearchFilter>{
+        filters: [
+          {
+            property: 'filter1',
+            values: ['4\\\" Octagon Steel Plaster Ring', '4\\\" x 4\\\" Steel Plaster Ring'],
+          },
+          {
+            property: 'filter2',
+            values: ['4\\\" x 4\\\" Steel Plaster Ring'],
+          },
+        ],
+      };
+      subject.escapeSpecialCharacters(searchOptions);
+      expect(searchOptions).toEqual(expectedSearchOptions);
+    });
+
+    it('should not change anything if filters are not defined', () => {
+      const subject = TestBed.inject(DiscoverySearchService);
+      let searchOptions = <DiscoverySearchFilter>{};
+
+      subject.escapeSpecialCharacters(searchOptions);
+      expect(searchOptions).toBeEmpty();
+    });
+  });
 });

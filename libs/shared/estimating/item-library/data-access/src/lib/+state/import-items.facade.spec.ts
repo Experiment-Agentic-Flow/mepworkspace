@@ -10,7 +10,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ImportItemsFacade', () => {
   let actions$: ReplaySubject<any>;
-  
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -22,7 +22,7 @@ describe('ImportItemsFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('selectedFile$', () => {
+  describe('selectedFile', () => {
     it('should provide selected file from state', () => {
       const store = TestBed.inject(MockStore);
       const selectedFile = {
@@ -37,10 +37,7 @@ describe('ImportItemsFacade', () => {
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
       const subject = TestBed.inject(ImportItemsFacade);
-      const emits = [];
-      subject.selectedFile$.subscribe((response) => emits.push(response));
-
-      expect(emits[0]).toEqual(selectedFile);
+      expect(subject.selectedFile()).toEqual(selectedFile);
     });
   });
 
@@ -59,10 +56,7 @@ describe('ImportItemsFacade', () => {
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
       const subject = TestBed.inject(ImportItemsFacade);
-      const emits = [];
-      subject.importStatus$.subscribe((response) => emits.push(response));
-
-      expect(emits[0]).toEqual(selectedFile.importStatus);
+      expect(subject.importStatus()).toEqual(selectedFile.importStatus);
     });
   });
 

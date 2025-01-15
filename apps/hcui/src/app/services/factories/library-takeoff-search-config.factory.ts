@@ -3,7 +3,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -21,7 +20,6 @@ export class LibraryTakeoffSearchConfigFactory {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private featureFlagsApi: FeatureFlagsApi,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi
@@ -34,9 +32,8 @@ export class LibraryTakeoffSearchConfigFactory {
         map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
       this.featureFlagsApi.isUkLicenseFlag$,
-      this.featureFlagsApi.featureTopazUserPricing$,
     ]).pipe(
-      switchMap(([{ industry, laborUnits }, isUKLicense, featureTopazUserPricing]) => {
+      switchMap(([{ industry, laborUnits }, isUKLicense]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         const region = this.applicationSettingsApi.region();
 
@@ -44,9 +41,7 @@ export class LibraryTakeoffSearchConfigFactory {
           return factory.getSearchConfig(provider, laborUnits, region);
         };
 
-        const factory = featureTopazUserPricing
-          ? this.trimbleLibrarySearchConfigFactory
-          : this.topazComponentSearchConfigFactory;
+        const factory = this.trimbleLibrarySearchConfigFactory;
 
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
@@ -61,7 +56,7 @@ export class LibraryTakeoffSearchConfigFactory {
             configs.push(getSearchConfig(factory, TopazComponentProvider.MechanicalNA, laborUnits));
           }
         }
-        
+
         configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region, laborUnits));
 
         return forkJoin(configs);

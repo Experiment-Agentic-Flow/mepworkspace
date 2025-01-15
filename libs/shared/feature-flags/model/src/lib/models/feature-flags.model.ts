@@ -1,24 +1,17 @@
 export interface IFeatureToggle {
   PriceSummary: boolean;
-  IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
-  TruEst_MCAA_Labor: boolean;
-  TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_LC_AddersElevation: boolean;
-  TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_CX_Procurement: boolean;
-  TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -31,7 +24,6 @@ export interface IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
@@ -42,39 +34,27 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
-  TruEst_DEV_TopazUserPricing: boolean;
-  TruEst_LC_DrawingVersioningSaga: boolean;
-  TruEst_LC_RealignDrawings: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
   PriceSummary: boolean;
-  IndirectLabor: boolean;
   BreakdownFactor: boolean;
-  TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
-  TruEst_MCAA_Labor: boolean;
-  TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_LMP: boolean;
   TruEst_ImportFavourites: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_LC_AddersElevation: boolean;
-  TruEst_LineItemAttachments: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
-  TruEst_ImproveFavorites: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -87,8 +67,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  SX_DEV_Alternates: boolean;
-  TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
@@ -103,14 +81,11 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
-  TruEst_DEV_TopazUserPricing: boolean;
-  TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
-  TruEst_LC_RealignDrawings: boolean;
+  TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   LC_AllJobsPage: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
@@ -118,27 +93,19 @@ export class FeatureToggleData implements IFeatureToggle {
 
 export const initialFeatureData: FeatureToggleData = {
   PriceSummary: false,
-  IndirectLabor: false,
   BreakdownFactor: false,
-  TruestEventLog: false,
   TruEst_UKLicense: false,
-  TruEst_MCAA_Labor: false,
-  TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
-  TruEst_LMP: false,
   TruEst_ImportFavourites: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_LC_AddersElevation: false,
-  TruEst_LineItemAttachments: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_LC_AreaAnnotation: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_LC_MultiPageRuns: false,
-  TruEst_CX_Procurement: false,
   LC_DebugTools: false,
-  TruEst_ImproveFavorites: false,
   TruEst_HVAC: false,
   Twine_Estimate: false,
   Twine_CostLib: false,
@@ -151,8 +118,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_LaborRate: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
-  SX_DEV_Alternates: false,
-  TruEst_HCUI_ClearLocalStorage: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
@@ -167,14 +132,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
-  TruEst_LC_BatchDrawingVersioning: false,
   TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,
   TruEst_Calculations_State_Machine: false,
-  TruEst_DEV_TopazUserPricing: false,
-  TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false,
-  TruEst_LC_RealignDrawings: false,
+  TruEst_DEV_TypicalsGraphicalTakeoff: false,
   LC_AllJobsPage: false,
   TruEst_DEV_CreateEstimateIssue: false,
   TruEst_MultipleDuplicateAuditTrail: false,

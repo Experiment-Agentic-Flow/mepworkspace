@@ -262,7 +262,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     const index = this.wbsTags.findIndex((item) => item.id === wbsTag.id);
     if (index === -1) {
       this.wbsTags.push(wbsTag);
-    } else if (wbsTag.quantity === 0) {
+    } else if (!this.isEditTypicals && wbsTag.quantity === 0) {
       this.wbsTags.splice(index, 1);
     } else {
       this.wbsTags[index] = wbsTag;

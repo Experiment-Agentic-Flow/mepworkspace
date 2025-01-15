@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { FabricObjectWith, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepCanvas } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
+import { ClipboardRulesService } from '../clipboard/clipboard.rules.service';
 import Selector from '../core/selector';
 
 export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
@@ -15,8 +18,13 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
   providedIn: 'root',
 })
 export class ContextProcessor {
+  private readonly currentAnnotationGroup = toSignal(this.annotationsApi.currentAnnotation$);
+
   constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private clipboardRulesService: ClipboardRulesService,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationsApi: AnnotationsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {}
 
@@ -25,10 +33,9 @@ export class ContextProcessor {
       return null;
     }
 
-    const runLength = ActiveRun.run.length;
     const canvasTool = this.sharedGraphicalTakeoffFacade.canvasTool();
     const activeRun = Boolean(
-      runLength > 0 || canvasTool || this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
+      this.currentAnnotationGroup() || canvasTool || this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()
     );
 
     const objects = [];
@@ -59,7 +66,7 @@ export class ContextProcessor {
       groups,
       selectedObject,
       activeRun,
-      runLength,
+      runLength: this.currentAnnotationGroup()?.annotations.length || 0,
       runType: canvasTool?.name,
       estimatingGroupType: takeoffInProgress?.annotationGroupType,
       isLinkToEstimatingStep: Boolean(takeoffInProgress?.isLinkToEstimatingStep),
@@ -254,18 +261,26 @@ export class ContextProcessor {
   canCopy(contextInfo: ContextInfo) {
     const { activeRun, isLinkToEstimatingStep, selectedObject } = contextInfo;
 
-    return (
+    const visible =
       !activeRun &&
       !isLinkToEstimatingStep &&
       Boolean(selectedObject) &&
-      selectedObject.groupType !== AnnotationGroupType.linkedView
-    );
+      this.clipboardRulesService.groupTypeAllowsCopy(selectedObject).passed;
+
+    const disabled = !this.annotationClipboard.canCopy();
+
+    return { visible, disabled };
   }
 
   canPaste(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 
-    return !contextInfo.activeRun && !contextInfo.isLinkToEstimatingStep && !Boolean(selectedObject);
+    return (
+      !contextInfo.activeRun &&
+      !contextInfo.isLinkToEstimatingStep &&
+      !Boolean(selectedObject) &&
+      this.annotationClipboard.canPaste()
+    );
   }
 
   canLinkToEstimating(contextInfo: ContextInfo) {

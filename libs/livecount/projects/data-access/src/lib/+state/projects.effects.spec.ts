@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { ProfilesService, ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { hot } from 'jest-marbles';
 import * as LivecountProjectsActions from './projects.actions';
 import { LivecountProjectsEffects } from './projects.effects';
 import { LivecountProjectsFacade } from './projects.facade';
@@ -54,27 +54,31 @@ describe('LivecountProjectsEffects', () => {
     it('should call createProject() method and dispatch createProjectFromJobCreationSuccess action with the created project when service responds', () => {
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+      service.createProject = jest.fn(() => of(projectCreated));
 
       actions$ = hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreation(projectCreated.name) });
 
-      expect(effects.createProjectFromJobCreation$).toBeObservable(
-        hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreationSuccess(<any>projectCreated) })
-      );
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(effects.createProjectFromJobCreation$).toSatisfyOnFlush(() => {
+        expect(effects.createProjectFromJobCreation$).toBeObservable(
+          hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreationSuccess(<any>projectCreated) })
+        );
+        expect(service.createProject).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should dispatch createProjectError action when error is thrown from service ', () => {
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError('error'));
+      service.createProject = jest.fn(() => throwError('error'));
 
       actions$ = hot('-a', { a: LivecountProjectsActions.createProjectFromJobCreation(projectCreated.name) });
 
-      expect(effects.createProjectFromJobCreation$).toBeObservable(
-        hot('-a', { a: ProjectsActions.createProjectError() })
-      );
-      expect(service.createProject).toHaveBeenCalledTimes(1);
+      expect(effects.createProjectFromJobCreation$).toSatisfyOnFlush(() => {
+        expect(effects.createProjectFromJobCreation$).toBeObservable(
+          hot('-a', { a: ProjectsActions.createProjectError() })
+        );
+        expect(service.createProject).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

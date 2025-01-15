@@ -4,15 +4,12 @@ import {
   IndustryType,
   Paginated,
   PresetList,
-  ProcurementProject,
   Property,
   PurchaseList,
-  RequisitionDetails,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/projects/feature';
+import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
-import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -90,14 +87,12 @@ describe('Projects Selectors', () => {
         selectedProject: mockProjects[0],
         selectedList: mockPurchaseLists[0],
         selectedProduct: mockProductItem,
-        quickLists: {},
         products: mockProductsResponse,
         facets: mockProductsResponse.facets,
+        filterState: [],
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
         activeMainRoute: null,
-        activeQuickList: null,
-        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
       },
     };
   });
@@ -114,14 +109,12 @@ describe('Projects Selectors', () => {
         selectedProject: undefined,
         selectedList: undefined,
         selectedProduct: mockProductItem,
-        quickLists: {},
         products: undefined,
         facets: mockProductsResponse.facets,
+        filterState: [],
         selectedSortOrder: SortOrder.ASC,
         searchText: '',
-        requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
         activeMainRoute: null,
-        activeQuickList: null,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -211,25 +204,14 @@ describe('Projects Selectors', () => {
     expect(result).toEqual(mockProductsResponse.facets.size);
   });
 
-  it('getListDropdownButtons should return the current list of products DropdownButtons', () => {
-    const result = projectsQuery.getListDropdownButtons(storeState);
-    expect(result).toEqual([
-      {
-        text: Property.M,
-        id: Property.M,
-        items: mockProductsResponse.facets.material,
-      },
-      {
-        text: Property.S,
-        id: Property.S,
-        items: mockProductsResponse.facets.size,
-      },
-    ]);
-  });
-
   it('getProductsTotalItems should return the current list of products TotalItems', () => {
     const result = projectsQuery.getProductsTotalItems(storeState);
     expect(result).toEqual(mockProductsResponse.totalItems);
+  });
+
+  it('getProductsTotalPages should return products total pages', () => {
+    const result = projectsQuery.getProductsTotalPages(storeState);
+    expect(result).toEqual(mockProductsResponse.totalPages);
   });
 
   it('getSelectedProject should return the selected project', () => {
@@ -255,50 +237,6 @@ describe('Projects Selectors', () => {
   it('getSelectedPresetListsIndustry should return the Selected Preset Lists Industry', () => {
     const result = projectsQuery.getSelectedPresetListsIndustry(storeState);
     expect(result).toEqual(IndustryType.E);
-  });
-
-  it('getQuickLists should return the Quick Lists', () => {
-    const result = projectsQuery.getQuickLists(storeState);
-    expect(result).toEqual({});
-  });
-
-  it('getQuickListItemCount should return the Quick List Item Count', () => {
-    const quickLists = {
-      '1': {
-        items: MOCK_PURCHASE_LIST_ITEMS,
-      },
-    };
-    const state = {
-      projects: {
-        ...storeState.projects,
-        quickLists,
-      },
-    };
-    const result = projectsQuery.getQuickListItemCount(state);
-    expect(result).toEqual(5);
-  });
-
-  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when quickLists is empty', () => {
-    const quickLists = {};
-    const state = {
-      projects: {
-        ...storeState.projects,
-        quickLists,
-      },
-    };
-    const result = projectsQuery.getQuickListItemCount(state);
-    expect(result).toEqual(0);
-  });
-
-  it('getQuickListItemCount should return the Quick List Item Count equal to 0 when selectedProject is not defined', () => {
-    const state = {
-      projects: {
-        ...storeState.projects,
-        selectedProject: undefined,
-      },
-    };
-    const result = projectsQuery.getQuickListItemCount(state);
-    expect(result).toEqual(0);
   });
 
   describe('getActiveCommodity', () => {
@@ -433,6 +371,20 @@ describe('Projects Selectors', () => {
       storeState.projects.searchText = '';
       const result = projectsQuery.getSearchText(storeState);
       expect(result).toEqual('');
+    });
+  });
+
+  describe('getActiveMainRoute', () => {
+    it('should return active main state', () => {
+      const result = projectsQuery.getActiveMainRoute(storeState);
+      expect(result).toEqual(storeState.projects.activeMainRoute);
+    });
+  });
+
+  describe('getActiveManufacturer', () => {
+    it('should return empty array when there is no active manufacturer', () => {
+      const result = projectsQuery.getActiveManufacturer(storeState);
+      expect(result).toEqual([]);
     });
   });
 });

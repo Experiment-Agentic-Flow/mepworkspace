@@ -24,7 +24,6 @@ export class GraphicalTakeoffStateService extends StateService {
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
-  featureAutomaticFittings$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
@@ -54,7 +53,6 @@ export class GraphicalTakeoffStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
@@ -64,7 +62,6 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
 
@@ -76,8 +73,8 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;    
   }
 
-  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
-    return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string }) {
+      return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 
   notifyActiveAnnotationsUpdated() {

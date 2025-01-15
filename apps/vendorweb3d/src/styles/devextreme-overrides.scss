@@ -353,6 +353,10 @@
   height: 5px;
 }
 
+.dx-toast-content {
+  padding: 10px !important;
+}
+
 // TODO: this block overrides styles for all components, not only popups.
 //  Investigate how changes like ".dx-popup-wrapper > .dx-overlay-content" will affect existing functionality
 // DevExtreme Popup Override
@@ -450,3 +454,16 @@
   background-color: $primary-prog-grey4;
 }
 // DevExtreme Tree View Override
+
+// DevExtreme Checkbox Override 
+.dx-checkbox-icon {
+  width: 16px;
+  height: 16px;
+  border: 2px solid $buildable-content-primary !important;
+  border-radius: 2px !important;
+}
+
+.dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
+  background-color: $buildable-content-primary !important;
+}
+// DevExtreme Checkbox Override 

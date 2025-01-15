@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+	"types": ["jest"],
     "target": "es2020",
     "useDefineForClassFields": false,
     "forceConsistentCasingInFileNames": true,

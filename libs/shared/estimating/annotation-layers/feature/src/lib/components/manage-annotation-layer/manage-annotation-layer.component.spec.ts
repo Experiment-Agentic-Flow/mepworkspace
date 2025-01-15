@@ -16,6 +16,7 @@ import { ImportLayersFromLayerTemplateComponent } from '../import-layer-template
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Directive({ selector: '[cdkTrapFocus]' })
 class CdkTrapFocusStubDirective {
@@ -115,35 +116,35 @@ describe('ManageAnnotationLayerComponent', () => {
   });
 
   it('should emit sliderClosed when user clicks on close', () => {
-    spyOn(component.sliderClosed, 'emit');
+    jest.spyOn(component.sliderClosed, 'emit').mockImplementation();
     component.onClose();
     fixture.detectChanges();
     expect(component.sliderClosed.emit).toHaveBeenCalled();
   });
 
   it('should trigger onAddLayer() when user clicks on add layer toolbar', () => {
-    spyOn(component, 'onAddLayer');
+    jest.spyOn(component, 'onAddLayer').mockImplementation();
     component.onActionItemClicked('add');
     fixture.detectChanges();
     expect(component.onAddLayer).toHaveBeenCalled();
   });
 
   it('should trigger onDeleteLayer() when user clicks on delete layer toolbar', () => {
-    spyOn(component, 'onDeleteLayer');
+    jest.spyOn(component, 'onDeleteLayer').mockImplementation();
     component.onActionItemClicked('delete');
     fixture.detectChanges();
     expect(component.onDeleteLayer).toHaveBeenCalled();
   });
 
   it('should trigger onEditLayer() when user clicks on edit layer toolbar', () => {
-    spyOn(component, 'onEditLayer');
+    jest.spyOn(component, 'onEditLayer').mockImplementation();
     component.onActionItemClicked('edit');
     fixture.detectChanges();
     expect(component.onEditLayer).toHaveBeenCalled();
   });
 
   it('should not trigger onAddLayer() when user clicks on other tool', () => {
-    spyOn(component, 'onAddLayer');
+    jest.spyOn(component, 'onAddLayer').mockImplementation();
     component.onActionItemClicked('some-other-tool');
     fixture.detectChanges();
     expect(component.onAddLayer).not.toHaveBeenCalled();
@@ -169,7 +170,7 @@ describe('ManageAnnotationLayerComponent', () => {
 
   it('should call mepGrid refresh() on ngOnInit()', () => {
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const refreshGridSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    const refreshGridSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
     const stateService = TestBed.inject(StateService);
     stateService.jobStyles$ = of([{} as Style]);
@@ -188,7 +189,7 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     it('should call layersFacadeStub.deleteLayer if dialogResult is true', () => {
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
 
       component.onDeleteLayer();
       fixture.detectChanges();
@@ -197,7 +198,7 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     it('should not call layersFacadeStub.deleteLayer if dialogResult is false', () => {
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
 
       component.onDeleteLayer();
       fixture.detectChanges();
@@ -246,8 +247,8 @@ describe('ManageAnnotationLayerComponent', () => {
       };
 
       component.selectionChangedRaised = false;
-      spyOn(mockEvent.component, 'getSelectedRowKeys');
-      spyOn(mockEvent.component, 'deselectRows');
+      jest.spyOn(mockEvent.component, 'getSelectedRowKeys').mockImplementation();
+      jest.spyOn(mockEvent.component, 'deselectRows').mockImplementation();
 
       component.onRowClick(mockEvent);
 
@@ -300,21 +301,21 @@ describe('ManageAnnotationLayerComponent', () => {
 
   describe('onActionItemClicked()', () => {
     it('should call onAddLayer() when user clicks on add layer toolbar', () => {
-      spyOn(component, 'onAddLayer');
+      jest.spyOn(component, 'onAddLayer').mockImplementation();
       component.onActionItemClicked('add');
       fixture.detectChanges();
       expect(component.onAddLayer).toHaveBeenCalled();
     });
 
     it('should call onDeleteLayer() when user clicks on delete layer toolbar', () => {
-      spyOn(component, 'onDeleteLayer');
+      jest.spyOn(component, 'onDeleteLayer').mockImplementation();
       component.onActionItemClicked('delete');
       fixture.detectChanges();
       expect(component.onDeleteLayer).toHaveBeenCalled();
     });
 
     it('should call onEditLayer() when user clicks on edit layer toolbar', () => {
-      spyOn(component, 'onEditLayer');
+      jest.spyOn(component, 'onEditLayer').mockImplementation();
       component.onActionItemClicked('edit');
       fixture.detectChanges();
       expect(component.onEditLayer).toHaveBeenCalled();
@@ -327,9 +328,9 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     it('should do nothing when user clicks on other tool', () => {
-      spyOn(component, 'onAddLayer');
-      spyOn(component, 'onEditLayer');
-      spyOn(component, 'onDeleteLayer');
+      jest.spyOn(component, 'onAddLayer').mockImplementation();
+      jest.spyOn(component, 'onEditLayer').mockImplementation();
+      jest.spyOn(component, 'onDeleteLayer').mockImplementation();
 
       component.onActionItemClicked('some-other-tool');
       fixture.detectChanges();
@@ -352,7 +353,7 @@ describe('ManageAnnotationLayerComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call next on the unsubscribe subject', () => {
-      spyOn(component.unsubscribe, 'next');
+      jest.spyOn(component.unsubscribe, 'next').mockImplementation();
 
       component.ngOnDestroy();
 

@@ -15,10 +15,9 @@
   "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
   "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
-  "duplicateButtonTooltip": "Dupliquer le article",
-  "DisabledDuplicateButtonTooltip": "Pour dupliquer un article, sélectionnez une ligne",
-  "attachmentsButtonTooltip": "Pièces jointes",
-  "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
+  "duplicateButtonTooltip": "Dupliquer",
+  "duplicateButtonTooltipNoRowSelected": "Pour dupliquer, sélectionnez une ligne",
+  "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
@@ -35,6 +34,8 @@
   "disabledTypicalsButtonTooltip": "Pour créer ou ajouter un typique, ne sélectionnez que les articles et les assemblages de la liste d'articles",
   "deleteButtonTooltip": "Supprimer le article",
   "disabledDeleteButtonTooltip": "Pour supprimer un article, sélectionnez une ligne",
+  "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
+  "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Saisie",
   "grid": {
@@ -66,18 +67,14 @@
     "laborQuantity": "Unité de travail",
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher.",
-     "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
+    "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
     "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Bibliothèque</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
     "count": "Compte",
     "length": "Longueur",
     "workBreakdown": "Subdivision",
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
-    "attachments": "Pièces jointes",
     "origin": "Origine"
-  },
-  "auditTrailAttachments": {
-    "title": "Pièces jointes"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -146,5 +143,12 @@
     "message": "Il s'agit d'un assemblage plus ancien et il ne peut pas être modifié après le décollage initial.\n\nEssayez de recréer cet assemblage via le panneau de relevé des assemblages et mettez-le à jour comme vous le souhaitez.",
     "okButton": "OK, je comprends"
   },
-  "nextSummary": "Suivant : Aperçu"
+  "nextSummary": "Suivant : Aperçu",
+  "multipleDuplicateItems": {
+    "title": "Dupliquer",
+    "duplicateItems": "Dupliquer",
+    "cancel": "Annuler",
+    "successDuplicate": "Articles dupliqués avec succès",
+    "drawing": "Drawing"
+  }
 }

@@ -3,11 +3,11 @@ import { maxValidationMessage, minValidationMessage, SharedUserInterfaceMepDynam
 import { FormlyModule } from '@ngx-formly/core';
 
 describe('SharedUserInterfaceMepDynamicFormModule', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [SharedUserInterfaceMepDynamicFormModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //
@@ -26,7 +26,7 @@ describe('SharedUserInterfaceMepDynamicFormModule', () => {
   describe('minValidationMessage', () => {
     it('should return a must be greater validation message with the label name', () => {
       const message = minValidationMessage({}, { props: { label: 'test', min: 20 } } );
-  
+
       expect(message).toEqual('test must be greater than or equal to 20');
     });
   });
@@ -34,7 +34,7 @@ describe('SharedUserInterfaceMepDynamicFormModule', () => {
   describe('maxValidationMessage', () => {
     it('should return a must be greater validation message with the label name', () => {
       const message = maxValidationMessage({}, { props: { label: 'test 1', max: 1000 } } );
-  
+
       expect(message).toEqual('test 1 must be less than or equal to 1000');
     });
   });

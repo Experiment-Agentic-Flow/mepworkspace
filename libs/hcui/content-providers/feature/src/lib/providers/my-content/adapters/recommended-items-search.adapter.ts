@@ -7,7 +7,6 @@ import {
   SearchResults,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ActiveCanvas } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
@@ -45,7 +44,6 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
 
     if (filter?.filterKey) {
       if (!this.selectionInProgress) {
-        ActiveCanvas.canvas.discardActiveObject();
         this.graphicalTakeoffApi.selectAnnotationsByGroupIds([filter.id], false);
         this.selectionInProgress = true;
       }

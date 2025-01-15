@@ -1,116 +1,73 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
-import { MockComponent } from 'ng-mocks';
-import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
-import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
+import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
+import { of, NEVER } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
-import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Router } from '@angular/router';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { DirectlaborComponent } from '../directlabor/directlabor.component';
+import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
   let fixture: ComponentFixture<LaborComponent>;
+  let router: Router;
   let closeoutFacadeStub: CloseoutFacade;
-
-  const dummyPayload: LaborPayloadModel = {
-    id: 'a',
-    estimateId: '',
-    rateType: 0,
-    crewItemList: [],
-    indirectLaborCrewItemList: [],
-    blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
-    crewCostPerHour: 0,
-    directLaborTotalHours: 0,
-    directLaborCostTotal: 0,
-    indirectLaborCostTotal: 0,
-    indirectLaborHoursTotal: 0,
-
-    totalHours: 0,
-    laborCostTotal: 0,
-    directStarted: false,
-    indirectStarted: false,
-    breakdownStarted: false,
-  };
-
-  @Component({ template: '', selector: 'mep-directlabor' })
-  class DirectLaborMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() currency$: Observable<string>;
-  }
-
-  @Component({ template: '', selector: 'mep-indirectlabor' })
-  class IndirectLaborMockComponent {
-    @Input() currencySymbol$: Observable<string>;
-    @Input() payloadModel: any;
-  }
-
-  const dummyBoolean = true;
-
-  closeoutFacadeStub = <any>{
-    labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) {},
-    onShowLaborLanding: of(dummyBoolean),
-    onShowDirectLaborTotals: of(dummyBoolean),
-    DirectLaborTotalsShow(x: boolean) {},
-    sectionStarted(x: any) {},
-    sectionStartedUsingLineItemData(x: any) {},
-  };
-
-  const featureToggleData: any = {
-    TruEst_UKLicense: true,
-  };
-
-  const stateServiceStub = {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    },
-  };
-
-  const dummyEstimate = <any>{
-    version: 1,
-  };
-
   let estimateFacadeStub: HcuiEstimatesFacade;
-  estimateFacadeStub = <any>{
-    selectedEstimate$: of(dummyEstimate),
-  };
+  let closeoutStateService: CloseoutStateService;
 
   beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    spyOnAllFunctions(closeoutFacadeStub);
+    closeoutFacadeStub.labor$ = NEVER;
+    closeoutFacadeStub.onShowLaborLanding = NEVER;
+    closeoutFacadeStub.onShowDirectLaborTotals = NEVER;
+
+    estimateFacadeStub = MockService(HcuiEstimatesFacade);
+    estimateFacadeStub.selectedEstimate$ = NEVER;
+
+    closeoutStateService = MockService(CloseoutStateService);
+    closeoutStateService.featureFlagData$ = of({
+      TruEst_UKLicense: true,
+    } as FeatureToggleData);
+
+    router = MockService(Router, {
+      navigate: jest.fn(),
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [
         LaborComponent,
-        DirectLaborMockComponent,
-        IndirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
         MockComponent(BreakmasterComponent),
+        MockComponent(DirectlaborComponent),
+        MockComponent(IndirectlaborComponent),
       ],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
+        { provide: Router, useValue: router },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
     fixture = TestBed.createComponent(LaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -157,55 +114,41 @@ describe('LaborComponent', () => {
   });
 
   it('should call sectionStarted from closeoutFacade on setVisibility for v1 estimates', () => {
-    const fixture = TestBed.createComponent(LaborComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-
     const estimateId = '123';
     component.estimateId = estimateId;
     component.estimateVersion2 = false;
 
-    spyOn(closeoutFacade, 'sectionStarted');
-
     component.setVisibility('mep-crewrate');
-    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Direct);
+    expect(closeoutFacadeStub.sectionStarted).toHaveBeenCalledWith(LaborSection.Direct);
 
     component.setVisibility('mep-indirectlabor');
-    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Indirect);
+    expect(closeoutFacadeStub.sectionStarted).toHaveBeenCalledWith(LaborSection.Indirect);
 
     component.setVisibility('mep-breakmaster');
-    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Breakdown);
+    expect(closeoutFacadeStub.sectionStarted).toHaveBeenCalledWith(LaborSection.Breakdown);
   });
 
   it('should call sectionStartedUsingLineItemData from closeoutFacade on setVisibility for v2 estimates', () => {
-    const fixture = TestBed.createComponent(LaborComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-
     const estimateId = '123';
     component.estimateId = estimateId;
     component.estimateVersion2 = true;
 
-    spyOn(closeoutFacade, 'sectionStartedUsingLineItemData');
-
     component.setVisibility('mep-crewrate');
-    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Direct, estimateId);
+    expect(closeoutFacadeStub.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Direct, estimateId);
 
     component.setVisibility('mep-indirectlabor');
-    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Indirect, estimateId);
+    expect(closeoutFacadeStub.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Indirect, estimateId);
 
     component.setVisibility('mep-breakmaster');
-    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Breakdown, estimateId);
+    expect(closeoutFacadeStub.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Breakdown, estimateId);
   });
 
   describe('setVisibility() should be called correctly based on subSection', () => {
     it('subSection is DirectLabor', () => {
       // Arrange
       component.subSection = 'DirectLabor';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => {});
+      const setSpy = jest.spyOn(component, 'setVisibility').mockImplementation(() => {});
+      const checkSpy = jest.spyOn(component, 'checkShowIndirectLaborTotals').mockImplementation(() => {});
 
       // Act
       component.ngOnInit();
@@ -219,8 +162,8 @@ describe('LaborComponent', () => {
     it('subSection is BreakdownFactoring', () => {
       // Arrange
       component.subSection = 'BreakdownFactoring';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => {});
+      const setSpy = jest.spyOn(component, 'setVisibility').mockImplementation(() => {});
+      const checkSpy = jest.spyOn(component, 'checkShowIndirectLaborTotals').mockImplementation(() => {});
 
       // Act
       component.ngOnInit();
@@ -234,8 +177,8 @@ describe('LaborComponent', () => {
     it('subSection is IndirectLabor', () => {
       // Arrange
       component.subSection = 'IndirectLabor';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => {});
+      const setSpy = jest.spyOn(component, 'setVisibility').mockImplementation(() => {});
+      const checkSpy = jest.spyOn(component, 'checkShowIndirectLaborTotals').mockImplementation(() => {});
 
       // Act
       component.ngOnInit();
@@ -248,13 +191,13 @@ describe('LaborComponent', () => {
   });
 
   it('onUpdateFooterNav() should emit', () => {
-    const emitSpy = spyOn(component.updateFooterNav, 'emit');
+    const emitSpy = jest.spyOn(component.updateFooterNav, 'emit');
     component.onUpdateFooterNav(null);
     expect(emitSpy).toHaveBeenCalled();
   });
 
   it('onSaveLabor() should emit', () => {
-    const emitSpy = spyOn(component.saveLabor, 'emit');
+    const emitSpy = jest.spyOn(component.saveLabor, 'emit');
     component.onSaveLabor(null);
     expect(emitSpy).toHaveBeenCalled();
   });
@@ -294,7 +237,7 @@ describe('LaborComponent', () => {
       it(`should render ${testCase.component} component when Start/Review button is pressed`, () => {
         const fixture = TestBed.createComponent(LaborComponent);
         const component = fixture.componentInstance;
-        const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
+        const setSpy = jest.spyOn(component, 'setVisibility').mockImplementation(() => {});
 
         fixture.detectChanges();
 
@@ -310,18 +253,16 @@ describe('LaborComponent', () => {
     [
       { directStarted: true, expected: 'closeout.laborTab.review' },
       { directStarted: false, expected: 'start' },
-    ].forEach((testCase: any) => {
+    ].forEach((testCase) => {
       it('should have Start/Review key on Direct Labor section ', () => {
-        const fixture = TestBed.createComponent(LaborComponent);
-        const component = fixture.componentInstance;
-        component.laborAsync = of(<any>{ directStarted: testCase.directStarted });
+        component.laborAsync = of({ directStarted: testCase.directStarted } as LaborPayloadModel);
 
         fixture.detectChanges();
 
-        const crewRateButton = fixture.debugElement.query(By.css('#crewRateBtn')).nativeElement;
+        const crewRateButton = document.querySelector('#crewRateBtn');
 
         expect(crewRateButton).toBeDefined();
-        expect(crewRateButton.innerText).toEqual(testCase.expected);
+        expect(crewRateButton.textContent).toEqual(testCase.expected);
       });
     });
 
@@ -336,10 +277,10 @@ describe('LaborComponent', () => {
 
         fixture.detectChanges();
 
-        const breakButton = fixture.debugElement.query(By.css('#breakBtn')).nativeElement;
+        const breakButton = document.querySelector('#breakBtn');
 
         expect(breakButton).toBeDefined();
-        expect(breakButton.innerText).toEqual(testCase.expected);
+        expect(breakButton.textContent).toEqual(testCase.expected);
       });
     });
 
@@ -354,10 +295,10 @@ describe('LaborComponent', () => {
 
         fixture.detectChanges();
 
-        const indirectLaborButton = fixture.debugElement.query(By.css('#btnIndirectLaborStart')).nativeElement;
+        const indirectLaborButton = document.querySelector('#btnIndirectLaborStart');
 
         expect(indirectLaborButton).toBeDefined();
-        expect(indirectLaborButton.innerText).toEqual(testCase.expected);
+        expect(indirectLaborButton.textContent).toEqual(testCase.expected);
       });
     });
   });
@@ -370,11 +311,9 @@ describe('LaborComponent', () => {
   ].forEach((testCase) => {
     it('should add a fragment and not trigger navigation on setVisibility', () => {
       const relativeTo = 'relativeTo';
-      const router = TestBed.inject(Router);
-      const spy = spyOn(router, 'navigate');
-      spyOnProperty(router, 'url').and.returnValue(relativeTo);
+      jest.spyOn(router, 'url', 'get').mockReturnValue(relativeTo);
       component.setVisibility(testCase.component);
-      expect(spy).toHaveBeenCalledWith([], {
+      expect(router.navigate).toHaveBeenCalledWith([], {
         relativeTo: relativeTo as any,
         fragment: testCase.fragment,
         skipLocationChange: true,

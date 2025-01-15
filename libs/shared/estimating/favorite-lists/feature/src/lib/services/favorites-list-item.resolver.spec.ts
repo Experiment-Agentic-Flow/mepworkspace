@@ -9,6 +9,8 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 
 describe('FavoritesListItemResolver', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+
     const stateService = MockService(StateService);
 
     TestBed.configureTestingModule({
@@ -53,7 +55,7 @@ describe('FavoritesListItemResolver', () => {
     it('should call the provider with the specified item Id', () => {
       const stateService = TestBed.inject(StateService);
       const provider = { providerKey: 'provider', getContentDetails: () => {} } as any;
-      spyOn(provider, 'getContentDetails').and.returnValue(of({}));
+      jest.spyOn(provider, 'getContentDetails').mockReturnValue(of({}));
       stateService.componentProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 
@@ -77,7 +79,7 @@ describe('FavoritesListItemResolver', () => {
           manufacturerName: 'manufacturer',
         },
       };
-      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
       stateService.componentProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 
@@ -102,7 +104,7 @@ describe('FavoritesListItemResolver', () => {
         itemId: 'item-id',
         itemProps: undefined,
       };
-      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
       stateService.componentProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 
@@ -164,7 +166,7 @@ describe('FavoritesListItemResolver', () => {
         itemId: 'item-id',
         itemProps: { itemType: 'item-type' },
       };
-      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
       stateService.assemblyProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 
@@ -191,7 +193,7 @@ describe('FavoritesListItemResolver', () => {
         itemId: 'item-id',
         itemProps: { itemType: 'item-type' },
       };
-      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
       stateService.assemblyProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 
@@ -217,7 +219,7 @@ describe('FavoritesListItemResolver', () => {
         itemDescription: 'description',
         itemId: 'item-id',
       };
-      spyOn(provider, 'getContentDetails').and.returnValue(of(cloneDeep(item)));
+      jest.spyOn(provider, 'getContentDetails').mockReturnValue(of(cloneDeep(item)));
       stateService.assemblyProviders$ = of([provider]);
       const subject = TestBed.inject(FavoritesListItemResolver);
 

@@ -10,6 +10,8 @@ import { DrawingsSelectionGridComponent } from './drawings-selection-grid.compon
 
 describe('DrawingsSelectionGridComponent', () => {
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const gridConfigMock = {
       getGridOptions() {
         return {
@@ -111,7 +113,7 @@ describe('DrawingsSelectionGridComponent', () => {
     });
 
     it('should emit an event when grid selection changed', () => {
-      spyOn(component.drawingImagesSelected, 'emit');
+      jest.spyOn(component.drawingImagesSelected, 'emit');
 
       mepGrid.gridOptions.onSelectionChanged({ selectedRowKeys: ['id-1'] } as any);
 

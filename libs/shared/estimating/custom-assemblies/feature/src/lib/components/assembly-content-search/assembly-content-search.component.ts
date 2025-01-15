@@ -127,6 +127,12 @@ export class AssemblyContentSearchComponent implements OnInit {
       labor: itemData0.laborHours ?? 0,
       priceUnit: priceUnit,
       laborUnit: laborUnit,
+      catalogNumber: itemData0.catalogNumber,
+      manufacturerName: itemData0.manufacturerName,
+      installationType: itemData0.installationType,
+      color: itemData0.color,
+      material: itemData0.material,
+      finish: itemData0.finish,
     };
 
     return assemblyItem;
@@ -153,7 +159,9 @@ export class AssemblyContentSearchComponent implements OnInit {
       sourceId: itemData0.id,
       source: ItemSourceType.ContentListManager,
       calculationBase:
-        itemData0.itemProps.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
+        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase()
+          ? CalculationBaseType.Length
+          : CalculationBaseType.Count, // The measureType from CustomLibrary is always in lowercase
       measureType:
         itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
           ? MeasureType.Count
@@ -166,6 +174,12 @@ export class AssemblyContentSearchComponent implements OnInit {
       labor: itemData0.itemProps.laborHours ?? 0,
       priceUnit: priceUnit,
       laborUnit: laborUnit,
+      catalogNumber: itemData0.itemProps.catalogNumber,
+      manufacturerName: itemData0.itemProps.manufacturerName,
+      installationType: null,
+      color: null,
+      material: itemData0.itemProps.material,
+      finish: null,
     };
 
     return assemblyItem;

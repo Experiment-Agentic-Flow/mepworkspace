@@ -44,7 +44,6 @@ describe('McaaAuthenticationComponent', () => {
     };
 
     const stateServiceStub: StateService = <any>{
-      featureFlagData$: of({ TruEst_MCAA_Labor: true }),
     };
 
     const mcaaFacadeStub = {
@@ -112,7 +111,7 @@ describe('McaaAuthenticationComponent', () => {
       const mcaaAuthenticatingTitle = fixture.debugElement.query(By.css('#mcaaAuthenticatingTitle')).nativeElement as HTMLDivElement;
       const authenticatingSpinner = fixture.debugElement.query(By.css('#authenticatingSpinner'));
       expect(component.wizardState).toEqual('Authenticating');
-      expect(mcaaAuthenticatingTitle.innerText).toEqual('Authenticating...');
+      expect(mcaaAuthenticatingTitle.textContent.trim()).toEqual('Authenticating...');
       expect(authenticatingSpinner).not.toBeNull();
     });
   });
@@ -123,7 +122,7 @@ describe('McaaAuthenticationComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const resetWizardSpy = spyOn(component, 'resetWizard');
+      const resetWizardSpy = jest.spyOn(component, 'resetWizard');
       component.onTryAgain();
 
       expect(resetWizardSpy).toHaveBeenCalled();
@@ -186,7 +185,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should call save if disableSaveButton is false', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      const saveSpy = spyOn(component, 'onSave');
+      const saveSpy = jest.spyOn(component, 'onSave');
 
       component.disableSaveButton = false;
       component.onEnterKeyPressed("");
@@ -196,7 +195,7 @@ describe('McaaAuthenticationComponent', () => {
     it('should NOT call save if disableSaveButton is true', () => {
       const fixture = TestBed.createComponent(McaaAuthenticationComponent)
       const component = fixture.componentInstance;
-      const saveSpy = spyOn(component, 'onSave');
+      const saveSpy = jest.spyOn(component, 'onSave');
 
       component.disableSaveButton = true;
       component.onEnterKeyPressed("");
@@ -211,7 +210,7 @@ describe('McaaAuthenticationComponent', () => {
     fixture.detectChanges();
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
 
     component.onNavigateToHome();
 
@@ -230,7 +229,7 @@ describe('McaaAuthenticationComponent', () => {
       const buttonCancelMcaaAuthentication = fixture.debugElement.query(By.css('#buttonCancelMcaaAuthentication'));
       const buttonSaveMcaaAuthentication = fixture.debugElement.query(By.css('#buttonSaveMcaaAuthentication'));
 
-      expect(mcaaAuthenticationTitle.innerText).toEqual('Enter your MCAA member token');
+      expect(mcaaAuthenticationTitle.innerHTML).toEqual('Enter your MCAA member token');
       expect(authenticationCodeTextBox).not.toBeNull();
       expect(buttonCancelMcaaAuthentication).not.toBeNull();
       expect(buttonSaveMcaaAuthentication).not.toBeNull();
@@ -251,7 +250,7 @@ describe('McaaAuthenticationComponent', () => {
       const mcaaAuthenticatedTitle = fixture.debugElement.query(By.css('#mcaaAuthenticatedTitle')).nativeElement as HTMLDivElement;
       const backToEstimatingButton = fixture.debugElement.query(By.css('#backToEstimatingButton'));
 
-      expect(mcaaAuthenticatedTitle.innerText).toEqual('Your MCAA account has been authenticated!');
+      expect(mcaaAuthenticatedTitle.innerHTML).toEqual('Your MCAA account has been authenticated!');
       expect(backToEstimatingButton).not.toBeNull();
     })
 
@@ -273,8 +272,8 @@ describe('McaaAuthenticationComponent', () => {
       const buttonContinueWithoutMcaa = fixture.debugElement.query(By.css('#buttonContinueWithoutMcaa'));
       const buttonTryAgain = fixture.debugElement.query(By.css('#buttonTryAgain'));
 
-      expect(mcaaAuthenticationFailedTitle.innerText).toEqual('Authentication failed.');
-      expect(explanationText.innerText).toEqual('The key you have entered is not valid. Contact your MCAA administrator or try again.');
+      expect(mcaaAuthenticationFailedTitle.innerHTML).toEqual('Authentication failed.');
+      expect(explanationText.innerHTML.trim()).toEqual('The key you have entered is not valid. Contact your MCAA administrator or try again.');
       expect(buttonContinueWithoutMcaa).not.toBeNull();
       expect(buttonTryAgain).not.toBeNull();
     })

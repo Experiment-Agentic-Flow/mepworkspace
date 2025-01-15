@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardDiversityComponent } from './distributionboard-diversity.component';
 import { DistributionBoardFacade, DiversityMode } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
+import { DistributionboardDiversityComponent } from './distributionboard-diversity.component';
 
 describe('DistributionboardDiversityComponent', () => {
   let component: DistributionboardDiversityComponent;
@@ -102,7 +103,17 @@ describe('DistributionboardDiversityComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardDiversityComponent, StoreModule.forRoot({})],
+      imports: [
+        DistributionboardDiversityComponent,
+        StoreModule.forRoot({}),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [{ provide: DistributionBoardFacade, useFactory: () => dbFacadeStub }],
     }).compileComponents();
 

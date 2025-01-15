@@ -1,0 +1,310 @@
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Location } from '@angular/common';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
+import {
+  CreateRequisitionRequest,
+  CUSTOM_ITEM,
+  mainRoutes,
+  ProcurementProject,
+  ProductItem,
+} from '@hcworkspace/sxmobile/shared/model';
+import { filter } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+
+@Component({
+  selector: 'mep-quick-list',
+  templateUrl: './quick-list.component.html',
+  styleUrl: './quick-list.component.scss',
+})
+export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('editNameInput') editNameInput!: ElementRef;
+
+  private unsubscribe$ = new Subject<void>();
+  form: FormGroup;
+  quickList: ProductItem[] = [];
+
+  selectedProject: ProcurementProject;
+  showSpinner: boolean = true;
+  today = new Date().setHours(0, 0, 0, 0);
+  isMobile: boolean = false;
+  isTablet: boolean = false;
+  formattedAddresses: string[] = [];
+  isNameEditing: boolean = false;
+  quickListName: string = '';
+
+  get isSubmitDisabled(): boolean {
+    return this.quickList.some((item) => item?.quantity <= 0);
+  }
+
+  constructor(
+    private location: Location,
+    private fb: FormBuilder,
+    private router: Router,
+    private projectFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade,
+    private toastService: MepToastService,
+    private breakpointObserver: BreakpointObserver
+  ) {}
+
+  navigateBack(): void {
+    this.quickListFacade.resetActiveQuickList();
+    this.location.back();
+  }
+
+  goToProject(): void {
+    this.router.navigate([`/projects/${this.selectedProject.id}`]);
+  }
+
+  ngOnInit() {
+    this.initForm();
+
+    this.selectedProjectChangeHandler();
+
+    this.quickListsDataHandler();
+
+    this.breakpointObserver
+      .observe([Breakpoints.Handset, Breakpoints.Tablet])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((result) => {
+        this.isMobile = result.breakpoints[Breakpoints.Handset];
+        this.isTablet = result.breakpoints[Breakpoints.Tablet];
+      });
+
+    this.quickListFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.success('Request was submitted successfully.', null, 1000);
+
+      this.showSpinner = false;
+
+      this.projectFacade.setActiveMainRoute(mainRoutes[1].id);
+      this.projectFacade.setSelectedProject(null);
+      this.router.navigate([mainRoutes[1].route]);
+    });
+
+    this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService.error('Failed to submit request. Please try again', null, 1000);
+
+      this.showSpinner = false;
+    });
+
+    this.addressChangeHandler();
+  }
+
+  ngAfterViewInit() {
+    this.setFocus();
+  }
+
+  initForm(): void {
+    this.form = this.fb.group({
+      comment: new FormControl(null),
+      deliverTo: new FormControl({ value: '', disabled: false }),
+      needByDate: new FormControl(this.today),
+      name: new FormControl(this.quickListName),
+    });
+
+    this.form
+      .get('comment')
+      .valueChanges.pipe(distinctUntilChanged(), debounceTime(300))
+      .subscribe((comment) => {
+        this.quickListFacade.updateQuickListComment(this.selectedProject.id, comment);
+      });
+
+    this.form
+      .get('needByDate')
+      .valueChanges.pipe(distinctUntilChanged(), debounceTime(300))
+      .subscribe((selectedDate) => {
+        this.quickListFacade.updateQuickListDate(this.selectedProject.id, selectedDate);
+      });
+
+    this.nameChangeHandler();
+  }
+
+  selectedProjectChangeHandler(): void {
+    this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.showSpinner = true;
+
+      if (project?.formattedDeliveryAddresses?.length > 0) {
+        this.selectedProject = project;
+        this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
+        this.formattedAddresses = project?.formattedDeliveryAddresses;
+
+        if (project?.formattedDeliveryAddresses.length <= 1) {
+          this.form.get('deliverTo')?.disable();
+        } else {
+          this.form.get('deliverTo')?.enable();
+        }
+        this.showSpinner = false;
+      }
+    });
+  }
+
+  quickListsDataHandler(): void {
+    combineLatest([this.quickListFacade.getQuickLists$, this.projectFacade.selectedProject$])
+      .pipe(
+        filter(([quickLists, selectedProject]) => {
+          return quickLists !== undefined && selectedProject !== undefined;
+        }),
+        tap(([quickLists, selectedProject]) => {
+          const comment = this.form.get('comment').value;
+          const selectedDate = this.form.get('needByDate').value;
+          const quickListName = this.form.get('name').value;
+
+          if (comment !== quickLists[selectedProject?.id]?.comment) {
+            this.form.get('comment')?.setValue(quickLists[selectedProject?.id]?.comment);
+          }
+
+          if (!!quickLists[selectedProject?.id]?.date && selectedDate !== quickLists[selectedProject?.id]?.date) {
+            this.form
+              .get('needByDate')
+              ?.patchValue(new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0));
+          }
+
+          if (quickLists[selectedProject?.id]?.address && quickLists[selectedProject?.id]?.address?.length > 0) {
+            this.form.get('deliverTo')?.patchValue(quickLists[selectedProject?.id]?.address);
+          }
+
+          if (quickLists[selectedProject?.id]?.name) {
+            this.form.get('name')?.setValue(quickLists[selectedProject?.id]?.name);
+          } else {
+            const date = new Date();
+            const dateCreation = date.toLocaleDateString('en-US', {
+              month: '2-digit',
+              day: '2-digit',
+              year: 'numeric',
+            });
+            const timeCreation = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+            const quickListName = `Field Requisition ${dateCreation}, ${timeCreation}`;
+
+            this.form.get('name')?.setValue(quickListName);
+          }
+
+          return [quickLists, selectedProject];
+        }),
+        map(([quickLists, selectedProject]) => {
+          return quickLists[selectedProject?.id]?.items || [];
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((quickList) => {
+        this.quickList = [...quickList];
+        this.showSpinner = false;
+      });
+  }
+
+  onFormSubmit(): void {
+    this.showSpinner = true;
+
+    let payload: CreateRequisitionRequest = {
+      projectId: this.selectedProject.id,
+      requisitionName: this.quickListName,
+      items: this.prepareRequisitionItems(),
+      needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
+    };
+
+    if (this.form.get('comment')?.value?.trim() !== '') {
+      payload = { ...payload, comment: this.form.get('comment')?.value };
+    }
+
+    // merge comment field with selected address
+    const selectedAddress = this.form.get('deliverTo')?.value;
+
+    payload = { ...payload, comment: `${payload.comment?.trim() || ''} ${selectedAddress}` };
+
+    this.quickListFacade.submitQuickList(payload);
+  }
+
+  prepareRequisitionItems(): ProductItem[] {
+    const propertiesToRemove = [
+      'commodityName',
+      'upc',
+      'countryOfOriginName',
+      'size',
+      'material',
+      'thumbnail',
+      'isCustom',
+      'id',
+    ];
+
+    return this.quickList.map((item) => {
+      const transformedItem = Object.keys(item)
+        .filter((key) => !propertiesToRemove.includes(key) && key !== 'productName')
+        .reduce((obj, key) => {
+          obj[key] = item[key];
+          return obj;
+        }, {} as ProductItem);
+
+      if (item.isCustom) {
+        transformedItem.description = item.productName;
+      }
+
+      return transformedItem;
+    });
+  }
+
+  addCustomItemToQuickList(): void {
+    const customItem = { ...CUSTOM_ITEM, id: new Date().getTime().toString() };
+
+    this.quickListFacade.addToQuickList(this.selectedProject.id, customItem);
+  }
+
+  addressChangeHandler(): void {
+    this.form
+      .get('deliverTo')
+      ?.valueChanges.pipe(
+        takeUntil(this.unsubscribe$),
+        debounceTime(100),
+        distinctUntilChanged(),
+        filter((address) => address && address.length > 0)
+      )
+      .subscribe((address) => {
+        this.quickListFacade.updateQuickListDeliveryAddress(this.selectedProject.id, address);
+      });
+  }
+
+  nameChangeHandler(): void {
+    this.form
+      .get('name')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$), debounceTime(100), distinctUntilChanged())
+      .subscribe((name) => {
+        if (name?.length > 0) {
+          this.quickListFacade.updateRequisitionName(this.selectedProject.id, name);
+          this.quickListName = name.trim();
+        }
+      });
+  }
+
+  startEditName(): void {
+    this.isNameEditing = true;
+    this.setFocus();
+  }
+
+  setFocus(): void {
+    // Wait for the next change detection cycle to set focus
+    setTimeout(() => {
+      this.editNameInput?.nativeElement.focus();
+    }, 100);
+  }
+
+  onNameChangeFocusOut(): void {
+    if (!this.quickListName?.trim().length && this.isNameEditing) {
+      this.isNameEditing = false;
+
+      return;
+    }
+
+    if (!this.form.get('name')?.value?.length) {
+      this.form.get('name').setValue(this.quickListName);
+    }
+
+    this.isNameEditing = false;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+}

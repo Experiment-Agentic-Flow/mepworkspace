@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -23,7 +24,6 @@ import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
   convertDrawings,
-  createDrawingVersion,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
@@ -63,7 +63,6 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
-import { signal } from '@angular/core';
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -99,20 +98,6 @@ describe('DrawingsFacade', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('loaded$', () => {
-    it('should provide the loaded flag from state', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let loadedResult;
-      subject.loaded$.subscribe((loaded) => (loadedResult = loaded));
-
-      expect(loadedResult).toEqual(true);
-    });
   });
 
   describe('drawingsRealigned$', () => {
@@ -158,13 +143,31 @@ describe('DrawingsFacade', () => {
   describe('drawingsConverted$', () => {
     it('should provide the number of drawings converted', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsConverted, 5);
+      store.overrideSelector(drawingsQuery.getDrawingsConverted, [
+        {
+          name: 'drawing-1',
+          completedSuccessfully: false,
+        },
+        {
+          name: 'drawing-id-7',
+          completedSuccessfully: false,
+        },
+      ]);
 
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
       subject.drawingsConverted$.subscribe((total) => emits.push(total));
-      expect(emits[0]).toEqual(5);
+      expect(emits[0]).toEqual([
+        {
+          name: 'drawing-1',
+          completedSuccessfully: false,
+        },
+        {
+          name: 'drawing-id-7',
+          completedSuccessfully: false,
+        },
+      ]);
     });
   });
 
@@ -199,7 +202,6 @@ describe('DrawingsFacade', () => {
   describe('allActiveDrawings$', () => {
     it('should provide drawings list from state for the currently selected estimate', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getAllActiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id2', estimateId: 'estimate-id-2' },
@@ -217,7 +219,6 @@ describe('DrawingsFacade', () => {
   describe('allActiveAndInactiveDrawings$', () => {
     it('should provide drawings list from state for the currently selected estimate versions', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getAllActiveAndInactiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id2', estimateId: 'estimate-id-2' },
@@ -239,7 +240,6 @@ describe('DrawingsFacade', () => {
   describe('currentActiveDrawings$', () => {
     it('should provide drawings list from state ', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getCurrentActiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id2', estimateId: 'estimate-id-2' },
@@ -258,7 +258,6 @@ describe('DrawingsFacade', () => {
   describe('currentDrawingsIncludeCurrentVersions$', () => {
     it('should provide drawings list from state versions', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
       store.overrideSelector(drawingsQuery.getCurrentActiveAndInactiveDrawings, <any>[
         { id: 'id1', estimateId: 'estimate-id-1' },
         { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' },
@@ -283,34 +282,6 @@ describe('DrawingsFacade', () => {
 
       let result;
       subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((complete) => (result = complete));
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isDrawingSwapComplete$', () => {
-    it('should provide the completion status of the drawing compare swap drawings process', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getIsDrawingSwapComplete, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let result;
-      subject.isDrawingSwapComplete$.subscribe((complete) => (result = complete));
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isDrawingSwapError$', () => {
-    it('should provide the error status of the drawing compare swap drawings process', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getIsDrawingSwapError, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let result;
-      subject.isDrawingSwapError$.subscribe((complete) => (result = complete));
 
       expect(result).toEqual(true);
     });
@@ -745,24 +716,6 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         editDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 })
-      );
-    });
-  });
-
-  describe('createDrawingVersion', () => {
-    it('should dispatch a createDrawingVersion action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.createDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        createDrawingVersion({
-          originalDrawingId: 'orig_1234',
-          revisedDrawingId: 'rev_5647',
-          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        })
       );
     });
   });

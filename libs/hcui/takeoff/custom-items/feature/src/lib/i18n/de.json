@@ -5,7 +5,7 @@
   "itemDescriptionAndSizeMustBeUniqueShort": "Die Kombination aus Bezeichnung und Abmessung muss eindeutig sein",
   "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
   "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
-  "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
+  "priceValidationMessage": "Net price must be a number greater than or equal to 0.00",
   "grid": {
     "source": "Quelle",
     "catalogueNumber": "Katalognummer",

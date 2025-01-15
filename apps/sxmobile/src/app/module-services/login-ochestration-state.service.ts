@@ -5,7 +5,6 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable, of } from 'rxjs';
 
-
 @Injectable({ providedIn: 'root' })
 export class LoginOrchestrationStateService extends StateService {
   customer$: Observable<Customer>;
@@ -23,7 +22,6 @@ export class LoginOrchestrationStateService extends StateService {
     this.customer$ = this.customerFacade.customer$;
     this.applicationSettings$ = this.appSettingsFacade.applicationSettings$;
     this.license$ = this.licenseFacade.license$;
-    this.clearLocalStorage$ = of(false);
     this.subscriptionIdSKU$ = of('sxmobileSku');
   }
 }

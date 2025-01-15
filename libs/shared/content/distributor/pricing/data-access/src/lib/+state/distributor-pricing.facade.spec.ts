@@ -31,7 +31,7 @@ describe('DistributorPricingFacade', () => {
     [true, false].forEach((value) => {
       it('should dispatch an action while publishing distributors', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        storeMock.dispatch = jest.fn().mockName('dispatch');
         const subject = TestBed.inject(DistributorPricingFacade);
         const dummyDistributors = <Distributor[]>[
           {
@@ -63,7 +63,7 @@ describe('DistributorPricingFacade', () => {
         },
       ];
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DistributorPricingFacade);
       subject.publishPricingItems('hcui', 'aggregate-id-1', pricingItems);
@@ -107,7 +107,7 @@ describe('DistributorPricingFacade', () => {
   describe('applyPricingItems', () => {
     it('should dispatch an action to apply pricing selections', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DistributorPricingFacade);
       subject.applyPricingSelections();
@@ -119,7 +119,7 @@ describe('DistributorPricingFacade', () => {
   describe('selectLowestPrice', () => {
     it('should dispatch an action to select lowest distributor price for each pricing item', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DistributorPricingFacade);
       subject.selectLowestPrice();
@@ -131,7 +131,7 @@ describe('DistributorPricingFacade', () => {
   describe('pricingRequestCompleted', () => {
     it('should dispatch a pricing reqest completed action', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DistributorPricingFacade);
       subject.pricingRequestCompleted();
@@ -143,7 +143,7 @@ describe('DistributorPricingFacade', () => {
   describe('pricingRequestCancelled', () => {
     it('should dispatch a pricing reqest cancelled action', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn().mockName('dispatch');
 
       const subject = TestBed.inject(DistributorPricingFacade);
       subject.pricingRequestCancelled();
@@ -170,7 +170,7 @@ describe('DistributorPricingFacade', () => {
     [true, false].forEach((value) => {
       it('should dispatch an action to display alternate for an item', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
+        storeMock.dispatch = jest.fn().mockName('dispatch');
 
         const subject = TestBed.inject(DistributorPricingFacade);
         subject.displayAlternatesItems(value);

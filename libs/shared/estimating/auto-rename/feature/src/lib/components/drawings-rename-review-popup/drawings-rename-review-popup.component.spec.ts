@@ -41,6 +41,8 @@ describe('DrawingsRenameReviewPopupComponent', () => {
   ];
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const drawingsRenameReviewPopupFacadeStub = MockService(DrawingsRenameReviewPopupFacade, {
       isOpen$: EMPTY,
       isRenameDrawingsInProgress$: EMPTY,
@@ -158,7 +160,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     it('should dispath an action when cancel button is clicked', () => {
       const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
-      spyOn(drawingsRenameReviewPopupFacade, 'cancelled');
+      jest.spyOn(drawingsRenameReviewPopupFacade, 'cancelled');
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
@@ -215,7 +217,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       drawingsRenameReviewPopupFacade.isOpen$ = of(true);
       drawingsRenameReviewPopupFacade.isRenameDrawingsInProgress$ = of(false);
       drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
-      spyOn(drawingsRenameReviewPopupFacade, 'continueClicked');
+      jest.spyOn(drawingsRenameReviewPopupFacade, 'continueClicked');
       const fixture = TestBed.createComponent(DrawingsRenameReviewPopupComponent);
       fixture.detectChanges();
 
@@ -233,9 +235,9 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       drawingsRenameReviewPopupFacade.renameDrawingsSuccess$ = of({} as any);
       drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
+      jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.drawingsRenameReview.renameDrawingsSuccess`) {
           return 'success';
         }
@@ -259,9 +261,9 @@ describe('DrawingsRenameReviewPopupComponent', () => {
       drawingsRenameReviewPopupFacade.renameDrawingsFailure$ = of({} as any);
       drawingsRenameReviewPopupFacade.selectedRenameDrawings$ = of(SELECTED_RENAME_DRAWINGS_MOCK);
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.callFake((key) => {
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
         if (key === `${featureScopeName}.drawingsRenameReview.renameDrawingsFailure`) {
           return 'failure';
         }
@@ -308,7 +310,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
         drawingsRenameReviewPopupFacade.isImageTextExtractionInProgress$ = of(false);
 
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.callFake((key) => {
+        jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
           if (key === `${featureScopeName}.drawingsRenameReview.${testData.successMessage}`) {
             return testData.successMessage;
           }

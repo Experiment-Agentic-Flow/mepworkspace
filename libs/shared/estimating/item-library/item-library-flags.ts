@@ -1,5 +1,4 @@
 export const FeatureFlags = {
-  TruEst_DEV_TopazUserPricing: 'TruEst_DEV_TopazUserPricing',
   TruEst_DEV_MigrateLegacyItems: 'TruEst_DEV_MigrateLegacyItems',
   TruEst_UKLicense: 'TruEst_UKLicense',
 };

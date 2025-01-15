@@ -1,13 +1,9 @@
-import { DiscriminatorIndustry } from './discriminator.model';
-
 export class ApplicationSettings {
   region: Region;
-  industry: DiscriminatorIndustry;
   tenant: string;
   regionSettings: RegionalSettings;
   isEditMode = false;
   estimationSettings?: EstimationSettings;
-  selectedIndustries: DiscriminatorIndustry[];
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'NL' | 'BE';

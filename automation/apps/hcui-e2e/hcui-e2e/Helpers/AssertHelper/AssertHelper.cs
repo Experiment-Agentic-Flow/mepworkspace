@@ -20,7 +20,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private ContentSearchPage _contentSearchPage;
     private EstimatesPage _estimatesPage;
     private int index = 0;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private int[] xyCoords = { 0, 0, 348, 0 };
     private ItemsPage _itemsPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
@@ -61,8 +61,15 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       if (scrollRequired)
       {
-        _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
-        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+        if (index == 0)
+        {
+          _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
+          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+        }
+        else
+        {
+          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+        }
       }
 
       if (estimateLineItemData.MeasureType == "Count Based")
@@ -234,6 +241,47 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.MeasureType, _itemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
 
       _itemsPage.IsCreateItemButtonEnabled();
+    }
+
+    // This method is for handling any number of row pairs, whether it's a single row or multiple rows being duplicated.
+    public void AssertDuplicatedRowsMatchOriginals(List<int> originalRowIndices, List<int> duplicateRowIndices)
+    {
+      if (originalRowIndices.Count != duplicateRowIndices.Count)
+        throw new ArgumentException("The number of original rows and duplicated rows must be the same.");
+
+      var propertyGetters = new Func<int, string>[] {
+        _auditTrailPage.ReturnTextForCatalogNumber,
+        _auditTrailPage.ReturnTextForItemDescription,
+        _auditTrailPage.ReturnTextForSize,
+        _auditTrailPage.ReturnTextForManufacturer,
+        _auditTrailPage.ReturnTextForArea,
+        _auditTrailPage.ReturnTextForPhase,
+        _auditTrailPage.ReturnTextForSystem,
+        _auditTrailPage.ReturnTextForDrawing,
+        _auditTrailPage.ReturnTextForCount,
+        _auditTrailPage.ReturnTextForLength,
+        _auditTrailPage.ReturnTextForPrice,
+        _auditTrailPage.ReturnTextForDiscountMultiplier,
+        _auditTrailPage.ReturnTextForNetPrice,
+        _auditTrailPage.ReturnTextForLaborHrs,
+        _auditTrailPage.ReturnTextForPriceUnit,
+        _auditTrailPage.ReturnTextForLaborUnit,
+        _auditTrailPage.ReturnTextForTotalPrice,
+        _auditTrailPage.ReturnTextForTotalLaborHrs,
+        _auditTrailPage.ReturnTextForOrigin,
+        _auditTrailPage.ReturnTextForSource
+    };
+
+      for (int i = 0; i < originalRowIndices.Count; i++)
+      {
+        int originalRowIndex = originalRowIndices[i];
+        int duplicateRowIndex = duplicateRowIndices[i];
+
+        foreach (var propertyGetter in propertyGetters)
+        {
+          AssertHelper.Equals(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
+        }
+      }
     }
   }
 }

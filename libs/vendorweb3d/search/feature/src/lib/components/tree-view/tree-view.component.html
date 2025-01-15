@@ -8,6 +8,7 @@
   (onItemExpanded)="onItemExpanded($event)"
   (onItemCollapsed)="onItemCollapsed($event)"
   (onItemRendered)="onItemRendered($event)"
+  expandEvent="click"
 >
   <div *dxTemplate="let row of 'item'" class="flat-template">
     <span [title]="row.text">{{ row.text }}</span>

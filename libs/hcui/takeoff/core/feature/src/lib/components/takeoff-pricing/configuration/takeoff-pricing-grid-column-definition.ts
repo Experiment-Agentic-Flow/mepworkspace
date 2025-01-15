@@ -17,7 +17,6 @@ export class TakeoffPricingGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
-        max: 99999.0,
         message: this.translocoService.translate('coreTakeoffFeature.takeoffPricing.priceValidationRangeMessage'),
       }),
     ],

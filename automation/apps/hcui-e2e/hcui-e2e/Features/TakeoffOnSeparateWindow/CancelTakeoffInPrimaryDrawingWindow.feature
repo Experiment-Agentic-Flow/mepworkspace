@@ -1,5 +1,3 @@
-@Ignore
-#This feature file is tagged with "ignore" due to the bugs HON-29772 and HON-29792.
 Feature: CancelTakeoffInPrimaryDrawingWindow
 
 Cancel takeoff of TS/Favorite/ItemLibrary/Assembly items in Primary Drawing/Primary Application windows

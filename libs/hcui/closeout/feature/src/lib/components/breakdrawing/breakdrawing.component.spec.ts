@@ -1,92 +1,84 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { Breakdown, BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Breakdown, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { BreakdrawingComponent } from './breakdrawing.component';
+import { MockService } from 'ng-mocks';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
   let fixture: ComponentFixture<BreakdrawingComponent>;
-  let dummyBreakdown: Breakdown;
-  let dummyPayload: BreakdownPayloadModel;
+  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutStateService: CloseoutStateService;
 
-  beforeEach(waitForAsync(() => {
-    dummyBreakdown = {
-      id: '7',
-      name: 'dummyBreak',
-      initialHours: 0,
-      factor: 0,
-      adjHours: 0,
-      globalAdjHours: 0,
-      globalAdjHoursDisplay: '',
-      totalHours: 0,
-      adjHoursDisplay: '+1.000',
-    };
+  const dummyBreakdown = {
+    id: '7',
+    name: 'dummyBreak',
+    initialHours: 0,
+    factor: 0,
+    adjHours: 0,
+    globalAdjHours: 0,
+    globalAdjHoursDisplay: '',
+    totalHours: 0,
+    adjHoursDisplay: '+1.000',
+  };
 
-    dummyPayload = {
-      id: '1',
-      estimateId: 'estimateId',
-      selectedBreakdown: null,
-      globalFactors: [],
-      systemBreakdowns: [],
-      drawingBreakdowns: [dummyBreakdown],
-      wbsBreakdowns: [],
-      unfactoredLaborHours: 0,
-      totalLaborFactor: 0,
-      totalLaborHours: 0,
-    };
+  const dummyPayload = {
+    id: '1',
+    estimateId: 'estimateId',
+    selectedBreakdown: null,
+    globalFactors: [],
+    systemBreakdowns: [],
+    drawingBreakdowns: [dummyBreakdown],
+    wbsBreakdowns: [],
+    unfactoredLaborHours: 0,
+    totalLaborFactor: 0,
+    totalLaborHours: 0,
+  };
 
-    const closeoutFacade = <any>{
-      get breakdown$() {
-        return of(dummyPayload);
+  beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.breakdown$ = of(dummyPayload);
+
+    closeoutStateService = MockService(CloseoutStateService);
+    closeoutStateService.allActiveDrawings$ = of([
+      {
+        id: 'estimateId',
+        estimateId: 'estimateId',
+        name: 'No Drawing',
       },
-    };
-
-    const stateService = <any>{
-      get allActiveDrawings$() {
-        return of([
-          {
-            id: 'estimateId',
-            estimateId: 'estimateId',
-            name: 'No Drawing',
-          },
-        ]);
+    ] as Drawing[]);
+    closeoutStateService.selectedEstimatePhysicalDrawings$ = of([
+      {
+        id: 'drawingId',
+        name: 'drawingName',
       },
-      get selectedEstimatePhysicalDrawings$() {
-        return of([
-          {
-            id: 'drawingId',
-            name: 'drawingName',
-          },
-        ]);
-      },
-    };
+    ] as Drawing[]);
 
     TestBed.configureTestingModule({
       declarations: [BreakdrawingComponent, SignedDecimalPipe],
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: CloseoutStateService, useFactory: () => stateService },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutStateService, useValue: closeoutStateService },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(BreakdrawingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -106,7 +98,7 @@ describe('BreakdrawingComponent', () => {
 
   it('should update factor and emit with dataSourceUpdating', () => {
     component.updatedBreakdownPayload = dummyPayload;
-    spyOn(component.drawingBreakdownsChanged, 'emit');
+    jest.spyOn(component.drawingBreakdownsChanged, 'emit');
     component.dataSourceUpdating('7', { factor: 1.8 });
     expect(component.updatedBreakdownPayload.drawingBreakdowns[0].factor).toEqual(1.8);
     expect(component.drawingBreakdownsChanged.emit).toHaveBeenCalledWith(
@@ -131,28 +123,28 @@ describe('BreakdrawingComponent', () => {
 
   describe('determineColumnWidths()', () => {
     it('should use the object for English as a default', () => {
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('');
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('');
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.drawingBreakColumnWidths.en);
     });
 
     it('should use the object for French if French', () => {
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr-FR');
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('fr-FR');
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.drawingBreakColumnWidths.fr);
     });
 
     it('should use the object for German if Swiss German', () => {
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de-CH');
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('de-CH');
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.drawingBreakColumnWidths.de);
     });
 
     it('should set currentColumnWidths.globalAdjHours to 42 if language is English', () => {
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('en');
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('en');
       component.drawingBreakColumnWidths.en.globalAdjHours = 42;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
@@ -162,7 +154,7 @@ describe('BreakdrawingComponent', () => {
     });
 
     it('should set currentColumnWidths.globalAdjHours to 424 if language is French', () => {
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('fr');
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('fr');
       component.drawingBreakColumnWidths.fr.globalAdjHours = 424;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
@@ -172,7 +164,7 @@ describe('BreakdrawingComponent', () => {
     });
 
     it('should set currentColumnWidths.globalAdjHours to 4242 if language is German', () => {
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue('de');
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('de');
       component.drawingBreakColumnWidths.de.globalAdjHours = 4242;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
@@ -182,41 +174,37 @@ describe('BreakdrawingComponent', () => {
     });
   });
 
-  using
-    .cases(
-      [
-        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
-        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-      ],
-      [
-        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
-        [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
-      ],
-      [
-        [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
-        [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
-      ],
-      [
-        [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
-        [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
-      ],
-      [
-        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-        [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
-      ]
-    )
-    .it(
-      'should test if sortBreakdownsByName sorts the Breakdown ascending correctly',
-      (unsortedList, expectedResult) => {
-        const result = component.sortBreakdownsByName(unsortedList);
+  [
+    {
+      unsortedList: [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: null }],
+      expectedResult: [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+    },
+    {
+      unsortedList: [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: undefined }],
+      expectedResult: [<Breakdown>{ name: undefined }, <Breakdown>{ name: 'wbs' }],
+    },
+    {
+      unsortedList: [<Breakdown>{ name: 'wbs' }, <Breakdown>{ name: '' }],
+      expectedResult: [<Breakdown>{ name: '' }, <Breakdown>{ name: 'wbs' }],
+    },
+    {
+      unsortedList: [<Breakdown>{ name: 'wbs2' }, <Breakdown>{ name: 'wbs1' }],
+      expectedResult: [<Breakdown>{ name: 'wbs1' }, <Breakdown>{ name: 'wbs2' }],
+    },
+    {
+      unsortedList: [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+      expectedResult: [<Breakdown>{ name: null }, <Breakdown>{ name: 'wbs' }],
+    },
+  ].forEach((testCase) => {
+    it('should test if sortBreakdownsByName sorts the Breakdown ascending correctly', () => {
+      const result = component.sortBreakdownsByName(testCase.unsortedList);
 
-        expect(result.length).toEqual(expectedResult.length);
-        for (let index = 0; index < result.length; index++) {
-          expect(result[index].name).toEqual(expectedResult[index].name);
-        }
+      expect(result.length).toEqual(testCase.expectedResult.length);
+      for (let index = 0; index < result.length; index++) {
+        expect(result[index].name).toEqual(testCase.expectedResult[index].name);
       }
-    );
-
+    });
+  });
   [
     {
       drawings: <any>[
@@ -378,15 +366,12 @@ describe('BreakdrawingComponent', () => {
     },
   ].forEach((testCase) => {
     it('should map the drawings name based on drawingId and allActiveDrawings$ or set No Drawing if the drawing was removed', () => {
-      const stateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(stateService, 'allActiveDrawings$').and.returnValue(of(testCase.drawings));
-      spyOnProperty(stateService, 'selectedEstimatePhysicalDrawings$').and.returnValue(of(testCase.physicalDrawings));
-
-      const closeoutFacade = TestBed.inject(CloseoutFacade);
-      spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of(testCase.breakdown));
+      closeoutStateService.allActiveDrawings$ = of(testCase.drawings);
+      closeoutStateService.selectedEstimatePhysicalDrawings$ = of(testCase.physicalDrawings);
+      closeoutFacadeStub.breakdown$ = of(testCase.breakdown);
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('No Drawing');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('No Drawing');
 
       fixture = TestBed.createComponent(BreakdrawingComponent);
       component = fixture.componentInstance;

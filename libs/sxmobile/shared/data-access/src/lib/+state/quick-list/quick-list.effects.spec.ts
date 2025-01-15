@@ -1,0 +1,89 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { of, ReplaySubject, throwError } from 'rxjs';
+import { SxmobileQuickListEffects } from './quick-list.effects';
+import { SxmobileQuickListFacade } from './quick-list.facade';
+import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
+import { MockService } from 'ng-mocks';
+import * as QuickListActions from './quick-list.actions';
+import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
+import { HttpResponse } from '@angular/common/http';
+
+const REQUISITION_MOCK: CreateRequisitionRequest = {
+  projectId: '1',
+  requisitionName: '',
+  items: [],
+};
+
+const RESPONSE_MOCK = new HttpResponse<any>({ status: 200, statusText: 'Ok' });
+
+describe('ProjectsEffects', () => {
+  let actions$: ReplaySubject<any>;
+  let effects: SxmobileQuickListEffects;
+  let service: SxmobileRequisitionsService;
+
+  beforeEach(() => {
+    const projectsFacadeStub = MockService(SxmobileQuickListFacade, {});
+    actions$ = new ReplaySubject(1);
+
+    const serviceStub: SxmobileRequisitionsService = <any>{
+      submitRequisition() {
+        return of({});
+      },
+    };
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        SxmobileQuickListEffects,
+        { provide: SxmobileQuickListFacade, useFactory: () => projectsFacadeStub },
+        { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
+        { provide: SxmobileRequisitionsService, useFactory: () => serviceStub },
+        provideMockActions(() => actions$),
+      ],
+    });
+
+    effects = TestBed.inject(SxmobileQuickListEffects);
+    service = TestBed.inject(SxmobileRequisitionsService);
+  });
+
+  it('should be created', () => {
+    const effects = TestBed.inject(SxmobileQuickListEffects);
+    expect(effects).toBeTruthy();
+  });
+
+  describe('submitRequisition$', () => {
+    it('should submit requisition and dispatch submitQuickListSuccess', () => {
+      jest.spyOn(service, 'submitRequisition').mockReturnValue(of(RESPONSE_MOCK));
+      let result;
+      effects.submitRequisition$.subscribe((action) => (result = action));
+
+      actions$.next(
+        QuickListActions.submitQuickList({
+          requisitionPayload: REQUISITION_MOCK,
+        })
+      );
+      expect(service.submitRequisition).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        QuickListActions.submitQuickListSuccess({
+          projectId: REQUISITION_MOCK.projectId,
+        })
+      );
+    });
+
+    it('should dispatch submitQuickListFailure action when error is thrown from submitRequisition on the service', () => {
+      jest.spyOn(service, 'submitRequisition').mockReturnValue(throwError('error'));
+      let result;
+      effects.submitRequisition$.subscribe((action) => (result = action));
+
+      actions$.next(
+        QuickListActions.submitQuickList({
+          requisitionPayload: REQUISITION_MOCK,
+        })
+      );
+      expect(service.submitRequisition).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(QuickListActions.submitQuickListFailure({ errorMessage: 'error' }));
+    });
+  });
+});

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoadDetailsComponent } from './load-details.component';
 import { LoadFacade } from '../../../../../data-access/src';
 import { StoreModule } from '@ngrx/store';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadDetailComponent', () => {
   let component: LoadDetailsComponent;
@@ -9,7 +10,17 @@ describe('LoadDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot(), LoadDetailsComponent],
+      imports: [
+        StoreModule.forRoot(),
+        LoadDetailsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [LoadFacade]
     }).compileComponents();
 

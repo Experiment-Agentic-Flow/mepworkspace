@@ -57,7 +57,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('rowSelected', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -67,16 +67,16 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('itemTypeUpdated', () => {
-    it('should update Item Type', () => {
+  describe('setUpdatedItemType', () => {
+    it('should set updated Item Type', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.itemTypeUpdated(QuantityTakeoffItemType.other);
+      subject.setUpdatedItemType(QuantityTakeoffItemType.other);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.itemTypeUpdated({ value: QuantityTakeoffItemType.other })
+        QuantityTakeoffManagerAction.setUpdatedItemType({ value: QuantityTakeoffItemType.other })
       );
     });
   });
@@ -84,19 +84,19 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('clearItemTypeSelection', () => {
     it('should clear Item Type selection', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.clearItemTypeSelection();
+      subject.clearUpdatedItemType();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearItemType());
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearUpdatedItemType());
     });
   });
 
   describe('resetIsTakeoffManagerLoaded', () => {
     it('should reset takeoff manager loaded', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.resetIsTakeoffManagerLoaded();
@@ -107,7 +107,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('takeoffItemDelete', () => {
     it('should delete Item', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.deleteQuantityTakeoffItem('1');
@@ -119,7 +119,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('setCurrentGridState', () => {
     it('should dispatch setCurrentGridState action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const gridState = { id: 'default', name: 'Default', gridConfig: { filterPanel: true } };
 
@@ -133,7 +133,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('setGridEdited', () => {
     it('should dispatch setGridEdited action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const edited = true;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -146,7 +146,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('set3DObjectsToHighlight', () => {
     it('should dispatch set3DObjectsToHighlight action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const value = [1, 2, 3];
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -159,7 +159,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('clear3DObjectsToHighlight', () => {
     it('should dispatch clear3DObjectsToHighlight action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.clear3DObjectsToHighlight();
@@ -171,7 +171,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('restoreQuantity', () => {
     it('should dispatch restoreQuantity action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const restoreRequest = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -181,10 +181,35 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('updateItemType', () => {  
+    it('should dispatch updateItemType action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const updateItemTypeRequest = { estimateId: '1', proposedItemTypeChange: QuantityTakeoffItemType.other, itemId: 'itemId' };
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.updateItemType(updateItemTypeRequest);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.updateItemType({ updateItemTypeRequest }));
+    });
+  });
+
+  describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
+    it('should dispatch resetQuantityTakeoffIdsAndIsTakeoffItemDeleted action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
+    });
+  });
+
   describe('loadColumnOptions', () => {
     it('should dispatch loadColumnOptions action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const estimateId = '1';
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -197,7 +222,7 @@ describe('QuantityTakeoffManagerFacade', () => {
   describe('clearDrawingSelection', () => {
     it('should dispatch clearDrawingSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       subject.clearDrawingSelection();

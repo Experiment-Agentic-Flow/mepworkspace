@@ -9,6 +9,9 @@ import { ReplaceSizeCellTemplateComponent } from './replace-size-cell-template.c
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EMPTY, of } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

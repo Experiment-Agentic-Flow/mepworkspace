@@ -2,7 +2,7 @@
   "extends": "../../../../../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "../../../../../../dist/out-tsc/libs/devextreme-test-doubles",
-    "types": ["jasmine", "node"],
+    "types": ["jest"],
     "target": "ES2022",
     "useDefineForClassFields": false
   },

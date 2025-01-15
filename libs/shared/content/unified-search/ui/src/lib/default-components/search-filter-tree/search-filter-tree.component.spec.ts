@@ -13,6 +13,7 @@ describe('SearchFilterTreeComponent', () => {
   let fixture: ComponentFixture<SearchFilterTreeComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [SearchFilterTreeComponent],
       imports: [
@@ -162,19 +163,19 @@ describe('SearchFilterTreeComponent', () => {
     });
 
     it('should expand the current row on click if is currently collapsed', () => {
-      const expandRowSpy = spyOn(component.treeList.instance, 'expandRow');
+      const expandRowSpy = jest.spyOn(component.treeList.instance, 'expandRow');
       component.onCellClick({ key: 'child-filter-id' } as Node);
       fixture.detectChanges();
 
-      expect(expandRowSpy).toHaveBeenCalledOnceWith('child-filter-id');
+      expect(expandRowSpy).toHaveBeenCalledExactlyOnceWith('child-filter-id');
     });
 
     it('should collapse the current row on click if is currently expanded', () => {
-      const collapseRowSpy = spyOn(component.treeList.instance, 'collapseRow');
+      const collapseRowSpy = jest.spyOn(component.treeList.instance, 'collapseRow');
       component.onCellClick({ key: 'parent-filter-id' } as Node);
       fixture.detectChanges();
 
-      expect(collapseRowSpy).toHaveBeenCalledOnceWith('parent-filter-id');
+      expect(collapseRowSpy).toHaveBeenCalledExactlyOnceWith('parent-filter-id');
     });
 
     it('should emit the expanded node keys list plus current node key if current clicked node has no children', () => {
@@ -187,11 +188,11 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
 
-      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
       component.onCellClick({ key: 'child-filter-id' } as Node);
       fixture.detectChanges();
 
-      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id']);
+      expect(selectionChangedSpy).toHaveBeenCalledExactlyOnceWith(['parent-filter-id', 'child-filter-id']);
     });
 
     it('should not add again a leaf node if we click on it more than once consecutively', () => {
@@ -205,7 +206,7 @@ describe('SearchFilterTreeComponent', () => {
       ];
       component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id'];
 
-      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
       component.onCellClick({ key: 'child-filter-id' } as Node);
       fixture.detectChanges();
 
@@ -244,12 +245,12 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
 
-      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
       component.onRowCollapsed({ key: 'child-filter-id-a' } as Node);
       fixture.detectChanges();
 
       expect(component.expandedNodeKeys).toEqual(['parent-filter-id']);
-      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id']);
+      expect(selectionChangedSpy).toHaveBeenCalledExactlyOnceWith(['parent-filter-id']);
     });
   });
 
@@ -440,11 +441,11 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
 
-      const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+      const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
       component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
       fixture.detectChanges();
 
-      expect(selectionChangedSpy).toHaveBeenCalledOnceWith(['parent-filter-id', 'child-filter-id-b']);
+      expect(selectionChangedSpy).toHaveBeenCalledExactlyOnceWith(['parent-filter-id', 'child-filter-id-b']);
     });
 
     describe('navigateToRow', () => {
@@ -482,13 +483,28 @@ describe('SearchFilterTreeComponent', () => {
         ];
         component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
 
-        spyOn(component.treeList.instance, 'navigateToRow');
+        jest.spyOn(component.treeList.instance, 'navigateToRow');
 
         component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-b'];
         tick();
 
         expect(component.treeList.instance.navigateToRow).toHaveBeenCalledWith('child-filter-id-b');
       }));
+    });
+  });
+  describe('isRowSelected', () => {
+    it('should return true if the row is selected', () => {
+      component.selectedRowKeys = ['row1', 'row2', 'row3'];
+      expect(component.isRowSelected('row1')).toBeTrue();
+      expect(component.isRowSelected('row2')).toBeTrue();
+      expect(component.isRowSelected('row3')).toBeTrue();
+    });
+
+    it('should return false if the row is not selected', () => {
+      component.selectedRowKeys = ['row1', 'row2', 'row3'];
+      expect(component.isRowSelected('row4')).toBeFalse();
+      expect(component.isRowSelected('row5')).toBeFalse();
+
     });
   });
 });

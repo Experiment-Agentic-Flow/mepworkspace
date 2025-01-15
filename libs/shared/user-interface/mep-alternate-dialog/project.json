@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-alternate-dialog/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-alternate-dialog/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-alternate-dialog/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-alternate-dialog/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-alternate-dialog"]
     }

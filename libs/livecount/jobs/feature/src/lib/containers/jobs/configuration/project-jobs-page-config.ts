@@ -1,25 +1,25 @@
 import { Injectable } from '@angular/core';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
-import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { JobsPageConfig } from './jobs-page-config';
 import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
 
 @Injectable()
 export class ProjectJobsPageConfig implements JobsPageConfig {
-  gridOptions: MEPGridOptions;
-  showAllJobs: boolean;
-  storageKey: string;
+  readonly gridOptions = createGridOptions({
+    columns: this.getGridColumns(),
+    toolbarOptions: createToolbarOptions(),
+  });
+  readonly showAllJobs = false;
+  readonly refreshEstimatesInfo = true;
+  readonly storageKey = 'jobs-user-state';
 
-  constructor(private columnDefinitions: EstimateGridColumnDefinition,private statusColumnDefinitions: JobsPageStatusColumnDefinition) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),
-    });
-    this.showAllJobs = false;
-    this.storageKey = 'jobs-user-state';
-  }
+  constructor(
+    private columnDefinitions: EstimateGridColumnDefinition,
+    private statusColumnDefinitions: JobsPageStatusColumnDefinition
+  ) {}
 
   private getGridColumns() {
     const nameColumnDefinition = { ...this.columnDefinitions.name };
@@ -46,16 +46,11 @@ export class ProjectJobsPageConfig implements JobsPageConfig {
     }
     return estimates;
   }
-
-  resetSelectedData() {
-    //This method is used for the all jobs page to clear the selected estimate and project.
-    //It dos not need implementation for the project jobs page.
-  }
 }
 
 export enum EstimationStatusTypes {
-  None = "None",
-  InProgress = "InProgress",
-  ReadyForEstimating = "ReadyForEstimating",
-  Completed = "Completed"
+  None = 'None',
+  InProgress = 'InProgress',
+  ReadyForEstimating = 'ReadyForEstimating',
+  Completed = 'Completed',
 }

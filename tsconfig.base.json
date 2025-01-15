@@ -160,8 +160,8 @@
       "@hcworkspace/hcui/mcaa/tokens": ["libs/hcui/mcaa/tokens.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
-      "@hcworkspace/hcui/shared/reports/data-access": ["libs/hcui/shared/reports/data-access/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/api": ["libs/hcui/shared/reports/api/src/index.ts"],
+      "@hcworkspace/hcui/shared/reports/data-access": ["libs/hcui/shared/reports/data-access/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/model": ["libs/hcui/shared/reports/model/src/index.ts"],
       "@hcworkspace/hcui/shared/reports/tokens": ["libs/hcui/shared/reports/tokens.ts"],
@@ -212,9 +212,9 @@
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
+      "@hcworkspace/hcui/wbs/orchestration/data-access": ["libs/hcui/wbs/orchestration/src/index.ts"],
       "@hcworkspace/hcui/wbs/tokens": ["libs/hcui/wbs/tokens.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
-      "@hcworkspace/hcui/wbs/orchestration/data-access": ["libs/hcui/wbs/orchestration/src/index.ts"],
       "@hcworkspace/livecount/connect-viewer/feature": ["libs/livecount/connect-viewer/feature/src/index.ts"],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
@@ -522,9 +522,6 @@
       "@hcworkspace/shared/estimating/user-interface/industry-toolbar": [
         "libs/shared/estimating/user-interface/industry-toolbar/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/utilities/regions-industries": [
-        "libs/shared/estimating/utilities/regions-industries/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/api": ["libs/shared/feature-flags/api/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
@@ -583,8 +580,8 @@
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
-      "@hcworkspace/shared/testing/utilities/test-helper": ["libs/shared/testing/utilities/test-helper.ts"],
       "@hcworkspace/shared/testing/utilities/jest-extensions": ["libs/shared/testing/utilities/jest-extensions"],
+      "@hcworkspace/shared/testing/utilities/test-helper": ["libs/shared/testing/utilities/test-helper.ts"],
       "@hcworkspace/shared/user-interface/auto-select": ["libs/shared/user-interface/auto-select/src/index.ts"],
       "@hcworkspace/shared/user-interface/directives": ["libs/shared/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/user-interface/error-templates": ["libs/shared/user-interface/error-templates/src/index.ts"],
@@ -645,6 +642,14 @@
       "@hcworkspace/sxmobile/projects/feature": ["libs/sxmobile/projects/feature/src/index.ts"],
       "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
       "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
+      "@hcworkspace/sxmobile/quick-list/feature": ["libs/sxmobile/quick-list/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/data-access": ["libs/sxmobile/requisitions/data-access/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/feature": ["libs/sxmobile/requisitions/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/model": ["libs/sxmobile/requisitions/model/src/index.ts"],
+      "@hcworkspace/sxmobile/requisitions/tokens": ["libs/sxmobile/requisitions/tokens.ts"],
+      "@hcworkspace/sxmobile/shared/data-access": ["libs/sxmobile/shared/data-access/src/index.ts"],
+      "@hcworkspace/sxmobile/shared/feature": ["libs/sxmobile/shared/feature/src/index.ts"],
+      "@hcworkspace/sxmobile/shared/model": ["libs/sxmobile/shared/model/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/data-access": ["libs/sxui/job-analysis/data-access/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/feature": ["libs/sxui/job-analysis/feature/src/index.ts"],
       "@hcworkspace/sxui/job-analysis/model": ["libs/sxui/job-analysis/model/src/index.ts"],

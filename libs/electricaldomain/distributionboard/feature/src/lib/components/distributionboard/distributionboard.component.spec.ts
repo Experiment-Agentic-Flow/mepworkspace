@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionBoardComponent } from './distributionboard.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
-import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
+import { DistributionBoardComponent } from './distributionboard.component';
 
 describe('DistributionboardComponent', () => {
   let component: DistributionBoardComponent;
@@ -20,7 +21,18 @@ describe('DistributionboardComponent', () => {
   beforeEach(async () => {
     dbFacadeStub = MockService(DistributionBoardFacade);
     await TestBed.configureTestingModule({
-      imports: [DistributionBoardComponent, BrowserAnimationsModule, RouterModule.forRoot([])],
+      imports: [
+        DistributionBoardComponent,
+        BrowserAnimationsModule,
+        RouterModule.forRoot([]),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [{provide: DistributionBoardFacade, dbFacadeStub}, provideMockStore()]
     }).compileComponents();
   });

@@ -18,6 +18,7 @@
     "canSelectMoreFiles": ". Er kan slechts één model tegelijk worden toegevoegd.",
     "modelName": "Modelnaam",
     "cancel": "Annuleren",
+    "addModelBtn": "Model toevoegen",
     "close": "Sluiten",
     "delete": "Verwijderen",
     "continue": "Doorgaan",
@@ -61,8 +62,18 @@
     "selectContextMenu": {
       "all": "Alle"
     },
+    "addModelTemplate": {
+      "templateDropdownLabel":"Template"
+    },
     "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
     "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
+  },
+  "saveTemplate": {
+    "title": "Template opslaan",
+    "description": "Wilt u uw selecties opslaan als template voor toekomstig gebruik?",
+    "textInputLabel": "Template naam",
+    "continueWithoutSavingBtn": "Doorgaan zonder op te slaan",
+    "saveTemplateBtn": "Template opslaan"
   },
   "validations": {
     "modelNameRequiredMessage": "Modelnaam is vereist"
