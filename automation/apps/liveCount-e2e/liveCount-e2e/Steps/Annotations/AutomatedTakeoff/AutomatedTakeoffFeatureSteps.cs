@@ -78,12 +78,12 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     [Then(@"the estimator performs a secondary search of the automated takeoff")]
     public void ThenTheEstimatorPerformsASecondarySearchOfTheAutomatedTakeoff()
     {
-      RectangleCoords secondarySearchxyCoords = new(870, 343, 980, 470);
+      RectangleCoords secondarySearchxyCoords = new(785, 300, 1050, 505);
 
       _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
       _waitHelper.PowerNap("large");
       _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 3);
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "13/13", 1);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "31/31", 1);
     }
 
     [When(@"the estimator adds missed symbols to the automated takeoff search")]
@@ -108,7 +108,8 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _waitHelper.PowerNap("large");
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex - Standard", "44/44", 0);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("Receptacle - Duplex - Standard", "44/44", 0);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("Receptacle - Quadruplex - Standard", "1/1", 1);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }

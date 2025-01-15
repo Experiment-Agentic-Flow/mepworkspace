@@ -110,7 +110,7 @@ describe('ChipComponent', () => {
       component.id = 'chip1';
       fixture.detectChanges();
 
-      const clearChipSpy = spyOn(component.clearButtonClicked, 'emit');
+      const clearChipSpy = jest.spyOn(component.clearButtonClicked, 'emit');
       fixture.debugElement.query(By.css('#clearChipBtn')).nativeElement.click();
 
       expect(clearChipSpy).toHaveBeenCalledWith('chip1');

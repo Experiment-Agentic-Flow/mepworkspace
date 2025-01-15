@@ -1,41 +1,41 @@
-import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
-import { ToolsService } from '../../services/tools.service';
-import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
-  let drawingCompareApi: DrawingCompareApi;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let toolsService: ToolsService;
+  let toolbarButtonsConfig: ToolbarButtonsConfig;
+  let stateService: StateService;
 
   beforeEach(async () => {
-    drawingCompareApi = MockService(DrawingCompareApi);
+    toolbarButtonsConfig = {
+      pointText: {},
+      crosshair: {},
+      polar: {},
+      polygon: {},
+      rectangle: {},
+      circle: {},
+      note: {},
+      arrow: {},
+      lineHighlighter: {},
+      freehandHighlighter: {},
+      dimension: {},
+      lengthTakeoff: {},
+      manualCountTakeoff: {},
+      areaTakeoff: {},
+      image: {},
+    } as ToolbarButtonsConfig;
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      get canvasTool$() {
-        return EMPTY;
-      },
-    });
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-    (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoffToolId' } as CanvasCommand]);
-    (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'nonTakeoffToolId' } as CanvasCommand]);
-    (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'modeToolId' } as CanvasCommand]);
+    stateService = {
+      enableAreaTool$: of(true),
+      enableTrimbleConnectProjects$: of(true),
+    } as StateService;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -44,14 +44,14 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
+            reRenderOnLangChange: false,
           },
         }),
       ],
-      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
+      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(ToolbarButtonsComponent)],
       providers: [
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: ToolsService, useValue: toolsService },
+        { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
+        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -69,22 +69,61 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       expect(createComponent()).toBeTruthy();
     });
 
-    it('should have detached takeoff tools', () => {
+    it('should initialize modeButtonsDataSource correctly', () => {
       createComponent();
-      expect(component.takeoffTools).toContainEqual({ id: 'takeoffToolId' } as CanvasCommand);
-      expect(toolsService.getTakeoffTools).toHaveBeenCalledWith(true);
+      expect(component.modeButtonsDataSource).toEqual([
+        toolbarButtonsConfig.pointText,
+        toolbarButtonsConfig.crosshair,
+        toolbarButtonsConfig.polar,
+      ]);
     });
 
-    it('should have detached non-takeoff tools', () => {
+    it('should initialize nonTakeoffButtonsDataSource correctly', () => {
       createComponent();
-      expect(component.nonTakeoffTools).toContainEqual({ id: 'nonTakeoffToolId' } as CanvasCommand);
-      expect(toolsService.getNonTakeoffTools).toHaveBeenCalledWith(true);
+      expect(component.nonTakeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.polygon,
+        toolbarButtonsConfig.rectangle,
+        toolbarButtonsConfig.circle,
+        toolbarButtonsConfig.note,
+        toolbarButtonsConfig.arrow,
+        toolbarButtonsConfig.lineHighlighter,
+        toolbarButtonsConfig.freehandHighlighter,
+        toolbarButtonsConfig.dimension,
+        toolbarButtonsConfig.image,
+      ]);
     });
 
-    it('should have detached mode tools', () => {
+    it('should initialize takeoffButtonsDataSource correctly', () => {
       createComponent();
-      expect(component.modeTools).toContainEqual({ id: 'modeToolId' } as CanvasCommand);
-      expect(toolsService.getModeTools).toHaveBeenCalledWith(true);
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.areaTakeoff,
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should not include areaTakeoff button when enableAreaTool FF is disabled', () => {
+      stateService.enableAreaTool$ = of(false);
+      createComponent();
+      expect(component.takeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.lengthTakeoff,
+        toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+
+    it('should not include image button when enableImageTool  is disabled', () => {
+      stateService.enableTrimbleConnectProjects$ = of(false);
+      createComponent();
+      expect(component.nonTakeoffButtonsDataSource).toEqual([
+        toolbarButtonsConfig.polygon,
+        toolbarButtonsConfig.rectangle,
+        toolbarButtonsConfig.circle,
+        toolbarButtonsConfig.note,
+        toolbarButtonsConfig.arrow,
+        toolbarButtonsConfig.lineHighlighter,
+        toolbarButtonsConfig.freehandHighlighter,
+        toolbarButtonsConfig.dimension,
+      ]);
     });
   });
 
@@ -96,82 +135,6 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       component.ngOnDestroy();
 
       expect(unsubscribeSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('ngOnChanges', () => {
-    it('should enable dimension tools when scale is not isometric', () => {
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-      const drawing: Drawing = {
-        scale: {
-          scaleType: ScaleType.Imperial,
-        } as Scale,
-      } as Drawing;
-
-      const changes: SimpleChanges = {
-        selectedDrawing: new SimpleChange(null, drawing, false),
-      };
-
-      createComponent().ngOnChanges(changes);
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeTrue();
-    });
-
-    it('should disable dimension tool when scale is isometric', () => {
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-
-      const drawing: Drawing = {
-        scale: {
-          scaleType: ScaleType.NoScale,
-        } as Scale,
-      } as Drawing;
-
-      const changes: SimpleChanges = {
-        selectedDrawing: new SimpleChange(null, drawing, false),
-      };
-
-      createComponent().ngOnChanges(changes);
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
-
-    it('should disable dimension tool when scale is not set', () => {
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([
-        { id: 'nonTakeoffToolId', tool: { name: AnnotationGroupType.dimension } } as CanvasCommand,
-      ]);
-
-      const drawing: Drawing = {} as Drawing;
-      const changes: SimpleChanges = {
-        selectedDrawing: new SimpleChange(null, drawing, false),
-      };
-
-      createComponent().ngOnChanges(changes);
-
-      expect(
-        component.nonTakeoffTools.find((tool) => tool.tool.name === AnnotationGroupType.dimension).enabled
-      ).toBeFalse();
-    });
-  });
-
-  describe('onToolSelected()', () => {
-    it('should emit toolSelected', () => {
-      createComponent();
-
-      const toolSelectedSpy = jest.spyOn(component.toolSelected, 'emit');
-
-      const canvasCommand: CanvasCommand = { id: 'canvasCommandId' } as CanvasCommand;
-
-      component.onToolSelected(canvasCommand);
-
-      expect(toolSelectedSpy).toHaveBeenCalledWith(canvasCommand);
     });
   });
 });

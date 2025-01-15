@@ -4,18 +4,26 @@ import * as MepGridViewsActions from './mep-grid-views.actions';
 import * as MepGridViewsSelectors from './mep-grid-views.selectors';
 import { MepGridViewsPartialState } from './mep-grid-views.reducer';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { Actions, ofType } from "@ngrx/effects";
+import { map } from 'rxjs';
 
 @Injectable()
 export class MepGridViewsFacade {
   isPopupVisible$ = this.store.select(MepGridViewsSelectors.isPopupVisible);
   views$ = this.store.select(MepGridViewsSelectors.getViews);
   selectedView$ = this.store.select(MepGridViewsSelectors.getSelectedView);
-  createdView$ = this.store.select(MepGridViewsSelectors.getCreatedView);
   isGridViewUpdated$ = this.store.select(MepGridViewsSelectors.isGridViewUpdated);
   isApplicationSettingsGroupExists$ = this.store.select(MepGridViewsSelectors.getIsApplicationSettingsGroupExists);
-  deletedView$ = this.store.select(MepGridViewsSelectors.getDeletedView);
+  saveMepGridViewSuccessEvent$ = this.actions$.pipe(
+    ofType(MepGridViewsActions.saveMepGridViewSuccess),
+    map(action => action.view)
+  );
+  deleteMepGridViewSuccessEvent$ = this.actions$.pipe(
+    ofType(MepGridViewsActions.deleteMepGridViewSuccess),
+    map(action => action.deletedView)
+  );
 
-  constructor(private store: Store<MepGridViewsPartialState>) {}
+  constructor(private store: Store<MepGridViewsPartialState>, private readonly actions$: Actions) {}
 
   async loadSelectedViewGridConfig() {
     if (this.store) {

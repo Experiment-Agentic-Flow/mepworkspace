@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
@@ -23,15 +23,13 @@ describe('CompareDrawingsToolbarComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [CompareDrawingsToolbarComponent],
-      providers: [
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
-      ],
+      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
     }).compileComponents();
   });
 
@@ -236,7 +234,7 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('manualAlignButton', () => {
-    const testCases: { isInManualAlignMode: boolean, result: boolean}[] = [
+    const testCases: { isInManualAlignMode: boolean; result: boolean }[] = [
       { isInManualAlignMode: false, result: true },
       { isInManualAlignMode: true, result: false },
     ];
@@ -256,7 +254,7 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('saveOverlayButton', () => {
-    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, result: boolean}[] = [
+    const testCases: { isInManualAlignMode: boolean; isInRealignMode: boolean; result: boolean }[] = [
       { isInManualAlignMode: false, isInRealignMode: true, result: false },
       { isInManualAlignMode: false, isInRealignMode: false, result: true },
       { isInManualAlignMode: true, isInRealignMode: false, result: false },
@@ -279,7 +277,12 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('copyAllAnnotationsButton', () => {
-    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, canCopyAllAnnotations: boolean, result: boolean}[] = [
+    const testCases: {
+      isInManualAlignMode: boolean;
+      isInRealignMode: boolean;
+      canCopyAllAnnotations: boolean;
+      result: boolean;
+    }[] = [
       { isInManualAlignMode: false, isInRealignMode: false, canCopyAllAnnotations: false, result: false },
       { isInManualAlignMode: false, isInRealignMode: false, canCopyAllAnnotations: true, result: true },
       { isInManualAlignMode: true, isInRealignMode: false, canCopyAllAnnotations: false, result: false },
@@ -307,7 +310,7 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('saveOverlayButtonIsPrimary', () => {
-    const testCases: { isInManualAlignMode: boolean, canCopyAllAnnotations: boolean, result: boolean}[] = [
+    const testCases: { isInManualAlignMode: boolean; canCopyAllAnnotations: boolean; result: boolean }[] = [
       { isInManualAlignMode: false, canCopyAllAnnotations: false, result: true },
       { isInManualAlignMode: false, canCopyAllAnnotations: true, result: false },
       { isInManualAlignMode: true, canCopyAllAnnotations: false, result: false },
@@ -335,12 +338,14 @@ describe('CompareDrawingsToolbarComponent', () => {
       fixture.detectChanges();
 
       const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
-      expect(element.nativeElement.textContent.trim()).toEqual('sharedDrawingCompareFeature.compareDrawingsToolbar.copyAnnotationsToNewVersionButton');
+      expect(element.nativeElement.textContent.trim()).toEqual(
+        'sharedDrawingCompareFeature.compareDrawingsToolbar.copyAnnotationsToNewVersionButton'
+      );
     });
   });
 
   describe('realignDrawingsButton', () => {
-    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, result: boolean}[] = [
+    const testCases: { isInManualAlignMode: boolean; isInRealignMode: boolean; result: boolean }[] = [
       { isInManualAlignMode: false, isInRealignMode: true, result: true },
       { isInManualAlignMode: false, isInRealignMode: false, result: false },
       { isInManualAlignMode: true, isInRealignMode: false, result: false },

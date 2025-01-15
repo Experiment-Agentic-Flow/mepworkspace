@@ -21,7 +21,11 @@
     "scaleNotDetected": "Schaal kon niet automatisch worden herkend",
     "calibrateDrawing": "Kalibreren",
     "drawingsConvertedProgressText": "{{drawingsConverted}} van {{totalDrawingToConvert}} geconverteerd",
-    "drawingsText": "tekeningen"
+    "drawingsText": "tekeningen",
+    "drawingsConverted": "tekeningen geconverteerd",
+    "drawingsSuccessfullyConverted": "tekeningen succesvol geconverteerd.",
+    "conversionsFailed": "conversies mislukt",
+    "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd."
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",

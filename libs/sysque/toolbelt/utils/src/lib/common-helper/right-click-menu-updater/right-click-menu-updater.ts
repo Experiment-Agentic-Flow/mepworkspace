@@ -13,19 +13,23 @@ export class RightClickMenuUpdater {
   public menuItems: MenuItems[] = [];
   private id = 0;
   private sysqueGaugeVariable = '';
+  private releaseVersion = '';
+  private excludedVersions = [ '11.4', '11.4.1' ];
 
   public menuItemsUpdate(
     item: Item,
     defaultCategory: string,
     windowName: string,
     selectedCategory: string,
-    gaugeVariable: string
+    gaugeVariable: string,
+    releaseVersion: string
   ): MenuItems[] {
     if (!item) {
       return [];
     }
     this.windowName = windowName;
     this.sysqueGaugeVariable = gaugeVariable;
+    this.releaseVersion = releaseVersion;
     switch (this.windowName) {
       case GlobalConstants.Dockable:
         return this.menuItemsUpdateDockable(item, defaultCategory, selectedCategory);
@@ -104,6 +108,9 @@ export class RightClickMenuUpdater {
         this.dockableForOtherShapes(item);
       } else {
         this.dockableForSelectedShapes(item, defaultCategory, selectedCategory);
+      }
+      if(this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion)) {
+        this.menuItems.push({ text: 'Report Issue' })
       }
     }
   }

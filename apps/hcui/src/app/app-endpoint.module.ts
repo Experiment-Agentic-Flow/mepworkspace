@@ -4,7 +4,10 @@ import {
   TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE,
   TAKEOFF_SAGA_HUB_HOST_URI_OVERRIDE,
 } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE, PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL } from '@hcworkspace/hcui/takeoff/summary/tokens';
+import {
+  ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE,
+  PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL,
+} from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
@@ -19,7 +22,6 @@ import {
   PRICING_MANAGER_SIGNALR_HOST_OVERRIDE_URI,
 } from '@hcworkspace/shared/content/distributor/pricing/tokens';
 import { LIST_MANAGEMENT_HOST_OVERRIDE_URI } from '@hcworkspace/shared/content/list-management/tokens';
-import { ANNOTATION_STYLES_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/annotation-styles/tokens';
 import {
   ANNOTATIONS_HOST_URI_OVERRIDE,
   MEASUREMENT_REPORT_HOST_URI_OVERRIDE,
@@ -53,7 +55,6 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
 @NgModule({
   providers: [
     // Overrides
-    // { provide: ANNOTATION_STYLES_HOST_URI_OVERRIDE, useValue: 'https://localhost:36713' },
     // { provide: ANNOTATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:12485' },
     // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
     // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
@@ -63,8 +64,8 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: CONTACTS_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
     // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
-    // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
-    // { provide: COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:59445' },
+    // { provide: COPYJOB_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },
+    // { provide: COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'http://localhost:59445' },
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },

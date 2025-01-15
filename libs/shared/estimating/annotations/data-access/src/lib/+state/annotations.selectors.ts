@@ -328,16 +328,6 @@ export class AnnotationsSelectors {
     }
   );
 
-  readonly getIsCloneAndUnlinkAnnotationsComplete = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isCloneAndUnlinkAnnotationsComplete
-  );
-
-  readonly getIsCloneAndUnlinkAnnotationsError = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isCloneAndUnlinkAnnotationsError
-  );
-
   readonly getIsAnnotationDetailsPanelPinned = createSelector(
     this.getAnnotationsState,
     (state) => state.isDetailsPanelPinned

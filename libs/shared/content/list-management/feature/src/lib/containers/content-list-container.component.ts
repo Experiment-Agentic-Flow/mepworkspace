@@ -1,5 +1,10 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { ContentListFacade, ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal, signal } from '@angular/core';
+import {
+  ContentListFacade,
+  ContentListManagementFacade,
+  ContextFacade,
+  ScopeService,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -13,12 +18,15 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   isAddListItemOpened = false;
   isEditingItem = false;
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   private unsubscribe$ = new Subject<void>();
 
   constructor(
     private scopeService: ScopeService,
-    private contentListFacade: ContentListFacade
+    private contentListFacade: ContentListFacade,
+    private contentListManagementFacade: ContentListManagementFacade,
+    private contextFacade: ContextFacade
   ) {}
 
   ngOnInit() {
@@ -34,6 +42,8 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
     this.options.refresh?.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.contentListFacade.loadLists(this.options.categories);
     });
+
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   onAddListItemClicked() {
@@ -50,5 +60,9 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+
+    if (this.contextFacade.isSanitizedContentShown()) {
+      this.contentListManagementFacade.clearState();
+    }
   }
 }

@@ -134,7 +134,7 @@ describe('AssemblyTakeoffEffects', () => {
       it('should load additional content details from the correct provider when an assembly has been selected for takeoff', () => {
         const expectedProvider = {
           providerKey: 'test-catalog',
-          getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
+          getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
         };
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
@@ -169,7 +169,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         const mockMapper = TestBed.inject(AssemblyMapperService);
-        spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+       jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
@@ -203,7 +203,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         const mockMapper = TestBed.inject(AssemblyMapperService);
-        spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+        jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
@@ -226,7 +226,7 @@ describe('AssemblyTakeoffEffects', () => {
 
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         const mockMapper = TestBed.inject(AssemblyMapperService);
-        spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+        jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
@@ -252,7 +252,7 @@ describe('AssemblyTakeoffEffects', () => {
           },
         };
 
-        spyOn(expectedProvider, 'getContentDetails').and.returnValue(throwError(mockError));
+        jest.spyOn(expectedProvider, 'getContentDetails').mockReturnValue(throwError(mockError));
 
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
@@ -274,7 +274,7 @@ describe('AssemblyTakeoffEffects', () => {
     it('should load additional content details from the correct provider when an assembly has been selected for takeoff', () => {
       const expectedProvider = {
         providerKey: 'test-catalog',
-        getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
+        getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
       };
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
       mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
@@ -298,7 +298,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
       const mockMapper = TestBed.inject(AssemblyMapperService);
-      spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+      jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
       mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
@@ -315,7 +315,7 @@ describe('AssemblyTakeoffEffects', () => {
       // Assert
       expect(emits[0]).toEqual(
         AssemblyAction.assemblyLoaded({
-          assembly: <any>jasmine.objectContaining({ annotationGroupId: '123', count: 2, length: undefined }),
+          assembly: <any>expect.objectContaining({ annotationGroupId: '123', count: 2, length: undefined }),
         })
       );
     });
@@ -329,7 +329,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
       const mockMapper = TestBed.inject(AssemblyMapperService);
-      spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+      jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
       mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
@@ -343,7 +343,7 @@ describe('AssemblyTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         AssemblyAction.assemblyLoaded({
           assembly: <any>(
-            jasmine.objectContaining({ annotationGroupId: undefined, count: undefined, length: undefined })
+            expect.objectContaining({ annotationGroupId: undefined, count: undefined, length: undefined })
           ),
         })
       );
@@ -358,7 +358,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
       const mockMapper = TestBed.inject(AssemblyMapperService);
-      spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+      jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
       mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
@@ -384,7 +384,7 @@ describe('AssemblyTakeoffEffects', () => {
         },
       };
 
-      spyOn(expectedProvider, 'getContentDetails').and.returnValue(throwError(mockError));
+      jest.spyOn(expectedProvider, 'getContentDetails').mockReturnValue(throwError(mockError));
 
       const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
       mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
@@ -411,12 +411,12 @@ describe('AssemblyTakeoffEffects', () => {
         const assemblyItem = mockAssemblyItem();
         const expectedProvider = {
           providerKey: 'test-catalog',
-          getContentDetails: jasmine.createSpy('getContentDetails').and.returnValue(of({})),
+          getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
         };
         const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
         mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
         const mockMapper = TestBed.inject(AssemblyMapperService);
-        spyOn(mockMapper, 'mapContentItemToAssemblyItem').and.returnValue(assemblyItem);
+        jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
 
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = <any>[];
@@ -564,7 +564,7 @@ describe('AssemblyTakeoffEffects', () => {
       actions$.next(AssemblyAction.takeoffCommitted);
 
       // Assert
-      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+      expect(emits[0]).toEqual(expect.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
     });
 
     it('should dispatch the takeoff orchestrator generateLineItem action with catalog from AssemblyTakeoffQuery', () => {
@@ -582,7 +582,7 @@ describe('AssemblyTakeoffEffects', () => {
       actions$.next(AssemblyAction.takeoffCommitted);
 
       // Assert
-      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+      expect(emits[0]).toEqual(expect.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
     });
   });
 
@@ -614,14 +614,14 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(
-        jasmine.objectContaining(
+        expect.objectContaining(
           TakeoffOrchestratorAction.editLineItem({
             estimateLineItem: {
               assemblyCount: 15,
               assemblyLength: 25,
               assemblyType: AssemblyType.LengthAndCount,
               catalog: Catalog.Assemblies,
-              children: [jasmine.objectContaining({ itemId: '1234' })],
+              children: [expect.objectContaining({ itemId: '1234' })],
               isAssembly: true,
               annotationGroupId: '123',
               id: '567',
@@ -658,14 +658,14 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(
-        jasmine.objectContaining(
+        expect.objectContaining(
           TakeoffOrchestratorAction.editLineItem({
             estimateLineItem: {
               assemblyCount: 15,
               assemblyLength: 25,
               assemblyType: AssemblyType.LengthAndCount,
               catalog: Catalog.Custom,
-              children: [jasmine.objectContaining({ itemId: '1234' })],
+              children: [expect.objectContaining({ itemId: '1234' })],
               isAssembly: true,
               annotationGroupId: '123',
               id: '567',
@@ -701,14 +701,14 @@ describe('AssemblyTakeoffEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(
-        jasmine.objectContaining(
+        expect.objectContaining(
           TakeoffOrchestratorAction.editLineItem({
             estimateLineItem: {
               assemblyCount: undefined,
               assemblyLength: undefined,
               assemblyType: AssemblyType.LengthAndCount,
               catalog: Catalog.Assemblies,
-              children: [jasmine.objectContaining({ itemId: '1234' })],
+              children: [expect.objectContaining({ itemId: '1234' })],
               isAssembly: true,
               annotationGroupId: '123',
               id: '567',
@@ -734,7 +734,7 @@ describe('AssemblyTakeoffEffects', () => {
       const item = emits[0].assembly.items[0];
       // Assert
       expect(emits[0]).toEqual(
-        jasmine.objectContaining(
+        expect.objectContaining(
           AssemblyAction.assemblyLoaded({
             assembly: {
               id: '123',
@@ -786,7 +786,7 @@ describe('AssemblyTakeoffEffects', () => {
     }));
 
     it('should return an error when getAssemblyContents fails', fakeAsync(() => {
-      spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(throwError('an error happened'));
+      jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(throwError('an error happened'));
 
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
@@ -865,7 +865,7 @@ describe('AssemblyTakeoffEffects', () => {
       };
 
       // Assert
-      expect(emits[0]).toEqual(jasmine.objectContaining(result));
+      expect(emits[0]).toEqual(expect.objectContaining(result));
     }));
   });
 
@@ -891,7 +891,7 @@ describe('AssemblyTakeoffEffects', () => {
     testCases.forEach((testCase) => {
       it('should calculate the assembly price and labor using the latest values in state', fakeAsync(() => {
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-        spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(
+        jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
           of({} as AssemblyPriceLabor)
         );
 
@@ -917,7 +917,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       it('should dispatch a success action with the new calculated price and labor details', fakeAsync(() => {
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-        spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(
+        jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
           of(<AssemblyPriceLabor>{
             unitPrice: 1,
             totalPrice: 11,
@@ -951,7 +951,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       it('should dispatch a failure action when an error occurs while calculating price and labor details', fakeAsync(() => {
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-        spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(
+        jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
           throwError('calc error')
         );
         const effect = TestBed.inject(AssemblyTakeoffEffects);
@@ -969,7 +969,7 @@ describe('AssemblyTakeoffEffects', () => {
 
     it('should throttle when multiple actions are received in quick succession to limit price labor calculation updates', fakeAsync(() => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').and.returnValue(
+      jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
         of({} as AssemblyPriceLabor)
       );
 

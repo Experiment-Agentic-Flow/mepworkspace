@@ -11,6 +11,11 @@ export abstract class DrawingCompareApi {
   showNewVersionOverlay$: Observable<boolean | undefined>;
 
   /**
+   * Emits the value indicating if drawing compare side panel is open or not.
+   */
+  drawingCompareMode$: Observable<boolean>;
+
+  /**
    * The value indicating if drawing compare side panel is open or not.
    */
   drawingCompareMode: Signal<boolean>;

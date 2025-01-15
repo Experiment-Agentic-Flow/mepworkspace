@@ -10,10 +10,6 @@
         <mat-sidenav-container class="common-side-nav">
             <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
                 <mat-nav-list>
-                    <mat-list-item id="cableOverviewTab" routerLink="overview" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.overview')}}
-                    </mat-list-item>
                     <mat-list-item id="cableDetailsTab" routerLink="details" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         {{ t('cable.navigation.details')}}

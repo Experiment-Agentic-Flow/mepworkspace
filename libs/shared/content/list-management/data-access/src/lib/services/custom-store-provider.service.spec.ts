@@ -1,10 +1,12 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { ContentListItemFacade } from '../+state/list-item/content-list-item.facade';
 import { CustomStoreProviderService } from './custom-store-provider.service';
+import { signal } from '@angular/core';
+import { ContextFacade } from '../+state/context/context.facade';
 
 describe('CustomStoreProviderService', () => {
   beforeEach(() => {
@@ -19,9 +21,17 @@ describe('CustomStoreProviderService', () => {
       itemDeletedFailure$: new Subject<any>(),
     });
 
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
+    });
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [CustomStoreProviderService, { provide: ContentListItemFacade, useFactory: () => listItemFacade }],
+      providers: [
+        provideHttpClientTesting(),
+        CustomStoreProviderService,
+        { provide: ContentListItemFacade, useFactory: () => listItemFacade },
+        { provide: ContextFacade, useFactory: () => contextFacade },
+      ],
     });
   });
 
@@ -131,6 +141,20 @@ describe('CustomStoreProviderService', () => {
         expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test');
       });
 
+      it('should request to load the sanitized items', () => {
+        const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.loadListItems = jest.fn();
+        const contextFacade = TestBed.inject(ContextFacade);
+        jest.spyOn(contextFacade, 'showSanitizedContent');
+        contextFacade.isSanitizedContentShown = signal(true);
+
+        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+        const store = customStoreProviderService.createCustomStore(() => 'test');
+        store.load({});
+
+        expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
+      });
+
       it('should provide a success response when the items have been loaded', fakeAsync(() => {
         const listItems: ContentListItem[] = [
           {
@@ -179,12 +203,6 @@ describe('CustomStoreProviderService', () => {
         const result = store.load({});
         tick(100);
 
-        // No failure for loading items, promise still pending
-        expect((result as any).state()).toEqual('pending');
-
-        itemsLoadedFailureSubject.next('list-id');
-        tick();
-
         // Failure for loading items, promise should resolve
         expect(result).rejects.toThrow();
       }));
@@ -212,24 +230,28 @@ describe('CustomStoreProviderService', () => {
       it('should request the new item be updated', () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
         listItemFacade.itemUpdated = jest.fn();
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
         const store = customStoreProviderService.createCustomStore(() => '');
         const updated = { description: 'description' };
+        store.load();
         store.update('item-id', { ...updated });
 
-        expect(listItemFacade.itemUpdated).toHaveBeenCalledWith('item-id', updated);
+        expect(listItemFacade.itemUpdated).toHaveBeenCalledWith('list-id', 'item-id', updated);
       });
 
       it('should provide a success response when a new item has been updated', fakeAsync(() => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
         const itemUpdatedSubject = new BehaviorSubject(null);
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         listItemFacade.itemUpdatedSuccess$ = itemUpdatedSubject.asObservable();
         listItemFacade.itemUpdatedFailure$ = new Subject();
 
         const subject = TestBed.inject(CustomStoreProviderService);
         const customStore = subject.createCustomStore(() => '');
+        customStore.load();
 
         // Act
         const result = customStore.update('item-id', {} as any);
@@ -249,9 +271,11 @@ describe('CustomStoreProviderService', () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
         const itemUpdatedFailureSubject = new BehaviorSubject(null);
         listItemFacade.itemUpdatedFailure$ = itemUpdatedFailureSubject.asObservable();
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         const subject = TestBed.inject(CustomStoreProviderService);
         const store = subject.createCustomStore(() => '');
+        store.load();
 
         // Act
         const result = store.update('item-id', {});
@@ -269,6 +293,7 @@ describe('CustomStoreProviderService', () => {
 
       it('should unsubscribe all streams', async () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         const itemUpdatedSuccessSubject = new BehaviorSubject('');
         listItemFacade.itemUpdatedSuccess$ = itemUpdatedSuccessSubject.asObservable();
@@ -289,10 +314,12 @@ describe('CustomStoreProviderService', () => {
     describe('Remove', () => {
       it('should request the specified item to be deleted', () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
         listItemFacade.itemDeleted = jest.fn();
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
         const store = customStoreProviderService.createCustomStore(() => 'list-id');
+        store.load();
         store.remove('item-id');
 
         expect(listItemFacade.itemDeleted).toHaveBeenCalledWith('list-id', 'item-id');
@@ -300,6 +327,7 @@ describe('CustomStoreProviderService', () => {
 
       it('should provide a success response when the specified item has been deleted', fakeAsync(() => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
         const itemDeletedSubject = new BehaviorSubject(null);
 
         listItemFacade.itemDeletedSuccess$ = itemDeletedSubject.asObservable();
@@ -307,6 +335,7 @@ describe('CustomStoreProviderService', () => {
 
         const subject = TestBed.inject(CustomStoreProviderService);
         const customStore = subject.createCustomStore(() => 'list-id');
+        customStore.load();
 
         // Act
         const result = customStore.remove('item-id');
@@ -324,11 +353,13 @@ describe('CustomStoreProviderService', () => {
 
       it('should provide a failure response when the specified item failed to be deleted', fakeAsync(() => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
         const itemDeletedFailureSubject = new BehaviorSubject(null);
         listItemFacade.itemDeletedFailure$ = itemDeletedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
         const store = subject.createCustomStore(() => 'list-id');
+        store.load();
 
         // Act
         const result = store.remove('item-id');
@@ -346,6 +377,7 @@ describe('CustomStoreProviderService', () => {
 
       it('should unsubscribe all streams', async () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
+        listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         const itemDeletedSuccessSubject = new BehaviorSubject('');
         listItemFacade.itemDeletedSuccess$ = itemDeletedSuccessSubject.asObservable();

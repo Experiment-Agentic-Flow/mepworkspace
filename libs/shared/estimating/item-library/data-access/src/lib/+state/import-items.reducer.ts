@@ -131,6 +131,14 @@ const reducer = createReducer(
       },
     };
   }),
+  on(ImportItemsActions.collectionExtractionInProgress, (state, action) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.collectionExtractionInProgress,
+      estimatedTimeRemaining: action.estimatedTimeRemaining,
+    },
+  })),
   on(ImportItemsActions.collectionExtracted, (state) => ({
     ...state,
     selectedFile: {
@@ -186,14 +194,14 @@ const reducer = createReducer(
   })),
   on(ImportItemsActions.confirmingImportFailed, ImportItemsActions.confirmImportFailed, (state) => ({
     ...state,
-    selectedFile: undefined
+    selectedFile: undefined,
   })),
   on(ImportItemsActions.importCompletedSuccess, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       importStatus: ImportItemsStatus.importSuccess,
-    }
+    },
   })),
   on(ImportItemsActions.dataAlreadyExtracted, (state) => ({
     ...state,
@@ -207,8 +215,8 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.importCancelling
-    }
+      importStatus: ImportItemsStatus.importCancelling,
+    },
   }))
 );
 

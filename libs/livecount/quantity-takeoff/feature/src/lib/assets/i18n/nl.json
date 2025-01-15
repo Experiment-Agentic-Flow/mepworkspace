@@ -117,13 +117,15 @@
   "manualOverwrittenValue": "Waarde is handmatig overschreven",
   "views": {
     "defaultView": "Standaard",
-    "viewSavedSuccessfully": "Uw weergave \"{{viewName}}\" is opgeslagen.",
     "viewUpdatedSuccessfully": "Wijzigingen zijn opgeslagen in \"{{viewName}}\" weergave."
   },
   "origin": {
     "manual": "Handmatig",
     "model3D": "3D model",
     "varies": "Varieert"
+  },
+  "itemDescription": {
+    "unassigned": "Niet toegewezen"
   },
   "columnOptions": "Kolomopties",
   "downloadTakeoffData": {

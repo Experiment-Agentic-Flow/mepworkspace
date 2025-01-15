@@ -1,8 +1,9 @@
 import { Component, OnDestroy } from '@angular/core';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Observable, Subject } from 'rxjs';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
   selector: 'mep-projects',
@@ -16,7 +17,8 @@ export class ProjectsComponent implements OnDestroy {
 
   constructor(
     private router: Router,
-    private projectsFacade: SxmobileProjectsFacade
+    private projectsFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade
   ) {}
 
   ngOnInit() {
@@ -29,7 +31,7 @@ export class ProjectsComponent implements OnDestroy {
   }
 
   onProjectClick(project: ProcurementProject) {
-    this.projectsFacade.resetActiveQuickList();
+    this.quickListFacade.resetActiveQuickList();
     this.projectsFacade.setSelectedProject(project);
     this.router.navigate([`/projects/${project.id}`]);
   }

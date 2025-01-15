@@ -1,33 +1,43 @@
 import { effect, Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { SharedGraphicalTakeoffActions } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  ActiveCanvas,
-  SharedGraphicalTakeoffFacade,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { firstValueFrom, tap } from 'rxjs';
-import { map, take, withLatestFrom } from 'rxjs/operators';
+import { map, take, throttleTime, withLatestFrom } from 'rxjs/operators';
+import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { CanvasManager } from '../canvas-manager';
+import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import { LegendProcessor } from '../legend/legend.processor';
+import ActiveCanvas from './active-canvas';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 @Injectable()
 export class SharedGraphicalTakeoffFrameworkEffects {
   constructor(
     private readonly actions$: Actions,
+    private readonly annotationClipboard: AnnotationClipboard,
     private readonly annotationsApi: AnnotationsApi,
     private readonly annotationSelectionManager: AnnotationSelectionManager,
+    private readonly annotationSerializer: AnnotationSerializer,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
+    private readonly exportService: ExportService,
+    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly legendProcessor: LegendProcessor,
-    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private readonly translocoService: TranslocoService,
+    private readonly toastService: MepToastService
   ) {
     effect(() => {
       const drawing = this.sharedGraphicalTakeoffFacade.loadedDrawing();
@@ -48,7 +58,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           const annotationGroups = await firstValueFrom(this.annotationsApi.annotationGroups$);
           const takeoffs = annotationGroups.filter((group) => takeoffIds.includes(group.estimateLineItemId));
 
-          if (takeoffs.length < 1) {
+          if (takeoffs.length < 1 && this.featureFlagsApi.getFlagStatus('TruEst_LC_SelectTakeoffDrawing')()) {
             // the takeoffIds are not found in the current drawing
             // this means that the takeoffIds are in another drawing
             // we need to get the drawingIds by takeoffIds from server
@@ -117,8 +127,9 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     () =>
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.copy),
+        throttleTime(500),
         map(() => {
-          this.canvasManager.copy();
+          this.annotationClipboard.copy();
         })
       ),
     { dispatch: false }
@@ -128,8 +139,9 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     () =>
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.paste),
+        throttleTime(500),
         map(() => {
-          this.canvasManager.paste();
+          this.annotationClipboard.paste();
         })
       ),
     { dispatch: false }
@@ -221,6 +233,41 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           if (activeTool?.name === AnnotationGroupType.lengthTakeoff && !isIsometric) {
             this.canvasManager.toggleAddersAndElevationsMode();
           }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  nextDrawingViewport$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.nextDrawingViewport),
+        tap(({ nextDrawingViewport }) => {
+          this.canvasManager.setDrawingView(nextDrawingViewport);
+
+          if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== nextDrawingViewport.drawingId) {
+            this.drawingsApi.selectDrawing(nextDrawingViewport.drawingId);
+          }
+        })
+      ),
+    { dispatch: false }
+  );
+
+  downloadActiveDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.downloadActiveDrawing),
+        withLatestFrom(this.drawingsApi.selectedDrawing$),
+        map(([action, activeDrawing]) => {
+          const groupedAnnotations = this.annotationSerializer.group(action.annotations);
+          this.exportService
+            .exportDrawingWithAnnotations(activeDrawing.id, [groupedAnnotations as AnnotationGroup])
+            .then(() => {
+              this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
+            })
+            .catch((err) => {
+              this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+            });
         })
       ),
     { dispatch: false }

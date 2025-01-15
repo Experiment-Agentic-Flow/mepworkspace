@@ -1,17 +1,15 @@
 ﻿import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  ActiveCanvas,
-  AnnotationObjectLoader,
-  Connection,
-  Decoration,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
 import jsPDF from 'jspdf';
 import { svg2pdf } from 'svg2pdf.js';
+import ActiveCanvas from '../+state/active-canvas';
 import { LegendProcessor } from '../legend/legend.processor';
+import { AnnotationObjectLoader } from './annotation-object.loader';
+import Connection from './connection';
+import Decoration from './decoration';
 
 export const libs = {
   jsPDF,

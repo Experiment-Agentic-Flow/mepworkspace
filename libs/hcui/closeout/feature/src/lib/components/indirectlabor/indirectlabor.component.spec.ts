@@ -1,62 +1,66 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { IndirectlaborComponent } from './indirectlabor.component';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { of, ReplaySubject } from 'rxjs';
+import { CloseoutFacade, IndirectLaborCrewItemModel, LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { NEVER, of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
+import { MockService } from 'ng-mocks';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('IndirectlaborComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const closeoutFacadeStub = <any>{
-        LaborLandingShow(x: boolean) {},
-        DirectLaborTotalsShow(x: boolean) {},
-      };
+  let closeoutFacade: CloseoutFacade;
+  let stateService: CloseoutStateService;
+  let gridServiceStub: GridRowManagerService<IndirectLaborCrewItemModel>;
 
-      const featureToggleData: any = {
-        TruEst_UKLicense: false,
-      };
+  beforeEach(() => {
+    closeoutFacade = MockService(CloseoutFacade);
+    closeoutFacade.LaborLandingShow = jest.fn();
+    closeoutFacade.DirectLaborTotalsShow = jest.fn();
+    spyOnAllFunctions(closeoutFacade);
 
-      const stateServiceStub = {
-        featureFlagData$: of(featureToggleData),
-      };
+    const featureToggleData = {
+      TruEst_UKLicense: false,
+    } as FeatureToggleData;
 
-      const gridServiceStub = {
-        rowAdded$: of(),
-        rowUpdated$: of(),
-        rowDeleted$: of(),
-        initialize: () => {},
-        setDataSource: () => {},
-        deleteRow: null,
-        addRow: null,
-      };
+    stateService = MockService(CloseoutStateService, {
+      featureFlagData$: of(featureToggleData),
+    });
 
-      TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
-      TestBed.configureTestingModule({
-        declarations: [IndirectlaborComponent],
-        imports: [DevextremeTestDoublesModule, 
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule
-        ],
-        providers: [
-          IndirectlaborComponent,
-            { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-          { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-          { provide: GridRowManagerService, useFactory: () => gridServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    gridServiceStub = MockService(GridRowManagerService);
+
+    spyOnAllFunctions(gridServiceStub);
+    gridServiceStub.rowAdded$ = NEVER;
+    gridServiceStub.rowUpdated$ = NEVER;
+    gridServiceStub.rowDeleted$ = NEVER;
+    gridServiceStub.addRow = jest.fn();
+
+    TestBed.overrideProvider(GridRowManagerService, { useValue: gridServiceStub }); // Required when overiding providers at component level.
+    TestBed.configureTestingModule({
+      declarations: [IndirectlaborComponent],
+      imports: [
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+      ],
+      providers: [
+        IndirectlaborComponent,
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        { provide: CloseoutStateService, useValue: stateService },
+        { provide: GridRowManagerService, useValue: gridServiceStub },
+      ],
+    }).compileComponents();
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -64,91 +68,79 @@ describe('IndirectlaborComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
+  it('should provide the grid service with the instance of the grid after the view has initalised', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }] };
+    subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1' }] } as LaborPayloadModel;
 
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
 
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[0]).toEqual(subject.dataGrid);
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(gridServiceStub.initialize).toHaveBeenCalled();
+    expect(initializeMock.mock.calls[0][0]).toEqual(subject.dataGrid);
   });
 
-  it('should configure the grid service to add new rows to the top of the grid.', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
+  it('should configure the grid service to add new rows to the top of the grid.', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }] };
+    subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1' }] };
 
     //Act
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(initializeMock.mock.calls[0][1].newRowPosition).toEqual('top');
   });
 
-  it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
+  it('should provide the grid service with the default data that is to be populated for a new row.', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }] };
+    subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1' }] };
 
     //Act
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
-        newRowData: {
-          description: null,
-          hours: 0,
-          cost: 0,
-          burden: 0,
-          fringe: 0,
-          hourlyCost: 0,
-          total: 0,
-          delete: false,
-        },
-      })
-    );
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(initializeMock.mock.calls[0][1].newRowData).toEqual({
+      description: null,
+      hours: 0,
+      cost: 0,
+      burden: 0,
+      fringe: 0,
+      hourlyCost: 0,
+      total: 0,
+      delete: false,
+    });
   });
 
-  it('should provide the grid service with the data to populate the grid', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
+  it('should provide the grid service with the data to populate the grid', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }] };
+    subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1' }] };
 
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
 
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[2]).toEqual([{ id: '1' }]);
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(initializeMock.mock.calls[0][2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowDeleted$ = new ReplaySubject(1);
     gridServiceStub.deleteRow = (id) => gridServiceStub.rowDeleted$.next({ id: id });
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }, { id: '2' }] };
+    subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1' }, { id: '2' }] };
 
-    const emitSpy = jasmine.createSpy('emit');
-    subject.save = <any>{ emit: emitSpy };
+    const emitSpy = jest.spyOn(subject.save, 'emit');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -160,7 +152,6 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should emit a new payload that contains all items including the modified item when an item has been updated', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -172,8 +163,7 @@ describe('IndirectlaborComponent', () => {
       ],
     }; // Current payload with existing items
 
-    const emitSpy = jasmine.createSpy('emit');
-    subject.save = <any>{ emit: emitSpy };
+    const emitSpy = jest.spyOn(subject.save, 'emit');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -190,15 +180,13 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [] }; // // Current payload with no items
 
-    const emitSpy = jasmine.createSpy('emit');
-    subject.save = <any>{ emit: emitSpy };
+    const emitSpy = jest.spyOn(subject.save, 'emit');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -210,15 +198,14 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should update existing item totals when new data is received so that server side calculations are reflected', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', total: 0 }; // local value
-    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
-      updateFunc(localItemForTest); // call the actual update to check if applies the totals correctly to our item.
+    gridServiceStub.applyHotUpdate = jest.fn().mockImplementation((id, updateFunc) => {
+      updateFunc(localItemForTest);
     });
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1', total: 10 }] };
+    subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', total: 10 }] };
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -226,15 +213,14 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', total: 10 }] }; // server value
 
     // Assert
-    expect((gridServiceStub.applyHotUpdate as jasmine.Spy).calls.first().args[0]).toEqual('1');
+    expect(gridServiceStub.applyHotUpdate).toHaveBeenCalledWith('1', expect.any(Function));
     expect(localItemForTest.total).toEqual(10);
   });
 
   it('should update existing item hourly cost totals when new data is received so that server side calculations are reflected', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     const localItemForTest = { id: '1', hourlyCost: 0 }; // local value
-    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
-      updateFunc(localItemForTest); // call the actual update to check if applies the totals correctly to our item.
+    gridServiceStub.applyHotUpdate = jest.fn().mockImplementation((id, updateFunc) => {
+      updateFunc(localItemForTest);
     });
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -247,13 +233,14 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', hourlyCost: 10 }] }; // server value
 
     // Assert
-    expect((gridServiceStub.applyHotUpdate as jasmine.Spy).calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jest.Mock).mock.calls[0][0]).toBe('1');
     expect(localItemForTest.hourlyCost).toEqual(10);
   });
 
   it('should NOT update item totals when setting the payload for the first time', () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate');
+    gridServiceStub.applyHotUpdate = jest.fn().mockImplementation((id, updateFunc) => {
+      updateFunc();
+    });
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
@@ -284,10 +271,10 @@ describe('IndirectlaborComponent', () => {
     const fakeEvent = {
       event: {
         keyCode: 14, // Random number not 46 (46 is delete)
-        preventDefault: function () {},
+        preventDefault: jest.fn(),
       },
     };
-    spyOn(fakeEvent.event, 'preventDefault');
+
     subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
 
@@ -298,60 +285,58 @@ describe('IndirectlaborComponent', () => {
 
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
+      stateService.featureFlagData$ = of({ TruEst_UKLicense: true } as FeatureToggleData);
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
       Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      subject.payloadModel = { indirectLaborCrewItemList: [] };
 
       // Act
       fixture.detectChanges();
 
+      // Assert
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("burden", "visible", false);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith('burden', 'visible', false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
+      stateService.featureFlagData$ = of({ TruEst_UKLicense: true } as FeatureToggleData);
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
       Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      subject.payloadModel = { indirectLaborCrewItemList: [] };
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("fringe", "visible", false);
+      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith('fringe', 'visible', false);
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true });
+      stateService.featureFlagData$ = of({ TruEst_UKLicense: true } as FeatureToggleData);
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
       Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      subject.payloadModel = { indirectLaborCrewItemList: [] };
 
       // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("hourlyCost", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('hourlyCost', 'visible', false);
     });
 
     it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
       Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
-      subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      subject.payloadModel = { indirectLaborCrewItemList: [] };
 
       // Act
       fixture.detectChanges();
@@ -363,20 +348,17 @@ describe('IndirectlaborComponent', () => {
   it('should add a new row when AddIndirectLabor button is pressed', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
+    const addRowSpy = jest.spyOn(gridServiceStub, 'addRow');
 
-    const addRowSpy = spyOn(gridServiceStub, 'addRow').and.callThrough();
-    const addLaborSpy = spyOn(subject, 'addLabor').and.callThrough();
-
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+    subject.payloadModel = { indirectLaborCrewItemList: [] } as LaborPayloadModel;
     fixture.detectChanges();
 
     const addIndirectLaborButton = fixture.debugElement.query(By.css('#btnAddLabor')).nativeElement;
     expect(addIndirectLaborButton).toBeDefined();
 
     addIndirectLaborButton.click();
+    fixture.detectChanges();
 
-    expect(addLaborSpy).toHaveBeenCalled();
     expect(addRowSpy).toHaveBeenCalled();
   });
 });

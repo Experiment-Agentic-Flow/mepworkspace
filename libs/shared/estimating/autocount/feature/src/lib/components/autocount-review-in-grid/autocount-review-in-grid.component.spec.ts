@@ -7,8 +7,9 @@ import { Match, MatchExtended, SearchResult } from '@hcworkspace/shared/estimati
 import {
   DxoTooltipTestDoubleComponent,
   DxSliderTestDoubleComponent,
-  DxTooltipTestDoubleComponent
+  DxTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -102,7 +103,7 @@ describe('AutoCountReviewInGridComponent', () => {
       autocountFacade.areAllUncountedMatchesSelected$ = of(true);
       autocountFacade.isAnyUncountedMatchSelected$ = of(true);
       autocountFacade.remainingSelectionCount$ = of(4);
-      spyOn(createComponent().autoDrawComponent, 'init');
+      jest.spyOn(createComponent().autoDrawComponent, 'init');
 
       component.init('search-id', 'sub-search-id', 90);
 
@@ -161,7 +162,7 @@ describe('AutoCountReviewInGridComponent', () => {
         name: 'test-search',
       } as SearchResult);
 
-      (searchResultService.getSearchTitle as jasmine.Spy).and.returnValue('test-search');
+      jest.spyOn(searchResultService, 'getSearchTitle').mockReturnValue('test-search');
 
       createComponent();
 
@@ -325,7 +326,7 @@ describe('AutoCountReviewInGridComponent', () => {
   describe('selectAll', () => {
     it('should select all matches based on the state', () => {
       createComponent();
-      spyOn(component.autoDrawComponent, 'selectAll');
+      jest.spyOn(component.autoDrawComponent, 'selectAll');
 
       component.selectAll(true);
 
@@ -346,7 +347,7 @@ describe('AutoCountReviewInGridComponent', () => {
   describe('onClose', () => {
     it('should emit close', () => {
       createComponent();
-      const closedSpy = spyOn(component.close, 'emit');
+      const closedSpy = jest.spyOn(component.close, 'emit');
 
       component.onClose();
 
@@ -357,7 +358,7 @@ describe('AutoCountReviewInGridComponent', () => {
   describe('deleteSelectedMatches', () => {
     it('should delete the selected matches', () => {
       const afterClosedS = new BehaviorSubject<boolean>(false);
-      mepDialogService.deleteConfirmation = jasmine.createSpy().and.returnValue({ afterClosed$: afterClosedS });
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: afterClosedS });
 
       createComponent().deleteSelectedMatches();
 
@@ -379,13 +380,13 @@ describe('AutoCountReviewInGridComponent', () => {
 
   describe('deleteSelectedMatches', () => {
     it('should delete selected matches, if delete is confirmed in dialog', () => {
-      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
       createComponent().deleteSelectedMatches();
       expect(autocountFacade.deleteSelectedMatches).toHaveBeenCalled();
     });
 
     it('should NOT delete selected matches, if delete is NOT confirmed in dialog', () => {
-      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
       createComponent().deleteSelectedMatches();
       expect(autocountFacade.deleteSelectedMatches).not.toHaveBeenCalled();
     });
@@ -415,24 +416,26 @@ describe('AutoCountReviewInGridComponent', () => {
 
     it('unchecking should deselect all', () => {
       createComponent();
-      spyOn(component, 'selectAll');
+      jest.spyOn(component, 'selectAll');
       const input = getInput();
       input.checked = true;
 
       input.click(); // uncheck
 
-      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(false);
+      expect((component.selectAll as jest.Mock).mock.lastCall[0]).toBeFalse();
     });
 
-    it('checking should select all', () => {
+    it('checking should select all', async () => {
       createComponent();
-      spyOn(component, 'selectAll');
+      jest.spyOn(component, 'selectAll');
       const input = getInput();
       input.checked = false;
 
+      await fixture.whenStable();
+
       input.click(); // check
 
-      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(true);
+      expect((component.selectAll as jest.Mock).mock.lastCall[0]).toBeTrue();
     });
   });
 
@@ -494,8 +497,8 @@ describe('AutoCountReviewInGridComponent', () => {
 
       createComponent();
 
-      const closedSpy = spyOn(component.close, 'emit');
-      const defineSecondarySearchAreaSpy = spyOn(component.defineSecondarySearchArea, 'emit');
+      const closedSpy = jest.spyOn(component.close, 'emit');
+      const defineSecondarySearchAreaSpy = jest.spyOn(component.defineSecondarySearchArea, 'emit');
 
       component.init(searchResult.searchId);
       await component.onDefineSecondarySearchArea(match);

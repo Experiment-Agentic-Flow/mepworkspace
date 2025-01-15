@@ -123,7 +123,7 @@ describe('SetJobComponent', () => {
 
       expect(console.error).toHaveBeenCalledWith('Failed to get estimate test-job-id');
       expect(estimatesFacade.setNextEstimate).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.API_ERROR}`], { replaceUrl: true });
+      expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
     });
 
     it('should navigate to error page if job was not found', () => {
@@ -132,7 +132,7 @@ describe('SetJobComponent', () => {
       initComponent();
 
       expect(estimatesFacade.setNextEstimate).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.API_ERROR}`], { replaceUrl: true });
+      expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
     });
 
     describe('if the job with that id has a customer assigned', () => {

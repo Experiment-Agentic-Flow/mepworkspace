@@ -17,7 +17,7 @@ import { FeatureFlagsFacade } from './feature-flags.facade';
 describe('FeatureFlagsEffects', () => {
   let actions$: Observable<any>;
   let featureFlagsService: MepFeatureService;
-  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_LMP', 'TruEst_HVAC']
+  const featureFlagServiceResponse: string[] = ['TruEst_UKLicense', 'TruEst_HVAC']
   const applicationSpecificFeatureFlags: string[] = ['TruEst_UKLicense']
   const expectedFeatureFlagData = { TruEst_UKLicense: true } as FeatureToggleData;
 
@@ -50,7 +50,7 @@ describe('FeatureFlagsEffects', () => {
     it('should return featureFlagData specifc to an application when the service returns results and applicationSpecificFeatureFlags is not null', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
-      const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(featureFlagServiceResponse));
+      const mepFeatureServiceSpy = jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(of(featureFlagServiceResponse));
 
       actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }));
 
@@ -65,11 +65,12 @@ describe('FeatureFlagsEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       const initialFlags = <any>['TruestEventLog'];
-      const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
+      const mepFeatureServiceSpy = jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(of(initialFlags));
       const expectedFlags: FeatureToggleData = initialFeatureData;
       initialFlags.forEach(function (item) {
         expectedFlags[item] = true;
       });
+      
 
       actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
 
@@ -79,7 +80,6 @@ describe('FeatureFlagsEffects', () => {
       expect(resultFlags).toEqual(FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFlags }));
       expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
-
     it('should emit a FeatureFlagError when an error happens', () => {
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
 
@@ -87,7 +87,7 @@ describe('FeatureFlagsEffects', () => {
 
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const error = 'error!';
-      spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, { error: error }));
+      jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(cold('#', {}, { error: error }));
       expect(featureFlagsEffects.loadFeatureFlags$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure({ error: error }) })
       );
@@ -99,7 +99,7 @@ describe('FeatureFlagsEffects', () => {
        when the service returns results and applicationSpecificFeatureFlags is not null`, () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
-      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(featureFlagServiceResponse));
+      jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(of(featureFlagServiceResponse));
 
       actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
 
@@ -113,7 +113,7 @@ describe('FeatureFlagsEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       const flagsByGroup = <any>['TruEst_UKLicense'];
-      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(flagsByGroup));
+      jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(of(flagsByGroup));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;
       flagsByGroup.forEach(function (item) {
@@ -131,7 +131,7 @@ describe('FeatureFlagsEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       const error = 'error!';
-      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(cold('#', {}, { error: error }));
+      jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(cold('#', {}, { error: error }));
 
       actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
 
@@ -143,17 +143,16 @@ describe('FeatureFlagsEffects', () => {
 
   describe('loadFeatureFlagsByGroups$', () => {
     it('should get feature flags for every group and combine them (flag is on if provided by at least one group) for application specific feature flags', () => {
-      const regionResponse = ['TruEst_UKLicense', 'TruEst_LineItemAttachments'];
+      const regionResponse = ['TruEst_UKLicense'];
       const customerIdResponse = ['TruEst_UKLicense', 'SX_DEV_CreateBOM', 'TruEst_HVAC'];
       const expectedResponse = {
         TruEst_UKLicense: true,
-        TruEst_LineItemAttachments: true,
         TruEst_HVAC: true
       } as FeatureToggleData;
-      const applicationFeatureFlags = ['TruEst_UKLicense', 'TruEst_HVAC', 'TruEst_LineItemAttachments'];
+      const applicationFeatureFlags = ['TruEst_UKLicense', 'TruEst_HVAC'];
       const region = 'US';
       const customerId = 'test-customer-id';
-      spyOn(featureFlagsService, 'getFeatureFlagsByGroup').and.callFake((group) => {
+      jest.spyOn(featureFlagsService, 'getFeatureFlagsByGroup').mockImplementation((group) => {
         if (group === region) {
           return of(regionResponse);
         }
@@ -170,11 +169,11 @@ describe('FeatureFlagsEffects', () => {
       );
     });
 
-    it(`should get feature flags for every group and combine them (flag is on if provided by at least one group) for non application specific feature flags when 
+    it(`should get feature flags for every group and combine them (flag is on if provided by at least one group) for non application specific feature flags when
         application specific feature flags is null`, () => {
       const region = 'US';
       const customerId = 'test-customer-id';
-      spyOn(featureFlagsService, 'getFeatureFlagsByGroup').and.callFake((group) => {
+      jest.spyOn(featureFlagsService, 'getFeatureFlagsByGroup').mockImplementation((group) => {
         if (group === region) {
           return of(['CommonFlag', 'RegionFlag']);
         }

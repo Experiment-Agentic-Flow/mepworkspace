@@ -31,7 +31,9 @@
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
     "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
-    "errorPageButtonText": "Log Out"
+    "errorPageButtonText": "Log Out",
+    "setJobErrorTitle": "Job cannot be opened",
+    "setJobErrorMessage": "This job may not exist in LiveCount, or you do not have permission to open this job. Please create a new estimate linked to LiveCount, or contact the estimator who has created the job to provide you access. We're very sorry for the inconvenience!"
   },
   "menu": {
     "takeoff": "Takeoff"
@@ -240,7 +242,12 @@
     "beAwareOnlyProjectsSharedAreVisible": "Please be aware that only the projects you have either created yourself or those shared with you will be visible.",
     "cancel": "Cancel",
     "selectProject": "Select Project",
-    "searchTextForExistingProjects": "Search"
+    "searchTextForExistingProjects": "Search",
+    "projectUnavailable": {
+      "title": "Project Unavailable",
+      "message": "The project of this job is no longer available because it has been deleted in Trimble Connect.<br><br>You can <b>move this job to another project</b> by editing the job.",
+      "okButtonMessage": "OK, I understand"
+    }
   },
   "calendar": {
     "today": "Today"

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { McaaFacade } from './mcaa.facade';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Store } from '@ngrx/store';
+import { MemoizedSelector, Store } from '@ngrx/store';
 import * as McaaActions from './mcaa.actions';
 import { of, EMPTY } from 'rxjs';
 import { mcaaQuery } from './mcaa.selectors';
@@ -27,8 +27,8 @@ describe('Mcaa Facade', () => {
                 mcaaToken: 'mcaaToken',
                 mcaaTokenExpired: false
             }
-            spyOn(mockStore, 'select').and.callFake(selector => {
-                if (selector === mcaaQuery.getMcaaAuthDetails) {
+            jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+                if (selector === <unknown>mcaaQuery.getMcaaAuthDetails) {
                     return of(mcaaAuthDetails);
                 }
 
@@ -46,7 +46,7 @@ describe('Mcaa Facade', () => {
     describe('authenticateMcaaToken', () => {
         it('should dispatch an action to authenticate mcaa token', () => {
             const mockStore = TestBed.inject(Store);
-            mockStore.dispatch = jasmine.createSpy('dispatch');
+            mockStore.dispatch = jest.fn().mockName('dispatch');
             const subject = TestBed.inject(McaaFacade);
             const mcaaAuthDetails = <McaaAuthDetails>{
                 mcaaLinkDate: new Date(),
@@ -68,7 +68,7 @@ describe('Mcaa Facade', () => {
     describe('clearMcaaToken', () => {
         it('should dispatch an action to clear mcaa token', () => {
             const mockStore = TestBed.inject(Store);
-            mockStore.dispatch = jasmine.createSpy('dispatch');
+            mockStore.dispatch = jest.fn().mockName('dispatch');
             const subject = TestBed.inject(McaaFacade);
 
             subject.clearMcaaToken();

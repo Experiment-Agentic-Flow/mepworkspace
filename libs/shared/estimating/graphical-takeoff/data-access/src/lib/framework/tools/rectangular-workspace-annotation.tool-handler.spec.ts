@@ -93,8 +93,6 @@ describe('RectangleWorkspaceTool', () => {
 
     jest.spyOn(ObjectUtils, 'generateGuid');
     jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback').mockImplementation();
 
     canvas = FabricCanvasMock.getCanvas();
     canvas.getPointer = jest.fn().mockImplementation((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));

@@ -227,23 +227,6 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('createDrawingVersion()', () => {
-    it('should call createDrawingVersion on the drawings facade', () => {
-      const subject = TestBed.inject(DrawingsApiService);
-
-      subject.createDrawingVersion('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(drawingsFacade.createDrawingVersion).toHaveBeenCalledWith('drawing1', 'drawing2', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
-    });
-  });
-
   describe('saveDrawingOverlay()', () => {
     it('should call saveDrawingOverlay on the drawings facade', () => {
       const subject = TestBed.inject(DrawingsApiService);

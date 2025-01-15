@@ -8,6 +8,7 @@ import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 
 describe('AutoRenameDrawingsContainerFacade', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [AutoRenameDrawingsContainerFacade, provideMockStore({})],
     });
@@ -46,7 +47,7 @@ describe('AutoRenameDrawingsContainerFacade', () => {
   describe('destroyed', () => {
     it('should dispatch the auto rename container destroyed action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
       subject.destroyed();
@@ -58,7 +59,7 @@ describe('AutoRenameDrawingsContainerFacade', () => {
   describe('snapshotSelectionSnackbarCancelClicked', () => {
     it('should dispatch an event when snapshot selection snackbar cancel clicked', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
       subject.snapshotSelectionSnackbarCancelClicked();

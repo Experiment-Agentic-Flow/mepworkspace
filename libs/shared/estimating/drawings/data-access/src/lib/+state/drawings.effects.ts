@@ -28,9 +28,6 @@ import {
   calibratedScaleSaved,
   convertDrawingError,
   convertDrawingSuccess,
-  createDrawingVersion,
-  createDrawingVersionError,
-  createDrawingVersionSuccess,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawingOverlayError,
@@ -213,7 +210,6 @@ export class DrawingsEffects implements OnInitEffects {
             });
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
             return of(
               saveDocumentToConvertError({
                 error,
@@ -237,7 +233,6 @@ export class DrawingsEffects implements OnInitEffects {
             return beginConversionSuccess({ drawingId });
           }),
           catchError((error) => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
             return of(beginConversionError({ error, drawingId }));
           })
         );
@@ -260,17 +255,6 @@ export class DrawingsEffects implements OnInitEffects {
         return result;
       })
     )
-  );
-
-  convertDrawingError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(convertDrawingError),
-        tap((action) => {
-          this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
-        })
-      ),
-    { dispatch: false }
   );
 
   deleteDrawing$ = createEffect(() =>
@@ -367,25 +351,12 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  createDrawingVersion$ = createEffect(() =>
+  getDrawingsWithAnnotationsOnDrawingsLoaded$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(createDrawingVersion),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([{ originalDrawingId, revisedDrawingId, revisedDrawingMatrix }, selectedEstimateId]) => {
-        return this.drawingService.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix).pipe(
-          map(() => {
-            this.store.dispatch(loadDrawings({ estimateId: selectedEstimateId }));
-            return createDrawingVersionSuccess({
-              activeVersionId: originalDrawingId,
-              inactiveVersionId: revisedDrawingId,
-            });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(createDrawingVersionError());
-          })
-        );
-      })
+      ofType(drawingsLoaded),
+      map((action) => action.drawings[0]?.estimateId),
+      filter((estimateId) => Boolean(estimateId)),
+      switchMap((estimateId) => of(getDrawingsWithAnnotations({ estimateId })))
     )
   );
 

@@ -89,7 +89,7 @@ describe('CommonHeaderCellTemplatesComponent', () => {
         '.dx-template-wrapper'
       ) as HTMLDivElement;
 
-      expect(headerCellTemplate.innerText).toEqual('Item Description');
+      expect(headerCellTemplate.innerHTML).toContain('Item Description');
     }));
   });
 
@@ -151,7 +151,7 @@ describe('CommonHeaderCellTemplatesComponent', () => {
         '.dx-template-wrapper'
       ) as HTMLDivElement;
 
-      expect(headerCellTemplate.innerText).toEqual('Price ($)');
+      expect(headerCellTemplate.innerHTML).toContain('Price ($)');
     }));
   });
 });

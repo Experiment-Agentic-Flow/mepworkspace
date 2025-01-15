@@ -1,8 +1,8 @@
 <div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
-  <div class="description-area" *ngIf="!selectedFile">
+  <div class="description-area" *ngIf="!selectedFile()">
     {{ t('description') }}
   </div>
-  <div class="upload-area" *ngIf="!selectedFile || selectedFile.importStatus == ImportStatus.importSuccess">
+  <div class="upload-area" *ngIf="!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess">
     <div id="dropZoneContainer" #dropZoneContainer>
       <div class="dropZone-upload-area" *ngIf="!invalidFileFormat">
         <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
@@ -27,27 +27,32 @@
       [dialogTrigger]="dropZoneContainer"
       [dropZone]="dropZoneContainer"
       [multiple]="false"
-      accept=".json"
+      accept=".zip"
       [visible]="false"
       uploadMode="useButtons"
       (onValueChanged)="onFileUploadValueChanged($event)"
     ></dx-file-uploader>
   </div>
 
-  <div class="uploading-file-area" *ngIf="!!selectedFile && selectedFile.importStatus != ImportStatus.importSuccess">
+  <div
+    class="uploading-file-area"
+    *ngIf="!!selectedFile() && selectedFile().importStatus != ImportStatus.importSuccess"
+  >
     <div class="message">
       {{ t(importStatusMessageKey()) }}
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
-        <div class="name" title="{{ selectedFile.file.name | withoutFileExtension }}">{{ selectedFile.file.name | withoutFileExtension }}</div>
+        <div class="name" title="{{ selectedFile().file.name | withoutFileExtension }}">
+          {{ selectedFile().file.name | withoutFileExtension }}
+        </div>
 
         <button
           #retryImportButton
           class="theme-input-icon retry-import"
           data-test-button="retryImport"
           (click)="onRetryClicked()"
-          *ngIf="selectedFile?.hasError && !isFileProcessing()"
+          *ngIf="selectedFile()?.hasError && !isFileProcessing()"
         >
           <i class="modus-icons">refresh</i>
         </button>
@@ -63,7 +68,12 @@
           </div>
         </dx-tooltip>
 
-        <button #deleteButton data-test-button="deleteImport" class="theme-input-icon delete-button" (click)="onDeleteClicked()">
+        <button
+          #deleteButton
+          data-test-button="deleteImport"
+          class="theme-input-icon delete-button"
+          (click)="onDeleteClicked()"
+        >
           <i class="modus-icons">delete</i>
         </button>
         <dx-tooltip
@@ -84,13 +94,13 @@
         id="progressBar"
         [min]="0"
         [max]="100"
-        [value]="selectedFile.progressValue"
-        [isValid]="!selectedFile?.hasError"
+        [value]="selectedFile().progressValue"
+        [isValid]="!selectedFile()?.hasError"
         width="100%"
         [showStatus]="false"
       ></dx-progress-bar>
 
-      <div class="error-area" *ngIf="selectedFile?.hasError; else progressInfo">
+      <div class="error-area" *ngIf="selectedFile()?.hasError; else progressInfo">
         <div>
           <svg-icon
             data-test-image="errorIcon"
@@ -103,15 +113,29 @@
 
       <ng-template #progressInfo>
         <div class="progress-info-area">
-          <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
-          <p class="estimated-time" *ngIf="!isFileProcessing()">
-            | {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
+          <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile().progressValue }) }}</p>
+          <p class="estimated-time" *ngIf="isEstimatedTimeRemainingVisible()">
+            |
+            {{
+              selectedFile().estimatedTimeRemaining > 0
+                ? t('estimatedTimeRemaining', { estimatedTime: selectedFile().estimatedTimeRemaining })
+                : t('lessThanAMinute')
+            }}
           </p>
         </div>
       </ng-template>
     </div>
   </div>
   <div class="buttons-area">
+    <button
+      *ngIf="!selectedFile() || selectedFile().importStatus == ImportStatus.importSuccess"
+      id="exportToolDownload"
+      data-test-button="export-tool-download"
+      class="theme-button-primary-outline"
+      (click)="onExportToolDownloadClicked()"
+    >
+      {{ t('exportTool') }}
+    </button>
     <button id="cancel" class="theme-button-outline" (click)="onCancelClicked()">
       {{ t('cancel') }}
     </button>

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { CheckboxDropdownConfig, FacetsItem, Property } from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem } from '@hcworkspace/sxmobile/projects/model';
 
 const getActiveFacets = (facets: FacetsItem[]) => {
   // this condition should be treated as all facets selected
@@ -26,31 +26,32 @@ const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.
 const getProducts = createSelector(getProjectsState, (state) => state?.products);
 const getProductsItems = createSelector(getProducts, (state) => state?.items);
 const getProductsItemsLength = createSelector(getProductsItems, (state) => state?.length);
+
 const getProductsFacets = createSelector(getProjectsState, (state) => state?.facets);
+
 const getFacetsCommodity = createSelector(getProductsFacets, (state) => state?.commodity);
-const getActiveCommodity = createSelector(getFacetsCommodity, (state) => getActiveFacets(state));
 const getFacetsMaterial = createSelector(getProductsFacets, (state) => state?.material);
-const getActiveMaterial = createSelector(getFacetsMaterial, (state) => getActiveFacets(state));
 const getFacetsSize = createSelector(getProductsFacets, (state) => state?.size);
+const getFacetsManufacturer = createSelector(getProductsFacets, (state) => state?.manufacturer);
+const getFacetsItemType = createSelector(getProductsFacets, (state) => state?.itemType);
+
+const getActiveCommodity = createSelector(getFacetsCommodity, (state) => getActiveFacets(state));
+const getActiveMaterial = createSelector(getFacetsMaterial, (state) => getActiveFacets(state));
 const getActiveSize = createSelector(getFacetsSize, (state) => getActiveFacets(state));
-const getListDropdownButtons = createSelector(
-  getFacetsMaterial,
-  getFacetsSize,
-  (material, size): CheckboxDropdownConfig[] => {
-    return [
-      {
-        text: Property.M,
-        id: Property.M,
-        items: material,
-      },
-      {
-        text: Property.S,
-        id: Property.S,
-        items: size,
-      },
-    ].filter((dropdownItem: CheckboxDropdownConfig) => dropdownItem.items.length);
+const getActiveManufacturer = createSelector(getFacetsManufacturer, (state) => getActiveFacets(state));
+const getActiveItemType = createSelector(getFacetsItemType, (state) => getActiveFacets(state));
+
+const getActiveFilters = createSelector(
+  getActiveCommodity,
+  getActiveMaterial,
+  getActiveSize,
+  getActiveManufacturer,
+  getActiveItemType,
+  (commodity, material, size, manufacturer, itemType) => {
+    return { commodity, material, size, manufacturer, itemType };
   }
 );
+
 const getProductsTotalItems = createSelector(getProducts, (state) => state?.totalItems);
 const getProductsTotalPages = createSelector(getProducts, (state) => state?.totalPages);
 
@@ -63,17 +64,9 @@ const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.ite
 const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
 const getSelectedList = createSelector(getProjectsState, (state) => state?.selectedList);
 const getSelectedProduct = createSelector(getProjectsState, (state) => state?.selectedProduct);
-const getQuickLists = createSelector(getProjectsState, (state) => state?.quickLists);
-const getQuickListItemCount = createSelector(getProjectsState, (state) => {
-  if (state.quickLists && state.selectedProject?.id) {
-    return state.quickLists[state.selectedProject.id]?.items?.length || 0;
-  }
-  return 0;
-});
 const getActiveMainRoute = createSelector(getProjectsState, (state) => state.activeMainRoute);
-const getActiveQuickList = createSelector(getProjectsState, (state) => state.activeQuickList);
 
-const getRequisitions = createSelector(getProjectsState, (state) => state?.requisitions);
+const getFilterState = createSelector(getProjectsState, (state) => state.filterState);
 
 export const projectsQuery = {
   getAllProjects,
@@ -93,7 +86,11 @@ export const projectsQuery = {
   getActiveMaterial,
   getFacetsSize,
   getActiveSize,
-  getListDropdownButtons,
+  getFacetsManufacturer,
+  getActiveManufacturer,
+  getFacetsItemType,
+  getActiveItemType,
+  getActiveFilters,
   getProductsTotalItems,
   getProductsTotalPages,
   getSelectedProject,
@@ -103,9 +100,6 @@ export const projectsQuery = {
   getSelectedSortOrder,
   getSearchText,
   getSelectedProduct,
-  getQuickLists,
-  getQuickListItemCount,
   getActiveMainRoute,
-  getActiveQuickList,
-  getRequisitions,
+  getFilterState,
 };

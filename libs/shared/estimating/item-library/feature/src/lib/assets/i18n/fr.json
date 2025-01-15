@@ -5,9 +5,10 @@
     "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
     "uploadAreaBrowseMessage": "parcourez-le",
     "uploadAreaUploadMessage": " pour le télécharger",
-    "uploadAreaErrorMessage": "Seuls les fichiers .json sont pris en charge",
+    "uploadAreaErrorMessage": "Seuls les fichiers .zip sont pris en charge",
     "cancel": "Annuler",
     "import": "Importation",
+    "exportTool": "Obtenir l'outil d'exportation de fichiers",
     "retryImport": "Réessayer l'importation",
     "uploadingFile": {
       "messageUploading": "Étape 1 de 2, téléchargement du fichier",
@@ -16,6 +17,7 @@
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",
     "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
+    "lessThanAMinute": "Il reste moins d'une minute",
     "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
     "errorProcessing": "Erreur de traitement du fichier",
     "importSuccess": "Les données ont été importées avec succès",
@@ -42,7 +44,7 @@
     },
     "netPrice": {
       "caption": "Prix net",
-      "maxRangeError": "Le prix net doit être compris entre 0.00 et 99999.00"
+      "maxRangeError": "Prix net défini doit être un nombre supérieur ou égal à 0.00"
     },
     "laborHours": {
       "caption": "Travail 1",
@@ -91,7 +93,7 @@
       "customLabor": "Travail 1 (Hrs)",
       "laborUnit": "Unité de travail",
       "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
-      "netPriceGreater": "Le prix net doit être compris entre 0,00 et 99999,00",
+      "netPriceGreater": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
       "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
       "laborHours": "Travail de Trimble (Hrs)"
     },

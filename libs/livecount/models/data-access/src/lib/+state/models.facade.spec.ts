@@ -5,8 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
+import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -91,12 +90,12 @@ describe('ModelsFacade', () => {
   describe('loadModels', () => {
     it('should dispatch a loadModels action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
 
       subject.loadModels('estimateId');
 
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId' }));
     });
   });
@@ -104,7 +103,7 @@ describe('ModelsFacade', () => {
   describe('addModel', () => {
     it('should dispatch a addModel action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: AddModelDetails = {
         id: '1',
@@ -119,11 +118,11 @@ describe('ModelsFacade', () => {
         itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}],
-        isMetricJob: true
+        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
+        isMetricJob: true,
       };
       subject.addModel(model);
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.addModel({ model }));
     });
   });
@@ -131,33 +130,23 @@ describe('ModelsFacade', () => {
   describe('updateModel', () => {
     it('should dispatch a updateModel action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: AddModelDetails = {
+
+      let update3DModelRequest: Update3DModelRequest = {
         id: '1',
-        name: 'Name',
-        status: '1',
-        createdDate: '',
-        estimateId: '1',
-        thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: '1',
-        itemTypes: ['other', 'beam', 'column'],
-        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-        groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}],
-        isMetricJob: true
+        fieldName: 'name',
+        updatedValue: ' updated Name',
       };
-      subject.updateModel(model);
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.updateModel({ model }));
+      subject.updateModel(update3DModelRequest);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateModel({ update3DModelRequest }));
     });
   });
   describe('selectedModel', () => {
     it('should dispatch a selectedModel action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: Model3D = {
         id: 'modelID',
@@ -175,7 +164,7 @@ describe('ModelsFacade', () => {
         versionId: '1',
       };
       subject.selectedModel(model.connectFileId);
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.connectFileId }));
     });
   });
@@ -183,7 +172,7 @@ describe('ModelsFacade', () => {
   describe('deleteModel', () => {
     it('should dispatch a deleteModel action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: Model3D = {
         id: 'modelID',
@@ -201,14 +190,17 @@ describe('ModelsFacade', () => {
         versionId: '1',
       };
       subject.deleteModel(model);
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.deleteModel({ model }));
     });
   });
 
   describe('model3DProperties$', () => {
     it('should fetch the model3DProperties from state', () => {
-      const expectedModelProperties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]
+      const expectedModelProperties = [
+        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
+        { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number' },
+      ];
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DProperties, expectedModelProperties);
       const subject = TestBed.inject(ModelsFacade);
@@ -221,7 +213,7 @@ describe('ModelsFacade', () => {
   describe('loadModelProperties', () => {
     it('should dispatch a loadModelProperties action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: Model3D = {
         id: 'modelID',
@@ -239,7 +231,7 @@ describe('ModelsFacade', () => {
         versionId: '1',
       };
       subject.loadModelProperties(model.id);
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.loadModelProperties({ modelId: model.id }));
     });
   });
@@ -247,11 +239,55 @@ describe('ModelsFacade', () => {
   describe('resetModel3DTakeoffItemsAdded', () => {
     it('should dispatch a resetModel3DTakeoffItemsAdded action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       subject.resetModel3DTakeoffItemsAdded();
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(ModelsAction.resetModel3DTakeoffItemsAdded());
-    })
-  })
+    });
+  });
+
+  describe('saveTemplate', () => {
+    it('should dispatch a saveTemplate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      const template: Template = {
+        id: 'templateId',
+        name: 'templateName',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: 'Net Volume' as any,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: 'Bottom Surface Area',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      };
+      subject.saveTemplate(template);
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.saveTemplate({ template }));
+    });
+  });
+
+  describe('getAllTemplates', () => {
+    it('should dispatch a getAllTemplates action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+
+      subject.getAllTemplates();
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.getAllTemplates());
+    });
+  });
 });

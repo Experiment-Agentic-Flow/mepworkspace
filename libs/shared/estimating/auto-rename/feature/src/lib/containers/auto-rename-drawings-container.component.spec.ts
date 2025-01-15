@@ -21,14 +21,16 @@ describe('AutoRenameDrawingsContainerComponent', () => {
   let component: AutoRenameDrawingsContainerComponent;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     autoRenameDrawingsContainerFacade = MockService(AutoRenameDrawingsContainerFacade, {
       activeSnapshotMode$: EMPTY,
       isDrawingsSelectionPopupOpen$: EMPTY,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      setCanvasTool: jasmine.createSpy('setCanvasTool'),
-      cancelRun: jasmine.createSpy('cancelRun'),
+      setCanvasTool: jest.fn().mockName('setCanvasTool'),
+      cancelRun: jest.fn().mockName('cancelRun'),
     });
 
     await TestBed.configureTestingModule({
@@ -176,11 +178,13 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     it('should show drawing name snapshot selection snackbar', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.DrawingName);
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.drawingNameContent')
-        .and.returnValue('drawingNameContent')
-        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.cancelButton')
-        .and.returnValue('cancel');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'sharedAutoRenameFeature.selectSnapshot.toast.drawingNameContent') {
+          return 'drawingNameContent';
+        } else if (key === 'sharedAutoRenameFeature.selectSnapshot.toast.cancelButton') {
+          return 'cancel';
+        }
+      });
       const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
       fixture.detectChanges();
 
@@ -199,11 +203,13 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     it('should show sheet number snapshot selection snackbar', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.sheetNumberContent')
-        .and.returnValue('sheetNumberContent')
-        .withArgs('sharedAutoRenameFeature.selectSnapshot.toast.cancelButton')
-        .and.returnValue('cancel');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'sharedAutoRenameFeature.selectSnapshot.toast.sheetNumberContent') {
+          return 'sheetNumberContent';
+        } else if (key === 'sharedAutoRenameFeature.selectSnapshot.toast.cancelButton') {
+          return 'cancel';
+        }
+      });
       const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
       fixture.detectChanges();
 
@@ -221,7 +227,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
 
     it('should emit an event when snackbar cancel clicked', () => {
       autoRenameDrawingsContainerFacade.activeSnapshotMode$ = of(SnapshotMode.SheetNumber);
-      spyOn(autoRenameDrawingsContainerFacade, 'snapshotSelectionSnackbarCancelClicked');
+      jest.spyOn(autoRenameDrawingsContainerFacade, 'snapshotSelectionSnackbarCancelClicked');
       const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
       fixture.detectChanges();
 
@@ -244,7 +250,7 @@ describe('AutoRenameDrawingsContainerComponent', () => {
   });
 
   it('should emit event when component is destroyed', () => {
-    spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
+    jest.spyOn(autoRenameDrawingsContainerFacade, 'destroyed');
 
     createComponent().ngOnDestroy();
 

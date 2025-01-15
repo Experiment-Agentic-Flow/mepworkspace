@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
@@ -10,14 +11,18 @@ import {
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from './../../app.constants';
@@ -32,11 +37,16 @@ export class LoginEffects {
 
   constructor(
     private actions$: Actions,
-    private router: Router,
+    private authenticateApi: AuthenticateApi,
     private customerFacade: CustomerFacade,
+    private estimatesApi: EstimatesApi,
     private estimatesFacade: EstimatesFacade,
     private featureFlagsApi: FeatureFlagsApi,
-    private authenticateApi: AuthenticateApi
+    private livecountJobsFacade: LivecountJobsFacade,
+    private mepDialogService: MepDialogService,
+    private projectsApi: ProjectsApi,
+    private router: Router,
+    private translocoService: TranslocoService
   ) {}
 
   customerSelection$ = createEffect(() =>
@@ -50,7 +60,7 @@ export class LoginEffects {
     this.actions$.pipe(
       ofType(FeatureFlagsActions.loadFeatureFlagsFailure, applicationSettingsFailure),
       switchMap(() => [updateApplicationSettingsLoading({ isApplicationSettingsPending: false })]),
-      tap(() => this.router.navigate(['apiError']))
+      tap(() => this.router.navigate([ROUTE_PATHS.API_ERROR]))
     )
   );
 
@@ -138,11 +148,12 @@ export class LoginEffects {
       this.actions$.pipe(
         ofType(EstimateActions.selectEstimateSuccess),
         withLatestFrom(
-          this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_3dQuantityTakeoff))
+          this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => featureFlags.LC_3dQuantityTakeoff)),
+          this.projectsApi.deletedProjectsIds$,
+          this.estimatesApi.selectedEstimateProjectId$
         ),
-        tap(([selectEstimate, model3DAccess]) => {
-          const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
-          this.router.navigate([routePath], { state: { waitForResolver: false } });
+        tap(([action, model3DAccessFF, deletedProjectsIds, selectedEstimateProjectId]) => {
+          this.showProjectUnavailableDialog(deletedProjectsIds, selectedEstimateProjectId, model3DAccessFF);
         })
       ),
     { dispatch: false }
@@ -161,6 +172,42 @@ export class LoginEffects {
     { dispatch: false }
   );
 
+  private showProjectUnavailableDialog(
+    deletedProjectsIds: string[],
+    selectedEstimateProjectId: string,
+    model3DAccessFF: boolean
+  ) {
+    const isOnEditJob = this.livecountJobsFacade.isOnEditJob;
+    const isProjectDeleted = deletedProjectsIds.includes(selectedEstimateProjectId);
+    if (!isOnEditJob() && isProjectDeleted) {
+      this.openProjectUnavailableDialog()
+        .afterClosed$.pipe(take(1))
+        .subscribe(() => {
+          this.navigateToModelsOrDrawings(model3DAccessFF);
+        });
+    } else {
+      this.navigateToModelsOrDrawings(model3DAccessFF);
+    }
+  }
+
+  private openProjectUnavailableDialog() {
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate('projects.projectUnavailable.title'),
+      message: this.translocoService.translate('projects.projectUnavailable.message'),
+      primaryButtonText: this.translocoService.translate('projects.projectUnavailable.okButtonMessage'),
+      dialogWidth: '475px',
+      useInnerHTML: true,
+    });
+
+    const projectUnavailableDialog = this.mepDialogService.customDialog(dialogOptions);
+    return projectUnavailableDialog;
+  }
+
+  private navigateToModelsOrDrawings(model3DAccessFF: boolean) {
+    const routePath = model3DAccessFF ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
+    this.router.navigate([routePath], { state: { waitForResolver: false } });
+  }
+
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
   }
@@ -171,9 +218,5 @@ export class LoginEffects {
 
   private navigateToRegion() {
     this.router.navigate([ROUTE_PATHS.REGION]);
-  }
-
-  private navigateToApiError() {
-    this.router.navigate([ROUTE_PATHS.API_ERROR]);
   }
 }

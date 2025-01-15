@@ -13,6 +13,7 @@ import { AutoRenameApiService } from './auto-rename-api.service';
 describe('AutoRenameApiService', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [AutoRenameApiService, provideMockStore({}), provideMockActions(() => actions$)],
@@ -60,8 +61,8 @@ describe('AutoRenameApiService', () => {
   describe('isAutoRenameSnapshotPanelOpen$', () => {
     it('should provide the snapshot selection panel open from state', () => {
       const store = TestBed.inject(MockStore);
-      
-      spyOn(store, 'select').and.callFake((selector) => {
+
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === AutoRenameSelectors.getIsSnapshotSelectionPanelOpen) {
           return of(true);
         }
@@ -80,7 +81,7 @@ describe('AutoRenameApiService', () => {
   describe('cancelAutoRename', () => {
     it('should dispatch the auto rename cancel action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameApiService);
       subject.cancelAutoRename();
@@ -92,7 +93,7 @@ describe('AutoRenameApiService', () => {
   describe('startAutoRename', () => {
     it('should dispatch the auto rename started action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameApiService);
       subject.startAutoRename({} as DrawingImage);
@@ -106,7 +107,7 @@ describe('AutoRenameApiService', () => {
   describe('snapshotTaken', () => {
     it('should dispatch the auto rename snapshot taken action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutoRenameApiService);
       subject.snapshotTaken({} as PatternSearchArea);

@@ -92,8 +92,6 @@ describe('ApplicationSettingsEffects', () => {
         tenant: '123',
         regionSettings: '',
         isEditMode: false,
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-        industry: DiscriminatorIndustry.Mechanical,
       };
 
       const serviceSpy = jest
@@ -113,21 +111,16 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     [
-      { region: 'UK', selectedIndustries: [] },
-      { region: null, selectedIndustries: [] },
-      { region: undefined, selectedIndustries: [] },
-      { region: null, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
-      { region: undefined, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
+      { region: null },
+      { region: undefined },
     ].forEach((testCase) => {
-      it(`should call getApplicationSettings and return selectRegionForApplicationSettings action when region or selected industries are NOT configured`, (done) => {
+      it(`should call getApplicationSettings and return selectRegionForApplicationSettings action when region is NOT configured`, (done) => {
         actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
         const appSettings: ApplicationSettings = {
           region: testCase.region as Region,
-          industry: DiscriminatorIndustry.Mechanical,
           tenant: '',
           regionSettings: '',
           isEditMode: false,
-          selectedIndustries: testCase.selectedIndustries,
         };
         const serviceSpy = jest
           .spyOn(applicationSettingsServiceStub, 'getApplicationSettings')
@@ -165,11 +158,9 @@ describe('ApplicationSettingsEffects', () => {
       const euSettings: RegionalSettings = {};
       const settings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: false,
-        selectedIndustries: [DiscriminatorIndustry.Mechanical],
       } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
@@ -193,11 +184,9 @@ describe('ApplicationSettingsEffects', () => {
       const euSettings: RegionalSettings = {};
       const settings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: true,
-        selectedIndustries: [],
       } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
@@ -215,11 +204,9 @@ describe('ApplicationSettingsEffects', () => {
       const euSettings: RegionalSettings = {};
       const settings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: true,
-        selectedIndustries: [],
       } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
@@ -237,11 +224,9 @@ describe('ApplicationSettingsEffects', () => {
     it('should emit ApplicationSettingsError when an error happens', () => {
       const settings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
-        selectedIndustries: [],
       } as ApplicationSettings;
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }) });
@@ -258,11 +243,9 @@ describe('ApplicationSettingsEffects', () => {
 
       const settings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
-        selectedIndustries: [],
       } as ApplicationSettings;
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }) });
@@ -283,11 +266,9 @@ describe('ApplicationSettingsEffects', () => {
       const regionalSettings: RegionalSettings = {};
       const applicationSettings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: regionalSettings,
         isEditMode: false,
-        selectedIndustries: [],
       } as ApplicationSettings;
 
       const serviceSpy = jest
@@ -315,11 +296,9 @@ describe('ApplicationSettingsEffects', () => {
     it('should emit ApplicationSettingsError when an error happens', () => {
       const settings: ApplicationSettings = {
         region: 'UK',
-        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
-        selectedIndustries: [],
       } as ApplicationSettings;
 
       actions$ = hot('a', {

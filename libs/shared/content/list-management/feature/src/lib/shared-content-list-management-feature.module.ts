@@ -21,7 +21,7 @@ import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { HttpClient } from '@angular/common/http';
 import { SharedUserInterfaceMepNotificationCardModule } from '@hcworkspace/shared/user-interface/mep-notification-card';
-import { ItemsNotificationCardComponent } from './components/notification-card/items-notification-card.component';
+import { SanitizedItemsNotificationComponent } from './components/sanitized-items-notification/sanitized-items-notification.component';
 
 @NgModule({
   imports: [
@@ -56,7 +56,7 @@ import { ItemsNotificationCardComponent } from './components/notification-card/i
     ContentListItemsGridComponent,
     ManageContentListComponent,
     AddListItemComponent,
-    ItemsNotificationCardComponent,
+    SanitizedItemsNotificationComponent,
   ],
   providers: [
     {
@@ -70,7 +70,7 @@ import { ItemsNotificationCardComponent } from './components/notification-card/i
     ContentListContainerComponent,
     ContentListItemsGridComponent,
     ManageContentListComponent,
-    ItemsNotificationCardComponent,
+    SanitizedItemsNotificationComponent,
   ],
 })
 export class SharedContentListManagementFeatureModule {}

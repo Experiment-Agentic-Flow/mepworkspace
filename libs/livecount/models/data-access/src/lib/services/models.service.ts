@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AddModelDetails, Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -34,6 +34,13 @@ export class ModelsService {
     return this.httpClient.post<boolean>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
+    );
+  }
+
+  updateModel(updateModelRequest: Update3DModelRequest): Observable<boolean> {
+    return this.httpClient.patch<boolean>(
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
+      updateModelRequest
     );
   }
 

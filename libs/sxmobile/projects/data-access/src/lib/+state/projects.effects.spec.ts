@@ -5,18 +5,12 @@ import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
-import {
-  Paginated,
-  PresetList,
-  ProcurementProject,
-  PurchaseList,
-  RequisitionDetails,
-  RequisitionStatuses,
-} from '@hcworkspace/sxmobile/projects/model';
+import { FilterType, Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
-import { mockRequisitions } from '../../../../feature/src/lib/assets/constants/mock-requisition-items.const';
+import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -74,9 +68,22 @@ describe('ProjectsEffects', () => {
 
   beforeEach(() => {
     const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
-      selectedList$: of(),
-      selectedPresetListsIndustry$: of(),
-    });
+      selectedList$: of({ id: '123' }),
+      selectedPresetListsIndustry$: of(''),
+      selectedSortOrder$: of(''),
+      getActiveCommodity$: of(['commodity']),
+      getActiveMaterial$: of(['material']),
+      getActiveSize$: of(['size']),
+      getActiveManufacturer$: of(['manufacturer']),
+      getActiveItemType$: of(['itemType']),
+      getActiveFilters$: of([
+        { property: FilterType.Commodity, values: ['commodity'] },
+        { property: FilterType.Material, values: ['material'] },
+        { property: FilterType.Size, values: ['size'] },
+        { property: FilterType.Manufacturer, values: ['manufacturer'] },
+        { property: FilterType.ItemType, values: ['itemType'] },
+      ]),
+    } as any);
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SxmobileProjectsService = <any>{
@@ -95,6 +102,12 @@ describe('ProjectsEffects', () => {
       getProjectById() {
         return of([]);
       },
+    };
+
+    const requisitionsServiceStub: SxmobileRequisitionsService = <any>{
+      submitRequisition() {
+        return of([]);
+      },
       getRequisitions() {
         return of([]);
       },
@@ -107,6 +120,7 @@ describe('ProjectsEffects', () => {
         { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
+        { provide: SxmobileRequisitionsService, useFactory: () => requisitionsServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -340,77 +354,160 @@ describe('ProjectsEffects', () => {
     });
   });
 
-  describe('loadRequisitions$', () => {
-    it('should fetch requisitions for the user and dispatch loadRequisitionsSuccess', () => {
-      jest
-        .spyOn(service, 'getRequisitions')
-        .mockReturnValue(of({ body: { items: mockRequisitions } } as HttpResponse<Paginated<RequisitionDetails>>));
-      let result;
-      effects.loadRequisitions$.subscribe((action) => (result = action));
+  describe('loadProducts$', () => {
+    it('should dispatch loadProductsSuccess when getProducts succeeds', (done) => {
+      const action = ProjectsActions.loadProducts({
+        searchText: 'test',
+        pageNumber: 1,
+        pageSize: 10,
+        mode: 'test',
+      });
 
-      actions$.next(
-        ProjectsActions.loadRequisitions({ pageNumber: 1, pageSize: 1, status: RequisitionStatuses.Submitted })
-      );
-
-      expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        ProjectsActions.loadRequisitionsSuccess({
-          requisitions: { items: mockRequisitions } as Paginated<RequisitionDetails>,
-        })
-      );
-    });
-
-    it('should return 204(NoContent) response and dispatch loadRequisitionsSuccess action', () => {
       const response = {
-        status: 204,
-        statusText: 'NoContent',
-        ok: false,
-        type: HttpEventType.Response,
+        status: 200,
+        body: [{ id: 'product1' }, { id: 'product2' }],
       };
 
-      const mockedRequisitions = {
-        items: [],
-        itemCount: 0,
-        totalPages: 0,
-        totalItems: 0,
-        pageNumber: 1,
-        pageSize: 25,
-      } as Paginated<RequisitionDetails>;
+      service.getProducts = jest.fn().mockReturnValue(of(response));
 
-      jest
-        .spyOn(service, 'getRequisitions')
-        .mockReturnValue(of(response as HttpResponse<Paginated<RequisitionDetails>>));
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
 
-      let result;
-      effects.loadRequisitions$.subscribe((action) => (result = action));
-
-      actions$.next(
-        ProjectsActions.loadRequisitions({
-          pageNumber: 1,
-          pageSize: 1,
-          status: RequisitionStatuses.Submitted,
-        })
-      );
-
-      expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadRequisitionsSuccess({ requisitions: mockedRequisitions }));
+      effects.loadProducts$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.loadProductsSuccess({
+            products: response.body as any,
+            mode: action.mode,
+          })
+        );
+        done();
+      });
     });
 
-    it('should dispatch loadRequisitionsFailure action when error is thrown from getRequisitions on the service ', () => {
-      jest.spyOn(service, 'getRequisitions').mockReturnValue(throwError('error'));
-      let result;
-      effects.loadRequisitions$.subscribe((action) => (result = action));
+    it('should dispatch refreshProducts when getProducts returns 204 status', (done) => {
+      const action = ProjectsActions.loadProducts({
+        searchText: 'test',
+        pageNumber: 1,
+        pageSize: 10,
+        mode: 'test',
+      });
 
-      actions$.next(
-        ProjectsActions.loadRequisitions({
-          pageNumber: 1,
-          pageSize: 1,
-          status: RequisitionStatuses.Submitted,
-        })
-      );
+      const response = { status: 204 };
 
-      expect(service.getRequisitions).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadRequisitionsFailure({ errorMessage: 'error' }));
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.loadProducts$.subscribe((result) => {
+        expect(result).toEqual(ProjectsActions.refreshProducts());
+        done();
+      });
+    });
+
+    it('should dispatch loadProductsFailure when getProducts fails', (done) => {
+      const action = ProjectsActions.loadProducts({
+        searchText: 'test',
+        pageNumber: 1,
+        pageSize: 10,
+        mode: 'test',
+      });
+
+      const error = new Error('Error loading products');
+
+      service.getProducts = jest.fn().mockReturnValue(throwError(() => error));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.loadProducts$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.loadProductsFailure({
+            errorMessage: error,
+          })
+        );
+        done();
+      });
+    });
+  });
+
+  describe('updateChildFilters$', () => {
+    it('should dispatch updateChildFiltersSuccess when getProducts succeeds', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const response = {
+        status: 200,
+        body: [{ id: 'product1' }, { id: 'product2' }],
+      };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.updateChildFiltersSuccess({
+            products: response.body as any,
+            filterType: FilterType.Size
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch updateChildFiltersEmptyResponse when getProducts returns 204 status', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const response = { status: 204 };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(ProjectsActions.updateChildFiltersEmptyResponse());
+        done();
+      });
+    });
+
+    it('should dispatch updateChildFiltersFailure when getProducts fails', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const error = new Error('Error loading products');
+
+      service.getProducts = jest.fn().mockReturnValue(throwError(() => error));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.updateChildFiltersFailure({
+            errorMessage: error,
+          })
+        );
+        done();
+      });
     });
   });
 });

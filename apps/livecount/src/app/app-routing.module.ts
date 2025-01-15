@@ -21,6 +21,7 @@ import {
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { AccessGuard } from './services/guards/access.guard';
@@ -75,6 +76,19 @@ const routes: Routes = [
         isApplicationIconInteractive: false,
         isGainsightHidden: true,
         isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.SET_JOB_ERROR,
+    component: SetJobErrorComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
       },
       isSidebarShown: false,
     },

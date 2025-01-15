@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import {
+  ContentSearchProviderConfig,
+  SharedContentUnifiedSearchFeatureModule,
+} from '@hcworkspace/shared/content/unified-search/feature';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -14,7 +17,6 @@ describe('TrimbleContentExplorerContainerComponent', () => {
 
   beforeEach(async () => {
     stateService = stateService = MockService(StateService, {
-      featureTopazUserPricing$: of(false),
       searchProviderConfigs$: EMPTY,
     });
 
@@ -23,14 +25,14 @@ describe('TrimbleContentExplorerContainerComponent', () => {
         TrimbleContentExplorerContainerComponent,
         CommonModule,
         MockModule(SharedContentUnifiedSearchFeatureModule),
-        TrimbleContentExplorerGridComponent
+        TrimbleContentExplorerGridComponent,
       ],
       providers: [
         {
           provide: StateService,
           useValue: stateService,
         },
-      ]
+      ],
     }).compileComponents();
   });
 
@@ -68,7 +70,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
       const expectedConfig = <ContentSearchProviderConfig[]>[
         {
           providerKey: 'TopazComponent',
-          providerName: 'Trade Service'
+          providerName: 'Trade Service',
         },
       ];
       stateService.searchProviderConfigs$ = of(contentConfig);
@@ -87,14 +89,16 @@ describe('TrimbleContentExplorerContainerComponent', () => {
             resultsComponent: {
               componentOverride: undefined,
             },
-          }
+          },
         },
       ];
       stateService.searchProviderConfigs$ = of(contentConfig);
 
       initComponent();
 
-      expect(component.contentSearchOptions.providers[0].components.resultsComponent.componentOverride).toBe(TrimbleContentExplorerGridComponent);
+      expect(component.contentSearchOptions.providers[0].components.resultsComponent.componentOverride).toBe(
+        TrimbleContentExplorerGridComponent
+      );
     });
   });
 });

@@ -1,19 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Observable, of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutGeneralExpensesComponent } from './estimate-closeout-general-expenses.component';
 import { cloneDeep } from 'lodash';
-import { Component, Input } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MockComponent, MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { GetabComponent } from '../../getab/getab.component';
 
-@Component({ template: '', selector: 'mep-getab' })
-class GetabMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() payloadModel: GeneralExpensePayloadModel;
-  @Input() currency$: Observable<string>;
-}
 describe('EstimateCloseoutGeneralExpensesComponent', () => {
   const generalExpenseModelMock: GeneralExpensePayloadModel = {
     id: 'test-id',
@@ -35,47 +31,33 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     generalExpenseInitialCost: 1,
     generalExpenseTotalCost: 1,
   };
-
-  const closeoutFacadeStub: CloseoutFacade = <any>{
-    saveGeneralExpense() {},
-    saveGeneralExpenseUsingLineItemData() {},
-    loadGeneralExpense() {},
-    unloadGeneralExpense() {},
-    get generalExpense$() {
-      return of();
-    },
-    get loadedGeneralExpense$() {
-      return of(true);
-    },
-  };
-
-  const closeoutStateServiceStub = <any>{
-    get currency$() {
-      return of();
-    },
-  };
-
-  const aptrinsicStub = <any>{
-    aptrinsicTrack(e: any, o: any) {},
-  };
-
-  const dummyEstimate = <any>{
-    version: 1,
-  };
-
+  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutStateServiceStub: CloseoutStateService;
+  let aptrinsicStub: AptrinsicService;
   let estimatesFacadeStub: HcuiEstimatesFacade;
-  estimatesFacadeStub = <any>{
-    selectedEstimate$: of(dummyEstimate),
-  };
 
   beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.generalExpense$ = NEVER;
+    closeoutFacadeStub.loadedGeneralExpense$ = NEVER;
+    spyOnAllFunctions(closeoutFacadeStub);
+
+    closeoutStateServiceStub = MockService(CloseoutStateService);
+    closeoutStateServiceStub.currency$ = NEVER;
+
+    aptrinsicStub = MockService(AptrinsicService);
+    aptrinsicStub.aptrinsicTrack = jest.fn();
+
+    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = NEVER;
+
     TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutGeneralExpensesComponent, GetabMockComponent],
+      declarations: [EstimateCloseoutGeneralExpensesComponent, MockComponent(GetabComponent)],
       providers: [
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AptrinsicService, useValue: aptrinsicStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
       ],
     }).compileComponents();
   });
@@ -90,22 +72,19 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
   it('should load general expenses', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const loadSpy = spyOn(closeoutFacade, 'loadGeneralExpense').and.callFake(() => {});
 
     fixture.detectChanges();
 
-    expect(loadSpy).toHaveBeenCalled();
+    expect(closeoutFacadeStub.loadGeneralExpense).toHaveBeenCalled();
   });
 
   it('should set general expenses model with what is coming from the state', () => {
+    closeoutFacadeStub.generalExpense$ = of(generalExpenseModelMock);
+    closeoutFacadeStub.loadedGeneralExpense$ = of(true);
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'generalExpense$').and.returnValue(of(generalExpenseModelMock));
     component.expenseState = null;
-
     fixture.detectChanges();
 
     expect(component.updatedGeneralExpensePayload).toEqual(cloneDeep(generalExpenseModelMock));
@@ -116,9 +95,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'loadedGeneralExpense$').and.returnValue(of(false));
-
+    closeoutFacadeStub.loadedGeneralExpense$ = of(false);
     fixture.detectChanges();
 
     expect(component.updatedGeneralExpensePayload).toBeUndefined();
@@ -126,12 +103,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
   });
 
   it('should set currency symbol with what is coming from the state', () => {
-    const expectedCurrencySymbol = '$';
-    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
-
-    const closeoutStateService = TestBed.inject(CloseoutStateService);
-    spyOnProperty(closeoutStateService, 'currency$').and.returnValue(of('USD'));
-
+    closeoutStateServiceStub.currency$ = of('USD');
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -148,12 +120,9 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     const estimateId = '123';
     component.estimateId = estimateId;
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOn(closeoutFacade, 'saveGeneralExpenseUsingLineItemData');
-
     component.onSaveGeneralExpense(generalExpenseModelMock);
 
-    expect(closeoutFacade.saveGeneralExpenseUsingLineItemData).toHaveBeenCalledWith(
+    expect(closeoutFacadeStub.saveGeneralExpenseUsingLineItemData).toHaveBeenCalledWith(
       generalExpenseModelMock,
       estimateId
     );
@@ -174,12 +143,9 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const unloadSpy = spyOn(closeoutFacade, 'unloadGeneralExpense');
-
     component.ngOnDestroy();
 
-    expect(unloadSpy).toHaveBeenCalled();
+    expect(closeoutFacadeStub.unloadGeneralExpense).toHaveBeenCalled();
   });
 
   describe('handleExpenseChange', () => {
@@ -189,12 +155,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       const component = fixture.componentInstance;
       component.expenseState = state;
       const testObj = { generalExpenseList: [{ tax: 1, overhead: 0, markup: 0 }] } as GeneralExpensePayloadModel;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
 
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(false);
     });
 
@@ -205,12 +170,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       component.expenseState = state;
       const testObj = { generalExpenseList: [{ tax: 1, overhead: 0, markup: 0 }] } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].tax = 2;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
 
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(true);
     });
 
@@ -220,12 +184,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       const component = fixture.componentInstance;
       component.expenseState = state;
       const testObj = { generalExpenseList: [{ tax: 0, overhead: 1, markup: 0 }] } as GeneralExpensePayloadModel;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
 
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(false);
     });
 
@@ -236,12 +199,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       component.expenseState = state;
       const testObj = { generalExpenseList: [{ tax: 0, overhead: 1, markup: 0 }] } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].overhead = 2;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
 
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(true);
     });
 
@@ -251,12 +213,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       const component = fixture.componentInstance;
       component.expenseState = state;
       const testObj = { generalExpenseList: [{ tax: 0, overhead: 0, markup: 1 }] } as GeneralExpensePayloadModel;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
 
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(false);
     });
 
@@ -267,12 +228,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
       component.expenseState = state;
       const testObj = { generalExpenseList: [{ tax: 0, overhead: 0, markup: 1 }] } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].markup = 2;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
 
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Is Change']).toBe(true);
     });
 
@@ -285,11 +245,10 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
         generalExpenseList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }],
       } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].delete = true;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
 
       component.handleExpenseChange(testObj);
 
-      expect(aptrinsicSpy).not.toHaveBeenCalled();
+      expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
     });
 
     it('should log any errors', () => {
@@ -302,15 +261,16 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
         generalExpenseList: [{ delete: false, tax: 0, overhead: 0, markup: 0 }],
       } as GeneralExpensePayloadModel;
       component.expenseState.generalExpenseList[0].delete = true;
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
-      const iterateSpy = spyOn(component, 'iterate').and.throwError(errorText);
-      const consoleSpy = spyOn(console, 'error');
+      const iterateSpy = jest.spyOn(component, 'iterate').mockImplementation(() => {
+        throw new Error(errorText);
+      });
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
       component.handleExpenseChange(testObj);
 
-      expect(iterateSpy).toHaveBeenCalled();
-      expect(aptrinsicSpy).not.toHaveBeenCalled();
-      expect(consoleSpy).toHaveBeenCalled();
+      expect(iterateSpy).toThrow(errorText);
+      expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('handle expense failure ' + new Error(errorText));
     });
   });
 });

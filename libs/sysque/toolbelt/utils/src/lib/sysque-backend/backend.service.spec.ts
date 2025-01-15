@@ -123,16 +123,6 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
   });
 
-  it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
-    const itemId: string = '';
-
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-
-    service.downloadFitting(itemId);
-
-    expect(spy).toHaveBeenCalledWith('DownloadFitting', [itemId]);
-  });
-
   it('should send ChangeHeight notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
     service.changeDialogHeight(0);

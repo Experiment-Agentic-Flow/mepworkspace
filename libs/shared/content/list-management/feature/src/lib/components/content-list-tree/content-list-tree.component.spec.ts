@@ -1,15 +1,18 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ContentListTreeComponent } from './content-list-tree.component';
-import { EMPTY, Subject, of } from 'rxjs';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { ContentListFacade, ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
+import { EMPTY, of } from 'rxjs';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import {
+  ContentListFacade,
+  ContentListItemFacade,
+  ContextFacade,
+} from '@hcworkspace/shared/content/list-management/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { featureScopeName } from '../../transloco.scope';
-import { CUSTOM_ELEMENTS_SCHEMA, input, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -17,6 +20,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { By } from '@angular/platform-browser';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OperationToastService } from '../../services/operation-toast.service';
+import { DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -29,11 +33,14 @@ describe('ContentListTreeComponent', () => {
     jest.resetAllMocks();
 
     contentListFacade = MockService(ContentListFacade);
-    contentListFacade.categories$ = new Subject<string[]>();
-    contentListFacade.lists$ = new Subject<ContentList[]>();
-    contentListFacade.selectedList$ = new Subject<ContentList>();
-    contentListFacade.expandedListIds$ = new Subject<string[]>();
-    contentListFacade.isSpinnerVisible$ = new Subject<boolean>();
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
+    });
+    contentListFacade.categories = signal(undefined);
+    contentListFacade.lists = signal(undefined);
+    contentListFacade.selectedList = signal(undefined);
+    contentListFacade.expandedListIds = signal([]);
+    contentListFacade.isSpinnerVisible = signal(undefined);
     contentListFacade.listAddedSuccess$ = EMPTY;
     contentListFacade.listAddedFailure$ = EMPTY;
     contentListFacade.listDeletedSuccess$ = EMPTY;
@@ -59,7 +66,7 @@ describe('ContentListTreeComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DevextremeTestDoublesModule,
+        MockModule(DxTreeListModule),
       ],
       declarations: [
         ContentListTreeComponent,
@@ -86,6 +93,10 @@ describe('ContentListTreeComponent', () => {
         {
           provide: ContentListItemFacade,
           useValue: contentListItemFacade,
+        },
+        {
+          provide: ContextFacade,
+          useFactory: () => contextFacade,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -116,7 +127,7 @@ describe('ContentListTreeComponent', () => {
         },
       ] as ContentList[];
 
-      contentListFacade.lists$ = of(expectedLists);
+      contentListFacade.lists = signal(expectedLists);
 
       initComponent();
       component.categories = ['Electrical'];
@@ -127,7 +138,7 @@ describe('ContentListTreeComponent', () => {
           data: expectedLists,
         }),
       });
-      expect(component.contentListTreeDataSource.store).toEqual(expectedContentListTreeDataSource.store);
+      expect(component.contentListTreeDataSource().store).toEqual(expectedContentListTreeDataSource.store);
     });
 
     it('should set selectedList', () => {
@@ -136,17 +147,17 @@ describe('ContentListTreeComponent', () => {
         description: 'test1',
       } as ContentList;
 
-      contentListFacade.selectedList$ = of(expectedList);
+      contentListFacade.selectedList = signal(expectedList);
 
       initComponent();
 
-      expect(component.selectedList).toEqual(expectedList);
+      expect(component.selectedList()).toEqual(expectedList);
     });
 
     it('should set expandedRowKeys', () => {
       const expectedListIds = ['1234'];
 
-      contentListFacade.expandedListIds$ = of(expectedListIds);
+      contentListFacade.expandedListIds = signal(expectedListIds);
 
       initComponent();
 
@@ -236,6 +247,16 @@ describe('ContentListTreeComponent', () => {
 
           expect(component.importItemsClicked.emit).toHaveBeenCalled();
         });
+
+        it('should be disabled when list management is disabled', () => {
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
+          initComponent();
+
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
+
+          const importItemsButton = queryImportItemsButton();
+          expect(importItemsButton.isDisabled()).toBeTruthy();
+        });
       });
 
       describe('Notification button', () => {
@@ -267,6 +288,26 @@ describe('ContentListTreeComponent', () => {
 
           expect(notificationButton.tooltip()).toEqual('listManagement.contentListsTree.toolbar.sanitizedItems');
         });
+
+        it('should set active when showing sanitized content', () => {
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(true);
+          initComponent();
+
+          const notificationButton = queryNotificationButton();
+
+          expect(notificationButton.templateClass()).toEqual('santitized-items-active');
+        });
+
+        it('should reset active when cleared sanitized content', () => {
+          const contextFacade = TestBed.inject(ContextFacade);
+          contextFacade.isSanitizedContentShown = signal(false);
+          initComponent();
+
+          const notificationButton = queryNotificationButton();
+
+          expect(notificationButton.templateClass()).toEqual('');
+        });
       });
 
       describe('Delete button', () => {
@@ -274,7 +315,7 @@ describe('ContentListTreeComponent', () => {
           component.toolbarItems.find((item) => item.id === 'deleteListButton');
 
         it('should be disabled when no list is selected', () => {
-          contentListFacade.selectedList$ = of(null);
+          contentListFacade.selectedList = signal(null);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -283,7 +324,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when seeded list is selected', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -291,8 +332,18 @@ describe('ContentListTreeComponent', () => {
           expect(deleteButton.isDisabled()).toBeTruthy();
         });
 
+        it('should be disabled when list management is disabled', () => {
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
+          initComponent();
+
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
+
+          const deleteButton = queryDeleteToolbarItem();
+          expect(deleteButton.isDisabled()).toBeTruthy();
+        });
+
         it('should be enabled when a list is selected', () => {
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             id: '1234',
             description: 'test1',
           } as ContentList);
@@ -304,7 +355,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set translated disabled tooltip text when no list is selected', () => {
-          contentListFacade.selectedList$ = of(null);
+          contentListFacade.selectedList = signal(null);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -315,7 +366,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set translated disabled tooltip text when seededList list is selected', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initComponent();
 
           const deleteButton = queryDeleteToolbarItem();
@@ -326,7 +377,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set translated tooltip text when a list is selected', () => {
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             id: '1234',
             description: 'test1',
           } as ContentList);
@@ -343,7 +394,7 @@ describe('ContentListTreeComponent', () => {
           component.toolbarItems.find((item) => item.id === 'editListButton');
 
         it('should set a translated disabled tooltip text when no list is selected', () => {
-          contentListFacade.selectedList$ = of(null);
+          contentListFacade.selectedList = signal(null);
           initComponent();
 
           const editButton = queryEditToolbarItem();
@@ -352,7 +403,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set a translated disabled tooltip text when seeded list is selected', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initComponent();
 
           const editButton = queryEditToolbarItem();
@@ -363,7 +414,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set a translated tooltip text when a list is selected', () => {
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             id: '1234',
             description: 'test1',
           } as ContentList);
@@ -375,7 +426,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when no list is selected', () => {
-          contentListFacade.selectedList$ = of(null);
+          contentListFacade.selectedList = signal(null);
           initComponent();
 
           const editButton = queryEditToolbarItem();
@@ -384,7 +435,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when seeded list is selected', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initComponent();
 
           const editButton = queryEditToolbarItem();
@@ -392,8 +443,18 @@ describe('ContentListTreeComponent', () => {
           expect(editButton.isDisabled()).toBeTruthy();
         });
 
+        it('should be disabled when list management is disabled', () => {
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
+          initComponent();
+
+          component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
+
+          const editButton = queryEditToolbarItem();
+          expect(editButton.isDisabled()).toBeTruthy();
+        });
+
         it('should be enabled when a list is selected', () => {
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             id: '1234',
             description: 'test1',
           } as ContentList);
@@ -419,7 +480,7 @@ describe('ContentListTreeComponent', () => {
           component.toolbarItems.find((item) => item.id === 'addListButton');
 
         it('should be enabled when no list is selected', () => {
-          contentListFacade.selectedList$ = of(null);
+          contentListFacade.selectedList = signal(null);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -428,7 +489,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when seeded list is selected', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -437,7 +498,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be disabled when list management is configured as disabled', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: false } as ContentList);
           initComponent();
           component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
@@ -447,7 +508,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should be enabled when list management is configured as enabled', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: false } as ContentList);
           initComponent();
           component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
 
@@ -459,7 +520,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set a translated add tooltip text', () => {
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             id: '1234',
             description: 'test1',
           } as ContentList);
@@ -471,7 +532,7 @@ describe('ContentListTreeComponent', () => {
         });
 
         it('should set translated "add top level only" tooltip when seeded list is selected', () => {
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initComponent();
 
           const addButton = queryAddToolbarItem();
@@ -507,7 +568,7 @@ describe('ContentListTreeComponent', () => {
   describe('spinner', () => {
     [true, false].forEach((testData) => {
       it(`should ${testData ? 'show' : 'not show'} the spinner when isSpinnerVisible is ${testData}`, () => {
-        contentListFacade.isSpinnerVisible$ = of(testData);
+        contentListFacade.isSpinnerVisible = signal(testData);
         initComponent();
 
         const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
@@ -520,7 +581,7 @@ describe('ContentListTreeComponent', () => {
     it('should call contentListFacade listExpanded', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       jest.spyOn(contentListFacade, 'listExpanded');
-      contentListFacade.lists$ = of([
+      contentListFacade.lists = signal([
         {
           id: '1',
           description: 'test1',
@@ -550,7 +611,7 @@ describe('ContentListTreeComponent', () => {
     it('should call contentListFacade listsCollapsed', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       jest.spyOn(contentListFacade, 'listCollapsed');
-      contentListFacade.lists$ = of([
+      contentListFacade.lists = signal([
         {
           id: '1',
           description: 'test1',
@@ -712,6 +773,41 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listMoved).not.toHaveBeenCalled();
       expect(eventObject.cancel).toBeTruthy();
       expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`);
+    });
+
+    it('should not allow to drag when list management is disabled', () => {
+      jest.spyOn(contentListFacade, 'listMoved');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+      initComponent();
+      component.ngOnChanges({ isListManagementDisabled: { currentValue: true } as any });
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null } },
+            { data: { id: 'child1', parentId: 'root' } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getNodeByKey() {
+          return { data: { id: 'child1', parentId: 'root' } };
+        },
+      };
+      const eventObject = {
+        dropInsideItem: true,
+        cancel: false,
+        itemData: {
+          id: 'child1',
+          parentId: 'root',
+        } as ContentList,
+        component: componentStub,
+        toIndex: 2,
+      };
+
+      component.onAdd(eventObject);
+
+      expect(contentListFacade.listMoved).not.toHaveBeenCalled();
+      expect(eventObject.cancel).toBeTruthy();
     });
 
     it('should allow to drag a list on top of all lists in the tree, to index 0', () => {
@@ -936,7 +1032,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('onListAdded', () => {
     it('should add the list as a root list', () => {
-      contentListFacade.selectedList$ = of({} as ContentList);
+      contentListFacade.selectedList = signal({} as ContentList);
       jest.spyOn(contentListFacade, 'listAdded');
       initComponent();
 
@@ -951,7 +1047,7 @@ describe('ContentListTreeComponent', () => {
     });
 
     it('should add the list under some other list', () => {
-      contentListFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
+      contentListFacade.selectedList = signal({ id: 'id-1' } as ContentList);
       jest.spyOn(contentListFacade, 'listAdded');
       initComponent();
 
@@ -1006,7 +1102,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('onListEdited', () => {
     it('should call contentListFacade listRenamed', () => {
-      contentListFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
+      contentListFacade.selectedList = signal({ id: 'id-1' } as ContentList);
       jest.spyOn(contentListFacade, 'listRenamed');
       initComponent();
 
@@ -1021,7 +1117,7 @@ describe('ContentListTreeComponent', () => {
 
     it('should show success toast when a list has been renamed with success', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
+      contentListFacade.selectedList = signal({ id: 'id-1' } as ContentList);
       contentListFacade.listRenamedSuccess$ = of({} as any);
 
       const toastService = TestBed.inject(OperationToastService);
@@ -1040,7 +1136,7 @@ describe('ContentListTreeComponent', () => {
 
     it('should show error toast when a list has not been renamed', () => {
       const contentListTreeFacade = TestBed.inject(ContentListFacade);
-      contentListTreeFacade.selectedList$ = of({ id: 'id-1' } as ContentList);
+      contentListTreeFacade.selectedList = signal({ id: 'id-1' } as ContentList);
       contentListTreeFacade.listRenamedFailure$ = of({} as any);
 
       const toastService = TestBed.inject(OperationToastService);
@@ -1125,7 +1221,7 @@ describe('ContentListTreeComponent', () => {
           jest.spyOn(contentListFacade, 'listSelected');
           initComponent();
 
-          component.selectedList = testData.selectedList as ContentList;
+          component.selectedList = signal(testData.selectedList as ContentList);
 
           component.onSelectionChanged({
             selectedRowsData: testData.newList,
@@ -1144,7 +1240,7 @@ describe('ContentListTreeComponent', () => {
         jest.spyOn(contentListFacade, 'listSelected');
         initComponent();
         component.isSelectionChangeDisabled = true;
-        component.selectedList = { id: '1' } as any;
+        component.selectedList = signal({ id: '1' } as any);
         fixture.detectChanges();
 
         const args = {
@@ -1166,7 +1262,7 @@ describe('ContentListTreeComponent', () => {
 
   describe('deleteList', () => {
     it('should correctly configure the delete dialog', () => {
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -1184,7 +1280,7 @@ describe('ContentListTreeComponent', () => {
     });
 
     it('should open delete dialog', () => {
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -1199,7 +1295,7 @@ describe('ContentListTreeComponent', () => {
     });
 
     it('should call contentListFacade deleteList if confirmation is true', () => {
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -1215,7 +1311,7 @@ describe('ContentListTreeComponent', () => {
     it('should show success toast when a list has been deleted with success', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.listDeletedSuccess$ = of({} as any);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -1234,7 +1330,7 @@ describe('ContentListTreeComponent', () => {
     it('should show error toast when a list has not been deleted', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
       contentListFacade.listDeletedFailure$ = of({} as any);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -1381,6 +1477,71 @@ describe('ContentListTreeComponent', () => {
       } as ContentList);
 
       expect(result).toEqual(0);
+    });
+  });
+
+  describe('View Sanitized Item', () => {
+    it('should send an action when sanitization filter is applied and set isPopupVisible to false', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'showSanitizedContent');
+      initComponent();
+
+      component.onViewSanitizedItemsClicked();
+
+      expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
+      expect(component.isPopupVisible()).toBeFalsy();
+    });
+  });
+
+  describe('Tree List Items', () => {
+    it('should disable the tree list when sanitized items are shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initComponent();
+
+      fixture.detectChanges();
+
+      const treelist = fixture.debugElement
+        .query(By.directive(DxTreeListComponent))
+        .injector.get(DxTreeListComponent);
+      expect(treelist.disabled).toBeTruthy();
+    });
+  });
+
+  describe('Accept All Sanitized Items', () => {
+    it('should not show sanitized items notification popup when accept all is clicke', () => {
+      initComponent();
+      component.isPopupVisible.set(true);
+
+      component.onAcceptAllSanitizedItemsClicked();
+
+      expect(component.isPopupVisible()).toBeFalsy();
+    });
+
+    it('should send an action when accept all sanitized items is confirmed', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'acceptAllSanitizedItems');
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.onAcceptAllSanitizedItemsClicked();
+
+      expect(contextFacade.acceptAllSanitizedItems).toHaveBeenCalled();
+    });
+
+    it('should show the sanitized items notification dialog when accept all sanitized items is cancelled', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      const divElement = document.createElement('div');
+      jest.spyOn(divElement, 'click');
+      jest.spyOn(document, 'querySelector').mockReturnValue(divElement);
+      jest.spyOn(contextFacade, 'acceptAllSanitizedItems');
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
+      initComponent();
+
+      component.onAcceptAllSanitizedItemsClicked();
+
+      expect(divElement.click).toHaveBeenCalled();
+      expect(document.querySelector).toHaveBeenCalledWith('#sanitizedItemsButton');
     });
   });
 });

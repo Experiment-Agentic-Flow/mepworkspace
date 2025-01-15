@@ -1,8 +1,6 @@
 import { Injectable, OnDestroy, effect } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   FabricAnnotation,
@@ -38,7 +36,6 @@ export default class Utilities implements OnDestroy {
   private static borderOverride: { color: string; scaleFactor: number };
 
   constructor(
-    private autocountApi: AutocountApi,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -258,11 +255,6 @@ export default class Utilities implements OnDestroy {
       return false;
     }
 
-    const autocountContext = this.autocountApi.activeContext();
-    if (autocountContext.type === AutocountContextType.ReviewingOnDrawing) {
-      return false;
-    }
-
     return true;
   }
 
@@ -312,42 +304,6 @@ export default class Utilities implements OnDestroy {
         hasBorders: false,
       });
     });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  static showAnnotations() {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
-
-    objects.forEach((object) => {
-      if (object.hidden !== true) {
-        object.set({ visible: true });
-
-        if (object.decorations) {
-          object.showDecorations(true);
-        }
-      }
-    });
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  /**
-   * hide annotations on canvas except provided group types.
-   * @param exceptGroupTypes except group types
-   */
-  hideAnnotations(exceptGroupTypes: string[]) {
-    const objects = ActiveCanvas.canvas.getObjects() as any[];
-
-    objects.forEach((object) => {
-      if (!exceptGroupTypes.includes(object.groupType)) {
-        object.set({ visible: false });
-
-        if (object.decorations) {
-          object.showDecorations(false);
-        }
-      }
-    });
-
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -648,12 +604,12 @@ export default class Utilities implements OnDestroy {
 
     let showDecorations = false;
     if (obj.type === 'line') {
-      const isDimensionLine = obj.groupType === 'dimensionLine';
-      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
+      const isDimensionLine = obj.groupType === AnnotationGroupType.dimension;
+
+      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0 && !obj.isIsometric) {
         if (!obj.decorations) {
           const objectLengthFormatted = this.localizationUtilities.localizeNumber(obj.length);
-          const lengthText = !obj.isIsometric ? objectLengthFormatted : obj.isoText;
-          const lengthTextObj = this.decoration.drawLengthText(lengthText, { groupType: obj.groupType });
+          const lengthTextObj = this.decoration.drawLengthText(objectLengthFormatted, { groupType: obj.groupType });
           this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 

@@ -51,7 +51,7 @@ describe('Estimates Guard', () => {
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          redirectTo: 'estimates',
+          redirectTo: 'estimates-fake',
         },
       };
 
@@ -68,7 +68,7 @@ describe('Estimates Guard', () => {
       const expected$ = hot('d|', { d: 'test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates-fake' },
         },
       };
 
@@ -121,7 +121,7 @@ describe('Estimates Guard', () => {
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          redirectTo: 'estimates',
+          redirectTo: 'estimates-fake',
         },
       };
 
@@ -138,7 +138,7 @@ describe('Estimates Guard', () => {
       const expected$ = hot('d|', { d: 'test/test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimatesGuard: { redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates-fake' },
         },
       };
 

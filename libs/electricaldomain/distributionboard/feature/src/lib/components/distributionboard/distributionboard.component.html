@@ -1,34 +1,34 @@
-<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
     <div style="width:100%">
         <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-            <span class="common-toolbar-text">Distribution Board Settings</span>
+            <span class="common-toolbar-text">{{t('distributionboard.window.headerTitle')}}</span>
             <span class="common-toolbar-spacer"></span>
         </mat-toolbar>
     </div>
 
     <div class="common-contentarea" style="width:100%">
-        <mat-sidenav-container class="common-side-nav">
-            <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
+        <mat-sidenav-container class="side-nav">
+            <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav">
                 <mat-nav-list>
                     <mat-list-item routerLink="details" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Details
+                        {{t('distributionboard.navigation.details')}}
                     </mat-list-item>
                     <mat-list-item routerLink="boardloadingmethod" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Board Loading Method
-                    </mat-list-item>
-                    <mat-list-item routerLink="earthing" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
-                        Earthing
+                        {{t('distributionboard.navigation.boardLoadingMethod')}}
                     </mat-list-item>
                     <mat-list-item routerLink="incomerprotection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        Incomer Protection
+                        {{t('distributionboard.navigation.incomerProtection')}}
                     </mat-list-item>
                 </mat-nav-list>
             </mat-sidenav>
         </mat-sidenav-container>
+
+        <!-- Border -->
+        <div class="common-border"></div>
+
         <mat-sidenav-container class="common-nav-content-area" style="width:100%">
             <mat-sidenav-content opened="true" style="width:100%">
                 <router-outlet></router-outlet>
@@ -42,9 +42,9 @@
                 [disabled]="!(isApplyEnabled$ | async)">
                 <span *ngIf="(isApplying$ | async)">
                     <modus-spinner color="white" size=".5rem"></modus-spinner>
-                    &nbsp;Applying...
+                    &nbsp;{{t('distributionboard.window.applyingState')}}...
                 </span>
-                <span *ngIf="!(isApplying$ | async)">Apply</span>
+                <span *ngIf="!(isApplying$ | async)">{{t('distributionboard.window.applyBtn')}}</span>
             </button>
         </div>
     </div>

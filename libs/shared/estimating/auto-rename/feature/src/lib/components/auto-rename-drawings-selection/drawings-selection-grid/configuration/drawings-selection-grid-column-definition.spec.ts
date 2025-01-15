@@ -6,19 +6,18 @@ import { featureScopeName } from '../../../../transloco.scope';
 
 describe('DrawingsSelectionGridColumnDefinition', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        DrawingsSelectionGridColumnDefinition,
-      ],
+      providers: [DrawingsSelectionGridColumnDefinition],
     });
   });
 
@@ -55,9 +54,7 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
   describe('Display Current Drawing', () => {
     it(`should display 'current drawing' text for active drawing row`, () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs(`${featureScopeName}.autoRenameSelectDrawings.grid.currentDrawing`)
-        .and.returnValue('current drawing');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('current drawing');
       const definitions = TestBed.inject(DrawingsSelectionGridColumnDefinition);
 
       expect(definitions.isCurrentDrawing.customizeText({ value: true })).toEqual('current drawing');
@@ -65,9 +62,10 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
 
     it(`should display empty text for non active drawing row`, () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs(`${featureScopeName}.autoRenameSelectDrawings.grid.currentDrawing`)
-        .and.returnValue('current drawing');
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation(() => `${featureScopeName}.autoRenameSelectDrawings.grid.currentDrawing`)
+        .mockReturnValue('current drawing');
       const definitions = TestBed.inject(DrawingsSelectionGridColumnDefinition);
 
       expect(definitions.isCurrentDrawing.customizeText({ value: false })).toEqual('');

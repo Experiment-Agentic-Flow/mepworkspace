@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-civic-address/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-civic-address/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-civic-address/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-civic-address/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-civic-address"]
     }

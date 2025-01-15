@@ -1,17 +1,12 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import {
-  PresetList,
-  ProcurementProject,
-  ProductItem,
-  ProductTileType,
-  PurchaseList,
-  VirtualProduct,
-} from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
   selector: 'mep-product-tile',
@@ -19,11 +14,8 @@ import { filter } from 'rxjs/operators';
   styleUrl: './product-tile.component.scss',
 })
 export class ProductTileComponent implements OnInit, OnDestroy {
-  @Input() item: VirtualProduct;
+  @Input() item: ProductItem;
   @Input() type: string;
-  @Input() itemHeight: number;
-  @Input() position: string;
-  @Input() margin: number;
   @Input() cardView: boolean;
   @Input() mobileView: boolean;
   @Input() cardImageWrapperHeight: number;
@@ -35,6 +27,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
+    private quickListFacade: SxmobileQuickListFacade,
     private router: Router,
     private toastService: MepToastService
   ) {}
@@ -59,7 +52,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   handleProductsAddedToQuickList() {
-    combineLatest([this.projectsFacade.getQuickLists$, this.projectsFacade.selectedProject$])
+    combineLatest([this.quickListFacade.getQuickLists$, this.projectsFacade.selectedProject$])
       .pipe(
         filter(([quickLists, selectedProject]) => {
           return quickLists !== undefined && selectedProject !== undefined;
@@ -75,12 +68,12 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   addToQuickList(productItem) {
-    this.projectsFacade.addToQuickList(this.selectedProject?.id, productItem);
+    this.quickListFacade.addToQuickList(this.selectedProject?.id, productItem);
     this.toastService.success('Product was added to the Quick List successfully', null, 750);
   }
 
   removeFromQuickList(productItem) {
-    this.projectsFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
+    this.quickListFacade.removeFromQuickList(this.selectedProject?.id, productItem.id);
     this.toastService.success('Product was removed from Quick List successfully', null, 750);
   }
 
@@ -98,7 +91,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   }
 
   handleCounterChange(quantity: number, product: ProductItem) {
-    this.projectsFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
+    this.quickListFacade.changeProductQuantity(this.selectedProject?.id, product.id, quantity);
   }
 
   ngOnDestroy(): void {

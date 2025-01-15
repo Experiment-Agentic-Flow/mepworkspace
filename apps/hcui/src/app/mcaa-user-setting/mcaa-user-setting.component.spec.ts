@@ -1,21 +1,16 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { cold } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('McaaUserSettingComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
       declarations: [McaaUserSettingComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
@@ -28,11 +23,6 @@ describe('McaaUserSettingComponent', () => {
         {
           provide: McaaFacade,
           useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
-        },
-        {
-          provide: FeatureFlagsApi,
-          useFactory: () =>
-            MockService(FeatureFlagsApi, { featureMCAALabor$: EMPTY}),
         },
         {
           provide: ApplicationSettingsFacade,
@@ -95,106 +85,6 @@ describe('McaaUserSettingComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalled();
     expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
-  });
-
-  [
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: true,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: true,
-      selectedIndustries: [DiscriminatorIndustry.Mechanical],
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: true,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: true,
-      selectedIndustries: [],
-    },
-
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: [DiscriminatorIndustry.Electrical],
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: [DiscriminatorIndustry.Mechanical],
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: true,
-      industry: DiscriminatorIndustry.Electrical,
-      showMcaa: false,
-      selectedIndustries: [],
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: null,
-    },
-    {
-      featureMCAALabor: false,
-      industry: DiscriminatorIndustry.Mechanical,
-      showMcaa: false,
-      selectedIndustries: [],
-    },
-  ].forEach(({ featureMCAALabor, industry, showMcaa, selectedIndustries }) => {
-    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} 
-      and industry is ${industry}
-      and selectedIndustries is ${selectedIndustries}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.applicationSettings$ = cold('a', {
-        a: <any>{ industry: industry, selectedIndustries: selectedIndustries },
-      });
-
-      const fixture = TestBed.createComponent(McaaUserSettingComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.showMcaa$).toBeObservable(cold('a', { a: showMcaa }));
-    });
   });
 
   describe('ngOnDestroy', () => {

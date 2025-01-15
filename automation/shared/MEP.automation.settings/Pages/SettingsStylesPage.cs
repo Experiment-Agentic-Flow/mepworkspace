@@ -73,7 +73,7 @@ namespace MEP.automation.settings.Pages
     // IWebElement elements
     private IWebElement TransparencySlider => WebDriver.FindElement(_byTransparencySlider);
 
-    #region Methods   
+    #region Methods
 
     public void ClearEditStyleNameField() => ActionsHelper.Clear(_byStyleNameField);
 
@@ -102,7 +102,7 @@ namespace MEP.automation.settings.Pages
     public void ClickDuplicateStyleButton() => ActionsHelper.Click(_ByDuplicateStyleButton);
     public void ClickEditLcnStyle() => ActionsHelper.Click(_byEditLCNStyle);
 
-    public void ClickEditStyleButton() => ActionsHelper.SafeClick(_byEditStyleButton);
+    public void ClickEditStyleButton() => ActionsHelper.Click(_byEditStyleButton);
 
     public void ClickFirstRowInStylesList() => ActionsHelper.Click(_byStylesListRow, index: 0);
 
@@ -144,15 +144,15 @@ namespace MEP.automation.settings.Pages
 
     public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
 
-    public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.SafeClickOnEqualText(_byIndustryComboBox, industry);
+    public void ClickSpecificRecordIndustryDropdown(string industry) => ActionsHelper.ClickOnEqualText(_byIndustryComboBox, industry);
 
-    public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.SafeClickOnEqualText(_byLinePatternComboBox, linePattern);
+    public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
 
     //public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
 
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle)
     {
-      ActionsHelper.SafeClickOnEqualText(_byPointStyleComboBox, pointStyle);
+      ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
     }
 
     public bool IsDuplicatedCustomStyleVisible() => ActionsHelper.IsElementVisible(_byDuplicatedCustomStyle, 2000);

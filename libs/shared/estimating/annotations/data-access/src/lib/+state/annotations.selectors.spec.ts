@@ -55,8 +55,6 @@ describe('AnnotationsSelectors', () => {
           correlationId: '',
         },
         currentDrawingCompareMatrix: null,
-        isCloneAndUnlinkAnnotationsComplete: true,
-        isCloneAndUnlinkAnnotationsError: false,
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
@@ -354,21 +352,7 @@ describe('AnnotationsSelectors', () => {
       expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById);
     });
   });
-
-  describe('getIsCloneAndUnlinkAnnotationsComplete', () => {
-    it('should return isCloneAndUnlinkAnnotationsComplete value', () => {
-      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete(state);
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('getIsCloneAndUnlinkAnnotationsError', () => {
-    it('should return isCloneAndUnlinkAnnotationsError value', () => {
-      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsError(state);
-      expect(result).toBe(false);
-    });
-  });
-
+  
   describe('getIsAnnotationDetailsPanelPinned', () => {
     it('should return isAnnotationDetailsPanelPinned value', () => {
       const result = annotationsSelectors.getIsAnnotationDetailsPanelPinned(state);

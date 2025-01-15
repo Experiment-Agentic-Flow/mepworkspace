@@ -1,23 +1,21 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubaddgroupComponent } from './subaddgroup.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { NEVER, of } from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
   let fixture: ComponentFixture<SubaddgroupComponent>;
-  const closeoutFacadeStub = <any>{
-    sub$: of(),
-    savingSub$: of(false),
-    updateSub() {},
-    updateSubUsingLineItemData() {},
-    saveSub() {},
-    saveSubUsingLineItemData() {},
-  };
+  let closeoutFacadeStub: CloseoutFacade;
+  let estimateFacadeStub: HcuiEstimatesFacade;
 
   const dummyContractPayload: ContractPayloadModel = {
     id: null,
@@ -44,50 +42,34 @@ describe('SubaddgroupComponent', () => {
     groups: [dummySubContractorGroupSingle],
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
-  const dummyEstimate = <any>{
-    version: 1,
-  };
-
-  let estimateFacadeStub: HcuiEstimatesFacade;
-  estimateFacadeStub = <any>{
-    selectedEstimate$: of(dummyEstimate),
-  };
-
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [SubaddgroupComponent],
-        imports: [DevextremeTestDoublesModule, 
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-        ],
-        providers: [
-          SubaddgroupComponent,
-            { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
-        ],
-      }).compileComponents();
-    })
-  );
-
   beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.savingSub$ = of(false);
+    closeoutFacadeStub.sub$ = NEVER;
+    spyOnAllFunctions(closeoutFacadeStub);
+
+    estimateFacadeStub = MockService(HcuiEstimatesFacade);
+    estimateFacadeStub.selectedEstimate$ = NEVER;
+
+    TestBed.configureTestingModule({
+      declarations: [SubaddgroupComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        DevextremeTestDoublesModule
+      ],
+      providers: [
+        SubaddgroupComponent,
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SubaddgroupComponent);
     component = fixture.componentInstance;
@@ -133,11 +115,10 @@ describe('SubaddgroupComponent', () => {
       { estimateVersion: 2, expectedResponse: true },
     ].forEach((testCase) => {
       it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-        const testEstimate = <any>{
+        const testEstimate = {
           version: testCase.estimateVersion,
-        };
-        estimateFacade.selectedEstimate$ = of(testEstimate);
+        } as Estimate;
+        estimateFacadeStub.selectedEstimate$ = of(testEstimate);
 
         const fixture = TestBed.createComponent(SubaddgroupComponent);
         const component = fixture.componentInstance;
@@ -147,8 +128,7 @@ describe('SubaddgroupComponent', () => {
       });
 
       it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-        estimateFacade.selectedEstimate$ = of(undefined);
+        estimateFacadeStub.selectedEstimate$ = of(undefined);
 
         const fixture = TestBed.createComponent(SubaddgroupComponent);
         const component = fixture.componentInstance;
@@ -166,15 +146,13 @@ describe('SubaddgroupComponent', () => {
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.estimateId = '123';
       component.isV2Estimate = false;
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-      const saveSpy = spyOn(closeoutFacadeStub, 'saveSub');
 
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
       // Assert
-      expect(saveSpy).toHaveBeenCalledWith(expectedContractPayload);
+      expect(closeoutFacadeStub.saveSub).toHaveBeenCalledWith(expectedContractPayload);
     });
 
     it('should call saveSubUsingLineItemData for isV2Estimate=true ', () => {
@@ -183,23 +161,18 @@ describe('SubaddgroupComponent', () => {
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.estimateId = '123';
       component.isV2Estimate = true;
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-      const saveSpy = spyOn(closeoutFacadeStub, 'saveSubUsingLineItemData');
 
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
       // Assert
-      expect(saveSpy).toHaveBeenCalledWith(expectedContractPayload);
+      expect(closeoutFacadeStub.saveSubUsingLineItemData).toHaveBeenCalledWith(expectedContractPayload);
     });
 
     it('should NOT save if currently in the process of creating the contract model', () => {
       // Arrange
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
       closeoutFacadeStub.savingSub$ = of(true);
-      const saveSpy = spyOn(closeoutFacadeStub, 'saveSub');
-
       fixture = TestBed.createComponent(SubaddgroupComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -212,7 +185,7 @@ describe('SubaddgroupComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(saveSpy).not.toHaveBeenCalled();
+      expect(closeoutFacadeStub.saveSub).not.toHaveBeenCalled();
     });
 
     it('should NOT save if the contract model Id is set', () => {
@@ -220,15 +193,13 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-      const saveSpy = spyOn(closeoutFacadeStub, 'saveSub');
 
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
       // Assert
-      expect(saveSpy).not.toHaveBeenCalled();
+      expect(closeoutFacadeStub.saveSub).not.toHaveBeenCalled();
     });
 
     it('should call updateSub from CloseoutFacade for v1 estimates', () => {
@@ -237,15 +208,13 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-      const updateSpy = spyOn(closeoutFacadeStub, 'updateSub');
 
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
       // Assert
-      expect(updateSpy).toHaveBeenCalledWith(dummySubContractorGroupSingle);
+      expect(closeoutFacadeStub.updateSub).toHaveBeenCalledWith(dummySubContractorGroupSingle);
     });
 
     it('should call updateSubUsingLineItemData from CloseoutFacade for v2 estimates', () => {
@@ -255,15 +224,13 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-      const updateSpy = spyOn(closeoutFacadeStub, 'updateSubUsingLineItemData');
 
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
       // Assert
-      expect(updateSpy).toHaveBeenCalledWith(dummySubContractorGroupSingle, '123');
+      expect(closeoutFacadeStub.updateSubUsingLineItemData).toHaveBeenCalledWith(dummySubContractorGroupSingle, '123');
     });
 
     it('should NOT update if the contract payload model has no Id', () => {
@@ -272,26 +239,25 @@ describe('SubaddgroupComponent', () => {
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.isV2Estimate = false;
-      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-      const updateSpy = spyOn(closeoutFacadeStub, 'updateSub');
 
       // Act
       component.addSubContractorGroupClick();
       fixture.detectChanges();
 
       // Assert
-      expect(updateSpy).not.toHaveBeenCalled();
+      expect(closeoutFacadeStub.updateSub).not.toHaveBeenCalled();
     });
   });
 
   it('should translate Add Group title when SubAddGroup component is created', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    const spy = spyOn(translocoService, 'translate');
+    const spy = jest.spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(SubaddgroupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledWith('closeout.subcontractorsTab.addGroup');
   });
 });

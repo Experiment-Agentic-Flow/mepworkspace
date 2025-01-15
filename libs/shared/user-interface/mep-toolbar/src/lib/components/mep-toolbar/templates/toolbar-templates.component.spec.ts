@@ -1,4 +1,4 @@
-import { Component, EventEmitter, ViewChild } from '@angular/core';
+import { Component, EventEmitter, signal, ViewChild } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxToolbarModule } from 'devextreme-angular';
 import { of } from 'rxjs';
@@ -29,22 +29,24 @@ describe('ToolbarTemplatesComponent', () => {
   let fixture: ComponentFixture<WrapperComponent>;
   let component: WrapperComponent;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxToolbarModule, DevextremeTestDoublesModule, RouterTestingModule.withRoutes([]), 
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        DxToolbarModule,
+        DevextremeTestDoublesModule,
+        RouterTestingModule.withRoutes([]),
         MockModule(AngularSvgIconModule),
-          TranslocoTestingModule.forRoot({
-            translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
-            }
-          })
-        ],
-        declarations: [ToolbarTemplatesComponent, WrapperComponent],
-      }).compileComponents();
-    })
-  );
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      declarations: [ToolbarTemplatesComponent, WrapperComponent],
+    }).compileComponents();
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -152,7 +154,7 @@ describe('ToolbarTemplatesComponent', () => {
         const toolbarItem = {
           id: testCase.buttonId,
           template: testCase.buttonTemplate,
-          itemClicked: jasmine.createSpy('itemClicked'),
+          itemClicked: jest.fn(),
           hideItem$: of(false),
         };
         component.toolbarItems = [toolbarItem];
@@ -218,7 +220,7 @@ describe('ToolbarTemplatesComponent', () => {
 
       const toolbarItem = {
         template: 'dropDownButtonAction',
-        items: [{ id: 'test_item', itemClicked: jasmine.createSpy('itemClicked') }],
+        items: [{ id: 'test_item', itemClicked: jest.fn() }],
       };
       component.toolbarItems = [toolbarItem];
 
@@ -264,7 +266,9 @@ describe('ToolbarTemplatesComponent', () => {
         component.toolbarItems = [customImageButton];
         fixture.detectChanges();
 
-        const buttonImage = fixture.debugElement.nativeElement.querySelector('#imageButtonId svg-icon') as HTMLImageElement;
+        const buttonImage = fixture.debugElement.nativeElement.querySelector(
+          '#imageButtonId svg-icon'
+        ) as HTMLImageElement;
         expect(buttonImage.getAttribute('ng-reflect-src')).toContain('button-image.svg');
       });
 
@@ -290,7 +294,7 @@ describe('ToolbarTemplatesComponent', () => {
         fixture.detectChanges();
 
         const button = fixture.debugElement.nativeElement.querySelector('#textButtonId') as HTMLButtonElement;
-        expect(button.innerText).toEqual('button-text');
+        expect(button.textContent.trim()).toEqual('button-text');
       });
 
       it('should style the button for displaying text', () => {
@@ -367,7 +371,7 @@ describe('ToolbarTemplatesComponent', () => {
       it('should style the popup so that the embedded template will take up 100% of the popup', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
 
-        const popupWrapperEl = { style: { padding: '16' } }
+        const popupWrapperEl = { style: { padding: '16' } };
         const popupContentEl = { style: { padding: '16' } };
         const args = {
           component: {
@@ -397,7 +401,8 @@ describe('ToolbarTemplatesComponent', () => {
         fixture.detectChanges();
 
         const targetComponent = fixture.componentInstance.targetComponent;
-        targetComponent.onActionPopupHidden();
+        const isPopupVisible = signal(false);
+        targetComponent.onActionPopupHidden({ isPopupVisible: isPopupVisible });
         fixture.detectChanges();
 
         expect(targetComponent.activeItemId).toBeUndefined();
@@ -418,7 +423,7 @@ describe('ToolbarTemplatesComponent', () => {
         const buttonTooltip = fixture.debugElement.nativeElement.querySelector(
           '#tooltip_customButtonId'
         ) as HTMLElement;
-        expect(buttonTooltip.innerText).toEqual('tooltip-text');
+        expect(buttonTooltip.textContent).toEqual('tooltip-text');
       });
 
       it('should display the tooltip text specified as an observable', () => {
@@ -428,7 +433,7 @@ describe('ToolbarTemplatesComponent', () => {
         const buttonTooltip = fixture.debugElement.nativeElement.querySelector(
           '#tooltip_customButtonId'
         ) as HTMLElement;
-        expect(buttonTooltip.innerText).toEqual('tooltip-text');
+        expect(buttonTooltip.textContent).toEqual('tooltip-text');
       });
 
       it('should display the tooltip text the first time its hovered over', () => {

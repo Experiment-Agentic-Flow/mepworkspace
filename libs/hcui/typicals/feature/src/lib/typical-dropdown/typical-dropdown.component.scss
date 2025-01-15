@@ -18,6 +18,20 @@
     overflow-y:auto;
   }
 
+  ::ng-deep .dx-scrollable-container {
+    max-height: 152px;
+
+    .dx-scrollbar-vertical.dx-scrollbar-hoverable {
+      &.dx-scrollable-scrollbar-active,
+       &.dx-state-hover {
+        &,
+        & .dx-scrollable-scroll {
+          width: 8px !important;
+        }
+      }
+    }
+  }
+  
   &::-webkit-scrollbar {
     width: 5px;
   }

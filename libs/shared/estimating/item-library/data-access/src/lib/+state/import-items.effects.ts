@@ -47,7 +47,6 @@ export const ngrxSignalr = {
 
 @Injectable()
 export class ImportItemsEffects {
-
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
@@ -61,18 +60,16 @@ export class ImportItemsEffects {
       ofType(ImportItemsActions.importCancelRequested),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       switchMap(([_, selectedFile]) => {
-        if(selectedFile.id)
-        {
+        if (selectedFile.id) {
           return this.importItemsService.cancelImport(selectedFile.id).pipe(
-            map(_ => {
+            map((_) => {
               return ImportItemsActions.importCancelSuccess({ importRequestId: selectedFile.id });
             }),
             catchError(() => {
               return of(ImportItemsActions.importCancelFailed({ importRequestId: selectedFile.id }));
             })
           );
-        }
-        else {
+        } else {
           return of(ImportItemsActions.importCancelSuccess({}));
         }
       })
@@ -112,14 +109,18 @@ export class ImportItemsEffects {
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onStatusUpdated$ = hub.on('statusUpdated').pipe(
-          map((status) => {
-            switch (status) {
+          map((importStatus: any) => {
+            switch (importStatus.status) {
               case ImportItemsStatus.awaitingFileUpload:
                 return ImportItemsActions.awaitingFileUpload();
               case ImportItemsStatus.fileUploadCompleted:
                 return ImportItemsActions.fileUploadCompleted();
               case ImportItemsStatus.fileExtractionInProgress:
                 return ImportItemsActions.fileExtractionInProgress();
+              case ImportItemsStatus.collectionExtractionInProgress:
+                return ImportItemsActions.collectionExtractionInProgress({
+                  estimatedTimeRemaining: importStatus.estimatedTimeRemaining,
+                });
               case ImportItemsStatus.collectionExtracted:
                 return ImportItemsActions.collectionExtracted();
               case ImportItemsStatus.fileExtractionCompleted:
@@ -147,7 +148,7 @@ export class ImportItemsEffects {
           catchError(() => {
             // Handle failure to start hub before stop was called
             return of({ type: 'NO_ACTION' });
-          }),
+          })
         );
 
         return merge(onStatusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
@@ -182,7 +183,7 @@ export class ImportItemsEffects {
             return of(ImportItemsActions.startImportFailed());
           }),
           takeUntil(this.actions$.pipe(ofType(ImportItemsActions.importCancelRequested)))
-        )
+        );
       })
     )
   );
@@ -226,13 +227,12 @@ export class ImportItemsEffects {
           catchError((_) => {
             return of(ImportItemsActions.fileUploadFailed());
           }),
-          takeUntil( // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
-            this.actions$.pipe(
-              ofType(ImportItemsActions.importCancelRequested, ImportItemsActions.fileUploadCancelled)
-            )
+          takeUntil(
+            // terminate stream on cancel action receieved, which in turn unsubscribes and causes abort.
+            this.actions$.pipe(ofType(ImportItemsActions.importCancelRequested, ImportItemsActions.fileUploadCancelled))
           )
-        )
-      }),
+        );
+      })
     )
   );
 

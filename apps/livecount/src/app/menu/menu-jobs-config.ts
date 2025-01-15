@@ -28,7 +28,7 @@ export class MenuJobsConfig {
       this.featureFlagsApi.featureFlagData$.pipe(take(1)),
       this.estimatesFacade.selectedEstimateId$.pipe(take(1)),
       this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
-      this.allJobsService.allJobsMenu$.pipe(take(1)),
+      this.allJobsService.allJobsMenu$,
     ]).pipe(
       map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled, allJobsMenu]) => {
         const is3DQuantityTakeoffEnabled = featureFlagData?.LC_3dQuantityTakeoff;

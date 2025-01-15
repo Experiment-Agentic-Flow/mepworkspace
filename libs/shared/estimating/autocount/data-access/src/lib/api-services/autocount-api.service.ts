@@ -30,6 +30,10 @@ export class AutocountApiService implements AutocountApi {
     this.autocountFacade.toggleAddingMissedSymbols();
   }
 
+  toggleListingResults() {
+    this.autocountFacade.toggleListingResults();
+  }
+
   pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
     this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
   }

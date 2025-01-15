@@ -5,6 +5,7 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
@@ -15,6 +16,7 @@ export class Vendorweb3dSearchFacade {
   gridColumnCount$ = this.store.select(searchQuery.getGridColumnCount);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
+  selectProductsWithFiles$ = this.store.select(searchQuery.getSelectProductsWithFiles);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -37,11 +39,15 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
   }
 
+  clearSelectedSchedule(): void {
+    this.store.dispatch(SearchActions.clearSelectedSchedule());
+  }
+
   loadProducts(mode: string, searchWords: string, pageSize: number, pageNumber: number, filters?: FilterParam[]) {
     this.store.dispatch(SearchActions.loadProducts({ mode, searchWords, pageSize, pageNumber, filters }));
   }
 
-  clearSearchResults() {
+  clearSearchResults(): void {
     this.store.dispatch(SearchActions.clearSearchResults());
   }
 
@@ -53,7 +59,15 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
-  loadFilters(): void {
-    this.store.dispatch(SearchActions.loadFiltersData());
+  selectProductsWithFiles(productFiles: Product[]): void {
+    this.store.dispatch(SearchActions.selectProductsWithFiles({ productFiles }));
+  }
+
+  clearSelectedProductsWithFiles(): void {
+    this.store.dispatch(SearchActions.clearSelectedProductsWithFiles());
+  }
+
+  removeSelectedProductsWithFiles(productIds: number[]): void {
+    this.store.dispatch(SearchActions.removeSelectedProductsWithFiles({ productIds }));
   }
 }

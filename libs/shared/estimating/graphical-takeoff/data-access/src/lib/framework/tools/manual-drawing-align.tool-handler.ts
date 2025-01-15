@@ -1,14 +1,12 @@
 import { Injectable } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricManualDrawingAlignPoint,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import CallbackInvoker from '../core/callback-invoker';
+import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
@@ -18,6 +16,7 @@ import { CanvasToolHandler } from './tool.handler';
 })
 export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
   constructor(
+    private dataSerializer: DataSerializer,
     private objectFactory: ObjectFactory,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
@@ -53,21 +52,19 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
         this.canvas.add(point);
         pointsForThisStep.push(point);
 
-        // setting active run to the current points on the current manual align step, so ActiveRun.run.length can be used on undo
-        ActiveRun.run = pointsForThisStep;
-
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-          manualAlignStep: ActiveCanvas.manualAlignStep,
-          currentRun: ActiveRun.run,
-        });
+        // setting active run to the current points on the current manual align step, so active run can be used on undo
+        const serializesObjects = this.dataSerializer.serializeAllObjects(pointsForThisStep);
+        this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
         this.canvas.requestRenderAll();
       });
     }
   }
 
-  private getPointsInCurrentManualAlignStep() {
+  private getPointsInCurrentManualAlignStep(): FabricManualDrawingAlignPoint[] {
     const currentPoints = this.canvas.getObjects();
-    return currentPoints.filter((point) => point.name === ActiveCanvas.manualAlignStep);
+    return currentPoints.filter(
+      (point) => point.name === ActiveCanvas.manualAlignStep
+    ) as FabricManualDrawingAlignPoint[];
   }
 
   isActive(): boolean {
@@ -92,12 +89,9 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
       this.canvas.remove(lastPoint);
       ObjectUtils.destroy(lastPoint);
       this.canvas.requestRenderAll();
-      ActiveRun.run = pointsForThisStep;
 
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        manualAlignStep: ActiveCanvas.manualAlignStep,
-        currentRun: ActiveRun.run,
-      });
+      const serializesObjects = this.dataSerializer.serializeAllObjects(pointsForThisStep);
+      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
     }
   }
 
@@ -110,7 +104,6 @@ export class ManualDrawingAlignToolHandler extends CanvasToolHandler {
     };
 
     this.resetToolState();
-    ActiveRun.run.length = 0;
 
     return data;
   }

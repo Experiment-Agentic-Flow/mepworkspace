@@ -1,19 +1,4 @@
 {
-  "tasksRunnerOptions": {
-    "default": {
-      "options": {
-        "cacheableOperations": ["build", "lint", "test"],
-        "cacheDirectory": "tmp/nx",
-        "parallel": 1
-      }
-    },
-    "cicd": {
-      "options": {
-        "cacheableOperations": ["build", "lint", "test"],
-        "cacheDirectory": "/tmp/nx"
-      }
-    }
-  },
   "cli": {
     "cache": {
       "enabled": true,

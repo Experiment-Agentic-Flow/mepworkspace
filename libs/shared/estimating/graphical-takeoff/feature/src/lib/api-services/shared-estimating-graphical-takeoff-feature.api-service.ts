@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 
 /**
  * Implements the `SharedEstimatingGraphicalTakeoffFeatureApi` interface that provides access to shared graphical takeoff related state

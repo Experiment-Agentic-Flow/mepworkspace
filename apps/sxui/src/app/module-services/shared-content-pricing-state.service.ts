@@ -42,7 +42,5 @@ export class SharedContentPricingStateService extends StateService {
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
-
-    this.isAlternatesVisible$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }

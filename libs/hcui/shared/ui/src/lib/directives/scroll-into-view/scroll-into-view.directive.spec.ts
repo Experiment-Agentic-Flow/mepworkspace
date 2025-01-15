@@ -9,7 +9,7 @@ describe('ScrollIntoViewDirective', () => {
   it('should scroll to the active element', () => {
     const element = <any>{
       nativeElement: {
-        scrollIntoView: jasmine.createSpy('scrollIntoView'),
+        scrollIntoView: jest.fn().mockName('scrollIntoView'),
       },
     };
     const directive = new ScrollIntoViewDirective(element);
@@ -21,7 +21,7 @@ describe('ScrollIntoViewDirective', () => {
   it('should NOT scroll non-active elements into view', () => {
     const element = <any>{
       nativeElement: {
-        scrollIntoView: jasmine.createSpy('scrollIntoView'),
+        scrollIntoView: jest.fn().mockName('scrollIntoView'),
       },
     };
     const directive = new ScrollIntoViewDirective(element);

@@ -114,7 +114,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should emit closeAssemblyItemSearch', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component.closeAssemblyItemSearch, 'emit');
+      jest.spyOn(component.closeAssemblyItemSearch, 'emit').mockImplementation();
 
       component.onCloseAssemblyItemSearch();
 
@@ -188,7 +188,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should call onCloseAssemblyItemSearch if the mouse event current target is equal to the target', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'onCloseAssemblyItemSearch');
+      jest.spyOn(component, 'onCloseAssemblyItemSearch').mockImplementation();
 
       component.clickOnOutsideOfSliderPanel(<any>{ currentTarget: 1, target: 1 });
 
@@ -198,7 +198,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should not call onCloseAssemblyItemSearch if the mouse event current target is not equal to the target', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'onCloseAssemblyItemSearch');
+      jest.spyOn(component, 'onCloseAssemblyItemSearch').mockImplementation();
 
       component.clickOnOutsideOfSliderPanel(<any>{ currentTarget: 1, target: 2 });
 
@@ -209,21 +209,23 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   describe('addCustomItemToAssembly', () => {
     it('should add custom item, show a succesful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
+      const successSpy = jest.spyOn(toastService, 'success').mockImplementation();
       const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       component.selectedCustomItems.push(<any>{ itemId: 'abc' });
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'customItemAdded');
+      jest.spyOn(itemsFacade, 'customItemAdded').mockImplementation();
 
       const mapper = TestBed.inject(AssemblyMapperService);
-      spyOn(mapper, 'mapLineItemToAssemblyItem').and.returnValue({ id: '1' } as any);
+      jest.spyOn(mapper, 'mapLineItemToAssemblyItem').mockReturnValue({ id: '1' } as any);
 
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
-      spyOn(component.shouldDeselectRow, 'next');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
+          return 'Successfully added item to the assembly';
+      });
+
+      jest.spyOn(component.shouldDeselectRow, 'next').mockImplementation();
 
       component.addCustomItemToAssembly();
 
@@ -234,21 +236,24 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
     it('should add custom item', () => {
       const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
+      const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       component.selectedCustomItems.push(<any>{ itemId: 'abc' });
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'customItemAdded');
+      jest.spyOn(itemsFacade, 'customItemAdded').mockImplementation();
 
       const mapper = TestBed.inject(AssemblyMapperService);
-      spyOn(mapper, 'mapLineItemToAssemblyItem').and.returnValue({ id: '1' } as any);
+      jest.spyOn(mapper, 'mapLineItemToAssemblyItem').mockReturnValue({ id: '1' } as any);
 
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
-      spyOn(component.shouldDeselectRow, 'next');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess') {
+          return 'Successfully added item to the assembly';
+        }
+      });
+
+      jest.spyOn(component.shouldDeselectRow, 'next').mockImplementation();
 
       component.addCustomItemToAssembly();
 
@@ -261,13 +266,13 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   describe('onLibraryContentSearchReady', () => {
     it('should add library item to the assembly, show a succesful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
+      const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'libraryItemAdded');
+      jest.spyOn(itemsFacade, 'libraryItemAdded').mockImplementation();
       const contentSearchOptions = <any>{
         api: <any>{
           events: <any>{
@@ -276,10 +281,13 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           clearSelectedResults() {},
         },
       };
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
-      spyOn(contentSearchOptions.api, 'clearSelectedResults');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess') {
+          return 'Successfully added item to the assembly';
+        }
+      });
+
+      jest.spyOn(contentSearchOptions.api, 'clearSelectedResults').mockImplementation();
       component.onLibraryContentSearchReady(contentSearchOptions);
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
@@ -289,13 +297,13 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
     it('should add library item to the assembly', () => {
       const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
+      const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'libraryItemAdded');
+      jest.spyOn(itemsFacade, 'libraryItemAdded').mockImplementation();
       const contentSearchOptions = <any>{
         api: <any>{
           events: <any>{
@@ -304,10 +312,13 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           clearSelectedResults() {},
         },
       };
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
-      spyOn(contentSearchOptions.api, 'clearSelectedResults');
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess') {
+          return 'Successfully added item to the assembly';
+        }
+      });
+
+      jest.spyOn(contentSearchOptions.api, 'clearSelectedResults').mockImplementation();
       component.onLibraryContentSearchReady(contentSearchOptions);
 
       expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
@@ -319,10 +330,10 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
   describe('onFavoritesContentSearchReady', () => {
     it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result', () => {
       const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
+      const successSpy = jest.spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
       const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'favoriteItemAdded');
+      jest.spyOn(itemsFacade, 'favoriteItemAdded').mockImplementation();
 
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
@@ -335,10 +346,14 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
           clearSelectedResults() {},
         },
       };
-      spyOn(contentSearchOptions.api, 'clearSelectedResults');
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
+      jest.spyOn(contentSearchOptions.api, 'clearSelectedResults').mockImplementation();
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((key)=>{
+          if(key === 'assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess'){
+            return 'Successfully added item to the assembly';
+          }
+        })
 
       component.onFavoritesContentSearchReady(contentSearchOptions);
 
@@ -364,7 +379,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       const component = fixture.componentInstance;
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
 
       fixture.detectChanges();
 
@@ -408,7 +423,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
     it("should close slider panel when slider panel's close icon clicked", () => {
       const component = fixture.componentInstance;
-      spyOn(component.closeAssemblyItemSearch, 'emit');
+      jest.spyOn(component.closeAssemblyItemSearch, 'emit').mockImplementation();
 
       sliderPanelComponent.close.emit();
 
@@ -420,7 +435,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should close the slider panel if user click outside of slider panel', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit');
+      jest.spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit').mockImplementation();
 
       const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.assembly-item-search-container'))
         .nativeElement as HTMLDivElement;
@@ -432,7 +447,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     it('should not close the slider panel if user click inside of slider panel', () => {
       const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
       fixture.detectChanges();
-      spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit');
+      jest.spyOn(fixture.componentInstance.closeAssemblyItemSearch, 'emit').mockImplementation();
 
       const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
       sliderPanelComponent.click();
