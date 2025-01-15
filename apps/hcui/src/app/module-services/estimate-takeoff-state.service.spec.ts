@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import {
   Catalog,
   ContentProvider,
-  Discriminator,
   DiscriminatorIndustry,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
@@ -11,7 +10,6 @@ import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -692,18 +690,6 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(quantities);
-  });
-
-  it('should return featureRecommendedTakeoff$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevRecommendedTakeoff$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.featureRecommendedTakeoff$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should return isTypicalsEnabled$ from LicenseFacade', () => {
