@@ -242,7 +242,12 @@
     "beAwareOnlyProjectsSharedAreVisible": "Please be aware that only the projects you have either created yourself or those shared with you will be visible.",
     "cancel": "Cancel",
     "selectProject": "Select Project",
-    "searchTextForExistingProjects": "Search"
+    "searchTextForExistingProjects": "Search",
+    "projectUnavailable": {
+      "title": "Project Unavailable",
+      "message": "The project of this job is no longer available because it has been deleted in Trimble Connect.<br><br>You can <b>move this job to another project</b> by editing the job.",
+      "okButtonMessage": "OK, I understand"
+    }
   },
   "calendar": {
     "today": "Today"

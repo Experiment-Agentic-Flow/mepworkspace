@@ -1,5 +1,5 @@
-import { Menu } from '@grapecity/wijmo.input';
-import { CellType, HitTestInfo } from '@grapecity/wijmo.grid';
+import { Menu } from '@mescius/wijmo.input';
+import { CellType, HitTestInfo } from '@mescius/wijmo.grid';
 import { UiCommand } from '../../ui-commands/ui-command';
 import { CommandRouter } from 'libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router';
 import { CommandInfo } from 'libs/ecui/ui-common/src/lib/components/ui-commands/services/command-info';

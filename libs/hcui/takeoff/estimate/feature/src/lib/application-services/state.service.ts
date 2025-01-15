@@ -28,12 +28,9 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract selectedDrawing$: Observable<Drawing>;
-  abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  abstract isAutomaticFittingsEnabled$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;
-  abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract isUnlinkedSuccessfully$: Observable<boolean>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
@@ -46,10 +43,8 @@ export abstract class StateService {
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
-  abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
-  abstract featureRecommendedTakeoff$: Observable<boolean>;
 
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);

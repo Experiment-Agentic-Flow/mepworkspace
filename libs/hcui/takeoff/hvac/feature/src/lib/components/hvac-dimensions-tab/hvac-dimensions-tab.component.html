@@ -1,5 +1,5 @@
 <div class="top-spacing theme-form-group" *transloco="let t; read: 'hvacTakeoffFeature.dimensionsComponent'">
-  <div *ngIf="!(isDynamicFormsEnabled$ | async)" id="hvacDimensions">
+  <div *ngIf="!(isDynamicFormsEnabled())" id="hvacDimensions">
     <label class="header-text" [class.theme-input-required-asterisk]="isRequired" data-test-label="hvacDimensions">
       {{ t('dimensions') }}
     </label>
@@ -47,5 +47,5 @@
     </form>
   </div>
 
-  <mep-dynamic-form id="hvacDynamicForm" *ngIf="isDynamicFormsEnabled$ | async" [form]="takeoffForm" [fields]="dynamicFormfields"></mep-dynamic-form>
+  <mep-dynamic-form id="hvacDynamicForm" *ngIf="isDynamicFormsEnabled()" [form]="takeoffForm" [fields]="dynamicFormfields"></mep-dynamic-form>
 </div>
