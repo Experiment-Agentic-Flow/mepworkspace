@@ -18,7 +18,6 @@
   display: inline-block;
   max-width: 340px;
   overflow: hidden;
-  line-height: 27px;
-  height: 27px;
+  padding-top: $spacing-01;
   text-overflow: ellipsis;
 }
