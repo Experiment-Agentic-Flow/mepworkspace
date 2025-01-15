@@ -110,6 +110,7 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemExpanded(event: ItemExpandedEvent): void {
+    event.itemElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     event.itemElement.classList.add('bold');
   }
 
