@@ -12,9 +12,6 @@ export abstract class FeatureFlagsApi {
 
   isNALicenseFlag$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  featureDevRecommendedTakeoff$: Observable<boolean>;
-  featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
-  featureCalculationsStateMachine$: Observable<boolean>;
 
   featureDevTypicals$: Observable<boolean>;
 

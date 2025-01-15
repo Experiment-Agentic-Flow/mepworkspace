@@ -25,6 +25,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
   ];
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -64,7 +65,7 @@ describe('DistributorStockPriceCellTemplateComponent', () => {
       it('should show correct name based on distributor stock', () => {
         const translocoService = TestBed.inject(TranslocoService);
 
-        spyOn(translocoService, 'translate').and.returnValues(testCase.name);
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.name);
 
         const fixture = TestBed.createComponent(DistributorStockCellTemplateComponent);
         const distributorStockName = fixture.componentInstance.getDistributorStockName(testCase.id, distributors);

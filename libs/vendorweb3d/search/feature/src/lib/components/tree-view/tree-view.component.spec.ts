@@ -46,6 +46,7 @@ describe('TreeViewComponent', () => {
       selectSchedule$: of({}),
       setSearchBreadcrumbs: jest.fn(),
       resetToggleTreeView: jest.fn(),
+      clearSelectedProductsWithFiles: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -164,6 +165,7 @@ describe('TreeViewComponent', () => {
   });
 
   it('should add bold class on item expanded', () => {
+    window.HTMLElement.prototype.scrollIntoView = function () {};
     const event: Partial<ItemExpandedEvent> = {
       itemElement: document.createElement('div'),
     };
@@ -213,6 +215,7 @@ describe('TreeViewComponent', () => {
     component.previousNodeSelected = null;
     component.onItemClick(event as ItemClickEvent);
     expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'testSchedulePath');
+    expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
   });
 
   it('should exist node previousNodeSelected', () => {
