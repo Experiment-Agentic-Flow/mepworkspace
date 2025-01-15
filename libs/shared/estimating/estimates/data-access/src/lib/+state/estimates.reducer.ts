@@ -14,7 +14,9 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 /**
  *  see: https://github.com/btroncone/ngrx-store-localstorage?tab=readme-ov-file#target-depth-configuration
  */
-export const ESTIMATES_LOCAL_STORAGE_SYNC_KEYS = {
+export const ESTIMATES_LOCAL_STORAGE_SYNC_KEYS: {
+  [ESTIMATES_FEATURE_KEY]: (keyof EstimatesState)[];
+} = {
   [ESTIMATES_FEATURE_KEY]: ['selectedEstimate', 'selectedSubJob', 'loaded'],
 };
 

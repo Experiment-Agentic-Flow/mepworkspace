@@ -1,7 +1,7 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
-<div class="requisitions-page-container">
+<div class="page-container">
   <div class="d-flex justify-content-between quick-list-header">
-    <h1 class="page-title">Requisitions</h1>
+    <h4 class="page-title">Requisitions</h4>
   </div>
   <div class="requisition-tabs-container position-relative">
     <div class="nav nav-tabs">
@@ -22,7 +22,7 @@
         >
 
           <ng-template #bodyTemplate>
-            <div class="custom-card-body box-shadow-none" (mousedown)="onItemClick(requisition?.id)">
+            <div class="custom-card-body" (mousedown)="onItemClick(requisition?.id)">
               <div class="d-flex flex-row justify-content-between">
                 <div class="flex-column w-100">
                   <div class="item-top-info d-flex justify-content-between ">

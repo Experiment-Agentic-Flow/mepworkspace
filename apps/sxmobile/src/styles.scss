@@ -168,48 +168,6 @@ body {
   }
 }
 
-//custom card styles, to be applied through the app
-.mep-card {
-  width: 100% !important;
-  border-radius: 8px !important;
-  height: initial !important;
-  background: #fff;
-  box-shadow: 0 0 2px 0 rgba(54, 53, 69, 0.3);
-}
-
-.non-body {
-  height: initial !important;
-}
-
-.custom-card-body {
-  padding: 16px 8px 16px 16px;
-
-  .item-name {
-    word-break: break-word;
-  }
-}
-
-.custom-card-footer {
-  border-top: 1px solid #e0e1e9;
-  padding: 12px 16px;
-}
-
-.item-description {
-  font-size: 14px;
-  line-height: 24px;
-  color: #6a6e79;
-
-  &-value {
-    padding-left: 5px;
-  }
-
-  &-divider {
-    font-weight: 500;
-    font-size: 18px;
-    padding: 0 10px;
-  }
-}
-
 ng-select#deliverTo {
   .ng-select-container.ng-has-value {
     &:before {
@@ -280,4 +238,3 @@ button#userSettings {
         flex: none;
     }
  }
-

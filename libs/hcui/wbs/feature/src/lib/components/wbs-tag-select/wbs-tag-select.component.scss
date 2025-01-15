@@ -3,5 +3,21 @@
 :host ::ng-deep {
   .ng-select-container {
     margin-bottom: 14px;
-  }  
+  }
+
+  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+    background-color: $col_blue_pale ;
+  }
+}
+
+.preserve-whitespace {
+  white-space: pre;
+}
+
+.tag-name {
+  display: inline-block;
+  max-width: 340px;
+  overflow: hidden;
+  padding-top: $spacing-01;
+  text-overflow: ellipsis;
 }

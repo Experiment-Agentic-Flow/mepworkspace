@@ -33,9 +33,9 @@ export class FormulaEngineService {
     return this.client.post<{ [id: string]: CompiledFormulaResult }>(`${this.apiUri}/FormulaEvaluate/validateformulas`, data, { headers: this.getHeaders });
   }
 
-  getHealth(): Observable<{version: string}> {
+  getHealth(): Observable<{buildVersion: string}> {
     const data = {};
-    return this.client.post<{version: string}>(`${this.apiUri}/FormulaEvaluate/gethealth`, data, { headers: this.getHeaders });
+    return this.client.post<{buildVersion: string}>(`${this.apiUri}/connected/ping`, data, { headers: this.getHeaders });
   }
 
   getUnitOfMeasures(): Observable<UnitDto[]> {

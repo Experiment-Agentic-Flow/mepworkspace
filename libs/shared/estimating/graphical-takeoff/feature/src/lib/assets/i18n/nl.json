@@ -20,7 +20,8 @@
       "labelUS": "Afstand in voet",
       "labelMetric": "Afstand in meters",
       "placeholder": "Afstand invoeren",
-      "setScale": "Schaal instellen "
+      "setScale": "Schaal instellen ",
+      "clear": "Wissen"
     }
   },
   "linkedView": {

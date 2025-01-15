@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
-  CANVAS_CALLBACK_NAME,
+  CanvasTooltipInfo,
   DecorationSpecialTypes,
   FabricObject,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import CallbackInvoker from '../core/callback-invoker';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +30,8 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
-      let tooltipInfo = {};
+      let tooltipInfo: CanvasTooltipInfo = null;
+
       if (
         (target?.selectable && target.supportHover) ||
         (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover) ||
@@ -39,13 +39,15 @@ export class CursorEventsProcessor {
       ) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
-          object: target,
           display: true,
+          groupType: target.groupType,
           coords,
+          linkedView: target.linkedView,
+          multiDrawingLink: target.multiDrawingLink,
         };
       }
 
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.displayTooltipCallBack, { tooltipInfo });
+      this.sharedGraphicalTakeoffFacade.displayCanvasTooltip(tooltipInfo);
     }
   }
 

@@ -36,7 +36,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@grapecity/wijmo.input';
+import { Menu } from '@mescius/wijmo.input';
 import {
   WbsDto,
   WbsTypeClients,
@@ -647,7 +647,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       (health) => {
         // this is just here so we can look at the net traffic and verify
         // these services are the right version
-        console.log(`formulaEngineService health: v${health.version}`);
+        console.log(`formulaEngineService health: v${health.buildVersion}`);
       } /*, Ditto
       (error) => {
         console.log("formulaEngineService health ERROR: " + JSON.stringify(error));

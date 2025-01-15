@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
+import { MemoizedSelector, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import * as LivecountJobsActions from './jobs.actions';
 import { LivecountJobsFacade } from './jobs.facade';
 import { LivecountJobsPartialState, initialState } from './jobs.reducer';
@@ -14,10 +14,32 @@ describe('LivecountJobsFacade', () => {
     TestBed.configureTestingModule({
       providers: [LivecountJobsFacade, provideMockStore({ initialState })],
     });
+  });
 
+  function fakeSelector<T>(selector: MemoizedSelector<any, T>, fakeResult: Observable<T>) {
+    fakeSelectors([[selector, fakeResult]]);
+  }
+
+  function fakeSelectors(selectorAndResultsPair: SelectorAndResultsPair<any>[]) {
+    const mockStore = TestBed.inject(Store);
+    (mockStore.select as jest.Mock).mockImplementation((_selector) => {
+      const item = selectorAndResultsPair.find((x) => x[0] === _selector);
+      if (item) {
+        return item[1];
+      }
+      return EMPTY;
+    });
+  }
+
+  type SelectorAndResultsPair<T> = [selector: MemoizedSelector<any, T>, fakeResult: Observable<T>];
+
+  beforeEach(() => {
     store = TestBed.inject(Store) as MockStore<LivecountJobsPartialState>;
     jest.spyOn(store, 'dispatch').mockImplementation();
     jest.spyOn(store, 'select').mockImplementation();
+
+    // ensure that selectors return an EMPTY observable rather than undefined
+    fakeSelectors([]);
   });
 
   describe('CopyJob', () => {
@@ -40,37 +62,27 @@ describe('LivecountJobsFacade', () => {
   });
 
   describe('copyJobResult$', () => {
-    it('should return a copyJobResult', () => {
-      (store.select as jest.Mock).mockImplementation((selector) => {
-        if (selector === LivecountJobsSelectors.getCopyJobResult) {
-          return of({ job: { newId: '1234' } });
-        }
-        return EMPTY;
-      });
+    it('should return a copyJobResult', (done) => {
+      fakeSelector(LivecountJobsSelectors.getCopyJobResult, of({ job: { newId: '1234' } }));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      const emits = [];
 
-      livecountJobsFacade.copyJobResult$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual({ job: { newId: '1234' } });
+      livecountJobsFacade.copyJobResult$.subscribe((result) => {
+        expect(result).toEqual({ job: { newId: '1234' } });
+        done();
+      });
     });
   });
 
   describe('copyJobError$', () => {
-    it('should return the error from copy job', () => {
-      (store.select as jest.Mock).mockImplementation((selector) => {
-        if (selector === LivecountJobsSelectors.getCopyJobError) {
-          return of({ error: 'test error' });
-        }
-        return EMPTY;
-      });
+    it('should return the error from copy job', (done) => {
+      fakeSelector(LivecountJobsSelectors.getCopyJobError, of({ error: 'test error' }));
 
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
-      const emits = [];
 
-      livecountJobsFacade.copyJobError$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual({ error: 'test error' });
+      livecountJobsFacade.copyJobError$.subscribe((result) => {
+        expect(result).toEqual({ error: 'test error' });
+        done();
+      });
     });
   });
 
@@ -88,20 +100,47 @@ describe('LivecountJobsFacade', () => {
     });
   });
 
+  describe('setIsOnEditJob', () => {
+    it('should dispatch an action to set is on edit job', () => {
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+
+      livecountJobsFacade.setIsOnEditJob(true);
+
+      expect(store.dispatch).toHaveBeenCalledWith(LivecountJobsActions.setIsOnEditJob({ isOnEditJob: true }));
+    });
+  });
+
   describe('pendingJob$', () => {
-    it('should return a pendingJob', () => {
-      (store.select as jest.Mock).mockImplementation((selector) => {
-        if (selector === LivecountJobsSelectors.getPendingJob) {
-          return of({ job: { newId: '1234' } });
-        }
-        return EMPTY;
-      });
+    it('should return a pendingJob', (done) => {
+      fakeSelector(LivecountJobsSelectors.getPendingJob, of({ id: 'id' }));
       const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
       const emits = [];
 
-      livecountJobsFacade.pendingJob$.subscribe((result) => emits.push(result));
+      livecountJobsFacade.pendingJob$.subscribe((result) => {
+        expect(result).toEqual({ id: 'id' });
+        done();
+      });
+    });
+  });
 
-      expect(emits[0]).toEqual({ job: { newId: '1234' } });
+  describe('isOnEditJob$', () => {
+    it('should return a pendingJob', (done) => {
+      fakeSelector(LivecountJobsSelectors.getIsOnEditJob, of(true));
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+
+      livecountJobsFacade.isOnEditJob$.subscribe((result) => {
+        expect(result).toEqual(true);
+        done();
+      });
+    });
+  });
+
+  describe('isOnEditJob', () => {
+    it('should return a pendingJob', () => {
+      fakeSelector(LivecountJobsSelectors.getIsOnEditJob, of(true));
+      const livecountJobsFacade = TestBed.inject(LivecountJobsFacade);
+
+      expect(livecountJobsFacade.isOnEditJob()).toEqual(true);
     });
   });
 });

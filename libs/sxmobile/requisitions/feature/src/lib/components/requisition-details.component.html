@@ -35,7 +35,7 @@
 </div>
 <div class="requisition-details-content" *ngIf="!showSpinner">
   <div class="requisition-additional-details">
-    <h5 class="page-title">Details</h5>
+    <h4 class="page-title">Details</h4>
     <div class="requisition-additional-details-items">
       <div class="item-description-container flex-column d-flex">
         <div class="item-description align-items-center d-flex font-weight-bold">
@@ -51,7 +51,7 @@
         </div>
       </div>
     </div>
-    <h5 class="page-title">Items ({{ selectedRequisition?.items?.length }})</h5>
+    <h4 class="page-title">Items ({{ selectedRequisition?.items?.length }})</h4>
     <div class="requisition-items">
       <ng-container *ngFor="let product of selectedRequisition?.items">
         <div class="product-details-container flex-column justify-content-between">
