@@ -1,7 +1,7 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
 <div class="quick-list-page-container" [ngClass]="{'h-100': !quickList.length}" [formGroup]="form" *ngIf="!showSpinner">
   <div class="d-flex justify-content-between quick-list-header">
-    <h1 class="page-title">Quick List</h1>
+    <h4 class="page-title">Quick List</h4>
     <a class="close-btn d-flex align-self-baseline" (mousedown)="navigateBack()">
       <i class="d-inline-block icon icon-close"></i>
     </a>

@@ -11,7 +11,6 @@ import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   EstimateAssembliesGridComponent,
@@ -24,20 +23,26 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffContainerComponent } from './takeoff-container.component';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffContainerComponent', () => {
+  const featureFlagsApi = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
   let stateService: StateService;
   let coreTakeoffFacade: CoreTakeoffFacade;
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
     stateService = MockService(StateService, {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(),
-      hvacIndustryEnabled$: EMPTY,
       selectedEstimate$: of({} as Estimate),
-      featureRecommendedTakeoff$: EMPTY,
     });
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
@@ -68,6 +73,7 @@ describe('TakeoffContainerComponent', () => {
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -94,7 +100,8 @@ describe('TakeoffContainerComponent', () => {
 
     describe('showHvacTakeoff$', () => {
       it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', () => {
-        stateService.hvacIndustryEnabled$ = of(true);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.HVAC } as Estimate);
 
         createComponent();
@@ -161,7 +168,8 @@ describe('TakeoffContainerComponent', () => {
         { industry: DiscriminatorIndustry.Mechanical, showRecommendedTakeoff: true, expected: false },
       ].forEach((testCase) => {
         it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry} `, () => {
-          stateService.featureRecommendedTakeoff$ = of(testCase.showRecommendedTakeoff);
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.showRecommendedTakeoff));
           stateService.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
           createComponent();
 
@@ -193,12 +201,12 @@ describe('TakeoffContainerComponent', () => {
 
     [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
       it('should toggle automatic fittings on / off based on configuration', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.autoFittingsEnabled));
         createComponent();
 
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
         stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
-        stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
 
         setupFixture();
 
@@ -213,12 +221,12 @@ describe('TakeoffContainerComponent', () => {
       { measureType: ItemMeasureType.Length, expectedValue: true },
     ].forEach((testCase) => {
       it('should toggle automatic fittings on /off based on configuration', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         createComponent();
 
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
         stateService.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
-        stateService.featureAutomaticFittings$ = of(true);
 
         setupFixture();
 
@@ -233,12 +241,12 @@ describe('TakeoffContainerComponent', () => {
       { drawingId: 'drawing-id', expectedValue: true },
     ].forEach((testCase) => {
       it('should toggle automatic fittings on /off based on the selected drawing', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         createComponent();
 
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
         stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of('estimate-id');
-        stateService.featureAutomaticFittings$ = of(true);
 
         setupFixture();
 
@@ -295,14 +303,13 @@ describe('TakeoffContainerComponent', () => {
       },
     ].forEach((testCase) => {
       it('should toggle automatic fittings based on configuration', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.autoFittingsEnabled));
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
 
         const stateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
         stateService.selectedEstimateId$ = of(testCase.estimateId);
-
-        stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
 
         setupFixture();
 

@@ -1,6 +1,6 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
-import { ElectricalConnectionType, NumberOptions, ProtectiveDevice, SelectionOption, SystemEarthing } from './common.models';
+import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -46,6 +46,10 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  */
 export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
   if (isNaN(value)) {
+    return false;
+  }
+
+  if(!isNumber(value)){
     return false;
   }
 
@@ -207,7 +211,7 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
 export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
-  return Number(value.toFixed(allowedDecimalPlaces));
+  return Number(value?.toFixed(allowedDecimalPlaces));
 }
 
 /**
@@ -305,4 +309,32 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   }
 
   return pdName;
+}
+
+//Temporary solution
+export function convertRegulationToRegAuth (regulation: Regulation | null | undefined): RegulatoryAuthority {
+
+  const reg = regulation ?? DefaultRegulation;
+  switch (reg) {
+    case Regulation.Uk:
+      return RegulatoryAuthority.UK;
+    case Regulation.UkAmendment2:
+      return RegulatoryAuthority.UKAMD2;
+    case Regulation.Addc:
+      return RegulatoryAuthority.ADDC;
+    case Regulation.Dewa:
+      return RegulatoryAuthority.DEWA;
+    case Regulation.Iec:
+      return RegulatoryAuthority.IEC;
+    case Regulation.Nen:
+      return RegulatoryAuthority.NEN;
+    case Regulation.Nen2020:
+      return RegulatoryAuthority.NEN2020;
+    case Regulation.Vde:
+      return RegulatoryAuthority.VDE;
+      
+  }
+
+  return RegulatoryAuthority.UKAMD2;
+
 }

@@ -9,7 +9,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 @Injectable({ providedIn: 'root' })
 export class TakeoffHvacFeatureStateService extends TakeoffHvacFeatureStateServiceInterface {
   hvacContentProviders$: Observable<ContentProvider[]>;
-  featureHvacDynamicForms$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,

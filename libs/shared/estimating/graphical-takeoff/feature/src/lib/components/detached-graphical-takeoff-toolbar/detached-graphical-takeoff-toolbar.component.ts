@@ -1,80 +1,57 @@
-import { Component, effect, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { ToolsService } from '../../services/tools.service';
-import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { Component, OnDestroy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
   selector: 'mep-detached-graphical-takeoff-toolbar',
   templateUrl: './detached-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./detached-graphical-takeoff-toolbar.component.scss'],
 })
-export class DetachedGraphicalTakeoffToolbarComponent extends GraphicalTakeoffToolbar implements OnChanges, OnDestroy {
-  @Input() disableScaledTools = false;
-  @Input() selectedDrawing: Drawing;
-  @Output() toolSelected: EventEmitter<CanvasCommand> = new EventEmitter<CanvasCommand>();
+export class DetachedGraphicalTakeoffToolbarComponent implements OnDestroy {
+  readonly modeButtonsDataSource = [
+    this.toolbarButtonsConfig.pointText,
+    this.toolbarButtonsConfig.crosshair,
+    this.toolbarButtonsConfig.polar,
+  ];
+
+  readonly nonTakeoffButtonsDataSource = [
+    this.toolbarButtonsConfig.polygon,
+    this.toolbarButtonsConfig.rectangle,
+    this.toolbarButtonsConfig.circle,
+    this.toolbarButtonsConfig.note,
+    this.toolbarButtonsConfig.arrow,
+    this.toolbarButtonsConfig.lineHighlighter,
+    this.toolbarButtonsConfig.freehandHighlighter,
+    this.toolbarButtonsConfig.dimension,
+  ];
+
+  readonly takeoffButtonsDataSource = [
+    this.toolbarButtonsConfig.lengthTakeoff,
+    this.toolbarButtonsConfig.manualCountTakeoff,
+  ];
+
+  readonly unsubscribe$ = new Subject<void>();
 
   constructor(
-    drawingCompareApi: DrawingCompareApi,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    toolsService: ToolsService
+    private toolbarButtonsConfig: ToolbarButtonsConfig,
+    protected stateService: StateService
   ) {
-    super(drawingCompareApi, true, sharedGraphicalTakeoffFacade, toolsService);
+    const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
 
-    effect(() => {
-      const isPointTextActive = this.sharedGraphicalTakeoffFacade.pointText();
+    if (enableAreaTool) {
+      this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
+    }
 
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePointText) {
-          tool.state = isPointTextActive;
-        }
-      });
-    });
+    const enableImageTool = toSignal(this.stateService.enableTrimbleConnectProjects$)();
 
-    effect(() => {
-      const isCrossHairEnabled = this.sharedGraphicalTakeoffFacade.isCrossHairEnabled();
-
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.toggleCrosshair) {
-          tool.state = isCrossHairEnabled;
-        }
-      });
-    });
-
-    effect(() => {
-      const isPolarModeActive = this.sharedGraphicalTakeoffFacade.polarMode();
-
-      this.modeTools.forEach((tool) => {
-        if (tool.command === COMMAND.togglePolar) {
-          tool.state = isPolarModeActive;
-        }
-      });
-    });
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.selectedDrawing) {
-      const isScaleNotSetOrIso = changes.selectedDrawing.currentValue?.scale
-        ? changes.selectedDrawing.currentValue.scale.scaleType === ScaleType.NoScale
-        : true;
-
-      this.nonTakeoffTools.forEach((tool) => {
-        if ([AnnotationGroupType.dimension as string].includes(tool?.tool?.name)) {
-          tool.enabled = !isScaleNotSetOrIso;
-        }
-      });
+    if (enableImageTool) {
+      this.nonTakeoffButtonsDataSource.push(this.toolbarButtonsConfig.image);
     }
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  onToolSelected($event) {
-    this.toolSelected.emit($event);
   }
 }

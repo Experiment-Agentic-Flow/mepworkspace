@@ -26,7 +26,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     };
     const licenseFacadeStub = {
       featureItemManager$: of(true),
-      featureHvacIndustry$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
     };

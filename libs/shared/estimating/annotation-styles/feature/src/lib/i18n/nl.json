@@ -86,7 +86,8 @@
     "selectAll": "Alles selecteren",
     "pointAngle": "Puntrotatie",
     "pointAngleRequired": "Puntrotatie is vereist",
-    "pointAngleValidation": "Puntrotatie moet een getal zijn tussen 0 en 359"
+    "pointAngleValidation": "Puntrotatie moet een getal zijn tussen 0 en 359",
+    "multipleValues": "Meerdere waarden"
   },
   "styleSelector": {
     "manageStyles": "Stijlen beheren",

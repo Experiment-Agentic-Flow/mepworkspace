@@ -12,7 +12,7 @@ import {
   QueryList,
   TemplateRef,
   Type,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -72,8 +72,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   constructor(
     private translocoService: TranslocoService,
     private mepGridRowEditingService: MepGridRowEditingService
-  ) {
-  }
+  ) {}
 
   onSaved(e) {
     this.mepGridRowEditingService.onSaved(e);
@@ -481,6 +480,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isSelected: !!isVisibleColumn(column),
       children: parentColumn ? column.columns : [],
       isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column),
+      disabled: !column.allowHiding,
     };
   }
 

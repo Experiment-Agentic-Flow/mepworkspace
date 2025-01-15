@@ -1,13 +1,10 @@
-using hcui_e2e.Helpers.Assemblies;
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
-using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
@@ -52,6 +49,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItemWithNecaLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[46];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
+    private EstimateLineItemData _netPriceValueForTradeServiceItemForTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[58];
+    private EstimateLineItemData _trimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[59];
+    private EstimateLineItemData _initialValuesTradeServiceItemForTrimbleAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[60];
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
     private int index = 0;
@@ -106,6 +106,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _assembliesHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber, _discountMultiplierCompanyValueForTradeServiceItem.CatalogNumber);
     }
 
+    [Given(@"the estimator adds company value for net price for a Trade Service item specific to a Trimble assembly")]
+    public void GivenTheEstimatorAddsCompanyValueForNetPriceForATradeServiceItemSpecificToATrimbleAssembly()
+    {
+      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_netPriceValueForTradeServiceItemForTrimbleAssembly, "netPrice", index, true, true);
+    }
+
     [When(@"the estimator searches and takes off in canvas the Trade Service item with company discount multiplier")]
     public void WhenTheEstimatorSearchesAndTakesOffInCanvasTheTradeServiceItemWithCompanyDiscountMultiplier()
     {
@@ -133,13 +139,18 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _auditTrailPage.ClickAuditTrailLink();
     }
 
+    [When(@"the estimator creates an estimate and takes off in canvas the Trimble Assembly with company net price item")]
+    public void WhenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasTheTrimbleAssemblyWithCompanyNetPriceItem()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical(_trimbleAssembly.Source, _trimbleAssembly.SearchString);
+      _auditTrailPage.ClickAuditTrailLink();
+    }
+
     [Then(@"the Audit Trail Grid contains the Trade Service item with company discount multiplier")]
     public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyDiscountMultiplier()
     {
-
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _discountMultiplierCompanyValueForTradeServiceItem, 0);
-      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Audit Trail Grid contains the Trade Service item with no company labor with Neca Labor")]
@@ -147,19 +158,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItemWithNecaLabor, 0);
-      _projectHelper.DeleteAllProjects();
-    }
-
-    [Then(@"the estimator adds back the initial value for discount multiplier for a Trade Service item")]
-    public void ThenTheEstimatorAddsBackTheInitialValueForDiscountMultiplierForATradeServiceItem()
-    {
-      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "discountMultiplier", index, true, true);
-    }
-
-    [Then(@"the estimator adds back the initial value for Labor for a Trade Service item")]
-    public void ThenTheEstimatorAddsBackTheInitialValueForLaborForATradeServiceItem()
-    {
-      _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "labor", index, true, true);
     }
 
     [Then(@"the Audit Trail Grid contains the Assembly Library item with company discount multiplier")]
@@ -167,7 +165,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyDiscountMultiplier, 0);
-      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Audit Trail Grid contains the Trimble Assembly with company net price item")]
+    public void ThenTheAuditTrailGridContainsTheTrimbleAssemblyWithCompanyNetPriceItem()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _trimbleAssembly, 0);
     }
   }
 }

@@ -1,7 +1,7 @@
 ﻿
 // import { GridSelectionManager, SelectionChangeType } from 'common/grid/selection/GridSelectionManager'
 // import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
-// import { CellRange, FlexGrid } from '@grapecity/wijmo.grid'
+// import { CellRange, FlexGrid } from '@mescius/wijmo.grid'
 // import 'common/wijmo/extensions/CellRangeExtensions'
 
 // export abstract class FlexGridSelectionManager extends GridSelectionManager {

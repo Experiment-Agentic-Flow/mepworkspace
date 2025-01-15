@@ -1,4 +1,4 @@
-<div class="connect-applications">
+<div class="connect-applications" [mepSpinner]="areApplicationLoading">
   <h1>Connect Applications</h1>
   <p>Optimise your processes with our applications</p>
 
@@ -22,7 +22,7 @@
               <div class="drop-down-custom-field">
                 <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
                 <dx-text-box
-                  [value]="item.id"
+                  [value]="appConnectors[item.id]"
                   [readOnly]="true"
                 ></dx-text-box>
               </div>
@@ -33,6 +33,8 @@
                   [type]="ConnectItemTypesEnum.Child"
                   [title]="file.fileName"
                   [id]="file.fileId"
+                  [appType]="item.id"
+                  (loadingStateChange)="onLoadingStateChange($event)"
                 ></mep-connect-applications-item>
               </dxi-item>
             </ng-container>
@@ -45,8 +47,10 @@
         <ng-template #oneFile>
           <mep-connect-applications-item
             [type]="ConnectItemTypesEnum.Parent"
-            [title]="item.id"
+            [title]="appConnectors[item.id]"
             [id]="item.files[0].fileId"
+            [appType]="item.id"
+            (loadingStateChange)="onLoadingStateChange($event)"
           ></mep-connect-applications-item>
         </ng-template>
       </ng-container>

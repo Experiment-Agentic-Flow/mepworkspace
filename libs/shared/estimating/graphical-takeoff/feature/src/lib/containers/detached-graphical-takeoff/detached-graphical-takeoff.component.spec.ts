@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -10,14 +11,15 @@ import {
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
+  CanvasTool,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -41,7 +43,6 @@ import {
 } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
-import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -52,15 +53,21 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let activatedRoute: ActivatedRoute;
-  let drawingViewerStore: DetachedGraphicalTakeoffStore;
+  let drawingsApi: DrawingsApi;
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
     (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasTool: signal<CanvasTool>(undefined),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
@@ -84,10 +91,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ drawingId: '1234' });
 
-    drawingViewerStore = MockService(DetachedGraphicalTakeoffStore);
-    drawingViewerStore.selectedDrawingId$ = of('test');
-    drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
-    drawingViewerStore.updateSelectedDrawing = jest.fn();
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing$: of({ id: 'drawing1' } as Drawing),
+      selectDrawing: jest.fn() as any,
+    });
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
@@ -106,17 +113,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           description: shortcuts.map((a) => a.description).join(' + '),
         } as KeyboardShortcutData;
       });
-
-    TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
-      set: {
-        providers: [
-          {
-            provide: DetachedGraphicalTakeoffStore,
-            useValue: drawingViewerStore,
-          },
-        ],
-      },
-    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -148,11 +144,12 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DetachedGraphicalTakeoffStore, useValue: drawingViewerStore },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -170,6 +167,22 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
   }
 
+  describe('signal effects', () => {
+    it('should set isOpenAddImage = true when the tool name is image', () => {
+      const toolSignal = signal({ name: AnnotationGroupType.arrow } as CanvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
+
+      createComponent();
+
+      expect(component.isOpenAddImage).toBeFalse();
+
+      toolSignal.set({ name: AnnotationGroupType.image } as CanvasTool);
+      fixture.detectChanges();
+
+      expect(component.isOpenAddImage).toBeTrue();
+    });
+  });
+
   describe('startSubscriptions', () => {
     it('should set the active drawing to the one provided by the route parameters ', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
@@ -177,13 +190,12 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       createComponent();
       component.startSubscriptions();
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawing1');
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('drawing1');
     });
 
     it('should get selected drawing from getSelectedDrawing', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
-      drawingViewerStore.selectedDrawingId$ = of('drawing1');
-      drawingViewerStore.selectedDrawing$ = of(<any>{ id: 'drawing1' });
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing1' });
 
       createComponent();
       component.startSubscriptions();
@@ -196,7 +208,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     describe('detached messages', () => {
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if the message is for current drawing', () => {
-          drawingViewerStore.selectedDrawingId$ = of('drawing1');
           (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'drawing1' }, event: 'annotationsUpdated' })
           );
@@ -211,7 +222,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         });
 
         it('should not reload annotations if the message is not for current drawing', () => {
-          drawingViewerStore.selectedDrawingId$ = of('drawing1');
           (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'other-drawing-Id' }, event: 'annotationsUpdated' })
           );
@@ -225,42 +235,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('isScaleNotSetOrIso', () => {
-    it('should be false if selected drawing scale is metric', () => {
-      drawingViewerStore.selectedDrawing$ = of({
-        scale: {
-          scaleType: ScaleType.Metric,
-        } as Scale,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(false);
-    });
-
-    it('should be true if selected drawing scale is not set', () => {
-      drawingViewerStore.selectedDrawing$ = of({
-        scale: null,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(true);
-    });
-
-    it('should be true if selected drawing scale is isometric', () => {
-      drawingViewerStore.selectedDrawing$ = of({
-        scale: {
-          scaleType: ScaleType.NoScale,
-        } as Scale,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(true);
     });
   });
 
@@ -329,19 +303,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     it('should do nothing if command is null', () => {
       component.processCommand(null);
-      expect(canvasComponent.processCommand).not.toHaveBeenCalled();
-    });
-
-    it('should set isOpenAddImage = true when the command is addImage', () => {
-      const command = <CanvasCommand>{
-        id: 'command-id',
-        command: COMMAND.addImage,
-      };
-
-      createComponent();
-      component.processCommand(command);
-
-      expect(component.isOpenAddImage).toBe(true);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
   });
@@ -444,9 +405,9 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   describe('onSelectedDrawingChanged', () => {
     it('should call updateSelectedDrawing on drawing change', () => {
       createComponent();
-      component.onSelectedDrawingChanged('drawing1');
+      component.onSelectedDrawingChanged({ id: 'drawing1' } as Drawing);
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('drawing1');
     });
   });
 
