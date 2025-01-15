@@ -1,0 +1,21 @@
+@import 'trimbleThemes/theme.scss';
+
+.page-container {
+  padding: 16px;
+}
+
+.page-title {
+  font-family: $sans-serif !important;
+  font-size: $font-size-16 !important;
+  font-weight: $font-weight-semi-bold !important;
+  line-height: 24px !important;
+  letter-spacing: 0.15px !important;
+}
+
+.no-data-text {
+  color: $col_gray_6 !important;
+  font-size: $font-size-12 !important;
+  font-weight: $font-weight-bold !important;
+  line-height: 18px !important;
+  letter-spacing: 0.15px !important;
+}
