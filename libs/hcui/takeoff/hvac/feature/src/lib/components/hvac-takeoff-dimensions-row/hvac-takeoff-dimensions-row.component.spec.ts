@@ -107,8 +107,8 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
       component.label1 = 'testLabel1';
-      spyOn(component, 'onChange');
-      spyOn(component, 'markAsTouched');
+      jest.spyOn(component, 'onChange');
+      jest.spyOn(component, 'markAsTouched');
 
       component.dimension1Changed({ value: 23 });
 
@@ -122,8 +122,8 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
       component.label2 = 'testLabel2';
-      spyOn(component, 'onChange');
-      spyOn(component, 'markAsTouched');
+      jest.spyOn(component, 'onChange');
+      jest.spyOn(component, 'markAsTouched');
 
       component.dimension2Changed({ value: 52 });
 
@@ -148,7 +148,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
     it('should set the onchange value', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn().mockName('onChange');
       component.label2 = 'testLabel2';
 
       component.registerOnChange(onChangeSpy);
@@ -161,7 +161,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
 
   describe('registerOnTouched', () => {
     it('should register the ontouched method', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn().mockName('onTouch');
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
 
@@ -174,7 +174,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
 
   describe('registerOnTouched', () => {
     it('should register the ontouched method', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn().mockName('onTouch');
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
 

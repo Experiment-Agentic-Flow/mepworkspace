@@ -20,7 +20,7 @@ export const initialState: DistributorPricingState = {
   pricingRequestId: undefined,
   selectedDistributors: [],
   isApplyingPrices: false,
-  displayAlternatesItems: false
+  displayAlternatesItems: true,
 };
 
 const reducer = createReducer(
@@ -46,7 +46,7 @@ const reducer = createReducer(
   })),
   on(DistributorPricingActions.displayAlternatesItems, (state, action) => ({
     ...state,
-    displayAlternatesItems: action.displayItems
+    displayAlternatesItems: action.displayItems,
   }))
 );
 

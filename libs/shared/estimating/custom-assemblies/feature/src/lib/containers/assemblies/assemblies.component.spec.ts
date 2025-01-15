@@ -3,8 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
@@ -13,14 +12,10 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
-  let stateService: StateService;
   let contentListManagementApiMock: ContentListManagementApi;
   let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
-    stateService = MockService(StateService, {
-      applicationSettings$: EMPTY,
-    });
 
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
       selectedList$: of({ id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true } as ContentList),
@@ -54,10 +49,6 @@ describe('AssembliesComponent', () => {
         {
           provide: ContentListManagementApiService, 
           useValue: contentListManagementApiMock
-        },
-        {
-          provide: StateService,
-          useValue: stateService,
         },
         {
           provide: AssembliesFacade,

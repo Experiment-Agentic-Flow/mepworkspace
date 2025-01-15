@@ -1,0 +1,38 @@
+<div
+  #toggleBtnOuterWrapper
+  [id]="config?.id"
+  class="mobile-btn-outlined toggle-button {{ config.id }}"
+  [ngClass]="{'toggle-dropdown': config.dropdownOpen }"
+  (click)="dropdownBtnClick()"
+>
+  <div class="button-content {{ config.id }}" #toggleBtnInnerWrapper>
+    <span
+      #toggleBtnText
+      class="mobile-btn-outlined-text {{ config.id }}"
+      [ngClass]="{'toggle-dropdown-text': config.dropdownOpen}">
+      {{ config?.text }}:
+      {{ selectedItemsText }}
+    </span>
+    <span [class]="chevronIcon" #toggleBtnIcon></span>
+  </div>
+</div>
+<div class="checkbox-dropdown-items-wrapper {{ config.id }}" *ngIf="config.dropdownOpen" #menu [style.left.px]="getLeftPosition" [mepSpinner]="config.loading" mepSpinnerSize="small">
+  <div class="checkbox-dropdown-item {{ config.id }}"
+       [ngClass]="{'checkbox-dropdown-item-active': allItemsActive}"
+       (click)="toggleItemsSelection()"
+  >
+    <div class="dropdown-checkbox {{ config.id }}">
+      <span class="dropdown-checkbox-icon icon {{ config.id }}" [ngClass]="{'dropdown-checkbox-icon-checked': allItemsActive}"></span>
+    </div>
+    <span class="checkbox-dropdown-item-text {{ config.id }}">Select all</span>
+  </div>
+  <div class="checkbox-dropdown-item {{ config.id }}"
+       *ngFor="let item of config?.items"
+       [ngClass]="{'checkbox-dropdown-item-active':item.active}"
+       (click)="handleItemClick(item)">
+    <div class="dropdown-checkbox {{ config.id }}">
+      <span class="dropdown-checkbox-icon icon {{ config.id }}" [ngClass]="{'dropdown-checkbox-icon-checked': item.active}"></span>
+    </div>
+    <span class="checkbox-dropdown-item-text {{ config.id }}">{{ item.name }}</span>
+  </div>
+</div>

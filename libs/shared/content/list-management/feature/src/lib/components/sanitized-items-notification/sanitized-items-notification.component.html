@@ -1,0 +1,23 @@
+<div *transloco="let t; read: 'listManagement.sanitizedItemsNotification'" class="notifications-container">
+  <div class="notifications-heading">
+    <h3>{{ t('header') }}</h3>
+  </div>
+  <mep-notification-card
+    [width]="'100%'"
+    [height]="'120px'"
+    [heading]="t('title')"
+    [message]="t('description', { sanitizedItems: sanitizedItemsCount() })"
+    [cardType]="'warning'"
+  >
+    <ng-template #notificationActions>
+      <div class="notification-actions">
+        <button id="acceptAllBtn" class="theme-button-outline" (click)="onAcceptAllClicked()">
+          {{ t('acceptAll') }}
+        </button>
+        <button id="viewBtn" class="theme-button-secondary" (click)="onViewClicked()">
+          {{ t('view') }}
+        </button>
+      </div>
+    </ng-template>
+  </mep-notification-card>
+</div>

@@ -1,34 +1,28 @@
 import { inject, Injectable } from '@angular/core';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
   EstimateGridColumnDefinition,
   ProjectNameCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/estimates/feature';
-import {
-  MEPColumnOptions,
-  MEPGridOptions,
-  createGridOptions,
-  createToolbarOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { JobsPageConfig } from './jobs-page-config';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { createGridOptions, createToolbarOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { JobsPageConfig } from './jobs-page-config';
 
 @Injectable()
 export class AllJobsPageConfig implements JobsPageConfig {
   private readonly estimatesApi = inject(EstimatesApi);
   private readonly projectsApi = inject(ProjectsApi);
-  gridOptions: MEPGridOptions;
-  showAllJobs: boolean;
-  storageKey: string;
-  constructor(private columnDefinitions: EstimateGridColumnDefinition) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions(),
-    });
-    this.showAllJobs = true;
-    this.storageKey = 'all-jobs-user-state';
-  }
+  readonly gridOptions = createGridOptions({
+    columns: this.getGridColumns(),
+    toolbarOptions: createToolbarOptions(),
+  });
+  readonly showAllJobs = true;
+  readonly refreshEstimatesInfo = false;
+  readonly storageKey = 'all-jobs-user-state';
+
+  constructor(private columnDefinitions: EstimateGridColumnDefinition) {}
+
   configurePage(hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) {
     return estimates;
   }
@@ -43,7 +37,7 @@ export class AllJobsPageConfig implements JobsPageConfig {
       component: ProjectNameCellTemplateComponent,
     };
 
-      this.allowReorderingResizingAndSorting(projectName);
+    this.allowReorderingResizingAndSorting(projectName);
 
     const createdBy = this.columnDefinitions.createdBy;
     this.allowReorderingResizingAndSorting(createdBy);
@@ -59,10 +53,5 @@ export class AllJobsPageConfig implements JobsPageConfig {
     column.allowReordering = true;
     column.allowResizing = true;
     column.allowSorting = true;
-  }
-
-  resetSelectedData() {
-    this.projectsApi.resetSelectedProject();
-    this.estimatesApi.clearSelectedEstimate();
   }
 }

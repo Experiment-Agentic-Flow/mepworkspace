@@ -79,19 +79,7 @@ export class DrawingsService {
       { op: 'replace', path: '/isScaleDetectionVerified', value: isScaleDetectionVerified },
     ]);
   }
-
-  createDrawingVersion(
-    originalDrawingId: string,
-    revisedDrawingId: string,
-    revisedDrawingTransformMatrix: TransformMatrix
-  ) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, {
-      originalDrawingId,
-      revisedDrawingId,
-      revisedDrawingTransformMatrix,
-    });
-  }
-
+  
   getDrawingsWithAnnotations(estimateId: string) {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }

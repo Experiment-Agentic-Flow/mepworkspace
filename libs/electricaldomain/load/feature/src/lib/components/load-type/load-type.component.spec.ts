@@ -4,6 +4,7 @@ import { LoadTypeComponent } from './load-type.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { MockService } from 'ng-mocks';
 import { RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadTypeComponent', () => {
   let component: LoadTypeComponent;
@@ -12,8 +13,18 @@ describe('LoadTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LoadTypeComponent, RouterModule.forRoot([])],
-      providers: [{provide: LoadFacade, loadFacadeStub}, provideMockStore()]
+      imports: [
+        LoadTypeComponent,
+        RouterModule.forRoot([]),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()]
     }).compileComponents();
   });
 

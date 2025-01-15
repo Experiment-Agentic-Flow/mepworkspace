@@ -70,6 +70,26 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
+  it('duplicateEstimateLineItems() should dispatch a duplicateEstimateLineItems() action to duplicate the LineItems', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    const lineItems: EstimateLineItem[] = [<EstimateLineItem>{ id: '1234' }];
+    const estimateId = '1234';
+    subject.duplicateEstimateLineItems(estimateId, lineItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems })
+    );
+  });
+
+  it('resetIsDuplicatedSuccessfully() should dispatch a resetIsDuplicatedSuccessfully() action to reset the duplicate success flag', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.resetIsDuplicatedSuccessfully();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetIsDuplicatedSuccessfully());
+  });
+
   describe('editAssemblySuccess$', () => {
     it('should emit when edit assembly was successful', () => {
       const emits = [];

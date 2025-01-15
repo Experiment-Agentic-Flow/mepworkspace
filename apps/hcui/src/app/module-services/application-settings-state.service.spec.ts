@@ -29,16 +29,5 @@ describe('ApplicationSettingsApiService', () => {
     const subject = TestBed.inject(ApplicationSettingsApiService);
     expect(subject).toBeTruthy();
   });
-  
-  describe('hvacIndustryEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
-        const subject = TestBed.inject(ApplicationSettingsApiService);
-
-        expect(subject.hvacIndustryEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
+ 
 });

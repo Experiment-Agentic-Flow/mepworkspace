@@ -22,7 +22,7 @@ export class MenuHomeConfig {
     return combineLatest([
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
       this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
-      this.allJobsService.allJobsMenu$.pipe(take(1)),
+      this.allJobsService.allJobsMenu$,
     ]).pipe(
       map(([isStandaloneBrowserApp, isProjectsFeatureEnabled, allJobsMenu]) => {
         const menuTopItems: Menu[] = [];

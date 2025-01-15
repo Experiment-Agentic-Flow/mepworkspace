@@ -7,10 +7,10 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { of } from 'rxjs';
 import { TakeoffOrchestratorDataAccessStateService } from './takeoff-orchestrator-data-access-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('TakeoffOrchestratorDataAccessStateService', () => {
-  const featureFlagsApiStub = <any>{};
-
   const estimatesFacadeStub = <any>{
     selectedEstimateId$: of('123456'),
   };
@@ -31,7 +31,6 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorDataAccessStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
@@ -98,16 +97,5 @@ describe('TakeoffOrchestratorDataAccessStateService', () => {
     subject.annotationGroups$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([{ id: '5678' }]);
-  });
-
-  it('should set "featureAutomaticFittings$" to value from license facade', () => {
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureAutomaticFittings$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(TakeoffOrchestratorDataAccessStateService);
-    subject.featureAutomaticFittings$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTrue();
   });
 });

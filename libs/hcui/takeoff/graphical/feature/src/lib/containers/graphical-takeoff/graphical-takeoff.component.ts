@@ -21,11 +21,8 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  DrawingCanvasSnackbarService,
-  LinkedViewService,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -390,7 +387,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         if (
           (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
-          (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
+          (linkingProgress === undefined || linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)
         ) {
           this.openAndEnableBottomPanel();
         } else {
@@ -508,7 +505,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.stateService.startDeleteTakeoff({
       estimateLineItemId: annotationGroup.estimateLineItemId,
-      annotationGroupId: annotationGroup.id,
+      annotationGroupIdList: [annotationGroup.id],
       estimateId: annotationGroup.estimateId,
     });
     this.onToggleSpinner(true);
@@ -565,7 +562,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isBottomPanelOpen = true;
     this.expandBottomPanel();
 
-    if (this.takeoffContainer){
+    if (this.takeoffContainer) {
       switch (this.activeBottomPanel) {
         case TakeoffBottomPanelType.Library:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;

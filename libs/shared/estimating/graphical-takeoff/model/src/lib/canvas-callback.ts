@@ -7,33 +7,21 @@ export type CanvasCallback = {
 
 export enum CANVAS_CALLBACK_NAME {
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
-  calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
-  copyAnnotationsCallback = 'copyAnnotationsCallback',
-  createWorkspaceCallback = 'createWorkspaceCallback',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',
-  displayTooltipCallBack = 'displayTooltipCallBack',
-  changeDrawingCallBack = 'changeDrawingCallBack',
   endRunCallBack = 'endRunCallBack',
-  getCurrentRunCallBack = 'getCurrentRunCallBack',
-  linkedViewPointPlaced = 'linkedViewPointPlaced',
   nextOnDrawingCompareCallBack = 'nextOnDrawingCompareCallBack',
-  pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack',
-  presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
-  resetViewportCallback = 'resetViewportCallback',
   saveLinkedAnnotationGroupsCallBack = 'saveLinkedAnnotationGroupsCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
-  updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
 }
 
 export enum CANVAS_CALLBACK_TYPE {
   data = 'data',
   input = 'input',
   notify = 'notify',
-  keyboard = 'keyboard',
   other = 'other',
 }

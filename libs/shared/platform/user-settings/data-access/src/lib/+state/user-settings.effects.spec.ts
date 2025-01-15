@@ -18,16 +18,16 @@ describe('SharedUserSettingsDataAccessEffects', () => {
   let actions$: Observable<any>;
   let effects: SharedSettingsEffects;
   const userSettingsServiceStub = {
-    getUserAppAndCustomerData() { },
-    saveUserAppAndCustomerData() { },
-    updateUserAppAndCustomerData() { }
+    getUserAppAndCustomerData() {},
+    saveUserAppAndCustomerData() {},
+    updateUserAppAndCustomerData() {},
   };
   const toastServiceStub: ToastService = <any>{
-    error(): any { },
-    success(): any { },
+    error(): any {},
+    success(): any {},
   };
   const transLocoServiceStub: TranslocoService = <any>{
-    translate(): any { },
+    translate(): any {},
   };
 
   const config: UserSettingsConfig = <any>{
@@ -36,6 +36,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
   };
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -70,7 +71,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         },
       };
 
-      const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(toReturnData));
+      const serviceSpy = jest.spyOn(userSettingsService, 'getUserAppAndCustomerData').mockReturnValue(of(toReturnData));
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       let resultData: any = null;
@@ -98,7 +99,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
         },
       };
 
-      const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(toReturnData));
+      const serviceSpy = jest.spyOn(userSettingsService, 'getUserAppAndCustomerData').mockReturnValue(of(toReturnData));
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       let resultData: any = null;
@@ -119,7 +120,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
       const userSettingsService = TestBed.inject(UserSettingsService);
 
-      const serviceSpy = spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(of(null));
+      const serviceSpy = jest.spyOn(userSettingsService, 'getUserAppAndCustomerData').mockReturnValue(of(null));
 
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       let resultData: any = null;
@@ -140,7 +141,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error happened!';
-      spyOn(userSettingsService, 'getUserAppAndCustomerData').and.returnValue(cold('#', {}, error));
+      jest.spyOn(userSettingsService, 'getUserAppAndCustomerData').mockReturnValue(cold('#', {}, error));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       expect(subject.loadUserSettings$).toBeObservable(
         hot('a', {
@@ -166,9 +167,9 @@ describe('SharedUserSettingsDataAccessEffects', () => {
     it('should return a SaveUserSettings action with a SaveSettings payload', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
       actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
-      const serviceSpy = spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValues(
-        <any>of(userAppData)
-      );
+      const serviceSpy = jest
+        .spyOn(userSettingsService, 'saveUserAppAndCustomerData')
+        .mockReturnValue(<any>of(userAppData));
 
       effects = TestBed.inject(SharedSettingsEffects);
       expect(effects.saveUserSettings$).toBeObservable(
@@ -186,7 +187,7 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
-      spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
+      jest.spyOn(userSettingsService, 'saveUserAppAndCustomerData').mockReturnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       expect(subject.saveUserSettings$).toBeObservable(
         hot('a', {
@@ -197,70 +198,79 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       );
     });
 
-    [true, false].forEach(value => {
-      it('should emit a error toast based on the config, when an error happens on saveUserAppAndCustomerData. config : ' + value, () => {
-        actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
-        const userSettingsConfig = TestBed.inject(UserSettingsConfig);
-        userSettingsConfig.hideFailureToast = value
+    [true, false].forEach((value) => {
+      it(
+        'should emit a error toast based on the config, when an error happens on saveUserAppAndCustomerData. config : ' +
+          value,
+        () => {
+          actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
+          const userSettingsConfig = TestBed.inject(UserSettingsConfig);
+          userSettingsConfig.hideFailureToast = value;
 
-        const toastService = TestBed.inject(ToastService);
-        spyOn(toastService, 'error');
+          const toastService = TestBed.inject(ToastService);
+          jest.spyOn(toastService, 'error');
 
-        const userSettingsService = TestBed.inject(UserSettingsService);
-        const error = 'error happened!';
-        spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
+          const userSettingsService = TestBed.inject(UserSettingsService);
+          const error = 'error happened!';
+          jest
+            .spyOn(userSettingsService, 'saveUserAppAndCustomerData')
+            .mockReturnValue(cold('#', {}, { payload: error }));
 
-        const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-        expect(subject.saveUserSettings$).toBeObservable(
-          hot('a', {
-            a: UserSettingsActions.SaveUserSettingsFailure({ payload: error }),
-          })
-        );
+          const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
+          expect(subject.saveUserSettings$).toBeObservable(
+            hot('a', {
+              a: UserSettingsActions.SaveUserSettingsFailure({ payload: error }),
+            })
+          );
 
-        if (!value) {
-          expect(toastService.error).toHaveBeenCalled();
-        } else {
-          expect(toastService.error).not.toHaveBeenCalled();
+          if (!value) {
+            expect(toastService.error).toHaveBeenCalled();
+          } else {
+            expect(toastService.error).not.toHaveBeenCalled();
+          }
+
+          expect(userSettingsConfig.hideFailureToast).toBe(value);
         }
+      );
 
-        expect(userSettingsConfig.hideFailureToast).toBe(value);
-      });
+      it(
+        'should emit a success toast based on the config, when an saveUserAppAndCustomerData successfull. config : ' +
+          value,
+        () => {
+          const userSettingsConfig = TestBed.inject(UserSettingsConfig);
+          userSettingsConfig.hideSucessToast = value;
 
-      it('should emit a success toast based on the config, when an saveUserAppAndCustomerData successfull. config : ' + value, () => {
-        const userSettingsConfig = TestBed.inject(UserSettingsConfig);
-        userSettingsConfig.hideSucessToast = value
+          const toastService = TestBed.inject(ToastService);
+          jest.spyOn(toastService, 'success');
 
-        const toastService = TestBed.inject(ToastService);
-        spyOn(toastService, 'success');
+          const userSettingsService = TestBed.inject(UserSettingsService);
+          actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
+          const serviceSpy = jest
+            .spyOn(userSettingsService, 'saveUserAppAndCustomerData')
+            .mockReturnValue(<any>of(userAppData));
 
-        const userSettingsService = TestBed.inject(UserSettingsService);
-        actions$ = hot('a', { a: UserSettingsActions.SaveUserSettings({ payload: userAppData }) });
-        const serviceSpy = spyOn(userSettingsService, 'saveUserAppAndCustomerData').and.returnValues(
-          <any>of(userAppData)
-        );
-  
-        effects = TestBed.inject(SharedSettingsEffects);
-        expect(effects.saveUserSettings$).toBeObservable(
-          hot('a', {
-            a: UserSettingsActions.SaveUserSettingsSuccess({
-              payload: userAppData.value,
-            }),
-          })
-        );
-  
-        expect(serviceSpy).toHaveBeenCalledTimes(1);
+          effects = TestBed.inject(SharedSettingsEffects);
+          expect(effects.saveUserSettings$).toBeObservable(
+            hot('a', {
+              a: UserSettingsActions.SaveUserSettingsSuccess({
+                payload: userAppData.value,
+              }),
+            })
+          );
 
-        expect(serviceSpy).toHaveBeenCalledTimes(1);
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
 
-        if (!value) {
-          expect(toastService.success).toHaveBeenCalled();
-        } else {
-          expect(toastService.success).not.toHaveBeenCalled();
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
+
+          if (!value) {
+            expect(toastService.success).toHaveBeenCalled();
+          } else {
+            expect(toastService.success).not.toHaveBeenCalled();
+          }
+
+          expect(userSettingsConfig.hideSucessToast).toBe(value);
         }
-
-        expect(userSettingsConfig.hideSucessToast).toBe(value);
-
-      });
+      );
     });
   });
 
@@ -279,10 +289,12 @@ describe('SharedUserSettingsDataAccessEffects', () => {
 
     it('should return a updateUserSettings action with a SaveSettings payload', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
-      actions$ = hot('a', { a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }) });
-      const serviceSpy = spyOn(userSettingsService, 'updateUserAppAndCustomerData').and.returnValues(
-        <any>of(userAppData)
-      );
+      actions$ = hot('a', {
+        a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }),
+      });
+      const serviceSpy = jest
+        .spyOn(userSettingsService, 'updateUserAppAndCustomerData')
+        .mockReturnValue(<any>of(userAppData));
 
       effects = TestBed.inject(SharedSettingsEffects);
       expect(effects.updateUserSettings$).toBeObservable(
@@ -297,10 +309,14 @@ describe('SharedUserSettingsDataAccessEffects', () => {
     });
 
     it('should catchError when an error happens', () => {
-      actions$ = hot('a', { a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }) });
+      actions$ = hot('a', {
+        a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }),
+      });
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
-      spyOn(userSettingsService, 'updateUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
+      jest
+        .spyOn(userSettingsService, 'updateUserAppAndCustomerData')
+        .mockReturnValue(cold('#', {}, { payload: error }));
       const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
       expect(subject.updateUserSettings$).toBeObservable(
         hot('a', {
@@ -311,71 +327,82 @@ describe('SharedUserSettingsDataAccessEffects', () => {
       );
     });
 
-    [true, false].forEach(value => {
-      it('should emit a error toast based on the config, when an error happens on updateUserAppAndCustomerData. config : ' + value, () => {
-        actions$ = hot('a', { a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }) });
-        const userSettingsConfig = TestBed.inject(UserSettingsConfig);
-        userSettingsConfig.hideFailureToast = value
+    [true, false].forEach((value) => {
+      it(
+        'should emit a error toast based on the config, when an error happens on updateUserAppAndCustomerData. config : ' +
+          value,
+        () => {
+          actions$ = hot('a', {
+            a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }),
+          });
+          const userSettingsConfig = TestBed.inject(UserSettingsConfig);
+          userSettingsConfig.hideFailureToast = value;
 
-        const toastService = TestBed.inject(ToastService);
-        spyOn(toastService, 'error');
+          const toastService = TestBed.inject(ToastService);
+          jest.spyOn(toastService, 'error');
 
-        const userSettingsService = TestBed.inject(UserSettingsService);
-        const error = 'error!';
-        spyOn(userSettingsService, 'updateUserAppAndCustomerData').and.returnValue(cold('#', {}, { payload: error }));
-        const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
-        expect(subject.updateUserSettings$).toBeObservable(
-          hot('a', {
-            a: UserSettingsActions.UpdateUserSettingsFailure({
-              payload: error,
-            }),
-          })
-        );
+          const userSettingsService = TestBed.inject(UserSettingsService);
+          const error = 'error!';
+          jest
+            .spyOn(userSettingsService, 'updateUserAppAndCustomerData')
+            .mockReturnValue(cold('#', {}, { payload: error }));
+          const subject = TestBed.inject<SharedSettingsEffects>(SharedSettingsEffects);
+          expect(subject.updateUserSettings$).toBeObservable(
+            hot('a', {
+              a: UserSettingsActions.UpdateUserSettingsFailure({
+                payload: error,
+              }),
+            })
+          );
 
+          if (!value) {
+            expect(toastService.error).toHaveBeenCalled();
+          } else {
+            expect(toastService.error).not.toHaveBeenCalled();
+          }
 
-        if (!value) {
-          expect(toastService.error).toHaveBeenCalled();
-        } else {
-          expect(toastService.error).not.toHaveBeenCalled();
+          expect(userSettingsConfig.hideFailureToast).toBe(value);
         }
+      );
 
-        expect(userSettingsConfig.hideFailureToast).toBe(value);
+      it(
+        'should emit a success toast based on the config, when an updateUserAppAndCustomerData successfull. config : ' +
+          value,
+        () => {
+          const userSettingsConfig = TestBed.inject(UserSettingsConfig);
+          userSettingsConfig.hideSucessToast = value;
 
-      });
+          const toastService = TestBed.inject(ToastService);
+          jest.spyOn(toastService, 'success');
 
-      it('should emit a success toast based on the config, when an updateUserAppAndCustomerData successfull. config : ' + value, () => {
-        const userSettingsConfig = TestBed.inject(UserSettingsConfig);
-        userSettingsConfig.hideSucessToast = value
+          const userSettingsService = TestBed.inject(UserSettingsService);
+          actions$ = hot('a', {
+            a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }),
+          });
+          const serviceSpy = jest
+            .spyOn(userSettingsService, 'updateUserAppAndCustomerData')
+            .mockReturnValue(<any>of(userAppData));
 
-        const toastService = TestBed.inject(ToastService);
-        spyOn(toastService, 'success');
+          effects = TestBed.inject(SharedSettingsEffects);
+          expect(effects.updateUserSettings$).toBeObservable(
+            hot('a', {
+              a: UserSettingsActions.UpdateUserSettingsSuccess({
+                payload: userAppData.value,
+              }),
+            })
+          );
 
-        const userSettingsService = TestBed.inject(UserSettingsService);
-        actions$ = hot('a', { a: UserSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: userAppData }) });
-        const serviceSpy = spyOn(userSettingsService, 'updateUserAppAndCustomerData').and.returnValues(
-          <any>of(userAppData)
-        );
+          expect(serviceSpy).toHaveBeenCalledTimes(1);
 
-        effects = TestBed.inject(SharedSettingsEffects);
-        expect(effects.updateUserSettings$).toBeObservable(
-          hot('a', {
-            a: UserSettingsActions.UpdateUserSettingsSuccess({
-              payload: userAppData.value,
-            }),
-          })
-        );
+          if (!value) {
+            expect(toastService.success).toHaveBeenCalled();
+          } else {
+            expect(toastService.success).not.toHaveBeenCalled();
+          }
 
-        expect(serviceSpy).toHaveBeenCalledTimes(1);
-
-        if (!value) {
-          expect(toastService.success).toHaveBeenCalled();
-        } else {
-          expect(toastService.success).not.toHaveBeenCalled();
+          expect(userSettingsConfig.hideSucessToast).toBe(value);
         }
-
-        expect(userSettingsConfig.hideSucessToast).toBe(value);
-
-      });
+      );
     });
   });
 });

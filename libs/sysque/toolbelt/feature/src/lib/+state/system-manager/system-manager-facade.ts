@@ -51,6 +51,7 @@ export class SystemManagerFacade implements ISystemManagerFacade {
       this.store.dispatch(onSystemManagerItemClickAction({ route: route, width: width, height: height }));
     }
   }
+  
   public browseFile(): Observable<string> {
     this.store.dispatch(BrowseClick());
     return this.store.select(selectFileName).pipe(
@@ -59,7 +60,7 @@ export class SystemManagerFacade implements ISystemManagerFacade {
           return filename;
         })
     );
-}
+  }
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);

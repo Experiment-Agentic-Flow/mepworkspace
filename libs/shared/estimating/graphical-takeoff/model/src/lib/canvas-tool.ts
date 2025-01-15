@@ -1,5 +1,7 @@
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CanvasToolSource } from './canvas-tool-source';
 import { MiscFabricGroupType } from './fabric-objects/fabric.group-type';
 
@@ -58,7 +60,12 @@ export type ArrowAnnotationTool = { name: AnnotationGroupType.arrow };
 export type LineHighlighterAnnotationTool = { name: AnnotationGroupType.lineHighlighter };
 export type FreehandHighlighterAnnotationTool = { name: AnnotationGroupType.freehandHighlighter };
 export type DimensionAnnotationTool = { name: AnnotationGroupType.dimension };
-export type LinkedViewAnnotationTool = { name: AnnotationGroupType.linkedView; paused: boolean };
+export type LinkedViewAnnotationTool = {
+  name: AnnotationGroupType.linkedView;
+  paused: boolean;
+  currentStep: LinkedViewStep;
+};
+export type ImageAnnotationTool = { name: AnnotationGroupType.image };
 
 // not annotations
 export const patternSearchToolName = 'patternSearch';
@@ -71,7 +78,26 @@ export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMi
 export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
 
 export const scaleCalibrationToolName = 'scaleCalibration';
-export type ScaleCalibrationTool = { name: typeof scaleCalibrationToolName };
+export type PendingCalibration =
+  | undefined
+  | {
+      drawingId: string;
+      scale: PendingCalibrationScale;
+    }
+  | PendingWorkspaceCalibration;
+export type PendingWorkspaceCalibration = {
+  scale: PendingCalibrationScale;
+  saveCallback: (detailScale?: any) => void;
+  cancelCallback: () => void;
+};
+export type PendingCalibrationScale = {
+  screenLength: number;
+  screenUoM: UnitOfMeasure;
+  drawingLength: number;
+  drawingUoM: UnitOfMeasure;
+  scaleType: ScaleType;
+};
+export type ScaleCalibrationTool = { name: typeof scaleCalibrationToolName; pendingCalibration: PendingCalibration };
 
 export type CanvasTool =
   // workspace annotations
@@ -92,9 +118,10 @@ export type CanvasTool =
   | FreehandHighlighterAnnotationTool
   | DimensionAnnotationTool
   | LinkedViewAnnotationTool
+  | ImageAnnotationTool
   // not annotations
   | PatternSearchTool
   | AutocountMissedSymbolsTool
   | ManualDrawingAlignTool
   // other
-  | ScaleCalibrationTool;
+  | ScaleCalibrationTool

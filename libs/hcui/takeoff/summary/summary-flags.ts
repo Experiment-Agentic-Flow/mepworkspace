@@ -1,5 +1,4 @@
 export const FeatureFlags = {
-  TruEst_DEV_TSIUPCCodePricing: 'TruEst_DEV_TSIUPCCodePricing',
-  TruEst_DEV_SX10NA: 'TruEst_DEV_SX10NA',
-  TruEst_CX_Procurement: 'TruEst_CX_Procurement'
+  TruEst_DEV_TopazPriceUpdate_Mock: 'TruEst_DEV_TopazPriceUpdate_Mock',
+  TruEst_Calculations_State_Machine: 'TruEst_Calculations_State_Machine',
 };

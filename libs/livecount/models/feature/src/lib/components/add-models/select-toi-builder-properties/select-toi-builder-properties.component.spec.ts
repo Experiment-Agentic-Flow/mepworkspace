@@ -35,14 +35,13 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     component.ngOnChanges();
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continue, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]);
   });
 
   it('should emit close event', () => {
@@ -65,14 +64,16 @@ describe(SelectToiBuilderPropertiesComponent.name, () => {
     expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
   });
 
-  describe('Reset Method', () => {
-    it('should clear the selectedToiBuilderProperties field', () => {
+  describe('reconcileSelectedProperties', () => {
+    it('should remove the non selected properties from selectedToiBuilderProperties', () => {
       createComponent();
-      component.selectedToiBuilderProperties = [component.properties[0].id];
+      component.selectedToiBuilderProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
+      component.selectedProperties = [{ id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
 
-      component.reset();
+      component.reconcileSelectedProperties();
 
-      expect(component.selectedToiBuilderProperties).toEqual([]);
+      expect(component.selectedToiBuilderProperties).toEqual(['Weight,Tekla Quantity']);
     });
   });
+
 });

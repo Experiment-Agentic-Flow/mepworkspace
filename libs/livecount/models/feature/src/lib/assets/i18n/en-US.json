@@ -18,6 +18,7 @@
     "canSelectMoreFiles": ". Only one model can be added at a time.",
     "modelName": "Model Name",
     "cancel": "Cancel",
+    "addModelBtn": "Add Model",
     "close": "Close",
     "delete": "Delete",
     "continue": "Continue",
@@ -61,8 +62,18 @@
     "selectContextMenu": {
       "all": "All"
     },
+    "addModelTemplate": {
+      "templateDropdownLabel":"Template"
+    },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"
+  },
+  "saveTemplate": {
+    "title": "Save Template",
+    "description": "Would you like to save your selections as a template for future use?",
+    "textInputLabel": "Template name",
+    "continueWithoutSavingBtn": "Continue without saving",
+    "saveTemplateBtn": "Save template"
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"

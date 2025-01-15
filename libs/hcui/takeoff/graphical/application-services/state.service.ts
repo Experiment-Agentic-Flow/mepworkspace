@@ -14,7 +14,6 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
-  abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
@@ -35,7 +34,7 @@ export abstract class StateService {
   abstract notifyActiveAnnotationsUpdated();
   abstract startDeleteTakeoff(deleteItem: {
     estimateLineItemId: string;
-    annotationGroupId: string;
+    annotationGroupIdList: string[];
     estimateId: string;
   });
 

@@ -17,7 +17,6 @@
       [availableScales]="scales$ | async"
       [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || (isIsometricDrawingWithAnnotation$ | async)"
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
-      [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
       (toolSelected)="onToolSelected($event)"
       (scaleChanged)="onScaleChanged($event)"
       [isDebugToolsEnabled]="isDebugToolsPanelOpen"
@@ -57,8 +56,6 @@
 
     <mep-calibrate-scale
       #calibratePane
-      [calculatedScale]="calculatedScale"
-      [disableSubmit]="!calculatedScale"
       (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
     ></mep-calibrate-scale>
 
@@ -95,7 +92,6 @@
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
-      (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
       [isInAdderMode]="isInAdderMode"
       [adderValue]="adderCanvasValue"
       [adderElevationPaneOpen]="showAdderElevationPane"
@@ -149,7 +145,7 @@
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
 
-  <mep-rename-drawing-popup [containerElement]="'#' + renameCurrentDrawingToolId"></mep-rename-drawing-popup>
+  <mep-rename-drawing-popup containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"></mep-rename-drawing-popup>
 
   <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
 

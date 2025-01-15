@@ -17,39 +17,39 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAnnotationCanvas = By.CssSelector("#annotation-canvas-container .upper-canvas");
-    private By _byAreaAnnotationButton = By.Id("canvasToolArea");
-    private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
-    private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
+    private By _byAreaAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArea']");
+    private By _byArrowAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArrow']");
+    private By _byAutoCountAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolAutoCount']");
     private By _byAutoDrawingRenameMenuItem = By.Id("autoRenameMenuItem");
-    private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
-    private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
+    private By _byCanvasToolManualCount = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolManualCount']");
+    private By _byCircleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolCircle']");
     private By _byContinueAutoRenameModalButton = By.CssSelector(".theme-button-primary.th-button");
     private By _byContinueAutoRenameSidePanelButton = By.CssSelector("[class=\"theme-button-primary\"]");
-    private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
-    private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
-    private By _byDrawingLegend = By.Id("canvasToolLegend");
+    private By _byDimensionToolButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolDimensionLine']");
+    private By _byDownloadActiveDrawing = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasDownloadActiveDrawing']");
+    private By _byDrawingLegend = By.CssSelector("[data-test-id = \"canvasToolPointText\"]");
     private By _byDrawingLegendClicked = By.CssSelector("[class=\"btn btn-light btnactive active\"][title=\"Deactivate Drawing Legend\"]");
-    private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
+    private By _byDrawingRenameCanvas = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
-    private By _byFreehandHighlighterButton = By.Id("canvasFreeHandHighlighter");
-    private By _byLengthAnnotationButton = By.Id("canvasToolLength");
-    private By _byLineHighligherButton = By.Id("canvasHighlighterLine");
-    private By _byLinkedView = By.Id("canvasLinkedView");
+    private By _byFreehandHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasFreeHandHighlighter']");
+    private By _byLengthAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLengthTakeoff']");
+    private By _byLineHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
+    private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
     private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
-    private By _byMeasurementSummaryDownloadButton = By.Id("canvasMeasurementSummary");
-    private By _byNoteAnnotationButton = By.Id("canvasToolNote");
-    private By _byPolarModeButton = By.Id("canvasToolPolar");
-    private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
+    private By _byMeasurementSummaryDownloadButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
+    private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
+    private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
+    private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
     private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");
-    private By _byRectangleAnnotationButton = By.Id("canvasToolRectangle");
+    private By _byRectangleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolRectangle']");
     private By _byRectangularWorkspaceButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasRectangleWorkspace']");
     private By _bySelectAllDrawingsCheckBoxModalAutoRename = By.CssSelector("[aria-label='Select all'] > .dx-checkbox-container");
-    private By _byShowHideAnnotationButton = By.Id("canvasToolToggleAnnotations");
-    private By _byShowHideCrossHairButton = By.Id("canvasToolCrosshair");
-    private By _byShowHidePointTextButton = By.Id("canvasToolPointText");
+    private By _byShowHideAnnotationButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id='canvasToolToggleAnnotations']");
+    private By _byShowHideCrossHairButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolCrosshair\"]");
+    private By _byShowHidePointTextButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPointText\"]");
     private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byToolbarStyleDropdown = By.CssSelector("#canvas-toolbar #style-selector");
     private By _byVerticalLengthCommitButton = By.Id("commitButton");
@@ -105,7 +105,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
 
         case "LineHighlighter":
-          ActionsHelper.Click(_byLineHighligherButton);
+          ActionsHelper.Click(_byLineHighlighterButton);
           break;
 
         case "LinkedView":
@@ -218,7 +218,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byVerticalLengthTextFieldEditable);
       ActionsHelper.SendKeys(_byVerticalLengthTextFieldEditable, verticalLengthValue);
-    } 
+    }
 
     #endregion Methods
   }

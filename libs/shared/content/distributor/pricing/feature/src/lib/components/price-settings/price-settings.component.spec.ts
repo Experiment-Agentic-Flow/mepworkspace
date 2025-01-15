@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule} from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
@@ -20,6 +20,7 @@ describe('PriceSettingsComponent', () => {
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
       isPublishDistributorsSuccess$: EMPTY,
       isPublishDistributorsFailure$: EMPTY,
@@ -28,8 +29,7 @@ describe('PriceSettingsComponent', () => {
 
     const stateServiceStub = MockService(StateService, {
       startingBreadcrumb$: of([]),
-      isAlternatesVisible$: of(false),
-      priceResultsRoute: 'pricing-results'
+      priceResultsRoute: 'pricing-results',
     });
 
     const routes: Routes = [
@@ -50,9 +50,10 @@ describe('PriceSettingsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)
+        RouterTestingModule.withRoutes(routes),
+        MockModule(DxTooltipModule),
       ],
       declarations: [
         PriceSettingsComponent,
@@ -78,11 +79,15 @@ describe('PriceSettingsComponent', () => {
 
   it('should have a translated title', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('distributorPricing.priceSettingsPage.pickDistributors', undefined, 'en')
-      .and.returnValue('translated-title');
+    translocoService.translate = jest
+      .fn()
+      .mockName('translate')
+      .mockImplementation((key, params, lang) => {
+        if (key === 'distributorPricing.priceSettingsPage.pickDistributors' && params === undefined && lang === 'en') {
+          return 'translated-title';
+        }
+        return '';
+      });
 
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
@@ -93,17 +98,18 @@ describe('PriceSettingsComponent', () => {
     expect(panelTitle.textContent).toContain('translated-title');
   });
 
-  it('should have a translated alternates title if isAlternatesVisible is true', () => {
+  it('should have a translated alternates title', () => {
     const translocoService = TestBed.inject(TranslocoService);
 
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('distributorPricing.priceSettingsPage.alternates', undefined, 'en')
-      .and.returnValue('translated-title');
-
-    const stateService = TestBed.inject(StateService);
-    stateService.isAlternatesVisible$ = of(true);
+    translocoService.translate = jest
+      .fn()
+      .mockName('translate')
+      .mockImplementation((key, params, lang) => {
+        if (key === 'distributorPricing.priceSettingsPage.alternates' && params === undefined && lang === 'en') {
+          return 'translated-title';
+        }
+        return '';
+      });
 
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
@@ -118,10 +124,7 @@ describe('PriceSettingsComponent', () => {
     expect(alternatesTitle.textContent).toContain('translated-title');
   });
 
-  it('should have alternates container and toggle button on if isAlternatesVisible is true', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.isAlternatesVisible$ = of(true);
-
+  it('should have alternates container and toggle button on', () => {
     const fixture = TestBed.createComponent(PriceSettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -135,13 +138,11 @@ describe('PriceSettingsComponent', () => {
 
   describe('onSwitchValueClick', () => {
     it(`should call the method onSwitchValueClick`, () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isAlternatesVisible$ = of(true);
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const event = { value: true };
-      const resultSpy = spyOn(component, 'onSwitchValueClick').and.callThrough();
+      const resultSpy = jest.spyOn(component, 'onSwitchValueClick');
       component.onSwitchValueClick(event);
       expect(resultSpy).toHaveBeenCalled();
     });
@@ -162,11 +163,15 @@ describe('PriceSettingsComponent', () => {
   describe('getPricesButton', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('distributorPricing.priceSettingsPage.getPrices', undefined, 'en')
-        .and.returnValue('translated-label');
+      translocoService.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key, params, lang) => {
+          if (key === 'distributorPricing.priceSettingsPage.getPrices' && params === undefined && lang === 'en') {
+            return 'translated-label';
+          }
+          return '';
+        });
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
@@ -199,21 +204,19 @@ describe('PriceSettingsComponent', () => {
 
     it('should publish distributor when get prices button clicked', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
+      const selectDistributorsSpy = jest.spyOn(distributorPricingFacade, 'publishDistributors');
       component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
       fixture.detectChanges();
 
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], false);
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }], true);
     });
 
     it('should publish distributor with accepting alternates when get prices button clicked', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isAlternatesVisible$ = of(true);
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'publishDistributors');
+      const selectDistributorsSpy = jest.spyOn(distributorPricingFacade, 'publishDistributors');
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
       component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
@@ -239,7 +242,7 @@ describe('PriceSettingsComponent', () => {
 
     it('should navigate to the pricing results when publish distribuors success', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.isPublishDistributorsSuccess$ = of(<any>{});
       component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
@@ -253,7 +256,7 @@ describe('PriceSettingsComponent', () => {
 
     it('should not show busy spinner when publish distributors success', () => {
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
       const publishDistributorsSuccessSubject = new Subject<any>();
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.isPublishDistributorsSuccess$ = publishDistributorsSuccessSubject.asObservable();
@@ -291,11 +294,15 @@ describe('PriceSettingsComponent', () => {
   describe('cancelButton', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('distributorPricing.priceSettingsPage.cancel', undefined, 'en')
-        .and.returnValue('translated-label');
+      translocoService.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key, params, lang) => {
+          if (key === 'distributorPricing.priceSettingsPage.cancel' && params === undefined && lang === 'en') {
+            return 'translated-label';
+          }
+          return '';
+        });
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
@@ -313,7 +320,7 @@ describe('PriceSettingsComponent', () => {
         { name: 'Summary', path: '/summary' },
       ]);
       const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
+      jest.spyOn(router, 'navigate');
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;

@@ -42,7 +42,7 @@
     "base": "Base",
     "qty": "Qté",
     "howMany": "Combien",
-    "howOften": "Fréquence", 
+    "howOften": "Fréquence",
     "count": "Nombre",
     "length": "Longueur",
     "absolute": "Absolu",
@@ -53,7 +53,13 @@
     "deleteButtonTooltip": "Supprimer l'article",
     "successDeleteItem": "L'article a été supprimé de l'assemblage",
     "failureDeleteItem": "L'article n'a pas été supprimé de l'assemblage",
-    "sanitizedTooltip": "La valeur importée était {{sanitizedValue}}, ce qui est en dehors de la plage"
+    "sanitizedTooltip": "La valeur importée était {{sanitizedValue}}, ce qui est en dehors de la plage",
+    "catalogNumber" :"Référence catalogue",
+    "manufacturerName":"Fabricant",
+    "installationType":"Type d'installation",
+    "color":"Couleur",
+    "material":"Matériel",
+    "finish" :"Finition"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",

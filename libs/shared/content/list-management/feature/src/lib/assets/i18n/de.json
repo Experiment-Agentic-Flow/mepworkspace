@@ -37,7 +37,9 @@
       "deleteItemTooltip": "Remove Item",
       "deleteItemTooltipDisabled": "Select an item to be removed",
       "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified",
-      "createItemDisabledTooltip": "Item creation is already in progress"
+      "createItemDisabledTooltip": "Item creation is already in progress",
+      "itemsFiltered": "Items filtered on \"new default data\"",
+      "clearFilter": "Clear filter"
     },
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",
@@ -77,6 +79,12 @@
     "title": "Imported items with new default values",
     "description": "{{sanitizedItems}} items were out of range and have been given default values",
     "acceptAll": "Accept All",
-    "view": "View"
+    "view": "View",
+    "acceptAllDialog": {
+      "title": "Accept all default values?",
+      "description": "This will accept the default values on all of the items that were out of range",
+      "yesAccept": "Yes, Accept",
+      "cancel": "Cancel"
+    }
   }
 }

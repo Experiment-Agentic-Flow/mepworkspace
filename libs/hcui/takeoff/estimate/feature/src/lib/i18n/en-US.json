@@ -15,10 +15,9 @@
   "quantityMessage": "Quantity must be a number between -9999999999.999 and 9999999999.999",
   "assemblyQuantityMessage": "Quantity cannot be 0",
   "changeNotSavedMessage": "Changes could not be saved",
-  "duplicateButtonTooltip": "Duplicate item",
-  "DisabledDuplicateButtonTooltip": "To duplicate an item, select one row",
-  "attachmentsButtonTooltip": "Attachments",
-  "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
+  "duplicateButtonTooltip": "Duplicate",
+  "duplicateButtonTooltipNoRowSelected": "To duplicate, select a row",
+  "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
@@ -35,6 +34,8 @@
   "disabledTypicalsButtonTooltip": "To create or add to a typical, select only items and assemblies on the Audit Trail",
   "deleteButtonTooltip": "Delete item",
   "disabledDeleteButtonTooltip": "To delete an item, select one row",
+  "deleteMultipleButtonTooltip": "Delete Item(s)",
+  "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
   "grid": {
@@ -73,11 +74,7 @@
     "workBreakdown": "Work Breakdown",
     "drawing": "Drawing",
     "noDrawing": "No drawing",
-    "attachments": "Attachments",
     "origin": "Origin"
-  },
-  "auditTrailAttachments": {
-    "title": "Attachments"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -146,5 +143,12 @@
     "message": "This is an older assembly and it cannot be edited after initial takeoff.\n\nTry recreating this Assembly through the assemblies takeoff panel and update as desired.",
     "okButton": "Ok, I Understand"
   },
-  "nextSummary": "Next: Summary"
+  "nextSummary": "Next: Summary",
+  "multipleDuplicateItems": {
+    "title": "Duplicate",
+    "duplicateItems": "Duplicate",
+    "cancel": "Cancel",
+    "successDuplicate":"Successfully duplicated items",
+    "drawing": "Drawing"
+  }
 }

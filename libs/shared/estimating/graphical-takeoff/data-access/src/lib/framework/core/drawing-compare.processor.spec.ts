@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingCompareConfig, ImageName } from '@hcworkspace/shared/estimating/annotations/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { DrawingCompareProcessor } from './drawing-compare.processor';
@@ -93,7 +93,6 @@ describe('DrawingCompareProcessor', () => {
   });
 
   describe('loadImage()', () => {
-
     beforeEach(() => {
       jest.restoreAllMocks();
     });
@@ -107,12 +106,12 @@ describe('DrawingCompareProcessor', () => {
         },
       };
       const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
-      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
-        (src: any, callback: any, options: any) => {
+      const setSrcSpy = jest
+        .spyOn(fabric.Image.prototype as any, 'setSrc')
+        .mockImplementation((src: any, callback: any, options: any) => {
           callback();
           return;
-        }
-      );
+        });
 
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
@@ -138,12 +137,12 @@ describe('DrawingCompareProcessor', () => {
         },
       };
       const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
-      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
-        (src: any, callback: any, options: any) => {
+      const setSrcSpy = jest
+        .spyOn(fabric.Image.prototype as any, 'setSrc')
+        .mockImplementation((src: any, callback: any, options: any) => {
           callback();
           return;
-        }
-      );
+        });
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised' });
@@ -169,12 +168,12 @@ describe('DrawingCompareProcessor', () => {
         },
       };
       const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
-      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
-        (src: any, callback: any, options: any) => {
+      const setSrcSpy = jest
+        .spyOn(fabric.Image.prototype as any, 'setSrc')
+        .mockImplementation((src: any, callback: any, options: any) => {
           callback();
           return;
-        }
-      );
+        });
 
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
@@ -200,12 +199,12 @@ describe('DrawingCompareProcessor', () => {
         },
       };
       const optionsSpy = jest.spyOn(fabric.Image.prototype, 'setOptions');
-      const setSrcSpy = jest.spyOn(fabric.Image.prototype as any, 'setSrc').mockImplementation(
-        (src: any, callback: any, options: any) => {
+      const setSrcSpy = jest
+        .spyOn(fabric.Image.prototype as any, 'setSrc')
+        .mockImplementation((src: any, callback: any, options: any) => {
           callback();
           return;
-        }
-      );
+        });
       const transformSpy = jest.spyOn(fabric.util as any, 'applyTransformToObject');
 
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
@@ -338,9 +337,7 @@ describe('DrawingCompareProcessor', () => {
     it(`should not remove annotations if name values do not match`, () => {
       const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       ActiveCanvas.foregroundCanvas._objects = [...objects];
-      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue([
-        ...ActiveCanvas.foregroundCanvas._objects,
-      ]);
+      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue([...ActiveCanvas.foregroundCanvas._objects]);
       ActiveCanvas.foregroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.foregroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.foregroundCanvas._objects.splice(i);
@@ -359,9 +356,7 @@ describe('DrawingCompareProcessor', () => {
         { opacity: 1, name: ManualAlignStep.step2 },
       ];
       ActiveCanvas.foregroundCanvas._objects = [...objects];
-      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue([
-        ...ActiveCanvas.foregroundCanvas._objects,
-      ]);
+      ActiveCanvas.foregroundCanvas.getObjects = jest.fn().mockReturnValue([...ActiveCanvas.foregroundCanvas._objects]);
       ActiveCanvas.foregroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.foregroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.foregroundCanvas._objects.splice(i);
@@ -379,9 +374,7 @@ describe('DrawingCompareProcessor', () => {
     it(`should not remove images if name values do not match`, () => {
       const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
       ActiveCanvas.backgroundCanvas._objects = [...objects];
-      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([
-        ...ActiveCanvas.backgroundCanvas._objects,
-      ]);
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([...ActiveCanvas.backgroundCanvas._objects]);
       ActiveCanvas.backgroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
@@ -401,9 +394,7 @@ describe('DrawingCompareProcessor', () => {
         { opacity: 1, name: ImageName.original, dispose: jest.fn().mockName('dispose') as any },
       ] as fabric.Image[];
       ActiveCanvas.backgroundCanvas._objects = [...objects];
-      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([
-        ...ActiveCanvas.backgroundCanvas._objects,
-      ]);
+      ActiveCanvas.backgroundCanvas.getObjects = jest.fn().mockReturnValue([...ActiveCanvas.backgroundCanvas._objects]);
       ActiveCanvas.backgroundCanvas.remove = jest.fn().mockImplementation((obj: any) => {
         const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);

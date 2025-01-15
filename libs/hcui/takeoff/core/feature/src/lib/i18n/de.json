@@ -26,7 +26,7 @@
     "price": "Preis",
     "priceUnit": "Preis Einheit",
     "totalPrice": "Gesamtpreis",
-    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
+    "priceValidationRangeMessage": "Net price must be a number greater than or equal to 0.00",
     "priceLaborValidationRangeMessage": "Die Preiseinheit muss eine Zahl grösser als 0 sein"
   },
   "takeoffLabor": {
@@ -36,8 +36,5 @@
     "hrs": "Std",
     "laborValidationMessage": "Arbeit muss eine Zahl grösser oder gleich 0.000 sein",
     "laborUnitValidationMessage": "Die Arbeitseinheit muss eine Zahl grösser als 0 sein"
-  },
-  "auditTrailAttachments": {
-    "title": "Anhänge"
   }
 }

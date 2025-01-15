@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -14,6 +14,8 @@ describe('ResultsGridComponent', () => {
   let mepGridHelperService: MEPGridHelperService;
 
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     mepGridHelperService = MockService(MEPGridHelperService, {
       replaceNoDataElement: () => {},
     });
@@ -301,7 +303,7 @@ describe('ResultsGridComponent', () => {
 
   describe('onRowDblClicked', () => {
     it('should emit on double click', () => {
-      const spy = spyOn(component.rowDblClicked, 'emit');
+      const spy = jest.spyOn(component.rowDblClicked, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onRowDblClick({} as any);
@@ -312,7 +314,7 @@ describe('ResultsGridComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should emit selected items changed event', () => {
-      const spy = spyOn(component.selectedItemsChanged, 'emit');
+      const spy = jest.spyOn(component.selectedItemsChanged, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
@@ -324,7 +326,7 @@ describe('ResultsGridComponent', () => {
   describe('onContentReady', () => {
     it('should emit component busy false when grid content is ready', () => {
       component.showBeginYourSearchImage = false;
-      const spy = spyOn(component.componentBusy, 'emit');
+      const spy = jest.spyOn(component.componentBusy, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onContentReady({} as any);
@@ -343,7 +345,7 @@ describe('ResultsGridComponent', () => {
           },
         },
       } as any;
-      const spy = spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+      const spy = jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onOptionChanged({ fullName: 'paging.pageIndex' } as any);
@@ -361,7 +363,7 @@ describe('ResultsGridComponent', () => {
           },
         },
       } as any;
-      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
 
       component.enableMultiSelect = false;
       component.selectedItems = [{ id: '1' }];
@@ -377,7 +379,7 @@ describe('ResultsGridComponent', () => {
           },
         },
       } as any;
-      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
 
       component.enableMultiSelect = true;
       component.selectedItems = [{ id: '1' }];
@@ -393,7 +395,7 @@ describe('ResultsGridComponent', () => {
           },
         },
       } as any;
-      spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
 
       component.selectedItems = null;
 
@@ -406,8 +408,8 @@ describe('ResultsGridComponent', () => {
       component.showBeginYourSearchImage = false;
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
-      spyOn(component.componentBusy, 'emit');
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(component.componentBusy, 'emit');
 
       component.setSearchResults(['1', '2']);
 
@@ -418,8 +420,8 @@ describe('ResultsGridComponent', () => {
       component.showBeginYourSearchImage = false;
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
-      spyOn(component.componentBusy, 'emit');
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(component.componentBusy, 'emit');
 
       component.setSearchResults(['1', '2']);
 
@@ -429,8 +431,8 @@ describe('ResultsGridComponent', () => {
     it('should reset page index to zero when page number is 1 and grid page index is greater than one', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
-      spyOn(gridDataSource, 'pageIndex').and.returnValue(2 as any);
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
 
       component.setSearchResults(['1', '2']);
 
@@ -440,7 +442,7 @@ describe('ResultsGridComponent', () => {
     it('should not reload grid if results empty and total count is greater than zero', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'reload');
 
       component.setPagedSearchResults([], 1, 20);
 
@@ -450,7 +452,7 @@ describe('ResultsGridComponent', () => {
     it('should not reload grid if results not empty and total count is zero', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'reload');
 
       component.setPagedSearchResults(['1'], 1, 0);
 
@@ -480,13 +482,13 @@ describe('ResultsGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       gridDataSource.pageSize(1);
-      spyOn(gridDataSource, 'isLoaded').and.returnValue(true);
+      jest.spyOn(gridDataSource, 'isLoaded').mockReturnValue(true);
       component.setSearchResults([
         { 'cell-value-a': 'cell-value-a', 'cell-value-b': 'cell-value-b' },
         { 'cell-value-a': 'cell-value-a-1', 'cell-value-b': 'cell-value-b-1' },
         { 'cell-value-a': 'cell-value-a-2', 'cell-value-b': 'cell-value-b-2' },
       ]);
-      spyOn(component.pageChanged, 'emit');
+      jest.spyOn(component.pageChanged, 'emit');
 
       gridDataSource.pageIndex(1);
       gridDataSource.load();
@@ -507,8 +509,8 @@ describe('ResultsGridComponent', () => {
 
       fixture.detectChanges();
 
-      const mepGridHelperServiceSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
-      spyOn(Promise, 'reject').and.callThrough();
+      const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+      jest.spyOn(Promise, 'reject');
 
       gridDataSource.load().then((data) => {component.gridContentReady({})});
       tick(100);
@@ -528,8 +530,8 @@ describe('ResultsGridComponent', () => {
 
       fixture.detectChanges();
 
-      const mepGridHelperServiceSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
-      spyOn(Promise, 'resolve').and.callThrough();
+      const mepGridHelperServiceSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+      jest.spyOn(Promise, 'resolve');
 
       gridDataSource.load().then((data) => {component.gridContentReady({})});
       tick(100);
@@ -548,8 +550,8 @@ describe('ResultsGridComponent', () => {
       component.showDataLoadError = true;
 
       fixture.detectChanges();
-      
-      spyOn(Promise, 'reject').and.callThrough();
+
+      jest.spyOn(Promise, 'reject');
 
       let resultData;
       gridDataSource.load().then((data) => (resultData = data));

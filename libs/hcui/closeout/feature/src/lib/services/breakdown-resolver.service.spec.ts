@@ -1,47 +1,53 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade, BreakdownLoaded, BreakdownLoadError } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  CloseoutFacade,
+  BreakdownLoaded,
+  BreakdownLoadError,
+  BreakdownPayloadModel,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownResolverService } from './breakdown-resolver.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('BreakdownResolverService', () => {
-  let actions$: Subject<any>;
+  let actions$: Subject<Action>;
+  let closeoutFacade: CloseoutFacade;
+  let storeStub: Store;
+  let service: BreakdownResolverService;
 
-  beforeEach(() =>  {
+  beforeEach(() => {
     actions$ = new Subject();
-    const closeoutFacade: CloseoutFacade = <any>{
-      loadBreakdown() { },
-      loadedBreakdown$: new BehaviorSubject(false)
-    };
-    const storeStub = {
-      dispatch() {}
-    }
+    closeoutFacade = MockService(CloseoutFacade, {
+      loadBreakdown() {},
+      loadedBreakdown$: new BehaviorSubject(false),
+    });
+    storeStub = MockService({
+      dispatch: jest.fn(),
+    });
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-      ],
       providers: [
+        provideHttpClientTesting(),
         BreakdownResolverService,
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: Store, useFactory: () => storeStub },
-        provideMockActions(() => actions$)
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        { provide: Store, useValue: storeStub },
+        provideMockActions(() => actions$),
       ],
     });
+
+    service = TestBed.inject(BreakdownResolverService);
   });
 
   it('should be created', () => {
-    const service: BreakdownResolverService = TestBed.inject(BreakdownResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadBreakdown()', () => {
     // Arrange
-    const service = TestBed.inject(BreakdownResolverService);
-    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
-    const loadSpy = spyOn(closeoutFacadeStub, 'loadBreakdown');
+    const loadSpy = jest.spyOn(closeoutFacade, 'loadBreakdown');
 
     // Act
     service.resolve();
@@ -52,16 +58,14 @@ describe('BreakdownResolverService', () => {
 
   it('should provide true on action BreakdownLoaded', () => {
     // Arrange
-    const service = TestBed.inject(BreakdownResolverService);
-    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     let hasLoaded = false;
-    service.resolve().subscribe(
-      () => { hasLoaded = true; },
-    );
+    service.resolve().subscribe(() => {
+      hasLoaded = true;
+    });
 
     // Act
-    actions$.next(new BreakdownLoaded(<any>{}));
-    (closeoutFacadeStub.loadedBreakdown$ as BehaviorSubject<boolean>).next(true);
+    actions$.next(new BreakdownLoaded({} as BreakdownPayloadModel));
+    (closeoutFacade.loadedBreakdown$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);
@@ -69,12 +73,13 @@ describe('BreakdownResolverService', () => {
 
   it('should provide error on action BreakdownLoadError', () => {
     // Arrange
-    const service = TestBed.inject(BreakdownResolverService);
     let hasError = false;
-    service.resolve().subscribe(
-      () => { },
-      () => { hasError = true; }
-    );
+    service.resolve().subscribe({
+      next: () => {},
+      error: () => {
+        hasError = true;
+      },
+    });
 
     // Act
     actions$.next(new BreakdownLoadError(<any>{}));
@@ -82,6 +87,4 @@ describe('BreakdownResolverService', () => {
     // Assert
     expect(hasError).toEqual(true);
   });
-
-
 });

@@ -200,6 +200,7 @@
 <mep-version-drawings-failures-dialog 
   [isVisible]="failuresDialogVisible"
   (closeClicked)="onCloseFailuresDialog()"
+  (retryClicked)="onRetryFailedVersions()"
   [drawingVersioningResults]="drawingVersioningResults"
 >
 </mep-version-drawings-failures-dialog>
@@ -225,8 +226,16 @@
   </div>
 </ng-template>
 
+<ng-template #drawingConversionSummary>
+  <div *ngIf="showDrawingConversionSummary" id="drawing-conversion-summary">
+    <mep-drawing-conversion-summary
+      [drawingConversionResults]="drawingConversionResults">
+    </mep-drawing-conversion-summary>
+  </div>
+</ng-template>
+
 <ng-template #drawingsConvertedProgress >
-  <div *ngIf="totalDrawingsBeingConverted > 0">
+  <div *ngIf="showConvertedDrawingsProgress">
     <mep-drawings-converted-progress
       [drawingsToUpload]="totalDrawingsBeingConverted"
       [drawingsUploaded]="drawingsConvertedCount"

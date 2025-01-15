@@ -1,25 +1,24 @@
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { JobsComponent } from './jobs.component';
-import { signal } from '@angular/core';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
@@ -41,8 +40,7 @@ describe('JobsComponent', () => {
     stateStoring: {},
   };
   let estimatesApi: EstimatesApi;
-  let projectsApi: ProjectsApi;
-  let mepDialogService: MepDialogService;
+  let livecountJobsFacade: LivecountJobsFacade;
 
   let authenticateApiStub = {
     userId$: of('user-id-1'),
@@ -52,9 +50,9 @@ describe('JobsComponent', () => {
     jobsPageConfig = MockService(JobsPageConfig, {
       gridOptions: gridOptions as MEPGridOptions,
       showAllJobs: true,
+      refreshEstimatesInfo: false,
       storageKey: 'all-jobs-test',
       configurePage: (hasProjectsFeatureOnLC: boolean, projectId: string, estimates: EstimateInfo[]) => [],
-      resetSelectedData() {},
     });
 
     const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
@@ -70,24 +68,20 @@ describe('JobsComponent', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of(estimate),
-      clearSelectedEstimate: jasmine.createSpy('clearSelectedEstimate') as any,
-      selectedEstimateProjectId$: of(),
+      clearSelectedEstimate: jest.fn() as any,
       loaded: signal<boolean>(false),
+      loadAllEstimatesInfo: jest.fn() as any,
     });
 
     authenticateApiStub = {
       userId$: of('user-id-1'),
     };
 
-    projectsApi = MockService(ProjectsApi, {
-      deletedProjectsIds$: of([]),
+    livecountJobsFacade = MockService(LivecountJobsFacade, {
+      isOnEditJob$: EMPTY,
+      isOnEditJob: signal(false),
     });
-
-    mepDialogService = MockService(MepDialogService, {
-      customDialog: () => ({
-        afterClosed$: EMPTY,
-      }),
-    });
+    spyOnAllFunctions(livecountJobsFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -120,9 +114,8 @@ describe('JobsComponent', () => {
               useValue: jobsPageConfig,
             },
             { provide: EstimatesApi, useValue: estimatesApi },
+            { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
             { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
-            { provide: ProjectsApi, useFactory: () => projectsApi },
-            { provide: MepDialogService, useValue: mepDialogService },
           ],
         },
       })
@@ -152,6 +145,22 @@ describe('JobsComponent', () => {
       expect(component.gridOptions.sorting.mode).toEqual('multiple');
     });
 
+    it('should reload all estimate info if jobs page is configured to refresh', () => {
+      jobsPageConfig.refreshEstimatesInfo = true;
+
+      createComponent();
+
+      expect(estimatesApi.loadAllEstimatesInfo).toHaveBeenCalledWith(null);
+    });
+
+    it('should NOT reload all estimate info if jobs page is configured NOT to refresh', () => {
+      jobsPageConfig.refreshEstimatesInfo = false;
+
+      createComponent();
+
+      expect(estimatesApi.loadAllEstimatesInfo).not.toHaveBeenCalled();
+    });
+
     it('should set the projectId to the selectedProjectId from the stateService', () => {
       stateService.selectedProjectId$ = of('selectedProjectId');
       stateService.allEstimates$ = of([]);
@@ -173,9 +182,9 @@ describe('JobsComponent', () => {
         { projectId: null } as EstimateInfo,
       ]);
       jobsPageConfig.showAllJobs = false;
-      const configurePageSpy = spyOn(jobsPageConfig, 'configurePage').and.returnValue([
-        { projectId: 'projectId' } as EstimateInfo,
-      ]);
+      const configurePageSpy = jest
+        .spyOn(jobsPageConfig, 'configurePage')
+        .mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
       createComponent();
       expect(configurePageSpy).toHaveBeenCalledWith(true, 'projectId', [
         { projectId: 'projectId' } as EstimateInfo,
@@ -185,18 +194,18 @@ describe('JobsComponent', () => {
       expect(component.allEstimates).toEqual([{ projectId: 'projectId' } as EstimateInfo]);
     });
 
-    using
-      .cases([true, false])
-      .it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', (LC_DebugTools) => {
+    [true, false].forEach((LC_DebugTools) => {
+      it('should set hideCopyEstimateButton different to LC_DebugTools from the stateService', () => {
         stateService.hasProjectsFeatureOnLC$ = of(false);
         stateService.selectedProjectId$ = of('');
         stateService.allEstimates$ = of([{ projectId: 'projectId' } as EstimateInfo]);
         stateService.featureFlagData$ = of({ LC_DebugTools } as FeatureToggleData);
-        spyOn(jobsPageConfig, 'configurePage').and.returnValue([{ projectId: 'projectId' } as EstimateInfo]);
+        jest.spyOn(jobsPageConfig, 'configurePage').mockReturnValue([{ projectId: 'projectId' } as EstimateInfo]);
         createComponent();
 
         expect(component.hideCopyEstimateButton).toEqual(!LC_DebugTools);
       });
+    });
 
     [
       { showAllJobsStatus: true, expectedHideEditEstimateButton: true },
@@ -213,49 +222,38 @@ describe('JobsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set isCreateJobPopUpVisible to true if the selectedEstimate and isEditJobClicked are set', () => {
-      createComponent();
-      component.isCreateJobPopUpVisible = false;
-      component.isOnEditJob$.next(true);
+    it('should show the edit job popup if the selectedEstimate is defined and edit button was clicked', () => {
       const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
+      estimatesApi.selectedEstimate$ = of(estimate);
+      livecountJobsFacade.isOnEditJob$ = of(true);
+
+      createComponent();
       fixture.detectChanges();
 
       expect(component.isCreateJobPopUpVisible).toBeTrue();
       expect(component.selectedEstimate).toEqual(estimate);
     });
 
-    it('should set isOnManageEstimate to true if isEditJobClicked is true', () => {
-      createComponent();
-      component.isOnManageEstimate = false;
-      component.isOnEditJob$.next(true);
-
-      expect(component.isOnManageEstimate).toBeTrue();
-    });
-
-    it('isOnManageEstimate should remain as false if selectedEstimates$ is undefined', () => {
-      createComponent();
-      component.isOnEditJob$.next(false);
+    it('should not show the edit job popup if the selectedEstimate is undefined', () => {
       estimatesApi.selectedEstimate$ = of(undefined);
-
-      expect(component.isOnManageEstimate).toBeFalse();
-    });
-
-    it('should call "resetSelectedData" if "LC_AllJobsPage" is enabled', () => {
-      stateService.featureFlagData$ = of({ LC_AllJobsPage: true } as FeatureToggleData);
-      const resetSpy = spyOn(jobsPageConfig, 'resetSelectedData');
+      livecountJobsFacade.isOnEditJob$ = of(true);
 
       createComponent();
+      fixture.detectChanges();
 
-      expect(resetSpy).toHaveBeenCalledTimes(1);
+      expect(component.isCreateJobPopUpVisible).toBeFalse();
+      expect(component.selectedEstimate).toEqual(undefined);
     });
 
-    it('should not call "resetSelectedData" if "LC_AllJobsPage" is disabled', () => {
-      stateService.featureFlagData$ = of({ LC_AllJobsPage: false } as FeatureToggleData);
-      const resetSpy = spyOn(jobsPageConfig, 'resetSelectedData');
+    it('should not show the edit job popup if the edit button was not clicked', () => {
+      estimatesApi.selectedEstimate$ = of({ name: 'test-estimate', id: 'id-test' } as Estimate);
+      livecountJobsFacade.isOnEditJob$ = of(false);
 
       createComponent();
+      fixture.detectChanges();
 
-      expect(resetSpy).toHaveBeenCalledTimes(0);
+      expect(component.isCreateJobPopUpVisible).toBeFalse();
+      expect(component.selectedEstimate).toEqual(undefined);
     });
   });
 
@@ -268,6 +266,12 @@ describe('JobsComponent', () => {
 
       expect(component.isCreateJobPopUpVisible).toEqual(true);
     });
+
+    it('should set isOnEditJob to false', () => {
+      createComponent().onCreateEstimate();
+
+      expect(livecountJobsFacade.setIsOnEditJob).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('onCloseCreateJobPopup', () => {
@@ -279,6 +283,12 @@ describe('JobsComponent', () => {
 
       expect(component.isCreateJobPopUpVisible).toEqual(false);
       expect(estimatesApi.clearSelectedEstimate).toHaveBeenCalled();
+    });
+
+    it('should set isOnEditJob to false', () => {
+      createComponent().onCloseCreateJobPopup();
+
+      expect(livecountJobsFacade.setIsOnEditJob).toHaveBeenCalledWith(false);
     });
   });
 
@@ -326,7 +336,7 @@ describe('JobsComponent', () => {
       } as Estimate;
       component.onRowDblClick(expectedEstimate);
 
-      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(stateService.selectEstimate).toHaveBeenCalledExactlyOnceWith(expectedEstimate.id);
     });
   });
 
@@ -358,76 +368,32 @@ describe('JobsComponent', () => {
       } as Estimate;
       component.onEditEstimate(expectedEstimate);
 
-      expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(stateService.selectEstimate).toHaveBeenCalledExactlyOnceWith(expectedEstimate.id);
+    });
+
+    it('should set isOnEditJob to true', () => {
+      createComponent().onEditEstimate({
+        id: '123587',
+      } as Estimate);
+
+      expect(livecountJobsFacade.setIsOnEditJob).toHaveBeenCalledWith(true);
     });
   });
 
   describe('canDeactivate', () => {
     it('should check if component can be deactivated', () => {
+      jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(true);
       createComponent();
-      component.isOnManageEstimate = true;
 
       expect(component.canDeactivate()).toBeFalse();
     });
 
     it('should check if component cannot be deactivated', () => {
+      jest.spyOn(livecountJobsFacade, 'isOnEditJob').mockReturnValue(false);
       createComponent();
-      component.isOnManageEstimate = false;
 
       expect(component.canDeactivate()).toBeTrue();
     });
-
-    [
-      {
-        deletedProjectsIds: ['id1', 'id2'],
-        selectedJobProjectId: 'id3',
-        isOnManageEstimate: false,
-      },
-      {
-        deletedProjectsIds: ['id1', 'id2'],
-        selectedJobProjectId: 'id3',
-        isOnManageEstimate: true,
-      },
-    ].forEach(({ deletedProjectsIds, selectedJobProjectId, isOnManageEstimate }) => {
-      it('should let component be deactivated when the selected job project is not deleted in Connect and the user is not editing the job ', () => {
-        projectsApi.deletedProjectsIds$ = of(deletedProjectsIds);
-        estimatesApi.selectedEstimateProjectId$ = of(selectedJobProjectId);
-        createComponent();
-        component.isOnManageEstimate = isOnManageEstimate;
-
-        const expectedValue = !deletedProjectsIds.includes(selectedJobProjectId) && !isOnManageEstimate;
-
-        expect(component.canDeactivate()).toEqual(expectedValue);
-      });
-    });
-
-    it('should let component be deactivated when the selected job project is deleted in Connect and the user is not editing the job and the user confirms in dialog ', fakeAsync((
-      done
-    ) => {
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesApi.selectedEstimateProjectId$ = of('id1');
-      createComponent();
-      component.isOnManageEstimate = false;
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-      flush();
-
-      result$.subscribe((result) => {
-        expect(result).toBe(true);
-        done();
-      });
-      expect(mepDialogService.customDialog).toHaveBeenCalledWith({
-        isCloseDisabled: false,
-        dialogHeight: 'auto',
-        dialogMinHeight: '120px',
-        title: 'mepEstimates.projectUnavailable.title',
-        message: 'mepEstimates.projectUnavailable.message',
-        primaryButtonText: 'mepEstimates.projectUnavailable.okButtonMessage',
-        dialogWidth: '475px',
-        useInnerHTML: true,
-      } as MEPDialogOptions);
-    }));
   });
 
   it('should provide a storage key for saving grid state that is unique to the user per grid', () => {
@@ -441,7 +407,7 @@ describe('JobsComponent', () => {
 
   describe('loaded', () => {
     it('should show the grid if allEstimates are loaded', () => {
-      spyOn(estimatesApi, 'loaded').and.returnValue(true);      
+      jest.spyOn(estimatesApi, 'loaded').mockReturnValue(true);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));
@@ -449,7 +415,7 @@ describe('JobsComponent', () => {
     });
 
     it('should NOT show the grid if allEstimates are NOT loaded', () => {
-      spyOn(estimatesApi, 'loaded').and.returnValue(false);      
+      jest.spyOn(estimatesApi, 'loaded').mockReturnValue(false);
       createComponent();
 
       const grid = fixture.debugElement.query(By.css('#mepEstimateGrid'));

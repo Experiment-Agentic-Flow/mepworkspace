@@ -3,7 +3,7 @@
 // import { EstimateComponent } from './estimate.component';
 // import { estCompBeforeEachAsync, setupGrid, setupRows } from './estimate.component.spec';
 
-// import { CellRange } from '@grapecity/wijmo.grid';
+// import { CellRange } from '@mescius/wijmo.grid';
 // import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../..';
 // import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 // import { ViewRow, KeyboardEventKey, ViewInfoKeys } from '@hcworkspace/ecui/ui-common';

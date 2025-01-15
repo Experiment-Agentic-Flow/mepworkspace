@@ -12,10 +12,10 @@
     "annotateForClosureCompiler": true,
     "skipTemplateCodegen": true,
     "strictMetadataEmit": true,
-    "fullTemplateTypeCheck": true,
+    "strictTemplates": true,
     "strictInjectionParameters": true,
     "enableResourceInlining": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"],
+  "exclude": ["src/**/*spec.ts", "jest.config.ts", "src/**/*.test.ts"],
   "include": ["**\\*.ts"]
 }

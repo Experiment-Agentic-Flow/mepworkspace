@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationFilterState, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationFilterState,
+  AnnotationGroup,
+  OrderDirection,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
@@ -61,6 +65,10 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   resetCurrentAnnotationGroup(): void {
     this.annotationsFacade.resetCurrentAnnotationGroup();
+  }
+
+  setCurrentAnnotationGroup(annotationGroup: AnnotationGroup): void {
+    this.annotationsFacade.setCurrentAnnotationGroup(annotationGroup);
   }
 
   getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {

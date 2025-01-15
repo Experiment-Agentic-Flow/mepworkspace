@@ -12,7 +12,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { LocalizationUtilities } from '../core/localization-utilities';
 import { ObjectFactory } from '../core/object-factory';
@@ -43,8 +42,16 @@ describe('PolygonAnnotationToolHandler', () => {
   ];
 
   beforeEach(() => {
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    dataSerializer = MockService(DataSerializer, {
+      saveObjects: jest
+        .fn()
+        .mockName('saveObjects')
+        .mockImplementation((objects) => objects),
+      serializeAllObjects: jest
+        .fn()
+        .mockName('serializeAllObjects')
+        .mockImplementation((objects) => objects),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -150,9 +157,6 @@ describe('PolygonAnnotationToolHandler', () => {
 
     ActiveMode.isPanning = false;
     canvas.getPointer = jest.fn().mockImplementation(() => spyResults.canvas.getPointer);
-
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     jest.spyOn(PolarUtils, 'isPolarActive').mockImplementation(() => spyResults.PolarUtils.isPolarActive);
     jest
@@ -312,8 +316,9 @@ describe('PolygonAnnotationToolHandler', () => {
       spyResults.canvas.getPointer = points[0];
       tool.onMouseUp(event);
 
-      const vertex = jest.spyOn(canvas, 'add').mock.calls[0][0];
-      const line = jest.spyOn(canvas, 'add').mock.calls[1][0];
+      const addCanvasCalls = (canvas.add as jest.Mock).mock.calls;
+      const vertex = addCanvasCalls[0][0];
+      const line = addCanvasCalls[1][0];
 
       expect(vertex).not.toBeNull();
       expect(line).not.toBeNull();
@@ -325,6 +330,10 @@ describe('PolygonAnnotationToolHandler', () => {
 
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(vertex);
+
+      const objects = addCanvasCalls.map((call) => call[0]);
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledExactlyOnceWith(objects);
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(objects);
     });
 
     it('should create the polyVertex and line controls on polar mode', () => {
@@ -349,10 +358,11 @@ describe('PolygonAnnotationToolHandler', () => {
       spyResults.canvas.getPointer = mouseUpPoint;
       tool.onMouseUp(event);
 
-      const addCanvasCallCount = jest.spyOn(canvas, 'add').mock.calls.length;
+      const addCanvasCalls = (canvas.add as jest.Mock).mock.calls;
+      const addCanvasCallCount = addCanvasCalls.length;
 
-      const latestVertex = jest.spyOn(canvas, 'add').mock.calls[addCanvasCallCount - 2][0];
-      const latestLine = jest.spyOn(canvas, 'add').mock.calls[addCanvasCallCount - 1][0] as any;
+      const latestVertex = addCanvasCalls[addCanvasCallCount - 2][0];
+      const latestLine = addCanvasCalls[addCanvasCallCount - 1][0] as any;
 
       expect(latestVertex).not.toBeNull();
       expect(latestLine).not.toBeNull();

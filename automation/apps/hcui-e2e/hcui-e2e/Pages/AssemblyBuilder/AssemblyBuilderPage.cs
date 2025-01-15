@@ -20,22 +20,23 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     private By _byBaseDropdown = By.CssSelector("[class='dx-dropdowneditor-icon']");
     private By _byBaseValue = By.CssSelector("[class='dx-item-content dx-list-item-content']");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
-    private By _byCustomLibraryCatalogNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber']");
     private By _byClearAssemblyNameButton = By.Id("assemblyNameClearBtn");
     private By _byClearQuantityButton = By.CssSelector("[class='dx-icon dx-icon-clear']");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
+    private By _byClosePanelContainer = By.Id("closePanelContainer");
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSource = By.CssSelector("[class='ng-option-label']");
+    private By _byCustomLibraryCatalogNumber = By.CssSelector("[data-test-field='itemProps.catalogNumber']");
     private By _byDeleteContainer = By.Id("deleteContainer");
     private By _byDeleteItemButton = By.Id("deleteAssemblyItemButton");
     private By _byDeleteItemButtonDisabled = By.Id("deleteAssemblyItemButton");
     private By _byDropdownArrow = By.Id("content-sources");
+    private By _byHowManyInput = By.CssSelector("[data-test-field='quantity']");
+    private By _byHowManyInputSelected = By.CssSelector(".dx-texteditor-input");
     private By _byHowOften = By.CssSelector("[data-test-field='frequency']");
     private By _byHowOftenDisabled = By.CssSelector("[class='read-only-cell dx-cell-focus-disabled']");
     private By _byHowOftenInputSelected = By.CssSelector(".dx-texteditor-input");
-    private By _byHowManyInput = By.CssSelector("[data-test-field='quantity']");
-    private By _byHowManyInputSelected = By.CssSelector(".dx-texteditor-input");
     private By _byItemRow = By.CssSelector("[class='row-selector read-only-cell']");
     private By _byLeaveButton = By.Id("modalSubmit");
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
@@ -55,9 +56,9 @@ namespace hcui_e2e.Pages.AssemblyBuilder
       ClickClearAssemblyNameButton();
     }
 
-    public void ClearHowOftenfield() => ActionsHelper.Clear(_byHowOftenInputSelected);
-
     public void ClearHowManyfield() => ActionsHelper.Clear(_byHowManyInputSelected);
+
+    public void ClearHowOftenfield() => ActionsHelper.Clear(_byHowOftenInputSelected);
 
     public void ClickAddItem() => ActionsHelper.Click(_byAddItemButton);
 
@@ -87,13 +88,13 @@ namespace hcui_e2e.Pages.AssemblyBuilder
 
     public void ClickDropdownArrow(int index) => ActionsHelper.Click(_byDropdownArrow, index);
 
+    public void ClickHowManyInput() => ActionsHelper.Click(_byHowManyInput);
+
     public void ClickHowOftenInput(int index) => ActionsHelper.Click(_byHowOften, index);
 
     public void ClickItemRow(int index) => ActionsHelper.Click(_byItemRow, index);
 
     public void ClickLeaveButton() => ActionsHelper.Click(_byLeaveButton);
-
-    public void ClickHowManyInput() => ActionsHelper.Click(_byHowManyInput);
 
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
 
@@ -111,9 +112,11 @@ namespace hcui_e2e.Pages.AssemblyBuilder
       ActionsHelper.SendKeys(_byAssemblyNameInput, assemblyName);
     }
 
+    public void InsertNewHowMany(string newHowMany) => ActionsHelper.SendKeys(_byHowManyInputSelected, newHowMany + Keys.Tab);
+
     public void InsertNewHowOften(int index, string newHowOften) => ActionsHelper.SendKeys(_byHowOftenInputSelected, newHowOften + Keys.Tab, index);
 
-    public void InsertNewHowMany(string newHowMany) => ActionsHelper.SendKeys(_byHowManyInputSelected, newHowMany + Keys.Tab);
+    public bool IsClosePanelContainerVisible() => ActionsHelper.IsElementDisplayed(_byClosePanelContainer, Times.ONE_SECOND);
 
     public bool IsDeleteItemButtonDisabled() => ActionsHelper.IsElementEnabled(_byDeleteItemButtonDisabled, Times.FIVE_SECONDS);
 
@@ -129,9 +132,9 @@ namespace hcui_e2e.Pages.AssemblyBuilder
 
     public string ReturnTextForHowOften(int index) => ActionsHelper.ReturnText(_byHowOften, index);
 
-    public string ReturnTextForTooltipDeleteAssemblyItemButton(int index) => ActionsHelper.ReturnText(_byTooltipDeleteAssemblyItemButton, index);
-
     public string ReturnTextForQuanity() => ActionsHelper.ReturnText(_byHowManyInput);
+
+    public string ReturnTextForTooltipDeleteAssemblyItemButton(int index) => ActionsHelper.ReturnText(_byTooltipDeleteAssemblyItemButton, index);
 
     public void SearchItem(string itemName)
     {
@@ -149,9 +152,9 @@ namespace hcui_e2e.Pages.AssemblyBuilder
       ClickSearchItemByIndex(index);
     }
 
-    public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
-
     public void SelectContentSource(string source) => ActionsHelper.ClickOnEqualText(_byContentSource, source);
+
+    public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
 
     public void SelectItemByCustomLibraryCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCustomLibraryCatalogNumber, catalogNumber);
 

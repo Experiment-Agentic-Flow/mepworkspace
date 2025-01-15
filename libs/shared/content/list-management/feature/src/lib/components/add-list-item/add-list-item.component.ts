@@ -15,7 +15,7 @@ export class AddListItemComponent implements OnChanges {
   @Input() searchConfigs: ContentSearchProviderConfig[];
 
   contentSearchOptions = new ContentSearchOptions();
-  isAddItemSpinnerVisible$ = this.contentListItemFacade.isAddItemSpinnerVisible$;
+  isAddItemSpinnerVisible = this.contentListItemFacade.isAddItemSpinnerVisible;
 
   constructor(
     private contentListItemFacade: ContentListItemFacade,

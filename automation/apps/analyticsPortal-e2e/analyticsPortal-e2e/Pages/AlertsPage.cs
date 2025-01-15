@@ -75,7 +75,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byCatalogFieldClearButton = By.CssSelector("#alertSetupInputCatalogs > div > span[title= 'Clear all']");
     private By _byCatalogFirstItemCheckbox = By.Id("item-0");
     private By _byCatalogSecondItemCheckbox = By.Id("item-1");
-    private By _byFiltersCatalogComboBox = By.CssSelector("div > div[role= 'combobox']:nth-child(2) > input");
+    private By _byFiltersCatalogComboBox = By.CssSelector("#alertSetupInputCatalogs > div > div");          // ("div > div[role= 'combobox']:nth-child(2) > input");
     private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 div:nth-child(7) > ng-select div.ng-value-container");
     private By _byFiltersCountiesField = By.CssSelector("#alertSetupInputCounties > div > div > div > span");
     private By _byFiltersCountiesPage2 = By.CssSelector("#step-2 div:nth-child(5) > ng-select div.ng-value-container");

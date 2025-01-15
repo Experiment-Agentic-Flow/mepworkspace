@@ -33,9 +33,6 @@ import {
   beginConversionSuccess,
   convertDrawingError,
   convertDrawingSuccess,
-  createDrawingVersion,
-  createDrawingVersionError,
-  createDrawingVersionSuccess,
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawingOverlayError,
@@ -720,19 +717,6 @@ describe('DrawingsEffects', () => {
       );
     });
 
-    it('should show a toast error if action is type convertDrawingError', () => {
-      actions$ = hot('a', { a: convertDrawingError(<any>{ filename: 'test' }) });
-
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.convertDrawingError$.subscribe();
-      getTestScheduler().flush();
-
-      expect(toastService.error).toHaveBeenCalled();
-    });
-
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
       (trimbleConversionService.begin as jasmine.Spy).and.returnValue(of({}));
       actions$ = hot('-a---|', {
@@ -1365,6 +1349,26 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('getDrawingsWithAnnotationsOnDrawingsLoaded$', () => {
+    it('should get drawings with annotations if any drawings are loaded', () => {
+      actions$ = hot('a', { a: drawingsLoaded({ drawings: [{ estimateId: 'estimate-id' }] as Drawing[] }) });
+
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotationsOnDrawingsLoaded$).toBeObservable(
+        hot('a', { a: getDrawingsWithAnnotations({ estimateId: 'estimate-id' }) })
+      );
+    });
+
+    it('should not get drawings with annotations if no drawings are loaded', () => {
+      actions$ = hot('a', { a: drawingsLoaded({ drawings: [] as Drawing[] }) });
+
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.getDrawingsWithAnnotationsOnDrawingsLoaded$).toBeObservable(hot('')); // does not emit
+    });
+  });
+
   describe('getDrawingsWithAnnotations$', () => {
     it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
       const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
@@ -1397,73 +1401,6 @@ describe('DrawingsEffects', () => {
 
       expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: getDrawingsWithAnnotationsError() }));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('createDrawingVersion$', () => {
-    it('should call createDrawingVersion and dispatch createDrawingVersionSuccess() and loadDrawings() actions when service result is valid', () => {
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const swapDrawingsResult = [{ id: 'orig_123456' }, { id: 'rev_123456' }];
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const serviceSpy = spyOn(drawingsService, 'createDrawingVersion').and.returnValue(of(swapDrawingsResult));
-
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const mockLoadDrawingAction = loadDrawings({ estimateId: 'estimate-id' });
-
-      actions$ = hot('a', {
-        a: createDrawingVersion({
-          originalDrawingId: 'orig_id',
-          revisedDrawingId: 'rev_id',
-          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-
-      expect(effects.createDrawingVersion$).toBeObservable(
-        hot('a', {
-          a: createDrawingVersionSuccess({
-            activeVersionId: 'orig_id',
-            inactiveVersionId: 'rev_id',
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(mockStore.dispatch).toHaveBeenCalledWith(mockLoadDrawingAction);
-    });
-
-    it('should call createDrawingVersion() method and dispatch swapDrawingsError when the service errors', () => {
-      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const serviceSpy = spyOn(drawingsService, 'createDrawingVersion').and.returnValue(
-        throwError('swap drawing error')
-      );
-      actions$ = hot('a', {
-        a: createDrawingVersion({
-          originalDrawingId: 'orig_id',
-          revisedDrawingId: 'rev_id',
-          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }),
-      });
-
-      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: createDrawingVersionError() }));
-
-      expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

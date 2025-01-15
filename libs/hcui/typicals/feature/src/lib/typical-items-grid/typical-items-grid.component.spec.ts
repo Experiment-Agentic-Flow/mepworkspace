@@ -15,7 +15,6 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
-
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
   let fixture: ComponentFixture<TypicalItemsGridComponent>;
@@ -77,7 +76,7 @@ describe('TypicalItemsGridComponent', () => {
     };
 
     const estimateTakeoffApiStub = {
-      getSelectedItems : jest.fn().mockReturnValue([]),
+      getSelectedItems: jest.fn().mockReturnValue([]),
     };
 
     TestBed.configureTestingModule({
@@ -124,6 +123,74 @@ describe('TypicalItemsGridComponent', () => {
   });
 
   describe('lengthAndCountCellLookupData() ', () => {
+    it('should set showAnnotation on true if there is annotationGroupId for count column', () => {
+      const cellData = {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: { assemblyType: AssemblyType.Count, assemblyCount: 2, annotationGroupId: 2 },
+      };
+
+      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+
+      initComponent();
+
+      const result = component.lengthAndCountCellLookupData(cellData);
+
+      expect(result).toEqual({ cellText: cellData.data.assemblyCount, showAnnotationIcon: true });
+    });
+
+    it('should set showAnnotation on true if there is annotationGroupId for length column', () => {
+      const cellData = {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { assemblyType: AssemblyType.Length, assemblyLength: 3, annotationGroupId: 2 },
+      };
+
+      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+
+      initComponent();
+      const result = component.lengthAndCountCellLookupData(cellData);
+
+      expect(result).toEqual({ cellText: cellData.data.assemblyLength, showAnnotationIcon: true });
+    });
+
+    [
+      {
+        column: {
+          dataField: 'length',
+          name: 'length',
+        },
+        data: { measureType: ItemMeasureType.Length, quantity: 5, annotationGroupId: null },
+      },
+      {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        data: { measureType: ItemMeasureType.Count, quantity: 5, annotationGroupId: null },
+      },
+    ].forEach((testcase) => {
+      it('should set showAnnotation on false if annotationGroupId is null', () => {
+        const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+        columnDefinitions.length = { dataField: 'length' };
+        columnDefinitions.count = { dataField: 'count' };
+
+        initComponent();
+
+        const result = component.lengthAndCountCellLookupData(testcase);
+
+        expect(result).toEqual({ cellText: testcase.data.quantity, showAnnotationIcon: false });
+      });
+    });
+
     it('should set cellText with value from assemblyCount for count column', () => {
       const cellData = {
         column: {
@@ -141,7 +208,7 @@ describe('TypicalItemsGridComponent', () => {
 
       const result = component.lengthAndCountCellLookupData(cellData);
 
-      expect(result).toEqual({ cellText: cellData.data.assemblyCount });
+      expect(result).toEqual({ cellText: cellData.data.assemblyCount, showAnnotationIcon: true });
     });
 
     it('should set cellText with value from assemblyLength for length column', () => {
@@ -161,7 +228,7 @@ describe('TypicalItemsGridComponent', () => {
 
       const result = component.lengthAndCountCellLookupData(cellData);
 
-      expect(result).toEqual({ cellText: cellData.data.assemblyLength });
+      expect(result).toEqual({ cellText: cellData.data.assemblyLength, showAnnotationIcon: true });
     });
 
     [
@@ -189,7 +256,7 @@ describe('TypicalItemsGridComponent', () => {
 
         const result = component.lengthAndCountCellLookupData(testcase);
 
-        expect(result).toEqual({ cellText: testcase.data.quantity });
+        expect(result).toEqual({ cellText: testcase.data.quantity, showAnnotationIcon: false });
       });
     });
 
@@ -218,7 +285,7 @@ describe('TypicalItemsGridComponent', () => {
 
         const result = component.lengthAndCountCellLookupData(testcase);
 
-        expect(result).toEqual({ cellText: null });
+        expect(result).toEqual({ cellText: null, showAnnotationIcon: false });
       });
     });
   });
@@ -372,6 +439,21 @@ describe('TypicalItemsGridComponent', () => {
     expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
   });
 
+  it('should order the items from datasource descending by createdDate', () => {
+    initComponent();
+    component.items = [
+      <any>{ id: '1', catalogNumber: 'test1', metadata: { createdDate: '2024-01-01T00:00:00Z' } },
+      <any>{ id: '2', catalogNumber: 'test2', metadata: { createdDate: '2024-01-03T00:00:00Z' } },
+      <any>{ id: '3', catalogNumber: 'test3', metadata: { createdDate: '2024-01-02T00:00:00Z' } },
+    ];
+
+    component.configureGrid();
+
+    expect(component.items[0].id).toBe('2');
+    expect(component.items[1].id).toBe('3');
+    expect(component.items[2].id).toBe('1');
+  });
+
   describe('delete typical items button', () => {
     it('should be disabled if no rows are selected', () => {
       initComponent();
@@ -415,7 +497,9 @@ describe('TypicalItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        getSelectedRowKeys: jest.fn().mockReturnValue(['2']),
+        getSelectedRowsData: jest.fn().mockReturnValue([
+          { id: '2', catalogNumber: 'test2' }
+        ]),
         getDataSource: jest.fn().mockImplementation(() => ({
           store: jest.fn().mockReturnValue({
             remove: jest.fn(),
@@ -431,7 +515,7 @@ describe('TypicalItemsGridComponent', () => {
     item.itemClicked(undefined);
     fixture.detectChanges();
 
-    expect(component.mepGrid.dxGrid.instance.getSelectedRowKeys).toHaveBeenCalled();
+    expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
   });
 
   it('should set hasItems true if there is minimum one item when onContentReady is called', () => {
@@ -476,30 +560,39 @@ describe('TypicalItemsGridComponent', () => {
 
   it('should remove selected items and emit onItemRemoved event on deleteSelectedRows', fakeAsync(() => {
     const gridInstanceMock = {
-      getSelectedRowKeys: jest.fn().mockReturnValue([55]),
+      getSelectedRowsData: jest.fn().mockReturnValue([
+        { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
+        { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
+      ]),
       getDataSource: jest.fn().mockReturnValue({
         store: jest.fn().mockReturnValue({
+          load: jest.fn().mockImplementation(() => Promise.resolve([
+            { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
+            { id: 66, annotationGroupId: null, estimatelineitem: 'item2' }
+          ])),
           remove: jest.fn().mockImplementation((key) => Promise.resolve()),
         }),
         reload: jest.fn(),
       }),
     };
-
+  
     component.mepGrid = {
       dxGrid: {
         instance: gridInstanceMock,
       },
     } as any;
-
+  
     const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
-
+  
     component.deleteSelectedRows();
     tick();
-
-    expect(gridInstanceMock.getSelectedRowKeys).toHaveBeenCalled();
+  
+    expect(gridInstanceMock.getSelectedRowsData).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
+    expect(gridInstanceMock.getDataSource().store().load).toHaveBeenCalled();
     expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
+    expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(66);
     expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith([55]);
+    expect(emitSpy).toHaveBeenCalledWith([55, 66]);
   }));
 });

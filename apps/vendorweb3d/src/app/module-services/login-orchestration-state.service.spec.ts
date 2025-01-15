@@ -70,14 +70,6 @@ describe('LoginOrchestrationStateService', () => {
         uuid: '111',
       });
     });
-    describe('clearLocalStorage$', () => {
-      it('should provide clearLocalStorage', () => {
-        const subject = TestBed.inject(LoginOrchestrationStateService);
-        const emits = [];
-        subject.clearLocalStorage$.subscribe((e) => emits.push(e));
-        expect(emits[0]).toEqual(false);
-      });
-    });
     describe('subscriptionIdSKU$', () => {
       it('should provide the subscriptionIdSKU', () => {
         const subject = TestBed.inject(LoginOrchestrationStateService);

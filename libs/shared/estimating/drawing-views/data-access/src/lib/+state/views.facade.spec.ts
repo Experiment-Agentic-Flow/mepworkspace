@@ -55,7 +55,7 @@ describe('ViewsFacade', () => {
 
   it('allViews$ should return the views loaded', () => {
     const dummyViews: View[] = testViews;
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === viewsQuery.getAllViews) {
         return of(dummyViews);
       }
@@ -68,7 +68,7 @@ describe('ViewsFacade', () => {
   });
 
   it('loaded$ should return the loaded value', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === viewsQuery.getViewsLoaded) {
         return of(true);
       }
@@ -81,34 +81,34 @@ describe('ViewsFacade', () => {
   });
 
   it('loadViewsForEstimate should dispatch a LoadViews action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new ViewsFacade(store);
 
     facade.loadViewsForEstimate('estimate-1');
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(ViewsActions.loadViews({ estimateJobId: 'estimate-1' }));
   });
 
   it('createPinnedView should dispatch a CreatePinnedView action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new ViewsFacade(store);
 
     facade.createPinnedView(testViews[0]);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(ViewsActions.createPinnedView({ view: testViews[0] }));
   });
 
   it('deletePinnedView should dispatch a DeletePinnedView action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     const facade = new ViewsFacade(store);
 
     facade.deletePinnedView(testViews[0]);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(ViewsActions.deletePinnedView({ view: testViews[0] }));
   });

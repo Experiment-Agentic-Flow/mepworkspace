@@ -1,14 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
-    <TargetFramework>net6.0</TargetFramework>
-
+    <TargetFramework>net8.0</TargetFramework>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
   </ItemGroup>
-
 </Project>

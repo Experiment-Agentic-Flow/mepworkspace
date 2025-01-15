@@ -14,6 +14,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('AutoRenameDrawingsSelectionComponent', () => {
   beforeEach(async () => {
+    jest.clearAllMocks();
+
     const autoRenameDrawingsSelectionFacadeStub = MockService(AutoRenameDrawingsSelectionFacade, {
       activeDrawingImage$: of({ id: '' } as any),
       selectedDrawingImages$: of([]),
@@ -189,7 +191,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     it('should emit an event when drawings are selected for auto rename', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       autoRenameDrawingsSelectionFacade.activeDrawingImage$ = of({ id: 'id-1' } as any);
-      spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
+      jest.spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
       const drawingsApi = TestBed.inject(DrawingsApi);
       drawingsApi.allActiveDrawings$ = of([
         {
@@ -260,7 +262,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     it('should dispatch an action when continue button is clicked', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
       autoRenameDrawingsSelectionFacade.selectedDrawingImages$ = of([{} as DrawingImage]);
-      spyOn(autoRenameDrawingsSelectionFacade, 'continueClicked');
+      jest.spyOn(autoRenameDrawingsSelectionFacade, 'continueClicked');
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
 
@@ -275,7 +277,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
   describe('Cancel Button', () => {
     it('should emit selectionCancelled when the cancel button is pressed', () => {
       const autoRenameDrawingsSelectionFacade = TestBed.inject(AutoRenameDrawingsSelectionFacade);
-      spyOn(autoRenameDrawingsSelectionFacade, 'cancelClicked');
+      jest.spyOn(autoRenameDrawingsSelectionFacade, 'cancelClicked');
       const fixture = TestBed.createComponent(AutoRenameDrawingsSelectionComponent);
       fixture.detectChanges();
 

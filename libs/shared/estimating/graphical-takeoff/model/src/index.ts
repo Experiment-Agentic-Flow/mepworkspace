@@ -1,11 +1,12 @@
 import './lib/fabric-objects/fabric-types';
-
 export * from './lib/canvas-callback';
 export * from './lib/canvas-command.model';
 export * from './lib/canvas-style';
 export * from './lib/canvas-tool';
 export * from './lib/canvas-tool-source';
+export * from './lib/canvas-tooltip-info';
 export * from './lib/canvasCommand';
+export * from './lib/drawing-view-port';
 export * from './lib/enums/canvas-mode.enum';
 export * from './lib/fabric-objects/annotation/fabric.annotation';
 export * from './lib/fabric-objects/annotation/fabric.area-takeoff-annotation';
@@ -35,7 +36,6 @@ export * from './lib/fabric-objects/misc/fabric.polygon-circle';
 export * from './lib/fabric-objects/misc/fabric.review-circle';
 export * from './lib/fabric-objects/misc/fabric.scale-calibration';
 export * from './lib/link-types.enum';
-export * from './lib/manual-align-step';
 export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';

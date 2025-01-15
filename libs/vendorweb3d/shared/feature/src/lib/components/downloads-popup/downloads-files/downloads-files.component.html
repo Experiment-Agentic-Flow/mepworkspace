@@ -8,6 +8,7 @@
       keyExpr="id"
       [paging]="{ pageSize: 10 }"
       [showBorders]="false"
+      (onOptionChanged)="clearProductFilesImageLoadStateMap()"
     >
       <dxi-column
         [allowEditing]="false"
@@ -20,14 +21,25 @@
       <div *dxTemplate="let mkc of 'fileName'">
         <div class="product-data-row">
           <ng-container *ngIf="mkc.data.image; else emptyImage">
-            <img [src]="mkc.data.image" appImageFallback="{{ DEFAULT_IMAGE }}" alt="Product Image" class="product-image" />
+            <ng-container *ngIf="!productFilesImageLoadStateMap[mkc.data.id]">
+              <mep-skeleton-image-loader width="40px" height="40px"></mep-skeleton-image-loader>
+            </ng-container>
+
+            <ng-container>
+              <img [src]="mkc.data.image"
+                   appImageFallback="{{ DEFAULT_IMAGE }}"
+                   alt="Product Image"
+                   class="product-image"
+                   [ngClass]="{'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id]}"
+                   (load)="setFileImageLoadedState(mkc.data.id)" />
+            </ng-container>
           </ng-container>
 
           <ng-template #emptyImage>
             <img [src]="DEFAULT_IMAGE" alt="No image available" class="product-image"/>
           </ng-template>
 
-          <div class="file-name">{{ mkc.data.fileName }}</div>
+          <div class="file-name" [title]="mkc.data.fileName">{{ mkc.data.fileName }}</div>
         </div>
       </div>
       </dxi-column>

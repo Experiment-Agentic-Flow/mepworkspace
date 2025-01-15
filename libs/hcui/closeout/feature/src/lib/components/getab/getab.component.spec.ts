@@ -1,62 +1,62 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
+import { TestBed } from '@angular/core/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { GetabComponent } from './getab.component';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { of, ReplaySubject } from 'rxjs';
+import {
+  CloseoutFacade,
+  GeneralExpensePayloadModel,
+  GeneralExpenseViewModel,
+} from '@hcworkspace/hcui/closeout/data-access';
+import { NEVER, of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { GridRowManagerService } from 'libs/shared/legacy/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
+import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
+import { MockService } from 'ng-mocks';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('GetabComponent', () => {
+  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutStateServiceStub: CloseoutStateService;
+  let gridServiceStub: GridRowManagerService<GeneralExpenseViewModel>;
 
-  beforeEach(waitForAsync(() => {
-    const featureToggleData: any = {
-      TruEst_UKLicense: true
-    };
+  beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.generalExpense$ = NEVER;
 
-    const stateServiceStub = {
-      featureFlagData$: of(featureToggleData)
-    };
+    closeoutStateServiceStub = MockService(CloseoutStateService);
+    closeoutStateServiceStub.featureFlagData$ = of({
+      TruEst_UKLicense: true,
+    } as FeatureToggleData);
 
-    const closeoutFacade = <any>{
-      get generalExpense$() {
-        return of();
-      }
-    };
-
-    const gridServiceStub = {
-      rowAdded$: of(),
-      rowUpdated$: of(),
-      rowDeleted$: of(),
-      initialize: () => { },
-      setDataSource: () => { },
-      deleteRow: null,
-      addRow: null
-    }
+    gridServiceStub = MockService(GridRowManagerService);
+    spyOnAllFunctions(gridServiceStub);
+    gridServiceStub.rowAdded$ = NEVER;
+    gridServiceStub.rowUpdated$ = NEVER;
+    gridServiceStub.rowDeleted$ = NEVER;
 
     TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
-        { provide: GridRowManagerService, useFactory: () => gridServiceStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
+        { provide: GridRowManagerService, useValue: gridServiceStub },
         provideTranslocoLocale(),
-      ]
-    })
-      .compileComponents();
-  }));
+      ],
+    }).compileComponents();
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(GetabComponent);
@@ -65,96 +65,79 @@ describe('GetabComponent', () => {
   });
 
   it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
-
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
 
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
 
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[0]).toEqual(subject.dataGrid);
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(gridServiceStub.initialize).toHaveBeenCalled();
+    expect(initializeMock.mock.calls[0][0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
-
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
 
     //Act
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(initializeMock.mock.calls[0][1].newRowPosition).toEqual('top');
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
-
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] }
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
 
     //Act
     fixture.detectChanges();
 
-
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
-      newRowData: {
-        generalExpense: null,
-        quantity: 0,
-        cost: 0,
-        initialTotal: 0,
-        tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-        overhead: 0,
-        markup: 0,
-        adjustedTotal: 0,
-        delete: false
-      }
-    }));
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(initializeMock.mock.calls[0][1].newRowData).toEqual({
+      generalExpense: null,
+      quantity: 0,
+      cost: 0,
+      initialTotal: 0,
+      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+      overhead: 0,
+      markup: 0,
+      adjustedTotal: 0,
+      delete: false,
+    });
   });
 
   it('should provide the grid service with the data to populate the grid', async () => {
-
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1' }] };
+    subject.payloadModel = { generalExpenseList: [{ id: '1' }] } as GeneralExpensePayloadModel;
 
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
 
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[2]).toEqual([{ id: '1' }]);
+    const initializeMock = gridServiceStub.initialize as jest.Mock;
+    expect(initializeMock.mock.calls[0][2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
-
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowDeleted$ = new ReplaySubject(1);
     gridServiceStub.deleteRow = (id) => gridServiceStub.rowDeleted$.next({ id: id });
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1' }, { id: '2' }] };
+    subject.payloadModel = { generalExpenseList: [{ id: '1' }, { id: '2' }] } as GeneralExpensePayloadModel;
 
-    const emitSpy = jasmine.createSpy('emit');
-    subject.save = <any>{ emit: emitSpy };
+    const emitSpy = jest.spyOn(subject.save, 'emit');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -166,76 +149,84 @@ describe('GetabComponent', () => {
   });
 
   it('should emit a new payload that contains all items including the modified item when an item has been updated', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', description: 'item a' }, { id: '2', description: 'item b' }] }; // Current payload with existing items
+    subject.payloadModel = {
+      generalExpenseList: [
+        { id: '1', generalExpense: 'item a' },
+        { id: '2', generalExpense: 'item b' },
+      ] as GeneralExpenseViewModel[],
+    } as GeneralExpensePayloadModel; // Current payload with existing items
 
-    const emitSpy = jasmine.createSpy('emit');
-    subject.save = <any>{ emit: emitSpy };
+    const emitSpy = jest.spyOn(subject.save, 'emit');
     fixture.detectChanges();
     await fixture.whenStable();
 
     // Act
-    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a edit' }); // Existing item edited
+    gridServiceStub.rowUpdated$.next({ id: '1', generalExpense: 'item a edit' }); // Existing item edited
 
     // Assert
-    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [{ id: '1', description: 'item a edit' }, { id: '2', description: 'item b' }] });
+    expect(emitSpy).toHaveBeenCalledWith({
+      generalExpenseList: [
+        { id: '1', generalExpense: 'item a edit' },
+        { id: '2', generalExpense: 'item b' },
+      ],
+    });
   });
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] }; // // Current payload with no items
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel; // // Current payload with no items
 
-    const emitSpy = jasmine.createSpy('emit');
-    subject.save = <any>{ emit: emitSpy };
+    const emitSpy = jest.spyOn(subject.save, 'emit');
     fixture.detectChanges();
     await fixture.whenStable();
 
     // Act
-    gridServiceStub.rowAdded$.next({ id: '1', description: 'item a' }); // New item edited
+    gridServiceStub.rowAdded$.next({ id: '1', generalExpense: 'item a' }); // New item edited
 
     // Assert
-    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [{ id: '1', description: 'item a' }] });
+    expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [{ id: '1', generalExpense: 'item a' }] });
   });
 
   it('should update existing item totals when new data is received so that server side calculations are reflected', async () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
-    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
-      updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
+    const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 };
+    gridServiceStub.applyHotUpdate = jest.fn().mockImplementation((id, updateFunc) => {
+      updateFunc(localItemForTest); // call the actual update to check if applies the totals correctly to our item.
     });
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: [] };
+    subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
     fixture.detectChanges();
     await fixture.whenStable();
 
     // Act
-    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
+    subject.payloadModel = {
+      generalExpenseList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }],
+    } as GeneralExpensePayloadModel;
 
     // Assert
-    expect((gridServiceStub.applyHotUpdate as jasmine.Spy).calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jest.Mock).mock.calls[0][0]).toBe('1');
     expect(localItemForTest.adjustedTotal).toEqual(10);
     expect(localItemForTest.initialTotal).toEqual(20);
   });
 
   it('should NOT update item totals when setting the payload for the first time', () => {
-    const gridServiceStub = TestBed.inject(GridRowManagerService);
-    gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
+    gridServiceStub.applyHotUpdate = jest.fn();
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
 
     // Act
-    subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
+    subject.payloadModel = {
+      generalExpenseList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }],
+    } as GeneralExpensePayloadModel;
 
     // Assert
     expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
@@ -257,24 +248,23 @@ describe('GetabComponent', () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
 
-    spyOn(subject, 'onKeyPress').and.callFake(() => { });
+    jest.spyOn(subject, 'onKeyPress').mockImplementation(() => {});
     const e = { event: { keyCode: 46 } };
     subject.onKeyPress(e);
     expect(subject.onKeyPress).toHaveBeenCalled();
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
-
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
 
     const fakeEvent = {
       event: {
         keyCode: 14, // Random number not 46 (46 is delete/decimal)
-        preventDefault: function () { }
-      }
+        preventDefault: function () {},
+      },
     };
-    spyOn(fakeEvent.event, 'preventDefault');
+    jest.spyOn(fakeEvent.event, 'preventDefault');
     subject.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
 
@@ -287,40 +277,39 @@ describe('GetabComponent', () => {
     it('should hide "Tax" column for UK license', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{ generalExpenseList: [] };
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
+      subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
 
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("tax", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('tax', 'visible', false);
     });
 
     it('should hide "Overhead" column for UK license', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{ generalExpenseList: [] };
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
+      subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
 
       // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("overhead", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith('overhead', 'visible', false);
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
-      const closeoutStateService = TestBed.inject(CloseoutStateService);
-      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false });
+      closeoutStateServiceStub.featureFlagData$ = of({ TruEst_UKLicense: false } as FeatureToggleData);
 
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
-      subject.payloadModel = <any>{ generalExpenseList: [] };
+      subject.payloadModel = { generalExpenseList: [] } as GeneralExpensePayloadModel;
 
-      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
-      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => { } });
+      const dataGridStub = { instance: { columnOption: jest.fn() } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set: () => {} });
 
       // Act
       fixture.detectChanges();
@@ -333,54 +322,52 @@ describe('GetabComponent', () => {
     it('should use the object for English as a default', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('');
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.en);
-    })
+    });
 
     it('should use the object for German if Swiss German', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("de-CH");
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('de-CH');
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.de);
-    })
+    });
 
     it('should use the object for French if French', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr-FR");
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('fr-FR');
       const result = component.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.fr);
-    })
+    });
 
     it('should set currentColumnWidths.initialTotal to 1 if language is English', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("en");
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('en');
       component.getabColumnWidths.en.initialTotal = 1;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.en);
       expect(component.currentColumnWidths.initialTotal).toEqual(1);
-    })
+    });
 
     it('should set currentColumnWidths.initialTotal to 2 if language is French', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const component = fixture.componentInstance;
-      const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("fr");
+      const languageSpy = jest.spyOn(component, '_getBrowserCultureLang').mockReturnValue('fr');
       component.getabColumnWidths.fr.initialTotal = 2;
       const result = component.determineColumnWidths();
       component.currentColumnWidths = result;
       expect(languageSpy).toHaveBeenCalled();
       expect(result).toEqual(component.getabColumnWidths.fr);
       expect(component.currentColumnWidths.initialTotal).toEqual(2);
-    })
-
+    });
   });
-
 });

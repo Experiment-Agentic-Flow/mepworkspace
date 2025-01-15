@@ -45,7 +45,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private stateMangerSvc: SystemStateManager
   ) {}
 
-  public isTooltipOn(): Observable<boolean>{
+  public isTooltipOn(): Observable<boolean> {
     return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.IsTooltipOn));
   }
 
@@ -92,8 +92,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.localStorageService.getStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
   }
 
-  public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void {
-    this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties]);
+  public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): Observable<boolean> {
+    return from<Promise<boolean>>(this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties]));
   }
 
   public getLocalStorageUpdate(): BehaviorSubject<string> {
@@ -108,12 +108,20 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string): any {
-    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable);
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string, gaugeVariable: string, releaseVersion: string): any {
+    return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory, gaugeVariable, releaseVersion);
   }
 
-  public downloadFitting(itemId: string): Observable<boolean> {
-    return this.backendService.downloadFitting(itemId);
+  public downloadFitting(itemId: string, releaseVersion: string, selectedSystem?: string): Observable<boolean> {
+    if (releaseVersion && releaseVersion !== '11.4') {
+      return from<Promise<boolean>>(
+        this.backendService.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId, selectedSystem])
+      );
+    }
+
+    return from<Promise<boolean>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId])
+    );
   }
 
   public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
@@ -258,6 +266,14 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public saveNewFittingsOrder(items: ItemReorderInfo[], systemName: string, categoryName: string): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [items, systemName, categoryName]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveNewFittingsOrder, [
+      items,
+      systemName,
+      categoryName
+    ]);
+  }
+
+  public showReportIssue(fittingId: string): void {
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ShowReportIssue, [fittingId]);
   }
 }

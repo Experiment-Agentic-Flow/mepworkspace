@@ -1,20 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, NEVER, Observable, of } from 'rxjs';
+import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { JobsResolverService } from './jobs-resolver.service';
-import { Action } from '@ngrx/store';
 
 describe('JobsResolverService', () => {
   let subject: JobsResolverService;
-  let actions$: Observable<Action>;
   let estimatesFacade: EstimatesFacade;
   let stylesFacadeStub: StylesFacade;
   let layersFacadeStub: LayersFacade;
@@ -23,7 +21,6 @@ describe('JobsResolverService', () => {
 
   beforeEach(() => {
     estimatesFacade = MockService(EstimatesFacade, {
-      loaded$: NEVER,
       nextEstimate$: NEVER,
     });
     spyOnAllFunctions(estimatesFacade);
@@ -48,24 +45,19 @@ describe('JobsResolverService', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: Router, useFactory: () => router },
-        provideMockActions(() => actions$),
       ],
     });
 
     subject = TestBed.inject(JobsResolverService);
   });
 
-  it('should load the list of jobs', () => {
-    const estimatesLoaded = EstimateActions.loadAllEstimatesInfoSuccess({ estimates: [] });
-    actions$ = hot('a', { a: estimatesLoaded });
+  describe('when next estimate is not set', () => {
+    it('should just return true', () => {
+      estimatesFacade.nextEstimate$ = hot('a', { a: undefined });
 
-    estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
-    estimatesFacade.nextEstimate$ = of(null);
-
-    const expected$ = hot('--(d|))', { d: true });
-
-    expect(subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
-    expect(estimatesFacade.loadAllEstimatesInfo).toHaveBeenCalled();
+      expect(subject.resolve()).toBeObservable(hot('(a|)', { a: true }));
+      expect(estimatesFacade.selectNextEstimate).not.toHaveBeenCalled();
+    });
   });
 
   describe('when next estimate was set', () => {
@@ -76,56 +68,40 @@ describe('JobsResolverService', () => {
         name: 'estimate-name',
       } as EstimateWithCustomerId;
 
-      const estimatesLoaded = EstimateActions.loadAllEstimatesInfoSuccess({ estimates: [] });
-      actions$ = hot('a', { a: estimatesLoaded });
-
-      estimatesFacade.loaded$ = hot('a', { a: true });
       estimatesFacade.nextEstimate$ = hot('a', { a: estimate });
       const selectedEstimate$ = new BehaviorSubject<Estimate>(null);
       estimatesFacade.selectedEstimate$ = selectedEstimate$;
-      (estimatesFacade.selectNextEstimate as jasmine.Spy).and.callFake(() => {
+      (estimatesFacade.selectNextEstimate as jest.Mock).mockImplementation(() => {
         selectedEstimate$.next(estimate);
       });
 
-      const expected$ = hot('(a|)', { a: true });
-      expect(subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
-
-      expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
-      expect(estimatesFacade.loadAllEstimatesInfo).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith(['drawings']);
+      const expected$ = hot('a', { a: true });
+      expect(subject.resolve()).toSatisfyOnFlush(() => {
+        expect(subject.resolve()).toBeObservable(expected$);
+        expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
+        expect(estimatesFacade.loadAllEstimatesInfo).not.toHaveBeenCalled();
+        expect(router.navigate).toHaveBeenCalledWith(['drawings']);
+      });
     });
   });
 
   it('should reset the selected style to default', () => {
-    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    subject.resolve();
     expect(stylesFacadeStub.resetActiveStyle).toHaveBeenCalled();
   });
 
   it('should clear the job styles', () => {
-    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    subject.resolve();
     expect(stylesFacadeStub.clearJobStyles).toHaveBeenCalled();
   });
 
   it('should call sort drawings to reset activeSort to name and asc', () => {
-    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    subject.resolve();
     expect(drawingsFacadeStub.sortDrawings).toHaveBeenCalled();
   });
 
-  it('should reset the selected layer to default', () => {    
-    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+  it('should reset the selected layer to default', () => {
+    subject.resolve();
     expect(layersFacadeStub.resetActiveLayer).toHaveBeenCalled();
-  });
-
-  it('should emit an error if there is an error loading jobs', () => {    
-    const estimatesLoadError = EstimateActions.loadAllEstimatesInfoFailure({ error: Error('error') });
-    actions$ = hot('a', { a: estimatesLoadError });
-
-    estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
-    estimatesFacade.nextEstimate$ = of(null);
-
-    const expected$ = hot('#', null, estimatesLoadError);
-
-    expect(subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
-    expect(estimatesFacade.loadAllEstimatesInfo).toHaveBeenCalled();
   });
 });

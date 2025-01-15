@@ -20,9 +20,7 @@
 }
 
 :host ::ng-deep ng-select.ng-select > .ng-select-container {
-  border: none !important;
   background-color: $col_white;
-  height: 28px;
   min-height: 28px;
 
   & .ng-value {
@@ -32,6 +30,9 @@
   &:hover {
     box-shadow: none;
   }
+
+  font-weight: normal;
+  height: $spacing-05;
 }
 
 // Selected styles to override our trimble ng-select dropdown defaults
@@ -48,13 +49,20 @@
   &::before {
     content: unset;
   }
+
+  background-color: #ebf5ff;
+  .drawing-option-name, .drawing-option-scale {
+    color: $col_blue !important;
+  }
+
+  .drawing-option-selected {
+    align-self: center;
+  }
 }
 
 .drawing-list {
   height: 100%;
   min-width: 100%;
-  background-color: $col_gray_half;
-  border: 1px solid $col_gray_2;
   width: fit-content;
   display: flex;
   justify-content: center;
@@ -66,8 +74,6 @@
   & ng-select {
     height: 100%;
     width: 100%;
-    border: none;
-    background-color: $col_gray_half;
   }
 }
 
@@ -97,6 +103,13 @@ i.drawing-select-toggle {
 
 .drawing-select-filter {
   position: relative;
+  input::placeholder {
+    visibility: hidden;
+  }
+
+  input {
+    border-radius: 4px;
+  }
 
   & div.theme-input-icon {
     top: 7px;
@@ -111,12 +124,10 @@ i.drawing-select-toggle {
 
   & .drawing-option-namescale {
     & .drawing-option-name {
-      font-size: 12px;
       font-weight: 400;
     }
 
     & .drawing-option-scale {
-      font-size: 10px;
       font-weight: 600;
       color: $col_trimble_gray;
 

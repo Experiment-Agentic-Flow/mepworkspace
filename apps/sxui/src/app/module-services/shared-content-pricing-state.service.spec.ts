@@ -66,19 +66,4 @@ describe('SharedContentPricingStateService', () => {
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual({ id: 'bom', name: 'Bom', path: '/bom/1' });
   });
-
-  describe('isAlternatesVisible$', () => {
-    [true, false].forEach((testcase) =>
-      it(`should provide value (${testcase}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
-        const subject = TestBed.inject(SharedContentPricingStateService);
-
-        const emits = [];
-        subject.isAlternatesVisible$.subscribe((isAlternatesVisible) => emits.push(isAlternatesVisible));
-
-        expect(emits[0]).toEqual(testcase);
-      })
-    );
-  });
 });

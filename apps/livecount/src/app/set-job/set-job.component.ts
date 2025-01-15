@@ -50,7 +50,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
         )
         .subscribe((estimate) => {
           if (!estimate) {
-            this.router.navigate([`/${ROUTE_PATHS.API_ERROR}`], { replaceUrl: true });
+            this.router.navigate([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
             return;
           }
 

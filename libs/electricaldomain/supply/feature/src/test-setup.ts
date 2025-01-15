@@ -52,3 +52,4 @@ supplyFacade.fetchedEarthFaultLevelsOptions$ = of(faultLevelOpts);;
 supplyFacade.fetchedSystemEarthingOptions$ = EMPTY;
 supplyFacade.fetchedVoltageDropSettingOptions$ = EMPTY;
 supplyFacade.fetchedVoltageDropSettingOptions$ = of(voltageDropSettingsOpts);
+supplyFacade.nominalSinglePhaseVoltage$ = of(230);

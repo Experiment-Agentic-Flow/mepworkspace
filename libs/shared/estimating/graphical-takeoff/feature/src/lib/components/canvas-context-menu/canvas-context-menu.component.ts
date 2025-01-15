@@ -10,9 +10,9 @@ import {
   AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
+  ContextEventsProcessor,
   ContextInfo,
   ContextProcessor,
-  CursorEventsProcessor,
   KeyboardEventsHandler,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -20,7 +20,6 @@ import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/gr
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -41,14 +40,13 @@ export class CanvasContextMenuComponent {
 
   constructor(
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
-    private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationsApi: AnnotationsApi,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationMergeProcessor: AnnotationMergeProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
-    private cursorProcessor: CursorEventsProcessor,
+    private contextEventsProcessor: ContextEventsProcessor,
     private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -83,7 +81,7 @@ export class CanvasContextMenuComponent {
     }
 
     this.items.length = 0;
-    const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
+    const contextInfo = this.contextEventsProcessor.onContextMenu(mouseEvent);
     if (!contextInfo) {
       return;
     }
@@ -205,13 +203,14 @@ export class CanvasContextMenuComponent {
   }
 
   private addItem_copy(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canCopy(contextInfo)) {
+    const { visible, disabled } = this.contextProcessor.canCopy(contextInfo);
+    if (visible) {
       const copyMenuItem = {
         id: 'copyMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.copy'),
-        disabled: !this.annotationClipboard.canCopy(),
+        disabled,
         callback: () => {
-          this.annotationClipboard.copy();
+          this.sharedGraphicalTakeoffFacade.copy();
         },
       };
 
@@ -220,12 +219,12 @@ export class CanvasContextMenuComponent {
   }
 
   private addItem_paste(contextInfo: ContextInfo) {
-    if (this.contextProcessor.canPaste(contextInfo) && this.annotationClipboard.canPaste()) {
+    if (this.contextProcessor.canPaste(contextInfo)) {
       this.items.push({
         id: 'pasteMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.paste'),
         callback: () => {
-          this.annotationClipboard.paste();
+          this.sharedGraphicalTakeoffFacade.paste();
         },
       });
     }

@@ -5,6 +5,7 @@ import { AutoRenameSelectionPreviewComponent } from './auto-rename-selection-pre
 
 describe('AutoRenameSelectionPreviewComponent', () => {
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -108,7 +109,7 @@ describe('AutoRenameSelectionPreviewComponent', () => {
       const fixture = TestBed.createComponent(AutoRenameSelectionPreviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      spyOn(component.snapshotAreaSelected, 'emit');
+      jest.spyOn(component.snapshotAreaSelected, 'emit');
 
       component.isSnapshotAreaSelected = false;
       fixture.detectChanges();
@@ -144,7 +145,7 @@ describe('AutoRenameSelectionPreviewComponent', () => {
       const fixture = TestBed.createComponent(AutoRenameSelectionPreviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      spyOn(component.editSelectionClicked, 'emit');
+      jest.spyOn(component.editSelectionClicked, 'emit');
 
       component.snapshotImageURL = 'snapshot-image-url';
       fixture.detectChanges();

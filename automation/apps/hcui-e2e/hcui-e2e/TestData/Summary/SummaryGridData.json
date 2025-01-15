@@ -70,13 +70,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "681.97",
+    "Price": "787.68",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "681.97",
+    "NetPrice": "787.68",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "6.82",
+    "TotalPrice": "7.88",
     "TotalLabor": "0.112"
   },
   // 4
@@ -150,13 +150,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "681.97",
+    "Price": "787.68",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "681.97",
+    "NetPrice": "787.68",
     "Labor": "11.200",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "6.82",
+    "TotalPrice": "7.88",
     "TotalLabor": "0.112"
   },
   // 8
@@ -286,13 +286,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "66.00",
-    "Price": "1,525.96",
+    "Price": "2,330.36",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,525.96",
+    "NetPrice": "2,330.36",
     "Labor": "5.150",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "100.71",
+    "TotalPrice": "153.80",
     "TotalLabor": "0.340"
   },
   // 15
@@ -305,13 +305,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "11.00",
-    "Price": "1,032.60",
+    "Price": "1,577.00",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "1,032.60",
+    "NetPrice": "1,577.00",
     "Labor": "4.300",
     "PriceUnit": "1,000",
     "LaborUnit": "1,000",
-    "TotalPrice": "11.36",
+    "TotalPrice": "17.35",
     "TotalLabor": "0.047"
   },
   // 16
@@ -663,9 +663,9 @@
   // Summary Group by Supplier - Value as Supplier
   {
     "Supplier": "Supplier0",
-    "TotalPrice": "6.82",
+    "TotalPrice": "7.88",
     "TotalLabor": "0.112",
-    "TotalPriceInFooter": "$261.52",
+    "TotalPriceInFooter": "$262.58",
     "TotalLaborInFooter": "5.112"
   },
   // 38
@@ -681,10 +681,10 @@
   // Summary Group by Supplier Graphical - Value as Supplier0
   {
     "Supplier": "Supplier0",
-    "TotalPrice": "10.28",
-    "TotalLabor": "0.169",
-    "TotalPriceInFooter": "$61.22",
-    "TotalLaborInFooter": "1.169"
+    "TotalPrice": "20.18",
+    "TotalLabor": "0.172",
+    "TotalPriceInFooter": "$71.12",
+    "TotalLaborInFooter": "1.172"
   },
   // 40
   // Summary Group by Supplier Graphical - Value as Supplier1
@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$76.53",
-    "TotalLaborInFooter": "1.250"
+    "TotalPriceInFooter": "$92.59",
+    "TotalLaborInFooter": "1.308"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "25.59",
-    "TotalLabor": "0.250",
+    "TotalPrice": "41.65",
+    "TotalLabor": "0.308",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },

@@ -1,4 +1,2 @@
-import 'jest-preset-angular/setup-jest';
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 import 'jest-canvas-mock';
-import 'jest-extended';
-import 'jest-extended/all';

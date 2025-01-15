@@ -1,5 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -7,7 +6,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,9 +14,10 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { AddModelsComponent } from '../add-models/add-models.component';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ModelGridComponent', () => {
   let component: ModelGridComponent;
@@ -129,6 +129,7 @@ describe('ModelGridComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: QuantityTakeoffApi, useValue: quantityTakeoffApi },
       ],
+      schemas: [ NO_ERRORS_SCHEMA ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ModelGridComponent);
@@ -140,26 +141,26 @@ describe('ModelGridComponent', () => {
     createComponent();
     expect(component).toBeTruthy();
     expect(component.gridOptions).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         hoverStateEnabled: true,
-        editing: jasmine.objectContaining({
+        editing: expect.objectContaining({
           mode: 'cell',
         }),
-        toolbarOptions: jasmine.objectContaining({
+        toolbarOptions: expect.objectContaining({
           visible: true,
         }),
-        stateStoring: jasmine.objectContaining({
+        stateStoring: expect.objectContaining({
           type: 'custom',
           enabled: true,
         }),
-        scrolling: jasmine.objectContaining({
+        scrolling: expect.objectContaining({
           mode: 'infinite',
           showScrollbar: 'onHover',
         }),
-        sorting: jasmine.objectContaining({
+        sorting: expect.objectContaining({
           mode: 'multiple',
         }),
-        selection: jasmine.objectContaining({
+        selection: expect.objectContaining({
           mode: 'multiple',
           selectAllMode: 'allPages',
           showRowSelector: true,
@@ -172,7 +173,7 @@ describe('ModelGridComponent', () => {
   describe('constructor', () => {
     it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
+      jest.spyOn(component, 'onHeaderCheckboxSelectionValueChanged').mockImplementation(() => {});
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -184,7 +185,7 @@ describe('ModelGridComponent', () => {
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onMenuItemClick');
+      jest.spyOn(component, 'onMenuItemClick').mockImplementation(() => {});
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -197,7 +198,7 @@ describe('ModelGridComponent', () => {
 
     it('gridOptions.onSelectionChanged() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onRowSelectionChanged');
+      jest.spyOn(component, 'onRowSelectionChanged').mockImplementation(() => {});
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -210,7 +211,7 @@ describe('ModelGridComponent', () => {
 
     it('gridOptions.onCellClick() method should call its handler', () => {
       createComponent();
-      spyOn(component, 'onCellClick');
+      jest.spyOn(component, 'onCellClick').mockImplementation(() => {});
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
@@ -232,8 +233,8 @@ describe('ModelGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectAll: jasmine.createSpy('selectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          selectAll: jest.fn(),
+          repaint: jest.fn(),
         },
       };
 
@@ -246,8 +247,8 @@ describe('ModelGridComponent', () => {
       const mockEventData = <any>{ value: false };
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          deselectAll: jasmine.createSpy('deselectAll'),
-          repaint: jasmine.createSpy('repaint'),
+          deselectAll: jest.fn(),
+          repaint: jest.fn(),
         },
       };
 
@@ -312,25 +313,15 @@ describe('ModelGridComponent', () => {
         modelProperties: [],
         versionId: '1',
       };
-      const mockEvent = <any>{ newData: { name: 'Edited Name' }, oldData: model };
+      const mockEvent = <any>{ key: '1', newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updatedModel = {
+      let updateRequest: Update3DModelRequest = {
         id: '1',
-        name: 'Edited Name',
-        status: '1',
-        createdDate: '',
-        estimateId: '1',
-        thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
+        fieldName: 'name',
+        updatedValue: 'Edited Name',
       };
-      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updateRequest);
     });
 
     it('should update status on editing', () => {
@@ -354,32 +345,22 @@ describe('ModelGridComponent', () => {
         modelProperties: [],
         versionId: '1',
       };
-      const mockEvent = <any>{ newData: { status: '2' }, oldData: model };
+      const mockEvent = <any>{ key: '1', newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
 
-      let updatedModel = {
+      let updateRequest: Update3DModelRequest = {
         id: '1',
-        name: 'Name',
-        status: '2',
-        createdDate: '',
-        estimateId: '1',
-        thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
+        fieldName: 'status',
+        updatedValue: '2',
       };
-      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
+      expect(modelsFacade.updateModel).toHaveBeenCalledWith(updateRequest);
     });
   });
 
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
       createComponent();
-      const spy = spyOn(router, 'navigate').and.stub();
+      const spy = jest.spyOn(router, 'navigate');
       const event = <any>{
         rowType: 'data',
         key: 'test123',
@@ -389,7 +370,7 @@ describe('ModelGridComponent', () => {
       };
       component.onCellClick(event);
       expect(event.column.dataField).toBe('thumbnailPath');
-      expect(spy.calls.first().args[0]).toMatch('/quantity-takeoff');
+      expect(spy.mock.calls[0][0]).toEqual(['/quantity-takeoff']);
     });
 
     it('should call onCellClick event when dataField is other than thumbnailPath', () => {
@@ -451,7 +432,7 @@ describe('ModelGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          selectAll: jasmine.createSpy('selectAll'),
+          selectAll: jest.fn(),
         },
       };
       component.onMenuItemClick(mockEventData);
@@ -502,14 +483,14 @@ describe('ModelGridComponent', () => {
       },
     ];
 
-    spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+    jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
 
     createComponent();
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        deselectAll: jasmine.createSpy('deselectAll'),
-        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(models),
+        deselectAll: jest.fn(),
+        getSelectedRowsData: jest.fn(() => models),
       },
     };
 

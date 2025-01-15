@@ -11,6 +11,7 @@ describe('SearchBreadcrumbComponent', () => {
   let fixture: ComponentFixture<SearchBreadcrumbComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [SearchBreadcrumbComponent, MockComponent(MepBreadcrumbComponent)],
       imports: [
@@ -37,7 +38,7 @@ describe('SearchBreadcrumbComponent', () => {
   });
 
   it('should emit selected breadcrumb', () => {
-    spyOn(component.itemSelected, 'emit');
+    jest.spyOn(component.itemSelected, 'emit');
     component.onItemSelected(0);
     fixture.detectChanges();
     expect(component.itemSelected.emit).toHaveBeenCalled();

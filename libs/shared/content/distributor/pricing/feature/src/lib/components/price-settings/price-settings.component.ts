@@ -19,8 +19,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   selectedDistributors: Distributor[] = [];
   private unsubscribe$ = new Subject<void>();
   private rootRoutes: Breadcrumb[] = [];
-  isAlternatesEnable = false;
-  isAlternatesVisible = false;
+  isAlternatesEnable = true;
 
   constructor(
     private router: Router,
@@ -28,19 +27,9 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     private distributorPricingFacade: DistributorPricingFacade
   ) {
     stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
-
-    stateService.isAlternatesVisible$.pipe(takeUntil(this.unsubscribe$)).subscribe((isVisible) => {
-      this.isAlternatesVisible = isVisible;
-      this.distributorPricingFacade.displayAlternatesItems(isVisible);
-
-      if(isVisible) {
-        this.isAlternatesEnable = true;
-      }
-    });
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   onDistributorsSelectionChanged = (event) => {
     this.selectedDistributors = event;

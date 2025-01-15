@@ -76,6 +76,10 @@
   flex: 0 1 auto;
   .dx-toolbar-before {
     width: 0%;
+
+     #sanitizedItemsButton.santitized-items-active {
+      background-color: $col_blue_pale !important;
+    }
   }
 }
 

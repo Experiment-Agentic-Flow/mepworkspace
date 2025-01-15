@@ -7,9 +7,7 @@ import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { CommonCellTemplatesComponent } from './common-cell-templates.component';
 
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { By } from '@angular/platform-browser';
 import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../options/mep-cell-notification-options';
-import { before } from 'node:test';
 
 validateDevExtremeLicense();
 
@@ -276,7 +274,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.1');
+      expect(cellTemplate.innerHTML).toContain('1.1');
     }));
 
     describe('isCellManuallyChanged', () => {
@@ -419,7 +417,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.12');
+      expect(cellTemplate.innerHTML).toContain('1.12');
     }));
 
     describe('isCellManuallyChanged', () => {
@@ -562,7 +560,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.123');
+      expect(cellTemplate.innerHTML).toContain('1.123');
     }));
 
     describe('isCellManuallyChanged', () => {

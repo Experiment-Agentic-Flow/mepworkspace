@@ -5,7 +5,7 @@ import { ContentListFacade } from './content-list.facade';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as ContentListAction from './content-list.actions';
+import * as ContentListActions from './content-list.actions';
 
 describe('ContentListFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -33,7 +33,7 @@ describe('ContentListFacade', () => {
 
     subject.loadLists(categories);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListAction.loadLists({ categories: categories }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListActions.loadLists({ categories: categories }));
   });
 
   it('listSelected should dispatch listSelected action', () => {
@@ -44,7 +44,7 @@ describe('ContentListFacade', () => {
 
     subject.listSelected(list);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListAction.listSelected({ selectedList: list }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListActions.listSelected({ selectedList: list }));
   });
 
   it('listCollapsed should dispatch listCollapsed action', () => {
@@ -55,7 +55,7 @@ describe('ContentListFacade', () => {
 
     subject.listCollapsed(list.id);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListAction.listCollapsed({ listId: list.id }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListActions.listCollapsed({ listId: list.id }));
   });
 
   it('listExpanded should dispatch listExpanded action', () => {
@@ -66,7 +66,7 @@ describe('ContentListFacade', () => {
 
     subject.listExpanded(listId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListAction.listExpanded({ listId }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListActions.listExpanded({ listId }));
   });
 
   it('listAdded should dispatch listAdded action', () => {
@@ -79,7 +79,7 @@ describe('ContentListFacade', () => {
     subject.listAdded(categories, list);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListAction.listAdded({
+      ContentListActions.listAdded({
         categories: categories,
         list: list,
       })
@@ -94,7 +94,7 @@ describe('ContentListFacade', () => {
 
     subject.listDeleted(listId);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListAction.listDeleted({ listId: listId }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ContentListActions.listDeleted({ listId: listId }));
   });
 
   it('listMoved should dispatch listMoved action', () => {
@@ -107,7 +107,7 @@ describe('ContentListFacade', () => {
     subject.listMoved(sourceListId, destinationListId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListAction.listMoved({
+      ContentListActions.listMoved({
         sourceListId: sourceListId,
         destinationListId: destinationListId,
       })
@@ -124,7 +124,7 @@ describe('ContentListFacade', () => {
     subject.listRenamed(listId, newDescription);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ContentListAction.listRenamed({
+      ContentListActions.listRenamed({
         listId: listId,
         newDescription: newDescription,
       })
@@ -139,7 +139,7 @@ describe('ContentListFacade', () => {
       subject.listAddedFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(ContentListAction.listAddedFailure());
+      actions$.next(ContentListActions.listAddedFailure());
 
       // Assert
       expect(emits.length).toEqual(1);
@@ -147,7 +147,7 @@ describe('ContentListFacade', () => {
   });
 
   describe('isListNotUnique$', () => {
-    [ContentListAction.listAddedDuplicateNameFailure, ContentListAction.listRenamedDuplicateNameFailure].forEach(
+    [ContentListActions.listAddedDuplicateNameFailure, ContentListActions.listRenamedDuplicateNameFailure].forEach(
       (action) => {
         it(`should indicate list is duplicate when action ${action().type} emitted`, () => {
           const subject = TestBed.inject(ContentListFacade);

@@ -66,9 +66,9 @@ describe('LayersFacade', () => {
   });
 
   describe('createLayer', () => {
-    it('should dispatch a addLayerNode action with layer & style id', () => {
+    it('should dispatch a addLayerNode action with layer and style id', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.createLayer('layer-name', 'style-id');
@@ -80,9 +80,9 @@ describe('LayersFacade', () => {
   });
 
   describe('toggleCreateLayerDialog ', () => {
-    it('should dispatch a toggleCreateLayerDialog action with layer & style id', () => {
+    it('should dispatch a toggleCreateLayerDialog action with layer and style id', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.toggleCreateLayerDialog(false);
@@ -94,7 +94,7 @@ describe('LayersFacade', () => {
   describe('resetActiveLayer', () => {
     it('should dispatch the action resetActiveLayer', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const action = LayersActions.resetActiveLayer();
       const subject = TestBed.inject(LayersFacade);
@@ -103,10 +103,10 @@ describe('LayersFacade', () => {
     });
   });
 
-  describe('toggleManageLayerSlider  ', () => {
-    it('should dispatch a toggleManageLayerSlider  action with layer & style id', () => {
+  describe('toggleManageLayerSlider', () => {
+    it('should dispatch a toggleManageLayerSlider action with layer and style id', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.toggleManageLayerSlider(false);
@@ -115,10 +115,10 @@ describe('LayersFacade', () => {
     });
   });
 
-  describe('setSelectedLayer  ', () => {
+  describe('setSelectedLayer', () => {
     it('should dispatch a setSelectedLayer action with layer id', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
       const layerId = 'layer-id-1';
 
@@ -128,10 +128,10 @@ describe('LayersFacade', () => {
     });
   });
 
-  describe('clearSelectedLayer  ', () => {
+  describe('clearSelectedLayer', () => {
     it('should dispatch a clearSelectedLayer action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.clearSelectedLayer();
@@ -140,10 +140,10 @@ describe('LayersFacade', () => {
     });
   });
 
-  describe('deleteLayer  ', () => {
+  describe('deleteLayer', () => {
     it('should dispatch a deleteLayer action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.deleteLayer();
@@ -155,7 +155,7 @@ describe('LayersFacade', () => {
   describe('editLayer', () => {
     it('should dispatch a editLayerNode action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.editLayer('layer-id', 'layer-name', 'style-id');
@@ -169,7 +169,7 @@ describe('LayersFacade', () => {
   describe('setActiveLayer', () => {
     it('should dispatch the action setActiveLayer', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const action = LayersActions.setActiveLayer({ layerId: 'test' });
       const subject = TestBed.inject(LayersFacade);
@@ -202,9 +202,9 @@ describe('LayersFacade', () => {
   });
 
   describe('setLayerStyle', () => {
-    it('should dispatch a setLayerStyle action with layer name, layer id & style id', () => {
+    it('should dispatch a setLayerStyle action with layer name, layer id and style id', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
       subject.setLayerStyle('layer-name', 'layer-id', 'style-id');
@@ -236,7 +236,7 @@ describe('LayersFacade', () => {
   describe('toggleSaveLayerTemplateDialog', () => {
     it('should dispatch the action toggleSaveLayerTemplateDialog', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
       const action = LayersActions.toggleSaveLayerTemplateDialog();
 
       const subject = TestBed.inject(LayersFacade);
@@ -249,7 +249,7 @@ describe('LayersFacade', () => {
   describe('createLayerTemplate', () => {
     it('should dispatch the action createLayerTemplate', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const layerTemplate = <LayerTemplateToCreate>{ name: 'Layer template' };
       const action = LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate });
@@ -264,7 +264,7 @@ describe('LayersFacade', () => {
   describe('updateLayerTemplate', () => {
     it('should dispatch the action updateLayerTemplate', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const layerTemplateToUpdate = { name: 'Layer template' } as LayerTemplateToUpdate;
       const action = LayersActions.updateLayerTemplate({ layerTemplateToUpdate });
@@ -279,7 +279,7 @@ describe('LayersFacade', () => {
   describe('loadLayerTemplateLayerNodes', () => {
     it('should dispatch the action loadLayerTemplateLayerNodes', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const layerTemplateId = 'layer-template-id';
       const action = LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId });
@@ -294,7 +294,7 @@ describe('LayersFacade', () => {
   describe('deleteLayerTemplate', () => {
     it('should dispatch the action deleteLayerTemplate', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const layerTemplateId = 'layer-template-id';
       const action = LayersActions.deleteLayerTemplate({ layerTemplateId });
@@ -309,7 +309,7 @@ describe('LayersFacade', () => {
   describe('toggleImportLayerTemplateDialog', () => {
     it('should dispatch the action toggleImportLayerTemplateDialog', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
       const action = LayersActions.toggleImportLayerTemplateDialog();
 
       const subject = TestBed.inject(LayersFacade);
@@ -322,7 +322,7 @@ describe('LayersFacade', () => {
   describe('importLayerTemplate', () => {
     it('should dispatch the action importLayerTemplate', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch');
 
       const layersToImport: LayerToImport[] = [{ name: 'Layer template', metadata: { styleReferenceId: 'style-id' } }];
       const action = LayersActions.importLayersFromLayerTemplate({ layersToImport });

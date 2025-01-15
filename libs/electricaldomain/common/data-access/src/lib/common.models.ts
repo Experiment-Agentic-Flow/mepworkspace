@@ -32,6 +32,8 @@ export interface NumberOptions {
     additionalInfo: string | null;
 }
 
+export const MAX_DECIMAL_PLACES_FOR_DISPLAY: number = 8;
+
 export interface SpacingOptions {
     available: boolean;
     notAvailableReason: string;

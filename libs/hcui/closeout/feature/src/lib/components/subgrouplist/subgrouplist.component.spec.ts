@@ -1,17 +1,19 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubgrouplistComponent } from './subgrouplist.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
 import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable } from 'rxjs';
+import { of, NEVER } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Component, Input } from '@angular/core';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
+import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
 
 class SubContractorGroupMock implements SubContractorGroup {
   id: string;
@@ -26,63 +28,36 @@ class SubContractorGroupMock implements SubContractorGroup {
   deleted: boolean;
 }
 
-@Component({ template: '', selector: 'mep-subquotelist' })
-class SubquotelistMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractors: SubContractor[];
-}
-
-@Component({ template: '', selector: 'mep-subgroupfooter' })
-class SubgroupfooterMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorGroup: SubContractor[];
-  @Input() index: number;
-}
-
 describe('SubgrouplistComponent', () => {
   let component: SubgrouplistComponent;
   let fixture: ComponentFixture<SubgrouplistComponent>;
   let closeoutFacadeStub: CloseoutFacade;
+  let estimatesFacadeStub: HcuiEstimatesFacade;
+  const subContractorGroupMock = new SubContractorGroupMock();
 
-  closeoutFacadeStub = <any>{
-    subGroups$: of(),
-    updateSub() {},
-    updateSubUsingLineItemData() {},
-  };
+  beforeEach(() => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    spyOnAllFunctions(closeoutFacadeStub);
 
-  const aptrinsicStub = <any>{
-    aptrinsicTrack(e, o) {},
-  };
+    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = NEVER;
 
-  const dummyEstimate = <any>{
-    version: 1,
-  };
-
-  let estimateFacadeStub: HcuiEstimatesFacade;
-  estimateFacadeStub = <any>{
-    selectedEstimate$: of(dummyEstimate),
-  };
-
-  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
       ],
       declarations: [
         SubgrouplistComponent,
-        SubquotelistMockComponent,
-        SubgroupfooterMockComponent,
+        MockComponent(SubquotelistComponent),
+        MockComponent(SubgroupfooterComponent),
         MockComponent(SubaddgroupComponent),
         MockComponent(SubgroupComponent),
         MockComponent(SubaddquoteComponent),
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(SubgrouplistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -97,11 +72,10 @@ describe('SubgrouplistComponent', () => {
     { estimateVersion: 2, expectedResponse: true },
   ].forEach((testCase) => {
     it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
-      const testEstimate = <any>{
+      const testEstimate = {
         version: testCase.estimateVersion,
-      };
-      estimateFacade.selectedEstimate$ = of(testEstimate);
+      } as Estimate;
+      estimatesFacadeStub.selectedEstimate$ = of(testEstimate);
 
       const fixture = TestBed.createComponent(SubgrouplistComponent);
       const component = fixture.componentInstance;
@@ -112,74 +86,99 @@ describe('SubgrouplistComponent', () => {
   });
 
   it('should call footerDataChange and updateSub from CloseoutFacade', () => {
-    var mock = new SubContractorGroupMock();
-    mock.subContractors = new Array<SubContractor>();
-    mock.subContractors.push({ id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    subContractorGroupMock.subContractors = new Array<SubContractor>();
+    subContractorGroupMock.subContractors.push({
+      id: '',
+      name: '',
+      using: true,
+      lumpSum: 1,
+      deleted: false,
+      active: true,
+    });
     component.isV2Estimate = false;
     component.subGroupState = new Array<SubContractorGroupMock>();
-    component.subGroupState.push(mock);
+    component.subGroupState.push(subContractorGroupMock);
 
     const subContractorGroupModel = new SubContractorGroupMock();
-    spyOn(closeoutFacadeStub, 'updateSub');
     component.footerDataChange(subContractorGroupModel);
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
   });
 
   it('should call footerDataChange tax', () => {
-    var mock = new SubContractorGroupMock();
-    mock.subContractors = new Array<SubContractor>();
-    mock.subContractors.push({ id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    subContractorGroupMock.subContractors = new Array<SubContractor>();
+    subContractorGroupMock.subContractors.push({
+      id: '',
+      name: '',
+      using: true,
+      lumpSum: 1,
+      deleted: false,
+      active: true,
+    });
     component.isV2Estimate = false;
     component.subGroupState = new Array<SubContractorGroupMock>();
-    component.subGroupState.push(mock);
+    component.subGroupState.push(subContractorGroupMock);
 
     const subContractorGroupModel = new SubContractorGroupMock();
     subContractorGroupModel.tax = 1;
-    spyOn(closeoutFacadeStub, 'updateSub');
     component.footerDataChange(subContractorGroupModel);
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
   });
 
   it('should call footerDataChange overhead', () => {
-    var mock = new SubContractorGroupMock();
-    mock.subContractors = new Array<SubContractor>();
-    mock.subContractors.push({ id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    subContractorGroupMock.subContractors = new Array<SubContractor>();
+    subContractorGroupMock.subContractors.push({
+      id: '',
+      name: '',
+      using: true,
+      lumpSum: 1,
+      deleted: false,
+      active: true,
+    });
     component.isV2Estimate = false;
     component.subGroupState = new Array<SubContractorGroupMock>();
-    component.subGroupState.push(mock);
+    component.subGroupState.push(subContractorGroupMock);
 
     const subContractorGroupModel = new SubContractorGroupMock();
     subContractorGroupModel.overhead = 1;
-    spyOn(closeoutFacadeStub, 'updateSub');
     component.footerDataChange(subContractorGroupModel);
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
   });
 
   it('should call footerDataChange markup', () => {
-    var mock = new SubContractorGroupMock();
-    mock.subContractors = new Array<SubContractor>();
-    mock.subContractors.push({ id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    subContractorGroupMock.subContractors = new Array<SubContractor>();
+    subContractorGroupMock.subContractors.push({
+      id: '',
+      name: '',
+      using: true,
+      lumpSum: 1,
+      deleted: false,
+      active: true,
+    });
     component.isV2Estimate = false;
     component.subGroupState = new Array<SubContractorGroupMock>();
-    component.subGroupState.push(mock);
+    component.subGroupState.push(subContractorGroupMock);
 
     const subContractorGroupModel = new SubContractorGroupMock();
     subContractorGroupModel.markup = 1;
-    spyOn(closeoutFacadeStub, 'updateSub');
     component.footerDataChange(subContractorGroupModel);
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
   });
 
   it('should call footerDataChange and updateSubUsingLineItemData from CloseoutFacade for v2 estimates', () => {
-    const mock = new SubContractorGroupMock();
-    mock.subContractors = new Array<SubContractor>();
-    mock.subContractors.push({ id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    subContractorGroupMock.subContractors = new Array<SubContractor>();
+    subContractorGroupMock.subContractors.push({
+      id: '',
+      name: '',
+      using: true,
+      lumpSum: 1,
+      deleted: false,
+      active: true,
+    });
     component.isV2Estimate = true;
     component.subGroupState = new Array<SubContractorGroupMock>();
-    component.subGroupState.push(mock);
+    component.subGroupState.push(subContractorGroupMock);
 
     const subContractorGroupModel = new SubContractorGroupMock();
-    spyOn(closeoutFacadeStub, 'updateSubUsingLineItemData');
     component.footerDataChange(subContractorGroupModel);
     expect(closeoutFacadeStub.updateSubUsingLineItemData).toHaveBeenCalled();
   });
@@ -208,7 +207,6 @@ describe('SubgrouplistComponent', () => {
     const e = '';
     const subContractorGroupModel = new SubContractorGroupMock();
     component.isV2Estimate = false;
-    spyOn(closeoutFacadeStub, 'updateSub');
     component.deleteSubGroup(e, 2, subContractorGroupModel);
     expect(subContractorGroupModel.deleted).toEqual(true);
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
@@ -216,11 +214,9 @@ describe('SubgrouplistComponent', () => {
 
   it('should delete SubGroup and call updateSubUsingLineItemData from closeout facade for v2 estimates', () => {
     const e = '';
-    const subContractorGroupModel = new SubContractorGroupMock();
     component.isV2Estimate = true;
-    spyOn(closeoutFacadeStub, 'updateSubUsingLineItemData');
-    component.deleteSubGroup(e, 2, subContractorGroupModel);
-    expect(subContractorGroupModel.deleted).toEqual(true);
+    component.deleteSubGroup(e, 2, subContractorGroupMock);
+    expect(subContractorGroupMock.deleted).toEqual(true);
     expect(closeoutFacadeStub.updateSubUsingLineItemData).toHaveBeenCalled();
   });
 
@@ -240,46 +236,41 @@ describe('SubgrouplistComponent', () => {
   });
 
   it('should call updateSubUsingLineItemData from closeout facade on aaceptEdit for v2 estimates', () => {
-    const groupModel = new SubContractorGroupMock();
     component.currentlyEditingSubContractorGroup = null;
     component.isV2Estimate = true;
-    expect(component.acceptEdit(groupModel)).toBeFalsy();
+    expect(component.acceptEdit(subContractorGroupMock)).toBeFalsy();
 
-    component.currentlyEditingSubContractorGroup = groupModel;
-    spyOn(closeoutFacadeStub, 'updateSubUsingLineItemData');
-    component.acceptEdit(groupModel);
+    component.currentlyEditingSubContractorGroup = subContractorGroupMock;
+    component.acceptEdit(subContractorGroupMock);
     expect(closeoutFacadeStub.updateSubUsingLineItemData).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractorGroup).toBeNull();
   });
 
   it('should call closeout facade on edit accept', () => {
-    const groupModel = new SubContractorGroupMock();
     component.currentlyEditingSubContractorGroup = null;
     component.isV2Estimate = false;
-    expect(component.acceptEdit(groupModel)).toBeFalsy();
+    expect(component.acceptEdit(subContractorGroupMock)).toBeFalsy();
 
-    component.currentlyEditingSubContractorGroup = groupModel;
-    spyOn(closeoutFacadeStub, 'updateSub');
-    component.acceptEdit(groupModel);
+    component.currentlyEditingSubContractorGroup = subContractorGroupMock;
+    component.acceptEdit(subContractorGroupMock);
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractorGroup).toBeNull();
   });
 
   it('should handle Enter/Escape keyup events', () => {
     // set up for private method
-    const subContractorGroupModel = new SubContractorGroupMock();
-    subContractorGroupModel.name = 'test';
+    subContractorGroupMock.name = 'test';
     component.isV2Estimate = false;
-    component.currentlyEditingSubContractorGroup = subContractorGroupModel;
+    component.currentlyEditingSubContractorGroup = subContractorGroupMock;
 
     const keyUpEnter = new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' });
-    spyOn(component, 'acceptEdit');
+    jest.spyOn(component, 'acceptEdit');
     document.dispatchEvent(keyUpEnter);
     expect(component.acceptEdit).toHaveBeenCalled();
 
     //component.currentlyEditingSubContractorGroup = subContractorGroupModel;
     const keyUpEscape = new KeyboardEvent('keyup', { bubbles: true, key: 'Escape' });
-    spyOn(component, 'cancelEdit');
+    jest.spyOn(component, 'cancelEdit');
     document.dispatchEvent(keyUpEscape);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
@@ -296,7 +287,7 @@ describe('SubgrouplistComponent', () => {
     testEl.value = 'true';
 
     // Test with good value
-    spyOn(component, 'acceptEdit');
+    jest.spyOn(component, 'acceptEdit');
     component.handleMouseup(testEl);
     expect(component.acceptEdit).toHaveBeenCalled();
 
@@ -305,7 +296,7 @@ describe('SubgrouplistComponent', () => {
     component.currentlyEditingSubContractorGroup = subGroupModelBad;
 
     // Test with bad value
-    spyOn(component, 'cancelEdit');
+    jest.spyOn(component, 'cancelEdit');
     component.handleMouseup(testEl);
     expect(component.cancelEdit).toHaveBeenCalled();
   });
@@ -317,8 +308,10 @@ describe('SubgrouplistComponent', () => {
         { ...new SubContractorGroupMock(), id: 'abc123' },
         { ...new SubContractorGroupMock(), id: 'def456' },
       ];
-      const validSpy = spyOn<any>(component, 'isSubContractorGroupEditValid').and.returnValue(true);
-      component.currentlyEditingSubContractorGroup = { ...new SubContractorGroupMock(), id: 'def456' };
+      const validSpy = jest.spyOn<any, any>(component, 'isSubContractorGroupEditValid').mockImplementation(() => {
+        return true;
+      });
+      component.currentlyEditingSubContractorGroup = { ...new SubContractorGroupMock(), id: 'def456', name: 'test' };
       component.subContractorGroupDataSource = null;
 
       // Act

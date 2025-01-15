@@ -5,7 +5,7 @@ import { EMPTY, of } from 'rxjs';
 import { ProjectsService } from './projects.service';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsService', () => {
   const projectsFacadeStub = {

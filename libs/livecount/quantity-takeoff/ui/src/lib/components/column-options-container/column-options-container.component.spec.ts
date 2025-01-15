@@ -51,7 +51,7 @@ describe('ColumnOptionsContainerComponent', () => {
   });
 
   it('should emit cancel clicked event on Cancel Button Click', () => {
-    let cancelSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
+    let cancelSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
     component.onCancelButtonClick();
 
     expect(cancelSpy).toHaveBeenCalled();
@@ -145,8 +145,8 @@ describe('ColumnOptionsContainerComponent', () => {
 
   it('on Apply Changes, should emit the changes done', () => {
     component.visibleColumnsList = [{ id: 'itemType', text: 'Item Type' }];
-    let applyChangesSpy = spyOn(component.columnOptionsApplyChanges, 'emit');
-    let panelCloseSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
+    let applyChangesSpy = jest.spyOn(component.columnOptionsApplyChanges, 'emit');
+    let panelCloseSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
     component.onApplyChanges();
 
     expect(applyChangesSpy).toHaveBeenCalledWith({ visibleList: [...component.visibleColumnsList] });

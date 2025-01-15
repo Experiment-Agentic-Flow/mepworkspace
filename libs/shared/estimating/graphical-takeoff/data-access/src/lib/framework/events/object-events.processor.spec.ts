@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
@@ -8,6 +10,7 @@ import {
   FabricObject,
   FabricPolygonAnnotation,
   FabricPolygonCircle,
+  FabricReviewCircle,
   MODES,
   MiscFabricGroupType,
   MiscFabricType,
@@ -24,7 +27,6 @@ import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import { AnnotationObjectStyler } from '../core/annotation.object.styler';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
@@ -38,6 +40,7 @@ describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationOutlineManager: AnnotationOutlineManager;
+  let autocountApi: AutocountApi;
   let calculate: Calculate;
   let dataSerializer: DataSerializer;
   let legendProcessor: LegendProcessor;
@@ -66,6 +69,13 @@ describe('ObjectEventsProcessor', () => {
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
+    autocountApi = MockService(AutocountApi, {
+      get activeContext() {
+        return signal({ type: AutocountContextType.None } as AutocountContext);
+      },
+      updateSelectedMatches: jest.fn().mockName('updateSelectedMatches').mockImplementation(),
+    });
+
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
@@ -87,7 +97,7 @@ describe('ObjectEventsProcessor', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
-    jest.spyOn(Utilities, 'clearCanvasTextObjects');
+    jest.spyOn(Utilities, 'clearCanvasTextObjects').mockImplementation();
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
@@ -120,9 +130,6 @@ describe('ObjectEventsProcessor', () => {
     calculate = MockService(Calculate);
     spyOnAllFunctions(calculate);
 
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
-
     jest
       .spyOn(Selector, 'getObjectGroup')
       .mockImplementation((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
@@ -132,6 +139,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationOutlineManager, useValue: annotationOutlineManager },
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: Calculate, useValue: calculate },
         { provide: DataSerializer, useValue: dataSerializer },
         { provide: LegendProcessor, useValue: legendProcessor },
@@ -143,13 +151,17 @@ describe('ObjectEventsProcessor', () => {
     }).inject(ObjectEventsProcessor);
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+    ActiveCanvas.processEvent = { select: true } as any;
+  });
+
   describe('onKeyUp', () => {
     describe('Delete', () => {
       it('should delete active objects but NOT remove group, if Shift key is NOT pressed', () => {
         const e = { which: Constants.KEY_CODES.Delete, shiftKey: false };
         objectEventsProcessor.onKeyUp(e);
 
-        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(false);
       });
 
@@ -157,7 +169,6 @@ describe('ObjectEventsProcessor', () => {
         const e = { which: Constants.KEY_CODES.Delete, shiftKey: true };
         objectEventsProcessor.onKeyUp(e);
 
-        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(true);
       });
     });
@@ -673,7 +684,6 @@ describe('ObjectEventsProcessor', () => {
     beforeEach(() => {
       jest.resetAllMocks();
       ActiveCanvas.processEvent = { moving: true } as any;
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
     });
 
     it('should call Utilities.clearCanvasTextObjects()', () => {
@@ -1032,6 +1042,194 @@ describe('ObjectEventsProcessor', () => {
       expect(pendingSelectionManager.verifySelection).toHaveBeenCalledWith([object]);
       expect(pendingSelectionManager.completeSelection).not.toHaveBeenCalled();
       expect(object.canvas.discardActiveObject).toHaveBeenCalled();
+    });
+
+    describe('updateSelectedMatches', () => {
+      beforeEach(() => {
+        jest.spyOn(autocountApi, 'activeContext').mockReturnValue({
+          type: AutocountContextType.ReviewingOnDrawing,
+        } as AutocountContext);
+      });
+
+      it('should do not call updateSelectedMatches if selected objects are not review circles', () => {
+        const manualCountObject = {
+          groupType: AnnotationGroupType.manualCountTakeoff,
+          type: AnnotationType.circle,
+          groupId: 'testGroupId',
+        } as FabricObject;
+
+        manualCountObject.canvas = {
+          getActiveObjects() {
+            return [manualCountObject];
+          },
+          discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
+          requestRenderAll: jest.fn().mockName('requestRenderAll') as any,
+        } as MepCanvas;
+
+        const event = {
+          selected: [manualCountObject],
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
+
+        objectEventsProcessor.onObjectSelected(event);
+
+        expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+        expect(autocountApi.updateSelectedMatches).not.toHaveBeenCalled();
+        expect(manualCountObject.canvas.discardActiveObject).toHaveBeenCalledOnce();
+        expect(manualCountObject.canvas.requestRenderAll).toHaveBeenCalledOnce();
+      });
+
+      it('should call updateSelectedMatches if selected objects are review circles', () => {
+        const reviewCircle: FabricReviewCircle = {
+          groupType: MiscFabricGroupType.reviewCircle,
+          type: AnnotationType.circle,
+          groupId: 'testGroupId',
+          counted: false,
+          selected: false,
+          searchId: 'test-search-id',
+          className: 'test-class-name',
+        } as FabricReviewCircle;
+
+        reviewCircle.canvas = {
+          getActiveObjects() {
+            return [reviewCircle];
+          },
+          discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
+          requestRenderAll: jest.fn().mockName('requestRenderAll') as any,
+        } as MepCanvas;
+
+        const event = {
+          selected: [reviewCircle],
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
+
+        objectEventsProcessor.onObjectSelected(event);
+
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(reviewCircle));
+        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledExactlyOnceWith([
+          {
+            searchId: 'test-search-id',
+            className: 'test-class-name',
+            selected: true,
+          },
+        ]);
+        expect(reviewCircle.canvas.discardActiveObject).toHaveBeenCalledOnce();
+        expect(reviewCircle.canvas.requestRenderAll).toHaveBeenCalledOnce();
+      });
+
+      it('should call updateSelectedMatches for review circles which are not counted', () => {
+        const uncountedReviewCircle: FabricReviewCircle = {
+          groupType: MiscFabricGroupType.reviewCircle,
+          type: AnnotationType.circle,
+          groupId: 'testGroupId',
+          selected: true,
+          counted: false,
+          searchId: 'uncounted-test-search-id',
+          className: 'uncounted-test-class-name',
+        } as FabricReviewCircle;
+        const uncountedNotSelectedReviewCircle: FabricReviewCircle = {
+          groupType: MiscFabricGroupType.reviewCircle,
+          type: AnnotationType.circle,
+          groupId: 'testGroupId',
+          selected: false,
+          counted: false,
+          searchId: 'uncounted-not-selected-test-search-id',
+          className: 'uncounted-not-selected-test-class-name',
+        } as FabricReviewCircle;
+        const countedReviewCircle: FabricReviewCircle = {
+          groupType: MiscFabricGroupType.reviewCircle,
+          type: AnnotationType.circle,
+          groupId: 'testGroupId',
+          selected: true,
+          counted: true,
+          searchId: 'counted-test-search-id',
+          className: 'counted-test-class-name',
+        } as FabricReviewCircle;
+
+        uncountedReviewCircle.canvas =
+          uncountedNotSelectedReviewCircle.canvas =
+          countedReviewCircle.canvas =
+            {
+              getActiveObjects() {
+                return [uncountedReviewCircle, uncountedNotSelectedReviewCircle, countedReviewCircle];
+              },
+              discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
+              requestRenderAll: jest.fn().mockName('requestRenderAll') as any,
+            } as MepCanvas;
+
+        const event = {
+          selected: [uncountedReviewCircle, uncountedNotSelectedReviewCircle, countedReviewCircle],
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
+
+        objectEventsProcessor.onObjectSelected(event);
+
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(2);
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(expect.objectContaining(uncountedReviewCircle));
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(
+          expect.objectContaining(uncountedNotSelectedReviewCircle)
+        );
+
+        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledExactlyOnceWith([
+          {
+            searchId: 'uncounted-test-search-id',
+            className: 'uncounted-test-class-name',
+            selected: true,
+          },
+          {
+            searchId: 'uncounted-not-selected-test-search-id',
+            className: 'uncounted-not-selected-test-class-name',
+            selected: true,
+          },
+        ]);
+
+        expect(uncountedReviewCircle.canvas.discardActiveObject).toHaveBeenCalledOnce();
+        expect(uncountedReviewCircle.canvas.requestRenderAll).toHaveBeenCalledOnce();
+      });
+
+      it('should not call updateSelectedMatches for review circles which are counted', () => {
+        const countedReviewCircle: FabricReviewCircle = {
+          groupType: MiscFabricGroupType.reviewCircle,
+          type: AnnotationType.circle,
+          groupId: 'testGroupId',
+          selected: true,
+          counted: true,
+          searchId: 'counted-test-search-id',
+          className: 'counted-test-class-name',
+        } as FabricReviewCircle;
+
+        countedReviewCircle.canvas = {
+          getActiveObjects() {
+            return [countedReviewCircle];
+          },
+          discardActiveObject: jest.fn().mockName('discardActiveObject') as any,
+          requestRenderAll: jest.fn().mockName('requestRenderAll') as any,
+        } as MepCanvas;
+
+        const event = {
+          selected: [countedReviewCircle],
+          e: {
+            offsetX: 10,
+            offsetY: 10,
+          },
+        };
+
+        objectEventsProcessor.onObjectSelected(event);
+
+        expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+        expect(autocountApi.updateSelectedMatches).not.toHaveBeenCalled();
+        expect(countedReviewCircle.canvas.discardActiveObject).toHaveBeenCalledOnce();
+        expect(countedReviewCircle.canvas.requestRenderAll).toHaveBeenCalledOnce();
+      });
     });
   });
 });

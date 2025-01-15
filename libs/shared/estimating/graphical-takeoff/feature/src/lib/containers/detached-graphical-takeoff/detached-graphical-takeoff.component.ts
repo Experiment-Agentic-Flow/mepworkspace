@@ -1,21 +1,18 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, effect } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
+  AnnotationGroupType,
   DetachedMessage,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -27,7 +24,6 @@ import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
-import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -53,7 +49,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showDrawingsPanel = false;
   displayCanvasToolbar = false;
   readonly unsubscribe = new Subject<void>();
-  isScaleNotSetOrIso = true;
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
@@ -74,6 +69,10 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.keyboardShortcutConfig.uncount,
     ]),
     this.keyboardShortcutConfig.addToRun,
+    this.keyboardShortcutConfig.nextDrawing,
+    this.keyboardShortcutConfig.previousDrawing,
+    this.keyboardShortcutConfig.previouslySelectedDrawing,
+    this.keyboardShortcutConfig.nextSelectedDrawing,
   ];
 
   constructor(
@@ -81,14 +80,20 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationSerializer: AnnotationSerializer,
     private annotationsFacade: AnnotationsFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private drawingViewerStore: DetachedGraphicalTakeoffStore,
+    private drawingsApi: DrawingsApi,
     private keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig,
     private multiWindowService: MultiWindowService,
     private stateService: StateService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+
+    effect(() => {
+      const tool = this.sharedGraphicalTakeoffFacade.canvasTool();
+      this.isOpenAddImage = tool?.name === AnnotationGroupType.image;
+    });
   }
 
   ngOnInit() {
@@ -102,11 +107,11 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.activatedRoute.queryParams.subscribe((params) => {
       if (params.drawingId) {
-        this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
+        this.drawingsApi.selectDrawing(params.drawingId);
       }
     });
 
-    this.drawingViewerStore.selectedDrawing$
+    this.drawingsApi.selectedDrawing$
       .pipe(
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
@@ -114,9 +119,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
-
-        const scaleType = this.activeDrawing?.scale?.scaleType;
-        this.isScaleNotSetOrIso = scaleType != null ? scaleType == ScaleType.NoScale : true;
 
         if (this.drawingChanged) {
           this.resetAnnotations(drawing.id, this.drawingChanged);
@@ -177,11 +179,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (command.command === COMMAND.addImage) {
-      this.isOpenAddImage = true;
-      return;
-    }
-
     this.canvasComponent.processCommand(command);
   }
 
@@ -191,10 +188,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showToastMultiRunDeleteWarning();
       },
     });
-
-    if (event?.name === CANVAS_CALLBACK_NAME.changeDrawingCallBack) {
-      this.drawingViewerStore.updateSelectedDrawing(event.data);
-    }
   }
 
   private showToastMultiRunDeleteWarning() {
@@ -208,7 +201,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
   onSelectedDrawingChanged = (selectedDrawing) => {
-    this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
+    this.drawingsApi.selectDrawing(selectedDrawing.id);
   };
 
   onViewsSelected(show: boolean) {

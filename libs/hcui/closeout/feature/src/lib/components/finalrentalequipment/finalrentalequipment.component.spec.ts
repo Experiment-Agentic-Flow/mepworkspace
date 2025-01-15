@@ -1,56 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalrentalequipmentComponent } from './finalrentalequipment.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { BehaviorSubject } from 'rxjs';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 
 describe('FinalrentalequipmentComponent', () => {
   let component: FinalrentalequipmentComponent;
   let fixture: ComponentFixture<FinalrentalequipmentComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutFacade: CloseoutFacade;
 
   beforeEach(() => {
-    closeoutFacadeStub = <any>{
-      closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
-      setCloseoutNavModel(arg: any) {
-        this.closeoutNavModel$.next(arg);
-      },
-    };
+    closeoutFacade = MockService(CloseoutFacade);
 
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
-        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
       declarations: [FinalrentalequipmentComponent],
-      providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-      ],
+      providers: [{ provide: CloseoutFacade, useValue: closeoutFacade }],
     }).compileComponents();
-  });
-
-  beforeEach(() => {
-    const dummyRentalEquipmentPricingModel: RentalEquipmentPricingModel = {
-      subtotal: 0,
-      adjustment: 0,
-      total: 0,
-    };
 
     fixture = TestBed.createComponent(FinalrentalequipmentComponent);
     component = fixture.componentInstance;
-    component.rentalEquipmentPricingModel = dummyRentalEquipmentPricingModel;
     fixture.detectChanges();
   });
 
@@ -60,13 +41,13 @@ describe('FinalrentalequipmentComponent', () => {
 
   it('should navigate correctly with onViewRentalEquipment', () => {
     const facadeStub = TestBed.inject(CloseoutFacade);
-    const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
+    const setSpy = jest.spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewRentalEquipment();
     expect(setSpy).toHaveBeenCalled();
   });
 
   it('should emit with onDataChange call', () => {
-    spyOn(component.rentalEquipmentChanged, 'emit');
+    jest.spyOn(component.rentalEquipmentChanged, 'emit');
     component.onDataChange({});
     expect(component.rentalEquipmentChanged.emit).toHaveBeenCalled();
   });

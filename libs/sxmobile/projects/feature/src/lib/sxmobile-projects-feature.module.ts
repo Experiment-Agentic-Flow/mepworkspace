@@ -30,18 +30,11 @@ import { PurchaseListItemComponent } from './components/purchase-list-item/purch
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { ProjectListsResolverService } from './services/project-lists-resolver.service';
 import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
-import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
-import { CounterButtonComponent } from './components/counter-button/counter-button.component';
-import { SwitcherComponent } from './components/switcher/switcher.component';
-import { CheckboxDropdownComponent } from './components/checkbox-dropdown/checkbox-dropdown.component';
 import { ProductDetailsComponent } from './components/product-details/product-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { QuickListComponent } from './containers/quick-list/quick-list.component';
-import { QuickListItemComponent } from './components/quick-list-item/quick-list-item.component';
-import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
-import { QuickListProjectResolverService } from './services/quick-list-project-resolver.service';
-import { RequsitionsComponent } from './containers/requsitions/requsitions.component';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
+import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
 
 export const projectRoutes: Route[] = [
   {
@@ -80,16 +73,6 @@ export const projectRoutes: Route[] = [
       quickList: true,
     },
   },
-  {
-    path: ':projectId/quick-list',
-    pathMatch: 'full',
-    component: QuickListComponent,
-    resolve: { data: QuickListProjectResolverService },
-    data: {
-      headerDropdown: true,
-      quickList: true,
-    },
-  },
 ];
 
 @NgModule({
@@ -114,6 +97,8 @@ export const projectRoutes: Route[] = [
     DxCheckBoxModule,
     NgSelectModule,
     DxDateBoxModule,
+    SxmobileSharedFeatureModule,
+    SxmobileSharedDataAccessModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -122,25 +107,10 @@ export const projectRoutes: Route[] = [
     ProjectDetailsComponent,
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
-    ToggleButtonComponent,
-    CounterButtonComponent,
-    SwitcherComponent,
-    CheckboxDropdownComponent,
     ProductDetailsComponent,
-    QuickListComponent,
-    QuickListItemComponent,
-    ProductsGridComponent,
     ProductTileComponent,
-    RequsitionsComponent,
   ],
-  exports: [
-    ProjectsComponent,
-    PurchaseListsComponent,
-    ToggleButtonComponent,
-    CounterButtonComponent,
-    SwitcherComponent,
-    CheckboxDropdownComponent,
-  ],
+  exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

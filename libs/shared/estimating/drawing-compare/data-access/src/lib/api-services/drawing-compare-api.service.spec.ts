@@ -41,6 +41,17 @@ describe('DrawingCompareApiService', () => {
     });
   });
 
+  describe('drawingCompareMode$', () => {
+    it('should return drawing compare mode', () => {
+      drawingCompareFacade.drawingCompareMode$ = of(true);
+      const subject = TestBed.inject(DrawingCompareApiService);
+      let toggle: boolean = false;
+      subject.drawingCompareMode$.subscribe((value) => (toggle = value));
+
+      expect(toggle).toEqual(true);
+    });
+  });
+
   describe('toggleNewVersionOverlay', () => {
     it('should call drawing compare facade to toggle the new version drawing overlay', () => {
       const subject = TestBed.inject(DrawingCompareApiService);

@@ -163,6 +163,7 @@ export class AssemblyDetailsGridComponent {
     });
 
     this.gridConfig.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
   }
 
   private configureDelete() {

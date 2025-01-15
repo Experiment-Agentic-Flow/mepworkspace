@@ -10,6 +10,7 @@ import {
   GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
+import { uniqBy } from 'lodash';
 
 export const SEARCH_FEATURE_KEY = 'search';
 
@@ -21,6 +22,7 @@ export interface Vendorweb3dSearchState {
   filtersState: FiltersState;
   filtersData: Filters;
   gridColumnCount: number;
+  selectedProductsWithFiles: Product[];
 }
 
 export interface SearchPartialState {
@@ -32,6 +34,13 @@ export const initialState: Vendorweb3dSearchState = {
   selectedSchedule: { path: '', schedulePath: '' },
   toggleTreeView: false,
   products: {
+    facets: {
+      categories: [],
+      manufacturers: [],
+      materials: [],
+      installTypes: [],
+      productTypes: [],
+    },
     items: [],
     itemCount: null,
     totalPages: null,
@@ -43,6 +52,7 @@ export const initialState: Vendorweb3dSearchState = {
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   gridColumnCount: GRID_COLUMN_COUNT_THREE,
+  selectedProductsWithFiles: [],
 };
 
 export const searchReducer = createReducer(
@@ -69,6 +79,7 @@ export const searchReducer = createReducer(
     toggleTreeView: initialState.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
+  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
@@ -80,6 +91,7 @@ export const searchReducer = createReducer(
   }),
   on(searchActions.loadProductsSuccess, (state, action) => ({
     ...state,
+    filtersData: action.filters ? action.filters : state.filtersData,
     products: {
       ...action.products,
       loading: false,
@@ -98,12 +110,10 @@ export const searchReducer = createReducer(
       },
     };
   }),
-  on(searchActions.clearSearchResults, (state) => {
-    return {
-      ...state,
-      products: initialState.products,
-    };
-  }),
+  on(searchActions.clearSearchResults, (state) => ({
+    ...state,
+    products: initialState.products,
+  })),
   on(searchActions.setGridColumnCount, (state, { count }) => ({
     ...state,
     gridColumnCount: count,
@@ -112,8 +122,18 @@ export const searchReducer = createReducer(
     ...state,
     filtersState: filtersState,
   })),
-  on(searchActions.loadFiltersDataSuccess, (state, { filters }) => ({
+  on(searchActions.selectProductsWithFiles, (state, { productFiles }) => ({
     ...state,
-    filtersData: filters,
+    selectedProductsWithFiles: uniqBy([...state.selectedProductsWithFiles, ...productFiles], 'id'),
+  })),
+  on(searchActions.clearSelectedProductsWithFiles, (state) => ({
+    ...state,
+    selectedProductsWithFiles: [],
+  })),
+  on(searchActions.removeSelectedProductsWithFiles, (state, { productIds }) => ({
+    ...state,
+    selectedProductsWithFiles: state.selectedProductsWithFiles.filter(
+      (product) => !productIds.some((id) => id === product.id)
+    ),
   }))
 );

@@ -1,18 +1,30 @@
-<h4>Project</h4>
-<ng-container *ngIf="projectName$ | async; let projectName">
-    <p>Name : {{projectName}}</p></ng-container>
-<ng-container *ngIf="projectRegulation$ | async; let projectRegulation">
-    <p>Regulation : {{projectRegulation}}</p></ng-container>
-<p>Id : {{projectId}}</p>
-<button (click)="refresh()">Refresh</button>
-<button (click)="requestCalculation()">Request Calculation</button>
-<a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>
-            <select #addComponentType>
-                <option selected value="Supply">Supply</option>
-                <option value="Cable">Cable</option>
-                <option value="DistributionBoard">Distribution Board</option>
-                <option value="Load">Load</option>
-            </select>
-            <button (click)="add(addComponentType.value)">Add</button>
+<div class="projectsummary-container">
+    <h4>Project</h4>
+    <ng-container *ngIf="projectName$ | async; let projectName">
+        <p>Name : {{projectName}}</p>
+    </ng-container>
+    <ng-container *ngIf="projectRegulation$ | async; let projectRegulation">
+        <p>Regulation : {{projectRegulation}}</p>
+    </ng-container>
+    <p>Id : {{projectId}}</p>
+    <button (click)="getProject()">Get Project</button>&nbsp;
+    <button (click)="requestCalculate()">Request Calculate</button>&nbsp;
+    <button (click)="getCalculations()">Get Calculations</button>&nbsp;
+    <a [routerLink]="['/singlelinediagram',projectId]">Single Line Diagram</a>&nbsp;
+    <select #addComponentType>
+        <option selected value="Supply">Supply</option>
+        <option value="Cable">Cable</option>
+        <option value="DistributionBoard">Distribution Board</option>
+        <option value="Load">Load</option>
+    </select>&nbsp;
+    <button (click)="add(addComponentType.value)">Add</button>
 
-<mep-networksummary *ngFor="let network of networks$ | async" [network]="network" [projectId]="projectId"></mep-networksummary>
+    @if (errorMessage()) {
+        <div class="errorMsgBlock">
+            {{errorMessage()}}
+        </div>
+    }
+
+    <mep-networksummary *ngFor="let network of networks$ | async" [network]="network"
+        [projectId]="projectId"></mep-networksummary>
+</div>

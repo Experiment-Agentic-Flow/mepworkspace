@@ -1,6 +1,6 @@
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { BehaviorSubject } from 'rxjs';
@@ -429,7 +429,6 @@ export default class ActiveCanvas {
 
   static subJobId: string;
   static industry: string;
-  static activeIndustry: string;
 
   static adderValue = 0;
   static isInAdderMode = false;
