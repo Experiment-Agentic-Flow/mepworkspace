@@ -67,4 +67,26 @@ describe('HcuiWbsApiService', () => {
       expect(resultAllWbsNodesList).toEqual(allWbsNodesListExpected);
     });
   });
+
+  describe('sortTagsByNodeName', () => {
+    it('should sort the tags by node name alphabetically and logically', () => {
+      const wbsNodes = [
+        { nodeName: 'test' } as WbsNode,
+        { nodeName: 'test 12' } as WbsNode,
+        { nodeName: 'test 14' } as WbsNode,
+        { nodeName: 'test 1' } as WbsNode,
+      ];
+      const expectedWbsNodes = [
+        { nodeName: 'test' } as WbsNode,
+        { nodeName: 'test 1' } as WbsNode,
+        { nodeName: 'test 12' } as WbsNode,
+        { nodeName: 'test 14' } as WbsNode,
+      ];
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      subject.sortTagsByNodeName(wbsNodes);
+
+      expect(wbsNodes).toEqual(expectedWbsNodes);
+    });
+  });
 });

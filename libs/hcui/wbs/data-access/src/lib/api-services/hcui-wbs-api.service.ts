@@ -19,6 +19,18 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.customerForestId$ = this.wbsFacade.customerForestId$;
   }
 
+  sortTagsByNodeName(tags: WbsNode[]): void {
+    const collapseWhitespace = (input: string): string => {
+      return input.replace(/\s+/g, ' ').trim(); // search for all whitespace and replace with a single space
+    };
+
+    tags.sort((a, b) => {
+      return collapseWhitespace(a.nodeName)
+        .toLowerCase()
+        .localeCompare(collapseWhitespace(b.nodeName), undefined, { numeric: true, sensitivity: 'base' });
+    });
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
