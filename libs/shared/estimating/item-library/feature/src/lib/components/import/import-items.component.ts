@@ -45,10 +45,11 @@ export class ImportItemsComponent implements OnChanges {
 
     this.isEstimatedTimeRemainingVisible = computed(
       () =>
+        this.importItemFacade.selectedFile().estimatedTimeRemaining >= 0 &&
         this.importItemFacade.importStatus() < ImportItemsStatus.dataStaged &&
         this.importItemFacade.importStatus() != ImportItemsStatus.dataStagingFailed &&
         this.importItemFacade.importStatus() != ImportItemsStatus.fileExtractionFailed &&
-        this.importItemFacade.importStatus() != ImportItemsStatus. dataAlreadyExtracted
+        this.importItemFacade.importStatus() != ImportItemsStatus.dataAlreadyExtracted
     );
 
     this.selectedFile = this.importItemFacade.selectedFile;
