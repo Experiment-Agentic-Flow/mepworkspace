@@ -241,7 +241,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.stateService.selectedView$
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter((selectedView) => !!selectedView && selectedView?.id !== this.selectedView?.id)
+        filter((selectedView) => !!selectedView)
       )
       .subscribe((selectedView) => {
         this.selectedView = selectedView;
