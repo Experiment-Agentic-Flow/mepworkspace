@@ -1,10 +1,10 @@
 <ng-select
-  [items]="wbsTags"
+  [items]="filteredWbsTags()"
   [searchable]="false"
   [multiple]="false"
   bindLabel="nodeName"
-  [ngModel]="selectedWbsTag"
-  (change)="onTagChange($event)"
+  [ngModel]="selectedTag"
+  (change)="onTagChanged($event)"
   [notFoundText]="noWbsTagsFoundText()"
   (close)="onCloseNgSelect()"
   [closeOnSelect]="true"
@@ -16,16 +16,16 @@
         #txtSearch
         type="text"
         class="theme-input input-with-icon"
-        [ngModel]="searchText"
-        (ngModelChange)="handleSearch($event)"
+        [ngModel]="searchText()"
+        (ngModelChange)="onSearchTextChanged($event)"
         autocomplete="off"
       />
       <button
         id="btnClear"
         #btnClear
-        *ngIf="searchText !== ''"
+        *ngIf="searchText() !== ''"
         class="theme-input-icon clear ticons ticons-clear"
-        (click)="clearSearch()"
+        (click)="onClearSearch()"
       >
         <dx-tooltip
           id="btnClearTooltip"

@@ -2,7 +2,7 @@
   @for (wbsTree of wbsTreeList; track $index) {
     <label class="theme-input-label">{{ t(wbsTree.name) }}</label>
     <mep-wbs-tag-select
-      [wbsInputTags]="wbsTagsByWbsTreeId.get(wbsTree.id)"
+      [wbsTags]="wbsTagsByWbsTreeId.get(wbsTree.id)"
       [noWbsTagsFoundText]="noWbsTagsFoundText"
     ></mep-wbs-tag-select>
   }
