@@ -13,6 +13,7 @@ export * from './lib/enums/search/search-view-modes.enum';
 export * from './lib/enums/product/product-file-type.enum';
 export * from './lib/enums/form/form-valid-types';
 export * from './lib/enums/popup/file-replace-popup.enum';
+export * from './lib/enums/download/download-screen.enum';
 export * from './lib/enums/skeleton-image-loader/skeleton-image-loader.enum';
 export * from './lib/mock-data/products';
 export * from './lib/mock-data/files';
