@@ -59,5 +59,4 @@ export abstract class StateService {
     annotationGroupIdList: string[];
     estimateId: string;
   });
-  abstract isTypicalsEnabled$: Observable<boolean>;
 }

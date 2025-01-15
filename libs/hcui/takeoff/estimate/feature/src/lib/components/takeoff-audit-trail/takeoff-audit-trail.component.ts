@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   ViewChild,
 } from '@angular/core';
 import {
@@ -23,6 +24,8 @@ import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/take
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../takeoff-flags';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -45,6 +48,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_Typicals
+  );
   
   @Input() hasGraphicalTakeoff: boolean;
 
@@ -57,7 +63,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private typicalsApi: TypicalsApi,
-    private takeoffFacade: EstimateTakeoffFacade
+    private takeoffFacade: EstimateTakeoffFacade,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {}
 
   ngOnInit() {
@@ -87,30 +94,23 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
-
+    
     combineLatest([
-      this.stateService.isTypicalsEnabled$,
       this.typicalsApi.isTypicalSuccessfullyCreated$,
       this.typicalsApi.isTypicalSuccessfullyUpdated$,
     ])
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(([isTypicalsFeatureEnabled, _]) => isTypicalsFeatureEnabled)
-      )
-      .subscribe(([_, isTypicalCreated, isTypicalUpdated]) => {
-        if (isTypicalCreated || isTypicalUpdated) {
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
+        if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
           this.typicalsApi.resetTypical();
           this.refreshAuditTrail();
         }
       });
 
-    combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.itemsSuccesfullyAddedToTypical$])
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(([isTypicalsFeatureEnabled, _]) => isTypicalsFeatureEnabled)
-      )
-      .subscribe(([_, itemsAddedToTypical]) => {
-        if (itemsAddedToTypical) {
+    this.typicalsApi.itemsSuccesfullyAddedToTypical$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((itemsAddedToTypical) => {
+        if (this.isTypicalsEnabled() && itemsAddedToTypical) {
           this.typicalsApi.resetTypical();
           this.refreshAuditTrail();
         }
