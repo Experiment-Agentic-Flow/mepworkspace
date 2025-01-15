@@ -356,5 +356,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.searchFacade.clearSelectedProductsWithFiles();
   }
 }
