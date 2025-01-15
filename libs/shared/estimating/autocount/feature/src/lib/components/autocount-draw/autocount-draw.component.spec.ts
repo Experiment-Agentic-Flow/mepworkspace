@@ -20,6 +20,7 @@ import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of } from 'rxjs';
@@ -355,7 +356,7 @@ describe('AutocountDrawComponent', () => {
   describe('onClose', () => {
     it('should emit close', () => {
       createComponent();
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       component.onClose();
 
@@ -373,7 +374,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      spyOn(createComponent(), 'selectAll');
+      jest.spyOn(createComponent(), 'selectAll');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
@@ -402,7 +403,7 @@ describe('AutocountDrawComponent', () => {
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
       stylesFacade.activeStyleId$ = of('style-id');
       layersFacade.activeLayerId$ = of('layer-id');
-      spyOn(createComponent(), 'selectAll');
+      jest.spyOn(createComponent(), 'selectAll');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
@@ -439,7 +440,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      spyOn(component, 'selectAll');
+      jest.spyOn(component, 'selectAll');
 
       component.init('search-id', 'subSearch-id', 0);
       component.onSelectedAutoCountStyleChanged('style-id');
@@ -479,7 +480,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      spyOn(component, 'selectAll');
+      jest.spyOn(component, 'selectAll');
 
       component.init('search-id', 'subSearch-id', 0);
       component.onSelectedAutoCountLayerChanged({ id: 'layer-id' } as LayerNode);
@@ -521,7 +522,7 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      spyOn(component, 'selectAll');
+      jest.spyOn(component, 'selectAll');
 
       component.init('search-id', 'subSearch-id', 0);
       component.onDrawAndContinue();
@@ -552,7 +553,7 @@ describe('AutocountDrawComponent', () => {
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
       stylesFacade.activeStyleId$ = of('style-id');
       layersFacade.activeLayerId$ = of('layer-id');
-      spyOn(component, 'selectAll');
+      jest.spyOn(component, 'selectAll');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
@@ -572,12 +573,14 @@ describe('AutocountDrawComponent', () => {
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
       autocountFacade.activeContext = signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext);
-      spyOn(createComponent(), 'selectAll');
+      jest.spyOn(createComponent(), 'selectAll');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
 
-      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalledBefore(autocountFacade.drawResults);
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalledBefore(
+        autocountFacade.drawResults as jest.Mock
+      );
       expect(autocountFacade.drawResults).toHaveBeenCalledWith({
         searchId: 'search-id',
         sourceName: 'Recepticle',
@@ -603,7 +606,7 @@ describe('AutocountDrawComponent', () => {
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
       autocountFacade.activeContext = signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
-      spyOn(createComponent(), 'selectAll');
+      jest.spyOn(createComponent(), 'selectAll');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndContinue();
@@ -636,8 +639,8 @@ describe('AutocountDrawComponent', () => {
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
       ] as MatchExtended[]);
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
-      spyOn(component, 'selectAll');
-      spyOn(component.close, 'emit');
+      jest.spyOn(component, 'selectAll');
+      jest.spyOn(component.close, 'emit');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndClose();
@@ -668,8 +671,8 @@ describe('AutocountDrawComponent', () => {
       stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
       stylesFacade.activeStyleId$ = of('style-id');
       layersFacade.activeLayerId$ = of('layer-id');
-      spyOn(component, 'selectAll');
-      spyOn(component.close, 'emit');
+      jest.spyOn(component, 'selectAll');
+      jest.spyOn(component.close, 'emit');
 
       component.init('search-id', undefined, 0);
       component.onDrawAndClose();
@@ -752,7 +755,7 @@ describe('AutocountDrawComponent', () => {
 
       createComponent();
       component.init('search-id', undefined, 0);
-      (autocountFacade.updateSelectedMatches as jasmine.Spy).calls.reset();
+      (autocountFacade.updateSelectedMatches as jest.Mock).mockReset();
 
       component.onChangedSearchConfidence(90);
 

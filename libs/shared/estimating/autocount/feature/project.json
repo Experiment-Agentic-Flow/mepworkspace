@@ -15,11 +15,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/autocount/feature/src/test.ts",
-        "tsConfig": "libs/shared/estimating/autocount/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/autocount/feature/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/autocount/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-autocount-feature"]
     }
