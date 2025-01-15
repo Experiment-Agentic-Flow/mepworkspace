@@ -5,7 +5,7 @@
   width: 100% !important;
   border-radius: 8px !important;
   height: initial !important;
-  background: #fff;
+  background: $col_white;
   box-shadow: none !important;
 }
 
@@ -34,13 +34,13 @@
 }
 
 .custom-card-footer {
-  border-top: 1px solid #e0e1e9;
+  border-top: 1px solid $col_gray_neutral_light;
   padding: 12px 16px;
 }
 
 .item-description {
   line-height: 24px;
-  color: #6a6e79;
+  color: $col_gray_6;
 
   &-value {
     padding-left: 5px;
