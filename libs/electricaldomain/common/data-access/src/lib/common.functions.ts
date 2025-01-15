@@ -54,10 +54,6 @@ export const isNumberValid = (value: number | null, numberOptions: NumberOptions
     return false;
   }
 
-  if(!isNumber(value)){
-    return false;
-  }
-
   if (numberOptions.minValueInclusive && value < numberOptions.minValue) {
     return false;
   }

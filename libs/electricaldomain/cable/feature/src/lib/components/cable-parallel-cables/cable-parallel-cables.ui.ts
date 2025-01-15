@@ -34,7 +34,7 @@ export class CableParallelCablesUi {
 
   validateNoOfParallelCablesModel = validateNumberModel;
 
-  private checkParallelCableValid(noParaCable: number, opts: NumberOptions) : boolean {
+  private checkParallelCableValid(noParaCable: number | null, opts: NumberOptions) : boolean {
     this.isParallelCableValid = Number.isInteger(noParaCable) && isNumberValid(noParaCable, opts);
     return this.isParallelCableValid;
   }
@@ -59,16 +59,16 @@ export class CableParallelCablesUi {
 
   onNoParallelCableEditing(noParaCables: number | null, opts: NumberOptions): void {
  
-    const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
+    const isNoParaCablesValid = this.checkParallelCableValid(noParaCables, opts);
  
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
   }
 
   onNoParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions): void {
  
-    const isNoParaCablesValid = (noParaCables !== null) && this.checkParallelCableValid(noParaCables, opts);
+    const isNoParaCablesValid = this.checkParallelCableValid(noParaCables, opts);
  
-    if(isNoParaCablesValid){
+    if((noParaCables !== null) && isNoParaCablesValid){
       this.cableFacade.updateParallelCable(noParaCables);
     }
   

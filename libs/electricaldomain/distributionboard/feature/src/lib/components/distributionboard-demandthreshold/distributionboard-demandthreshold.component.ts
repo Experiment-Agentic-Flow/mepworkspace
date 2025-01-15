@@ -38,16 +38,16 @@ export class DistributionboardDemandthresholdComponent {
 
   onLocalDemandThresholdEditing(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
  
-    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+    const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
 
     this.distributionBoardFacade.updateApplyEnable(isValid);
   }
 
   onLocalDemandThresholdEditComplete(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
  
-    const isValid = (localDemandThreshold !== null) && this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+    const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
 
-    if(isValid) {
+    if((localDemandThreshold !== null) && isValid) {
       this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold);
     }
 
