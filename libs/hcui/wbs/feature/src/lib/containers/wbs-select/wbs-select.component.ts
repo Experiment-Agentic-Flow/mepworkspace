@@ -5,6 +5,7 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Component({
   selector: 'mep-wbs-select',
@@ -17,6 +18,7 @@ export class WbsSelectComponent {
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private wbsFacade = inject(WbsFacade);
   private translocoService = inject(TranslocoService);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly wbsNodes = this.wbsFacade.wbsNodes();
 
   wbsTreeList: WorkBreakdownTree[] = [];
@@ -37,7 +39,11 @@ export class WbsSelectComponent {
   }
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
+    const wbsTags = this.wbsNodes
+      .filter((node) => node.treeId === wbsTreeId);
+
+    this.hcuiWbsApi.sortTagsByNodeName(wbsTags);
+    
     return wbsTags;
   }
 }
