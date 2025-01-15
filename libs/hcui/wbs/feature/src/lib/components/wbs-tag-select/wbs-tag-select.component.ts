@@ -1,4 +1,4 @@
-import { Component, input, OnInit } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -21,51 +21,37 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent implements OnInit {
-  readonly wbsInputTags = input<WbsNode[]>([]);
+export class WbsTagSelectComponent {
+  readonly wbsTags = input<WbsNode[]>([]);
   readonly noWbsTagsFoundText = input<string>('');
 
-  selectedWbsTag: WbsNode;
-  wbsTags: WbsNode[];
-  searchText = '';
+  selectedTag: WbsNode;
+  searchText = signal('');
 
-  ngOnInit(): void {
-    this.wbsTags = this.wbsInputTags().map((tag) => ({
-      ...tag,
-      nodeName: tag.nodeName.trim(),
-    }));
+  filteredWbsTags = computed<WbsNode[]>(() => {
+    const searchTerm = this.searchText()?.toLowerCase();
+    return this.wbsTags().filter(tag => tag.nodeName.toLowerCase().includes(searchTerm))
+      .map((tag) => ({
+        ...tag,
+        nodeName: tag.nodeName.trim(),
+      }));
+  });
+
+  onSearchTextChanged(searchText) {
+    this.searchText.set(searchText);
   }
 
-  handleSearch(searchText) {
-    this.searchText = searchText;
-    this.filterItems(searchText);
-  }
-
-  clearSearch() {
-    this.searchText = '';
-    this.filterItems(this.searchText);
+  onClearSearch() {
+    this.searchText.set('');
   }
 
   onCloseNgSelect() {
-    this.clearSearch();
+    this.searchText.set('');
   }
 
-  onTagChange(event: WbsNode) {
-    if (event.nodeName) {
-      this.selectedWbsTag = event;
+  onTagChanged(event: WbsNode) {
+    if (event?.nodeName) {
+      this.selectedTag = event;
     }
-  }
-
-  filterItems(searchText: string) {
-    let sortedWbsList = [];
-    const allWbsTags = this.wbsInputTags();
-    if (allWbsTags && allWbsTags.length > 0) {
-      if (searchText === '') {
-        sortedWbsList = allWbsTags;
-      } else {
-        sortedWbsList = allWbsTags.filter((item) => item.nodeName.toLowerCase().includes(searchText.toLowerCase()));
-      }
-    }
-    this.wbsTags = sortedWbsList;
   }
 }
