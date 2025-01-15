@@ -3,26 +3,7 @@ import { clearState } from './app.reducer';
 
 describe('App Reducer', () => {
   describe('clearState', () => {
-    it('should set the state to undefined if the actionType is CLEAR_TOKEN_FF and isClearLocalStorageEnabled is false', () => {
-      const reducer = (state, action) => {
-        expect(action).toEqual({
-          type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
-          isClearLocalStorageEnabled: false,
-        });
-        expect(state).toBeUndefined();
-      };
-
-      const originalState = { test: { id: 1234 } };
-      const action = {
-        type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
-        isClearLocalStorageEnabled: false,
-      };
-      const returnedMethod = clearState(reducer);
-
-      returnedMethod(originalState, action);
-    });
-
-    it('should set the state keys to undefined if the actionType is CLEAR_TOKEN_FF and isClearLocalStorageEnabled is true', () => {
+    it('should set the state keys to undefined if the actionType is CLEAR_TOKEN', () => {
       const result = {
         mepauthenticate: undefined,
         ipAddress: undefined,
@@ -40,8 +21,7 @@ describe('App Reducer', () => {
 
       const reducer = (state, action) => {
         expect(action).toEqual({
-          type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
-          isClearLocalStorageEnabled: true,
+          type: MepAuthenticateActionTypes.CLEAR_TOKEN,
         });
         expect(state).toEqual(jasmine.objectContaining(result));
       };
@@ -62,8 +42,7 @@ describe('App Reducer', () => {
       };
 
       const action = {
-        type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
-        isClearLocalStorageEnabled: true,
+        type: MepAuthenticateActionTypes.CLEAR_TOKEN,
       };
       const returnedMethod = clearState(reducer);
 
