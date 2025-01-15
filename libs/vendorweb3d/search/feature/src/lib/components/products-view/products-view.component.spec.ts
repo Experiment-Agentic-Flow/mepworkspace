@@ -1,14 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductListScrollService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadFilesService,
+  PopupControlService,
+  ProductListScrollService,
+  ToastControlService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
 import {
   DEFAULT_RECORD_COUNT,
+  DownloadFilesData,
+  DownloadScreenType,
   GRID_ROWS,
   LIST_ROWS,
   MARGIN,
   MOCK_PRODUCTS,
+  Product,
   PRODUCT_GRID_ITEM_HEIGHT,
   PRODUCT_GRID_ITEM_WIDTH,
   PRODUCT_LIST_ITEM_HEIGHT,
+  PRODUCT_MOCK,
+  ProductDetailsFile,
   VIRTUAL_PRODUCT_MOCK,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ElementRef, SimpleChanges } from '@angular/core';
@@ -19,6 +29,11 @@ import {
   LIST_COLUMN_COUNT,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { ProductsViewComponent } from './products-view.component';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 const gridMockedConfig = {
   perPage: DEFAULT_RECORD_COUNT,
@@ -34,6 +49,7 @@ const listMockedConfig = {
   rows: LIST_ROWS,
   margin: MARGIN,
 };
+
 
 const END_INDEX_MOCK = 20;
 const SCROLL_TOP_MOCK = 200;
@@ -61,12 +77,54 @@ const mockedChanges = {
   },
 };
 
+const mockAuthFacade = {
+  validAuthentication$: of(true),
+};
+
+const mockLicenseFacade = {
+  licenseCheckedOut$: of(true),
+};
+
+const searchFacadeStub = {
+  selectProductsWithFiles: jest.fn(),
+  removeSelectedProductsWithFiles: jest.fn(),
+};
+
+const mockPopupService = {
+  switchPopup: jest.fn(),
+};
+
+const mockToastControlService = {
+  getSuccessToastConfig: jest.fn().mockReturnValue({}),
+  getFailedToastConfig: jest.fn().mockReturnValue({}),
+  getBrowserNotSupportToastConfig: jest.fn().mockReturnValue({}),
+};
+
+const mockFileDownloadService = {
+  downloadFilesSuccess: new Subject<DownloadFilesData>(),
+  downloadFilesFailed: new Subject<DownloadFilesData>(),
+  browserNotSupportError: new Subject<string>(),
+  openHistoryTab: {
+    next: jest.fn(),
+  },
+};
+
 describe('ProductsViewComponent', () => {
   let component: ProductsViewComponent;
   let fixture: ComponentFixture<ProductsViewComponent>;
   let productListScrollService: ProductListScrollService;
+  let licenseFacade: LicenseFacade;
+  let authFacade: MepAuthenticateFacade;
+  let popupService: PopupControlService;
+  let toastControlService: ToastControlService;
+  let downloadFilesService: DownloadFilesService;
+  let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
 
   beforeEach(async () => {
+    downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
+    const downloadFilesFacadeStub = {
+      downloadsList$: downloadsListSubject.asObservable(),
+    };
     await TestBed.configureTestingModule({
       declarations: [ProductsViewComponent],
       providers: [
@@ -75,17 +133,40 @@ describe('ProductsViewComponent', () => {
           provide: ElementRef,
           useValue: elementRefStub,
         },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
+        { provide: PopupControlService, useValue: mockPopupService },
+        { provide: ToastControlService, useValue: mockToastControlService },
+        { provide: DownloadFilesService, useValue: mockFileDownloadService },
+        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductsViewComponent);
     component = fixture.componentInstance;
+    component.selectedProducts = [PRODUCT_MOCK];
     component.productContainer = TestBed.inject(ElementRef);
     productListScrollService = TestBed.inject(ProductListScrollService);
+    licenseFacade = TestBed.inject(LicenseFacade);
+    popupService = TestBed.inject(PopupControlService);
+    toastControlService = TestBed.inject(ToastControlService);
+    authFacade = TestBed.inject(MepAuthenticateFacade);
+    downloadFilesService = TestBed.inject(DownloadFilesService);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should check user authentication on initialization', () => {
+    component.config = gridMockedConfig;
+    component.columns = GRID_COLUMN_COUNT_THREE;
+    component.ngOnInit();
+    expect(authFacade.validAuthentication$).toBeDefined();
+    expect(component.hasExtendedAccess).toBe(true);
+    expect(licenseFacade.licenseCheckedOut$).toBeDefined();
+    expect(component.hasExtendedAccess).toBe(true);
   });
 
   it('should trigger ngOnInit', () => {
@@ -126,6 +207,131 @@ describe('ProductsViewComponent', () => {
     expect(component.recalculateGridIndex).toHaveBeenCalledWith(GRID_COLUMN_COUNT_THREE);
     expect(component.initGrid).toHaveBeenCalled();
     expect(component.recalculateGridPositions).toHaveBeenCalled();
+  });
+
+  describe('ngOnChanges - selectedProducts', () => {
+    it('should update enhancedItems with selected products when selectedProducts changes', () => {
+      component.config = gridMockedConfig;
+      const selectedProducts: Product[] = [
+        {
+          fileTypes: ['rfa', 'itm'],
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+        },
+        {
+          fileTypes: ['rfa'],
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+        },
+      ];
+
+      component.enhancedItems = [
+        {
+          fileTypes: ['rfa', 'itm'],
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          selected: false,
+        },
+        {
+          fileTypes: ['rfa'],
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          selected: false,
+        },
+      ];
+
+      const changes: SimpleChanges = {
+        ...mockedChanges,
+        selectedProducts: {
+          currentValue: selectedProducts,
+          previousValue: [],
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      };
+
+      jest.spyOn(component, 'resetAllSelectedItems');
+      jest.spyOn(component, 'initGrid');
+
+      component.ngOnChanges(changes);
+
+      expect(component.enhancedItems[0].selected).toBe(false);
+      expect(component.enhancedItems[1].selected).toBe(true);
+
+      expect(component.resetAllSelectedItems).not.toHaveBeenCalled();
+      expect(component.initGrid).toHaveBeenCalled();
+    });
+
+    it('should reset selection and call initGrid if selectedProducts is empty', () => {
+      const selectedProducts: Product[] = [];
+
+      component.config = gridMockedConfig;
+      component.enhancedItems = [
+        {
+          fileTypes: ['rfa', 'itm'],
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          selected: true,
+        },
+        {
+          fileTypes: ['rfa'],
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          selected: true,
+        },
+      ];
+
+      const changes: SimpleChanges = {
+        ...mockedChanges,
+        selectedProducts: {
+          currentValue: selectedProducts,
+          previousValue: [{ id: 1 }, { id: 2 }],
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      };
+
+      jest.spyOn(component, 'resetAllSelectedItems');
+      jest.spyOn(component, 'initGrid');
+
+      component.ngOnChanges(changes);
+
+      expect(component.resetAllSelectedItems).toHaveBeenCalled();
+      expect(component.initGrid).toHaveBeenCalled();
+
+      expect(component.enhancedItems[0].selected).toBe(false);
+      expect(component.enhancedItems[1].selected).toBe(false);
+    });
   });
 
   it('should trigger changes - columns with proper parameters for list view', () => {
@@ -178,6 +384,7 @@ describe('ProductsViewComponent', () => {
   it('should set virtual items', () => {
     component.items = MOCK_PRODUCTS;
     component.config = gridMockedConfig;
+    component.enhancedItems = MOCK_PRODUCTS;
     component.setVirtualItems(START_INDEX_MOCK, SMALL_END_INDEX_MOCK);
     expect(component.virtualItems.length).toBe(SMALL_END_INDEX_MOCK);
   });
@@ -283,7 +490,69 @@ describe('ProductsViewComponent', () => {
 
   it('should emit productClicked event with the correct product when onProductClick is called', () => {
     jest.spyOn(component.productClicked, 'emit');
-    component.onProductClick(VIRTUAL_PRODUCT_MOCK);
+    component.productClick(VIRTUAL_PRODUCT_MOCK);
     expect(component.productClicked.emit).toHaveBeenCalledWith(VIRTUAL_PRODUCT_MOCK);
+  });
+
+  describe('Download Notifications', () => {
+    it('should handle download failure', () => {
+      const changes: SimpleChanges = {
+        ...mockedChanges,
+        columns: {
+          currentValue: GRID_COLUMN_COUNT_THREE,
+          previousValue: GRID_COLUMN_COUNT_THREE,
+          firstChange: true,
+          isFirstChange: () => true,
+        },
+      };
+      component.ngOnChanges(changes);
+      component.ngOnInit();
+      const failedProductIds = ['1'];
+      downloadFilesService.downloadFilesFailed.next({
+        screenType: DownloadScreenType.ProductView,
+        ids: failedProductIds,
+      });
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should handle browser not supported error', () => {
+      const changes: SimpleChanges = {
+        ...mockedChanges,
+        columns: {
+          currentValue: GRID_COLUMN_COUNT_THREE,
+          previousValue: GRID_COLUMN_COUNT_THREE,
+          firstChange: true,
+          isFirstChange: () => true,
+        },
+      };
+      component.ngOnChanges(changes);
+      component.ngOnInit();
+      downloadFilesService.browserNotSupportError.next(DownloadScreenType.ProductView);
+      expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+  });
+
+  it('should update showToastNotification to false', () => {
+    component.showToastNotification = true;
+
+    component.showToastNotificationChange(false);
+
+    expect(component.showToastNotification).toBe(false);
+  });
+
+  it('should call switchPopups when openDownloadList is called', () => {
+    component.openDownloadList();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
+  });
+
+  it('should call switchPopups when openDownloadHistory is called', () => {
+    component.openDownloadHistory();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
   });
 });

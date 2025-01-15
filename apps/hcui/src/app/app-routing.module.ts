@@ -25,6 +25,7 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
@@ -227,7 +228,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectsResolverService, 
+      ProjectsResolverService,
       AllEstimatesResolverService,
       selectedProject: CreateEstimateResolverService,
       user: UserResolverService,
@@ -341,7 +342,7 @@ const appRoutes: Routes = [
       },
       breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       estimateV2Guard: {
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
@@ -367,7 +368,7 @@ const appRoutes: Routes = [
       },
       breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       estimateV2Guard: {
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
@@ -394,7 +395,7 @@ const appRoutes: Routes = [
       },
       breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       estimateV2Guard: {
         routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
@@ -431,7 +432,7 @@ const appRoutes: Routes = [
     data: {
       //the breadcrumbs are added on the child routes
       breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
       menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
     },
@@ -446,7 +447,7 @@ const appRoutes: Routes = [
     resolve: [DrawingsResolver],
     data: {
       breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
       menuItemIds: ['menuDrawings'],
     },
@@ -457,7 +458,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
     },
   },
@@ -467,7 +468,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       breadcrumb: { skip: true },
-      estimatesGuard: { redirectTo: 'estimates' },
+      estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE },
       menuType: menuType.estimates,
     },
   },

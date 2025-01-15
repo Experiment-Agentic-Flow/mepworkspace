@@ -1275,7 +1275,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('duplicate audit trail item button', () => {
     [
-      {        
+      {
         emptySelection: true,
         multipleRowsWithoutTypical: false,
         multipleRowsWithTypical: true,
@@ -1283,8 +1283,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         singleRowTypical: true,
       },
     ].forEach((testcase) => {
-      it('should be enable or disable according to selection', () => {       
-
+      it('should be enable or disable according to selection', () => {
         initComponent();
 
         const disabledStates = [];
@@ -1381,7 +1380,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-     
+
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
@@ -1429,7 +1428,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: mockData,
         },
       });
-      
+
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -1650,7 +1649,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should NOT be visible while isTypicalsGraphicalTakeoffEnabled is false and hasGraphicalTakeoff is false', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+          return signal(false);
+        }
+        return signal(false);
+      });
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.hasGraphicalTakeoff = false;
@@ -3273,6 +3277,47 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
       component.isAlive = true;
       component.hasGraphicalTakeoff = false;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'editAssemblyOrTypical'
+      );
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeTruthy();
+
+      buttonIsDisabled = false;
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ isAssembly: false, catalog: Catalog.Typical }],
+      });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should enable editAssemblyOrTypical if grid row selected, is typical, hasGraphicalTakeoff is true and isTypicalsGraphicalTakeoff enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
+          return signal(true);
+        }
+        return signal(true);
+      });
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      component.hasGraphicalTakeoff = true;
       fixture.detectChanges();
 
       let buttonIsDisabled = false;

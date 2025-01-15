@@ -110,6 +110,7 @@ export class TreeViewComponent implements OnInit {
   }
 
   onItemExpanded(event: ItemExpandedEvent): void {
+    event.itemElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
     event.itemElement.classList.add('bold');
   }
 
@@ -151,6 +152,7 @@ export class TreeViewComponent implements OnInit {
       this.previousNodeSelected = event.itemElement;
       this.itemClicked = true;
       this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
+      this.searchFacade.clearSelectedProductsWithFiles();
     }
   }
 

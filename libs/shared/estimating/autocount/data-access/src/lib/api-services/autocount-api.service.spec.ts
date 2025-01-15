@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountFacade } from '../+state/autocount.facade';
@@ -14,6 +15,7 @@ describe('AutocountApiService', () => {
       pendingAIDetections$: of([{ drawingUrl: 'drawingUrl_1', categories: ['category1', 'category2'] }]),
       doneAIDetections$: of([{ drawingUrl: 'drawingUrl_2', categories: ['category3', 'category4'] }]),
     });
+    spyOnAllFunctions(autocountFacade);
 
     TestBed.configureTestingModule({
       providers: [AutocountApiService, { provide: AutocountFacade, useValue: autocountFacade }],
@@ -34,8 +36,6 @@ describe('AutocountApiService', () => {
       const drawingsUrl = ['drawingsPngPath'];
       const categories = ['categories1'];
 
-      spyOn(autocountFacade, 'runAIForSelectedDrawings');
-
       api.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
 
       expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
@@ -46,8 +46,6 @@ describe('AutocountApiService', () => {
     it('should call loadDoneAIDetectionsForEstimate on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       const estimateId = 'estimateId';
-
-      spyOn(autocountFacade, 'loadDoneAIDetectionsForEstimate');
 
       api.loadDoneAIDetectionsForEstimate(estimateId);
 
@@ -73,8 +71,6 @@ describe('AutocountApiService', () => {
     it('should call toggleAddingMissedSymbols on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
 
-      spyOn(autocountFacade, 'toggleAddingMissedSymbols');
-
       api.toggleAddingMissedSymbols();
 
       expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
@@ -85,8 +81,6 @@ describe('AutocountApiService', () => {
     it('should call pendingMissedSymbolsChanged on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       const missedSymbolsPatternCoords = [{ x: 1, y: 2 }];
-
-      spyOn(autocountFacade, 'pendingMissedSymbolsChanged');
 
       api.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
 
@@ -99,8 +93,6 @@ describe('AutocountApiService', () => {
       const api = TestBed.inject(AutocountApiService);
       const selectedMatches = [{ searchId: '1', className: 'test', selected: true }];
 
-      spyOn(autocountFacade, 'updateSelectedMatches');
-
       api.updateSelectedMatches(selectedMatches);
 
       expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
@@ -111,8 +103,6 @@ describe('AutocountApiService', () => {
     it('should call drawPrimarySearch on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
 
-      spyOn(autocountFacade, 'drawPrimarySearch');
-
       api.drawPrimarySearch();
 
       expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
@@ -122,8 +112,6 @@ describe('AutocountApiService', () => {
   describe('toggleListingResults()', () => {
     it('should call toggleListingResults on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
-
-      spyOn(autocountFacade, 'toggleListingResults');
 
       api.toggleListingResults();
 
