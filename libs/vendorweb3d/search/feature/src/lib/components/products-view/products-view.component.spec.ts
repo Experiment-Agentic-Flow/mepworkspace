@@ -88,6 +88,7 @@ const mockLicenseFacade = {
 const searchFacadeStub = {
   selectProductsWithFiles: jest.fn(),
   removeSelectedProductsWithFiles: jest.fn(),
+  clearSelectedProductsWithFiles: jest.fn()
 };
 
 const mockPopupService = {
