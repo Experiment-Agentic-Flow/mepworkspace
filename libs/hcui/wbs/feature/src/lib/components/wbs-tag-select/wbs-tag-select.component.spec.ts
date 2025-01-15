@@ -49,7 +49,11 @@ describe('WbsTagSelectComponent', () => {
     expect(component.filteredWbsTags()).toEqual([]);
   });
 
+  it('should trim nodeName properties for input signal', () => {
+    createComponent({ wbsTags: wbsList });
 
+    expect(component.filteredWbsTags()).toEqual(wbsTrimmedSpacesList);
+  });
 
   describe('onSearchTextChanged', () => {
     it('should set searchText and update filteredWbsTags', () => {
@@ -97,7 +101,7 @@ describe('WbsTagSelectComponent', () => {
       createComponent({ wbsTags: wbsList });
       component.selectedTag = null;
 
-      component.onTagChange(wbsNode);
+      component.onTagChanged(wbsNode);
 
       expect(component.selectedTag).toEqual(wbsNode);
     });
@@ -114,7 +118,7 @@ describe('WbsTagSelectComponent', () => {
         } as WbsNode;
         component.selectedTag = firstSelectedWbs;
 
-        component.onTagChange(notWbsNode as any);
+        component.onTagChanged(notWbsNode as any);
 
         expect(component.selectedTag).toEqual(firstSelectedWbs);
       });
