@@ -64,7 +64,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""      
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(expect.arrayContaining([expect.objectContaining({ text: GlobalConstants.TakeOffByLength})]));
   });
@@ -119,7 +119,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -130,7 +130,7 @@ describe('MenuUpdater', () => {
     );
   });
 
-  it('should add "Copy", "Take Off", "Take Off-Cut In" to menu for Dockable', () => {
+  it('should add "Copy", "Take Off", "Take Off-Cut In", "Report Issue" to menu for Dockable', () => {
     const defaultCategory = "Conduit";
     const item: Item = {
       itemType: "AddDefaultItem",
@@ -180,11 +180,12 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ text: 'Copy' }),
+        expect.objectContaining({ text: 'Report Issue' }),
         expect.objectContaining({ text: 'Take Off' }),
         expect.objectContaining({ text: 'Take Off-Cut In' })
       ])
@@ -241,10 +242,13 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
-      expect.arrayContaining([expect.objectContaining({ text: 'Enable' }), expect.objectContaining({ text: 'Delete' })])
+      expect.arrayContaining([
+        expect.objectContaining({ text: 'Enable' }), 
+        expect.objectContaining({ text: 'Delete' })
+      ])
     );
   });
 
@@ -298,7 +302,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -360,7 +364,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -422,7 +426,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -483,7 +487,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -544,7 +548,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([expect.objectContaining({ text: 'Copy' }), expect.objectContaining({ text: 'Delete' })])
@@ -601,7 +605,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -663,7 +667,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -727,7 +731,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -788,7 +792,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -852,7 +856,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -914,7 +918,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([expect.objectContaining({ text: 'Copy' }), expect.objectContaining({ text: 'Delete' })])
@@ -971,7 +975,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1032,7 +1036,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1095,7 +1099,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable', '11.4.2');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([
@@ -1158,7 +1162,7 @@ describe('MenuUpdater', () => {
       centerRadius: "",
       height: ""
     };
-    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable');
+    menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory, 'gaugeVariable', '11.4.2.0');
 
     expect(menuUpdater.menuItems).toEqual(
       expect.arrayContaining([

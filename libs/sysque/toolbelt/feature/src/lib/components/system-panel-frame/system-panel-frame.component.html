@@ -24,19 +24,9 @@
         [panelName]="'systemPanel'"
         style="width: -webkit-fill-available"
       ></sysque-select-system>
-      <div class="group-context-menu">
-        <div class="group-btn">
-          <modus-button button-style="borderless" (click)="contextMenu.contextMenuVisibility($event)">
-            <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
-          </modus-button>
-        </div>
-        <sysque-context-menu
-          #contextMenu
-          target="#modus-button"
-          (contextMenuItemSelected)="handleContextMenuItem($event)"
-          [menuItems]="menuItems"
-        ></sysque-context-menu>
-      </div>
+
+      <sysque-system-operations></sysque-system-operations>
+
       <div *ngIf="isLoading" class="loading-overlay">
         <div style="z-index: 2; width: 70%">
           <sysque-progress-bar

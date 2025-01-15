@@ -87,15 +87,15 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
       const fixture = setupFixture();
-      const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
+      const setValueSpy = jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
 
       takeoffSubject.next({ id: '1', description: 'item-description A' } as ActiveTakeoff);
       takeoffSubject.next({ id: '1', description: 'item-description A', count: 100 } as ActiveTakeoff);
       takeoffSubject.next({ id: '2', description: 'item-description B' } as ActiveTakeoff);
 
       expect(setValueSpy).toHaveBeenCalledTimes(2);
-      expect(setValueSpy.calls.argsFor(0)).toEqual(['item-description A', { emitEvent: false }]);
-      expect(setValueSpy.calls.argsFor(1)).toEqual(['item-description B', { emitEvent: false }]);
+      expect(setValueSpy.mock.calls[0]).toEqual(['item-description A', { emitEvent: false }]);
+      expect(setValueSpy.mock.calls[1]).toEqual(['item-description B', { emitEvent: false }]);
     });
 
     it('should only load description which is not empty', () => {
@@ -103,13 +103,13 @@ describe('AssemblyTakeoffDetailComponent', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
       const fixture = setupFixture();
-      const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
+      const setValueSpy = jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'setValue');
 
       takeoffSubject.next(undefined);
       takeoffSubject.next({ id: '1', description: 'item-description A', count: 100 } as ActiveTakeoff);
 
       expect(setValueSpy).toHaveBeenCalledTimes(1);
-      expect(setValueSpy.calls.argsFor(0)).toEqual(['item-description A', { emitEvent: false }]);
+      expect(setValueSpy.mock.calls[0]).toEqual(['item-description A', { emitEvent: false }]);
     });
 
     it('should configure the description to be multiline', () => {
@@ -119,7 +119,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(ItemDescriptionComponent))
         .injector.get(ItemDescriptionComponent);
 
-      expect(descriptionComponent.isMultiLine).toBeTrue();
+      expect(descriptionComponent.isMultiLine).toBe(true);
     });
 
     it('should configure the description as required', () => {
@@ -129,7 +129,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(ItemDescriptionComponent))
         .injector.get(ItemDescriptionComponent);
 
-      expect(descriptionComponent.isRequired).toBeTrue();
+      expect(descriptionComponent.isRequired).toBe(true);
     });
 
     it('should configure the description as editable', () => {
@@ -139,13 +139,13 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(ItemDescriptionComponent))
         .injector.get(ItemDescriptionComponent);
 
-      expect(descriptionComponent.isEditable).toBeTrue();
+      expect(descriptionComponent.isEditable).toBe(true);
     });
 
     describe('Assembly Unique Validation', () => {
       it('should PASS when the description is first loaded but not edited', () => {
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockImplementation(()=>false);
 
         // Act
         fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
@@ -155,10 +155,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       it('should PASS when the description is unique', () => {
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(false));
+        jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
 
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', "get").mockReturnValue(true);
 
         // Act
         fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
@@ -168,10 +168,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       it('should FAIL when the description is not unique', () => {
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+        jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
         // Act
         fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
@@ -231,10 +231,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
 
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+        const itemExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
 
         // Act
         catalogSubject.next(Catalog.Custom);
@@ -248,10 +248,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
 
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+        const itemExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
 
         // Act
         catalogSubject.next(Catalog.EstimateAssembly);
@@ -265,10 +265,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
 
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const itemExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+        const itemExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(false);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(false);
 
         // Act
         catalogSubject.next(Catalog.Assemblies);
@@ -289,10 +289,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
         const assemblyDescription = 'description edit';
         const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-        const assemblyExistsSpy = spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(false));
+        const assemblyExistsSpy = jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
 
         const fixture = setupFixture();
-        spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+        jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
         // Act
         fixture.componentInstance.takeoffForm.controls.description.setValue(assemblyDescription);
@@ -303,10 +303,10 @@ describe('AssemblyTakeoffDetailComponent', () => {
       describe('Error Message', () => {
         it('should display an error message when the description is not unique ', () => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-          spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(true));
+          jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(true));
 
           const fixture = setupFixture();
-          spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+          jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty', 'get').mockReturnValue(true);
 
           // Act
           fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
@@ -314,15 +314,15 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`))
             .nativeElement as HTMLDivElement;
-          expect(errorElement.innerText).toEqual('assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique');
+          expect(errorElement.innerHTML).toEqual(' assembliesTakeoffFeature.takeoffPanel.assemblyDescriptionNotUnique ');
         });
 
         it('shoould NOT display an error message when the description is unique ', () => {
           const validationServiceStub = TestBed.inject(AssemblyTakeoffService);
-          spyOn(validationServiceStub, 'assemblyItemExists').and.returnValue(of(false));
+        jest.spyOn(validationServiceStub, 'assemblyItemExists').mockReturnValue(of(false));
 
           const fixture = setupFixture();
-          spyOnProperty(fixture.componentInstance.takeoffForm.controls.description, 'dirty').and.returnValue(true);
+          jest.spyOn(fixture.componentInstance.takeoffForm.controls.description, 'dirty','get').mockReturnValue(true);
 
           // Act
           fixture.componentInstance.takeoffForm.controls.description.updateValueAndValidity();
@@ -346,12 +346,12 @@ describe('AssemblyTakeoffDetailComponent', () => {
         assemblyFacade.isAllAbsoluteAssembly$ = isAllAbsoluteAssemblySubject.asObservable();
 
         const fixture = setupFixture();
-        const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.allAbsolute, 'setValue');
+        const setValueSpy = jest.spyOn(fixture.componentInstance.takeoffForm.controls.allAbsolute, 'setValue');
 
         isAllAbsoluteAssemblySubject.next(testCase.isAllAbsoluteAssembly);
 
         expect(setValueSpy).toHaveBeenCalledTimes(1);
-        expect(setValueSpy.calls.argsFor(0)).toEqual([testCase.isAllAbsoluteAssembly, { emitEvent: true }]);
+        expect(setValueSpy.mock.calls[0]).toEqual([testCase.isAllAbsoluteAssembly, { emitEvent: true }]);
       });
     });
   });
@@ -374,7 +374,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(TakeoffMeasureComponent))
         .injector.get(TakeoffMeasureComponent);
 
-      expect(takeoffMeasureComponent.isMeasureTypeVisible).toBeFalse();
+      expect(takeoffMeasureComponent.isMeasureTypeVisible).toBe(false);
     });
 
     it('should disable the length input when assembly type is count', () => {
@@ -385,8 +385,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(TakeoffMeasureComponent))
         .injector.get(TakeoffMeasureComponent);
 
-      expect(takeoffMeasureComponent.isLengthDisabled).toBeTrue();
-      expect(takeoffMeasureComponent.isCountDisabled).toBeFalse();
+      expect(takeoffMeasureComponent.isLengthDisabled).toBe(true);
+      expect(takeoffMeasureComponent.isCountDisabled).toBe(false);
     });
 
     it('should disable the count input when assembly type is length', () => {
@@ -397,8 +397,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(TakeoffMeasureComponent))
         .injector.get(TakeoffMeasureComponent);
 
-      expect(takeoffMeasureComponent.isCountDisabled).toBeTrue();
-      expect(takeoffMeasureComponent.isLengthDisabled).toBeFalse();
+      expect(takeoffMeasureComponent.isCountDisabled).toBe(true);
+      expect(takeoffMeasureComponent.isLengthDisabled).toBe(false);
     });
 
     it('should enable both length and count inputs when assembly type is length and count', () => {
@@ -409,13 +409,13 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(TakeoffMeasureComponent))
         .injector.get(TakeoffMeasureComponent);
 
-      expect(takeoffMeasureComponent.isCountDisabled).toBeFalse();
-      expect(takeoffMeasureComponent.isLengthDisabled).toBeFalse();
+      expect(takeoffMeasureComponent.isCountDisabled).toBe(false);
+      expect(takeoffMeasureComponent.isLengthDisabled).toBe(false);
     });
 
     it('should call measureTypeChanged with a measure type of length on the coreTakeoffFacade if the assembly type changes and the type is length', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
 
       assemblyTypeSubject.next(AssemblyType.Length);
@@ -426,7 +426,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should call measureTypeChanged with a measure type of length on the coreTakeoffFacade if the assembly type changes and the type is Length and count', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
@@ -437,7 +437,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should allow count values to be specified when the assembly type changes to Length and Count', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
@@ -447,7 +447,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should call measureTypeChanged with a measure type of count on the coreTakeoffFacade if the assembly type changes and the type is count', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
 
       assemblyTypeSubject.next(AssemblyType.Count);
@@ -458,7 +458,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should not call measureTypeChanged if the assembly type changes and the type is undefined', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      jest.spyOn(coreTakeoffFacade, 'measureTypeChanged').mockImplementation();
       setupFixture();
 
       assemblyTypeSubject.next(undefined);
@@ -472,14 +472,14 @@ describe('AssemblyTakeoffDetailComponent', () => {
         .query(By.directive(TakeoffMeasureComponent))
         .injector.get(TakeoffMeasureComponent);
 
-      expect(takeoffMeasureComponent.isFocused).toBeTrue();
+      expect(takeoffMeasureComponent.isFocused).toBe(true);
     });
   });
 
   describe('activeTakeoff$ countChanged', () => {
     it('should emit count changed to AssemblyFacade', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
-      spyOn(assemblyFacade, 'countChanged');
+      jest.spyOn(assemblyFacade, 'countChanged').mockImplementation();
 
       const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -497,7 +497,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
   describe('activeTakeoff$ lengthChanged', () => {
     it('should emit length changed to AssemblyFacade', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
-      spyOn(assemblyFacade, 'lengthChanged');
+      jest.spyOn(assemblyFacade, 'lengthChanged').mockImplementation();
 
       const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -526,7 +526,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     it('should remove description and allAbsolute controls from the takeoff form', () => {
       const fixture = setupFixture();
-      spyOn(fixture.componentInstance.takeoffForm, 'removeControl');
+      jest.spyOn(fixture.componentInstance.takeoffForm, 'removeControl').mockImplementation();
       fixture.destroy();
 
       expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('description');

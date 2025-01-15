@@ -1,0 +1,32 @@
+{
+  "name": "sxmobile-requisitions-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/sxmobile/requisitions/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:sxmobile", "type:data-access"],
+  "projectType": "library",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxmobile/requisitions/data-access/**/*.ts",
+          "libs/sxmobile/requisitions/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sxmobile/requisitions/data-access/jest.config.ts",
+        "tsConfig": "libs/sxmobile/requisitions/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-requisitions-data-access"]
+    }
+  }
+}

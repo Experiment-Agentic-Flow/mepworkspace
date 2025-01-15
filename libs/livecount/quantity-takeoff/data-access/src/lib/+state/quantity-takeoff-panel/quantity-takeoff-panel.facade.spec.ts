@@ -39,7 +39,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('quantityTakeoffPanelopened', () => {
     it('should dispatch the takeoff panel opened action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffPanelFacade);
       subject.quantityTakeoffPanelopened();
@@ -51,7 +51,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('quantityTakeoffPanelCommitted', () => {
     it('should dispatch the takeoff panel committed action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffPanelFacade);
       subject.quantityTakeoffPanelCommitted();
@@ -63,7 +63,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('quantityTakeoffPanelCancelled', () => {
     it('should dispatch takeoff panel cancelled action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffPanelFacade);
       subject.quantityTakeoffPanelCancelled();
@@ -75,7 +75,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('quantityTakeoffPanelClosed', () => {
     it('should dispatch takeoff panel closed action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffPanelFacade);
       subject.quantityTakeoffPanelClosed();
@@ -87,7 +87,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('quantityTakeoffPanelDestroyed', () => {
     it('should dispatch takeoff panel destroyed action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffPanelFacade);
       subject.quantityTakeoffPanelDestroyed();

@@ -38,6 +38,7 @@ import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.servic
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -62,7 +63,7 @@ describe('AppShellComponent', () => {
     selectShowAddFittingResultPanel: jest.fn().mockReturnValue(of([])),
     selectSysquePopup: jest.fn().mockReturnValue(of([])),
     getStorage: jest.fn().mockReturnValue('Please select at least one CableTray.'),
-    getLocalStorage: jest.fn(),
+    getLocalStorage: jest.fn().mockReturnValue(new SysqueElectricalState()),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
     checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),

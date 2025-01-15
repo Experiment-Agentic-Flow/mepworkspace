@@ -5,7 +5,7 @@ using MEP.automation.graphicalTakeoff.TestData;
 
 namespace liveCount_e2e.Helper
 {
-  internal class FreehandHighlighterHelper
+  public class FreehandHighlighterHelper
   {
     #region Private Variables
 

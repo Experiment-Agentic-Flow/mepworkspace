@@ -67,15 +67,6 @@ describe('GraphicalTakeoffStateService', () => {
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
-    const featureFlagsApiStub = <any>{
-      featureFlagData$: of(),
-      isNALicenseFlag$: of(false),
-      isUkLicenseFlag$: of(false),
-      featureAutomaticFittings$: of(),
-      license$: of(),
-      featureDevAutomaticFittingsPreview$: of(),
-    };
-
     const wbsFacadeStub = <any>{
       wbsNodes$: of(),
     };
@@ -126,7 +117,6 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
@@ -242,7 +232,7 @@ describe('GraphicalTakeoffStateService', () => {
     const deleteInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
+      annotationGroupIdList: ['annotationGroupId1'],
     };
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);

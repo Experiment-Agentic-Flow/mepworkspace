@@ -44,7 +44,7 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
       if (dialogResponse) {
         cell.setValue(itemType);
         cell.component.saveEditData();
-        this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
+        this.quantityTakeoffManagerFacade.setUpdatedItemType(itemType);
       } else {
         cell.component.cancelEditData();
       }

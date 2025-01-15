@@ -16,10 +16,9 @@
   "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
   "assemblyQuantityMessage": "Menge kann nicht 0 sein",
   "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
-  "duplicateButtonTooltip": "Auswahl duplizieren",
-  "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
-  "attachmentsButtonTooltip": "Anhänge",
-  "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
+  "duplicateButtonTooltip": "Duplizieren",
+  "duplicateButtonTooltipNoRowSelected": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
+  "duplicateButtonTooltipInvalidSelection": "Your selection contains typicals. Typicals cannot be duplicated",  
   "enabledReplaceButtonTooltip": "Artikel ersetzen",
   "disabledReplaceButtonTooltip": "Wählen Sie zum Ersetzen eines Artikels zuerst eine Zeile aus",
   "disabledReplaceAssemblyTooltip": "Baugruppen können nicht ersetzt werden",
@@ -63,11 +62,7 @@
     "workBreakdown": "Gliederung",
     "drawing": "Zeichnung",
     "noDrawing": "Keine Zeichnung",
-    "attachments": "Anhänge",
     "origin": "Ursprung"
-  },
-  "auditTrailAttachments": {
-    "title": "Anhänge"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",

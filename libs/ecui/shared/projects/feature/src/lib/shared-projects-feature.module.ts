@@ -5,7 +5,7 @@ import { ProjectsComponent } from './containers/projects/projects.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CreateProjectComponent } from './components/create-project/create-project.component';
-import { WjInputModule } from '@grapecity/wijmo.angular2.input';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { FormsModule } from '@angular/forms';
 import { ProjectComponent } from './components/project/project.component';
 import { ProjectSettingsComponent } from './components/project/project-settings/project-settings/project-settings.component';

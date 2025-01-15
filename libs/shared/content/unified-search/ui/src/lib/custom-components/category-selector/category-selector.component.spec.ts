@@ -9,6 +9,7 @@ describe('CategorySelectorComponent', () => {
   let fixture: ComponentFixture<CategorySelectorComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [MockModule(DxScrollViewModule)],
       declarations: [CategorySelectorComponent],
@@ -36,7 +37,7 @@ describe('CategorySelectorComponent', () => {
 
     const subCategoryHeading: HTMLElement = fixture.debugElement.query(By.css('.category-text')).nativeElement;
 
-    expect(subCategoryHeading.innerText).toEqual('category-heading');
+    expect(subCategoryHeading.innerHTML).toEqual('category-heading');
   });
 
   describe('Default Expanded', () => {
@@ -129,8 +130,8 @@ describe('CategorySelectorComponent', () => {
         .queryAll(By.css('.category-child'))
         .map((e) => e.nativeElement);
 
-      expect(subCategoryHeading[0].innerText).toEqual('sub-category-heading-a');
-      expect(subCategoryHeading[1].innerText).toEqual('sub-category-heading-b');
+      expect(subCategoryHeading[0].innerHTML.trim()).toEqual('sub-category-heading-a');
+      expect(subCategoryHeading[1].innerHTML.trim()).toEqual('sub-category-heading-b');
     });
 
     it('should display a down arrow to show that the category is expanded ', () => {

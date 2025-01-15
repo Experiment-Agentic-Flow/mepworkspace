@@ -72,7 +72,7 @@ namespace MEP.automation.project.Helper
 
     public void DeleteAllProjects()
     {
-      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      _projectsPage.ClickProjectsLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
 

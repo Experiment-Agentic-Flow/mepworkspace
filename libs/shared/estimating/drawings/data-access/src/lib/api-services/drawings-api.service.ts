@@ -28,12 +28,12 @@ export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   readonly drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+  readonly selectedDrawing = this.drawingsFacade.selectedDrawing;
   readonly activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$;
   readonly renameContext$ = this.drawingsFacade.renameContext$;
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
-  readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
   constructor(
@@ -95,10 +95,6 @@ export class DrawingsApiService implements DrawingsApi {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  }
-
-  createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
-    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {

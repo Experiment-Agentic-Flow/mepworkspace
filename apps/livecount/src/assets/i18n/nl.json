@@ -30,7 +30,9 @@
   "error": {
     "errorPageTitle": "Oeps! Er is iets fout gegaan.",
     "errorPageCardMessage": "Er was een fout bij uw sessie. Meld u af en meld u opnieuw aan om uw calculatie voort te zetten. Het spijt ons zeer voor het ongemak!",
-    "errorPageButtonText": "Uitloggen"
+    "errorPageButtonText": "Uitloggen",
+    "setJobErrorTitle": "Job kan niet worden geopend",
+    "setJobErrorMessage": "Deze job bestaat mogelijk niet in LiveCount, of u hebt geen toestemming om deze job te openen. Maak een nieuwe calculatie die is gelinkt aan LiveCount, of neem contact op met de calculator die de job heeft aangemaakt om u toegang te verlenen. Onze excuses voor het ongemak!"
   },
   "menu": {
     "takeoff": "Hoeveelheden bepalen"
@@ -239,7 +241,12 @@
     "beAwareOnlyProjectsSharedAreVisible": "Houd er rekening mee dat alleen de projecten die u zelf hebt aangemaakt, of degenen die met u zijn gedeeld, zichtbaar zullen zijn.",
     "cancel": "Annuleren",
     "selectProject": "Selecteer project",
-    "searchTextForExistingProjects": "Zoeken"
+    "searchTextForExistingProjects": "Zoeken",
+    "projectUnavailable": {
+      "title": "Project niet beschikbaar",
+      "message": "Het project van deze job is niet langer beschikbaar omdat het is verwijderd in Trimble Connect.<br><br> U kunt <b>deze job naar een ander project verplaatsen</b> door de job te bewerken.",
+      "okButtonMessage": "OK, ik begrijp het"
+    }
   },
   "calendar": {
     "today": "Vandaag"

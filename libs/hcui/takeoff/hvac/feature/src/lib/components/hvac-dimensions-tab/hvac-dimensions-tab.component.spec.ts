@@ -9,11 +9,13 @@ import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 import { FieldsService } from '../../services/fields.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 
 describe('HvacTakeoffDimensionsComponent', () => {
-  const stateServiceStub = MockService(TakeoffHvacFeatureStateServiceInterface, {
-    featureHvacDynamicForms$: EMPTY
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
   });
 
   const fieldsServiceStub = {
@@ -77,8 +79,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
         MockComponent(MepDynamicFormComponent)
       ],
       providers: [
-        { provide: TakeoffHvacFeatureStateServiceInterface, useFactory: () => stateServiceStub },
         { provide: FieldsService, useFactory: () => fieldsServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     }).compileComponents();
   });
@@ -92,8 +94,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
   describe('isDynamicFormsEnabled$', () => {
     it('should show the dynamic forms component and not show the static form if true', () => {
-      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      stateService.featureHvacDynamicForms$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.componentInstance.takeoffForm = new FormGroup({});
       fixture.detectChanges();
@@ -106,8 +108,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
     });
 
     it('should show the static form and not show the dymanic form component if false', () => {
-      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      stateService.featureHvacDynamicForms$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       fixture.componentInstance.takeoffForm = new FormGroup({});
       fixture.detectChanges();
@@ -122,8 +124,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
   describe('ngOnInit', () => {
     it('should create the dimensions Form ', () => {
-      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      stateService.featureHvacDynamicForms$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -136,12 +138,12 @@ describe('HvacTakeoffDimensionsComponent', () => {
     });
 
     it('should add the dimensions form to the takeoff form ', () => {
-      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      stateService.featureHvacDynamicForms$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
-      spyOn(component.takeoffForm,"setControl");
+      jest.spyOn(component.takeoffForm,"setControl");
       fixture.detectChanges();     
 
       expect(component.takeoffForm.setControl).toHaveBeenCalledWith('dimensions', component.dimensionsForm);
@@ -159,8 +161,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
 
   describe('Error List', () => {
     it(`should show the list of errors when the form status becomes INVALID`, () => {
-      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      stateService.featureHvacDynamicForms$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -176,8 +178,8 @@ describe('HvacTakeoffDimensionsComponent', () => {
     });
 
     it(`should not show the error list when the form status becomes Valid`, () => {
-      const stateService: TakeoffHvacFeatureStateServiceInterface = TestBed.inject(TakeoffHvacFeatureStateServiceInterface);
-      stateService.featureHvacDynamicForms$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;
       component.takeoffForm = new FormGroup({});
@@ -196,7 +198,7 @@ describe('HvacTakeoffDimensionsComponent', () => {
       const statusChangeSubject = new BehaviorSubject<FormControlStatus>('VALID');
       const formBuilder = TestBed.inject(FormBuilder);
       const formGroup = MockService(FormGroup, { statusChanges: statusChangeSubject });
-      spyOn(formBuilder, 'group').and.returnValue(formGroup);
+      jest.spyOn(formBuilder, 'group').mockReturnValue(formGroup);
 
       const fixture = TestBed.createComponent(HvacDimensionsTabComponent);
       const component = fixture.componentInstance;

@@ -1,0 +1,70 @@
+<div
+  class="list-item"
+  [style.transform]="'translateY(' + item.offsetTop + 'px)'"
+  [style.height.px]="itemHeight"
+  [style.position]="position"
+  (click)="handleProductClick(item)"
+>
+  <div class="product-main-info-container" [style.height.px]="itemHeight">
+    <div *ngIf="hasExtendedAccess" class="chekbox-container">
+      <dx-check-box
+        [value]="item.data.selected"
+        (onValueChanged)="handleCheckboxClick($event, item.data)"
+      ></dx-check-box>
+    </div>
+    <div class="product-image">
+      <ng-container *ngIf="item.data.image; else emptyImage">
+        <ng-container *ngIf="!isProductImageLoaded">
+          <mep-skeleton-image-loader width="72px" height="70px"></mep-skeleton-image-loader>
+        </ng-container>
+
+        <ng-container>
+          <img
+            [src]="item.data.image"
+            appImageFallback="{{ DEFAULT_IMAGE }}"
+            alt="Product Image"
+            [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+            (load)="isProductImageLoaded = true"
+          />
+        </ng-container>
+      </ng-container>
+
+      <ng-template #emptyImage>
+        <img [src]="DEFAULT_IMAGE" alt="No image available" />
+      </ng-template>
+    </div>
+
+    <div class="product-info">
+      <div class="manufacturers">{{ item.data.manufacturer }}</div>
+      <div id="item-{{ item.data.id }}" class="description truncate">{{ item.data.description }}</div>
+      <dx-tooltip
+        [target]="'#item-' + item.data.id"
+        position="top"
+        showEvent="mouseenter"
+        hideEvent="mouseleave"
+        [hideOnOutsideClick]="false"
+      >
+        <span>
+          {{ item.data.description }}
+        </span>
+      </dx-tooltip>
+    </div>
+  </div>
+
+  <div class="product-line-info-container">
+    <div class="product-line">
+      <span>Product Line:</span>
+      <span class="truncate">{{ item.data.productLine }}</span>
+    </div>
+
+    <div>
+      <ng-container *ngIf="item.data.isFergusonApproved">
+        <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" />
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="review">
+    <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>
+  </div>
+</div>

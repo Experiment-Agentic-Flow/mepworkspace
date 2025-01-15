@@ -12,7 +12,6 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract featureFlags$: Observable<FeatureToggleData>;
   abstract selectedEstimateLoaded$: Observable<boolean>;
-  abstract featureBatchDrawingVersioning$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;

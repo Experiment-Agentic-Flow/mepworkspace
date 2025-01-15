@@ -3,22 +3,34 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
   ColumnOptions,
+  UpdateItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const rowSelected = createAction(
   '[Quantity Takeoff Manager] Selected Row',
   props<{ value: QuantityTakeoffItem }>()
 );
-export const itemTypeUpdated = createAction('[Quantity Takeoff Manager] Item Type Updated', props<{ value: string }>());
-export const clearItemType = createAction('[Quantity Takeoff Manager] Clear ItemType');
-
+export const updateItemType = createAction(
+  '[Quantity Takeoff Manager] Update Item Type',
+  props<{ updateItemTypeRequest: UpdateItemType }>()
+);
+export const setUpdatedItemType = createAction(
+  '[Quantity Takeoff Manager] Set Updated Item Type',
+  props<{ value: string }>()
+);
+export const clearUpdatedItemType = createAction('[Quantity Takeoff Manager] Clear ItemType');
+export const setQuantityTakeoffIdsForDeletion = createAction(
+  '[Quantity Takeoff Manager] Set Quantity Takeoff Ids For Deletion',
+  props<{ quantityTakeoffIds: string[] }>()
+);
+export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction('[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted');
 export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
 export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
 export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');
 export const itemDelete = createAction('[Quantity Takeoff Manager] Delete Takeoff Item', props<{ id: string }>());
 export const itemDeleteSuccess = createAction(
   '[Quantity Takeoff Manager] Delete Takeoff Item Success',
-  props<{ annotationTakeoffIds: string[] }>()
+  props<{ quantityTakeoffIds: string[] }>()
 );
 export const itemDeleteFailed = createAction('[Quantity Takeoff Manager] Delete Takeoff Item Failed');
 

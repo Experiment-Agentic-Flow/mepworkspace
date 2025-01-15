@@ -1,4 +1,5 @@
 @import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
 
 .item {
   .inner-container {
@@ -12,8 +13,8 @@
     cursor: pointer;
 
     &:hover {
-      -webkit-box-shadow: 1px 1px 3px 2px #D4D4D4;
-      box-shadow: 1px 1px 3px 2px #D4D4D4;
+      -webkit-box-shadow: 1px 1px 3px 2px #d4d4d4;
+      box-shadow: 1px 1px 3px 2px #d4d4d4;
     }
 
     .product-main-data {
@@ -26,23 +27,34 @@
         padding-top: 16px;
         height: 86px;
 
+        .manufacturers-container {
+          display: flex;
+          align-items: center;
+          margin-bottom: 4px;
+
+          dx-check-box {
+            margin-right: 5px;
+          }
+        }
+
         .manufacturers {
           font-size: $font-size-12;
           font-weight: $font-weight-bold;
           line-height: 18px;
           letter-spacing: 0.15px;
-          color: $col_light_gray_3;
-          margin-bottom: 4px;
+          color: $primary-prog-grey6;
         }
 
         .description {
           font-size: $font-size-14;
           font-weight: $font-weight-bold;
-          line-height: 24px;
           letter-spacing: 0.15px;
           color: $col_neutral_gray_10;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
           overflow: hidden;
-          text-overflow: ellipsis;
+          line-height: 1.7;
         }
       }
 
@@ -93,7 +105,9 @@
         color: $col_neutral_gray_10;
       }
     }
-
-
   }
+}
+
+.hide-image {
+  display: none;
 }

@@ -1,5 +1,5 @@
-import { Observable, of, throwError } from 'rxjs';
-import { ModelsEffects } from './models.effects';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { mapSettingsGroupToTemplate, mapTemplateToSettingsGroup, ModelsEffects } from './models.effects';
 import { ModelsService } from '../services/models.service';
 import { EffectsModule } from '@ngrx/effects';
 import { TestBed } from '@angular/core/testing';
@@ -8,13 +8,18 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as ModelsActions from './models.actions';
 import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
-import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
+import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
+import { ApplicationSettingsGroup, ApplicationSettingsGroupService } from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
   let effects: ModelsEffects;
   let service: ModelsService;
+  let applicationSettingsGroupService: ApplicationSettingsGroupService;
+  let licenseApi: LicenseApi;
   let model: Model3D = {
     id: 'id1',
     name: '3DModel1',
@@ -43,11 +48,18 @@ describe(ModelsEffects.name, () => {
     itemTypes: ['other', 'beam', 'column'],
     modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
     groupProperties: ['Class,Tekla Common'],
-    quantityMappings: [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }],
+    quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
     isMetricJob: true,
   };
+  const applicationId = 'test-application-id';
+  const customerId = 'customerId';
+  const licenseApi$ = new BehaviorSubject(customerId);
   beforeEach(() => {
     service = MockService(ModelsService);
+    applicationSettingsGroupService = MockService(ApplicationSettingsGroupService);
+    licenseApi = {
+      get licenseAccountId$() {return licenseApi$}
+    };
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -55,6 +67,9 @@ describe(ModelsEffects.name, () => {
         ModelsEffects,
         provideMockActions(() => actions),
         { provide: ModelsService, useFactory: () => service },
+        { provide: ApplicationSettingsGroupService, useFactory: () => applicationSettingsGroupService },
+        { provide: LicenseApi, useValue: licenseApi },
+        { provide: ENVIRONMENT_APPLICATION_ID, useValue: applicationId },
       ],
     });
     effects = TestBed.inject(ModelsEffects);
@@ -80,7 +95,7 @@ describe(ModelsEffects.name, () => {
           versionId: '1',
         },
       ];
-      const serviceSpy = spyOn(serviceStub, 'loadModels').and.returnValue(of(modelList));
+      const serviceSpy = jest.spyOn(serviceStub, 'loadModels').mockReturnValue(of(modelList));
       actions = hot('-a-|', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
       const expected = hot('-a-|', {
         a: ModelsActions.modelsLoaded({ models: modelList }),
@@ -93,7 +108,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.loadModels({ estimateId: 'estimateId' }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'loadModels').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'loadModels').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -104,7 +119,7 @@ describe(ModelsEffects.name, () => {
   describe('add3DModelAndTakeoffItems$', () => {
     it('should dispatch addModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'addModelAndTakeoffItems').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(of(true));
       actions = hot('-a-|', { a: ModelsActions.addModel({ model: addModel }) });
       const expected = hot('-a-|', {
         a: ModelsActions.addModelSuccess({ isSuccess: true, model: addModel }),
@@ -117,7 +132,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.addModel({ model: addModel }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'addModelAndTakeoffItems').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'addModelAndTakeoffItems').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -130,7 +145,7 @@ describe(ModelsEffects.name, () => {
   describe('deleteModel$', () => {
     it('should dispatch deleteModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = spyOn(serviceStub, 'deleteModel').and.returnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(of(true));
 
       actions = hot('-a-|', { a: ModelsActions.deleteModel({ model }) });
       const expected = hot('-a-|', {
@@ -145,7 +160,7 @@ describe(ModelsEffects.name, () => {
       actions = hot('a', { a: ModelsActions.deleteModel({ model }) });
 
       const serviceStub = TestBed.inject(ModelsService);
-      spyOn(serviceStub, 'deleteModel').and.returnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'deleteModel').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
@@ -182,7 +197,7 @@ describe(ModelsEffects.name, () => {
         total: 0,
         count: 0,
       };
-      const serviceSpy = spyOn(serviceStub, 'loadModelProperties').and.returnValue(of(response));
+      const serviceSpy = jest.spyOn(serviceStub, 'loadModelProperties').mockReturnValue(of(response));
       actions = hot('-a-|', {
         a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
@@ -208,4 +223,102 @@ describe(ModelsEffects.name, () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('saveTemplate$', () => {
+    it('should dispatch saveTemplateSuccess', () => {
+      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
+      const saveSpy = jest.spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup').mockReturnValue(of(response));
+
+      actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
+      });
+
+      expect(effects.saveTemplate$).toBeObservable(expected);
+      expect(saveSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        mapTemplateToSettingsGroup(template)
+      );
+    });
+  });
+
+  describe('getAllTemplates$', () => {
+    it('should dispatch getAllTemplatesSuccess', () => {
+      const groupKey = `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`;
+      const { template, appSetting } = getSampleTemplateAndAppSettingData();
+      const response = [appSetting];
+
+      const getAllSpy = jest.spyOn(applicationSettingsGroupService, 'getAllApplicationSettingsGroups').mockReturnValue(of(response));
+      actions = hot('-a-|', { a: ModelsActions.getAllTemplates() });
+      const expected = hot('-a-|', {
+        a: ModelsActions.getAllTemplatesSuccess({ templates: [template] }),
+      });
+
+      expect(effects.getAllTemplates$).toBeObservable(expected);
+      expect(getAllSpy).toHaveBeenCalledWith(groupKey);
+    });
+  });
+
+  describe('updateModel$', () => {
+    it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModel').mockReturnValue(of(true));
+      actions = hot('-a-|', {
+        a: ModelsActions.updateModel({
+          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.updateModelSuccess({
+          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        }),
+      });
+      expect(effects.updateModel$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit an error action when there has been error updating model', () => {
+      actions = hot('a', {
+        a: ModelsActions.updateModel({
+          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        }),
+      });
+      const serviceStub = TestBed.inject(ModelsService);
+      jest.spyOn(serviceStub, 'updateModel').mockReturnValue(throwError('test-error'));
+
+      const subject: ModelsEffects = TestBed.inject(ModelsEffects);
+
+      subject.updateModel$.subscribe((result) => {
+        expect(result.type).toEqual(ModelsActions.updateModelError.type);
+      });
+    });
+  });
 });
+
+function getSampleTemplateAndAppSettingData(): { template: Template, appSetting: ApplicationSettingsGroup } {
+  const template: Template = {
+    id: 'templateId',
+    name: 'templateName',
+    itemTypes: ['wall'],
+    modelProperties: [
+      'Assembly Code,Identity Data',
+      'NetSurfaceArea,Trimble Connect Quantity Data',
+      'NetVolume,Trimble Connect Quantity Data',
+    ],
+    quantityMappings: [
+      {
+        quantityName: 'Net Volume' as any,
+        mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+      },
+      {
+        quantityName: 'Bottom Surface Area',
+        mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+      },
+    ],
+    groupProperties: ['Assembly Code,Identity Data'],
+  };
+
+  const appSetting = mapTemplateToSettingsGroup(template);
+
+  return { template, appSetting };
+}

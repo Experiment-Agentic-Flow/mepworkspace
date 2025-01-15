@@ -6,6 +6,7 @@ import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -16,12 +17,13 @@ export const ngrxSignalr = {
 export class HcuiEstimatesFacade extends EstimatesFacade {
   estimatesForProjectStatus$ = this.store.select(hcuiEstimatesQuery.getEstimatesForProjectStatus);
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
+  wbsTreeList= toSignal(this.wbsTreeList$);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
-
+  
   constructor(
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {

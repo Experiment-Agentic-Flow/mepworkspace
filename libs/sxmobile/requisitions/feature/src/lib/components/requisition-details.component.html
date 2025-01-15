@@ -1,0 +1,107 @@
+<div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
+<div class="requisition-container-header">
+  <ng-container *ngIf="!showSpinner">
+    <div class="breadcrumbs-container">
+      <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                      maxItemsShown="2"></mep-breadcrumb>
+    </div>
+    <div class="requisition-details">
+      <div class="d-flex flex-row justify-content-between">
+        <div class="flex-column d-flex w-100">
+          <div class="requisition-name-info">
+            <p class="item-name"> {{ selectedRequisition?.requisitionName }}</p>
+            <span class="badge badge-text-tertiary"
+                  [ngClass]="{'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
+                        'badge-success': selectedRequisition?.status === RequisitionStatuses.Approved,
+                        'badge-danger': selectedRequisition?.status === RequisitionStatuses.Rejected}">
+                    {{ selectedRequisition.status }}
+                  </span>
+          </div>
+          <div class="item-description-container flex-row flex-wrap d-flex project-description-container">
+            <div class="item-description flex-row align-items-center d-flex">
+              <span class="item-description-value pl-0">{{ selectedRequisition?.projectName }}</span>
+            </div>
+          </div>
+          <div class="item-description-container flex-row flex-wrap d-flex">
+            <div class="item-description flex-row align-items-center d-flex">
+              <span class="item-description-label">Created:</span>
+              <span class="item-description-value">{{ selectedRequisition?.createdAt | date: 'MM/dd/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+<div class="requisition-details-content" *ngIf="!showSpinner">
+  <div class="requisition-additional-details">
+    <h5 class="page-title">Details</h5>
+    <div class="requisition-additional-details-items">
+      <div class="item-description-container flex-column d-flex">
+        <div class="item-description align-items-center d-flex font-weight-bold">
+          <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
+          <span class="item-description-label">Need by date: </span>
+          <span class="item-description-value">{{ selectedRequisition.needByDate | date: 'MM/dd/yyyy' }}</span>
+        </div>
+        <div class="item-description d-flex font-weight-bold"
+             *ngIf="selectedRequisition?.comment?.length">
+          <span class="icon icon-comment icon-smallest d-inline-flex"></span>
+          <span class="item-description-label">Comment: </span>
+          <span class="item-description-value">{{ selectedRequisition.comment }}</span>
+        </div>
+      </div>
+    </div>
+    <h5 class="page-title">Items ({{ selectedRequisition?.items?.length }})</h5>
+    <div class="requisition-items">
+      <ng-container *ngFor="let product of selectedRequisition?.items">
+        <div class="product-details-container flex-column justify-content-between">
+          <div class="product-main-info">
+            <div class="product-image">
+              <img
+                [src]="product?.thumbnail || '/assets/images/placeholders/placeholder-image.svg'"
+                alt="Product Image"
+                class="img-fluid"
+              />
+            </div>
+            <div class="product-info">
+              <div class="product-name">
+                {{ product?.description }}
+              </div>
+              <div class="product-options">
+                <ul class="list-unstyled mb-0">
+                  <li>
+                    <div class="product-option" *ngIf="product?.manufacturerName?.length">
+                      <div class="product-option-label">Manufacturer:</div>
+                      <div class="product-option-value">{{ product?.manufacturerName }}</div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="product-option" *ngIf="product?.manufacturerCatalogCode?.length">
+                      <div class="product-option-label">Catalog Code:</div>
+                      <div class="product-option-value">{{ product?.manufacturerCatalogCode }}</div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="product-option product-quantity">
+                      {{ product?.quantity }} {{ product?.quantityUom }}
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div
+              class="d-flex flex-row  justify-content-start justify-content-md-end w-100 product-quantity-container">
+              {{ product?.quantity }} {{ product?.quantityUom }}
+            </div>
+          </div>
+          <div class="d-flex comment-wrapper w-100" *ngIf="product?.comment?.length">
+            <div class="d-flex w-100 comment-text-container">
+              <i class="d-inline-block icon icon-comment mr-2"></i>
+              <span class="comment-text">{{ product?.comment }}</span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

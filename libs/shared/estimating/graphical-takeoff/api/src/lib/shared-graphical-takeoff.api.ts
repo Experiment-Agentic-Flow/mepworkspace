@@ -1,7 +1,12 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  DrawingViewport,
+  FabricWorkspaceAnnotation,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -72,6 +77,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly isInitializedCanvasManager: Signal<boolean>;
 
   /**
+   * Emits the current value indicating if annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden$: Observable<boolean>;
+
+  /**
    * The current value indicating if the annotations are hidden or visible.
    */
   abstract readonly areAnnotationsHidden: Signal<boolean>;
@@ -100,6 +110,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * The current value indicating if a multi page is in progress or not.
    */
   abstract readonly isMultiPageRunInProgress: Signal<boolean>;
+
+  /**
+   * The workspace to be created.
+   */
+  abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
 
   /**
    * Sets the active canvas tool.
@@ -179,6 +194,13 @@ export abstract class SharedGraphicalTakeoffApi {
    * Disable takeoff editing.
    */
   abstract disableTakeoffEditing(): void;
+
+  abstract setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void;
+
+  /**
+   * Resets the workspace to create.
+   */
+  abstract resetWorkspaceToCreate(): void;
 }
 
 /**
@@ -222,4 +244,10 @@ export interface TakeoffInProgress {
 export interface CancelRunData {
   isExternal?: boolean;
   groupId?: string;
+}
+
+export interface WorkspaceToCreate {
+  workspace: FabricWorkspaceAnnotation;
+  saveCallback: (detailScale?: any) => void;
+  cancelCallback: () => void;
 }

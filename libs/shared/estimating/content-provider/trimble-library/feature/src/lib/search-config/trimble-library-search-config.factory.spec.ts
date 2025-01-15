@@ -100,4 +100,20 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
 
     expect(searchConfig.columns).toEqual(expectedColumns);
   });
+
+  ['$', '£'].forEach((currencySymbol) => {
+    it('should return configuration with currency symbol from componentSearchConfig', () => {
+      jest
+        .spyOn(componentSearchConfigFactory, 'getSearchConfig')
+        .mockReturnValue(of({ currencySymbol } as TopazComponentSearchConfig));
+
+      let searchConfig: TrimbleLibrarySearchConfig;
+      const subject = TestBed.inject(TrimbleLibrarySearchConfigFactory);
+      subject
+        .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor)
+        .subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.currencySymbol).toEqual(currencySymbol);
+    });
+  });
 });

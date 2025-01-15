@@ -139,6 +139,13 @@ describe('SearchEffects', () => {
         SearchActions.loadProductsSuccess({
           products: PRODUCTS_PAGINATED_OBJECT,
           mode: SearchLoadTypes.New,
+          filters: {
+            categories: [],
+            manufacturers: [],
+            materials: [],
+            installTypes: [],
+            productTypes: [],
+          },
         })
       );
     });
@@ -182,46 +189,15 @@ describe('SearchEffects', () => {
         SearchActions.loadProductsSuccess({
           products: PRODUCTS_EMPTY_STATE,
           mode: SearchLoadTypes.New,
+          filters: {
+            categories: [],
+            manufacturers: [],
+            materials: [],
+            installTypes: [],
+            productTypes: [],
+          },
         })
       );
-    });
-  });
-
-  describe('loadFilters$', () => {
-    it('should fetch filters data and dispatch loadFiltersDataSuccess', () => {
-      jest.spyOn(service, 'getFilters').mockReturnValue(of(FILTERS_DATA_MOCK));
-      let result;
-      effects.loadFilters$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadFiltersData());
-      expect(service.getFilters).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(
-        SearchActions.loadFiltersDataSuccess({
-          filters: FILTERS_DATA_MOCK,
-        })
-      );
-    });
-
-    it('should dispatch loadFiltersDataFailure action when error is thrown from getFilters on the service ', () => {
-      jest.spyOn(service, 'getFilters').mockReturnValue(throwError('error'));
-      let result;
-      effects.loadFilters$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadFiltersData());
-
-      expect(service.getFilters).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadFiltersDataFailure({ errorMessage: 'error' }));
-    });
-
-    it('should handle empty filters and dispatch loadFiltersDataSuccess', () => {
-      jest.spyOn(service, 'getFilters').mockReturnValue(of(FILTERS_DATA_EMPTY_MOCK));
-      let result;
-      effects.loadFilters$.subscribe((action) => (result = action));
-
-      actions$.next(SearchActions.loadFiltersData());
-
-      expect(service.getFilters).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_EMPTY_MOCK }));
     });
   });
 });

@@ -17,7 +17,6 @@ import { of } from 'rxjs';
 import { AssembliesTakeoffSearchConfigFactory } from './assemblies-takeoff-search-config.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 describe('AssembliesTakeoffSearchConfigFactory ', () => {
   beforeEach(() => {
@@ -27,17 +26,11 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
     };
     const licenseFacadeStub = {
       featureItemManager$: of(true),
-      featureHvacIndustry$: of(false),
       featureFlagData$: of({ TruEst_AssembliesDrilldowns: false }),
       license$: of(),
     };
     const appSettingsFacadeStub = {
       applicationSettings$: of(<any>{}),
-    };
-    const regionsIndustriesHelperMock = {
-      checkIfSelectedRegionAndIndustriesAreSupported() {
-        return false;
-      },
     };
 
     TestBed.configureTestingModule({
@@ -62,10 +55,6 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         {
           provide: WorkbenchAssembliesSearchConfigFactory,
           useFactory: () => MockService(WorkbenchAssembliesSearchConfigFactory),
-        },
-        {
-          provide: RegionsIndustriesHelper,
-          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
         },
         {
           provide: TRANSLOCO_SCOPE,
@@ -97,12 +86,10 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
 
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
       const emits = [];
@@ -129,21 +116,18 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
       const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
 
       estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
 
       const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
       const emits = [];
 
       subject.getSearchConfigs().subscribe((providerConfigs) => emits.push(providerConfigs));
 
-      expect(emits[0]).toEqual(undefined);
+      expect(emits[0]).toEqual([workbenchAssembliesSearchConfig]);
     });
 
     [
@@ -172,11 +156,9 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
         estimatesFacade.selectedEstimate$ = of({ industry: testCase.estimateIndustry } as Estimate);
-        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
 
         const subject = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
         const emits = [];

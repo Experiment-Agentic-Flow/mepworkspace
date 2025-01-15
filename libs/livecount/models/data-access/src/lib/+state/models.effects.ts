@@ -1,10 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { Observable, forkJoin, of } from 'rxjs';
-import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { Model3D, PropertyInfo, Template } from '@hcworkspace/livecount/models/model';
+import {
+  ApplicationSettingsGroup,
+  ApplicationSettingsGroupService,
+} from '@hcworkspace/shared/platform/application-settings-group/data-access';
+import { MODELS_TEMPLATE_APP_SETTING_KEY } from './models.reducer';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable()
 export class ModelsEffects {
@@ -59,6 +66,24 @@ export class ModelsEffects {
     )
   );
 
+  updateModel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateModel),
+      concatMap((_action) => {
+        return this.modelsService.updateModel(_action.update3DModelRequest).pipe(
+          map((isSuccess) => {
+            if (isSuccess) {
+              return ModelsActions.updateModelSuccess({ update3DModelRequest: _action.update3DModelRequest });
+            }
+          }),
+          catchError((error) => {
+            return of(ModelsActions.updateModelError(error));
+          })
+        );
+      })
+    )
+  );
+
   loadModelProperties$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.loadModelProperties),
@@ -71,6 +96,7 @@ export class ModelsEffects {
       })
     )
   );
+
   private modelProperties(modelId: string): Observable<PropertyInfo[]> {
     return this.modelsService.loadModelProperties(modelId).pipe(
       map((psetDefinition) => {
@@ -91,8 +117,66 @@ export class ModelsEffects {
       })
     );
   }
+
+  private readonly templateGroupKey$: Observable<string> = this.licenseApi.licenseAccountId$.pipe(
+    filter((customerId) => Boolean(customerId)),
+    map((customerId) => `${customerId}.${this.applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`)
+  );
+
+  saveTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplate),
+      withLatestFrom(this.templateGroupKey$),
+      switchMap(([action, groupKey]) =>
+        this.applicationSettingsGroupService.saveApplicationSettingsGroup(
+          groupKey,
+          mapTemplateToSettingsGroup(action.template)
+        )
+      ),
+      map((response) => ModelsActions.saveTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }))
+    )
+  );
+
+  getAllTemplates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.getAllTemplates),
+      withLatestFrom(this.templateGroupKey$),
+      switchMap(([_, groupKey]) => this.applicationSettingsGroupService.getAllApplicationSettingsGroups(groupKey)),
+      map((response) => ModelsActions.getAllTemplatesSuccess({ templates: response.map(mapSettingsGroupToTemplate) }))
+    )
+  );
+
   constructor(
     private actions$: Actions,
-    private modelsService: ModelsService
+    private modelsService: ModelsService,
+    private applicationSettingsGroupService: ApplicationSettingsGroupService,
+    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
+    private readonly licenseApi: LicenseApi
   ) {}
 }
+
+//#region Helper Functions
+export function mapSettingsGroupToTemplate(settingsGroup: ApplicationSettingsGroup): Template {
+  return {
+    id: settingsGroup.id,
+    name: settingsGroup.settingName,
+    itemTypes: settingsGroup.value.itemTypes,
+    modelProperties: settingsGroup.value.modelProperties,
+    quantityMappings: settingsGroup.value.quantityMappings,
+    groupProperties: settingsGroup.value.groupProperties,
+  };
+}
+
+export function mapTemplateToSettingsGroup(template: Template): ApplicationSettingsGroup {
+  return {
+    id: template.id,
+    settingName: template.name,
+    value: {
+      itemTypes: template.itemTypes,
+      modelProperties: template.modelProperties,
+      quantityMappings: template.quantityMappings,
+      groupProperties: template.groupProperties,
+    },
+  };
+}
+//#endregion

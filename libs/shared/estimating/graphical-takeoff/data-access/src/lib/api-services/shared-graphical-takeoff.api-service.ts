@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 
@@ -40,6 +40,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   isInitializedCanvasManager$ = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager$;
   isInitializedCanvasManager = this.sharedGraphicalTakeoffFacade.isInitializedCanvasManager;
 
+  areAnnotationsHidden$ = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden$;
   areAnnotationsHidden = this.sharedGraphicalTakeoffFacade.areAnnotationsHidden;
 
   cancelRunSuccess$ = this.sharedGraphicalTakeoffFacade.cancelRunSuccess$;
@@ -49,6 +50,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   isMultiPageRunInProgress$ = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress$;
   isMultiPageRunInProgress = this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress;
+
+  workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
@@ -98,5 +101,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   disableTakeoffEditing(): void {
     this.sharedGraphicalTakeoffFacade.disableTakeoffEditing();
+  }
+
+  setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void {
+    this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(nextDrawingViewport);
+  }
+
+  resetWorkspaceToCreate(): void {
+    this.sharedGraphicalTakeoffFacade.resetWorkspaceToCreate();
   }
 }

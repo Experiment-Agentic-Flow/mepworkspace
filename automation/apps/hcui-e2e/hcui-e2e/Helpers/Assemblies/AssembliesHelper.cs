@@ -31,7 +31,9 @@ namespace hcui_e2e.Helpers.Assemblies
     public void AddAssembly(int index)
     {
       _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
+      // Bug: https://jira.trimble.tools/browse/HON-29820
+      //_webDriverManager.WebDriver.Navigate().Refresh();
+      _waitHelper.PowerNap("large");
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _assembliesPage.ClickCreateAssembly();
@@ -132,6 +134,18 @@ namespace hcui_e2e.Helpers.Assemblies
       _assemblyBuilderHelper.AddAssemblyName(assemblyName);
       _assemblyBuilderHelper.AddItem(itemName);
       _assemblyBuilderHelper.AddItem(itemName);
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateAssemblyInEstimationWithCompanyValueItem(string folderName, int index, string assemblyName, string itemName, string catalogNumber)
+    {
+      AddFolder(folderName);
+      AddAssembly(index);
+      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItemCompanyValues(itemName, catalogNumber);
       _assemblyBuilderHelper.SaveAssembly();
       _assemblyBuilderHelper.CloseAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

@@ -139,7 +139,7 @@ export class GlobalConstants {
   public static SYSTEM_NAME_DOES_NOT_EXIST = 'systemNameDoesNotExist';
   public static FEATURE_MAY_NOT_WORK_WITH_SELECTION = 'featureDoesNotWorkWithSelection';
   public static SELECT_CONDUIT_CABLE_TRAY_FITTING = 'selectConduitCableTrayFitting';
-
+  
   //#region Electrical Settings
 
   public static ChangesAppliedSuccessfully = 'Changes have been applied successfully.';
@@ -608,6 +608,8 @@ export class GlobalConstants {
   public static GetSelectedElementSystemName = 'GetSelectedElementSystemName';
   public static SaveNewFittingsOrder = 'SaveNewFittingsOrder';
   public static IsTooltipOn = 'IsTooltipOn';
+  public static ShowReportIssue = 'ShowReportIssue';
+  public static ShowRequestNewContent = 'ShowRequestNewContent';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -662,6 +664,7 @@ export class GlobalConstants {
   public static Enable = 'enable';
   public static Disable = 'disable';
   public static Delete = 'delete';
+  public static ReportIssue = 'report issue';
   public static ShowInEnclosingFolder = 'show in enclosing folder';
   public static CreateSystem = 'Create System';
   public static RenameSystem = 'Rename System';
@@ -763,6 +766,7 @@ export class GlobalConstants {
   public static SystemNameDoesNotExist = "System name does not exist.";
   public static FeatureMayNotWorkWithSelection = "This feature may not work with the current selection.";
   public static SelectConduitCableTrayFitting = "Please select at least one Conduit/CableTray/Fitting."
+  public static FeatureIncludedOnlyInSubscription = 'This feature is included in Subscription only. Please contact your sales rep for more information.';
 
   //#region Keys for download missing/unreferenced/generic families messages
 

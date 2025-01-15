@@ -275,7 +275,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       PointCoords[] selectWSCoords = { new(200, 375) };
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
       _rectangularWorkspaceHelper.CalibrateExistingRectangularWorkspace(selectWSCoords, calibrationCoords, "25");
-
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("21.44 m");
       ValidateDimensionAnnotationForRectangularWorkspace("14.29 m");
       ValidateCircleAnnotationForRectangularWorkspace("160.42 m", "44.90 m");
@@ -293,7 +294,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
-
+      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForRectangularWorkspace("1.27 m");
       ValidateDimensionAnnotationForRectangularWorkspace("0.85 m");
       ValidateCircleAnnotationForRectangularWorkspace("0.56 m", "2.66 m");

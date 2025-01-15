@@ -1,49 +1,43 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FinalmaterialdetailComponent } from './finalmaterialdetail.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
-class MockRouter {
-  navigate() {}
-}
-
-const mockRouter = new MockRouter();
+import { MockService } from 'ng-mocks';
 
 describe('FinalmaterialdetailComponent', () => {
   let component: FinalmaterialdetailComponent;
   let fixture: ComponentFixture<FinalmaterialdetailComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any> {
-    subGroups$: of(),
-    updateSub() {}
-  }
-  beforeEach(waitForAsync(() => {
+  let closeoutFacade: CloseoutFacade;
+  let router: Router;
+
+  beforeEach(() => {
+    closeoutFacade = MockService(CloseoutFacade);
+
+    router = MockService(Router, {
+      navigate: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule,
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule 
+        TranslocoLocaleModule,
       ],
-      declarations: [ FinalmaterialdetailComponent],
+      declarations: [FinalmaterialdetailComponent],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        { provide: Router, useValue: mockRouter }
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        { provide: Router, useValue: router },
       ],
-    })
-    .compileComponents();
-  }));
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(FinalmaterialdetailComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -54,8 +48,8 @@ describe('FinalmaterialdetailComponent', () => {
   });
 
   it('should navigate correctly with onViewPricedItems', () => {
-    spyOn(mockRouter, 'navigate');
+    jest.spyOn(router, 'navigate');
     component.onViewPricedItems();
-    expect(mockRouter.navigate).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalled();
   });
 });

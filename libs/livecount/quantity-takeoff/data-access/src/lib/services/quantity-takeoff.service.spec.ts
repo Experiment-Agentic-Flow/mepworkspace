@@ -3,7 +3,7 @@ import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
@@ -11,7 +11,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
-import $ from 'jquery';
 import {
   ColumnOptions,
   QuantityTakeoffItem,
@@ -19,10 +18,11 @@ import {
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
-import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
+import { loadTakeoffManager } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import DataSource from 'devextreme/data/data_source';
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
   const accessTokenValue = 'accessToken';
@@ -68,12 +68,10 @@ describe('QuantityTakeoffService', () => {
     const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     const getStore = (options: any) => {
       const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
+      store.load = async () => {
+        return setTimeout(() => {
+          Promise.resolve([{ id: 123, itemName: 'widget' }]);
+        });
       };
       return store;
     };
@@ -84,7 +82,7 @@ describe('QuantityTakeoffService', () => {
       errorHandler: (error) => {},
     };
 
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         estimateId: '',
@@ -97,24 +95,17 @@ describe('QuantityTakeoffService', () => {
   it('getDataSourceConfiguration should check the value of the data source', async () => {
     const getStore = (options: any) => {
       const store = new CustomStore(options);
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-      store.load = (): any => {
-        return deferred.promise();
+      store.load = async () => {
+        return new Promise(resolve => {
+          setTimeout(() => {
+            resolve([{ id: 123, itemName: 'widget' }]);
+          }, 100);
+        })
       };
       return store;
     };
 
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `quantityTakeoffURI`,
-      errorHandler: (error) => {},
-    };
-
-    spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
+    jest.spyOn(AspNetData, 'createStore').mockImplementation(getStore);
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
@@ -123,19 +114,26 @@ describe('QuantityTakeoffService', () => {
       },
     };
 
-    const result: any = service.getDataSourceConfiguration(requestOptions);
+    const result: DataSource = service.getDataSourceConfiguration(requestOptions);
 
     const store = TestBed.inject(MockStore);
-    store.dispatch = jasmine.createSpy('dispatch');
+    store.dispatch = jest.fn();
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
-
-    await result.load();
-    expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
   });
 
   describe('onBeforeSend', () => {
+    it('should dispatch the action loadTakeOffManager on store', async () => {
+      const store = TestBed.inject(MockStore);
+      store.dispatch = jest.fn();
+      const beforeSendOptions = { headers: <any>{} };
+  
+      await service[`beforeSendFn`](undefined, beforeSendOptions);
+
+      expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
+    });
+
     it('should append token on header before making request', async () => {
       const beforeSendOptions = { headers: <any>{} };
   
@@ -179,7 +177,7 @@ describe('QuantityTakeoffService', () => {
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
 
-    spyOn(toastService, 'error');
+    jest.spyOn(toastService, 'error').mockImplementation(() => {});
 
     const getMockStore = (options: any) => {
       const store = new CustomStore(options);
@@ -187,7 +185,7 @@ describe('QuantityTakeoffService', () => {
     };
 
     let configuredOptions: AspNetData.Options;
-    spyOn(AspNetData, 'createStore').and.callFake((options) => {
+    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
       configuredOptions = options;
       return getMockStore(options);
     });
@@ -292,5 +290,27 @@ describe('QuantityTakeoffService', () => {
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/columnoptions/estimateId`);
     expect(request.request.method).toEqual('GET');
+  });
+
+  describe('fetchNonApplicableQuantityTakeoffIdsByItemType', () => {
+    it('should make a service call to fetch non applicable quantity takeoff ids by item type', () => {
+      const updateItemTypeRequest = {
+        estimateId: '1',
+        itemId: '2',
+        proposedItemTypeChange: QuantityTakeoffItemType.other,
+      } as any;
+
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+      service.fetchNonApplicableQuantityTakeoffIdsByItemType(updateItemTypeRequest).subscribe();
+
+      const request = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds?estimateId=1&itemId=2&proposedItemTypeChange=Other`
+      );
+      expect(request.request.method).toEqual('GET');
+    });
   });
 });

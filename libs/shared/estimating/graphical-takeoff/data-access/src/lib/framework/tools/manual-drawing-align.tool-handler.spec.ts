@@ -1,22 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  CANVAS_CALLBACK_NAME,
-  CanvasTool,
-  ManualAlignStep,
-  MiscFabricGroupType,
-  MODES,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
+import { CanvasTool, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import CallbackInvoker from '../core/callback-invoker';
+import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
@@ -24,11 +18,23 @@ import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool-handl
 
 describe('ManualDrawingAlignToolHandler', () => {
   let tool: ManualDrawingAlignToolHandler;
+  let dataSerializer: DataSerializer;
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
 
   beforeEach(() => {
+    dataSerializer = MockService(DataSerializer, {
+      saveObjects: jest
+        .fn()
+        .mockName('dataSerializer.saveObjects')
+        .mockImplementation((objects) => objects),
+      serializeAllObjects: jest
+        .fn()
+        .mockName('dataSerializer.serializeAllObjects')
+        .mockImplementation((objects) => objects),
+    });
+
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
 
@@ -49,6 +55,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
     tool = TestBed.configureTestingModule({
       providers: [
+        { provide: DataSerializer, useValue: dataSerializer },
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
@@ -58,14 +65,7 @@ describe('ManualDrawingAlignToolHandler', () => {
 
     ActiveMode.isPanning = false;
 
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
-    jest.spyOn(CallbackInvoker, 'invokeNotify');
     jest.spyOn(ObjectUtils, 'destroy');
-  });
-
-  afterEach(() => {
-    ActiveRun.run = [];
   });
 
   describe('isActive', () => {
@@ -130,7 +130,6 @@ describe('ManualDrawingAlignToolHandler', () => {
       it('should load Gps SVG Icon if user has placed less than 2 points on the canvas', () => {
         const event = new MouseEvent('test', { button: 0 });
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-        ActiveRun.run = null;
         const pointGroup = <any>[{ id: '3', name: '', top: 12, left: 15.56 }];
 
         const point = <any>{
@@ -161,13 +160,12 @@ describe('ManualDrawingAlignToolHandler', () => {
 
         tool.onMouseUp({ e: event });
 
-        expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-          manualAlignStep: ManualAlignStep.step1,
-          currentRun: expectedResult,
-        });
+        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(expectedResult);
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedResult);
+
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
-        expect(ActiveRun.run).toEqual(expectedResult);
+
         expect(objectFactory.buildPathGroup).toHaveBeenCalledWith(
           {
             groupId: '',
@@ -197,7 +195,6 @@ describe('ManualDrawingAlignToolHandler', () => {
 
   describe('undoInRun', () => {
     it('should remove the last added point in the current manual align step from the canvas', () => {
-      ActiveRun.run = null;
       ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
       const getObjectsSpy = (ActiveCanvas.canvas.getObjects = jest.fn());
       getObjectsSpy.mockReturnValue(<any>[
@@ -210,14 +207,14 @@ describe('ManualDrawingAlignToolHandler', () => {
 
       tool.undoInRun();
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        manualAlignStep: ManualAlignStep.step1,
-        currentRun: [{ id: '1', name: ManualAlignStep.step1 }],
-      });
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith([{ id: '1', name: ManualAlignStep.step1 }]);
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([
+        { id: '1', name: ManualAlignStep.step1 },
+      ]);
+
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(<any>{ id: '2', name: ManualAlignStep.step1 });
       expect(ObjectUtils.destroy).toHaveBeenCalled();
-      expect(ActiveRun.run).toEqual([{ id: '1', name: ManualAlignStep.step1 }]);
     });
 
     it('should not remove the last added point if there are no points added in the current step', () => {
@@ -233,7 +230,9 @@ describe('ManualDrawingAlignToolHandler', () => {
 
       tool.undoInRun();
 
-      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
+      expect(dataSerializer.serializeAllObjects).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).not.toHaveBeenCalled();
+
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.remove).not.toHaveBeenCalled();
       expect(ObjectUtils.destroy).not.toHaveBeenCalled();
@@ -261,7 +260,7 @@ describe('ManualDrawingAlignToolHandler', () => {
     });
 
     [true, false].forEach((external) => {
-      it('should invoke cancelRunCallBack and reset ActiveRun', () => {
+      it(`should reset tool state for external = ${external}`, () => {
         tool.onMouseUp({ e: event });
 
         jest.spyOn(ActiveCanvas.canvas, 'requestRenderAll').mockClear();
@@ -274,7 +273,6 @@ describe('ManualDrawingAlignToolHandler', () => {
           isExternal: external,
           groupId: '',
         });
-        expect(ActiveRun.run.length).toEqual(0);
       });
     });
   });

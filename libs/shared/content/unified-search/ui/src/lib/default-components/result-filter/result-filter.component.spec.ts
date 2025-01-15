@@ -12,6 +12,7 @@ describe('ResultFilterPanelComponent', () => {
   let fixture: ComponentFixture<ResultFilterComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -145,7 +146,7 @@ describe('ResultFilterPanelComponent', () => {
         .map((component) => component.injector.get(ResultFilterItemComponent));
       components[0].filterItemSelectionChanged.emit();
       fixture.detectChanges();
-      spyOn(component.resultFiltersApplied, 'emit');
+      jest.spyOn(component.resultFiltersApplied, 'emit');
 
       const applyFilterButton = fixture.debugElement.query(By.css('#apply-button')).nativeElement as HTMLButtonElement;
       applyFilterButton.click();
@@ -162,7 +163,7 @@ describe('ResultFilterPanelComponent', () => {
 
   describe('Close Panel', () => {
     it('should emit a close event when close icon is clicked', () => {
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       const closeIconButton = fixture.debugElement.query(By.css('.close-icon-holder'))
         .nativeElement as HTMLButtonElement;
@@ -172,7 +173,7 @@ describe('ResultFilterPanelComponent', () => {
     });
 
     it('should emit a close event when close button is clicked', () => {
-      spyOn(component.close, 'emit');
+      jest.spyOn(component.close, 'emit');
 
       const closeIconButton = fixture.debugElement.query(By.css('#close-button')).nativeElement as HTMLButtonElement;
       closeIconButton.click();

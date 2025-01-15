@@ -1,0 +1,29 @@
+{
+  "name": "sxmobile-shared-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/sxmobile/shared/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:sxmobile", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxmobile/shared/feature/**/*.ts", "libs/sxmobile/shared/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sxmobile/shared/feature/jest.config.ts",
+        "tsConfig": "libs/sxmobile/shared/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-shared-feature"]
+    }
+  }
+}

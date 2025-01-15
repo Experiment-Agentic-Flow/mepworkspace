@@ -270,22 +270,6 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('cloneAndUnlinkAnnotations', () => {
-    it("should call the annotations service with the new and old drawing ID's", () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const originalDrawingId = 'originalId';
-      const revisedDrawingId = 'revisedId';
-      const expected = { newDrawingId: originalDrawingId, oldDrawingId: revisedDrawingId };
-
-      subject.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId).subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/cloned-unlinked-annotations`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(expected);
-    });
-  });
-
   describe('unlinkTakeoffs', () => {
     it('should call the annotations service with takeoffId and groupId', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/content-provider/topaz-assemblies/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/content-provider/topaz-assemblies/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/content-provider/topaz-assemblies/feature/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/content-provider/topaz-assemblies/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-topaz-assemblies-feature"]
     }

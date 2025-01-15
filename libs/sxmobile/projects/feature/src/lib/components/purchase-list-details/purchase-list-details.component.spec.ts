@@ -1,17 +1,20 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { MockService } from "ng-mocks";
-import { BehaviorSubject, EMPTY, of, Subject } from "rxjs";
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import {
+  CheckboxDropdownConfig,
   FacetsItem,
+  FilterItemState,
+  FilterType,
   IndustryType,
+  Property,
   PurchaseList,
+  SearchLoadTypes,
   SortOrder,
-} from "@hcworkspace/sxmobile/projects/model";
-import { ProductsGridComponent } from "../product-grid/products-grid.component";
-import { DeviceWidth, PURCHASE_LIST_DROPDOWN_BUTTONS } from "@hcworkspace/sxmobile/projects/feature";
+} from '@hcworkspace/sxmobile/projects/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -27,7 +30,14 @@ describe('PurchaseListDetailsComponent', () => {
     selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
     selectedPresetListsIndustry$: EMPTY,
-    dropdownButtons$: EMPTY,
+    getFacetsCommodity$: EMPTY,
+    getFacetsMaterial$: EMPTY,
+    getFacetsSize$: EMPTY,
+    getFacetsManufacturer$: EMPTY,
+    getFacetsItemType$: EMPTY,
+    getFilterState$: EMPTY,
+    isUpdateChildFiltersFailure$: EMPTY,
+    isUpdateChildFiltersEmptyResponse$: EMPTY,
     getProductsItemsLength$: EMPTY,
     isLoadProductsLoadStarted$: EMPTY,
     presetListsIndustries$: EMPTY,
@@ -39,40 +49,16 @@ describe('PurchaseListDetailsComponent', () => {
     navigateFromProductDetails$: new BehaviorSubject<boolean>(false),
     selectedSortOrder$: EMPTY,
     allProducts$: EMPTY,
-    allProductsItems$: EMPTY,
     allProductsTotalPages$: EMPTY,
-    getActiveCommodity$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
-    setCommodityActive: jest.fn(),
   });
-
-  const mockPurchaseLists: PurchaseList[] = [
-    {
-      id: '1',
-      name: 'Office Supplies',
-      updatedAt: '2024-07-25T10:00:00Z',
-      ownerName: 'Alice Johnson',
-      itemCount: 15,
-      description: 'A collection of office supplies including pens, notepads, and staplers.',
-    },
-    {
-      id: '2',
-      name: 'Kitchen Appliances',
-      updatedAt: '2024-07-25T11:00:00Z',
-      ownerName: 'Bob Smith',
-      itemCount: 8,
-      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
-    },
-  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub, ProductsGridComponent],
+      declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [
-        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }
-      ]
+      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListDetailsComponent);
@@ -80,9 +66,7 @@ describe('PurchaseListDetailsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    component.showSpinner = false;
-    component.productsLength = 1;
+  it('should create the component', () => {
     expect(component).toBeTruthy();
   });
 
@@ -92,27 +76,11 @@ describe('PurchaseListDetailsComponent', () => {
     expect(setBreadcrumbsSpy).toHaveBeenCalled();
   });
 
-  it('should set selected purchase list on init', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.selectedList$ = of(mockPurchaseLists[0]);
-    component.ngOnInit();
-    expect(component.selectedList).toEqual(mockPurchaseLists[0]);
-  });
-
   it('should determine if toggle is visible based on window width', () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 800 });
     expect(component.isToggleVisible()).toBeTruthy();
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 700 });
     expect(component.isToggleVisible()).toBeFalsy();
-  });
-
-  it('should update toggleVisible on resize', () => {
-    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 800 });
-    component.onResize();
-    expect(component.toggleVisible).toBeTruthy();
-    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 700 });
-    component.onResize();
-    expect(component.toggleVisible).toBeFalsy();
   });
 
   it('should toggle card view', () => {
@@ -137,7 +105,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should handleIndustryChange', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry')
+    const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry');
     component.handleIndustryChange(IndustryType.E);
     expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(IndustryType.E);
   });
@@ -160,6 +128,74 @@ describe('PurchaseListDetailsComponent', () => {
   it('should return industrySecondBtn', () => {
     component.selectedIndustry = IndustryType.E;
     expect(component.industrySecondBtn).toEqual(IndustryType.P);
+  });
+
+  describe('handleChildFiltersUpdateFailure', () => {
+    beforeEach(() => {
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: true },
+        { id: FilterType.Material, items: [], loading: true },
+      ] as CheckboxDropdownConfig[];
+    });
+
+    it('should set showSpinner to false', () => {
+      component.showSpinner = true;
+
+      component.handleChildFiltersUpdateFailure();
+
+      expect(component.showSpinner).toBe(false);
+    });
+
+    it('should set loading to false for all dropdown buttons', () => {
+      component.handleChildFiltersUpdateFailure();
+
+      component.dropdownButtons.forEach((button) => {
+        expect(button.loading).toBe(false);
+      });
+    });
+
+    it('should handle an empty dropdownButtons array gracefully', () => {
+      component.dropdownButtons = [];
+
+      component.handleChildFiltersUpdateFailure();
+
+      expect(component.showSpinner).toBe(false);
+      expect(component.dropdownButtons.length).toBe(0);
+    });
+  });
+
+  describe('handleChildFiltersUpdateFailure', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: true },
+        { id: FilterType.Material, items: [], loading: true },
+      ] as CheckboxDropdownConfig[];
+    });
+    it('should call toggleDropdownOptions with correct arguments', () => {
+      jest.spyOn(mockProjectsFacade, 'toggleDropdownOptions');
+
+      component.handleDropdownToggle(true, FilterType.Material);
+      expect(mockProjectsFacade.toggleDropdownOptions).toHaveBeenCalledWith(true, FilterType.Material);
+    });
+
+    it('should update dropdownOpen property when dropdownId is found', () => {
+      jest.spyOn(component, 'changeDropdownOpen');
+
+      component.changeDropdownOpen(true, FilterType.Commodity);
+      expect(component.dropdownButtons.find((item) => item.id === FilterType.Commodity)?.dropdownOpen).toBe(true);
+    });
+
+    it('should not update dropdownOpen if dropdownId is not found', () => {
+      jest.spyOn(component, 'changeDropdownOpen');
+
+      component.changeDropdownOpen(true, FilterType.ItemType);
+
+      expect(component.dropdownButtons.every((item) => !item.dropdownOpen)).toBe(true);
+    });
   });
 
   describe('setIndustry', () => {
@@ -197,29 +233,11 @@ describe('PurchaseListDetailsComponent', () => {
     });
   });
 
-  describe('handleFilterButtonClick', () => {
-    it('should toggle button active state and update productsVisible to false when some buttons are active', () => {
-      const loadProductsSpy = jest.spyOn(component, 'loadProducts');
-      const button: FacetsItem = {
-        count: 2,
-        name: 'Wire, Cord & Cable',
-        value: 'Wire, Cord & Cable',
-        id: 0,
-        active: false,
-      };
-
-      component.handleFilterButtonClick(button);
-
-      expect(projectsFacadeStub.setCommodityActive).toHaveBeenCalledWith(button.value, !button.active);
-      expect(loadProductsSpy).toHaveBeenCalled();
-    });
-  });
-
   it('should update productsLength when getProductsItemsLength$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const length = 5;
 
-    projectsFacade.getProductsItemsLength$ = of(length)
+    projectsFacade.getProductsItemsLength$ = of(length);
     component.ngOnInit();
     tick();
 
@@ -228,7 +246,7 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
+    jest.spyOn(component, 'updateChildFilters');
     projectsFacade.isLoadProductsLoadStarted$ = of(true) as any;
     component.ngOnInit();
     tick();
@@ -236,9 +254,9 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.showSpinner).toBeTruthy();
   }));
 
-  it('should set showSpinner to true when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
+  it('should set showSpinner to false when isLoadProductsLoadStarted$ emits', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
+    jest.spyOn(component, 'updateChildFilters');
     projectsFacade.isLoadProductsSuccess$ = of(true) as any;
     component.ngOnInit();
     tick();
@@ -266,16 +284,6 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.showSpinner).toBeFalsy();
   }));
 
-  it('should set materialDropdown and sizeDropdown when dropdownButtons$ emits', fakeAsync(() => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.dropdownButtons$ = of(PURCHASE_LIST_DROPDOWN_BUTTONS) as any;
-    component.ngOnInit();
-    tick();
-
-    expect(component.materialDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[0]);
-    expect(component.sizeDropdown).toEqual(PURCHASE_LIST_DROPDOWN_BUTTONS[1]);
-  }));
-
   it('should update searchText when searchText$ emits a value', fakeAsync(() => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const searchText = 'test';
@@ -296,7 +304,6 @@ describe('PurchaseListDetailsComponent', () => {
     expect((component as any).selectedSortOrder).toEqual(sortOrder);
   }));
 
-
   it('should call changeSelectedSortOrder and loadProducts when sortDirectionChanged is called', () => {
     const sortOrder: SortOrder = SortOrder.ASC;
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -309,7 +316,7 @@ describe('PurchaseListDetailsComponent', () => {
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
-  it('should call applyDropdownFilter and loadProducts when handledDropdownBtnClick is called', () => {
+  it('should call applyDropdownFilter and loadProducts when handleDropdownBtnClick is called', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const applyDropdownFilterSpy = jest.spyOn(projectsFacade, 'applyDropdownFilter');
     const loadProductsSpy = jest.spyOn(component, 'loadProducts');
@@ -321,9 +328,9 @@ describe('PurchaseListDetailsComponent', () => {
       active: false,
     };
 
-    component.handledDropdownBtnClick(facetsItem, 'dropdownId');
+    component.handleDropdownBtnClick([facetsItem], FilterType.Commodity);
 
-    expect(applyDropdownFilterSpy).toHaveBeenCalledWith(facetsItem, 'dropdownId');
+    expect(applyDropdownFilterSpy).toHaveBeenCalledWith([facetsItem], FilterType.Commodity);
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
@@ -371,72 +378,322 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.sortSecondBtnTxt).toEqual('Descending Text');
   });
 
-  it('should configure grid for card view on mobile', () => {
-    const mobileWidth = DeviceWidth.cardViewMobileMaxWidth - 1;
-    Object.defineProperty(window, 'innerWidth', { value: mobileWidth, writable: true });
+  describe('subscribeToProducts', () => {
+    beforeEach(() => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.allProducts$ = of({
+        items: [
+          { id: 1, name: 'Product 1' },
+          { id: 2, name: 'Product 2' },
+        ],
+        totalItems: 2,
+      } as any);
+    });
 
-    component.setProductsGridConfig();
+    it('should update productsGrid and items when subscribeToProducts is called', () => {
+      component.subscribeToProducts();
 
-    expect(component['productsGrid'].config.itemHeight).toEqual(312);
-    expect(component['productsGrid'].config.itemWidth).toEqual(mobileWidth - 48);
-    expect(component['productsGrid'].columns).toEqual(1);
-    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(162);
-    expect(component['productsGrid'].mobileView).toBe(true);
+      expect(component.items).toEqual([
+        { id: 1, name: 'Product 1' },
+        { id: 2, name: 'Product 2' },
+      ]);
+
+      expect(component['items']).toEqual([
+        { id: 1, name: 'Product 1' },
+        { id: 2, name: 'Product 2' },
+      ]);
+    });
   });
 
-  it('should configure grid for card view on desktop', () => {
-    const desktopWidth = 1200;
-    Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
-    component['cardView'] = true;
+  describe('clearAllFilters', () => {
+    it('should clear selected filters ', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-    component.setProductsGridConfig();
+      jest.spyOn(projectsFacade, 'clearAllFilters');
+      jest.spyOn(component, 'loadProducts');
 
-    expect(component['productsGrid'].config.itemHeight).toEqual(336);
-    expect(component['productsGrid'].config.itemWidth).toEqual(235);
-    expect(component['productsGrid'].columns).toEqual(4); // Based on the width
-    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(185);
-    expect(component['productsGrid'].mobileView).toBe(false);
+      component.clearAllFilters();
+
+      expect(projectsFacade.clearAllFilters).toHaveBeenCalled();
+      expect(component.loadProducts).toHaveBeenCalled();
+    });
   });
 
-  it('should configure grid for list view on desktop', () => {
-    const desktopWidth = 1200;
-    Object.defineProperty(window, 'innerWidth', { value: desktopWidth, writable: true });
-    component['cardView'] = false;
+  describe('subscribeOnDropdowns', () => {
+    it('should update dropdownButtons and visibility of the clear filters button', () => {
+      const dropdownButtonsMock = [{ active: true }];
+      const dropdownButtonsMock1 = [{ active: false }];
+      const getFacetsCommodity$ = new Subject<any>();
+      const getFacetsMaterial$ = new Subject<any>();
+      const getFacetsSize$ = new Subject<any>();
+      const getFacetsManufacturer$ = new Subject<any>();
+      const getFacetsItemType$ = new Subject<any>();
+      projectsFacadeStub.getFacetsCommodity$ = getFacetsCommodity$.asObservable();
+      projectsFacadeStub.getFacetsMaterial$ = getFacetsMaterial$.asObservable();
+      projectsFacadeStub.getFacetsSize$ = getFacetsSize$.asObservable();
+      projectsFacadeStub.getFacetsManufacturer$ = getFacetsManufacturer$.asObservable();
+      projectsFacadeStub.getFacetsItemType$ = getFacetsItemType$.asObservable();
+      component.subscribeOnDropdowns();
+      getFacetsCommodity$.next(dropdownButtonsMock);
+      getFacetsMaterial$.next(dropdownButtonsMock1);
+      getFacetsSize$.next(dropdownButtonsMock);
+      getFacetsManufacturer$.next(dropdownButtonsMock1);
+      getFacetsItemType$.next(dropdownButtonsMock);
 
-    component.setProductsGridConfig();
+      expect(component.dropdownButtons).toEqual([
+        {
+          text: Property.CAT,
+          id: FilterType.Commodity,
+          items: [{ active: true }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: Property.M,
+          id: FilterType.Material,
+          items: [{ active: false }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: Property.S,
+          id: FilterType.Size,
+          items: [{ active: true }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: Property.MAN,
+          id: FilterType.Manufacturer,
+          items: [{ active: false }],
+          dropdownOpen: false,
+          loading: false,
+        },
+        {
+          text: 'Item Type',
+          id: FilterType.ItemType,
+          items: [{ active: true }],
+          dropdownOpen: false,
+          loading: false,
+        },
+      ]);
+      expect(component.isClearFiltersButtonVisible).toBe(true);
+    });
 
-    expect(component['productsGrid'].config.itemHeight).toEqual(116);
-    expect(component['productsGrid'].config.itemWidth).toEqual(1024 - 38);
-    expect(component['productsGrid'].columns).toEqual(1);
-    expect(component['productsGrid'].cardImageWrapperHeight).toEqual(0);
-    expect(component['productsGrid'].mobileView).toBe(false);
+    it('should update the filterState on getFilterState$ emission', () => {
+      const filterStateMock = { type: 'SomeFilterType', shouldUpdate: true };
+      const getFilterState$ = new Subject<any>();
+      projectsFacadeStub.getFilterState$ = getFilterState$.asObservable();
+      component.subscribeOnDropdowns();
+      getFilterState$.next(filterStateMock);
+
+      expect(component['filterState']).toEqual(filterStateMock);
+    });
   });
 
-  it('should reset scrollEnd$ and resize$ and call recalculateGrid when both emit true', () => {
-    const recalculateGridSpy = jest.spyOn(component, 'recalculateGrid');
+  describe('updateChildFilters', () => {
+    beforeEach(() => {
+      component.dropdownButtons = [
+        { id: FilterType.Commodity, items: [], loading: false },
+        { id: FilterType.Material, items: [], loading: false },
+        { id: FilterType.Size, items: [], loading: false },
+      ] as CheckboxDropdownConfig[];
 
-    component['scrollEnd$'].next(true);
-    component['resize$'].next(true);
+      component['filterState'] = [
+        { type: FilterType.Commodity, shouldUpdate: true },
+        { type: FilterType.Material, shouldUpdate: false },
+        { type: FilterType.Size, shouldUpdate: true },
+      ] as FilterItemState[];
 
-    component.subscribeOnScrollAndResize();
+      component.searchText = 'test search';
+      component.paginationDetails.pageNumber = 1;
+      jest.spyOn(projectsFacadeStub, 'updateChildFilters');
+    });
 
-    component['scrollEnd$'].next(true);
-    component['resize$'].next(true);
+    it('should update loading states and call updateChildFilters for valid filters', () => {
+      component.paginationDetails.pageNumber = 1;
+      component.paginationDetails.pageSize = 100;
 
-    expect(recalculateGridSpy).toHaveBeenCalled();
+      component.updateChildFilters();
+
+      expect(component.dropdownButtons.find((button) => button.id === FilterType.Commodity)?.loading).toBe(true);
+
+      expect(component.dropdownButtons.find((button) => button.id === FilterType.Size)?.loading).toBe(true);
+
+      expect(component.dropdownButtons.find((button) => button.id === FilterType.Material)?.loading).toBe(false);
+
+      expect(projectsFacadeStub.updateChildFilters).toHaveBeenCalledWith(
+        FilterType.Commodity,
+        [],
+        'test search',
+        100,
+        1
+      );
+
+      expect(projectsFacadeStub.updateChildFilters).toHaveBeenCalledWith(
+        FilterType.Size,
+        [FilterType.Commodity, FilterType.Material],
+        'test search',
+        100,
+        1
+      );
+
+      expect(projectsFacadeStub.updateChildFilters).not.toHaveBeenCalledWith(
+        FilterType.Material,
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+        expect.anything()
+      );
+    });
   });
 
-  it('should not call recalculateGrid if one subject emits false', () => {
-    const recalculateGridSpy = jest.spyOn(component, 'recalculateGrid');
+  describe('onPageChange', () => {
+    let mockProjectsFacade;
 
-    component['scrollEnd$'].next(false);
-    component['resize$'].next(true);
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-    component.subscribeOnScrollAndResize();
+      component.paginationDetails = { pageNumber: 1, pageSize: 10, totalPages: 2, totalItems: 20 };
+      component.searchText = 'test';
+    });
 
-    component['scrollEnd$'].next(false);
-    component['resize$'].next(true);
+    it('should update pageNumber and call loadProducts with correct arguments on page change', () => {
+      jest.spyOn(mockProjectsFacade, 'loadProducts');
+      const event = { detail: 2 } as CustomEvent;
 
-    expect(recalculateGridSpy).not.toHaveBeenCalled();
+      component.onPageChange(event);
+
+      expect(component.paginationDetails.pageNumber).toBe(2);
+      expect(mockProjectsFacade.loadProducts).toHaveBeenCalledWith(SearchLoadTypes.Next, 'test', 10, 2);
+    });
+  });
+
+  describe('isPaginationVisible and getMaxHeight', () => {
+    beforeEach(() => {
+      component.paginationDetails = { pageNumber: 1, pageSize: 10, totalPages: 2, totalItems: 20 };
+    });
+
+    describe('isPaginationVisible', () => {
+      it('should return true if items exist and totalItems is greater than items length', () => {
+        component.items = [
+          { id: '1', productName: 'Product 1' },
+          { id: '2', productName: 'Product 2' },
+        ];
+        component.paginationDetails.totalItems = 10;
+
+        expect(component.isPaginationVisible).toBe(true);
+      });
+
+      it('should return false if totalItems is less than or equal to items length', () => {
+        component.items = [
+          { id: '1', productName: 'Product 1' },
+          { id: '2', productName: 'Product 2' },
+        ];
+
+        component.paginationDetails.totalItems = 2;
+
+        expect(component.isPaginationVisible).toBe(false);
+      });
+    });
+
+    describe('getMaxHeight', () => {
+      it('should return correct height when pagination is visible', () => {
+        jest.spyOn(component, 'isPaginationVisible', 'get').mockReturnValue(true);
+
+        expect(component.getMaxHeight).toBe('calc(100dvh - 330px)');
+      });
+
+      it('should return correct height when pagination is not visible', () => {
+        jest.spyOn(component, 'isPaginationVisible', 'get').mockReturnValue(false);
+
+        expect(component.getMaxHeight).toBe('calc(100dvh - 285px)');
+      });
+    });
+  });
+
+  describe('handleChildFiltersUpdateFailure', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      jest.spyOn(component, 'handleChildFiltersUpdateFailure');
+    });
+
+    it('should call handleChildFiltersUpdateFailure when isUpdateChildFiltersFailure$ emits', () => {
+      mockProjectsFacade.isUpdateChildFiltersFailure$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.handleChildFiltersUpdateFailure).toHaveBeenCalled();
+    });
+
+    it('should call handleChildFiltersUpdateFailure when isUpdateChildFiltersEmptyResponse$ emits', () => {
+      mockProjectsFacade.isUpdateChildFiltersEmptyResponse$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.handleChildFiltersUpdateFailure).toHaveBeenCalled();
+    });
+  });
+
+  describe('allProductsTotalPages$', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should update totalPages when allProductsTotalPages$ emits a valid value', () => {
+      const totalPages = 5;
+      const allProductsTotalPages$ = new Subject();
+      mockProjectsFacade.allProductsTotalPages$ = allProductsTotalPages$.asObservable();
+
+      component.ngOnInit();
+
+      allProductsTotalPages$.next(totalPages);
+
+      expect(component.totalPages).toBe(totalPages);
+    });
+
+    it('should not update totalPages if allProductsTotalPages$ emits undefined or null', () => {
+      mockProjectsFacade.allProductsTotalPages$ = of(undefined);
+      component.ngOnInit();
+
+      expect(component.totalPages).toBeUndefined();
+
+      mockProjectsFacade.allProductsTotalPages$ = of(null);
+      expect(component.totalPages).toBeUndefined();
+    });
+  });
+
+  describe('selectedList$', () => {
+    let mockProjectsFacade;
+
+    beforeEach(() => {
+      mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should set selectedList on selectedList$ emit', () => {
+      const mockPurchaseLists: PurchaseList[] = [
+        {
+          id: '1',
+          name: 'Office Supplies',
+          updatedAt: '2024-07-25T10:00:00Z',
+          ownerName: 'Alice Johnson',
+          itemCount: 15,
+          description: 'A collection of office supplies including pens, notepads, and staplers.',
+        },
+      ];
+
+      const selectedList$ = new Subject();
+      mockProjectsFacade.selectedList$ = selectedList$.asObservable();
+      component.ngOnInit();
+
+      selectedList$.next(mockPurchaseLists);
+
+      expect(component.selectedList).toBe(mockPurchaseLists);
+    });
   });
 });

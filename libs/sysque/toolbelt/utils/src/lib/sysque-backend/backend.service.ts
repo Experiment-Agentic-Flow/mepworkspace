@@ -193,9 +193,6 @@ export class BackendService {
   }
 
   // Right click menu logic
-  public downloadFitting(itemId: string): Observable<boolean> {
-    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId]));
-  }
 
   public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.SetRemoveDefaultFitting, [

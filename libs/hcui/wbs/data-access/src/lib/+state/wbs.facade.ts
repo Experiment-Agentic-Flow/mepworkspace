@@ -11,6 +11,7 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsRegion } from '../models/wbsRegion';
 import { cloneDeep } from 'lodash';
 import { Actions, ofType } from '@ngrx/effects';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,7 @@ export class WbsFacade {
   allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
+  wbsNodes= toSignal(this.wbsNodes$);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
@@ -27,7 +29,7 @@ export class WbsFacade {
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
-  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
+  allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);  
 
   tagCreatedSuccess$ = this.actions$.pipe(
     ofType(WbsActions.bulkUpdateNodesSuccess),

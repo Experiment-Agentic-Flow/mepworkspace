@@ -13,8 +13,6 @@ export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-ta
 export * from './lib/detached-graphical-takeoff.module';
 export * from './lib/services/canvas-callback.handler';
 export * from './lib/services/drawing-canvas-snackbar-service';
-export * from './lib/services/export.service';
-export * from './lib/services/linked-view.service';
 export * from './lib/services/tool-hotkey.service';
 export * from './lib/services/tools.provider';
 export * from './lib/shared-estimating-graphical-takeoff-feature.module';

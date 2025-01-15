@@ -8,7 +8,6 @@ import {
   FabricLineHighlighterLineAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
@@ -69,7 +68,9 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.push(line);
     this.canvas.add(line);
 
-    ActiveRun.run = this.objectsToSave;
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
+
     this.canvas.requestRenderAll();
   }
 

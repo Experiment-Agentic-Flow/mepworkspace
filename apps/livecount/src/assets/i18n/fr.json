@@ -31,7 +31,9 @@
   "error": {
     "errorPageTitle": "Oops! Quelque chose s'est mal passé.",
     "errorPageCardMessage": "Il y a eu une erreur avec votre session. Veuillez vous déconnecter et vous connecter à nouveau pour continuer votre estimation. Nous sommes vraiment désolés pour l'inconvénient!",
-    "errorPageButtonText": "Se déconnecter"
+    "errorPageButtonText": "Se déconnecter",
+    "setJobErrorTitle": "Le travail ne peut pas être ouvert",
+    "setJobErrorMessage": "Il se peut que ce travail n'existe pas dans LiveCount ou que vous n'ayez pas l'autorisation d'ouvrir ce travail. Veuillez créer un nouveau devis lié à LiveCount ou contacter l'estimateur qui a créé le travail pour vous donner accès. Nous sommes vraiment désolés pour la gêne occasionnée !"
   },
   "menu": {
     "takeoff": "Décoller"
@@ -240,7 +242,12 @@
     "beAwareOnlyProjectsSharedAreVisible": "Veuillez noter que seuls les projets que vous avez créés vous-même ou ceux partagés avec vous seront visibles.",
     "cancel": "Annuler",
     "selectProject": "Sélectionnez le projet",
-    "searchTextForExistingProjects": "Recherche"
+    "searchTextForExistingProjects": "Recherche",
+    "projectUnavailable": {
+      "title": "Projet indisponible",
+      "message": "Le projet pour ce travail n'est plus disponible car il a été supprimé dans Trimble Connect.<br><br> Vous pouvez <b>déplacer ce travail vers un autre projet</b> en éditant le travail.",
+      "okButtonMessage": "OK, je comprends"
+    }
   },
   "calendar": {
     "today": "Aujourd'hui"

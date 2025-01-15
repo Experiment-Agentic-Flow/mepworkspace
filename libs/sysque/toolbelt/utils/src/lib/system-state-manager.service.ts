@@ -57,6 +57,7 @@ export class SystemStateManager {
   public fromAddFittingModeToDockedMode(): void {
     const state = this.sysqueStateService.getElectricalState();
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.AddFittingsKey, false);
   }
 
   public fromAddFittingModeToManageMode(): void {

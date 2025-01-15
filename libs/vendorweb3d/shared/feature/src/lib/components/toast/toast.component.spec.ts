@@ -15,6 +15,24 @@ describe('ToastComponent', () => {
     component = fixture.componentInstance;
   });
 
+  describe('ngOnInit', () => {
+    jest.useFakeTimers();
+
+    it('should emit showToastNotificationChange(false) after 6 seconds', () => {
+      const spy = jest.spyOn(component.showToastNotificationChange, 'emit');
+
+      component.ngOnInit();
+
+      jest.advanceTimersByTime(6000);
+
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+  });
+
   it('should create the component', () => {
     expect(component).toBeTruthy();
   });

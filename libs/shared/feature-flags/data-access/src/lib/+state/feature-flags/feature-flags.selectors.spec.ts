@@ -41,27 +41,26 @@ describe('Feature Flags Selectors', () => {
   });
 
   describe('Flags Data', () => {
-    using
-      .cases([true, false], [false, true], [true, true])
-      .it(
-        "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
-        (flagsLoaded, flagsByGroupLoaded) => {
-          let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
-          testFeatureFlagData.IndirectLabor = true;
-          storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
-          storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = flagsLoaded;
-          storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
-          const expectedFeatureFlagData = testFeatureFlagData;
+    [
+      [true, false],
+      [false, true],
+      [true, true],
+    ].forEach(([flagsLoaded, flagsByGroupLoaded]) => {
+      it(`getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' is ${flagsLoaded} or 'flagsByGroupLoaded' is ${flagsByGroupLoaded}`, () => {
+        let testFeatureFlagData = { ...FeatureFlagsData.initialFeatureData };
+        storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+        storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = flagsLoaded;
+        storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
+        const expectedFeatureFlagData = testFeatureFlagData;
 
-          const result = featureFlagsQuery.getFlagsData(storeState);
+        const result = featureFlagsQuery.getFlagsData(storeState);
 
-          expect(result).toEqual(expectedFeatureFlagData);
-        }
-      );
+        expect(result).toEqual(expectedFeatureFlagData);
+      });
+    });
 
     it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
       let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
-      testFeatureFlagData.IndirectLabor = true;
       storeState[FEATURE_FLAGS_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
       storeState[FEATURE_FLAGS_FEATURE_KEY].flagsLoaded = false;
       storeState[FEATURE_FLAGS_FEATURE_KEY].flagsByGroupLoaded = false;

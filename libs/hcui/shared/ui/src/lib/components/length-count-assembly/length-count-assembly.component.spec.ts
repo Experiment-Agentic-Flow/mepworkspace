@@ -75,11 +75,11 @@ describe('LengthCountAssemblyComponent', () => {
 
   it('should show a translated range validation error message when length entered is not in range', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('sharedUi.lengthCountAssembly.lengthValidationRangeMessage', undefined, 'en')
-      .and.returnValue('translated-lengthValidationRangeMessage');
+    translocoService.translate = jest.fn().mockName
+      ('translate')
+      .mockReturnValue('')
+      .mockImplementation((arg) =>'sharedUi.lengthCountAssembly.lengthValidationRangeMessage')
+      .mockReturnValue('translated-lengthValidationRangeMessage');
 
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
@@ -94,7 +94,7 @@ describe('LengthCountAssemblyComponent', () => {
 
     const lengthErrorDiv = fixture.debugElement.query(By.css('#lengthValidationError')).nativeElement as HTMLElement;
 
-    expect(lengthErrorDiv.innerText).toContain('translated-lengthValidationRangeMessage');
+    expect(lengthErrorDiv.innerHTML).toContain('translated-lengthValidationRangeMessage');
   });
 
   it('count field should have errors when the value is greater than 999999999999999', () => {
@@ -121,11 +121,11 @@ describe('LengthCountAssemblyComponent', () => {
 
   it('should show a translated range validation error message when count entered is not in range', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('sharedUi.lengthCountAssembly.countValidationRangeMessage', undefined, 'en')
-      .and.returnValue('translated-countValidationRangeMessage');
+    translocoService.translate = jest.fn().mockName
+      ('translate')
+      .mockReturnValue('')
+      .mockImplementation((arg) => 'sharedUi.lengthCountAssembly.countValidationRangeMessage')
+      .mockReturnValue('translated-countValidationRangeMessage');
     const fixture = TestBed.createComponent(LengthCountAssemblyComponent);
     const component = fixture.componentInstance;
     component.isWithCountItems = true;
@@ -136,7 +136,7 @@ describe('LengthCountAssemblyComponent', () => {
 
     const countErrorDiv = fixture.debugElement.query(By.css('#countValidationError')).nativeElement as HTMLElement;
 
-    expect(countErrorDiv.innerText).toContain('translated-countValidationRangeMessage');
+    expect(countErrorDiv.innerHTML).toContain('translated-countValidationRangeMessage');
   });
 
   it('should return undefined if the form does not have a length key', () => {
@@ -180,7 +180,7 @@ describe('LengthCountAssemblyComponent', () => {
       fixture.detectChanges();
 
       const valueChangedArgs = { value: null, previousValue: 123 };
-      component.count.setValue = jasmine.createSpy('setValue');
+      component.count.setValue = jest.fn().mockName('setValue');
       component.onCountValueChanged(valueChangedArgs);
 
       expect(component.count.setValue).toHaveBeenCalledWith(undefined);
@@ -207,7 +207,7 @@ describe('LengthCountAssemblyComponent', () => {
         value: 123,
         event: {}, // Set when value change is due to user event
       };
-      const countEditedSpy = spyOn(component.countEdited, 'emit');
+      const countEditedSpy = jest.spyOn(component.countEdited, 'emit');
 
       component.onCountValueChanged(valueChangedArgs);
       expect(countEditedSpy).toHaveBeenCalledWith(123);
@@ -221,8 +221,8 @@ describe('LengthCountAssemblyComponent', () => {
       component.assemblyType = AssemblyType.Count;
       fixture.detectChanges();
 
-      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
-      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      const spyCountField = jest.spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = jest.spyOn(component.lengthCountForm.get('length'), 'reset');
       component.resetForm();
 
       expect(spyCountField).toHaveBeenCalled();
@@ -239,8 +239,8 @@ describe('LengthCountAssemblyComponent', () => {
       component.assemblyType = AssemblyType.Length;
       fixture.detectChanges();
 
-      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
-      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      const spyCountField = jest.spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = jest.spyOn(component.lengthCountForm.get('length'), 'reset');
       component.resetForm();
 
       expect(spyCountField).not.toHaveBeenCalled();
@@ -257,8 +257,8 @@ describe('LengthCountAssemblyComponent', () => {
       component.assemblyType = AssemblyType.LengthAndCount;
       fixture.detectChanges();
 
-      const spyCountField = spyOn(component.lengthCountForm.get('count'), 'reset');
-      const spyLengthField = spyOn(component.lengthCountForm.get('length'), 'reset');
+      const spyCountField = jest.spyOn(component.lengthCountForm.get('count'), 'reset');
+      const spyLengthField = jest.spyOn(component.lengthCountForm.get('length'), 'reset');
       component.resetForm();
 
       expect(spyCountField).toHaveBeenCalled();
@@ -276,7 +276,7 @@ describe('LengthCountAssemblyComponent', () => {
         value: 0,
         event: null,
       };
-      const countEditedSpy = spyOn(component.countEdited, 'emit');
+      const countEditedSpy = jest.spyOn(component.countEdited, 'emit');
 
       component.onCountValueChanged(valueChangedArgs);
       expect(countEditedSpy).toHaveBeenCalledWith(0);
@@ -287,7 +287,7 @@ describe('LengthCountAssemblyComponent', () => {
        const component = fixture.componentInstance;
        fixture.detectChanges();
        const valueChangedArgs = { value: 0 };
-       component.count.setValue = jasmine.createSpy('setValue');
+       component.count.setValue = jest.fn().mockName('setValue');
        component.onCountValueChanged(valueChangedArgs);
 
        expect(component.count.setValue).toHaveBeenCalledWith(undefined);
@@ -301,7 +301,7 @@ describe('LengthCountAssemblyComponent', () => {
       fixture.detectChanges();
 
       const valueChangedArgs = { value: null, previousValue: 123 };
-      component.length.setValue = jasmine.createSpy('setValue');
+      component.length.setValue = jest.fn().mockName('setValue');
       component.onLengthValueChanged(valueChangedArgs);
 
       expect(component.length.setValue).toHaveBeenCalledWith(undefined);
@@ -328,7 +328,7 @@ describe('LengthCountAssemblyComponent', () => {
         value: 123,
         event: {}, // Set when value change is due to user event
       };
-      const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
+      const lengthEditedSpy = jest.spyOn(component.lengthEdited, 'emit');
       component.onLengthValueChanged(valueChangedArgs);
       expect(lengthEditedSpy).toHaveBeenCalledWith(123);
     });
@@ -342,7 +342,7 @@ describe('LengthCountAssemblyComponent', () => {
         value: 0,
         event: null,
       };
-      const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
+      const lengthEditedSpy = jest.spyOn(component.lengthEdited, 'emit');
       component.onLengthValueChanged(valueChangedArgs);
       expect(lengthEditedSpy).toHaveBeenCalledWith(0);
     });
@@ -352,7 +352,7 @@ describe('LengthCountAssemblyComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const valueChangedArgs = { value: 0 };
-      component.length.setValue = jasmine.createSpy('setValue');
+      component.length.setValue = jest.fn().mockName('setValue');
       component.onLengthValueChanged(valueChangedArgs);
 
       expect(component.length.setValue).toHaveBeenCalledWith(undefined);
@@ -374,8 +374,8 @@ describe('LengthCountAssemblyComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const spyClearEvent = spyOn(component.quantitiesCleared, 'emit');
-    const spyResetEvent = spyOn(component, 'resetForm').and.callThrough();
+    const spyClearEvent = jest.spyOn(component.quantitiesCleared, 'emit');
+    const spyResetEvent = jest.spyOn(component, 'resetForm');
     component.onClearButtonClicked();
 
     expect(spyResetEvent).toHaveBeenCalled();
@@ -468,7 +468,7 @@ describe('LengthCountAssemblyComponent', () => {
           isFirstChange: () => false,
         },
       };
-      const lengthEditedSpy = spyOn(component.lengthEdited, 'emit');
+      const lengthEditedSpy = jest.spyOn(component.lengthEdited, 'emit');
 
       component.ngOnChanges(newChanges);
 
@@ -493,7 +493,7 @@ describe('LengthCountAssemblyComponent', () => {
           isFirstChange: () => false,
         },
       };
-      const countEditedSpy = spyOn(component.countEdited, 'emit');
+      const countEditedSpy = jest.spyOn(component.countEdited, 'emit');
 
       component.ngOnChanges(newChanges);
 

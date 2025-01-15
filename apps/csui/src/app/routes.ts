@@ -18,7 +18,6 @@ import {
 } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
 

@@ -10,9 +10,9 @@ import {
   AnnotationMergeProcessor,
   AnnotationSplitProcessor,
   CanvasManager,
+  ContextEventsProcessor,
   ContextInfo,
   ContextProcessor,
-  CursorEventsProcessor,
   KeyboardEventsHandler,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -22,13 +22,12 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/clipboard/annotation.clipboard';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CanvasContextMenuComponent', () => {
   let component: CanvasContextMenuComponent;
@@ -37,18 +36,17 @@ describe('CanvasContextMenuComponent', () => {
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
 
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
-  let annotationsApi: AnnotationsApi;
-  let annotationClipboard: AnnotationClipboard;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationMergeProcessor: AnnotationMergeProcessor;
+  let annotationsApi: AnnotationsApi;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let canvasManager: CanvasManager;
+  let contextEventsProcessor: ContextEventsProcessor;
   let contextProcessor: ContextProcessor;
-  let cursorProcessor: CursorEventsProcessor;
-  let keyboardEventsHandler: KeyboardEventsHandler;
-  let stateService: StateService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let drawingsApi: DrawingsApi;
-  let annotationMergeProcessor: AnnotationMergeProcessor;
+  let keyboardEventsHandler: KeyboardEventsHandler;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
     stateService = {
@@ -66,20 +64,18 @@ describe('CanvasContextMenuComponent', () => {
       setOrderAndSaveAnnotationGroups: jest.fn(),
     });
 
-    annotationClipboard = MockService(AnnotationClipboard);
-    spyOnAllFunctions(annotationClipboard);
-
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    contextEventsProcessor = MockService(ContextEventsProcessor);
+    spyOnAllFunctions(contextEventsProcessor);
+
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
-
-    cursorProcessor = MockService(CursorEventsProcessor);
-    spyOnAllFunctions(cursorProcessor);
+    jest.spyOn(contextProcessor, 'canCopy').mockReturnValue({ visible: false, disabled: false });
 
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
@@ -119,18 +115,17 @@ describe('CanvasContextMenuComponent', () => {
       ],
       providers: [
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
-        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: ContextEventsProcessor, useValue: contextEventsProcessor },
         { provide: ContextProcessor, useValue: contextProcessor },
-        { provide: CursorEventsProcessor, useValue: cursorProcessor },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
-        { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
       ],
     }).compileComponents();
   });
@@ -152,7 +147,7 @@ describe('CanvasContextMenuComponent', () => {
     it('should show nothing if e is falsy', () => {
       createComponent().onShowing(null);
 
-      expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
+      expect(contextEventsProcessor.onContextMenu).not.toHaveBeenCalled();
     });
 
     let e;
@@ -163,7 +158,7 @@ describe('CanvasContextMenuComponent', () => {
     it('should show nothing if jQEvent is falsy', () => {
       createComponent().onShowing(e);
 
-      expect(cursorProcessor.onContextMenu).not.toHaveBeenCalled();
+      expect(contextEventsProcessor.onContextMenu).not.toHaveBeenCalled();
       expect(e.cancel).not.toBe(true);
     });
 
@@ -175,7 +170,7 @@ describe('CanvasContextMenuComponent', () => {
       it('should show nothing if contextInfo is falsy', () => {
         createComponent().onShowing(e);
 
-        expect(cursorProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
+        expect(contextEventsProcessor.onContextMenu).toHaveBeenCalledWith(e.jQEvent);
         expect(component.items.length).toBe(0);
       });
 
@@ -183,7 +178,7 @@ describe('CanvasContextMenuComponent', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
           contextInfo = { objects: [{ id: 'test' }] } as ContextInfo;
-          (cursorProcessor.onContextMenu as any).mockReturnValue(contextInfo);
+          (contextEventsProcessor.onContextMenu as any).mockReturnValue(contextInfo);
         });
 
         describe('undoInRunMenuItem', () => {
@@ -419,9 +414,9 @@ describe('CanvasContextMenuComponent', () => {
 
         describe('activeDrawingScale$', () => {
           it('should return isIsometric as true when scale type is NoScale ', () => {
-            jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-              of({ scaleType: ScaleType.NoScale } as Scale)
-            );
+            jest
+              .spyOn(drawingsApi, 'activeDrawingScale$', 'get')
+              .mockReturnValue(of({ scaleType: ScaleType.NoScale } as Scale));
 
             createComponent();
 
@@ -429,9 +424,9 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           it('should return isIsometric as false when scale type is not NoScale', () => {
-            jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
-              of({ scaleType: ScaleType.Imperial } as Scale)
-            );
+            jest
+              .spyOn(drawingsApi, 'activeDrawingScale$', 'get')
+              .mockReturnValue(of({ scaleType: ScaleType.Imperial } as Scale));
 
             createComponent();
             expect(component.isIsometric).toBeFalsy();
@@ -466,12 +461,11 @@ describe('CanvasContextMenuComponent', () => {
           const item = component.items.find((x) => x.id === 'copyMenuItem');
           expect(item).toBeUndefined();
 
-          expect(annotationClipboard.copy).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffFacade.copy).not.toHaveBeenCalled();
         });
 
         it('should show Paste item if is not selected object and exist clipboard', () => {
           (contextProcessor.canPaste as any).mockReturnValue(true);
-          (annotationClipboard.canPaste as any).mockReturnValue(true);
 
           createComponent().onShowing(e);
 
@@ -480,19 +474,18 @@ describe('CanvasContextMenuComponent', () => {
           expect(item.text).toBe('canvas.contextMenu.paste');
 
           item.callback();
-          expect(annotationClipboard.paste).toHaveBeenCalledWith();
+          expect(sharedGraphicalTakeoffFacade.paste).toHaveBeenCalledWith();
         });
 
         it('should not show the "Paste" item if not exist clipboard', () => {
-          (contextProcessor.canPaste as any).mockReturnValue(true);
-          (annotationClipboard.canPaste as any).mockReturnValue(false);
+          (contextProcessor.canPaste as any).mockReturnValue(false);
 
           createComponent().onShowing(e);
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeUndefined();
 
-          expect(annotationClipboard.paste).not.toHaveBeenCalled();
+          expect(sharedGraphicalTakeoffFacade.paste).not.toHaveBeenCalled();
         });
 
         describe('selectedObject', () => {
@@ -827,8 +820,10 @@ describe('CanvasContextMenuComponent', () => {
 
           describe('Copy', () => {
             it('should show the "Copy" item if the selected object can be copy', () => {
-              (contextProcessor.canCopy as jest.Mock).mockReturnValue(true);
-              (annotationClipboard.canCopy as jest.Mock).mockReturnValue(true);
+              jest.spyOn(contextProcessor, 'canCopy').mockReturnValue({
+                visible: true,
+                disabled: false,
+              });
 
               createComponent().onShowing(e);
 
@@ -837,16 +832,16 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.disabled).toBeFalsy();
               expect(item.text).toBe('canvas.contextMenu.copy');
 
-              expect(annotationClipboard.canCopy).toHaveBeenCalled();
-
               item.callback();
-              expect(annotationClipboard.copy).toHaveBeenCalledWith();
+              expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalledWith();
             });
 
             it('should show disabled "Copy" item if selected object can\'t copy', () => {
               (contextProcessor.canAddToRun as jest.Mock).mockReturnValue(true);
-              (contextProcessor.canCopy as jest.Mock).mockReturnValue(true);
-              (annotationClipboard.canCopy as jest.Mock).mockReturnValue(false);
+              jest.spyOn(contextProcessor, 'canCopy').mockReturnValue({
+                visible: true,
+                disabled: true,
+              });
 
               createComponent().onShowing(e);
 
@@ -856,10 +851,8 @@ describe('CanvasContextMenuComponent', () => {
               expect(copyItem.cssStyle).toBeFalsy();
               expect(copyItem.text).toBe('canvas.contextMenu.copy');
 
-              expect(annotationClipboard.canCopy).toHaveBeenCalled();
-
               copyItem.callback();
-              expect(annotationClipboard.copy).toHaveBeenCalledWith();
+              expect(sharedGraphicalTakeoffFacade.copy).toHaveBeenCalledWith();
 
               const addToRunItem = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(addToRunItem).toBeDefined();
@@ -877,7 +870,7 @@ describe('CanvasContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'pasteMenuItem');
               expect(item).toBeUndefined();
 
-              expect(annotationClipboard.paste).not.toHaveBeenCalled();
+              expect(sharedGraphicalTakeoffFacade.paste).not.toHaveBeenCalled();
             });
           });
 

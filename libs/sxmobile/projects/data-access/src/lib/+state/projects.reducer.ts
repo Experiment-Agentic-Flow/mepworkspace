@@ -4,18 +4,16 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   Facets,
   FacetsItem,
+  FilterItemState,
+  FilterType,
   IndustryType,
   Paginated,
   PaginatedProducts,
   PresetList,
-  ProcurementProject,
-  ProductItem,
   PurchaseList,
-  QuantityUom,
-  RequisitionDetails,
-  SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
+import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import * as projectsActions from './projects.actions';
 import { isEqual } from 'lodash';
 
@@ -42,6 +40,7 @@ export interface SxmobileProjectsState {
   purchaseLists: Paginated<PurchaseList>;
   products: PaginatedProducts<ProductItem>;
   facets: Facets;
+  filterState: FilterItemState[];
   presetListsIndustries: string[];
   selectedPresetListsIndustry: IndustryType;
   selectedSortOrder: SortOrder;
@@ -49,15 +48,19 @@ export interface SxmobileProjectsState {
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   selectedProduct: ProductItem;
-  quickLists: {};
   activeMainRoute: string;
-  activeQuickList: string;
-  requisitions: Paginated<RequisitionDetails>;
 }
 
 export interface ProjectsPartialState {
   readonly [PROJECTS_FEATURE_KEY]: SxmobileProjectsState;
 }
+
+const defaultFilterStateItem = {
+  type: null,
+  shouldUpdate: null,
+};
+
+const initialFilterState = Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem }));
 
 export const initialState: SxmobileProjectsState = {
   projectBreadcrumbs: [],
@@ -92,7 +95,6 @@ export const initialState: SxmobileProjectsState = {
   selectedProject: null,
   selectedList: null,
   selectedProduct: null,
-  quickLists: {},
   products: {
     items: [],
     itemCount: null,
@@ -105,20 +107,14 @@ export const initialState: SxmobileProjectsState = {
     commodity: [],
     material: [],
     size: [],
+    manufacturer: [],
+    itemType: [],
   },
-  requisitions: {
-    items: [],
-    itemCount: null,
-    totalPages: null,
-    totalItems: null,
-    pageNumber: null,
-    pageSize: null,
-  },
+  filterState: initialFilterState,
   activeMainRoute: null,
-  activeQuickList: null,
 };
 
-export const mapFacets = (facets: FacetsItem[], active: boolean) =>
+export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
   facets
     ?.filter((item: FacetsItem) => item.name)
     .map((item: FacetsItem, index: number) => ({
@@ -162,14 +158,6 @@ export const projectsReducer = createReducer(
   on(projectsActions.setActiveMainRoute, (state, action) => ({
     ...state,
     activeMainRoute: action.activeMainRoute,
-  })),
-  on(projectsActions.setActiveQuickList, (state, action) => ({
-    ...state,
-    activeQuickList: action.activeQuickList,
-  })),
-  on(projectsActions.resetActiveQuickList, (state) => ({
-    ...state,
-    activeQuickList: initialState.activeQuickList,
   })),
   on(projectsActions.refreshPresetLists, (state) => ({
     ...state,
@@ -224,7 +212,7 @@ export const projectsReducer = createReducer(
   on(projectsActions.setSelectedProject, (state, { project }) => {
     return {
       ...state,
-      selectedProject: project ? { ...state?.selectedProject, ...project } : null,
+      selectedProject: project === null ? null : { ...state?.selectedProject, ...project },
     };
   }),
   on(projectsActions.resetSelectedProject, (state) => ({
@@ -251,27 +239,59 @@ export const projectsReducer = createReducer(
     ...state,
     searchText: initialState.searchText,
   })),
-  on(projectsActions.setCommodityActive, (state, { commodityFilter, active }) => ({
-    ...state,
-    facets: {
-      ...state?.facets,
-      commodity: state?.facets?.commodity.map((item) => (commodityFilter === item.value ? { ...item, active } : item)),
-    },
-  })),
-  on(projectsActions.applyDropdownFilter, (state, { item, dropdownId }) => ({
-    ...state,
-    facets: {
-      ...state.facets,
-      [dropdownId]: state.facets[dropdownId]?.map((facetItem) =>
-        facetItem.value === item.value
-          ? {
-              ...facetItem,
-              active: item.active,
-            }
-          : facetItem
-      ),
-    },
-  })),
+  on(projectsActions.applyDropdownFilter, (state, { items, dropdownId }) => {
+    let filterState = [...state.filterState];
+    const excludeFilter = items?.every((item) => !item.active);
+    const index = filterState.findIndex((item) => item.type === dropdownId);
+
+    // When user select filter option and then deselect it, this filter is no longer a priority, and it is filtered based on selected options in other filters
+    if (excludeFilter && index > -1) {
+      const updatedFilterState = [...initialState.filterState];
+      const tempFilterState = [];
+      filterState.forEach((item, i) => {
+        if (item.type && index !== i) {
+          tempFilterState.push({ ...item, shouldUpdate: true });
+        }
+      });
+      updatedFilterState.forEach((item, i) => {
+        if (tempFilterState[i]) {
+          updatedFilterState[i] = tempFilterState[i];
+        }
+      });
+      filterState = updatedFilterState;
+      return {
+        ...state,
+        facets: {
+          ...state.facets,
+          [dropdownId]: items,
+        },
+        filterState,
+      };
+    }
+
+    // Default behaviour - find available index in filter state to assign the priority for current filter
+    let nextAvailableIndex = filterState.findIndex((item) => item.type === null);
+    if (index === -1) {
+      filterState[nextAvailableIndex] = {
+        ...filterState[nextAvailableIndex],
+        type: dropdownId,
+      };
+    }
+    for (let i = 0; i < filterState.length; i++) {
+      if (filterState[i].type) {
+        const shouldUpdate = index === -1 ? i > nextAvailableIndex : i > index;
+        filterState[i] = { ...filterState[i], shouldUpdate };
+      }
+    }
+    return {
+      ...state,
+      facets: {
+        ...state.facets,
+        [dropdownId]: items,
+      },
+      filterState,
+    };
+  }),
   on(projectsActions.toggleDropdownOptions, (state, { active, dropdownId }) => ({
     ...state,
     facets: {
@@ -286,216 +306,41 @@ export const projectsReducer = createReducer(
     ...state,
     selectedProduct: product,
   })),
-  on(projectsActions.addToQuickList, (state, { projectId, productItem }) => {
-    const updatedQuickLists = state.quickLists;
-    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
-
-    existingList.push({
-      ...productItem,
-      quantity: productItem.quantity ? productItem.quantity : 1,
-      quantityUom: productItem.quantityUom ? productItem.quantityUom : QuantityUom.EA,
-    });
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: {
-          ...updatedQuickLists[projectId],
-          items: existingList,
-        },
-      },
-    };
-  }),
-  on(projectsActions.removeFromQuickList, (state, { projectId, productId }) => {
-    const updatedQuickLists = state.quickLists;
-    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
-    const index = existingList.findIndex((item) => item.id === productId);
-
-    if (index !== -1) {
-      existingList.splice(index, 1);
-    }
-
-    if (!existingList.length) {
-      const { [projectId]: omittedProperty, ...remainingQuickLists }: { [key: string]: {} } = updatedQuickLists;
-      return {
-        ...state,
-        quickLists: remainingQuickLists,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: {
-          ...updatedQuickLists[projectId],
-          items: existingList,
-        },
-      },
-    };
-  }),
-
-  on(projectsActions.changeProductQuantity, (state, { projectId, productId, quantity }) => {
-    const updatedQuickLists = state.quickLists;
-    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
-    const index = existingList.findIndex((item) => item.id === productId);
-
-    if (index !== -1) {
-      existingList[index] = {
-        ...existingList[index],
-        quantity,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: {
-          ...updatedQuickLists[projectId],
-          items: existingList,
-        },
-      },
-    };
-  }),
-
-  on(projectsActions.addQuickListItemComment, (state, { projectId, productItem, comment }) => {
-    const updatedQuickLists = state.quickLists;
-    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
-    const index = existingList.findIndex((item) => item.id === productItem.id);
-
-    if (index !== -1) {
-      existingList[index] = {
-        ...existingList[index],
-        comment,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: {
-          ...updatedQuickLists[projectId],
-          items: existingList,
-        },
-      },
-    };
-  }),
-
-  on(projectsActions.updateQuickListComment, (state, { projectId, comment }) => {
-    const updatedQuickLists = state.quickLists;
-    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
-
-    if (existingList.length) {
-      existingList = {
-        ...existingList[0],
-        comment,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: existingList,
-      },
-    };
-  }),
-
-  on(projectsActions.updateQuickListDate, (state, { projectId, date }) => {
-    const updatedQuickLists = state.quickLists || {};
-    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
-
-    if (existingList.length) {
-      existingList = {
-        ...existingList[0],
-        date,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: existingList,
-      },
-    };
-  }),
-
-  on(projectsActions.updateQuickListDeliveryAddress, (state, { projectId, address }) => {
-    const updatedQuickLists = state.quickLists || {};
-
-    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
-
-    if (existingList.length) {
-      existingList = {
-        ...existingList[0],
-        address,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: existingList,
-      },
-    };
-  }),
-
-  on(projectsActions.submitQuickListSuccess, (state, { projectId }) => {
-    const updatedQuickLists = { ...state.quickLists };
-
-    delete updatedQuickLists[projectId];
-
-    return {
-      ...state,
-      quickLists: updatedQuickLists,
-    };
-  }),
   on(projectsActions.loadProductsSuccess, (state, action) => {
-    let commodity;
-    let material;
-    let size;
-    if (action.updateFacets.updateCommodity) {
-      commodity = mapFacets(action.products?.facets?.commodity, false);
-      const activeCommodity = state.facets?.commodity?.filter((item) => item.active);
-      commodity = commodity?.map((item) => {
-        const index = activeCommodity.findIndex((i) => i.name === item.name);
-        return {
-          ...item,
-          active: index > -1,
-        };
+    const facets = { ...state.facets };
+    const filterTypes = Object.values(FilterType);
+    const initialLoad = state?.filterState?.every((item) => item.type === null);
+    if (initialLoad) {
+      filterTypes.forEach((filterType) => {
+        facets[filterType] = mapFacets(action.products?.facets[filterType]);
       });
     } else {
-      commodity = state.facets?.commodity;
-    }
-    if (action.updateFacets.updateMaterial) {
-      material = mapFacets(action.products?.facets?.material, true);
-    } else {
-      material = state.facets?.material;
-    }
-    if (action.updateFacets.updateSize) {
-      size = mapFacets(action.products?.facets?.size, true);
-    } else {
-      size = state.facets?.size;
+      filterTypes.forEach((filterType) => {
+        const filter = state.filterState?.find((item) => item.type === filterType);
+        if (!filter) {
+          facets[filterType] = mapFacets(action.products?.facets[filterType]);
+        }
+      });
     }
     return {
       ...state,
       products: {
         ...action.products,
-        items:
-          action.mode === SearchLoadTypes.New
-            ? action.products?.items ?? []
-            : [...state.products.items, ...(action.products?.items ?? [])],
+        items: action.products?.items,
       },
-      facets: {
-        commodity,
-        material,
-        size,
-      },
+      facets,
+    };
+  }),
+  on(projectsActions.updateChildFiltersSuccess, (state, action) => {
+    const facets = { ...state.facets };
+    const previouslyApplied = facets[action.filterType];
+    facets[action.filterType] = mapFacets(action.products?.facets[action.filterType]).map((item) => {
+      const active = previouslyApplied.find((i) => i.value === item.value)?.active;
+      return active ? { ...item, active } : item;
+    });
+    return {
+      ...state,
+      facets,
     };
   }),
   on(projectsActions.refreshProducts, (state) => ({
@@ -505,29 +350,6 @@ export const projectsReducer = createReducer(
     },
   })),
 
-  on(projectsActions.updateCustomQuickListItemName, (state, { projectId, productItem, name }) => {
-    const updatedQuickLists = state.quickLists;
-    const existingList = updatedQuickLists[projectId]?.items?.length ? [...updatedQuickLists[projectId]?.items] : [];
-    const index = existingList.findIndex((item) => item.id === productItem.id);
-
-    if (index !== -1) {
-      existingList[index] = {
-        ...existingList[index],
-        productName: name,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: {
-          ...updatedQuickLists[projectId],
-          items: existingList,
-        },
-      },
-    };
-  }),
   on(projectsActions.loadProjectByIdSuccess, (state, { project }) => ({
     ...state,
     selectedProject: { ...state?.selectedProject, ...project },
@@ -541,34 +363,15 @@ export const projectsReducer = createReducer(
     facets: initialState.facets,
   })),
 
-  on(projectsActions.loadRequisitionsSuccess, (state, action) => {
-    return {
-      ...state,
-      requisitions: {
-        ...action.requisitions,
-        items: action.requisitions.items ?? [],
-      },
-    };
-  }),
-
-  on(projectsActions.updateRequisitionName, (state, { projectId, name }) => {
-    const updatedQuickLists = state.quickLists || {};
-
-    let existingList = !!updatedQuickLists[projectId] ? [updatedQuickLists[projectId]] : [];
-
-    if (existingList.length) {
-      existingList = {
-        ...existingList[0],
-        name,
-      };
-    }
-
-    return {
-      ...state,
-      quickLists: {
-        ...updatedQuickLists,
-        [projectId]: existingList,
-      },
-    };
-  })
+  on(projectsActions.clearAllFilters, (state, action) => ({
+    ...state,
+    facets: {
+      commodity: state?.facets?.commodity?.map((item) => ({ ...item, active: false })),
+      material: state?.facets?.material?.map((item) => ({ ...item, active: false })),
+      size: state?.facets?.size?.map((item) => ({ ...item, active: false })),
+      manufacturer: state?.facets?.manufacturer?.map((item) => ({ ...item, active: false })),
+      itemType: state?.facets?.itemType?.map((item) => ({ ...item, active: false })),
+    },
+    filterState: initialState.filterState,
+  }))
 );

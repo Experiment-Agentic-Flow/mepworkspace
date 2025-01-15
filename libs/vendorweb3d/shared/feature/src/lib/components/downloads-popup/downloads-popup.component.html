@@ -80,7 +80,7 @@
           <mep-downloads-popup-actions
             class="actions"
             [downloadsPopupContentType]="currentContentType"
-            [downloading]="downloading$ | async"
+            [downloading]="downloading"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"
@@ -90,6 +90,7 @@
         <mep-toast
           *ngIf="showToastNotification"
           [toastConfig]="toastConfig"
+          (showToastNotificationChange)="showToastNotificationChange($event)"
           (reviewList)="openDownloadList()"
           (reviewHistory)="openDownloadHistory()"
         >

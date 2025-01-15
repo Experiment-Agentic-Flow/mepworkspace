@@ -6,11 +6,10 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/auto-rename/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/auto-rename/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/auto-rename/feature/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/auto-rename/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-auto-rename-feature"]
     },
@@ -29,5 +28,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:feature"]
+  "tags": ["scope:estimating", "type:feature"]
 }

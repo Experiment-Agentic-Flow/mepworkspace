@@ -1,0 +1,29 @@
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/core/font.scss';
+
+#setJobErrorContainer {
+  display: flex;
+  padding: 32px;
+  justify-content: center;
+  font-family: $primary-font;
+}
+
+#setJobErrorCard {
+  border: none;
+  border-radius: 0px;
+  box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.11);
+  max-width: 360px;
+}
+
+#setJobErrorTitle {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 27px;
+  text-align: center;
+  color: $col_gray;
+}
+
+#setJobErrorText {
+  padding-bottom: 16px;
+}

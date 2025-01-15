@@ -5,6 +5,7 @@ export const ROUTE_PATHS = {
   ALL_JOBS: 'all-jobs',
   CHANGE_ASSOCIATED_PROJECT: 'change-associated-project',
   SET_JOB: 'job',
+  SET_JOB_ERROR: 'set-job-error',
   DRAWINGS: 'drawings',
   MODELS: 'models',
   GRAPHICAL_TAKEOFF: 'graphical-takeoff',

@@ -5,9 +5,10 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { hot } from 'jasmine-marbles';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, NEVER } from 'rxjs';
+import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { JobsResolverService } from './jobs-resolver.service';
 
 describe('JobsResolverService', () => {
@@ -70,16 +71,17 @@ describe('JobsResolverService', () => {
       estimatesFacade.nextEstimate$ = hot('a', { a: estimate });
       const selectedEstimate$ = new BehaviorSubject<Estimate>(null);
       estimatesFacade.selectedEstimate$ = selectedEstimate$;
-      (estimatesFacade.selectNextEstimate as jasmine.Spy).and.callFake(() => {
+      (estimatesFacade.selectNextEstimate as jest.Mock).mockImplementation(() => {
         selectedEstimate$.next(estimate);
       });
 
       const expected$ = hot('a', { a: true });
-      expect(subject.resolve()).toBeObservable(expected$);
-
-      expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
-      expect(estimatesFacade.loadAllEstimatesInfo).not.toHaveBeenCalled();
-      expect(router.navigate).toHaveBeenCalledWith(['drawings']);
+      expect(subject.resolve()).toSatisfyOnFlush(() => {
+        expect(subject.resolve()).toBeObservable(expected$);
+        expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
+        expect(estimatesFacade.loadAllEstimatesInfo).not.toHaveBeenCalled();
+        expect(router.navigate).toHaveBeenCalledWith(['drawings']);
+      });
     });
   });
 

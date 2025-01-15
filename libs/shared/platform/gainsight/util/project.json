@@ -15,13 +15,18 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/gainsight/util/src/test.ts",
         "tsConfig": "libs/shared/platform/gainsight/util/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/gainsight/util/karma.conf.js"
+        "jestConfig": "libs/shared/platform/gainsight/util/jest.config.ts"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-gainsight-util"]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-gainsight-util"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

@@ -42,6 +42,13 @@ sysque-app-shell {
   align-items: center;
 }
 
+.disabled-menu-item {
+  display: flex;
+  align-items: center;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .dx-icon-spinright {
   margin-left: auto;
 }
@@ -204,4 +211,12 @@ sysque-app-shell {
 
 body :not(body) {
   scrollbar-color: #00000072 transparent !important;
+}
+
+sysque-system-operations {
+  sysque-context-menu {
+    .context-menu {
+      transform: translate(-22px, 15px);
+    }
+  }
 }

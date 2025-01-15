@@ -281,8 +281,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _lengthHelper.SetIsometricLengthAnnotationQuantity("100");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPasted);
-      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("2 of 2", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      _waitHelper.PowerNap("large");
+      Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("100.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
@@ -301,12 +302,20 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
     public void WhenTheEstimatorDeletesAPointInTheIsoRun()
     {
       PointCoords[] selectSourceLengthCoords = { new(85, 200) };
+      PointCoords[] deselectCoords = { new(500, 500) };
 
+      // sleep added to allow the merge to complete
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 200, "delete");
+      // sleep added to allow the delete to complete
+      _waitHelper.PowerNap("large");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectSourceLengthCoords);
-      Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal("2 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("250.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal("5 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal("500.00 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
     }
 
     [When(@"the estimator merges two separate isometric three segment unlinked length runs")]
@@ -315,13 +324,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       PointCoords[] mergeCoords = { new(85, 200) };
       PointCoords[] DrawCoords1 = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] DrawCoords2 = { new(85, 200), new(150, 200), new(250, 200), new PointCoords(300, 200) };
+      PointCoords[] selectCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasSetupHelper.SetScale("Not To Scale / Isometric", "canvas");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords1, "500");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords2, "250");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
+      // sleep added to allow the merge to complete
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(mergeCoords);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);

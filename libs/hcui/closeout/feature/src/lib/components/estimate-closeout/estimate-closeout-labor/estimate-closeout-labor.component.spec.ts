@@ -1,6 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { NEVER, of } from 'rxjs';
 
 import { EstimateCloseoutLaborComponent } from './estimate-closeout-labor.component';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
@@ -12,68 +11,49 @@ import {
   LaborCrewItemModel,
   LaborPayloadModel,
   LaborRateType,
-  SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-
-@Component({ template: '', selector: 'mep-labor' })
-class LaborMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() currency$: Observable<string>;
-  @Input() subSection: string;
-  @Input() estimateVersion2: boolean;
-}
-@Component({ template: '', selector: 'mep-subgrouplist' })
-class SubgrouplistMockComponent {
-  @Input() currencySymbol$: Observable<string>;
-  @Input() subContractorGroups: SubContractorGroup[];
-}
-const closeoutFacade: CloseoutFacade = <any>{
-  saveLabor() {},
-  saveLaborUsingLineItemData() {},
-  get labor$() {
-    return of();
-  },
-};
-const closeoutStateService = <any>{
-  get currency$() {
-    return of();
-  },
-};
-const aptrinsicStub = <any>{
-  aptrinsicTrack(e, o) {},
-};
-
-const dummyEstimate = <any>{
-  version: 1,
-};
-
-let estimatesFacadeStub: HcuiEstimatesFacade;
-estimatesFacadeStub = <any>{
-  selectedEstimate$: of(dummyEstimate),
-};
+import { MockComponent, MockService } from 'ng-mocks';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { LaborComponent } from '../../labor/labor.component';
+import { SubgroupComponent } from '../../subgroup/subgroup.component';
 
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;
   let fixture: ComponentFixture<EstimateCloseoutLaborComponent>;
+  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutStateServiceStub: CloseoutStateService;
+  let aptrinsicStub: AptrinsicService;
+  let estimatesFacadeStub: HcuiEstimatesFacade;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [EstimateCloseoutLaborComponent, LaborMockComponent, SubgrouplistMockComponent],
+  beforeEach(waitForAsync( () => {
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.labor$ = NEVER;
+    spyOnAllFunctions(closeoutFacadeStub);
+
+    closeoutStateServiceStub = MockService(CloseoutStateService);
+    closeoutStateServiceStub.currency$ = NEVER;
+
+    aptrinsicStub = MockService(AptrinsicService);
+    aptrinsicStub.aptrinsicTrack = jest.fn();
+
+    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = NEVER;
+
+    TestBed.configureTestingModule({
+      declarations: [EstimateCloseoutLaborComponent, MockComponent(LaborComponent), MockComponent(SubgroupComponent)],
       providers: [
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AptrinsicService, useValue: aptrinsicStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -122,44 +102,38 @@ describe('EstimateCloseoutLaborComponent', () => {
       total: 0,
     };
 
-    spyOn(closeoutFacade, 'saveLaborUsingLineItemData');
     component.onSaveLabor(laborPayloadModel);
-    expect(closeoutFacade.saveLaborUsingLineItemData).toHaveBeenCalledWith(laborPayloadModel, estimateId);
+    expect(closeoutFacadeStub.saveLaborUsingLineItemData).toHaveBeenCalledWith(laborPayloadModel, estimateId);
   });
 
   describe('aptrinsicHandleLaborChange', () => {
     it('should log any errors in aptrinsicHandleLaborChange', () => {
-      const aptrinsicService: any = TestBed.inject(AptrinsicService);
-      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
-
       const fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
       const component = fixture.componentInstance;
-      const iterateSpy = spyOn(component, 'iterate').and.throwError('error!');
-      const consoleSpy = spyOn(console, 'error');
+      const errorText = 'error!';
+      const iterateSpy = jest.spyOn(component, 'iterate').mockImplementation(() => {
+        throw new Error(errorText);
+      });
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       fixture.detectChanges();
 
-      component.aptrinsicHandleLaborChange(<any>{});
+      component.aptrinsicHandleLaborChange({} as LaborPayloadModel);
 
-      expect(iterateSpy).toHaveBeenCalled();
-      expect(aptrinsicSpy).not.toHaveBeenCalled();
-      expect(consoleSpy).toHaveBeenCalled();
+      expect(iterateSpy).toThrow(errorText);
+      expect(aptrinsicStub.aptrinsicTrack).not.toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('handle labor failure ' + new Error(errorText));
     });
 
     it('bothPopulated should remain false if labor.blended.fringe !== 0', () => {
-      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      spyOnProperty(closeoutFacade, 'labor$').and.returnValue(
-        of(<any>{
-          blended: {
-            cost: 0,
-            burden: 0,
-            fringe: 1,
-            total: 0,
-          },
-        })
-      );
+      closeoutFacadeStub.labor$ = of({
+        blended: {
+          cost: 0,
+          burden: 0,
+          fringe: 1,
+          total: 0,
+        },
+      } as LaborPayloadModel);
 
-      const aptrinsicService: any = TestBed.inject(AptrinsicService);
-      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
       const testObj = <any>{ blended: { burden: 1, fringe: 0 }, rateType: 1, fringe: true };
 
       const fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
@@ -168,29 +142,23 @@ describe('EstimateCloseoutLaborComponent', () => {
 
       component.aptrinsicHandleLaborChange(testObj);
 
-      const args = aptrinsicStub.aptrinsicTrack.calls.argsFor(0);
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
 
       expect(component.key).toEqual('fringe');
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Are Both Populated']).toBe(false);
     });
 
     it('bothPopulated should remain false if labor.crewItemList[this.index].fringe !== 0', () => {
-      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      spyOnProperty(closeoutFacade, 'labor$').and.returnValue(
-        of(<any>{
-          blended: {
-            cost: 0,
-            burden: 0,
-            fringe: 1,
-            total: 0,
-          },
-          crewItemList: [{ burden: 1, fringe: 1 }],
-        })
-      );
-
-      const aptrinsicService: any = TestBed.inject(AptrinsicService);
-      const aptrinsicSpy = spyOn(aptrinsicService, 'aptrinsicTrack');
+      closeoutFacadeStub.labor$ = of({
+        blended: {
+          cost: 0,
+          burden: 0,
+          fringe: 1,
+          total: 0,
+        },
+        crewItemList: [{ burden: 1, fringe: 1 }],
+      } as LaborPayloadModel);
 
       const testObj = <any>{ crewItemList: [{ burden: 1, fringe: 0 }], rateType: 0, fringe: true, 0: true };
 
@@ -200,10 +168,10 @@ describe('EstimateCloseoutLaborComponent', () => {
 
       component.aptrinsicHandleLaborChange(testObj);
 
-      const args = aptrinsicService.aptrinsicTrack.calls.argsFor(0);
+      const args = (aptrinsicStub.aptrinsicTrack as jest.Mock).mock.calls[0];
 
       expect(component.key).toEqual('fringe');
-      expect(aptrinsicSpy).toHaveBeenCalled();
+      expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Are Both Populated']).toBe(false);
     });
   });

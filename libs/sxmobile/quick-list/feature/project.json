@@ -1,0 +1,29 @@
+{
+  "name": "sxmobile-quick-list-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/sxmobile/quick-list/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:sxmobile", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxmobile/quick-list/feature/**/*.ts", "libs/sxmobile/quick-list/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sxmobile/quick-list/feature/jest.config.ts",
+        "tsConfig": "libs/sxmobile/quick-list/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-quick-list-feature"]
+    }
+  }
+}

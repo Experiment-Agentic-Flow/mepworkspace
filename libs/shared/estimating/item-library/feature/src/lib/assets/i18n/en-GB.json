@@ -5,9 +5,10 @@
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
     "uploadAreaUploadMessage": " to upload",
-    "uploadAreaErrorMessage": "Only .json files are supported",
+    "uploadAreaErrorMessage": "Only .zip files are supported",
     "cancel": "Cancel",
     "import": "Import",
+    "exportTool": "Get the file export tool",
     "retryImport": "Retry import",
     "uploadingFile": {
       "messageUploading": "Step 1 of 2, Uploading the file",
@@ -16,6 +17,7 @@
     },
     "percentComplete": "{{percent}}% complete",
     "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
+    "lessThanAMinute": "Less than a minute remaining",
     "errorUploading": "Error uploading. Please try again",
     "errorProcessing": "Error processing the file",
     "importSuccess": "Data has been successfully imported",
@@ -41,7 +43,7 @@
     },
     "netPrice": {
       "caption": "Net Price",
-      "maxRangeError": "Net Price must be between 0.00 and 99999.00"
+      "maxRangeError": "Net price must be a number greater than or equal to 0.00"
     },
     "laborHours": {
       "caption": "Labour 1",
@@ -90,7 +92,7 @@
       "customLabor": "Labour 1 (Hrs)",
       "laborUnit": "Labour Unit",
       "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
-      "netPriceGreater": "Net price must be between 0.00 and 99999.00",
+      "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
       "laborGreater": "Labour must be a value of 0.000 or greater",
       "laborHours": "Trimble Labour (Hrs)"
     },
