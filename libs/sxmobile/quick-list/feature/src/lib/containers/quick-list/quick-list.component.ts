@@ -27,7 +27,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   private unsubscribe$ = new Subject<void>();
   form: FormGroup;
   quickList: ProductItem[] = [];
-
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
   today = new Date().setHours(0, 0, 0, 0);
