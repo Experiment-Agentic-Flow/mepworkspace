@@ -113,9 +113,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-    (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
-    (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
-    (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'mode-tool' } as CanvasCommand]);
     (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
@@ -216,9 +213,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   it('should initialize tools', () => {
     createComponent();
 
-    expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
-    expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
-    expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
   });
 

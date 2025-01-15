@@ -9,3 +9,15 @@
     background-color: $col_blue_pale ;
   }
 }
+
+.preserve-whitespace {
+  white-space: pre;
+}
+
+.tag-name {
+  display: inline-block;
+  max-width: 340px;
+  overflow: hidden;
+  padding-top: $spacing-01;
+  text-overflow: ellipsis;
+}

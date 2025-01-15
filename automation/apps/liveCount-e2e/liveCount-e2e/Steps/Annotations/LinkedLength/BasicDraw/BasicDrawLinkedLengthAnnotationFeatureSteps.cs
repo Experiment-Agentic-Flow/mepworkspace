@@ -203,10 +203,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     {
       PointCoords[] drawCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
       PointCoords[] selectCoords = { new(200, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicLinkedLengthAnnotation(drawCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]

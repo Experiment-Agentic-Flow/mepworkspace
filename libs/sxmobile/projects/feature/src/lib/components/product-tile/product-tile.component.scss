@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 :host {
-  @media screen and (max-width: 767px) {
+  @media screen and (max-width: 767px) and (orientation: portrait) {
     width: 100%;
   }
 }

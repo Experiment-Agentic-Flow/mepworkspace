@@ -32,12 +32,12 @@ export class HomePageHeaderComponent implements OnInit, OnDestroy {
     this.checkUserAccess();
     this.isNotProduction = this.environmentsService.isNotProduction();
     this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadList) => {
-      this.downloadListLength = downloadList.length;
+      this.downloadListLength = downloadList.items.length;
     });
   }
 
   private checkUserAccess(): void {
-    combineLatest([this.authenticateFacade.isAuthenticated$, this.licenseFacade.licenseCheckedOut$])
+    combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;

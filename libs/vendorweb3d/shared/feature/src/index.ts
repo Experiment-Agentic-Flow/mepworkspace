@@ -7,6 +7,7 @@ export * from '../../feature/src/lib/services/download-files/download-files.serv
 export * from '../../feature/src/lib/services/query-params/query-params.service';
 export * from '../../feature/src/lib/services/search-control/search-control.service';
 export * from '../../feature/src/lib/services/guest-terms/guest-terms.service';
+export * from '../../feature/src/lib/services/toast-control/toast-control.service';
 export * from '../../feature/src/lib/services/environments/environments.service';
 export * from '../../feature/src/lib/components/skeleton-image-loader/skeleton-image-loader.component';
 export * from './lib/vendorweb3d-shared-feature.module';
