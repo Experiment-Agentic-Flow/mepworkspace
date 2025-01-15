@@ -444,6 +444,26 @@ describe('ImportItemsComponent', () => {
       );
     });
 
+    it('should NOT show estimated time remaining when the time remaining is undefined', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile = signal({
+        id: '1',
+        file: new File([''], 'test.zip'),
+        progressValue: 50,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+        hasError: false,
+      });
+      importItemsFacade.importStatus = signal(ImportItemsStatus.awaitingFileUpload);
+
+      initComponent();
+
+      const timeRemainingElement = fixture.debugElement.query(By.css('.estimated-time'));
+
+      expect(timeRemainingElement).toBeNull();
+    });
+
     [
       {
         importStatus: ImportItemsStatus.awaitingFileUpload,
@@ -510,7 +530,15 @@ describe('ImportItemsComponent', () => {
         isEstimatedTimeRemainingVisible ? 'show' : 'hide'
       } the estimated time remaining when the import status is ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile = signal({ file: {} } as any);
+        importItemsFacade.selectedFile = signal({
+          id: '1',
+          file: new File([''], 'test.zip'),
+          progressValue: 50,
+          estimatedTimeRemaining: 10,
+          uploadStartTime: new Date().getTime(),
+          importStatus: undefined,
+          hasError: false,
+        });
         importItemsFacade.importStatus = signal(importStatus);
 
         initComponent();
