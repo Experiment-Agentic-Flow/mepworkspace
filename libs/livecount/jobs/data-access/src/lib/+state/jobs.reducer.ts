@@ -1,6 +1,6 @@
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as LivecountJobsActions from './jobs.actions';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const JOBS_FEATURE_KEY = 'jobs';
 
@@ -8,6 +8,7 @@ export interface LivecountJobsState {
   copyJobResult?: any;
   copyJobError?: any;
   pendingJob?: Estimate;
+  isOnEditJob: boolean;
 }
 
 export interface LivecountJobsPartialState {
@@ -18,6 +19,7 @@ export const initialState: LivecountJobsState = {
   copyJobResult: null,
   copyJobError: null,
   pendingJob: null,
+  isOnEditJob: false,
 };
 
 const reducer = createReducer(
@@ -37,6 +39,10 @@ const reducer = createReducer(
   on(LivecountJobsActions.manageJobWithNewProject, (state, action) => ({
     ...state,
     pendingJob: action.pendingJob,
+  })),
+  on(LivecountJobsActions.setIsOnEditJob, (state, action) => ({
+    ...state,
+    isOnEditJob: action.isOnEditJob,
   }))
 );
 

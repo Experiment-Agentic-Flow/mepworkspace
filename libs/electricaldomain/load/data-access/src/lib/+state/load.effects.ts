@@ -43,7 +43,7 @@ export class LoadEffects {
     this.actions$.pipe(
       ofType(LoadActions.updateLoadOptions),
       switchMap((action) => {
-        return this.loadService$.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.load).pipe(
+        return this.loadService$.getLoadOptionsWithCurrentState(action.projectId, action.loadId, action.load, action.loadTypeChanged).pipe(
           map((response: LoadEntity) => LoadActions.updateLoadOptionsSuccess({ load: response })),
           catchError((error) => {
             console.log(error);
@@ -99,12 +99,24 @@ export class LoadEffects {
 
   callLoadActionsUpdateLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadActions.setLoadTypeId, LoadActions.setConnectionType, LoadActions.setUseGlobalLimit),
+      ofType(LoadActions.setConnectionType, LoadActions.setUseGlobalLimit),
       withLatestFrom(this.loadFacade$.fetchedProjectId$),
       withLatestFrom(this.loadFacade$.fetchedLoadId$),
       withLatestFrom(this.loadFacade$.fetchedLoad$),
       switchMap(([[[action, projectId], loadId], load]) => [
-        LoadActions.updateLoadOptions({ projectId: projectId!, loadId: loadId!, load: load! }),
+        LoadActions.updateLoadOptions({ projectId: projectId!, loadId: loadId!, load: load!, loadTypeChanged: false }),
+      ])
+    )
+  );
+
+  callLoadActionsUpdateLoadOptionsWhenLoadTypeChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.setLoadTypeId),
+      withLatestFrom(this.loadFacade$.fetchedProjectId$),
+      withLatestFrom(this.loadFacade$.fetchedLoadId$),
+      withLatestFrom(this.loadFacade$.fetchedLoad$),
+      switchMap(([[[action, projectId], loadId], load]) => [
+        LoadActions.updateLoadOptions({ projectId: projectId!, loadId: loadId!, load: load!, loadTypeChanged: true }),
       ])
     )
   );

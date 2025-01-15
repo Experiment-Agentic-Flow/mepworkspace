@@ -5,7 +5,9 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  DownloadFilesData,
   DownloadHistory,
+  DownloadScreenType,
   DownloadsPopupContentType,
   PopupType,
   ProductDetailsFile,
@@ -45,13 +47,13 @@ describe('DownloadsPopupComponent', () => {
     };
 
     const mockFileDownloadService = {
-      downloading: of(false),
+      downloading: of({ screen: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
       resetObservables: jest.fn(),
-      downloadFilesSuccess: new Subject<string[]>(),
-      downloadFilesFailed: new Subject<string[]>(),
-      browserNotSupportError$: new Subject<void>(),
+      downloadFilesSuccess: new Subject<DownloadFilesData>(),
+      downloadFilesFailed: new Subject<DownloadFilesData>(),
+      browserNotSupportError: new Subject<string>(),
       stopDownloading: jest.fn(),
       saveCSV: jest.fn(),
     };
@@ -175,7 +177,10 @@ describe('DownloadsPopupComponent', () => {
 
     component.addFilesToDownloadList('1itm');
     expect(component.selectedFileId).toBe('1itm');
-    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith([component.historyFiles[0]]);
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
+      [component.historyFiles[0]],
+      DownloadScreenType.DownloadPopup
+    );
     expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 1, '700px', true);
     expect(component.showToastNotification).toBe(true);
   });
@@ -250,7 +255,7 @@ describe('DownloadsPopupComponent', () => {
     expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '700px', true);
     expect(component.addedFiles).toEqual(mockFiles);
     expect(component.toastFilesCount).toBe(mockFiles.length);
-    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(mockFiles);
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(mockFiles, DownloadScreenType.DownloadPopup);
     expect(component.selectedFiles).toEqual([]);
   });
 
@@ -280,7 +285,10 @@ describe('DownloadsPopupComponent', () => {
     it('should handle download is successful', () => {
       component.ngOnInit();
       const downloadedIds = ['1', '2'];
-      downloadFilesService.downloadFilesSuccess.next(downloadedIds);
+      downloadFilesService.downloadFilesSuccess.next({
+        screenType: DownloadScreenType.DownloadPopup,
+        ids: downloadedIds,
+      });
       downloadFilesService.openHistoryTab.next(true);
       expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
         ActionType.Download,
@@ -295,7 +303,10 @@ describe('DownloadsPopupComponent', () => {
     it('should handle download failure', () => {
       component.ngOnInit();
       const failedProductIds = ['1', '2'];
-      downloadFilesService.downloadFilesFailed.next(failedProductIds);
+      downloadFilesService.downloadFilesFailed.next({
+        screenType: DownloadScreenType.DownloadPopup,
+        ids: failedProductIds,
+      });
       expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '700px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
@@ -303,14 +314,14 @@ describe('DownloadsPopupComponent', () => {
 
     it('should not display toast notification if no failed product IDs', () => {
       component.ngOnInit();
-      downloadFilesService.downloadFilesFailed.next([]);
+      downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, ids: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
       expect(component.toastConfig).toBeUndefined();
     });
 
     it('should handle browser not supported error', () => {
       component.ngOnInit();
-      downloadFilesService.browserNotSupportError$.next();
+      downloadFilesService.browserNotSupportError.next(DownloadScreenType.DownloadPopup);
       expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('700px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
@@ -414,10 +425,13 @@ describe('DownloadsPopupComponent', () => {
       component['updateDownloadListFiles'](['2']);
 
       expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
-      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith([
-        { id: '1', fileName: 'File 1' },
-        { id: '3', fileName: 'File 3' },
-      ]);
+      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
+        [
+          { id: '1', fileName: 'File 1' },
+          { id: '3', fileName: 'File 3' },
+        ],
+        DownloadScreenType.DownloadPopup
+      );
     });
 
     it('should call only clearDownloadsList if no files remain after filtering', () => {
@@ -446,12 +460,11 @@ describe('DownloadsPopupComponent', () => {
     });
   });
 
-  
   it('should update showToastNotification to false', () => {
     component.showToastNotification = true;
 
     component.showToastNotificationChange(false);
-    
+
     expect(component.showToastNotification).toBe(false);
   });
 });

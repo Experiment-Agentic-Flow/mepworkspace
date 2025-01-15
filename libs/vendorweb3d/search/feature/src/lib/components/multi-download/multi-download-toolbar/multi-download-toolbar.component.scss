@@ -1,0 +1,155 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.dropdown-boxes-container {
+  display: flex;
+  gap: 16px;
+  margin: 0 16px;
+}
+
+.download-dropdown-box {
+  width: 152px;
+  height: 32px;
+  background-color: $buildable-content-primary;
+  border-radius: 4px;
+  border: none;
+  padding: 8px;
+
+  &.active {
+    background-color: $primary-prog-grey7;
+  }
+}
+
+.add-downloads-dropdown-box {
+  width: 165px;
+  height: 32px;
+  border-radius: 4px;
+  border: 1px solid $buildable-content-primary;
+  padding: 8px;
+
+  &.active {
+    background-color: $primary-prog-grey7;
+  }
+}
+
+:host ::ng-deep {
+  .download-dropdown-box .dx-texteditor-input-container input,
+  .add-downloads-dropdown-box .dx-texteditor-input-container input {
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    line-height: 16px;
+    padding: 0;
+    height: 16px;
+    min-height: 16px;
+  }
+
+  .download-dropdown-box {
+    .dx-texteditor-input-container input {
+      color: $primaty-prog-white;
+    }
+    .dx-dropdowneditor-button {
+      width: 16px;
+      min-width: 16px;
+
+      .dx-button-content {
+        img {
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+  }
+
+  .add-downloads-dropdown-box {
+    .dx-dropdowneditor-button {
+      width: 16px;
+      min-width: 16px;
+    }
+    .dx-texteditor-input-container input {
+      color: $buildable-content-primary;
+    }
+  }
+}
+
+.dropdown-option {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 12px 8px 12px;
+  padding: 4px 0px;
+  border: none;
+  cursor: pointer;
+
+  div {
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    line-height: 16px;
+  }
+
+  &.fill {
+    background-color: $buildable-content-primary;
+    border-radius: 4px;
+
+    gap: 4px;
+
+    div {
+      color: $primaty-prog-white;
+    }
+  }
+
+  &.transparent {
+    div {
+      color: $buildable-content-primary;
+    }
+  }
+}
+
+.selected-items-count {
+  margin: 0;
+}
+
+.multi-download-container {
+  display: flex;
+  align-items: center;
+}
+
+.downloading-container {
+  display: flex;
+  align-items: center;
+  margin-left: 26px;
+}
+
+.downloading {
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  color: $primary-prog-grey9;
+  line-height: 24px;
+  margin-right: 16px;
+}
+
+#small-indicator {
+  vertical-align: middle;
+  margin-right: 10px;
+  color: $primary-prog-grey9;
+}
+
+.btn {
+  height: 32px;
+  background: white;
+  color: $col_neutral_gray_10;
+  border: 1px solid $col_neutral_gray_10;
+  border-radius: 4px;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semi-bold;
+  line-height: 16px;
+  letter-spacing: 0.15px;
+
+  .dx-button-has-text {
+    .dx-button-content {
+      padding: 8px;
+    }
+  }
+}

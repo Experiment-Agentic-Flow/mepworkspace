@@ -16,7 +16,10 @@
           [position]="ProductCardPosition.Absolute"
           [itemHeight]="config.itemHeight"
           [margin]="config.margin"
-          (productClicked)="onProductClick($event)"
+          [hasExtendedAccess]="hasExtendedAccess"
+          (productClicked)="productClick($event)"
+          (selectProducts)="productSelected($event)"
+          (removeSelectedProduct)="productSelectRemoved($event)"
         ></mep-product-tile>
       </ng-container>
 
@@ -27,9 +30,22 @@
           [position]="ProductCardPosition.Absolute"
           [itemHeight]="config.itemHeight"
           [margin]="config.margin"
-          (productClicked)="onProductClick($event)"
+          [hasExtendedAccess]="hasExtendedAccess"
+          (productClicked)="productClick($event)"
+          (selectProducts)="productSelected($event)"
+          (removeSelectedProduct)="productSelectRemoved($event)"
         ></mep-product-list-item>
       </ng-container>
     </div>
+  </div>
+  <div class="toast-container">
+    <mep-toast
+      *ngIf="showToastNotification"
+      [toastConfig]="toastConfig"
+      (showToastNotificationChange)="showToastNotificationChange($event)"
+      (reviewList)="openDownloadList()"
+      (reviewHistory)="openDownloadHistory()"
+    >
+    </mep-toast>
   </div>
 </div>
