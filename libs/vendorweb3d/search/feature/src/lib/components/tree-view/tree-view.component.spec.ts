@@ -165,6 +165,7 @@ describe('TreeViewComponent', () => {
   });
 
   it('should add bold class on item expanded', () => {
+    window.HTMLElement.prototype.scrollIntoView = function () {};
     const event: Partial<ItemExpandedEvent> = {
       itemElement: document.createElement('div'),
     };
