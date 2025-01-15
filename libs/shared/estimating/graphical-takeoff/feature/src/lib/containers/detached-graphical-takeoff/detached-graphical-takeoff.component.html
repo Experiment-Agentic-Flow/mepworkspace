@@ -7,12 +7,7 @@
   >
   </mep-drawing-tab>
 
-  <mep-detached-graphical-takeoff-toolbar
-    [disableScaledTools]="isScaleNotSetOrIso"
-    [selectedDrawing]="activeDrawing"
-    (toolSelected)="onToolSelected($event)"
-  >
-  </mep-detached-graphical-takeoff-toolbar>
+  <mep-detached-graphical-takeoff-toolbar> </mep-detached-graphical-takeoff-toolbar>
 
   <mep-canvas-layout [leftPanelTitle]="filterAndViewsPanelTitleText" (leftPanelClose)="onFilterAndViewsPanelClosed()">
     <mep-filters-and-views-panel

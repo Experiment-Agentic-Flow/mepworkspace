@@ -7,7 +7,7 @@ describe('DownloadFilesActions Actions', () => {
       { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
       { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
     ];
-    const action = DownloadFilesActions.addDownloads({ productFiles });
+    const action = DownloadFilesActions.addDownloads({ productFiles, screenType: '', addedItemsCount: null });
     expect(action.type).toBe('[Downloads] Add Download');
     expect(action.productFiles).toEqual(productFiles);
   });

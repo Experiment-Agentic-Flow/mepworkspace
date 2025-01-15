@@ -23,7 +23,7 @@ describe('SymbolPointsFacade', () => {
     it('should return the allSymbolPoints$', () => {
       const symbolPoints = [{ id: '1' }];
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
         if (selector === symbolPointsQuery.getAllSymbolPoints) {
           return of(symbolPoints);
         }
@@ -40,7 +40,7 @@ describe('SymbolPointsFacade', () => {
     it('should return company all selectedSymbolPoints$', () => {
       const symbolPoints = [{ id: '1' }];
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
         if (selector === symbolPointsQuery.getAllSelectedSymbolPoints) {
           return of(symbolPoints);
         }
@@ -57,8 +57,8 @@ describe('SymbolPointsFacade', () => {
     it('should return company all selectedSymbolPointIds$', () => {
       const selectedSymbolPointIds = ['1', '2'];
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector == symbolPointsQuery.getAllSelectedSymbolPointIds) {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
+        if (selector === symbolPointsQuery.getAllSelectedSymbolPointIds) {
           return of(selectedSymbolPointIds);
         }
         return EMPTY;
@@ -76,7 +76,7 @@ describe('SymbolPointsFacade', () => {
     it('should return the selectedCompanySymbolPointIds', () => {
       const selectedSymbolPointIds = ['1', '2'];
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
         if (selector == symbolPointsQuery.getSelectedCompanySymbolPointIds) {
           return of(selectedSymbolPointIds);
         }
@@ -94,7 +94,7 @@ describe('SymbolPointsFacade', () => {
     it('should return the selectedDefaultSymbolPointIds', () => {
       const selectedSymbolPointIds = ['1', '2'];
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
         if (selector == symbolPointsQuery.getSelectedDefaultSymbolPointIds) {
           return of(selectedSymbolPointIds);
         }
@@ -111,7 +111,7 @@ describe('SymbolPointsFacade', () => {
   describe('toggleCompanySelectedSymbolPoint', () => {
     it('should dispatch the action saveCompanySelectedSymbolPointIds', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(SymbolPointsFacade);
       subject.toggleCompanySelectedSymbolPoint('test-symbol-point-id', true);
@@ -136,7 +136,7 @@ describe('SymbolPointsFacade', () => {
   describe('createCompanySymbolPoint', () => {
     it('should dispatch the action createCustomCompanySymbolPoint', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const action = SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: 'test' });
       const subject = TestBed.inject(SymbolPointsFacade);
 
@@ -149,7 +149,7 @@ describe('SymbolPointsFacade', () => {
   describe('deleteCompanySymbolPoints', () => {
     it('should dispatch the action deleteCompanySymbolPoints', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const action = SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] });
       const subject = TestBed.inject(SymbolPointsFacade);
 
@@ -162,7 +162,7 @@ describe('SymbolPointsFacade', () => {
   describe('updateSymbolPoint', () => {
     it('should dispatch the action updateCustomCompanySymbolPoint', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+      jest.spyOn(mockStore, 'dispatch').mockImplementation();
       const action = SymbolPointsActions.updateCustomCompanySymbolPoint({
         symbolPointUpdateRequest: { id: '1', name: 'test' },
       });
