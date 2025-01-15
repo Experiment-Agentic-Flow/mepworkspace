@@ -6,7 +6,7 @@
         </div>
         <div class="parallel-supplies-input-container">
 
-            @let isValidNoInParallel = (numberInParallel !== null) && isNoInParallelValid(numberInParallel, numberInParallelOptions);
+            @let isValidNoInParallel = isNoInParallelValid(numberInParallel, numberInParallelOptions);
 
             <div class="parallel-supplies-input-section-container" [ngClass]="{'error': !isValidNoInParallel}">
 

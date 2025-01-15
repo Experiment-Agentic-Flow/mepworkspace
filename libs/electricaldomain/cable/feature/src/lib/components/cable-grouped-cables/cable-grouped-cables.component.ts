@@ -56,7 +56,7 @@ export class CableGroupedCablesComponent {
     this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
   }
 
-  private checkNoInGroupValid(noInGroup: number, opts: NumberOptions): boolean {
+  private checkNoInGroupValid(noInGroup: number | null, opts: NumberOptions): boolean {
     this.isGrpdCablesValid = Number.isInteger(noInGroup) && isNumberValid(noInGroup, opts);
     return this.isGrpdCablesValid;
   }
@@ -67,16 +67,16 @@ export class CableGroupedCablesComponent {
 
   onNoGrpdCablesEditing(noInGroup: number | null, opts: NumberOptions): void {
  
-    const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
+    const isNoGrpdCablesValid = this.checkNoInGroupValid(noInGroup, opts);
  
     this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
   }
 
   onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions): void {
  
-    const isNoGrpdCablesValid = (noInGroup !== null) && this.checkNoInGroupValid(noInGroup, opts);
+    const isNoGrpdCablesValid = this.checkNoInGroupValid(noInGroup, opts);
  
-    if (isNoGrpdCablesValid) {
+    if ((noInGroup !== null) && isNoGrpdCablesValid) {
       this.cableFacade.updateNoInGroup(noInGroup);
     }
   

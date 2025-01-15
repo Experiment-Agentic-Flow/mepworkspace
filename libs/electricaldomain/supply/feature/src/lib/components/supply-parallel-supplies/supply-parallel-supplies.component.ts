@@ -79,7 +79,7 @@ export class SupplyParallelSuppliesComponent {
 
   onNoSuppliesInParaEditing(noSuppliesInPara: number | null, opts: NumberOptions, noSuppliesInParaModel: NgModel): void {
  
-    const isNoSuppliesInParaValid = (noSuppliesInPara !== null) && this.isNoInParallelValid(noSuppliesInPara, opts);
+    const isNoSuppliesInParaValid = this.isNoInParallelValid(noSuppliesInPara, opts);
  
     // todo: Add to facade:
     // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
@@ -87,9 +87,9 @@ export class SupplyParallelSuppliesComponent {
 
   onNoSuppliesInParaEditComplete(noSuppliesInPara: number | null, opts: NumberOptions, noSuppliesInParaModel: NgModel): void {
  
-    const isNoSuppliesInParaValid = (noSuppliesInPara !== null) && this.isNoInParallelValid(noSuppliesInPara, opts);
+    const isNoSuppliesInParaValid = this.isNoInParallelValid(noSuppliesInPara, opts);
  
-    if (isNoSuppliesInParaValid) {
+    if ((noSuppliesInPara !== null) && isNoSuppliesInParaValid) {
       // todo: Add to facade:
       this.store.dispatch(setNumberInParallel({ numberInParallel: noSuppliesInPara }));
     }
@@ -98,7 +98,7 @@ export class SupplyParallelSuppliesComponent {
     // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
   }
 
-  isNoInParallelValid(noSuppliesInPara: number, opts: NumberOptions): boolean {
+  isNoInParallelValid(noSuppliesInPara: number | null, opts: NumberOptions): boolean {
     if (noSuppliesInPara === 0) {
       return true;
     }
