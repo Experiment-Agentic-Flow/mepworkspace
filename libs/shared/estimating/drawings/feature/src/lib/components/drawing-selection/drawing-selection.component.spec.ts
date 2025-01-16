@@ -8,6 +8,8 @@ import { DrawingSelectionComponent } from './drawing-selection.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MockModule } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
+import { SimpleChange, SimpleChanges } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingSelectionComponent', () => {
   let component: DrawingSelectionComponent;
@@ -24,15 +26,17 @@ describe('DrawingSelectionComponent', () => {
       allActiveDrawings$: of([]),
     };
     await TestBed.configureTestingModule({
-      imports: [FormsModule, MockModule(NgSelectModule), 
+      imports: [
+        FormsModule,
+        MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [DrawingSelectionComponent],
       providers: [
@@ -178,6 +182,40 @@ describe('DrawingSelectionComponent', () => {
       component.handleDrawingSearch(expected);
 
       expect(component.drawings).toEqual([]);
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should update selectedDrawing id selectedDrawingId is found in the list of drawings', () => {
+      const drawings: Drawing[] = [
+        { id: '1', name: 'Drawing 1' } as Drawing,
+        { id: '2', name: 'Drawing 2' } as Drawing,
+      ];
+      component.allDrawings = drawings;
+
+      const changes: SimpleChanges = {
+        selectedDrawingId: new SimpleChange(null, '2', false),
+      };
+
+      component.ngOnChanges(changes);
+
+      expect(component.selectedDrawing).toEqual({ id: '2', name: 'Drawing 2' });
+    });
+
+    it('should handle selectedDrawingId that is not found in the list of drawings for multiple values case', () => {
+      const drawings: Drawing[] = [
+        { id: '1', name: 'Drawing 1' } as Drawing,
+        { id: '2', name: 'Drawing 2' } as Drawing,
+      ];
+      component.allDrawings = drawings;
+
+      const changes: SimpleChanges = {
+        selectedDrawingId: new SimpleChange(null, 'multiple values', false),
+      };
+
+      component.ngOnChanges(changes);
+
+      expect(component.selectedDrawing).toEqual({ name: 'multiple values' } as Drawing);
     });
   });
 });

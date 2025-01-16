@@ -26,13 +26,15 @@ export class WbsSelectComponent implements OnChanges {
   selectedWbsTagByTreeId = new Map<string, string>();
   noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
 
-  
   ngOnChanges(changes: SimpleChanges): void {
     const { selectedTagByTreeName } = changes;
     if (selectedTagByTreeName) {
-      this.wbsTreeList = this.hcuiEstimatesApi
-        .estimateWbsTreeList()
-        .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
+      if (this.wbsTreeList.length === 0) {
+        this.wbsTreeList = this.hcuiEstimatesApi
+          .estimateWbsTreeList()
+          .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
+      }
+
       this.wbsTreeList.forEach((wbsTree) => {
         const wbsTreeId = wbsTree.id;
         this.wbsTagsByWbsTreeId.set(wbsTreeId, this.getWbsTagsByWbsTreeId(wbsTreeId));
