@@ -1,25 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
 :host {
-  .page-container {
-
-    .icon {
-      margin-bottom: 8px;
-    }
-
-    .no-data-text {
-      margin-top: 185px;
-
-      @media screen and (max-width: 767px) {
-        margin-top: 70px;
-      }
-
-      @media screen and (max-width: 992px) and (orientation: landscape) {
-        margin-top: 70px;
-      }
-    }
-  }
-
   mep-project-item {
     + mep-project-item {
       margin-top: 8px;
