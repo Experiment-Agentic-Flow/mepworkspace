@@ -1,4 +1,5 @@
 import { Signal } from '@angular/core';
+import { Observable } from 'rxjs';
 
 /**
  * `DrawingCompareApi` - Defines state and operations that are exposed as part of the libraries public interface
