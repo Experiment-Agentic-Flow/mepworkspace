@@ -52,7 +52,7 @@
         [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
-          <div class="drawing-option-name" >
+          <div class="drawing-option-name">
             {{ item.name }}
           </div>
           <div class="drawing-option-scale">
@@ -66,6 +66,9 @@
           <i class="ticons ticons-check"></i>
         </div>
       </div>
+    </ng-template>
+    <ng-template ng-label-tmp let-item="item">
+      <span class="preserve-whitespace" [innerHTML]="item.name"></span>
     </ng-template>
   </ng-select>
 </div>

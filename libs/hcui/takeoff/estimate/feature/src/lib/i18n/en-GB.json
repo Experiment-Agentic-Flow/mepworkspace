@@ -150,6 +150,6 @@
     "cancel": "Cancel",
     "successDuplicate":"Successfully duplicated items",
     "drawing": "Drawing",
-    "multipleValues": "< Multiple Values >"
+    "multipleValues": "<i>< Multiple Values ></i>"
   }
 }
