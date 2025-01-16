@@ -1,0 +1,82 @@
+@import 'ferguson-colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 99%;
+  border: 1px solid $col_neutral_gray_0;
+  background-color: $primaty-prog-white;
+  padding: 0 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+
+  &:hover {
+    -webkit-box-shadow: 1px 1px 3px 2px #d4d4d4;
+    box-shadow: 1px 1px 3px 2px #d4d4d4;
+  }
+
+  .chekbox-container {
+    margin-right: 24px;
+  }
+
+  .product-image {
+    margin-right: 5px;
+    img {
+      width: 72px;
+      height: 70px;
+      border-top-right-radius: 8px;
+    }
+  }
+
+  .manufacturers {
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color: $primary-prog-grey6;
+    margin-bottom: 4px;
+  }
+
+  .description {
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    letter-spacing: 0.15px;
+    color: $col_neutral_gray_10;
+  }
+
+  .product-line {
+    display: flex;
+    flex-direction: column;
+    span {
+      font-size: $font-size-12;
+    }
+  }
+
+  .product-main-info-container {
+    display: flex;
+    align-items: center;
+    width: 450px;
+  }
+
+  .product-line-info-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 277px;
+  }
+
+  .truncate {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.7;
+  }
+}
+
+.hide-image {
+  display: none;
+}

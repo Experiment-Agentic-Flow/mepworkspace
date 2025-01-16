@@ -1,4 +1,4 @@
-import { DataType } from '@grapecity/wijmo';
+import { DataType } from '@mescius/wijmo';
 export { DataType };
 
 

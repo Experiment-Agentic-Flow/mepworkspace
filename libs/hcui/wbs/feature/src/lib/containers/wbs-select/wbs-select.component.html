@@ -1,0 +1,9 @@
+<div *transloco="let t; read: 'workBreakdownStructure.treeNames'">
+  @for (wbsTree of wbsTreeList; track $index) {
+    <label class="theme-input-label">{{ t(wbsTree.name) }}</label>
+    <mep-wbs-tag-select
+      [wbsTags]="wbsTagsByWbsTreeId.get(wbsTree.id)"
+      [noWbsTagsFoundText]="noWbsTagsFoundText"
+    ></mep-wbs-tag-select>
+  }
+</div>

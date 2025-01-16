@@ -29,3 +29,4 @@ export * from './lib/doubles/dx-tooltip.test-double';
 export * from './lib/doubles/dxo-tooltip.test-double';
 export * from './lib/doubles/dx-accordion.test-double';
 export * from './lib/doubles/dx-scroll-view.test-double';
+export * from './lib/doubles/dx-treelist.test-double';

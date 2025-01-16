@@ -205,12 +205,12 @@ describe('WindowDrawingFacade', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.startDeleteTakeoff('estimateLineItemId', 'annotationGroupId', 'estimateId');
+    facade.startDeleteTakeoff('estimateLineItemId', ['annotationGroupId'], 'estimateId');
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.startDeleteTakeoff({
         estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        annotationGroupIdList: ['annotationGroupId'],
         estimateId: 'estimateId',
       })
     );
@@ -249,7 +249,7 @@ describe('WindowDrawingFacade', () => {
     facade.deleteTakeoffFailed$.subscribe((failure) => emits.push(failure));
 
     const mockPayload = {
-      annotationGroupId: '1',
+      annotationGroupIdList: ['1'],
     };
     actions$.next(SplitWindowDrawingBroadcastedActions.broadcastDeleteTakeoffFailed(mockPayload));
 

@@ -1,0 +1,41 @@
+@import 'ferguson-colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.contact-us-block-container {
+  padding: 0 24px;
+
+  .contact-us-title {
+    font-size: 24px;
+    line-height: 36px;
+  }
+
+  .button-container {
+    margin-top: 10px;
+    display: flex;
+    justify-content: start;
+  }
+
+  ::ng-deep .arrow-btn {
+    width: 130px;
+    height: 40px;
+    background-color: $buildable-content-primary;
+    border-radius: 4px;
+    font-size: $font-size-14;
+    color: $primaty-prog-white;
+    font-weight: $font-weight-semi-bold;
+    line-height: 24px;
+    letter-spacing: 0.14px;
+
+    &.dx-button-mode-text {
+      &:hover,
+      &:active {
+        background-color: $buildable-content-primary;
+        color: $primaty-prog-white;
+      }
+    }
+
+    img {
+      margin-left: 8px;
+    }
+  }
+}

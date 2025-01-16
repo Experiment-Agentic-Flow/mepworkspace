@@ -1,17 +1,18 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  FilterType,
   IndustryType,
   ListSearchRequest,
   Paginated,
   PresetList,
-  Property,
   PurchaseList,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { Observable } from 'rxjs';
+import { PropertyFilter } from "@hcworkspace/sxmobile/projects/model";
 
 @Injectable({
   providedIn: 'root',
@@ -56,32 +57,11 @@ export class SxmobileProjectsService {
     pageSize: number,
     industryType: IndustryType,
     sortOrder: SortOrder,
-    commodityFilters: string[],
-    materialFilters: string[],
-    sizeFilters: string[]
+    filters: PropertyFilter[],
+    filterType?: FilterType
   ) {
     const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
     const searchParams = new URLSearchParams(paramsObj);
-
-    const filters = [];
-    if (commodityFilters?.length) {
-      filters.push({
-        property: Property.C,
-        values: commodityFilters,
-      });
-    }
-    if (materialFilters?.length) {
-      filters.push({
-        property: Property.M,
-        values: materialFilters,
-      });
-    }
-    if (sizeFilters?.length) {
-      filters.push({
-        property: Property.S,
-        values: sizeFilters,
-      });
-    }
 
     const payload: ListSearchRequest = {
       industryType,
@@ -90,6 +70,10 @@ export class SxmobileProjectsService {
       sortOrder,
       returnFacets: true,
     };
+
+    if (filterType) {
+      payload.filterType = filterType;
+    }
 
     return this.httpClient.post(`${this.baseUri}/lists/${listId}/searches?${searchParams.toString()}`, payload, {
       observe: 'response',

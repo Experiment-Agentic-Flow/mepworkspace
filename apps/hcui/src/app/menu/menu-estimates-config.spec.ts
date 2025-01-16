@@ -16,6 +16,7 @@ import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -90,8 +91,12 @@ describe('MenuEstimatesConfig', () => {
   };
 
   const estimateFacadeStub = {
-    selectedEstimate$: of(<any>{ physicalDrawings: [], version: undefined }),
+    selectedEstimate$: of(<Estimate>{ physicalDrawings: [], version: undefined }),
   };
+
+  const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
 
   const drawingFacadeStub = {
     selectedDrawing$: of(<any>[]),
@@ -124,9 +129,6 @@ describe('MenuEstimatesConfig', () => {
     get companySettings$() {
       return of(companySettings);
     },
-    get featureHvacIndustry$() {
-      return of([true]);
-    },
   };
 
   const wbsFacadeStub: WbsFacade = <any>{
@@ -147,6 +149,7 @@ describe('MenuEstimatesConfig', () => {
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         {
           provide: AllEstimatesMenuService,
           useFactory: () => MockService(AllEstimatesMenuService, myAllEstimatesMenuServiceStub),
@@ -504,11 +507,11 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
+      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -581,11 +584,12 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
+
+      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{

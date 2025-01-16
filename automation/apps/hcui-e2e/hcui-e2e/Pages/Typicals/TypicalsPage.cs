@@ -48,7 +48,10 @@ namespace hcui_e2e.Pages.Typicals
     private By _byItemsGrid = By.Id("typicalItemsGrid");
     private By _byScrollBar = By.CssSelector(".dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
     private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
-
+    private By _bySaveButton = By.Id("btnCreateTypicals");
+    private By _byEditTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
+    private By _bySelectedWbsCategory = By.CssSelector("#workBreakdown .ng-value-label");
+    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion #sectionContentsTemplate .noitems-content");
     #endregion By locators
 
     #region methods
@@ -95,7 +98,7 @@ namespace hcui_e2e.Pages.Typicals
       int index = _wbsTagNames.FindIndex(listElement => listElement.Contains(wbsTag));
       WaitHelper.WaitUntilElementIsClickable(_byWbsTagQuantity, Times.MINUTE);
       ActionsHelper.Click(_byWbsTagQuantity,index);
-      ActionsHelper.SendKeys(_byQuantityInputBox, quantity);
+      ActionsHelper.SendKeys(_byQuantityInputBox, quantity + Keys.Tab);
     }
     public void WaitForWbsGridToBeVisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsVisible(_byWbsGrid, maxWaitMs);
     public void ClickOnExistingTypicalFromList(string typicalName)
@@ -108,6 +111,36 @@ namespace hcui_e2e.Pages.Typicals
     public void ClickScrollBar(int index) => ActionsHelper.Click(_byScrollBar, index: index);
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
     public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
+    public void EditTypicalName(string typicalName)
+    {
+      ActionsHelper.Click(_byEditTypicalNameTextbox);
+      ActionsHelper.PressEndKey();
+      ActionsHelper.Clear(_byEditTypicalNameTextbox);
+      ActionsHelper.Click(_byEditTypicalNameTextbox);
+      ActionsHelper.SendKeys(_byEditTypicalNameTextbox, typicalName);
+    }
+    public void ClickSaveTypicalButton() => ActionsHelper.Click(_bySaveButton);
+    public string ReturnTypicalName()
+    {
+      string typicalName = ActionsHelper.ReturnAttributeValue(_byEditTypicalNameTextbox,"value");
+      return typicalName;
+    }
+    public string ReturnSelectedWbsCategory()
+    {
+      string selectedWbsCategory = ActionsHelper.ReturnText(_bySelectedWbsCategory);
+      return selectedWbsCategory;
+    }
+    public string ReturnQuantityForWbsTag(string wbsTag)
+    {
+      List<string> _wbsTagNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byWbsTagName);
+      int index = _wbsTagNames.FindIndex(listElement => listElement.Contains(wbsTag));
+      string wbsTagQuantity = ActionsHelper.ReturnText(_byWbsTagQuantity, index);
+      return wbsTagQuantity;
+    }
+    public void ClickOnMultipleLineItem(int index) => ActionsHelper.ClickMultipleRows(_byItemDescription, index);
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
+    public bool IsNoItemsTextInGridDisplayed() => ActionsHelper.IsElementTextPresent(_byNoItemsPlaceholder, "There are no Items to Display");
+    public void WaitForCancelButtonToBeClickable(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsClickable(_byCancelButton, maxWaitMs);
 
     #endregion methods
   }

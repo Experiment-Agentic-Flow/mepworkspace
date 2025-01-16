@@ -4,34 +4,26 @@ import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
-import { StateService } from '../../application-services/state.service';
 import { ItemLibraryToolbarComponent } from '../../components/item-library-toolbar/item-library-toolbar.component';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
-import { ItemLibraryContainerComponent } from './item-library-container.component';
 import { TrimbleContentExplorerContainerComponent } from '.././trimble-content-explorer-container/trimble-content-explorer-container.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ItemLibraryContainerComponent } from './item-library-container.component';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
-  let stateService: StateService;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(waitForAsync(() => {
-    jest.clearAllMocks();
-    stateService = stateService = MockService(StateService, {
-      featureTopazUserPricing$: of(false),
-      searchProviderConfigs$: EMPTY,
-    });
-
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
@@ -82,10 +74,6 @@ describe('ItemLibraryContainerComponent', () => {
       ],
       providers: [
         {
-          provide: StateService,
-          useValue: stateService,
-        },
-        {
           provide: ItemLibraryGridColumnDefinition,
           useValue: itemLibraryGridColumnDefinition,
         },
@@ -129,15 +117,7 @@ describe('ItemLibraryContainerComponent', () => {
   });
 
   describe('Constructor', () => {
-    it('should set the active toolbar item to CustomLibrary if featureTopazUserPricing is false', () => {
-      initComponent();
-
-      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
-    });
-
-    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true', () => {
-      stateService.featureTopazUserPricing$ = of(true);
-
+    it('should set the active toolbar item to TrimbleLibrary', () => {
       initComponent();
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
@@ -179,6 +159,7 @@ describe('ItemLibraryContainerComponent', () => {
     it('should provide column options with the columns from the grid column definition', () => {
       featureFlagsApi.getFlagStatus = () => signal(true);
       initComponent();
+      component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
       fixture.detectChanges();
       const contentListContainer = contentListContainerQuery();
 

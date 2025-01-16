@@ -45,26 +45,29 @@ namespace MEP.automation.core.Helpers
     //example2: ActionsHelper.Click(_byFolderName, index: index);
     public void Click(By locator, int? index = null, double maxWaitMs = Times.MINUTE)
     {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = FindClickableElement(locator, index, driver);
+        if (element == null)
+        {
+          return null;
+        }
+
+        element.Click();
+        return element;
+      }, maxWaitMs);
+    }
+
+    private static IWebElement FindClickableElement(By locator, int? index, IWebDriver driver)
+    {
       if (index is null or 0)
       {
-        _waitHelper.WaitUntil(driver =>
-        {
-          var element = ExpectedConditions.ElementToBeClickable(locator)(driver);
-          if (element == null)
-          {
-            return null;
-          }
-
-          element.Click();
-          return element;
-        }, maxWaitMs);
-        return;
+        return ExpectedConditions.ElementToBeClickable(locator)(driver);
       }
 
-      var element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-      _wait.Until(ExpectedConditions.ElementToBeClickable(element));
-      element.Click();
+      var elements = driver.FindElements(locator);
+      var element = elements.ElementAtOrDefault(index.Value);
+      return ExpectedConditions.ElementToBeClickable(element)(driver);
     }
 
     [Obsolete("Please use By instead of IWebElement")]

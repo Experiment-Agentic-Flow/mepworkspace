@@ -79,9 +79,7 @@ import {
 import {
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
-import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import {
-  StateService as AppSettingsDataAccessStateServiceInterface,
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
@@ -178,7 +176,6 @@ bootstrapApplication(AppComponent, {
       multi: true,
     },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

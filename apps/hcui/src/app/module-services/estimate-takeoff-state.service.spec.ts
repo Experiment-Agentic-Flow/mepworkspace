@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import {
   Catalog,
   ContentProvider,
-  Discriminator,
   DiscriminatorIndustry,
   Region,
 } from '@hcworkspace/data-models/estimate-models';
@@ -11,7 +10,6 @@ import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -20,7 +18,6 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -34,6 +31,8 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
+import { signal } from '@angular/core';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('EstimateTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -60,6 +59,7 @@ describe('EstimateTakeoffStateService', () => {
       },
     };
     const featureFlagsApiStub = <any>{
+      getFlagStatus: () => signal(false),
       get isNALicenseFlag$() {
         return of(false);
       },
@@ -67,7 +67,6 @@ describe('EstimateTakeoffStateService', () => {
         return of(false);
       },
       featureFlagData$: EMPTY,
-      featureDevTypicals$: EMPTY,
     };
     const estimatesFacadeStub = <any>{
       get selectedEstimateRegion$() {
@@ -85,7 +84,6 @@ describe('EstimateTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
-      toggleAttachmentsSlider() { },
     };
     const mepAuthenticateFacadeStub = <any>{
       get userId$() {
@@ -159,12 +157,6 @@ describe('EstimateTakeoffStateService', () => {
       applicationSettings$: of({}),
     };
 
-    const regionsIndustriesHelperMock = {
-      checkIfSelectedRegionAndIndustriesAreSupported() {
-        return false;
-      },
-    };
-
     TestBed.configureTestingModule({
       providers: [
         EstimateTakeoffStateService,
@@ -216,10 +208,6 @@ describe('EstimateTakeoffStateService', () => {
           provide: ApplicationSettingsFacade,
           useFactory: () => applicationSettingsStub,
         },
-        {
-          provide: RegionsIndustriesHelper,
-          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
-        },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
         { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => MockService(LibraryTakeoffSearchConfigFactory) },
       ],
@@ -234,7 +222,7 @@ describe('EstimateTakeoffStateService', () => {
       ];
 
       const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(estimateFacade, 'wbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const expectedWbsReferenceData = <WbsReferenceData[]>[
         { treeId: 'treeId 1', treeName: 'WorkBreakdown', forestId: 'forestId' },
@@ -247,7 +235,7 @@ describe('EstimateTakeoffStateService', () => {
       ];
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'allWbsReferenceData$').and.returnValue(of(wbsReferenceData as WbsReferenceData[]));
+      jest.spyOn(wbsFacade, 'allWbsReferenceData$', 'get').mockReturnValue(of(wbsReferenceData as WbsReferenceData[]));
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
@@ -260,7 +248,7 @@ describe('EstimateTakeoffStateService', () => {
   describe('contentProviderConfigs$', () => {
     it('should set contentProviderConfigs$ with providers configurations from LibraryTakeoffSearchConfigFactory', () => {
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
+      jest.spyOn(contentProviderFactory, 'contentProviders$', 'get').mockReturnValue(
         of(<ContentProvider[]>[
           {
             providerKey: 'TopazComponent',
@@ -269,7 +257,7 @@ describe('EstimateTakeoffStateService', () => {
         ])
       );
       const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-      spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').and.returnValue(
+      jest.spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').mockReturnValue(
         of([{
           providerName: 'TradeService',
         } as ContentSearchProviderConfig])
@@ -284,7 +272,7 @@ describe('EstimateTakeoffStateService', () => {
 
     it('should apply filter for providers configurations from LibraryTakeoffSearchConfigFactory', () => {
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
+      jest.spyOn(contentProviderFactory, 'contentProviders$', 'get').mockReturnValue(
         of(<ContentProvider[]>[
           {
             providerKey: 'ItemLibrary',
@@ -302,7 +290,7 @@ describe('EstimateTakeoffStateService', () => {
       );
 
       const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-      spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').and.returnValue(
+      jest.spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs').mockReturnValue(
         of([{
           providerName: 'TradeService',
         } as ContentSearchProviderConfig])
@@ -318,24 +306,24 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>{ region: 'NA' as Region }));
+    jest.spyOn(estimatesFacade, 'selectedEstimate$', 'get').mockReturnValue(of(<any>{ region: 'NA' as Region }));
     const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
-    spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
-      .withArgs(
-        'NA' as Region,
-        Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
-      )
-      .and.returnValue(
-        of({
-          providerName: 'favorites',
-        } as ContentSearchProviderConfig)
-      );
+
+    jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
+      .mockImplementation((region: Region, catalogs) => {
+        if (region === 'NA' as Region && catalogs.every((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)) {
+          return of({
+            providerName: 'Favorites',
+          } as ContentSearchProviderConfig);
+        }
+        return of(null);
+      });
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.assemblyFavoritesContentProviderConfigs$.subscribe((res) => result.push(res));
 
-    expect(result[0]).toEqual([{ providerName: 'favorites' }]);
+    expect(result[0]).toEqual([{ providerName: 'Favorites' }]);
   });
 
   it('should set libraryContentProviders$ with the libraryContentProviders$ from ContentProviderFactory', () => {
@@ -346,7 +334,7 @@ describe('EstimateTakeoffStateService', () => {
         contentSearchConfig: <any>{ providerName: 'library' },
       },
     ];
-    spyOnProperty(contentProviderFactory, 'libraryContentProviders$').and.returnValue(
+    jest.spyOn(contentProviderFactory, 'libraryContentProviders$', 'get').mockReturnValue(
       of(expectedLibraryContentProvider)
     );
 
@@ -360,7 +348,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set customerForest$ with the customerForestId$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expectedCustomerForest = 'testForest';
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(expectedCustomerForest as string));
+    jest.spyOn(wbsFacade, 'customerForestId$', 'get').mockReturnValue(of(expectedCustomerForest as string));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -372,7 +360,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set nodesLoaded$ with the nodesLoaded$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expected = true;
-    spyOnProperty(wbsFacade, 'nodesLoaded$').and.returnValue(of(expected as boolean));
+    jest.spyOn(wbsFacade, 'nodesLoaded$', 'get').mockReturnValue(of(expected as boolean));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -384,7 +372,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set wbsNodes$ with the wbsNodes$ from WbsFacade', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     const expected = <any>[{ id: '1234' }];
-    spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of(expected));
+    jest.spyOn(wbsFacade, 'wbsNodes$', 'get').mockReturnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -396,7 +384,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
     const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const expected = 'user-id-1';
-    spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(expected));
+    jest.spyOn(mepAuthenticateFacade, 'userId$', 'get').mockReturnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -408,7 +396,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expected: Currency = Currency.USD;
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
+    jest.spyOn(estimatesFacade, 'currency$', 'get').mockReturnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     service.alive = true;
@@ -420,7 +408,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('loadNodes() should call WbsFacade loadNodes', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const loadNodesSpy = spyOn(wbsFacade, 'loadNodes');
+    const loadNodesSpy = jest.spyOn(wbsFacade, 'loadNodes');
 
     const treesInformation = <any>{
       forestId: 'forestId',
@@ -432,52 +420,6 @@ describe('EstimateTakeoffStateService', () => {
     service.loadNodes(treesInformation);
 
     expect(loadNodesSpy).toHaveBeenCalledWith(treesInformation);
-  });
-
-  it('should return isAttachmentsSliderOpened$ from HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    estimatesFacade.isAttachmentsSliderOpened$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isAttachmentsSliderOpened$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should call toggleAttachmentsSlider on the HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOn(estimatesFacade, 'toggleAttachmentsSlider');
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.toggleAttachmentsSlider(true);
-
-    expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
-  });
-
-  it('should return isDuplicateRowAuditTrailEnabled$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDuplicateRowAuditTrail$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isDuplicateRowAuditTrailEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureHvacIndustry$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.hvacIndustryEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should set selectedDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
@@ -502,7 +444,7 @@ describe('EstimateTakeoffStateService', () => {
       userId: 'userId',
       status: 1,
     };
-    spyOnProperty(drawingsFacade, 'selectedDrawing$').and.returnValue(of(expected));
+    jest.spyOn(drawingsFacade, 'selectedDrawing$', 'get').mockReturnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -528,7 +470,7 @@ describe('EstimateTakeoffStateService', () => {
         name: 'Work Breakdown',
       },
     ];
-    spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of(wbsTreeList));
+    jest.spyOn(estimatesFacade, 'wbsTreeList$', 'get').mockReturnValue(of(wbsTreeList));
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -548,7 +490,7 @@ describe('EstimateTakeoffStateService', () => {
       region: 'CA',
     };
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(estimate));
+    jest.spyOn(estimatesFacade, 'selectedEstimate$', 'get').mockReturnValue(of(estimate));
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -556,182 +498,6 @@ describe('EstimateTakeoffStateService', () => {
     subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(estimate);
-  });
-
-  describe('isAssembliesTakeoffEnabled$', () => {
-    [
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: false,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.US,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Electrical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: true,
-        expected: true,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-      {
-        isRootFoldersLoaded: true,
-        region: Discriminator.CA,
-        estimateIndustry: DiscriminatorIndustry.Mechanical,
-        isNaLicenseFlag: true,
-        isUkLicenseFlag: false,
-        assemblyHelperResult: false,
-        expected: false,
-      },
-    ].forEach((testCase) => {
-      it(`should emit ${testCase.expected} based on
-        load rooted folders is ${testCase.isRootFoldersLoaded},
-        region ${testCase.region},
-        estimate industry ${testCase.estimateIndustry},
-        isNaLicenseFlag ${testCase.isNaLicenseFlag}
-        and isUkLicenseFlag ${testCase.isUkLicenseFlag}`, () => {
-        const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-
-        spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
-        applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
-        spyOnProperty(featureFlagsApi, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
-        spyOnProperty(featureFlagsApi, 'isUkLicenseFlag$').and.returnValue(of(testCase.isUkLicenseFlag));
-        spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
-          testCase.assemblyHelperResult
-        );
-
-        const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-        const result = [];
-
-        service.isAssembliesTakeoffEnabled$.subscribe((res) => result.push(res));
-
-        expect(result[0]).toEqual(testCase.expected);
-      });
-    });
   });
 
   describe('isAnnotationGroupUpdated$', () => {
@@ -752,7 +518,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set userName$ with the userName$ from MepAuthenticateFacade', () => {
     const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     const expected = 'userName 1';
-    spyOnProperty(mepAuthenticateFacade, 'userName$').and.returnValue(of(expected));
+    jest.spyOn(mepAuthenticateFacade, 'userName$', 'get').mockReturnValue(of(expected));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -763,7 +529,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should call createLineItemsAnnotations on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'createLineItemsAnnotations');
+    jest.spyOn(takeoffOrchestratorFacade, 'createLineItemsAnnotations');
     const lineItems: EstimateLineItem[] = [<any>{ itemDescription: 'Bend 1' }, <any>{ itemDescription: 'Bend 2' }];
     const annotationGroup = <AnnotationGroup>{
       id: '1',
@@ -782,7 +548,7 @@ describe('EstimateTakeoffStateService', () => {
       id: 'id',
       name: 'project name',
     };
-    spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(selectedProject));
+    jest.spyOn(projectsFacade, 'selectedProject$', 'get').mockReturnValue(of(selectedProject));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
@@ -801,7 +567,7 @@ describe('EstimateTakeoffStateService', () => {
   [true, false].forEach((testcase) => {
     it('should set isUnlinkedSuccessfully$', () => {
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOnProperty(takeoffOrchestratorFacade, 'isUnlinkedSuccessfully$').and.returnValue(of(testcase));
+      jest.spyOn(takeoffOrchestratorFacade, 'isUnlinkedSuccessfully$', 'get').mockReturnValue(of(testcase));
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
       const emit = [];
@@ -813,7 +579,7 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should call unlinkLineItemsAnnotation on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'unlinkLineItemAnnotation');
+    jest.spyOn(takeoffOrchestratorFacade, 'unlinkLineItemAnnotation');
     const unlinkInformation = {
       annotationGroupId: 'annotationGroupId1',
       estimateLineItemId: 'eliId1',
@@ -829,7 +595,7 @@ describe('EstimateTakeoffStateService', () => {
   [true, false].forEach((testcase) => {
     it('should set isDeleteTakeoffSuccessfully$', () => {
       const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(testcase));
+      jest.spyOn(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(testcase));
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
       const emit = [];
@@ -841,11 +607,11 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
+    jest.spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
     const deleteInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
+      annotationGroupIdList: ['annotationGroupId1'],
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -863,7 +629,7 @@ describe('EstimateTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'linkSuccessResult$').and.returnValue(of(linkSuccessResult));
+    jest.spyOn(takeoffOrchestratorFacade, 'linkSuccessResult$', 'get').mockReturnValue(of(linkSuccessResult));
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
@@ -875,7 +641,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set unlinkErrorInformation$', () => {
     const unlinkErrorInformation = { errorMessage: 'My error' };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'unlinkErrorInformation$').and.returnValue(of(unlinkErrorInformation));
+    jest.spyOn(takeoffOrchestratorFacade, 'unlinkErrorInformation$', 'get').mockReturnValue(of(unlinkErrorInformation));
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
@@ -887,7 +653,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set deleteErrorInformation$', () => {
     const deleteErrorInformation = { errorMessage: 'error on delete' };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'deleteErrorInformation$').and.returnValue(of(deleteErrorInformation));
+    jest.spyOn(takeoffOrchestratorFacade, 'deleteErrorInformation$', 'get').mockReturnValue(of(deleteErrorInformation));
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
@@ -899,7 +665,7 @@ describe('EstimateTakeoffStateService', () => {
   it('should set updateScaleInformation$', () => {
     const updateScaleInformation = { success: true };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOnProperty(takeoffOrchestratorFacade, 'updateScaleInformation$').and.returnValue(of(updateScaleInformation));
+    jest.spyOn(takeoffOrchestratorFacade, 'updateScaleInformation$', 'get').mockReturnValue(of(updateScaleInformation));
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
     const emit = [];
@@ -924,41 +690,5 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(quantities);
-  });
-
-  it('should return featureRecommendedTakeoff$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevRecommendedTakeoff$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.featureRecommendedTakeoff$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return isTypicalsEnabled$ from LicenseFacade', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevTypicals$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isTypicalsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return isTypicalsGraphicalTakeoffEnabled$ from LicenseFacade', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureDevTypicalsGraphicalTakeoff$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isTypicalsGraphicalTakeoffEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 });

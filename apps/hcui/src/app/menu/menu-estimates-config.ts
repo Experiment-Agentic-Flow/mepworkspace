@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -12,6 +12,8 @@ import { AllEstimatesMenuService } from '../services/all-estimates-menu.service'
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../hcui-flags';
 
 @Injectable({
   providedIn: 'root',
@@ -19,6 +21,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 export class MenuEstimatesConfig {
   menuOptions$: Observable<MenuOptions>;
   companyWbsList: { id: string, name: string }[];
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
   constructor(
     private menuDefinition: MenuDefinition,
@@ -28,7 +31,9 @@ export class MenuEstimatesConfig {
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
     private wbsStateService: WbsStateService,
-    private wbsFacade: WbsFacade  ) {
+    private wbsFacade: WbsFacade,
+    private featureFlagsApi: FeatureFlagsApi
+    ) {
     this.getMenuItems();
   }
 
@@ -87,18 +92,17 @@ export class MenuEstimatesConfig {
 
     const estimateWbsLink$ = combineLatest([
       this.estimateFacade.selectedEstimate$,
-      this.wbsStateService.companySettings$,
-      this.wbsStateService.featureHvacIndustry$,
+      this.wbsStateService.companySettings$,      
     ]).pipe(
       map(
         ([
           estimate,
-          companySettings, hvacIndustryEnabled
+          companySettings
         ]) => {
           const entry = [];
           const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
             companySettings.region,
-            this.setAvailableIndustry(hvacIndustryEnabled)
+            this.setAvailableIndustry(this.hvacIndustryEnabled())
           );
           companyCategories.subscribe((res) =>
             this.companyWbsList = res.map((category) => ({

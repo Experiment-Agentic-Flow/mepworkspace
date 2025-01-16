@@ -1,5 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -47,7 +46,6 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
-  readonly workbenchRegionsIndustries: RegionIndustries[]; // TODO HON-26867 The assemblies are now industry independent, so this should be removed
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -92,7 +90,6 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
-  workbenchRegionsIndustries = null;
   features = null;
   ampURI = null;
   assembliesURI = null;

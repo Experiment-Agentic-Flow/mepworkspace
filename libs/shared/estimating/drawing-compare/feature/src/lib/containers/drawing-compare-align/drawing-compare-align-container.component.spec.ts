@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -25,8 +24,6 @@ import {
   KeyboardShortcutsComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -1232,7 +1229,6 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should show the loading spinner', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingsApi.isDrawingsLoaded$ = of(false);
       drawingsApi.drawingOverlays$ = of([]);
 
       drawingCompareFacade.drawingCompareConfig = signal(<any>{
@@ -1293,12 +1289,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should return the user to graphical takeoff if original drawing name is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       drawingCompareFacade.drawingCompareConfig = signal(<any>{
         originalDrawing: { id: 'foo123', name: null },
-        revisedDrawing: { id: "5678", name: 'Revised' },
+        revisedDrawing: { id: '5678', name: 'Revised' },
       });
       createComponent();
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
@@ -1314,11 +1309,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should return the user to graphical takeoff if current matrix is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       drawingCompareFacade.drawingCompareConfig = signal(<any>{
-        originalDrawing: { id: 'foo123', name: "test" },
+        originalDrawing: { id: 'foo123', name: 'test' },
         revisedDrawing: { id: null, name: 'Revised' },
       });
       createComponent();
@@ -1335,12 +1329,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should return the user to graphical takeoff if original drawing id is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       drawingCompareFacade.drawingCompareConfig = signal(<any>{
-        originalDrawing: { id: null, name: "test" },
-        revisedDrawing: { id: "5678", name: 'Revised' },
+        originalDrawing: { id: null, name: 'test' },
+        revisedDrawing: { id: '5678', name: 'Revised' },
       });
       createComponent();
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
@@ -1356,11 +1349,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should return the user to graphical takeoff if revised drawing id is null', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      drawingsApi.isDrawingsLoaded$ = of(true);
       drawingsApi.drawingOverlays$ = of([]);
 
       drawingCompareFacade.drawingCompareConfig = signal(<any>{
-        originalDrawing: { id: "1234", name: "test" },
+        originalDrawing: { id: '1234', name: 'test' },
         revisedDrawing: { id: null, name: 'Revised' },
       });
       createComponent();

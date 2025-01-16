@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
@@ -23,6 +24,17 @@ describe('DrawingCompareApiService', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('drawingCompareMode$', () => {
+    it('should return drawing compare mode', () => {
+      drawingCompareFacade.drawingCompareMode$ = of(true);
+      const subject = TestBed.inject(DrawingCompareApiService);
+      let toggle: boolean = false;
+      subject.drawingCompareMode$.subscribe((value) => (toggle = value));
+
+      expect(toggle).toEqual(true);
+    });
   });
 
   describe('setDrawingCompareMode', () => {

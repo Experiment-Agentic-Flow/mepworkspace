@@ -1,4 +1,4 @@
-import { AddModelDetails, Model3D, PropertyInfo, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PropertyInfo, Update3DModelRequest, Template } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -18,6 +18,10 @@ export enum ModelsActionTypes {
   deleteModelError = '[Models] Delete Model Error',
   LoadModelProperties = '[Models] Load Model Properties',
   ModelPropertiesLoaded = '[Models] Model Properties Loaded',
+  saveTemplate = '[Models] Save Template',
+  saveTemplateSuccess = '[Models] Save Template Success',
+  getAllTemplates = '[Models] Get All Templates',
+  getAllTemplatesSuccess = '[Models] Get All Templates Success',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ estimateId: string }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -32,7 +36,10 @@ export const updateModel = createAction(
   ModelsActionTypes.updateModel,
   props<{ update3DModelRequest: Update3DModelRequest }>()
 );
-export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ update3DModelRequest: Update3DModelRequest }>());
+export const updateModelSuccess = createAction(
+  ModelsActionTypes.updateModelSuccess,
+  props<{ update3DModelRequest: Update3DModelRequest }>()
+);
 export const updateModelError = createAction(ModelsActionTypes.updateModelError, props<{ error: any }>());
 export const selectedModel = createAction(ModelsActionTypes.selectedModel, props<{ connectFileId: string }>());
 export const resetModel3DTakeoffItemsAdded = createAction(ModelsActionTypes.resetModel3DTakeoffItemsAdded);
@@ -44,3 +51,13 @@ export const modelPropertiesLoaded = createAction(
   ModelsActionTypes.ModelPropertiesLoaded,
   props<{ properties: PropertyInfo[] }>()
 );
+export const saveTemplate = createAction(
+  ModelsActionTypes.saveTemplate,
+  props<{template: Template }>()
+);
+export const saveTemplateSuccess = createAction(
+  ModelsActionTypes.saveTemplateSuccess,
+  props<{template: Template }>()
+);
+export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
+export const getAllTemplatesSuccess = createAction(ModelsActionTypes.getAllTemplatesSuccess, props<{templates: Template[] }>());

@@ -1,7 +1,9 @@
 using Io.Cucumber.Messages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
+using MEP.automation.quantityTakeoff.Configs;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Internal;
@@ -15,12 +17,14 @@ namespace MEP.automation.quantityTakeoff.Pages
     private Actions _actions;
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
+    private Spinners _spinners;
 
-    public TakeoffManagerTablePage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
+    public TakeoffManagerTablePage(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinners) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper = waitHelper;
+      _spinners = spinners;
     }
 
     #region By Elements
@@ -63,12 +67,30 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byColumnHeader = By.CssSelector("tr[class='dx-row dx-column-lines dx-header-row'] td[role='columnheader']");
     private By _byViewMenuDropDown = By.XPath("//*[@id=\"viewMenus\"]/mep-view-options");
     private By _byAddNewTakeoffElementToSelectedTakeoffItemButton = By.Id("addTakeoffElementButtonContainer");
-
+    private By _byTakeoffElementQuantityCountCell = By.CssSelector("[class='takeoff-quantity-cell-validation-template dx-template-wrapper'][data-test-field='count.value']");
+    private By _byTakeoffItemQuantityCountCell = By.CssSelector("[class='takeoff-quantity-cell-validation-template highlight-text dx-template-wrapper'][data-test-field='count.value']");
+    private By _byTakeoffElementContainer = By.Id("takeoff-item-element-container");
+    private By _byRestoreIconContainer = By.Id("restoreIconContainer");
     #endregion By Elements
 
     #region Methods
 
-    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);
+    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);   
+
+    public void ClickTakeoffElementCountCellByIndex(int index) => ActionsHelper.Click(_byTakeoffElementQuantityCountCell, index);
+
+    public void EditTakeoffElementCount(int count, int index)
+    {
+      ClickTakeoffElementCountCellByIndex(index);
+      _waitHelper.PowerNap("xlarge");
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Backspace);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(count.ToString());
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+      _waitHelper.PowerNap("xlarge");
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      WaitHelper.WaitUntilElementIsVisible(_byTakeoffElementContainer);
+    }
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
@@ -90,7 +112,11 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickDiscardChangesButtonInDiscardChangesPopup() => ActionsHelper.Click(_byDiscardChangesButtonDiscardChangesPopup);
 
-    public void ClickExpandCollapseIcon(int index) => ActionsHelper.Click(_byExpandCollapseIcon, index);
+    public void ClickExpandCollapseIcon(int index) {
+      ActionsHelper.Click(_byExpandCollapseIcon, index);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    } 
 
     public void ClickSelectRow(int index) => ActionsHelper.Click(_bySelectrow, index);
 
@@ -283,6 +309,13 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickDeleteModalSubmit() => ActionsHelper.Click(_byDeleteModelSubmit);
 
+    public string ReturnTakeoffItemQuantityCountCell() => ActionsHelper.ReturnText(_byTakeoffItemQuantityCountCell);
+
+    public void ClickRestoreIcon()
+    {
+      ActionsHelper.Click(_byRestoreIconContainer);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+    }
     #endregion Methods
   }
 }

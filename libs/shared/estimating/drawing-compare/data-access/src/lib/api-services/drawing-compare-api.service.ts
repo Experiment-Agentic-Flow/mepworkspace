@@ -13,7 +13,8 @@ import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
   providedIn: 'root',
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
-  readonly drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
+  drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
+  drawingCompareMode$ = this.drawingCompareFacade.drawingCompareMode$;
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 

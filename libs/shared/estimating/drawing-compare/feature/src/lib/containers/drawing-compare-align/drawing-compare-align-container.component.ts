@@ -134,7 +134,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           returnedMatrix.c = -returnedMatrix.c;
         }
 
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix).then((loaded) => {
+        //Create a new reference for the returned matrix to avoid changing the original matrix
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, {...returnedMatrix}).then((loaded) => {
           if (loaded) {
             this.toggleSpinner.emit(false);
           } else {

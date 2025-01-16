@@ -6,7 +6,7 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import { FacetsItem, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { FacetsItem, FilterType, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
@@ -200,17 +200,6 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setCommodityActive', () => {
-    it('should dispatch a setCommodityActive action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setCommodityActive('test', true);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.setCommodityActive({ commodityFilter: 'test', active: true })
-      );
-    });
-  });
-
   describe('refreshFacets', () => {
     it('should dispatch a refreshFacets action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -230,10 +219,10 @@ describe('ProjectsFacade', () => {
         id: 0,
         active: false,
       };
-      projectsFacade.applyDropdownFilter([facetsItem], 'material');
+      projectsFacade.applyDropdownFilter([facetsItem], FilterType.Material);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: 'material' })
+        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: FilterType.Material })
       );
     });
   });
@@ -273,12 +262,12 @@ describe('ProjectsFacade', () => {
     it('should dispatch a toggleDropdownOptions action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.toggleDropdownOptions(true, 'material');
+      projectsFacade.toggleDropdownOptions(true, FilterType.Material);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.toggleDropdownOptions({
           active: true,
-          dropdownId: 'material',
+          dropdownId: FilterType.Material,
         })
       );
     });
@@ -289,6 +278,46 @@ describe('ProjectsFacade', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
       projectsFacade.clearAllFilters();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('resetSearchText', () => {
+    it('should dispatch a resetSearchText action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.resetSearchText();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('refreshProducts', () => {
+    it('should dispatch a refreshProducts action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.refreshProducts();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('getProjectById', () => {
+    it('should dispatch a getProjectById action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.getProjectById('testProject');
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadProducts', () => {
+    it('should dispatch a loadProducts action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.loadProducts('testMode', 'testSearchText', 1, 1);
 
       expect(store.dispatch).toHaveBeenCalled();
     });

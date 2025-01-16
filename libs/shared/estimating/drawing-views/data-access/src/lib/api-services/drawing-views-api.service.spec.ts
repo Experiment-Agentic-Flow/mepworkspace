@@ -44,7 +44,7 @@ describe('DrawingViewsApiService', () => {
   describe('loadViewsForEstimate', () => {
     it('should load all of the views for the specified estimate', () => {
       const viewsFacade = TestBed.inject(ViewsFacade);
-      const dispatchSpy = spyOn(viewsFacade, 'loadViewsForEstimate');
+      const dispatchSpy = jest.spyOn(viewsFacade, 'loadViewsForEstimate');
 
       const subject = TestBed.inject(DrawingViewsApiService);
       subject.loadViewsForEstimate('estimate-1');

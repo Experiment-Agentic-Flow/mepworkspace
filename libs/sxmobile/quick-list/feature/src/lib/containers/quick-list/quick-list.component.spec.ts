@@ -5,9 +5,8 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { EMPTY, of } from 'rxjs';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
-import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -489,13 +488,9 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
+        {},
         {
-          id: '1',
-          productName: 'Product 1',
-        },
-        {
-          id: '2',
-          productName: 'Product 2',
+          description: 'Product 2',
         },
       ]);
     });
@@ -508,7 +503,7 @@ describe('QuickListComponent', () => {
       expect(result).toEqual([]);
     });
 
-    it('should retain fields not included in the propertiesToRemove list', () => {
+    it('should retain fields not included in the propertiesToRemove list and add description for custom items', () => {
       component.quickList = [
         {
           id: '1',
@@ -516,15 +511,21 @@ describe('QuickListComponent', () => {
           size: 'Medium',
           description: 'A great product',
         },
+        {
+          id: '2',
+          productName: 'Product 2',
+          isCustom: true,
+        },
       ];
 
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
         {
-          id: '1',
-          productName: 'Product 1',
           description: 'A great product',
+        },
+        {
+          description: 'Product 2',
         },
       ]);
     });
@@ -536,6 +537,11 @@ describe('QuickListComponent', () => {
           productName: 'Product 1',
           upc: '123456789',
         },
+        {
+          id: '2',
+          productName: 'Product 2',
+          isCustom: true,
+        },
       ];
 
       component.quickList = [...originalQuickList];
@@ -543,9 +549,9 @@ describe('QuickListComponent', () => {
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
+        {},
         {
-          id: '1',
-          productName: 'Product 1',
+          description: 'Product 2',
         },
       ]);
 

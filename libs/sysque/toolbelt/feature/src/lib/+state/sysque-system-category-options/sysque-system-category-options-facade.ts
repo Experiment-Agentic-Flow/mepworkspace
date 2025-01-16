@@ -87,6 +87,8 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     const state = this.getSystemState();
     state.systemList = systems;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, state);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, state);
   }
 
   public getSystemState(): SysqueElectricalState {

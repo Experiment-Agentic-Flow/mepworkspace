@@ -3,7 +3,7 @@
 // import { SelectionChangeType } from 'common/grid/selection/GridSelectionManager'
 // import { SelectionCellRange } from 'common/grid/selection/SelectionCellRange'
 // import { FlexGridSelectionManager } from './FlexGridSelectionManager'
-// import { CellRangeEventArgs, FlexGrid } from '@grapecity/wijmo.grid'
+// import { CellRangeEventArgs, FlexGrid } from '@mescius/wijmo.grid'
 
 // /**
 //  * This class allows for multi-range, non-consequential selection of cells within the Wijmo FlexGrid

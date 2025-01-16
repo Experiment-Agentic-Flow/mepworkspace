@@ -11,7 +11,6 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -20,7 +19,6 @@ import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
@@ -29,7 +27,6 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-acce
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -57,18 +54,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   customerForest$: Observable<string>;
   nodesLoaded$: Observable<boolean>;
   userId$: Observable<string>;
-  isAttachmentsSliderOpened$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
-  isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  isAutomaticFittingsEnabled$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>;
-  isAssembliesTakeoffEnabled$: Observable<boolean>;
   userName$: Observable<string>;
-  hvacIndustryEnabled$: Observable<boolean>;
   selectedProject$: Observable<ProjectResponse>;
   companySettings$: Observable<CompanySettings>;
   isUnlinkedSuccessfully$: Observable<boolean>;
@@ -81,13 +72,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  featureRecommendedTakeoff$ = this.featureFlagsApi.featureDevRecommendedTakeoff$;
-  isTypicalsEnabled$: Observable<boolean>;
   isTypicalsGraphicalTakeoffEnabled$: Observable<boolean>;
 
   constructor(
@@ -101,8 +89,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private projectsFacade: ProjectsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
     private featureFlagsApi: FeatureFlagsApi,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory
@@ -157,38 +143,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerForest$ = this.wbsFacade.customerForestId$;
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
-    this.isDuplicateRowAuditTrailEnabled$ = this.featureFlagsApi.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
-    this.featureLineItemAttachments$ = this.featureFlagsApi.featureLineItemAttachments$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
-    this.isAutomaticFittingsEnabled$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
-
-    this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.estimatesFacade.selectedEstimateIndustry$,
-      this.applicationSettingsFacade.applicationSettings$,
-      this.featureFlagsApi.isNALicenseFlag$,
-      this.featureFlagsApi.isUkLicenseFlag$,
-    ]).pipe(
-      takeWhile(() => this.alive),
-      // TODO HON-26867 - according to the conversations with David (PM) we should always have assemblies takeoff enabled
-      // check if this can be removed completely or replaced with an actual licence check.
-      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
-        return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-          environment.workbenchRegionsIndustries,
-          applicationSettings.region,
-          [estimateIndustry]
-        );
-      })
-    );
-
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
-    this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
@@ -199,20 +161,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-
-    this.isTypicalsEnabled$ = this.featureFlagsApi.featureDevTypicals$;
-    this.isTypicalsGraphicalTakeoffEnabled$ = this.featureFlagsApi.featureDevTypicalsGraphicalTakeoff$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
-  }
-
-  toggleAttachmentsSlider(isOpened: boolean) {
-    this.estimatesFacade.toggleAttachmentsSlider(isOpened);
   }
 
   createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
@@ -227,7 +181,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.graphicalTakeoffFacade.initializeStateForCreateLineItemsAnnotation();
   }
 
-  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupIdList: string[]; estimateId: string }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 

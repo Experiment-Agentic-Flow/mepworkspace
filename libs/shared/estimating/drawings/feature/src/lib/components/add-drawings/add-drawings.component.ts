@@ -12,6 +12,7 @@ import {
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { NO_ACCESS } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -190,6 +191,9 @@ export class AddDrawingsComponent implements OnDestroy {
    */
   private async uploadFileToSelectedProject(file: File): Promise<string> {
     const selectedProject = await firstValueFrom(this.stateService.selectedProject$);
+    if (selectedProject.access === NO_ACCESS) {
+      return undefined;
+    }
 
     const permissionDeniedProjectsIds = await firstValueFrom(this.projectsApi.permissionDeniedProjectsIds$);
     const permissionDenied = permissionDeniedProjectsIds.includes(selectedProject.id);

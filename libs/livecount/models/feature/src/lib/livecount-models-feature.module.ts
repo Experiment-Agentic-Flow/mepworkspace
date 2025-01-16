@@ -31,6 +31,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { SelectModelPropertiesGridComponent } from './components/add-models/select-model-properties-grid/select-model-properties-grid.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { SaveTemplateComponent } from './components/save-template/save-template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -67,6 +68,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SelectToiBuilderPropertiesComponent,
     MapQuantitiesComponent,
     AddTakeoffQuantityComponent,
+    SaveTemplateComponent,
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [

@@ -1,7 +1,7 @@
-<div class="common-window-container" fullscreen>
+<div class="common-window-container" fullscreen *transloco="let t">
   <div class="common-header">
     <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
-      <span class="common-toolbar-text">Supply Settings</span>
+      <span class="common-toolbar-text">{{t('supply.window.headerTitle')}}</span>
       <span class="toolbar-spacer"></span>
     </mat-toolbar>
   </div>
@@ -12,31 +12,32 @@
         <mat-nav-list>
           <mat-list-item id="supplyOverviewTab" routerLink="overview" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
-            Overview
+            {{t('supply.navigation.overview')}}
           </mat-list-item>
           <mat-list-item id="supplyConnectionAndVoltageTab" routerLink="connectionvoltage" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
-            Connection & Voltage
+            {{t('supply.navigation.connectionAndVoltage')}}
           </mat-list-item>
           <mat-list-item id="supplyFaultConditionsTab" routerLink="faultconditions" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
-            Fault Conditions
+            {{t('supply.navigation.faultConditions')}}
           </mat-list-item>
           <mat-list-item id="supplyProtectionTab" routerLink="protection" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
-            Protection
+            {{t('supply.navigation.protection')}}
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
-
     </mat-sidenav-container>
+
+    <!-- Border -->
+    <div class="common-border"></div>
+
     <mat-sidenav-container class="common-nav-content-area" style="width:100%">
       <mat-sidenav-content opened="true" style="width:100%">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
     </mat-sidenav-container>
-
-
   </div>
 
   <div class="common-footer">
@@ -45,10 +46,10 @@
         (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
-          &nbsp;Applying...
+          &nbsp;{{t('supply.window.applyingState')}}...
         </span>
 
-        <span *ngIf="loaded">Apply</span>
+        <span *ngIf="loaded">{{t('supply.window.applyBtn')}}</span>
       </button>
 
     </div>

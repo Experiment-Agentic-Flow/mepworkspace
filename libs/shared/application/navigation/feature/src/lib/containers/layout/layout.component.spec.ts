@@ -1,11 +1,7 @@
-import { HttpClientModule } from '@angular/common/http';
-import { Component, NgZone } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
@@ -15,65 +11,81 @@ import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { LeftNavigationComponent } from './../../components/left-navigation/left-navigation.component';
 import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
 import { LayoutComponent } from './layout.component';
 import { BreadcrumbComponent } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
-
-@Component({ template: '' })
-class StubComponent {}
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('LayoutComponent', () => {
-  let subject: LayoutComponent;
+  let component: LayoutComponent;
   let fixture: ComponentFixture<LayoutComponent>;
+  let router: Router;
+  let routerEvents: Subject<NavigationEnd>;
+  let activatedRoute: jest.Mocked<Partial<ActivatedRoute>>;
+  let navigationFacade: NavigationFacade;
 
-  beforeEach(async () => {
-    const routes = [
-      {
-        path: 'custom_route',
-        component: StubComponent,
-        data: {
-          topBarElements: <TopBarElements>{
-            isToggleAndTitleHidden: true,
-            isApplicationIconInteractive: true,
-            isGainsightHidden: true,
-            isUserSettingsHidden: true,
-          },
-        },
+  beforeEach(() => {
+    routerEvents = new Subject<NavigationEnd>();
+    router = MockService(Router, {
+      events: routerEvents.asObservable(),
+      navigate: jest.fn(),
+    });
+
+    const firstChildSnapshotData = {
+      get topBarElements() {
+        return <TopBarElements>{
+          isToggleAndTitleHidden: true,
+          isApplicationIconInteractive: true,
+          isGainsightHidden: true,
+          isUserSettingsHidden: true,
+        };
       },
-      { path: 'default_route', component: StubComponent },
-    ];
+      get menuType() {
+        return 'Home';
+      },
+      get isSidebarShown() {
+        return false;
+      },
+      get menuItemIds() {
+        return '';
+      },
 
-    const activatedRouteStub: ActivatedRoute = <any>{
-      firstChild: {
-        firstChild: {
-          snapshot: {
-            data: {
-              get topBarElements() {
-                return <TopBarElements>{
-                  isToggleAndTitleHidden: true,
-                  isApplicationIconInteractive: true,
-                  isGainsightHidden: true,
-                  isUserSettingsHidden: true,
-                };
-              },
-              get menuType() {
-                return 'Home';
-              },
-              get isSidebarShown() {
-                return false;
-              },
-            },
-          },
-        },
+      get shouldChangeExpanded() {
+        return false;
       },
     };
 
+    const firstChildMock = {
+      snapshot: {
+        data: firstChildSnapshotData,
+      },
+    };
+
+    activatedRoute = {
+      firstChild: {
+        firstChild: firstChildMock,
+      },
+    } as unknown as jest.Mocked<Partial<ActivatedRoute>>;
+
+    navigationFacade = MockService(NavigationFacade, {
+      menuType$: EMPTY,
+      topbarElements$: EMPTY,
+      activeMenu$: EMPTY,
+      isSidebarExpanded$: EMPTY,
+      isSidebarShown$: EMPTY,
+      title$: EMPTY,
+      homeRoute$: EMPTY,
+      shouldChangeExpanded$: EMPTY,
+      isSidebarShownLoaded$: EMPTY,
+    });
+    spyOnAllFunctions(navigationFacade);
+
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule.withRoutes(routes),
-        HttpClientModule,
+        RouterTestingModule,
         FeatureToggleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -91,138 +103,182 @@ describe('LayoutComponent', () => {
         MockComponent(LeftNavigationComponent),
         MockComponent(HotkeysCheatsheetComponent),
         MockComponent(BreadcrumbComponent),
-        StubComponent,
       ],
       providers: [
-        {
-          provide: Store,
-          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }),
-        },
-        {
-          provide: MepAuthenticateFacade,
-          useFactory: () =>
-            MockService(MepAuthenticateFacade, {
-              sessionToken$: EMPTY,
-              isLogRocketEnabled$: EMPTY,
-            }),
-        },
-        {
-          provide: NavigationFacade,
-          useFactory: () =>
-            MockService(NavigationFacade, {
-              menuType$: EMPTY,
-              topbarElements$: EMPTY,
-              activeMenu$: EMPTY,
-              isSidebarExpanded$: EMPTY,
-              isSidebarShown$: EMPTY,
-              title$: EMPTY,
-              homeRoute$: EMPTY,
-              shouldChangeExpanded$: EMPTY,
-              isSidebarShownLoaded$: EMPTY,
-            }),
-        },
+        { provide: Store, useValue: MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }) },
+        { provide: NavigationFacade, useValue: navigationFacade },
         { provide: LoggerConfigService, useValue: {} },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: activatedRoute },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function initComponent() {
     fixture = TestBed.createComponent(LayoutComponent);
-    subject = fixture.componentInstance;
+    component = fixture.componentInstance;
     fixture.detectChanges();
-
-    const linkElement = document.createElement('link');
-    document.getElementById = jest.fn().mockReturnValue(linkElement);
-  });
+  }
 
   it('should create the app', () => {
-    fixture = TestBed.createComponent(LayoutComponent);
-    subject = fixture.componentInstance;
-    expect(subject).toBeTruthy();
+    initComponent();
+
+    expect(component).toBeTruthy();
   });
 
   describe('Constructor', () => {
     it('should set activeMenu and isSidebarShown to undefined if the route has no data', () => {
-      jest.useFakeTimers();
-      const router: Router = TestBed.inject(Router);
-      const ngZone = TestBed.inject(NgZone);
+      initComponent();
 
-      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-      (activatedRoute as any).firstChild.firstChild.snapshot.data = undefined;
-
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      ngZone.run(() => router.navigate(['/default_route']));
-      jest.runAllTimers();
+      const navEventDefaultUrl = new NavigationEnd(1, '/default_route', '/default_route');
+      routerEvents.next(navEventDefaultUrl);
 
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
     });
 
     it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', () => {
-      jest.useFakeTimers();
-      const router: Router = TestBed.inject(Router);
-      const ngZone = TestBed.inject(NgZone);
-      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-      (activatedRoute as any).firstChild = undefined;
+      Object.defineProperty(activatedRoute, 'firstChild', { get: jest.fn(() => undefined) });
+      initComponent();
 
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      ngZone.run(async () => router.navigate(['/default_route']));
-      jest.runAllTimers();
+      const navEventDefaultUrl = new NavigationEnd(1, '/default_route', '/default_route');
+      routerEvents.next(navEventDefaultUrl);
 
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
     });
 
     it('should set isSidebarShown to true when it is specified in route', () => {
-      jest.useFakeTimers();
-      const router: Router = TestBed.inject(Router);
-      const ngZone = TestBed.inject(NgZone);
-      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-      const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
-
       jest.spyOn(activatedRoute.firstChild.firstChild.snapshot.data, 'isSidebarShown', 'get').mockReturnValue(true);
       navigationFacade.isSidebarShown$ = of(true);
       navigationFacade.isSidebarShownLoaded$ = of(true);
+      initComponent();
 
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      ngZone.run(() => {
-        router.navigate(['/custom_route']);
-      });
-      jest.runAllTimers();
+      const navEventCustomUrl = new NavigationEnd(1, '/custom_route', '/custom_route');
+      routerEvents.next(navEventCustomUrl);
 
       expect(component.isSidebarShown).toBeTruthy();
     });
 
+    it('should set to values to snapshot data of childs child if defined', () => {
+      const firstChildMock = {
+        firstChild: {
+          snapshot: {
+            data: {
+              topBarElements: 'top_bar_test',
+              menuType: 'Projects',
+              isSidebarShown: true,
+              menuItemIds: 'test',
+              shouldChangeExpanded: true,
+            },
+          },
+        },
+      };
+      Object.defineProperty(activatedRoute, 'firstChild', {
+        get: jest.fn(() => ({
+          firstChild: firstChildMock,
+        })),
+      });
+      initComponent();
+
+      const navEventUrl = new NavigationEnd(1, 'test', 'test');
+      routerEvents.next(navEventUrl);
+
+      expect(navigationFacade.setMenuType).toHaveBeenCalledWith('Projects');
+      expect(navigationFacade.setTopbarElements).toHaveBeenCalledWith('top_bar_test');
+      expect(navigationFacade.setActiveMenu).toHaveBeenCalledWith('test');
+      expect(navigationFacade.setShouldChangeExpanded).toHaveBeenCalledWith(true);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+
+    it('should set to values to snapshot data if defined', () => {
+      const firstChildMock = {
+        firstChild: undefined,
+        snapshot: {
+          data: {
+            topBarElements: 'top_bar_test',
+            menuType: 'Projects',
+            isSidebarShown: true,
+            menuItemIds: 'test',
+            shouldChangeExpanded: true,
+          },
+        },
+      };
+      Object.defineProperty(activatedRoute, 'firstChild', {
+        get: jest.fn(() => ({
+          firstChild: firstChildMock,
+        })),
+      });
+      initComponent();
+
+      const navEventUrl = new NavigationEnd(1, 'test', 'test');
+      routerEvents.next(navEventUrl);
+
+      expect(navigationFacade.setMenuType).toHaveBeenCalledWith('Projects');
+      expect(navigationFacade.setTopbarElements).toHaveBeenCalledWith('top_bar_test');
+      expect(navigationFacade.setActiveMenu).toHaveBeenCalledWith('test');
+      expect(navigationFacade.setShouldChangeExpanded).toHaveBeenCalledWith(true);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
+    });
+
+    it('should set to default configuration if first childs child is not set and snapshot data is undefined', () => {
+      const firstChildMock = {
+        firstChild: undefined,
+        snapshot: {
+          data: undefined,
+        },
+      };
+      Object.defineProperty(activatedRoute, 'firstChild', {
+        get: jest.fn(() => ({
+          firstChild: firstChildMock,
+        })),
+      });
+      initComponent();
+
+      const navEventUrl = new NavigationEnd(1, 'test', 'test');
+      routerEvents.next(navEventUrl);
+
+      expect(navigationFacade.setMenuType).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should set to default configuration if first child is not set', () => {
+      Object.defineProperty(activatedRoute, 'firstChild', { get: jest.fn(() => undefined) });
+      initComponent();
+
+      const navEventUrl = new NavigationEnd(1, 'test', 'test');
+      routerEvents.next(navEventUrl);
+
+      expect(navigationFacade.setMenuType).toHaveBeenCalledWith(undefined);
+    });
+
+    it('should set menuType to Projects and activeMenu to menuEstimates if the event url contains create-estimate', () => {
+      Object.defineProperty(activatedRoute, 'firstChild', { get: jest.fn(() => undefined) });
+      initComponent();
+
+      const navEventCreateEstimateUrl = new NavigationEnd(
+        1,
+        '/create-estimate?ID=123456',
+        '/create-estimate?ID=123456'
+      );
+      routerEvents.next(navEventCreateEstimateUrl);
+
+      expect(navigationFacade.setMenuType).toHaveBeenCalledWith('Projects');
+      expect(navigationFacade.setActiveMenu).toHaveBeenCalledWith(['menuEstimates']);
+    });
+
     it('should set sidebar width to 229px when it isSidebarExpanded is true', () => {
-      const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       navigationFacade.isSidebarExpanded$ = of(true);
 
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       expect(component.isSidebarExpanded).toBeTruthy();
       expect(component.sidebarWidth).toEqual('229px');
     });
 
     it('should set sidebar width to 56px when it isSidebarExpanded is false', () => {
-      jest.useFakeTimers();
-      const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
       navigationFacade.isSidebarExpanded$ = of(false);
 
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       expect(component.isSidebarExpanded).toBeFalsy();
       expect(component.sidebarWidth).toEqual('56px');
@@ -230,35 +286,34 @@ describe('LayoutComponent', () => {
   });
 
   it('should check loadDxMessage', () => {
-    fixture = TestBed.createComponent(LayoutComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
-    const loadMessagesSpy = (subject.localizationFns.loadMessages = jest.fn().mockName('loadMessages'));
+    const loadMessagesSpy = (component.localizationFns.loadMessages = jest.fn().mockName('loadMessages'));
     const translation: TranslocoService = TestBed.inject(TranslocoService);
     jest
       .spyOn(translation, 'translate')
       .mockImplementation((arg) => 'calendar.today')
       .mockReturnValue('today');
 
-    subject.loadDxMessages();
+    component.loadDxMessages();
     const result = {};
     result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
     expect(loadMessagesSpy).toHaveBeenCalledWith(result);
 
     const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
     activeLangSpyOn.mockReturnValue('de');
-    subject.loadDxMessages();
+    component.loadDxMessages();
     expect(loadMessagesSpy).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
 
     activeLangSpyOn.mockReturnValue(' ');
-    subject.loadDxMessages();
+    component.loadDxMessages();
     expect(loadMessagesSpy).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
   });
 
   describe('busy spinner', () => {
     it('should show a large spinner when showBusy$ is true', () => {
-      subject.showBusy$ = of(true);
+      initComponent();
+      component.showBusy$ = of(true);
       fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
@@ -269,7 +324,8 @@ describe('LayoutComponent', () => {
     });
 
     it('should not show a spinner when when showBusy$ is false', () => {
-      subject.showBusy$ = of(false);
+      initComponent();
+      component.showBusy$ = of(false);
       fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);

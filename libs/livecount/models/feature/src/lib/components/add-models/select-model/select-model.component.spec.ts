@@ -13,6 +13,7 @@ import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextre
 import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SelectModelComponent', () => {
   let component: SelectModelComponent;
@@ -28,7 +29,7 @@ describe('SelectModelComponent', () => {
 
     modelsService = MockService(ModelsService, {});
     spyOnAllFunctions(modelsService);
-    (modelsService.loadConnectFileThumbnail as jasmine.Spy).and.returnValue(Promise.resolve({} as Blob));
+    (modelsService.loadConnectFileThumbnail as jest.Mock).mockReturnValue(Promise.resolve({} as Blob));
 
     stateService = MockService(StateService, {
       customerId$: of('customerId'),
@@ -74,8 +75,8 @@ describe('SelectModelComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
-    spyOn(component.continue, 'emit');
+    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
+    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
   }
 
   it('should create', () => {

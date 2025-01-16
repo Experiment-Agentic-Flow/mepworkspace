@@ -12,6 +12,14 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  CATEGORIES_PAGE_SIZE_DEFAULT,
+  CATEGORIES_PAGE_SIZE_ULTRA,
+  MANUFACTURERS_PAGE_SIZE_DEFAULT,
+  MANUFACTURERS_PAGE_SIZE_ULTRA,
+  ULTRA_RESOLUTION,
+  WIDE_RESOLUTION,
+} from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -86,5 +94,57 @@ describe('HomePageComponent', () => {
     const searchKey = ' ';
     component.startSearchProcess(searchKey);
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('should set page size with ultra parameters', () => {
+    jest.spyOn(component, 'setPageSize');
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 2560 });
+    component.ngOnInit();
+    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
+  });
+
+  it('should not call method set page size', () => {
+    jest.spyOn(component, 'setPageSize');
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1920 });
+    component.ngOnInit();
+    expect(component.setPageSize).not.toHaveBeenCalled();
+  });
+
+  it('should set page size with default parameters on window resize default resolution', () => {
+    jest.spyOn(component, 'setPageSize');
+    jest.spyOn(component, 'loadItems');
+
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 });
+    jest.useFakeTimers();
+    const resizeEvent = new Event('resize');
+
+    component.onWindowChange();
+    component.screenWidth = ULTRA_RESOLUTION;
+    window.dispatchEvent(resizeEvent);
+    jest.advanceTimersByTime(400);
+
+    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
+    expect(component.loadItems).toHaveBeenCalled();
+
+    jest.useRealTimers();
+  });
+
+  it('should set page size with default parameters on window resize ultra resolution', () => {
+    jest.spyOn(component, 'setPageSize');
+    jest.spyOn(component, 'loadItems');
+
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: ULTRA_RESOLUTION });
+    jest.useFakeTimers();
+    const resizeEvent = new Event('resize');
+
+    component.onWindowChange();
+    component.screenWidth = WIDE_RESOLUTION;
+    window.dispatchEvent(resizeEvent);
+    jest.advanceTimersByTime(400);
+
+    expect(component.setPageSize).toHaveBeenCalledWith(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
+    expect(component.loadItems).toHaveBeenCalled();
+
+    jest.useRealTimers();
   });
 });

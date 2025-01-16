@@ -1,12 +1,12 @@
-import { AngularSvgIconModule } from 'angular-svg-icon';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { DxToolbarModule } from 'devextreme-angular';
-import { featureScopeFactory } from '../../transloco.scope';
-import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
-import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
+import { take } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
+import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-item-library-toolbar',
@@ -25,22 +25,10 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 export class ItemLibraryToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ItemLibraryToolbarOptions>();
 
-  activeToolbarItem: ItemLibraryToolbarOptions;
-  showTrimbleLibrary = false;
+  activeToolbarItem: ItemLibraryToolbarOptions = ItemLibraryToolbarOptions.TrimbleLibrary;
   isUkLicense = false;
 
-  constructor(
-    private stateService: StateService
-  ) {
-    this.stateService.featureTopazUserPricing$
-      .pipe(take(1))
-      .subscribe((featureTopazUserPricing) => {
-        this.showTrimbleLibrary = featureTopazUserPricing
-        this.activeToolbarItem = this.showTrimbleLibrary
-          ? ItemLibraryToolbarOptions.TrimbleLibrary
-          : ItemLibraryToolbarOptions.CustomLibrary;
-      });
-
+  constructor(private stateService: StateService) {
     this.stateService.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
       this.isUkLicense = isUkLicense;
     });

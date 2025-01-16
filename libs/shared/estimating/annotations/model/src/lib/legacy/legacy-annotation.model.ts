@@ -118,7 +118,11 @@ export interface AnnotationPropertiesToUpdate {
   strokeDashArray?: number[];
   symbolPointId?: string;
   radius?: number;
-  linePattern?: any;
+  angle?: number;
+  linePattern?: {
+    name: string;
+    strokeDashArray: number[];
+  };
   customDescription?: any;
   fontFamily?: string;
   fontSize?: string;

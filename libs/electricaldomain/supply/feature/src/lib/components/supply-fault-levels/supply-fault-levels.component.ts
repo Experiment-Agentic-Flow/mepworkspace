@@ -3,20 +3,23 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from 
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { FaultLevelOptions, FaultLevels, NumberOptions, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { decimalPlaceFormatter, isNumberValid, numberValidationError } from "../../../../../../common/data-access/src/lib/common.functions";
+import { FaultLevelOptions, FaultLevels, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
   selector: 'mep-supply-fault-levels',
   templateUrl: './supply-fault-levels.component.html',
   styleUrls: ['./supply-fault-levels.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule],
+  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent implements OnInit {
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
+    this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
+
     this.isValidPhaseFaultLevelFaultCurrent = true;
     this.isValidPhaseFaultLevelPowerFactor = true;
     this.isValidPhaseFaultLevelZe = true;
@@ -55,6 +58,8 @@ export class SupplyFaultLevelsComponent implements OnInit {
 
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   ttEarthingSettings: TtEarthingSettings | undefined;
+
+  faultLevelsTooltipText: string;
 
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
@@ -99,13 +104,6 @@ this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts =>
 
     this.updateIsValidEarthFaultLevels();
   }
-
-  get faultLevelsTooltipText(): string {
-    return "The value defined here is per supply. When using supply in parallel, the number defined here is multiplied by the number of parallel supplies to give the total Fault Current."
-  }
-
-
-
 
   //
   // region: hiding elements
@@ -460,10 +458,6 @@ this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts =>
 
     // Update the IsValidEarthFaultLevels output
     this.isValidEarthFaultLevels.emit(IsValidEarthFaultLevels);
-  }
-
-  numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
   }
 
   enableProtectiveEquipotentialBonding(systemEarthing: SystemEarthing){
