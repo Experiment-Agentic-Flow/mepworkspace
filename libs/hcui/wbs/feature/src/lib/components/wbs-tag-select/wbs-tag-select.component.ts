@@ -1,4 +1,4 @@
-import { Component, computed, input, signal, WritableSignal } from '@angular/core';
+import { Component, computed, input, OnChanges, signal, SimpleChanges, WritableSignal } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -21,17 +21,27 @@ import { CommonModule } from '@angular/common';
   templateUrl: './wbs-tag-select.component.html',
   styleUrl: './wbs-tag-select.component.scss',
 })
-export class WbsTagSelectComponent {
+export class WbsTagSelectComponent implements OnChanges {
   readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
+  readonly selectedTagName = input<string>('');
 
   searchText: WritableSignal<string> = signal('');
   selectedTag: WbsNode;
+  
 
+  ngOnChanges(changes: SimpleChanges): void {
+    const { selectedTagName } = changes;
+    if (selectedTagName) {
+      this.selectedTag =
+        this.wbsTags().find((tag) => tag.nodeName === this.selectedTagName()) ||
+        ({ nodeName: this.selectedTagName() } as WbsNode);
+    }
+  }
 
   filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
-    return this.wbsTags().filter(tag => tag.nodeName.toLowerCase().includes(searchTerm))
+    return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
   });
 
   onSearchTextChanged(searchText) {

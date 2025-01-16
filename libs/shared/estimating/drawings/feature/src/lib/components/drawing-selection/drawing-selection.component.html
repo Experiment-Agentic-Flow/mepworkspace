@@ -39,9 +39,9 @@
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
           >
-          <div *dxTemplate="let data of 'content'">
-            {{ tc('clear') }}
-          </div>
+            <div *dxTemplate="let data of 'content'">
+              {{ tc('clear') }}
+            </div>
           </dx-tooltip>
         </button>
       </div>
@@ -52,7 +52,7 @@
         [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
-          <div class="drawing-option-name">
+          <div class="drawing-option-name" >
             {{ item.name }}
           </div>
           <div class="drawing-option-scale">

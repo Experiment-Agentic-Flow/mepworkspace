@@ -1,5 +1,6 @@
-import { Component, Input, OnInit, EventEmitter, Output } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, Output, SimpleChanges, OnChanges } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { take } from 'rxjs/operators';
 
 @Component({
@@ -7,7 +8,7 @@ import { take } from 'rxjs/operators';
   templateUrl: './drawing-selection.component.html',
   styleUrls: ['./drawing-selection.component.scss'],
 })
-export class DrawingSelectionComponent implements OnInit {
+export class DrawingSelectionComponent implements OnInit, OnChanges {
   @Input() selectedDrawingId: string;
   @Input() isDisabled;
   @Output() selectedDrawingIdChange = new EventEmitter<string>();
@@ -31,6 +32,14 @@ export class DrawingSelectionComponent implements OnInit {
           drawing.id === this.selectedDrawingId ? (this.selectedDrawing = drawing) : null
         );
       });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const selectedDrawingId = changes.selectedDrawingId?.currentValue;
+    
+    if (selectedDrawingId) {
+      this.selectedDrawing = this.allDrawings?.find(drawing => drawing.id === selectedDrawingId) ?? { name: selectedDrawingId } as Drawing;
+    }
   }
 
   onSelectedDrawingChanged(newSelection) {
