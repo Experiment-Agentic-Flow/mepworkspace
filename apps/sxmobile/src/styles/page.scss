@@ -2,6 +2,30 @@
 
 .page-container {
   padding: 16px;
+
+  .icon {
+    margin-bottom: 8px;
+  }
+
+  .no-data-text {
+    margin-top: 245px;
+
+    @media screen and (max-width: 767px) {
+      margin-top: 190px;
+    }
+
+    @media screen and (max-width: 376px) {
+      margin-top: 170px;
+    }
+
+    @media screen and (max-width: 1025px) and (orientation: landscape) {
+      margin-top: 150px;
+    }
+
+    @media screen and (max-width: 992px) and (orientation: landscape) {
+      margin-top: 70px;
+    }
+  }
 }
 
 .page-title {
