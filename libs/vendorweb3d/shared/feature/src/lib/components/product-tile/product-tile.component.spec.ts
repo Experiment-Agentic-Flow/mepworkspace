@@ -14,6 +14,7 @@ const MOCK_ITEM: VirtualProduct = {
     image: 'Image 1',
     path: '',
     isFergusonApproved: false,
+    fileTypes: ['itm']
   },
 };
 

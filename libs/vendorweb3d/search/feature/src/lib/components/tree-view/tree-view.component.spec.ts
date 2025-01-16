@@ -46,6 +46,7 @@ describe('TreeViewComponent', () => {
       selectSchedule$: of({}),
       setSearchBreadcrumbs: jest.fn(),
       resetToggleTreeView: jest.fn(),
+      clearSelectedProductsWithFiles: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -213,6 +214,7 @@ describe('TreeViewComponent', () => {
     component.previousNodeSelected = null;
     component.onItemClick(event as ItemClickEvent);
     expect(searchFacade.selectSchedule).toHaveBeenCalledWith('parent1', 'testSchedulePath');
+    expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
   });
 
   it('should exist node previousNodeSelected', () => {

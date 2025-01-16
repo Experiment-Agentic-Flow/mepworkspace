@@ -294,7 +294,6 @@ export class CanvasManager {
     ActiveCanvas.subJobId = options.subJobId;
     ActiveUser.user.id = options.activeUserId;
     ActiveUser.user.name = options.activeUserName;
-    ActiveCanvas.activeIndustry = '';
     Config.snapAngles = options.snapAngles;
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation !== false;
@@ -387,10 +386,6 @@ export class CanvasManager {
     ActiveCanvas.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
-  }
-
-  setActiveIndustry(industry: string) {
-    ActiveCanvas.activeIndustry = industry;
   }
 
   setNextLinkedView(view: any) {

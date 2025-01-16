@@ -252,6 +252,17 @@ describe('AnnotationSerializer', () => {
       const annotation = result.annotations[0] as FreehandHighlighterAnnotation;
       expect(annotation.highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
     });
+
+    ['baseStrokeDashArray'].forEach((property) => {
+      it(`should allow null value for "${property}"`, () => {
+        const annotation = { id: '1' };
+        annotation[property] = null;
+
+        const result = annotationSerializer.groupRawShapes([JSON.stringify(annotation)]);
+
+        expect((result.annotations[0] as any).baseStrokeDashArray).toBeNull();
+      });
+    });
   });
 
   describe('group()', () => {
@@ -264,6 +275,23 @@ describe('AnnotationSerializer', () => {
       const result = annotationSerializer.group([{ sourceName: 'test Source' }] as UngroupedAnnotation[]);
 
       expect(result.sourceName).toEqual('test Source');
+    });
+
+    ['baseStrokeDashArray'].forEach((property) => {
+      it(`should allow null value for "${property}"`, () => {
+        const annotation = { id: '1' };
+        annotation[property] = null;
+
+        const result = annotationSerializer.groupRawShapes([JSON.stringify(annotation)]);
+
+        expect((result.annotations[0] as any).baseStrokeDashArray).toBeNull();
+      });
+    });
+
+    it('should return null for annotations which are null', () => {
+      const result = annotationSerializer.group([null] as UngroupedAnnotation[]);
+
+      expect(result.annotations[0]).toBeNull();
     });
 
     describe('user', () => {

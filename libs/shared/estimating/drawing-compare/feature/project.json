@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/drawing-compare/feature/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:feature"],
+  "tags": ["scope:estimating", "type:feature"],
   "generators": {
     "@nx/angular:component": {
       "style": "scss"
