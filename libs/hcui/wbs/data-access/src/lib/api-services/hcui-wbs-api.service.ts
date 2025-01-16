@@ -25,7 +25,7 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     };
 
     tags.sort((a, b) => {
-      return collapseWhitespace(a.nodeName).toLowerCase()
+      return collapseWhitespace(a.nodeName)
         .toLowerCase()
         .localeCompare(collapseWhitespace(b.nodeName).toLowerCase(), undefined, { numeric: true, sensitivity: 'base' });
     });
