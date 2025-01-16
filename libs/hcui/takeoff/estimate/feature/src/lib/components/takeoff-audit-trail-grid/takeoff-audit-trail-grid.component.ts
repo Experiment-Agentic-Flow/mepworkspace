@@ -424,7 +424,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
               case 'ValidSelectionForDuplicate':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');                
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
             }
           })
         ),
@@ -659,20 +659,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRows() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-    const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
-    if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //set annotationGroupId to null to delete automatic fittings using saga.
-      //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
-      estimateLineItem.annotationGroupId = null;
-      // added deselect to resolve a possible broken state if the audit fails to delete with only one item
-      dxGridInstance.deselectAll();
+    for (const estimateLineItem of selectedRowsData) {
+      if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
+        //set annotationGroupId to null to delete automatic fittings using saga.
+        //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
+        estimateLineItem.annotationGroupId = null;
+        // added deselect to resolve a possible broken state if the audit fails to delete with only one item
+        dxGridInstance.deselectAll();
+      }
     }
 
     this.stateService.startDeleteTakeoff({
       estimateLineItemIdList: selectedRowsData.map((row) => row.id),
-      annotationGroupIdList: estimateLineItem.annotationGroupId ? [estimateLineItem.annotationGroupId] : null,
-      estimateId: estimateLineItem.estimateId,
+      annotationGroupIdList: selectedRowsData.map((row) => row.annotationGroupId),
+      estimateId: selectedRowsData[0].estimateId,
     });
     this.onToggleSpinner(true);
   }
