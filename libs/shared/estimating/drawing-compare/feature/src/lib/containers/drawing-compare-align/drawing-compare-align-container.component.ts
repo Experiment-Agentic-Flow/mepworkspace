@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, signal, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
@@ -44,10 +44,10 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
-  isInManualAlignMode = signal<boolean>(false);
+  isInManualAlignMode = false;
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
-  canCopyAllAnnotations = signal<boolean>(false);
+  canCopyAllAnnotations = false;
 
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
@@ -98,14 +98,14 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   ngOnInit(): void {
-    this.canCopyAllAnnotations.set(
+    this.canCopyAllAnnotations =
       !this.drawingCompareConfig?.revisedDrawing?.hasAnnotations &&
-      !(this.drawingCompareConfig?.revisedDrawing?.versionNumber > 1));
+      !(this.drawingCompareConfig?.revisedDrawing?.versionNumber > 1);
 
     this.snackbarService.hideAllSnackbars();
 
     if (this.drawingCompareConfig?.realignMode) {
-      this.isInManualAlignMode.set(true);
+      this.isInManualAlignMode = true;
       const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix).then((loaded) => {
         if (loaded) {
@@ -219,7 +219,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
   onActivateManualAlignMode() {
     this.resetManualAlignValues();
-    this.isInManualAlignMode.set(true);
+    this.isInManualAlignMode = true;
     this.snackbarService.hideAllSnackbars();
     this.snackbarService.toggleManualAlignStepOne(true);
     this.drawingCompareMode = DrawingCompareMode.manual;
@@ -280,7 +280,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
     this.snackbarService.hideAllSnackbars();
     this.toggleSpinner.emit(true);
-    this.isInManualAlignMode.set(false);
+    this.isInManualAlignMode = false;
     this.canvasManager.endRun(false);
   }
 
@@ -467,7 +467,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   private resetManualAlignValues() {
-    this.isInManualAlignMode.set(false);
+    this.isInManualAlignMode = false;
     this.manualAlignStep1Annotations = [];
     this.manualAlignStep2Annotations = [];
     this.isNextBtnDisabled = true;
