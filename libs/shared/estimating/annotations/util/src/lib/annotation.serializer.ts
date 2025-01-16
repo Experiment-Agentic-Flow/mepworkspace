@@ -39,6 +39,8 @@ export class AnnotationSerializer {
     'order',
   ];
 
+  private readonly ALLOWED_NULL_PROPERTIES: (keyof LegacyAnnotation)[] = ['baseStrokeDashArray'];
+
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
   serializeObject(obj): SerializedAnnotationObject {
@@ -171,6 +173,7 @@ export class AnnotationSerializer {
         sourceName: group.sourceName,
         order: group.order,
       };
+
       const annotationClone = {
         ...annotationGroupProps,
         ...annotation,
@@ -249,7 +252,11 @@ export class AnnotationSerializer {
 
     // trim falsy
     Object.keys(annotation).forEach((key) => {
-      if (!annotation[key] && annotation[key] !== 0) {
+      if (
+        !annotation[key] &&
+        annotation[key] !== 0 &&
+        !this.ALLOWED_NULL_PROPERTIES.includes(key as keyof LegacyAnnotation)
+      ) {
         delete annotation[key];
       }
     });
