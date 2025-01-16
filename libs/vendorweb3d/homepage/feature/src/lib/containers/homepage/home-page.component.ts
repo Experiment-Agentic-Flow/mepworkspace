@@ -42,6 +42,7 @@ export class HomePageComponent implements OnInit {
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
   categoriesPageSize = CATEGORIES_PAGE_SIZE_DEFAULT;
+  screenWidth: number;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -57,6 +58,7 @@ export class HomePageComponent implements OnInit {
     if (window.innerWidth >= ULTRA_RESOLUTION) {
       this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
     }
+    this.screenWidth = window.innerWidth;
 
     this.onWindowChange();
     this.loadItems();
@@ -86,12 +88,15 @@ export class HomePageComponent implements OnInit {
         debounceTime(400),
         tap((event: UIEvent) => {
           const width = event.target['innerWidth'];
-          if (width >= ULTRA_RESOLUTION) {
+          if (width >= ULTRA_RESOLUTION && this.screenWidth < ULTRA_RESOLUTION) {
             this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
-          } else {
-            this.setPageSize(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
+            this.loadItems();
           }
-          this.loadItems();
+          if (width < ULTRA_RESOLUTION && this.screenWidth >= ULTRA_RESOLUTION) {
+            this.setPageSize(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
+            this.loadItems();
+          }
+          this.screenWidth = width;
         }, takeUntil(this.unsubscribe$))
       )
       .subscribe();
