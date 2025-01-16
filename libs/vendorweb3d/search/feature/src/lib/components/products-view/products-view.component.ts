@@ -134,20 +134,18 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
     if (changes.selectedProducts) {
       const selectedProducts = changes.selectedProducts;
-      if (selectedProducts.currentValue !== selectedProducts.previousValue && !selectedProducts.currentValue.length) {
-        this.resetAllSelectedItems();
+      this.enhancedItems = this.enhancedItems.map((item) => {
+        const shouldSelect = selectedProducts.currentValue.some((product: Product) => product.id === item.id);
+        return {
+          ...item,
+          selected: shouldSelect,
+        };
+      });
+      if (
+        selectedProducts.currentValue !== selectedProducts.previousValue &&
+        (selectedProducts.currentValue.length === this.items.length || !selectedProducts.currentValue.length)
+      ) {
         this.initGrid();
-      } else {
-        this.enhancedItems = this.enhancedItems.map((item) => {
-          const shouldSelect = selectedProducts.currentValue.some((product: Product) => product.id === item.id);
-          return {
-            ...item,
-            selected: shouldSelect,
-          };
-        });
-        if (selectedProducts.currentValue.length === this.enhancedItems.length) {
-          this.initGrid();
-        }
       }
     }
   }
@@ -264,13 +262,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
   productSelectRemoved(productId: number): void {
     this.searchFacade.removeSelectedProductsWithFiles([productId]);
-  }
-
-  resetAllSelectedItems(): void {
-    this.enhancedItems = this.enhancedItems.map((item) => ({
-      ...item,
-      selected: false,
-    }));
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {
