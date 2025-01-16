@@ -3,7 +3,6 @@ import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '../+state/wbs.facade';
 import { EMPTY, of } from 'rxjs';
-import { nodeName } from 'jquery';
 
 describe('HcuiWbsApiService', () => {
   beforeEach(() => {
