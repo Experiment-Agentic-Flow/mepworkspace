@@ -252,6 +252,7 @@ export class SearchComponent implements OnInit {
     const searchKey = searchQuery.trim();
     this.searchControlService.setIgnoreToggle(false);
     this.searchFacade.clearSearchResults();
+    this.searchFacade.clearSelectedSchedule();
     if (this.searchKey === searchKey && !this.isActiveSchedule) {
       this.loadProducts(searchKey);
     }
