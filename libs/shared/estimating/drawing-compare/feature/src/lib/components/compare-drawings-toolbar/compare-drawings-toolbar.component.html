@@ -1,22 +1,26 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedDrawingCompareFeature.compareDrawingsToolbar'">
   <div id="leftDiv" class="left-division">
-    <div id="saveOverlayDrawingNamesText" *ngIf="originalDrawingName && revisedDrawingName && !isInManualAlignMode()" class="drawing-name-row">
-      <div class ="drawing-name-label">{{ originalDrawingName }}</div>
+    <div
+      id="saveOverlayDrawingNamesText"
+      *ngIf="drawingCompareConfig().originalDrawing.name && drawingCompareConfig().revisedDrawing.name && !isInManualAlignMode"
+      class="drawing-name-row"
+    >
+      <div class ="drawing-name-label">{{ drawingCompareConfig().originalDrawing.name }}</div>
       <div class ="versus-name-label">{{ t('versusAbbreviation') }}</div>
-      <div class ="drawing-name-label">{{ revisedDrawingName }}</div>
+      <div class ="drawing-name-label">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
-    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode() && manualAlignStep === 'step1'">
-      <div class="drawing-name">{{ originalDrawingName }}</div>
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
+      <div class="drawing-name">{{ drawingCompareConfig().originalDrawing.name }}</div>
     </div>
-    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode() && manualAlignStep === 'step2'">
-      <div class="drawing-name">{{ revisedDrawingName }}</div>
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
+      <div class="drawing-name">{{ drawingCompareConfig().revisedDrawing.name }}</div>
     </div>
 
     <div>
       <button
         id="manualAlignButton"
-        *ngIf="!isInManualAlignMode()"
+        *ngIf="!isInManualAlignMode"
         class="theme-button-secondary manual-align-button"
         (click)="beginManualAlignment()"
         [disabled]="!isAutoAlignComplete$ | async"
@@ -27,22 +31,22 @@
   </div>
 
   <div class="right-division">
-    <button id="cancelButton" *ngIf="isInManualAlignMode()" class="theme-button-tertiary cancel-button" (click)="onCancel()">
+    <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
 
-    <button id="exitButton" *ngIf="!isInManualAlignMode()" class="theme-button-tertiary cancel-button" (click)="onExit()">
+    <button id="exitButton" *ngIf="!isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onExit()">
       {{ t('exitButton') }}
     </button>
 
     <button
       id="nextButton"
-      *ngIf="isInManualAlignMode()"
+      *ngIf="isInManualAlignMode"
       [disabled]="isNextBtnDisabled"
       class="theme-button-primary"
       (click)="onManualAlignNext()"
     >
-      {{ isInManualAlignMode() && manualAlignStep === 'step2' ? t('finishButton') : t('nextButton') }}
+      {{ isInManualAlignMode && manualAlignStep === 'step2' ? t('finishButton') : t('nextButton') }}
     </button>
 
     <button
@@ -64,7 +68,7 @@
     </button>
 
     <button
-      *ngIf="!isInManualAlignMode() && isInRealignMode"
+      *ngIf="!isInManualAlignMode && drawingCompareConfig().realignMode"
       id="realignDrawingsButton"
       class="theme-button-primary"
       (click)="onRealignDrawingOverlay()"

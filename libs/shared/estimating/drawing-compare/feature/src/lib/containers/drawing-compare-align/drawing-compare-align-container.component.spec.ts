@@ -225,7 +225,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
       expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();
-      expect(component.isInManualAlignMode()).toEqual(false);
+      expect(component.isInManualAlignMode).toEqual(false);
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
       expect(component.isNextBtnDisabled).toEqual(true);
@@ -380,7 +380,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
         component.ngOnInit();
 
-        expect(component.canCopyAllAnnotations()).toBe(testCase.canCopyAllAnnotations);
+        expect(component.canCopyAllAnnotations).toBe(testCase.canCopyAllAnnotations);
       });
     });
 
@@ -870,7 +870,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         expect(component.currentMatrix).toEqual(resultMatrix);
       });
 
-      expect(component.isInManualAlignMode()).toBe(true);
+      expect(component.isInManualAlignMode).toBe(true);
       expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
       expect(autoAlignSpy).not.toHaveBeenCalled();
     }));
@@ -923,7 +923,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       createComponent();
       component.onActivateManualAlignMode();
 
-      expect(component.isInManualAlignMode()).toBe(true);
+      expect(component.isInManualAlignMode).toBe(true);
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
@@ -935,11 +935,11 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
     it('should set isInManualAlignMode to true', () => {
       createComponent();
-      component.isInManualAlignMode = signal(false);
+      component.isInManualAlignMode = false;
 
       component.onActivateManualAlignMode();
 
-      expect(component.isInManualAlignMode()).toBe(true);
+      expect(component.isInManualAlignMode).toBe(true);
     });
   });
 
@@ -1026,7 +1026,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       jest.spyOn(component, 'onCancelDrawingCompareMode');
 
       component.drawingCompareMode = DrawingCompareMode.manual;
-      component.isInManualAlignMode = signal(true);
+      component.isInManualAlignMode = true;
       component.manualAlignStep1Annotations = <any>[{ id: '1234' }];
       component.manualAlignStep2Annotations = <any>[{ id: '15678' }];
       component.isNextBtnDisabled = false;
@@ -1040,7 +1040,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
-      expect(component.isInManualAlignMode()).toBe(false);
+      expect(component.isInManualAlignMode).toBe(false);
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).toEqual(DrawingCompareMode.auto);
@@ -1066,7 +1066,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       jest.spyOn(component, 'onCancelDrawingCompareMode');
 
       component.drawingCompareMode = DrawingCompareMode.manual;
-      component.isInManualAlignMode = signal(true);
+      component.isInManualAlignMode = true;
       component.manualAlignStep1Annotations = <any>[{ id: '1234' }];
       component.manualAlignStep2Annotations = <any>[{ id: '15678' }];
       component.isNextBtnDisabled = false;
@@ -1080,7 +1080,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
-      expect(component.isInManualAlignMode()).toBe(false);
+      expect(component.isInManualAlignMode).toBe(false);
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).not.toEqual(DrawingCompareMode.auto);
@@ -1160,12 +1160,12 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
       jest.spyOn(component.toggleSpinner, 'emit');
       jest.spyOn(canvasManager, 'endRun');
-      component.isInManualAlignMode = signal(true);
+      component.isInManualAlignMode = true;
 
       component.onManualAlignmentComplete();
 
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
-      expect(component.isInManualAlignMode()).toBe(false);
+      expect(component.isInManualAlignMode).toBe(false);
       expect(canvasManager.endRun).toHaveBeenCalledWith(false);
     });
 

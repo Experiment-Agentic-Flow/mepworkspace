@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
