@@ -51,8 +51,7 @@ export class TakeoffDuplicateMultipleItemsComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.visible.currentValue) {
-      // pop-up shows up
+    if (changes.visible.currentValue) { // pop-up shows up
       this.selectedEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
 
       this.setSelectedWbsTags(this.selectedEstimateLineItems);

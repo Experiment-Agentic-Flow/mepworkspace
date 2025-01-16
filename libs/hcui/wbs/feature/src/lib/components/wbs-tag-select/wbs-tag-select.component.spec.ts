@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { SimpleChange } from '@angular/core';
+import { NullLogger } from '@microsoft/signalr';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -154,6 +156,50 @@ describe('WbsTagSelectComponent', () => {
       component.onSearchTextChanged(expected);
 
       expect(component.filteredWbsTags()).toEqual([]);
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set selected tag only when input selectedTagName is defined', () => {
+      createComponent();
+      const selectedTagName = 'name';
+      fixture.componentRef.setInput('selectedTagName', selectedTagName);
+      fixture.detectChanges();
+
+      component.ngOnChanges({ selectedTagName: new SimpleChange(null, selectedTagName, true) });
+
+      expect(component.selectedTag).toBeDefined();
+      expect(component.selectedTag.nodeName).toEqual(selectedTagName);
+    });
+
+    it('should not set selected tag when input selectedTagName is not defined', () => {
+      createComponent();
+
+      component.ngOnChanges({});
+
+      expect(component.selectedTag).toBeUndefined();
+    });
+
+    it('should set the selected wbs tag with one from the wbs tags list if the list contains the corresponding wbs tag name', () => {
+      createComponent({ wbsTags: wbsList });
+      const selectedTagName = 'Node 1';
+      fixture.componentRef.setInput('selectedTagName', selectedTagName);
+      fixture.detectChanges();
+
+      component.ngOnChanges({ selectedTagName: new SimpleChange(null, selectedTagName, true) });
+
+      expect(component.selectedTag).toEqual(wbsTrimmedSpacesList[0]);
+    });
+
+    it('should set the selected wbs tag with the selected wbs tag name input if the tag is not found in the wbs tag list', () => {
+      createComponent({ wbsTags: wbsList });
+      const selectedTagName = 'Node 101';
+      fixture.componentRef.setInput('selectedTagName', selectedTagName);
+      fixture.detectChanges();
+
+      component.ngOnChanges({ selectedTagName: new SimpleChange(null, selectedTagName, true) });
+
+      expect(component.selectedTag.nodeName).toEqual(selectedTagName);
     });
   });
 });
