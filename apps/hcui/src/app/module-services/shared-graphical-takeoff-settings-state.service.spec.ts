@@ -3,7 +3,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { defaultData, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
@@ -269,7 +269,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     it('should call sharedUserSettingsFacade.saveUserSettings', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
-      spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings').and.callThrough();
+      jest.spyOn(sharedUserSettingsFacadeStub, 'saveUserSettings');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.saveUserSettings(<any>{});
@@ -279,7 +279,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     it('should call sharedUserSettingsFacade.updateUserSettings', () => {
       const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
-      spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings');
 
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       subject.updateUserSettings('property', 'value');

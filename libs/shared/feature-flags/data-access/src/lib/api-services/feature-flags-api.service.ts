@@ -22,9 +22,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   isNALicenseFlag$ = this.featureFlagsFacade.isNALicenseFlag$;
   isEUContent$ = this.featureFlagsFacade.isEUContent$;
 
-
-  featureDevTypicals$ = this.featureFlagsFacade.featureDevTypicals$;
-
   constructor(private featureFlagsFacade: FeatureFlagsFacade) {}
 
   featureFlagData = toSignal(this.featureFlagData$);

@@ -29,6 +29,7 @@ export class ImportItemsComponent implements OnChanges {
   selectedFile: Signal<UploadFile>;
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
+  isEstimatedTimeRemainingVisible: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
@@ -40,6 +41,15 @@ export class ImportItemsComponent implements OnChanges {
   ) {
     this.isFileProcessing = computed(
       () => this.importItemFacade.importStatus() > ImportItemsStatus.fileUploadCompleted
+    );
+
+    this.isEstimatedTimeRemainingVisible = computed(
+      () =>
+        this.importItemFacade.selectedFile().estimatedTimeRemaining >= 0 &&
+        this.importItemFacade.importStatus() < ImportItemsStatus.dataStaged &&
+        this.importItemFacade.importStatus() != ImportItemsStatus.dataStagingFailed &&
+        this.importItemFacade.importStatus() != ImportItemsStatus.fileExtractionFailed &&
+        this.importItemFacade.importStatus() != ImportItemsStatus.dataAlreadyExtracted
     );
 
     this.selectedFile = this.importItemFacade.selectedFile;

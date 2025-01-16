@@ -13,8 +13,6 @@ export abstract class FeatureFlagsApi {
   isNALicenseFlag$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
 
-  featureDevTypicals$: Observable<boolean>;
-
   /**
    * Return the feature flag data for the given feature flag keys
    */
