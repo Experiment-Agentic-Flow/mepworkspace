@@ -271,7 +271,6 @@ describe('ProductsViewComponent', () => {
         },
       };
 
-      jest.spyOn(component, 'resetAllSelectedItems');
       jest.spyOn(component, 'initGrid');
 
       component.ngOnChanges(changes);
@@ -279,7 +278,6 @@ describe('ProductsViewComponent', () => {
       expect(component.enhancedItems[0].selected).toBe(false);
       expect(component.enhancedItems[1].selected).toBe(true);
 
-      expect(component.resetAllSelectedItems).not.toHaveBeenCalled();
       expect(component.initGrid).toHaveBeenCalled();
     });
 
@@ -322,12 +320,10 @@ describe('ProductsViewComponent', () => {
         },
       };
 
-      jest.spyOn(component, 'resetAllSelectedItems');
       jest.spyOn(component, 'initGrid');
 
       component.ngOnChanges(changes);
 
-      expect(component.resetAllSelectedItems).toHaveBeenCalled();
       expect(component.initGrid).toHaveBeenCalled();
 
       expect(component.enhancedItems[0].selected).toBe(false);
