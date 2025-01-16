@@ -3,13 +3,13 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationGroupProps,
+  CommonTakeoffAnnotationProps,
   FreehandHighlighterAnnotation,
   LegacyAnnotation,
   TakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { cloneDeep } from 'lodash';
-import { CommonTakeoffAnnotationProps } from '../../../model/src/lib/server/annotation-domain/annotations/common-annotation-props';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 export type SerializedAnnotationObject = Partial<UngroupedAnnotation> & { rawShape: string };
@@ -38,6 +38,8 @@ export class AnnotationSerializer {
     'sourceName',
     'order',
   ];
+
+  private readonly ALLOWED_NULL_PROPERTIES: (keyof LegacyAnnotation)[] = ['baseStrokeDashArray'];
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
@@ -119,40 +121,35 @@ export class AnnotationSerializer {
         return null;
       }
 
-      group.sourceName = annotation.sourceName;
-
-      if (annotation.angle && !isNaN(annotation.angle)) {
-        annotation.angle %= 360;
-      }
-
-      this.TEMP_PROPERTY_KEYS.forEach((key) => {
-        delete annotation[key];
-      });
-
-      this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
-        group[key] = annotation[key];
-        delete annotation[key];
-      });
-
-      if (!group.user) {
-        group.user = { name: annotation.userName, id: annotation.userId };
-      }
-      // trim falsy
-      Object.keys(annotation).forEach((key) => {
-        if (!annotation[key] && annotation[key] !== 0) {
-          delete annotation[key];
-        }
-      });
+      this.groupAnnotation(annotation, group);
 
       if (newTakeoffId) {
         (annotation as CommonTakeoffAnnotationProps).takeoffId = newTakeoffId;
       }
 
-      if (annotation.path) {
-        (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
+      return annotation;
+    });
+
+    return group;
+  }
+
+  /**
+   * Creates a partial annotation group from the given ungrouped annotations (serialized fabric objects).
+   * @param annotations the ungrouped annotations to be grouped
+   */
+  group<TAnnotation extends Annotation = Annotation>(
+    annotations: UngroupedAnnotation<TAnnotation>[]
+  ): Partial<AnnotationGroup<TAnnotation>> {
+    const group: Partial<AnnotationGroup<TAnnotation>> = {};
+
+    group.annotations = annotations?.map((annotation) => {
+      if (!annotation) {
+        return null;
       }
 
-      return annotation;
+      const clonedAnnotation = cloneDeep(annotation);
+      this.groupAnnotation(clonedAnnotation, group);
+      return clonedAnnotation;
     });
 
     return group;
@@ -176,6 +173,7 @@ export class AnnotationSerializer {
         sourceName: group.sourceName,
         order: group.order,
       };
+
       const annotationClone = {
         ...annotationGroupProps,
         ...annotation,
@@ -227,6 +225,45 @@ export class AnnotationSerializer {
       } as AnnotationGroup<TAnnotation>;
     }
     return annotationGroup;
+  }
+
+  private groupAnnotation<TAnnotation extends Annotation = Annotation>(
+    annotation: UngroupedAnnotation<TAnnotation>,
+    group: Partial<AnnotationGroup<TAnnotation>>
+  ) {
+    group.sourceName = annotation.sourceName;
+
+    if (annotation.angle && !isNaN(annotation.angle)) {
+      annotation.angle %= 360;
+    }
+
+    this.TEMP_PROPERTY_KEYS.forEach((key) => {
+      delete annotation[key];
+    });
+
+    this.GROUP_PROPERTY_KEYS.forEach((key: string) => {
+      group[key] = annotation[key];
+      delete annotation[key];
+    });
+
+    if (!group.user) {
+      group.user = { name: annotation.userName, id: annotation.userId };
+    }
+
+    // trim falsy
+    Object.keys(annotation).forEach((key) => {
+      if (
+        !annotation[key] &&
+        annotation[key] !== 0 &&
+        !this.ALLOWED_NULL_PROPERTIES.includes(key as keyof LegacyAnnotation)
+      ) {
+        delete annotation[key];
+      }
+    });
+
+    if (annotation.path) {
+      (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
+    }
   }
 
   private tryParseRawShape<TAnnotation extends Annotation = Annotation>(doc: string) {

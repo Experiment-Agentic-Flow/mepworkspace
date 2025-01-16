@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import * as ContextActions from '../context/context.actions';
+import * as ContextSelectors from '../context/context.selectors';
+import { catchError, filter, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { Store } from '@ngrx/store';
@@ -29,7 +31,9 @@ export class ContentListEffects {
         loadListsCalls.push(this.contentListManagementService.loadLists(categories));
         //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
         const expandedLists =
-          expandedListIds?.length > 0 ? expandedListIds : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
+          expandedListIds?.length > 0
+            ? expandedListIds
+            : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
         if (expandedLists) {
           expandedLists.forEach((id) =>
             loadListsCalls.push(this.contentListManagementService.loadLists(categories, id))
@@ -47,7 +51,7 @@ export class ContentListEffects {
       })
     )
   );
-
+  
   existingCategoryEffectsCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.loadLists),

@@ -8,6 +8,5 @@ export * from './lib/shared-application-settings-data-access.module';
 export * from './lib/config/application-settings.config';
 export * from './lib/config/application-settings-config.service';
 
-export * from './lib/application-services/state.service';
 export * from './lib/services/application-settings.service';
 export * from './lib/services/regional-settings.service';

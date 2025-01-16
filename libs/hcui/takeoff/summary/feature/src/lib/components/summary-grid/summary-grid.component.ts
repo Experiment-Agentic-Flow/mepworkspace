@@ -63,8 +63,6 @@ import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { featureScopeName } from '../../transloco.scope';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../summary-flags';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -149,7 +147,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     Catalog.Luckins,
     Catalog.LuckinsIGH,
   ];
-  private readonly isTSIUPCCodePricingEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_TSIUPCCodePricing);
 
   constructor(
     private stateService: StateService,
@@ -165,8 +162,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     private cd: ChangeDetectorRef,
     private notificationService: NotificationService,
     private manufacturerPriceUpdateFacade: ManufacturerPriceUpdateFacade,
-    private dialogService: MepDialogService,
-    private featureFlagsApi: FeatureFlagsApi
+    private dialogService: MepDialogService
   ) {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
@@ -902,16 +898,12 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private checkSupportedSupplierPricingItem(item: EstimateLineItem): boolean {
-    if (this.isTSIUPCCodePricingEnabled()) {
-      const unsupportedSupplierPricingCatalogs: any = this.unsupportedSupplierPricingCatalogs.filter(
-        (catalog) => catalog !== Catalog.ItemLibrary
-      );
-      return (
-        unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
-        (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
-      );
-    }
-
-    return this.unsupportedSupplierPricingCatalogs.includes(item.catalog);
+    const unsupportedSupplierPricingCatalogs: any = this.unsupportedSupplierPricingCatalogs.filter(
+      (catalog) => catalog !== Catalog.ItemLibrary
+    );
+    return (
+      unsupportedSupplierPricingCatalogs.includes(item.catalog) ||
+      (item.catalog === Catalog.ItemLibrary && !item.componentProperties?.upc)
+    );
   }
 }

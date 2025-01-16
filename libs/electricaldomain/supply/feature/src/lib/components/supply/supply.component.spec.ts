@@ -9,6 +9,7 @@ import { EMPTY } from 'rxjs';
 import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
 import { SupplyComponent } from './supply.component';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 interface TestSchema {
   supply: SupplyState;
@@ -36,9 +37,19 @@ describe('SupplyComponent', () => {
     supplyFacade.isLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
-      imports: [SupplyComponent, RouterModule.forRoot([]), NoopAnimationsModule],
+      imports: [
+        SupplyComponent,
+        RouterModule.forRoot([]),
+        NoopAnimationsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [{ provide: SupplyFacade, useValue: supplyFacade }, provideMockStore<SupplyEntity>()]
-
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyComponent);

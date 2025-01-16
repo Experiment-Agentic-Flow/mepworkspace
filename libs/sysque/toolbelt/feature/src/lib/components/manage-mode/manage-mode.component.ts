@@ -192,7 +192,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       }
 
       this.facade.executePasteItemsAction(this.duplicateItemList);
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
     if (this.duplicateItemList.length > 0) {
       this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);

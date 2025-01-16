@@ -10,7 +10,8 @@
     "price": "Price",
     "priceLaborUnit": "Price / Labor Unit",
     "priceQuantity": "Price Unit",
-    "size": "Size"
+    "size": "Size",
+    "sanitizedDataTooltip": "Imported data has been reset to default"
   },
   "providerName": "Custom Library"
 }

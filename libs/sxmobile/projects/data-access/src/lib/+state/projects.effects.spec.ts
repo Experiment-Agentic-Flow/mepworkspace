@@ -5,24 +5,17 @@ import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
-import {
-  Paginated,
-  PresetList,
-  PurchaseList,
-} from '@hcworkspace/sxmobile/projects/model';
+import { FilterType, Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
-import {
-  SxmobileRequisitionsService
-} from "@hcworkspace/sxmobile/requisitions/data-access";
+import { SxmobileRequisitionsService } from '@hcworkspace/sxmobile/requisitions/data-access';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileProjectsEffects;
   let service: SxmobileProjectsService;
-  let requisitionsService: SxmobileRequisitionsService;
 
   const mockProjects: ProcurementProject[] = [
     {
@@ -75,9 +68,22 @@ describe('ProjectsEffects', () => {
 
   beforeEach(() => {
     const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
-      selectedList$: of(),
-      selectedPresetListsIndustry$: of(),
-    });
+      selectedList$: of({ id: '123' }),
+      selectedPresetListsIndustry$: of(''),
+      selectedSortOrder$: of(''),
+      getActiveCommodity$: of(['commodity']),
+      getActiveMaterial$: of(['material']),
+      getActiveSize$: of(['size']),
+      getActiveManufacturer$: of(['manufacturer']),
+      getActiveItemType$: of(['itemType']),
+      getActiveFilters$: of([
+        { property: FilterType.Commodity, values: ['commodity'] },
+        { property: FilterType.Material, values: ['material'] },
+        { property: FilterType.Size, values: ['size'] },
+        { property: FilterType.Manufacturer, values: ['manufacturer'] },
+        { property: FilterType.ItemType, values: ['itemType'] },
+      ]),
+    } as any);
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SxmobileProjectsService = <any>{
@@ -121,7 +127,6 @@ describe('ProjectsEffects', () => {
 
     effects = TestBed.inject(SxmobileProjectsEffects);
     service = TestBed.inject(SxmobileProjectsService);
-    requisitionsService = TestBed.inject(SxmobileRequisitionsService);
   });
 
   it('should be created', () => {
@@ -346,6 +351,163 @@ describe('ProjectsEffects', () => {
 
       expect(service.getProjectById).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectByIdFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadProducts$', () => {
+    it('should dispatch loadProductsSuccess when getProducts succeeds', (done) => {
+      const action = ProjectsActions.loadProducts({
+        searchText: 'test',
+        pageNumber: 1,
+        pageSize: 10,
+        mode: 'test',
+      });
+
+      const response = {
+        status: 200,
+        body: [{ id: 'product1' }, { id: 'product2' }],
+      };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.loadProducts$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.loadProductsSuccess({
+            products: response.body as any,
+            mode: action.mode,
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch refreshProducts when getProducts returns 204 status', (done) => {
+      const action = ProjectsActions.loadProducts({
+        searchText: 'test',
+        pageNumber: 1,
+        pageSize: 10,
+        mode: 'test',
+      });
+
+      const response = { status: 204 };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.loadProducts$.subscribe((result) => {
+        expect(result).toEqual(ProjectsActions.refreshProducts());
+        done();
+      });
+    });
+
+    it('should dispatch loadProductsFailure when getProducts fails', (done) => {
+      const action = ProjectsActions.loadProducts({
+        searchText: 'test',
+        pageNumber: 1,
+        pageSize: 10,
+        mode: 'test',
+      });
+
+      const error = new Error('Error loading products');
+
+      service.getProducts = jest.fn().mockReturnValue(throwError(() => error));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.loadProducts$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.loadProductsFailure({
+            errorMessage: error,
+          })
+        );
+        done();
+      });
+    });
+  });
+
+  describe('updateChildFilters$', () => {
+    it('should dispatch updateChildFiltersSuccess when getProducts succeeds', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const response = {
+        status: 200,
+        body: [{ id: 'product1' }, { id: 'product2' }],
+      };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.updateChildFiltersSuccess({
+            products: response.body as any,
+            filterType: FilterType.Size
+          })
+        );
+        done();
+      });
+    });
+
+    it('should dispatch updateChildFiltersEmptyResponse when getProducts returns 204 status', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const response = { status: 204 };
+
+      service.getProducts = jest.fn().mockReturnValue(of(response));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(ProjectsActions.updateChildFiltersEmptyResponse());
+        done();
+      });
+    });
+
+    it('should dispatch updateChildFiltersFailure when getProducts fails', (done) => {
+      const action = ProjectsActions.updateChildFilters({
+        filterType: FilterType.Size,
+        parentFilters: [FilterType.Commodity, FilterType.Material],
+        searchText: 'test',
+        pageSize: 10,
+        pageNumber: 1,
+      });
+
+      const error = new Error('Error loading products');
+
+      service.getProducts = jest.fn().mockReturnValue(throwError(() => error));
+
+      actions$ = new ReplaySubject(1);
+      actions$.next(action);
+
+      effects.updateChildFilters$.subscribe((result) => {
+        expect(result).toEqual(
+          ProjectsActions.updateChildFiltersFailure({
+            errorMessage: error,
+          })
+        );
+        done();
+      });
     });
   });
 });

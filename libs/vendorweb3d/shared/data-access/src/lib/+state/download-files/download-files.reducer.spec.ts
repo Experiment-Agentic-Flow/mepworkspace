@@ -5,6 +5,9 @@ import {
   DOWNLOAD_HISTORY_PAGINATED_OBJECT,
   DOWNLOAD_HISTORY_EMPTY_STATE,
   MOCK_DOWNLOAD_FILES,
+  DOWNLOAD_LIST_EMPTY_STATE,
+  DownloadScreenType,
+  ScreenDownloads,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { downloadFilesReducer, downloadFilesInitialState } from './download-files.reducer';
 
@@ -13,7 +16,7 @@ describe('Download Files Reducer', () => {
     const action = {} as Action;
     const result = downloadFilesReducer(
       {
-        downloadsList: [],
+        downloadsList: DOWNLOAD_LIST_EMPTY_STATE,
         downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
         downloadFiles: [],
         downloadCSV: null,
@@ -31,19 +34,31 @@ describe('Download Files Reducer', () => {
         { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ];
 
-      const action = DownloadFilesActions.addDownloads({ productFiles });
+      const action = DownloadFilesActions.addDownloads({
+        productFiles,
+        screenType: DownloadScreenType.ProductView,
+        addedItemsCount: productFiles.length,
+      });
       const newState = downloadFilesReducer(downloadFilesInitialState, action);
 
-      expect(newState.downloadsList).toEqual(productFiles);
+      expect(newState.downloadsList).toEqual({
+        items: productFiles,
+        screenType: DownloadScreenType.ProductView,
+        addedItemsCount: productFiles.length,
+      });
     });
   });
 
   describe('Remove Download', () => {
     it('should remove a product file from downloadsList', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-      ];
+      const initialDownloadsList: ScreenDownloads = {
+        items: [
+          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        ],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: 2,
+      };
       const stateWithDownloads = {
         ...downloadFilesInitialState,
         downloadsList: initialDownloadsList,
@@ -53,15 +68,17 @@ describe('Download Files Reducer', () => {
       const action = DownloadFilesActions.removeDownload({ productFileId });
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual([
+      expect(newState.downloadsList.items).toEqual([
         { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ]);
     });
 
     it('should not change downloadsList if the productFileId does not exist', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      ];
+      const initialDownloadsList: ScreenDownloads = {
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: null,
+      };
       const stateWithDownloads = {
         ...downloadFilesInitialState,
         downloadsList: initialDownloadsList,
@@ -77,9 +94,11 @@ describe('Download Files Reducer', () => {
 
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
-      const initialDownloadsList: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      ];
+      const initialDownloadsList: ScreenDownloads = {
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: null,
+      };
       const stateWithDownloads = {
         ...downloadFilesInitialState,
         downloadsList: initialDownloadsList,
@@ -88,7 +107,7 @@ describe('Download Files Reducer', () => {
       const action = DownloadFilesActions.clearDownloadsList();
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual([]);
+      expect(newState.downloadsList).toEqual({ items: [], screenType: null, addedItemsCount: null });
     });
   });
 
@@ -102,7 +121,7 @@ describe('Download Files Reducer', () => {
       const action = DownloadFilesActions.clearDownloadFiles();
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
-      expect(newState.downloadsList).toEqual([]);
+      expect(newState.downloadsList).toEqual({ items: [], screenType: null, addedItemsCount: null });
     });
   });
 

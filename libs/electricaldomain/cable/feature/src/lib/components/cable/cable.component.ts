@@ -35,6 +35,10 @@ defineCustomElements();
       scope: 'cable',
       loader: loader,
     }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
   ]
 })
 
@@ -51,7 +55,6 @@ export class CableComponent implements OnInit {
     private saveService: ProtectivedeviceSaveService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
-    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
     this.cable = {} as ViewCable;
     this.isLoaded$ = cableFacade.isLoaded$;
     this.isApplying$ = cableFacade.applying$;
@@ -59,6 +62,7 @@ export class CableComponent implements OnInit {
 
     translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     translocoService.setDefaultLang('en');
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
       console.log("Language does not exist:", lang);
       lang = 'en';

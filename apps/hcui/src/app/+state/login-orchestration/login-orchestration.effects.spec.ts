@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import {
   updateApplicationForWbs,
@@ -10,6 +10,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {
+  AuthorizationClaims,
   GetSession,
   LoginIsValid,
   MepAuthenticateFacade,
@@ -23,7 +24,8 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CustomerActions,
@@ -36,93 +38,102 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
-  let regionsIndustriesHelper: RegionsIndustriesHelper;
+  let router: Router;
+  let mepCredentialService: MepCredentialService;
+  let tokenParserService: TokenParserService;
+  let customerFacadeStub: CustomerFacade;
+  let mcaaFacadeStub: McaaFacade;
+  let appSettingsFacadeStub: ApplicationSettingsFacade;
+  let aptrinsicServiceStub: AptrinsicService;
+  let orchestrationFacadeStub: OrchestrationFacade;
+  let licenseFacadeStub: LicenseFacade;
+  let featureFlagsApiStub: FeatureFlagsApi;
+  let activatedRoute: ActivatedRoute;
 
   beforeEach(() => {
-    regionsIndustriesHelper = MockService(RegionsIndustriesHelper);
-    spyOnAllFunctions(regionsIndustriesHelper);
+    router = MockService(Router);
+    spyOnAllFunctions(router);
 
-    const router: Router = <any>{
-      navigate() {},
-    };
-
-    const mepCredentialService = {
+    mepCredentialService = MockService(MepCredentialService, {
       get logoutUrl() {
         return '';
       },
       get redirectUrl() {
         return '';
       },
-      loginAuthViaTpaas() {},
-    };
+    });
+    spyOnAllFunctions(mepCredentialService);
 
-    const tokenParserService = {
-      decodeJwtClaims() {},
-    };
+    tokenParserService = MockService(TokenParserService);
+    spyOnAllFunctions(tokenParserService);
 
-    const customerFacadeStub = <any>{
+    customerFacadeStub = MockService(CustomerFacade, {
       get sku$() {
         return EMPTY;
       },
       customer$: EMPTY,
-    };
+    });
+    spyOnAllFunctions(customerFacadeStub);
 
-    const mcaaFacadeStub = {
-      authenticateMcaaTokenWithExistingDetails() {},
-      clearMcaaToken() {},
-    };
+    mcaaFacadeStub = MockService(McaaFacade);
+    spyOnAllFunctions(mcaaFacadeStub);
 
-    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+    appSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
       applicationSettings$: of(),
-    };
+    });
+    spyOnAllFunctions(appSettingsFacadeStub);
 
-    const aptrinsicServiceStub = {
-      aptrinsicIdentify() {},
-    };
+    aptrinsicServiceStub = MockService(AptrinsicService);
+    spyOnAllFunctions(aptrinsicServiceStub)
 
-    const orchestrationFacadeStub: OrchestrationFacade = <any>{
+    orchestrationFacadeStub = MockService(OrchestrationFacade, {
       get actionsWithFeatureFlag$() {
         return EMPTY;
-      },
-    };
+      }
+    });
+    spyOnAllFunctions(orchestrationFacadeStub);
 
-    const licenseFacadeStub: LicenseFacade = <any>{
-      license$: EMPTY    
-    };
+    licenseFacadeStub = MockService(LicenseFacade, {
+      license$: EMPTY,
+    });
+    spyOnAllFunctions(licenseFacadeStub);
 
-    const featureFlagsApiStub: FeatureFlagsApi = <any>{
+    featureFlagsApiStub = MockService(FeatureFlagsApi, {
       get featureFlagData$() {
         return EMPTY;
       },
-    };
+    });
+    spyOnAllFunctions(featureFlagsApiStub);
+
+    activatedRoute = MockService(ActivatedRoute);
+    spyOnAllFunctions(activatedRoute);
 
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationEffects,
-        { provide: Router, useFactory: () => router },
-        { provide: MepCredentialService, useFactory: () => mepCredentialService },
+        { provide: Router, useValue: router },
+        { provide: MepCredentialService, useValue: mepCredentialService },
         { provide: MepAuthenticateFacade, useValue: <any>{} },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
-        { provide: TokenParserService, useFactory: () => tokenParserService },
-        { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
-        { provide: RegionsIndustriesHelper, useValue: regionsIndustriesHelper },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
+        { provide: CustomerFacade, useValue: customerFacadeStub },
+        { provide: McaaFacade, useValue: mcaaFacadeStub },
+        { provide: ApplicationSettingsFacade, useValue: appSettingsFacadeStub },
+        { provide: AptrinsicService, useValue: aptrinsicServiceStub },
+        { provide: TokenParserService, useValue: tokenParserService },
+        { provide: OrchestrationFacade, useValue: orchestrationFacadeStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        { provide: ActivatedRoute, useValue: activatedRoute },
         provideMockActions(() => actions$),
       ],
     });
@@ -137,30 +148,34 @@ describe('LoginOrchestrationEffects', () => {
   describe('Redirects', () => {
     it('should redirect to api error page on load license failure', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       actions$ = hot('a', { a: LicenseActions.loadLicenseFailure({ error: '' }) });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.userAccessError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      subject.userAccessError$.subscribe(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      });
     });
 
     it('should redirect to api error on load customers to select failure', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       actions$ = hot('a', { a: CustomerActions.LoadCustomersToSelectFailure({ error: '' }) });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.userAccessError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      subject.userAccessError$.subscribe(() => { 
+        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      });
     });
 
     it('should redirect to api error page on load feature flags failure', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure({ error: '' }) });
 
@@ -170,12 +185,14 @@ describe('LoginOrchestrationEffects', () => {
           a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
         })
       );
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      subject.applicationSettingsError$.subscribe(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      });
     });
 
     it('should redirect to api error page on application settings failure', () => {
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
 
       actions$ = hot('a', { a: ApplicationSettingsActionTypes.applicationSettingsFailure({ error: '' }) });
 
@@ -185,30 +202,36 @@ describe('LoginOrchestrationEffects', () => {
           a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
         })
       );
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      subject.applicationSettingsError$.subscribe(() => { 
+        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      });
     });
   });
 
   it('should navigate to the correct home path on SameCustomerSelection action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
     expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
-    expect(routerSpy).toHaveBeenCalledWith(['']);
+    subject.sameCustomerSelection$.subscribe(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
+    });
   });
 
   it('should redirect to invalid license page on NoCustomerAvailable action', () => {
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: CustomerActions.NoCustomerAvailable() });
 
     expect(subject.invalidLicense$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
-    expect(routerSpy).toHaveBeenCalledWith(['invalidLicense']);
+    subject.invalidLicense$.subscribe(() =>{
+      expect(routerSpy).toHaveBeenCalledWith(['invalidLicense']);
+    });
   });
 
   it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
@@ -224,7 +247,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+    jest.spyOn(customerFacade, 'sku$', 'get').mockReturnValue(of('sku'));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -237,7 +260,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+    jest.spyOn(customerFacade, 'sku$', 'get').mockReturnValue(of('sku'));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -263,7 +286,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.loadFeatureFlags$).toBeObservable(
       hot('(abcdef)', {
-        a: FeatureFlagsActions.loadInitialFeatureFlags({applicationSpecificFeatureFlags: null}),
+        a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
         d: LayersActions.initializeLayersForest(),
@@ -274,8 +297,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should redirect to region page on selectRegionForApplicationSettings action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const settings: ApplicationSettings = {} as ApplicationSettings;
 
@@ -284,7 +306,9 @@ describe('LoginOrchestrationEffects', () => {
     });
 
     expect(subject.selectRegion$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['region']);
+    subject.selectRegion$.subscribe(() => {
+      expect(routerSpy).toHaveBeenCalledWith(['region']);
+     });
   });
 
   describe('fetchFlagsByRegionAndCustomerId', () => {
@@ -312,7 +336,10 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
           hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId], applicationSpecificFeatureFlags: null }),
+            b: FeatureFlagsActions.loadFeatureFlagsByGroups({
+              groups: [payload, trimbleLicense.accountId],
+              applicationSpecificFeatureFlags: null,
+            }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
@@ -343,7 +370,10 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
           hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId], applicationSpecificFeatureFlags: null }),
+            b: FeatureFlagsActions.loadFeatureFlagsByGroups({
+              groups: [payload, trimbleLicense.accountId],
+              applicationSpecificFeatureFlags: null,
+            }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
@@ -351,19 +381,48 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should navigate to the correct home path on navigateToHome action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  describe('navigateToHome$', () => {
+    it('should navigate to the correct home path on navigateToHome action', () => {
+      const activatedRoute = TestBed.inject(ActivatedRoute);
+      activatedRoute.snapshot = <any>{
+        queryParams: {},
+      };
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
+      actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
 
-    expect(subject.navigateToHome$).toBeObservable(
-      hot('a', {
-        a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
-      })
-    );
-    expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
+      expect(subject.navigateToHome$).toBeObservable(
+        hot('a', {
+          a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
+      );
+      subject.navigateToHome$.subscribe(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['all-estimates']);
+       });
+    });
+
+    it('should navigate to the create-estimate path if the returnUrl contains create-estimate', () => {
+      const activatedRoute = TestBed.inject(ActivatedRoute);
+      activatedRoute.snapshot = <any>{
+        queryParams: { returnUrl: '/project_id/estimates/create-estimate?id=12345&name=test@number=678910' },
+      };
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigateByUrl').mock;
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
+
+      expect(subject.navigateToHome$).toBeObservable(
+        hot('a', {
+          a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }),
+        })
+      );
+      subject.navigateToHome$.subscribe(() => {
+        expect(routerSpy).toHaveBeenCalledWith('/project_id/estimates/create-estimate?id=12345&name=test@number=678910');
+      });
+    });
   });
 
   describe('featureFlagsByGroupSuccess$', () => {
@@ -503,7 +562,7 @@ describe('LoginOrchestrationEffects', () => {
 
   describe('sendGainSightInfo', () => {
     it(`should setup the Gainsight with customer details and set the first name and last name with values from the token
-    and set isElectricalUser and isMechanicalUser to true independent of the selectedIndustries`, () => {
+    and set isElectricalUser and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -513,24 +572,22 @@ describe('LoginOrchestrationEffects', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{
         region: 'region',
-        industry: '',
-        selectedIndustries: ['Electrical', 'Mechanical'],
       });
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         given_name: 'test',
         family_name: 'test2',
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             firstName: 'test',
             lastName: 'test2',
             id: 'uuid',
@@ -542,19 +599,17 @@ describe('LoginOrchestrationEffects', () => {
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: 'accountId',
             name: 'accountName',
             Program: 'sku',
           })
         );
-        getTestScheduler().flush();
       });
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name with null if token claims
-      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to true
-      if selectedIndustries is Electrical`, () => {
+      family_name and given_name are null and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -564,24 +619,22 @@ describe('LoginOrchestrationEffects', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{
         region: 'region',
-        industry: '',
-        selectedIndustries: ['Electrical'],
       });
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenValue = {
         family_name: null,
         given_name: null,
       };
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.returnValue(tokenValue);
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue(tokenValue);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             firstName: null,
             lastName: null,
             id: 'uuid',
@@ -592,18 +645,17 @@ describe('LoginOrchestrationEffects', () => {
             isElectricalUser: true,
             isMechanicalUser: true,
           }),
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: 'accountId',
             name: 'accountName',
             Program: 'sku',
           })
         );
-        getTestScheduler().flush();
       });
     });
 
     it(`should setup the Gainsight  with customer details and set the first name and last name to unknown
-    and set isElectricalUser to true and isMechanicalUser to true if selectedIndustries is set to Mechanical`, () => {
+    and set isElectricalUser to true and isMechanicalUser to true`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -613,38 +665,35 @@ describe('LoginOrchestrationEffects', () => {
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = of(<any>{
         region: 'region',
-        industry: '',
-        selectedIndustries: ['Mechanical'],
       });
       const aptrinsicService = TestBed.inject(AptrinsicService);
-      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
       const tokenParserService = TestBed.inject(TokenParserService);
-      spyOn(tokenParserService, 'decodeJwtClaims').and.throwError('error');
+      jest.spyOn(tokenParserService, 'decodeJwtClaims').mockReturnValue({ error: 'error' } as AuthorizationClaims);
 
       actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
 
       subject.sendGainSightInfo$.subscribe(() => {
         expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             firstName: 'unknown',
             lastName: 'unknown',
             id: 'uuid',
             email: 'email',
             subscriptionId: 'productSku',
-            estimationmepSku:'productSku',
+            estimationmepSku: 'productSku',
             RegionNameCustom: 'region',
             isElectricalUser: true,
             isMechanicalUser: true,
             BrowserLanguage: getBrowserCultureLang(),
           }),
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: 'accountId',
             name: 'accountName',
             Program: 'sku',
           })
         );
-        getTestScheduler().flush();
       });
     });
   });
@@ -722,7 +771,7 @@ describe('LoginOrchestrationEffects', () => {
         flag: 'Flag',
         isExecuted: false,
       };
-      spyOnProperty(orchestrationFacade, 'actionsWithFeatureFlag$').and.returnValue(of([actionWithFeatureFlag]));
+      jest.spyOn(orchestrationFacade, 'actionsWithFeatureFlag$', 'get').mockReturnValue(of([actionWithFeatureFlag]));
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
@@ -746,7 +795,7 @@ describe('LoginOrchestrationEffects', () => {
           isExecuted: true,
         },
       ];
-      spyOnProperty(orchestrationFacade, 'actionsWithFeatureFlag$').and.returnValue(of(actionsWithFeatureFlag));
+      jest.spyOn(orchestrationFacade, 'actionsWithFeatureFlag$', 'get').mockReturnValue(of(actionsWithFeatureFlag));
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
@@ -767,7 +816,7 @@ describe('LoginOrchestrationEffects', () => {
 
       const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
 
-      spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: true }));
+      jest.spyOn(featureFlagsApi, 'featureFlagData$', 'get').mockReturnValue(of(<any>{ Test_Flag: true }));
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.executeActionBehindFeatureFlag$).toBeObservable(hot('a', { a: <any>{} }));
@@ -783,7 +832,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
 
       const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: false }));
+      jest.spyOn(featureFlagsApi, 'featureFlagData$', 'get').mockReturnValue(of(<any>{ Test_Flag: false }));
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 

@@ -32,7 +32,7 @@ export class CurateSearchComponent implements OnInit {
   public reporIssueTooltip = GlobalConstants.FeatureIncludedOnlyInSubscription;
   public releaseVersion: string;
 
-  private excludedVersion = '11.4';
+  private excludedVersions = [ '11.4', '11.4.1' ];
   private state: SysqueElectricalState;
 
   constructor(@Inject(CURATE_SEARCH_FACADE_TOKEN)public curateSearchFacade: ICurateSearchFacade, private localStorageService: LocalStorageService) { }
@@ -87,7 +87,7 @@ export class CurateSearchComponent implements OnInit {
   }
 
   public isReleaseVersionValid(): boolean {
-    return this.releaseVersion && this.releaseVersion !== this.excludedVersion;
+    return this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion);
   }
 
   setSearchButtonVisibility() {

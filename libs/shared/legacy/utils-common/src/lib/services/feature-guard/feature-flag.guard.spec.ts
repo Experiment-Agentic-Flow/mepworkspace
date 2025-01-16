@@ -68,7 +68,7 @@ describe('FeatureFlagGuard', () => {
       featureFlag: false,
     });
     const expected$ = hot('d|', { d: 'TEST' });
-    spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(featureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
     expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
   });
 
@@ -94,7 +94,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlagGuard: { name: '', redirectTo: 'estimates' },
+        featureFlagGuard: { name: '', redirectTo: 'estimates-fake' },
       },
     };
     stateService.featureFlagData$ = of(<any>{
@@ -102,7 +102,7 @@ describe('FeatureFlagGuard', () => {
     });
     const expected$ = hot('d|', { d: 'testData' });
 
-    spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
+    jest.spyOn(featureFlagGuard, 'buildTree'). mockImplementation(() => expected$);
     expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
 
@@ -155,7 +155,7 @@ describe('FeatureFlagGuard', () => {
           },
         };
 
-        const treeSpy = spyOn(featureFlagGuard, 'buildTree').and.callThrough();
+        const treeSpy = jest.spyOn(featureFlagGuard, 'buildTree');
 
         const result$ = featureFlagGuard.activateRoute(nextData);
         result$.subscribe();
@@ -182,7 +182,7 @@ describe('FeatureFlagGuard', () => {
           TruEst_Projects: projectsFlag,
         });
 
-        const treeSpy = spyOn(featureFlagGuard, 'buildTree').and.callThrough();
+        const treeSpy = jest.spyOn(featureFlagGuard, 'buildTree');
 
         const result$ = featureFlagGuard.activateRoute(<any>nextData);
         result$.subscribe();

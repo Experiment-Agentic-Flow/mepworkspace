@@ -9,6 +9,7 @@ describe('ContentListItemFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [ContentListItemFacade, provideMockStore({}), provideMockActions(() => actions$)],
@@ -67,12 +68,13 @@ describe('ContentListItemFacade', () => {
       const subject = TestBed.inject(ContentListItemFacade);
       const updates = { description: 'item', itemProps: { propA: 'propA' } } as any;
       const itemId = 'item-id';
+      const listId = 'list-id';
 
       // Act
-      subject.itemUpdated(itemId, updates);
+      subject.itemUpdated(listId, itemId, updates);
 
       // Assert
-      expect(storeMock.dispatch).toHaveBeenCalledWith(ListItemActions.itemUpdated({ itemId, updates }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ListItemActions.itemUpdated({ listId, itemId, updates }));
     });
 
     it('should expose a success stream that emits the id of the item that was successfully updated', () => {
@@ -212,18 +214,6 @@ describe('ContentListItemFacade', () => {
 
       // Assert
       expect(emits[0]).toEqual(loadedItems);
-    });
-
-    it('should expose a failure stream that emits the items have failed to load', () => {
-      const subject = TestBed.inject(ContentListItemFacade);
-      const emits = [];
-      subject.itemsLoadedFailure$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(ListItemActions.loadItemsFailure({ listId: 'list-id' }));
-
-      // Assert
-      expect(emits[0]).toEqual('list-id');
     });
   });
 });

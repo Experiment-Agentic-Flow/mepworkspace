@@ -15,21 +15,22 @@ const config: UserSettingsConfig = <UserSettingsConfig>{
 };
 
 let logsFacade: LogsFacade = <any>{
-  saveLog() { },
+  saveLog() {},
 };
 
 describe('UserSettingsService', () => {
-  beforeEach(() =>
+  beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         UserSettingsService,
         { provide: UserSettingsConfig, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: APPLICATION_SETTINGS_BASE_URI, useValue: 'https://applicationsettingsTest'}
+        { provide: APPLICATION_SETTINGS_BASE_URI, useValue: 'https://applicationsettingsTest' },
       ],
-    })
-  );
+    });
+  });
 
   it('should be created', () => {
     const service: UserSettingsService = TestBed.inject(UserSettingsService);
@@ -162,7 +163,9 @@ describe('UserSettingsService', () => {
           results.push(result);
         });
 
-        const testRequest = httpTestingController.expectOne(applicationSettingsBaseURI + '/userappandcustomerdata/update');
+        const testRequest = httpTestingController.expectOne(
+          applicationSettingsBaseURI + '/userappandcustomerdata/update'
+        );
         testRequest.flush(settings);
 
         expect(results).toBeDefined();
@@ -200,11 +203,10 @@ describe('UserSettingsService', () => {
         expect(testRequest.request.url).toEqual(applicationSettingsURI);
       });
     });
-
   });
 
-  it('should return default toast config', () =>{
+  it('should return default toast config', () => {
     expect(config.hideFailureToast).toBeFalse();
     expect(config.hideSucessToast).toBeFalse();
-  })
+  });
 });

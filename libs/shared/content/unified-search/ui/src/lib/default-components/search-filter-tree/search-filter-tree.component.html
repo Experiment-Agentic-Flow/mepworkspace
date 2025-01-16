@@ -13,6 +13,9 @@
     hasItemsExpr="hasChildren"
     [height]="'100%'"
     [showColumnHeaders]="false"
+    [autoNavigateToFocusedRow]="true"
+    [(selectedRowKeys)]="selectedRowKeys"
+    focusedRowEnabled="true"
     [(expandedRowKeys)]="expandedNodeKeys"
     (onRowCollapsed)="onRowCollapsed($event)"
     (onRowExpanded)="onRowExpanded($event)"
@@ -20,10 +23,31 @@
   >
     <dxi-column dataField="id" [visible]="false"></dxi-column>
     <dxi-column dataField="parentId" [visible]="false"></dxi-column>
-    <dxi-column dataField="filterHeading" [visible]="true"></dxi-column>
+    <dxi-column
+      dataField="filterHeading"
+      [visible]="true"
+      cellTemplate="selectedListCheckMarkCellTemplate"
+    ></dxi-column>
     <dxo-load-panel [enabled]="false"> </dxo-load-panel>
     <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true" showScrollbar="always">
       <!-- or "onScroll" | "always" | "never" -->
     </dxo-scrolling>
+    <dxo-selection [mode]="'single'"></dxo-selection>
+
+    <div *dxTemplate="let cell of 'selectedListCheckMarkCellTemplate'">
+      <div [ngClass]="{ 'cell-highlighted': isRowSelected(cell.data.id) }">
+        <i
+          *ngIf="isRowSelected(cell.key, cell.component)"
+          class="ticons ticons-check"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-id]="cell.data.id"
+          [attr.data-test-parentId]="cell.data.parentId"
+          [attr.data-test-description]="cell.data.filterHeading"
+        ></i>
+        <div [ngClass]="{ 'cell-highlighted': isRowSelected(cell.data.parentId) }">
+          {{ cell.data.filterHeading }}
+        </div>
+      </div>
+    </div>
   </dx-tree-list>
 </div>

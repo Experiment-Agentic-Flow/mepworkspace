@@ -180,7 +180,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.splitWindowDrawingFacade.startDeleteTakeoff(
       annotationGroup.estimateLineItemId,
-      annotationGroup.id,
+      [annotationGroup.id],
       annotationGroup.estimateId
     );
     this.isSpinnerVisible = true;

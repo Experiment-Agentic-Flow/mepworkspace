@@ -11,7 +11,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 
@@ -36,9 +36,6 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       },
       license$: EMPTY,
       loaded$: EMPTY,
-      get featureAutomaticFittings$() {
-        return EMPTY;
-      },
     };
 
     TestBed.configureTestingModule({
@@ -105,14 +102,13 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   describe('deleteLineItemsByAnnotationGroupSuccess$', () => {
     it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
       actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
       const subject = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
+      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe(() => {
+        expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
+      });
     });
   });
 
@@ -250,10 +246,10 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return AnnotationsActions.deleteTakeoffSuccess when annotationGroupId is set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
-    const deletedAnnotationGroupId = 'testid1';
+    const deletedAnnotationGroupId = ['testid1'];
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
-        deleteInformation: { success: true, annotationGroupId: deletedAnnotationGroupId },
+        deleteInformation: { success: true, annotationGroupIdList: deletedAnnotationGroupId },
       }),
     });
 
@@ -261,15 +257,15 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
     expect(effect.deleteTakeoff$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId[0]),
       })
     );
   });
 
-  it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted() when annotationGroupId is not set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
+  it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted() when annotationGroupIdList is not set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
-        deleteInformation: { success: true, annotationGroupId: null },
+        deleteInformation: { success: true, annotationGroupIdList: null },
       }),
     });
 
@@ -283,9 +279,9 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted on AnnotationsActions.deleteTakeoffSuccess', () => {
-    const deletedAnnotationGroupId = 'testid1';
+    const deletedAnnotationGroupIdList = ['testid1'];
     actions$ = hot('a', {
-      a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+      a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupIdList[0]),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

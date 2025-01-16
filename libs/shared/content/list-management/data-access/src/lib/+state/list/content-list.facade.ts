@@ -3,63 +3,62 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
 import * as ContentListSelectors from './content-list.selectors';
-import * as ContentListManagementActions from './content-list.actions';
-import * as ContentListAction from './content-list.actions';
+import * as ContentListActions from './content-list.actions';
 
 @Injectable({providedIn: 'root'})
 export class ContentListFacade {
-  selectedList$ = this.store.select(ContentListSelectors.getSelectedList);
-  listsLoaded$ = this.store.select(ContentListSelectors.getListsLoadedStatus);
-  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedSuccess));
-  listAddedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listAddedFailure));
-  listDeletedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedSuccess));
-  listDeletedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listDeletedFailure));
-  listMovedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listMovedSuccess));
-  listMovedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listMovedFailure));
+  selectedList = this.store.selectSignal(ContentListSelectors.getSelectedList);
+  listsLoaded = this.store.selectSignal(ContentListSelectors.getListsLoadedStatus);
+  listAddedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listAddedSuccess));
+  listAddedFailure$ = this.actions$.pipe(ofType(ContentListActions.listAddedFailure));
+  listDeletedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listDeletedSuccess));
+  listDeletedFailure$ = this.actions$.pipe(ofType(ContentListActions.listDeletedFailure));
+  listMovedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listMovedSuccess));
+  listMovedFailure$ = this.actions$.pipe(ofType(ContentListActions.listMovedFailure));
   listMovedDuplicateNameFailure$ = this.actions$.pipe(
-    ofType(ContentListManagementActions.listMovedDuplicateNameFailure)
+    ofType(ContentListActions.listMovedDuplicateNameFailure)
   );
-  listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedSuccess));
-  listRenamedFailure$ = this.actions$.pipe(ofType(ContentListManagementActions.listRenamedFailure));
-  lists$ = this.store.select(ContentListSelectors.getLists);
-  expandedListIds$ = this.store.select(ContentListSelectors.getExpandedListIds);
-  categories$ = this.store.select(ContentListSelectors.getCategories);
-  isSpinnerVisible$ = this.store.select(ContentListSelectors.getIsSpinnerVisible);
+  listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listRenamedSuccess));
+  listRenamedFailure$ = this.actions$.pipe(ofType(ContentListActions.listRenamedFailure));
+  lists = this.store.selectSignal(ContentListSelectors.getLists);
+  expandedListIds = this.store.selectSignal(ContentListSelectors.getExpandedListIds);
+  categories = this.store.selectSignal(ContentListSelectors.getCategories);
+  isSpinnerVisible = this.store.selectSignal(ContentListSelectors.getIsSpinnerVisible);
   isListNotUnique$ = this.actions$.pipe(
-    ofType(ContentListAction.listAddedDuplicateNameFailure, ContentListAction.listRenamedDuplicateNameFailure)
+    ofType(ContentListActions.listAddedDuplicateNameFailure, ContentListActions.listRenamedDuplicateNameFailure)
   );
 
   loadLists(categories: string[]) {
-    this.store.dispatch(ContentListManagementActions.loadLists({ categories }));
+    this.store.dispatch(ContentListActions.loadLists({ categories }));
   }
 
   listSelected(selectedList: ContentList) {
-    this.store.dispatch(ContentListManagementActions.listSelected({ selectedList }));
+    this.store.dispatch(ContentListActions.listSelected({ selectedList }));
   }
 
   listCollapsed(listId: string) {
-    this.store.dispatch(ContentListManagementActions.listCollapsed({ listId }));
+    this.store.dispatch(ContentListActions.listCollapsed({ listId }));
   }
 
   listExpanded(listId: string) {
-    this.store.dispatch(ContentListManagementActions.listExpanded({ listId }));
+    this.store.dispatch(ContentListActions.listExpanded({ listId }));
   }
 
   listAdded(categories: string[], list: ContentList) {
-    this.store.dispatch(ContentListManagementActions.listAdded({ categories, list }));
+    this.store.dispatch(ContentListActions.listAdded({ categories, list }));
   }
 
   listDeleted(listId: string) {
-    this.store.dispatch(ContentListManagementActions.listDeleted({ listId }));
+    this.store.dispatch(ContentListActions.listDeleted({ listId }));
   }
 
   listMoved(sourceListId: string, destinationListId?: string) {
-    this.store.dispatch(ContentListManagementActions.listMoved({ sourceListId, destinationListId }));
+    this.store.dispatch(ContentListActions.listMoved({ sourceListId, destinationListId }));
   }
 
   listRenamed(listId: string, newName: string) {
     this.store.dispatch(
-      ContentListManagementActions.listRenamed({
+      ContentListActions.listRenamed({
         listId: listId,
         newDescription: newName,
       })

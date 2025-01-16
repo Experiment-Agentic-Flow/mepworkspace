@@ -6,6 +6,11 @@ import { Signal } from '@angular/core';
 export abstract class DrawingCompareApi {
 
   /**
+   * Emits the value indicating if drawing compare side panel is open or not.
+   */
+  drawingCompareMode$: Observable<boolean>;
+
+  /**
    * The value indicating if drawing compare side panel is open or not.
    */
   readonly drawingCompareMode: Signal<boolean>;

@@ -11,6 +11,7 @@ import * as LoadActions from './load.actions';
 import { LoadEffects } from './load.effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LoadDataAccessConfig } from '../config/load.config';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadEffects', () => {
   let actions: Observable<Action>;
@@ -18,7 +19,16 @@ describe('LoadEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule],
+      imports: [
+        HttpClientModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [LoadFacade, LoadEffects, provideMockActions(() => actions), provideMockStore(), LoadDataAccessConfig],
     });
 

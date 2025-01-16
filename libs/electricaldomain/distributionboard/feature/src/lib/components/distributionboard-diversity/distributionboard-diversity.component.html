@@ -1,8 +1,9 @@
+<ng-container *transloco="let t">
 <div class="common-content-area" *ngIf="{setting: diversity$ | async, opts: diversityOptions$ | async} as dbdiversity">
     <div class="diversitymode-section"
         *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.opts !== undefined && dbdiversity.opts !== null &&
     dbdiversity.setting.diversityMode !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
-        <label class="common-content-area-section-header-text">Load Diversity Method</label>
+        <label class="common-content-area-section-header-text">{{t('distributionboard.diversity.loadDiversityMethod')}}</label>
         <mat-chip-list class="common-chips-section">
             <mat-chip id="diversityMode_{{opt.value!}}" class="common-chip"
                 *ngFor="let opt of dbdiversity.opts!.diversityMode.availableOptions" [editable]="false"
@@ -16,21 +17,21 @@
     <div class="diversityheader-section" *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
         && dbdiversity.setting.diversityMode !== null">
         <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)">
-            <label class="common-content-area-section-header-text">L1</label>
+            <label class="common-content-area-section-header-text">{{t('distributionboard.diversity.l1')}}</label>
         </div>
         <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!)">
-            <label class="common-content-area-section-header-text">L2</label>
+            <label class="common-content-area-section-header-text">{{t('distributionboard.diversity.l2')}}</label>
         </div>
         <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!)">
-            <label class="common-content-area-section-header-text">L3</label>
+            <label class="common-content-area-section-header-text">{{t('distributionboard.diversity.l3')}}</label>
         </div>
     </div>
 
     <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
         && dbdiversity.setting.diversityMode !== null && isManualDiversity(dbdiversity.setting!)">
-        <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
-            <div class="modus-text-input" style="width: 100px; line-height: 30px;">
-                <label class="label-text-normal">Manual Diversity</label>
+        <div class="common-nav-list-item manualdiversity-item">
+            <div class="modus-text-input diversityproperty-input">
+                <label class="label-text-normal">{{t('distributionboard.diversity.manualDiversity')}}</label>
             </div>
 
             <!--L1-->
@@ -42,7 +43,9 @@
                         (change)="onUpdateManualDiversityL1($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
                 <label *ngIf="!checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)"
-                    class="sub-text error">{{getDiversityError('Manual Diversity L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)}}</label>
+                    class="sub-text error">
+                    {{getDiversityError(t('distributionboard.diversity.manualDiversity') + " " + t('distributionboard.diversity.l1'),
+                    dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)}}</label>
             </div>
 
             <!--L2-->
@@ -55,7 +58,9 @@
                         (change)="onUpdateManualDiversityL2($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
                 <label *ngIf="!checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!)"
-                    class="sub-text error">{{getDiversityError('Manual Diversity L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!)}}</label>
+                    class="sub-text error">
+                    {{getDiversityError(t('distributionboard.diversity.manualDiversity') + " " + t('distributionboard.diversity.l2'),
+                    dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!)}}</label>
             </div>
 
             <!--L3-->
@@ -68,7 +73,9 @@
                         (change)="onUpdateManualDiversityL3($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
                 <label *ngIf="!checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!)"
-                    class="sub-text error">{{getDiversityError('Manual Diversity L3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!)}}</label>
+                    class="sub-text error">
+                    {{getDiversityError(t('distributionboard.diversity.manualDiversity') + " " + t('distributionboard.diversity.l3'),
+                    dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!)}}</label>
             </div>
         </div>
     </div>
@@ -77,9 +84,9 @@
 
     <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
     && dbdiversity.setting.diversityMode !== null && !isManualDiversity(dbdiversity.setting!)">
-    <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
-        <div class="modus-text-input" style="width: 100px; line-height: 30px;">
-            <label class="label-text-normal">Load (A)</label>
+    <div class="common-nav-list-item diversityproperty-item">
+        <div class="modus-text-input diversityproperty-input">
+            <label class="label-text-normal">{{t('distributionboard.diversity.load')}} (A)</label>
         </div>
 
         <!--L1-->
@@ -91,7 +98,9 @@
                     (change)="onUpdateLoadCurrentL1($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
             <label *ngIf="!checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)"
-                class="sub-text error">{{getDiversityError('Load Current L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.loadCurrent') + " " + t('distributionboard.diversity.l1'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)}}</label>
         </div>
 
         <!--L2-->
@@ -104,7 +113,9 @@
                     (change)="onUpdateLoadCurrentL2($event, dbdiversity.setting, dbdiversity.opts!)"/>
             </div>
             <label *ngIf="!checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!)"
-                class="sub-text error">{{getDiversityError('Load Current L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.loadCurrent') + " " + t('distributionboard.diversity.l2'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!)}}</label>
         </div>
 
         <!--L3-->
@@ -117,14 +128,16 @@
                     (change)="onUpdateLoadCurrentL3($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
             <label *ngIf="!checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.loadCurrent!)"
-                class="sub-text error">{{getDiversityError('Load Current L3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.loadCurrent') + " " + t('distributionboard.diversity.l3'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!)}}</label>
         </div>
     </div>
 
     <!-- Power Factor -->
-    <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
-        <div class="modus-text-input" style="width: 100px; line-height: 30px;">
-            <label class="label-text-normal">Power Factor</label>
+    <div class="common-nav-list-item diversityproperty-item">
+        <div class="modus-text-input diversityproperty-input">
+            <label class="label-text-normal">{{t('distributionboard.diversity.powerFactor')}}</label>
         </div>
 
         <!--L1-->
@@ -136,7 +149,9 @@
                     (change)="onUpdatepowerFactorL1($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
             <label *ngIf="!checkIfValid(powerFactorL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)"
-                class="sub-text error">{{getDiversityError('Power Factor L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.powerFactor') + " " + t('distributionboard.diversity.l1'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)}}</label>
         </div>
 
         <!--L2-->
@@ -149,7 +164,9 @@
                     (change)="onUpdatepowerFactorL2($event, dbdiversity.setting, dbdiversity.opts!)"/>
             </div>
             <label *ngIf="!checkIfValid(powerFactorL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!)"
-                class="sub-text error">{{getDiversityError('Power Factor L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.powerFactor') + " " + t('distributionboard.diversity.l2'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!)}}</label>
         </div>
 
         <!--L3-->
@@ -162,14 +179,16 @@
                     (change)="onUpdatepowerFactorL3($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
             <label *ngIf="!checkIfValid(powerFactorL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!)"
-                class="sub-text error">{{getDiversityError('Power Factor L3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.powerFactor') + " " + t('distributionboard.diversity.l3'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!)}}</label>
         </div>
     </div>
 
     <!-- 3rd Harmonic-->
-    <div class="common-nav-list-item" style="padding: 16px 0px 15px 0px;">
-        <div class="modus-text-input" style="width: 100px; line-height: 30px;">
-            <label class="label-text-normal">3rd Harmonic (%)</label>
+    <div class="common-nav-list-item diversityproperty-item">
+        <div class="modus-text-input diversityproperty-input">
+            <label class="label-text-normal">{{t('distributionboard.diversity.3rdHarmonic')}} (%)</label>
         </div>
 
         <!--L1-->
@@ -181,7 +200,9 @@
                     (change)="onUpdateThirdHarmonicL1($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
             <label *ngIf="!checkIfValid(thirdHarmonicL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)"
-                class="sub-text error">{{getDiversityError('3rd Harmonic L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.3rdHarmonic') + " " + t('distributionboard.diversity.l1'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)}}</label>
         </div>
 
         <!--L2-->
@@ -194,7 +215,9 @@
                     (change)="onUpdateThirdHarmonicL2($event, dbdiversity.setting, dbdiversity.opts!)"/>
             </div>
             <label *ngIf="!checkIfValid(thirdHarmonicL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!)"
-                class="sub-text error">{{getDiversityError('3rd Harmonic L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.3rdHarmonic') + " " + t('distributionboard.diversity.l2'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!)}}</label>
         </div>
 
         <!--L3-->
@@ -207,10 +230,11 @@
                     (change)="onUpdateThirdHarmonicL3($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
             <label *ngIf="!checkIfValid(thirdHarmonicL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!)"
-                class="sub-text error">{{getDiversityError('3rd HarmonicL3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!)}}</label>
+                class="sub-text error">
+                {{getDiversityError(t('distributionboard.diversity.3rdHarmonic') + " " + t('distributionboard.diversity.l3'),
+                dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!)}}</label>
         </div>
     </div>
-
 
 </div>
     <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
@@ -219,7 +243,8 @@
             ngDefaultControl *ngIf="checkDiversityAvailableForAll(dbdiversity.setting!.diversityMode, dbdiversity.opts!)"
             [checked]="lockDiversityChecked(dbdiversity.setting!)"
             (switchClick)="onlockDiversity(alw.checked, dbdiversity.setting!, dbdiversity.opts!)"
-            label="Lock diversity">
+            label="{{t('distributionboard.diversity.lockDiversity')}}">
         </modus-switch>
     </div>  
 </div>
+</ng-container>

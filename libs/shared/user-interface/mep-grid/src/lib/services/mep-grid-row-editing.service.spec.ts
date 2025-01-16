@@ -4,6 +4,7 @@ import { EditCanceledEvent, FocusedCellChangingEvent, InitNewRowEvent } from 'de
 
 describe('MepGridRowEditingService', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [MepGridRowEditingService],
     });
@@ -176,7 +177,7 @@ describe('MepGridRowEditingService', () => {
         it('should deselect the currently selected row(s) when the new row gains focus and the option is enabled', () => {
           const subject = TestBed.inject(MepGridRowEditingService);
           const args = { component: { deselectAll: () => {} }, newRowIndex: 0, rows: [{ isNewRow: true }] };
-          const deselectSpy = spyOn(args.component, 'deselectAll');
+          const deselectSpy = jest.spyOn(args.component, 'deselectAll');
 
           subject.onFocusedCellChanging(args as FocusedCellChangingEvent);
 
@@ -187,7 +188,7 @@ describe('MepGridRowEditingService', () => {
           const subject = TestBed.inject(MepGridRowEditingService);
           subject.setEditingOptions({ newRowHasExclusivity: false });
           const args = { component: { deselectAll: () => {} }, newRowIndex: 0, rows: [{ isNewRow: true }] };
-          const deselectSpy = spyOn(args.component, 'deselectAll');
+          const deselectSpy = jest.spyOn(args.component, 'deselectAll');
 
           subject.onFocusedCellChanging(args as FocusedCellChangingEvent);
 
@@ -201,7 +202,7 @@ describe('MepGridRowEditingService', () => {
             newRowIndex: 1,
             rows: [{ isNewRow: true }, { isNewRow: false }],
           };
-          const deselectSpy = spyOn(args.component, 'deselectAll');
+          const deselectSpy = jest.spyOn(args.component, 'deselectAll');
 
           subject.onFocusedCellChanging(args as FocusedCellChangingEvent);
 
@@ -216,7 +217,7 @@ describe('MepGridRowEditingService', () => {
           component: { deselectAll: (rowIndex, cellIndex) => {}, editCell: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const deselectSpy = spyOn(args.component, 'deselectAll');
+        const deselectSpy = jest.spyOn(args.component, 'deselectAll');
         subject.onNewRowInitialized({} as any);
 
         subject.onRowValidating(args);
@@ -233,7 +234,7 @@ describe('MepGridRowEditingService', () => {
           component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const editCellSpy = spyOn(args.component, 'editCell');
+        const editCellSpy = jest.spyOn(args.component, 'editCell');
 
         subject.onNewRowInitialized({} as any);
         subject.onRowValidating(args);
@@ -248,7 +249,7 @@ describe('MepGridRowEditingService', () => {
           component: { editCell: (rowIndex, cellIndex) => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const editCellSpy = spyOn(args.component, 'editCell');
+        const editCellSpy = jest.spyOn(args.component, 'editCell');
         subject.onNewRowInitialized({} as any);
 
         subject.onRowValidating(args);
@@ -263,7 +264,7 @@ describe('MepGridRowEditingService', () => {
           component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const editCellSpy = spyOn(args.component, 'editCell');
+        const editCellSpy = jest.spyOn(args.component, 'editCell');
 
         subject.onRowValidating(args);
 

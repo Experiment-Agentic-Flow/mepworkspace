@@ -18,44 +18,69 @@
     (continue)="continueToAddItemTypes($event)"
   ></mep-select-model>
   <ng-container *ngIf="currentStep !== addModelSteps.ModelSelection">
-    <modus-button *ngIf="currentStep > addModelSteps.ItemTypeSelection"
+    <modus-button
+      *ngIf="currentStep > addModelSteps.ItemTypeSelection"
       id="go-back"
-      class="back-button" size="small" button-style="borderless" color="primary"
+      class="back-button"
+      size="small"
+      button-style="borderless"
+      color="primary"
       left-icon="chevron_left"
       aria-label="chevron_left"
-      (buttonClick)="moveToPreviousStep()">
+      (buttonClick)="moveToPreviousStep()"
+    >
       {{ t('newModelList.goBack') }}
     </modus-button>
     <div id="selectItemTypesTitle" class="stepper-layout">
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.ItemTypeSelection }"><span
-          class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.PropertiesSelection }"><span
-          class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span>
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.QuantityMappings }"><span
-          class="stepper-number mr-2">3</span><span>{{ t('newModelList.mapQuantities.title') }}</span></span>
-      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.TOIBuilder }"><span
-          class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span>
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.ItemTypeSelection }"
+        ><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span
+      >
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.PropertiesSelection }"
+        ><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span
+      >
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.QuantityMappings }"
+        ><span class="stepper-number mr-2">3</span><span>{{ t('newModelList.mapQuantities.title') }}</span></span
+      >
+      <span [ngClass]="{ 'stepper-opacity': currentStep !== addModelSteps.TOIBuilder }"
+        ><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span
+      >
     </div>
     <div class="add-model-template-dropdown" *ngIf="isTemplateFlagEnabled()">
       <label class="template-dropdown-label">{{ t('newModelList.addModelTemplate.templateDropdownLabel') }}</label>
-      <ng-select [(ngModel)]="selectedTemplate" disabled=true>
+      <ng-select
+        [items]="templates$ | async"
+        bindLabel="name"
+        bindValue="id"
+        [virtualScroll]="true"
+        [(ngModel)]="selectedTemplate"
+      >
       </ng-select>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.ItemTypeSelection ? 'showPanel' : 'hidePanel']">
-      <mep-select-model-item-types (close)="emitClose()"
-        (continue)="continueToAddProperties($event)"></mep-select-model-item-types>
+      <mep-select-model-item-types
+        (close)="emitClose()"
+        (continue)="continueToAddProperties($event)"
+      ></mep-select-model-item-types>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.PropertiesSelection ? 'showPanel' : 'hidePanel']">
-      <mep-select-model-properties-grid (close)="emitClose()"
-        (continue)="continueToMapQuantities($event)"></mep-select-model-properties-grid>
+      <mep-select-model-properties-grid
+        (close)="emitClose()"
+        (continue)="continueToMapQuantities($event)"
+      ></mep-select-model-properties-grid>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.QuantityMappings ? 'showPanel' : 'hidePanel']">
-      <mep-map-quantities (close)="emitClose()" (continue)="continueToAddToiBuilderProperties($event)"
-       [selectedProperties]="selectedProperties"></mep-map-quantities>
+      <mep-map-quantities
+        (close)="emitClose()"
+        (continue)="continueToAddToiBuilderProperties($event)"
+        [selectedProperties]="selectedProperties"
+      ></mep-map-quantities>
     </div>
     <div [ngClass]="[currentStep === addModelSteps.TOIBuilder ? 'showPanel' : 'hidePanel']">
-      <mep-select-toi-builder-properties (close)="emitClose()" (continue)="addModel($event)"
-        [selectedProperties]="selectedProperties"></mep-select-toi-builder-properties>
+      <mep-select-toi-builder-properties
+        (close)="emitClose()"
+        (continue)="addModel($event)"
+        [selectedProperties]="selectedProperties"
+      ></mep-select-toi-builder-properties>
     </div>
   </ng-container>
 </dx-popup>

@@ -5,6 +5,7 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
 import {
   CreateRequisitionRequest,
+  CUSTOM_ITEM,
   mainRoutes,
   ProcurementProject,
   ProductItem,
@@ -13,7 +14,6 @@ import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
@@ -198,12 +198,18 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onFormSubmit(): void {
     this.showSpinner = true;
+    const needByDateValue = this.form.get('needByDate')?.value;
+
+    const selectedDate = new Date(needByDateValue);
+    const utcMidnight = new Date(
+      Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())
+    ).toISOString();
 
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
       requisitionName: this.quickListName,
       items: this.prepareRequisitionItems(),
-      needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
+      needByDate: utcMidnight,
     };
 
     if (this.form.get('comment')?.value?.trim() !== '') {
@@ -227,15 +233,22 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       'material',
       'thumbnail',
       'isCustom',
+      'id',
     ];
 
     return this.quickList.map((item) => {
-      return Object.keys(item)
-        .filter((key) => !propertiesToRemove.includes(key))
+      const transformedItem = Object.keys(item)
+        .filter((key) => !propertiesToRemove.includes(key) && key !== 'productName')
         .reduce((obj, key) => {
           obj[key] = item[key];
           return obj;
         }, {} as ProductItem);
+
+      if (item.isCustom) {
+        transformedItem.description = item.productName;
+      }
+
+      return transformedItem;
     });
   }
 

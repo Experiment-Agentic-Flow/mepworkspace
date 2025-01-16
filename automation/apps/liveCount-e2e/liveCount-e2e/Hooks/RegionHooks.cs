@@ -101,9 +101,6 @@ namespace liveCount_e2e.Hooks
         WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
       }
 
-      // Final check to ensure proper state
-      WaitForLandingPage(scenarioContext, projectsPage, waitHelper, spinners);
-
       Console.WriteLine($"Starting Scenario: {scenarioContext.ScenarioInfo.Title}");
     }
 
@@ -127,11 +124,6 @@ namespace liveCount_e2e.Hooks
     }
 
     #endregion AfterScenario
-
-    private static void GoToLandingPage(WebDriverManager webDriverManager)
-    {
-      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-jobs");
-    }
 
     private static void Login
       (

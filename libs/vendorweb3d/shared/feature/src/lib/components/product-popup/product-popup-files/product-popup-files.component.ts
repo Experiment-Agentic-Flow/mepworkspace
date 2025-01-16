@@ -21,6 +21,7 @@ export class ProductPopupFilesComponent implements OnDestroy {
 
   dataSource: ProductDetailsFile[];
   icon: string;
+  productFilesImageLoadStateMap = {};
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -52,5 +53,9 @@ export class ProductPopupFilesComponent implements OnDestroy {
 
   onAdd(event) {
     this.add.emit(event.data.id);
+  }
+
+  setFileImageLoadedState(id: string): void {
+    this.productFilesImageLoadStateMap[id] = true;
   }
 }

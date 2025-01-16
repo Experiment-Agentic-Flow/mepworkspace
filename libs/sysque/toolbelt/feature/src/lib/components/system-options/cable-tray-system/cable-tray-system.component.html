@@ -10,7 +10,8 @@
             placeholder="Project Name" 
             (onFocusIn)="onFocusIn()"
             (onOpened)="onProjectOpened()" 
-            (onValueChanged)="onProjectValueChanged($event)">
+            (onValueChanged)="onProjectValueChanged($event)"
+            [searchEnabled]="true">
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
             </div>

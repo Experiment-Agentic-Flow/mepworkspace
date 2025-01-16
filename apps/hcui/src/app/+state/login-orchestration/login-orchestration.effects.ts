@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   updateApplicationForWbs,
   updateApplicationForWbsSuccess,
@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -73,7 +72,8 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private activatedRoute: ActivatedRoute 
   ) {}
 
   userAccessError$ = createEffect(
@@ -210,7 +210,15 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(OrchestrationActions.navigateToHome),
       tap(() => {
-        this.router.navigate(['all-estimates']);
+        const returnUrl = this.activatedRoute.snapshot.queryParams['returnUrl']
+        if(returnUrl?.includes("create-estimate")) {
+          this.router.navigateByUrl(returnUrl);
+        }
+        else{
+          this.router.navigate(['all-estimates']);
+        }
+
+   
       }),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))

@@ -85,14 +85,19 @@ export class ContentListManagementService {
   }
 
   loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
-    let queryParams = '';
-
-    if (sourceFilters.length > 0) {
-      queryParams = '?' + sourceFilters.map((filter) => `sourceFilters=${encodeURIComponent(filter)}`).join('&');
-    }
+    const queryParams = new URLSearchParams();
+    sourceFilters.forEach((filter) => queryParams.append('sourceFilters', `${encodeURIComponent(filter)}`));
 
     return this.httpClient
-      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items${queryParams}`)
+      .get<{
+        data: ContentListItem[];
+      }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`)
+      .pipe(map((response) => response.data));
+  }
+
+  loadSanitizedListItems(): Observable<ContentListItem[]> {
+    return this.httpClient
+      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/items/sanitized`)
       .pipe(map((response) => response.data));
   }
 
@@ -127,6 +132,15 @@ export class ContentListManagementService {
 
   sanitizedItemsCount() {
     return this.httpClient.get<number>(`${this.listManagementBaseURI}/contentlist/items/sanitizedcount`);
+  }
+
+  acceptAllSanitizedItems(categories: string[]): Observable<boolean> {
+    const body = { categories };
+
+    return this.httpClient.post<boolean>(
+      `${this.listManagementBaseURI}/contentlist/items/unsetSanitizedProperties`,
+      body
+    );
   }
 
   private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {

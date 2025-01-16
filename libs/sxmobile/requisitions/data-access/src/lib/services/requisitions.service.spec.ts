@@ -5,6 +5,7 @@ import { SxmobileRequisitionsService } from './requisitions.service';
 import { RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsDataAccessModule } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/requisitions/tokens';
+import { CreateRequisitionRequest } from '@hcworkspace/sxmobile/shared/model';
 
 describe('SxmobileRequisitionsService', () => {
   let httpMock: HttpTestingController;
@@ -37,6 +38,36 @@ describe('SxmobileRequisitionsService', () => {
     const request = httpTestingController.expectOne(
       `${mobileProcurementURI}/requisitions?PageNumber=1&PageSize=1&status=Submitted`
     );
+    expect(request.request.method).toEqual('GET');
+  });
+
+  it('should submit requisition', () => {
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: SxmobileRequisitionsService = TestBed.inject(SxmobileRequisitionsService);
+
+    const body: CreateRequisitionRequest = {
+      projectId: 'projectId',
+      requisitionName: 'requisitionName',
+    };
+
+    subject.submitRequisition(body).subscribe();
+
+    const request = httpTestingController.expectOne(`${mobileProcurementURI}/requisitions`);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.body).toEqual(body);
+  });
+
+  it('should get requisition by ID', () => {
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: SxmobileRequisitionsService = TestBed.inject(SxmobileRequisitionsService);
+
+    subject.getRequisitionById('1').subscribe();
+
+    const request = httpTestingController.expectOne(`${mobileProcurementURI}/requisitions/1`);
     expect(request.request.method).toEqual('GET');
   });
 });

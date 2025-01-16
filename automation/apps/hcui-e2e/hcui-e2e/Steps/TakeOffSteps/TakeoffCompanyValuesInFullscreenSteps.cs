@@ -1,9 +1,12 @@
+using hcui_e2e.Helpers.Assemblies;
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
+using hcui_e2e.TestData.AssemblyLibrary;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -16,6 +19,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
   [Binding]
   public class TakeoffCompanyValuesInFullscreenSteps
   {
+    private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+    private AssembliesHelper _assemblyLibraryHelper;
+    private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
     private CommonHelper _commonHelper;
     private ItemLibraryHelper _itemLibraryHelper;
@@ -23,18 +29,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private SummaryPage _summaryPage;
     private Spinners _spinner;
     private TradeServiceHelper _tradeServiceHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private EstimateLineItemData _AssemblyCompanyNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[56];
     private EstimateLineItemData _netPriceCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[42];
     private EstimateLineItemData _laborCompanyValueForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[44];
     private EstimateLineItemData _initialValuesForTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[45];
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
     private int index = 0;
-    public TakeoffCompanyValuesInFullscreenSteps(AssertHelper assertHelper, CommonHelper commonHelper, ItemLibraryHelper itemLibraryHelper,
+    public TakeoffCompanyValuesInFullscreenSteps(AssembliesHelper assemblyLibraryHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper, CommonHelper commonHelper, ItemLibraryHelper itemLibraryHelper,
+      NavigationMenuPage navigationMenuPage,
       ProjectHelper projectHelper, SummaryPage summaryPage, Spinners spinner, TradeServiceHelper tradeServiceHelper)
     {
+      _assembliesHelper = assembliesHelper;
+      _assemblyLibraryHelper = assemblyLibraryHelper;
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
       _itemLibraryHelper = itemLibraryHelper;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _summaryPage = summaryPage;
       _spinner = spinner;
@@ -53,10 +65,23 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_laborCompanyValueForTradeServiceItem, "labor", index, true, true);
     }
 
+    [Given(@"the estimator creates an Assembly Library with a Trade Service item with company net price")]
+    public void GivenTheEstimatorCreatesAnAssemblyLibraryWithATradeServiceItemWithCompanyNetPrice()
+    {
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assemblyLibraryHelper.CreateAssemblyInEstimationWithCompanyValueItem(_assemblyBuilderData.folderUniqueName, 0, _assemblyBuilderData.assemblyNameHCUI, _netPriceCompanyValueForTradeServiceItem.CatalogNumber, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
+    }
+
     [When(@"the estimator searches for Trade Service item with company net price")]
     public void WhenTheEstimatorSearchesForTradeServiceItemWithCompanyNetPrice()
     {
       _tradeServiceHelper.SearchForContent(_netPriceCompanyValueForTradeServiceItem.Source, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
+    }
+
+    [When(@"the estimator creates and estimate and takeoff an Assembly Library with an item with company net price")]
+    public void WhenTheEstimatorCreatesAndEstimateAndTakeoffAnAssemblyLibraryWithAnItemWithCompanyNetPrice()
+    {
+      _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInFullscreenWithCompanyNetPrice();
     }
 
     [When(@"the estimator takes off the Trade Service item with company net price")]
@@ -82,7 +107,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
-      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Audit Trail Grid contains the Trade Service item with company labor")]
@@ -90,7 +114,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
-      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"selects the menu from Item Library-Trade Service (.*)")]
@@ -109,6 +132,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEstimatorAddsBackTheInitialValueForLaborForATradeServiceItem()
     {
       _itemLibraryHelper.AddCompanyValuesInTopazViewer(_initialValuesForTradeServiceItem, "labor", index, true, true);
+    }
+
+    [Then(@"the Audit Trail Grid contains the Assembly Library item with company net price")]
+    public void ThenTheAuditTrailGridContainsTheAssemblyLibraryItemWithCompanyNetPrice()
+    {
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNetPrice, 0);
+    }
+
+    [Then(@"the estimator deletes the Assembly")]
+    public void ThenTheEstimatorDeletesTheAssembly()
+    {
+      _navigationMenuPage.ClickAssemblyLibraryLink();
+      _assemblyLibraryHelper.DeleteAllFolders();
     }
   }
 }

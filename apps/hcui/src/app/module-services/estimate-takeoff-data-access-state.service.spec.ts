@@ -14,12 +14,11 @@ import {
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffDataAccessStateService } from './estimate-takeoff-data-access-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('EstimateTakeoffDataAccessStateService', () => {
   let estimatesFacade: HcuiEstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let featureFlagsApi: FeatureFlagsApi;
   let annotationsFacade: AnnotationsFacade;
   let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
   let automaticFittingsFacade: AutomaticFittingsFacade;
@@ -33,7 +32,6 @@ describe('EstimateTakeoffDataAccessStateService', () => {
       token$: EMPTY,
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi);
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.currentAnnotation$ = EMPTY;
@@ -48,7 +46,6 @@ describe('EstimateTakeoffDataAccessStateService', () => {
         EstimateTakeoffDataAccessStateService,
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
@@ -82,15 +79,6 @@ describe('EstimateTakeoffDataAccessStateService', () => {
       service.accessToken$.subscribe((accessToken) => (result = accessToken));
 
       expect(result).toEqual('token');
-    });
-
-    it('should set featureAutomaticFittings$ with the featureAutomaticFittings$ from FeatureFlagsApi', () => {
-      featureFlagsApi.featureAutomaticFittings$ = of(true);
-      const service: EstimateTakeoffDataAccessStateService = TestBed.inject(EstimateTakeoffDataAccessStateService);
-      const result = [];
-      service.featureAutomaticFittings$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(true);
     });
 
     it('should set isFittingGenerationEnabled$ with the isFittingGenerationEnabled$ from AutomaticFittingsToggleFacade', () => {

@@ -18,8 +18,10 @@ export class Vendorweb3dDownloadFilesFacade {
     protected actions$: Actions
   ) {}
 
-  addDownloads(productFiles: ProductDetailsFile[]): void {
-    this.store.dispatch(DownloadFilesActions.addDownloads({ productFiles }));
+  addDownloads(productFiles: ProductDetailsFile[], screenType: string): void {
+    this.store.dispatch(
+      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length })
+    );
   }
 
   removeDownload(productFileId: string): void {

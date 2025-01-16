@@ -1,13 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { AssemblySearchAdapterFactory } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY, TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+  TOPAZ_ASSEMBLIES_PROVIDER_KEY,
+  TopazAssembliesProvider,
+} from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
@@ -16,14 +14,15 @@ import { TopazAssembliesSearchConfigFactory } from './topaz-assemblies-search-co
 
 describe('TopazAssembliesSearchConfigFactory', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -51,12 +50,12 @@ describe('TopazAssembliesSearchConfigFactory', () => {
         const validTranslationKey = `providerName`;
         const transloco = TestBed.inject(TranslocoService);
 
-        spyOn(transloco, 'selectTranslate')
-          .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-          .and.returnValue(of(''))
-          .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
-          .and.returnValue(of(expectedProviderName));
-
+        jest.spyOn(transloco, 'selectTranslate').mockImplementation((arg) => {
+          if (arg === validTranslationKey) {
+            return of(expectedProviderName);
+          }
+          return of('');
+        });
         const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
         let searchConfig: ContentSearchProviderConfig;
         subject.getSearchConfig(provider).subscribe((result) => (searchConfig = result));
@@ -105,7 +104,7 @@ describe('TopazAssembliesSearchConfigFactory', () => {
       it('should return configuration with the supported columns', () => {
         const expectedColumns = [{ dataField: 'column-a', caption: '' }];
         const columnFactory = TestBed.inject(ColumnFactory);
-        spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
         let searchConfig: ContentSearchProviderConfig;
         const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
@@ -124,7 +123,7 @@ describe('TopazAssembliesSearchConfigFactory', () => {
     it(`should not leave any active translation subscriptions`, () => {
       const translateSubject = new BehaviorSubject('');
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
       const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
       subject.getSearchConfig(provider).subscribe();
@@ -144,12 +143,12 @@ describe('TopazAssembliesSearchConfigFactory', () => {
       translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
       const transloco = TestBed.inject(TranslocoService);
-      const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+      const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
       const subject = TestBed.inject(TopazAssembliesSearchConfigFactory);
       subject.getSearchConfig(provider).subscribe();
 
-      expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+      expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
     });
   });
 });

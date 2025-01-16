@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import * as DrawingCompareActions from './drawing-compare.actions';
 import { DrawingComparePartialState } from './drawing-compare.reducer';
@@ -12,7 +13,9 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 export class DrawingCompareFacade {
   showNewVersionOverlay$ = this.store.select(DrawingCompareSelectors.getShowNewVersionOverlay);
 
-  drawingCompareMode = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareMode);
+  drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
+  drawingCompareMode = toSignal(this.drawingCompareMode$);
+
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
   showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);

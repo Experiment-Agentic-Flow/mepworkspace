@@ -20,3 +20,8 @@ tr:nth-child(even) {
   overflow-y: auto; // Enables vertical scrolling
   margin-left: 10px;
 }
+
+.errorMsgBlock {
+  margin: 1em 0;
+  color: red;
+}

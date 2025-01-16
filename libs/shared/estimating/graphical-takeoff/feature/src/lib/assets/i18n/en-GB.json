@@ -20,7 +20,8 @@
       "labelUS": "Distance In Feet",
       "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
+      "setScale": "Set Scale",
+      "clear": "Clear"
     }
   },
   "linkedView": {

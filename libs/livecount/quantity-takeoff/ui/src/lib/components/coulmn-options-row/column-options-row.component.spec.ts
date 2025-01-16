@@ -34,7 +34,7 @@ describe('ColumnOptionsRowComponent', () => {
   });
 
   it('on Row Button Click, should emit the column name', () => {
-    let itemClickSpy = spyOn(component.onItemButtonClick, 'emit');
+    let itemClickSpy = jest.spyOn(component.onItemButtonClick, 'emit');
     component.onRowButtonClick('itemType');
 
     expect(itemClickSpy).toHaveBeenCalledWith('itemType');
@@ -70,7 +70,7 @@ describe('ColumnOptionsRowComponent', () => {
       toIndex: 1,
     };
     component.id = 'visibleColumnSection';
-    let reorderedColumnsSpy = spyOn(component.reorderedColumns, 'emit');
+    let reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
     component.onReorder(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);

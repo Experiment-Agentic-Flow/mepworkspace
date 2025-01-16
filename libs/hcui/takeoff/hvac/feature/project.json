@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/hvac/feature/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/hvac/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/hvac/feature/karma.conf.js",
+        "jestConfig": "libs/hcui/takeoff/hvac/feature/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/hcui/src/styles"]

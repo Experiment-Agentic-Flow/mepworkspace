@@ -5,6 +5,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TakeoffEstimateAssembliesStateService } from './takeoff-estimate-assemblies-state.service';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TakeoffEstimateAssembliesStateService', () => {
   let hcuiEstimatesFacade: HcuiEstimatesFacade;

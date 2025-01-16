@@ -34,33 +34,15 @@
       </div>
     </div>
   </div>
-  <div class="filter-buttons d-flex">
-    <div class="filter-button" *ngFor="let code of commodityFilters">
-      <div
-        [id]="code.id"
-        class="mobile-btn-outlined"
-        (click)="handleFilterButtonClick(code)"
-        [ngClass]="{'filter-button-active':code.active}"
-      >
-        <div class="button-content">
-          <span [ngClass]="{'filter-button-active-text':code.active}">
-            {{ code.name }}
-          </span>
-        </div>
-      </div>
-    </div>
-  </div>
   <div class="filter-buttons d-flex align-items-center">
-    <div class="filter-button" *ngIf="materialDropdown">
-      <mep-checkbox-dropdown [config]="materialDropdown"
-                             (selectionChange)="handleDropdownBtnClick($event, materialDropdown.id)"
-                             (toggleSelection)="handleDropdownToggle($event, materialDropdown.id)"></mep-checkbox-dropdown>
-    </div>
-    <div class="filter-button" *ngIf="sizeDropdown">
-      <mep-checkbox-dropdown [config]="sizeDropdown"
-                             (selectionChange)="handleDropdownBtnClick($event, sizeDropdown.id)"
-                             (toggleSelection)="handleDropdownToggle($event, sizeDropdown.id)"></mep-checkbox-dropdown>
-    </div>
+    <ng-container *ngFor="let dropdown of dropdownButtons">
+      <div class="filter-button" *ngIf="dropdown && dropdown.items?.length">
+        <mep-checkbox-dropdown [config]="dropdown"
+                               (changeDropdownOpen)="changeDropdownOpen($event, dropdown.id)"
+                               (selectionChange)="handleDropdownBtnClick($event, dropdown.id)"
+                               (toggleSelection)="handleDropdownToggle($event, dropdown.id)"></mep-checkbox-dropdown>
+      </div>
+    </ng-container>
     <div class="clear-all-filters-btn" *ngIf="isClearFiltersButtonVisible">
       <dx-button
         stylingMode="text"
@@ -71,13 +53,30 @@
     </div>
   </div>
 </div>
-<div class="purchase-list-details-body-container" [mepSpinner]="showSpinner" mepSpinnerSize="large">
-  <div class="results-text" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria</div>
-  <mep-products-grid #productsGrid
-                     (onscrollend)="onScrollEnd()"
-                     [currentPage]="pageNumber"
-                     (loadProducts)="onLoadNextProducts()"
-  ></mep-products-grid>
+<div class="products-container d-flex flex-column" [mepSpinner]="showSpinner" mepSpinnerSize="large"
+     [ngStyle]="{ 'max-height': getMaxHeight }">
+  <ng-container *ngIf="!showSpinner">
+    <div class="results-text d-flex w-100" *ngIf="productsLength">{{ totalItems$ | async }} results matched criteria
+    </div>
+    <div class="products-grid d-flex flex-wrap">
+      <ng-container *ngFor="let item of items">
+        <mep-product-tile
+          [item]="item"
+          [type]="ProductTileType.Search"
+          [cardView]="cardView"
+          [mobileView]="mobileView"
+          [ngClass]="{'list-view': !cardView}"
+        ></mep-product-tile>
+      </ng-container>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="isPaginationVisible">
+    <modus-pagination [activePage]="paginationDetails?.pageNumber"
+                      [maxPage]="paginationDetails.totalPages"
+                      min-page="1"
+                      (pageChange)="onPageChange($event)"></modus-pagination>
+
+  </ng-container>
 </div>
 <div class="no-data-text d-flex text-center align-items-center flex-column"
      *ngIf="!productsLength && !showSpinner">

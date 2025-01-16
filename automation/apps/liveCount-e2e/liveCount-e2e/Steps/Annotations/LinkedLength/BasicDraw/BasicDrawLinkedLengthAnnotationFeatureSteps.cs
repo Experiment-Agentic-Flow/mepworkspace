@@ -154,13 +154,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator activates polar mode then draws a one segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorActivatesPolarModeThenDrawsAOneSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
       Thread.Sleep(5000);
       _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
@@ -171,12 +170,16 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator draws a one segment linked length annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAOneSegmentLinkedLengthAnnotationOnCustomLayerWithCustomStyle()
     {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       Draw1SegmentLinkedLengthCustomStylelayer();
     }
 
     [When(@"the estimator draws a three segment linked length annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAThreeSegmentLinkedLengthAnnotationOnCustomLayerWithCustomStyle()
     {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
       Draw3SegmentLinkedLengthCustomStylelayer();
     }
 
@@ -191,20 +194,21 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator draws three segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsThreeSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       Draw3SegmentLinkedLengthDefaultStylelayer();
     }
 
     [When(@"the estimator locks the linked length annotation via the context menu")]
     public void WhenTheEstimatorLocksTheLinkedLengthAnnotationViaTheContextMenu()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 200)
-      };
-
+      PointCoords[] drawCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      PointCoords[] selectCoords = { new(200, 85) };
+      PointCoords[] deselectCoords = { new(500, 500) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
+      DrawBasicLinkedLengthAnnotation(drawCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectCoords);
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]
@@ -328,7 +332,6 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expectedTransparencyData = _defaultStyleData;
       }
 
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawBasicLinkedLengthAnnotation(xyPointCoords);
     }
 

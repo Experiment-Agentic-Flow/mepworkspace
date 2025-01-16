@@ -9,7 +9,7 @@ import {
   Output,
   SimpleChanges,
   OnChanges,
-  effect
+  effect,
 } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -105,7 +105,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   configureGrid() {
     this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
-    this.items.sort((a,b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
+    this.items.sort((a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
@@ -150,13 +150,15 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
     const countColumn = this.typicalItemsColumnDefinition.count.dataField;
     let quantityToDisplay = null;
+    let showAnnotation = false;
 
     switch (cell.column.name) {
       case lengthColumn:
       case countColumn: {
-        quantityToDisplay = this.getCountLengthInfo(cell);
+        [quantityToDisplay, showAnnotation] = this.getCountLengthInfo(cell);
         return {
           cellText: quantityToDisplay,
+          showAnnotationIcon: showAnnotation,
         };
       }
     }
@@ -164,9 +166,11 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   getCountLengthInfo(cellData) {
     let quantityToDisplay = null;
+    let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
+    const isWithAnnotation = !!currentLineItem.annotationGroupId;
 
     switch (columnName) {
       case 'count': {
@@ -177,6 +181,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
           quantityToDisplay = currentLineItem.assemblyCount;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
           quantityToDisplay = currentLineItem.quantity;
+        } else {
+          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
@@ -188,12 +194,16 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
           quantityToDisplay = currentLineItem.assemblyLength;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           quantityToDisplay = currentLineItem.quantity;
+        } else {
+          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
     }
 
-    return quantityToDisplay;
+    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
+
+    return [quantityToDisplay, showAnnotation];
   }
 
   loadWbsLookUpData = (cell) => {
@@ -231,15 +241,35 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   deleteSelectedRows() {
     const gridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowKeys = gridInstance.getSelectedRowKeys();
+    const selectedItems = gridInstance.getSelectedRowsData();
     const dataSource = gridInstance.getDataSource();
     const store = dataSource.store();
+    let selectedItemsIds = [];
 
-    const removePromises = selectedRowKeys.map((key) => store.remove(key));
+    const validAnnotationGroupIds = selectedItems
+      .filter((item) => item.annotationGroupId)
+      .map((item) => item.annotationGroupId);
 
-    Promise.all(removePromises).then(() => {
+    const loadItems =
+      validAnnotationGroupIds.length > 0
+        ? store.load().then((items) => {
+            const additionalKeys = (items as any)
+              .filter(
+                (item) =>
+                  validAnnotationGroupIds.includes(item.annotationGroupId) ||
+                  selectedItems.some((selectedItem) => selectedItem.id === item.id)
+              )
+              .map((item) => item.id);
+            selectedItemsIds.push(...additionalKeys);
+          })
+        : Promise.resolve().then(() => {
+            selectedItemsIds = selectedItems.map((item) => item.id);
+          });
+
+    loadItems.then(() => {
+      selectedItemsIds.forEach((key) => store.remove(key));
       dataSource.reload();
-      this.onItemRemoved.emit(selectedRowKeys);
+      this.onItemRemoved.emit(selectedItemsIds);
     });
   }
 
