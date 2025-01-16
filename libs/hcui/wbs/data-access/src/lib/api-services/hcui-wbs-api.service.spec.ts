@@ -90,5 +90,49 @@ describe('HcuiWbsApiService', () => {
 
       expect(wbsNodes).toEqual(expectedWbsNodes);
     });
+
+    it('should sort alphabetically and put null values at the end of the list', () => {
+      const wbsNodes = [
+        { nodeName: 'test' } as WbsNode,
+        { nodeName: null } as WbsNode,
+        { nodeName: 'Test' } as WbsNode,
+        { nodeName: 'test 14' } as WbsNode,
+        { nodeName: 'test 1' } as WbsNode,
+      ];
+      const expectedWbsNodes = [
+        { nodeName: 'test' } as WbsNode,
+        { nodeName: 'Test' } as WbsNode,
+        { nodeName: 'test 1' } as WbsNode,
+        { nodeName: 'test 14' } as WbsNode,
+        { nodeName: null } as WbsNode,
+      ];
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      subject.sortTagsByNodeName(wbsNodes);
+
+      expect(wbsNodes).toEqual(expectedWbsNodes);
+    });
+
+    it('should sort alphabetically and put undefined values at the end of the list', () => {
+      const wbsNodes = [
+        { nodeName: 'test' } as WbsNode,
+        { nodeName: undefined } as WbsNode,
+        { nodeName: 'Test' } as WbsNode,
+        { nodeName: 'test 14' } as WbsNode,
+        { nodeName: 'test 1' } as WbsNode,
+      ];
+      const expectedWbsNodes = [
+        { nodeName: 'test' } as WbsNode,
+        { nodeName: 'Test' } as WbsNode,
+        { nodeName: 'test 1' } as WbsNode,
+        { nodeName: 'test 14' } as WbsNode,
+        { nodeName: undefined } as WbsNode,
+      ];
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      subject.sortTagsByNodeName(wbsNodes);
+
+      expect(wbsNodes).toEqual(expectedWbsNodes);
+    });
   });
 });
