@@ -150,6 +150,6 @@
     "cancel": "Annuler",
     "successDuplicate": "Articles dupliqués avec succès",
     "drawing": "Drawing",
-    "multipleValues": "< Valeurs multiples >"
+    "multipleValues": "<i>< Valeurs multiples ></i>"   
   }
 }
