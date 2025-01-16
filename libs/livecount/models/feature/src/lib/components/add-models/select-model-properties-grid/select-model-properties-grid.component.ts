@@ -3,10 +3,10 @@ import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
-import { AdditionalPsetTypes, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SelectModelPropertiesGridConfig } from './configuration/select-model-properties-grid.config';
-import { getPropertiesForPSet } from '@hcworkspace/livecount/models/data-access';
+import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 
 @Component({
   selector: 'mep-select-model-properties-grid',
@@ -43,9 +43,9 @@ export class SelectModelPropertiesGridComponent implements OnDestroy {
       .subscribe((properties) => {
         this.properties = [
           ...properties,
-          ...getPropertiesForPSet(AdditionalPsetTypes.ReferenceObject),
-          ...getPropertiesForPSet(AdditionalPsetTypes.PresentationLayers),
-          ...getPropertiesForPSet(AdditionalPsetTypes.Product)
+          ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
+          ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
+          ...getPropertiesForAdditionalPSet(AdditionalPsets.Product)
         ].sort((a, b) => a.id.localeCompare(b.id));
         this.configureGridOptions();
       });
