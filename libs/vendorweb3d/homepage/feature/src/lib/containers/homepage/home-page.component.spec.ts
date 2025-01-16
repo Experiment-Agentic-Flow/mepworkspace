@@ -17,6 +17,8 @@ import {
   CATEGORIES_PAGE_SIZE_ULTRA,
   MANUFACTURERS_PAGE_SIZE_DEFAULT,
   MANUFACTURERS_PAGE_SIZE_ULTRA,
+  ULTRA_RESOLUTION,
+  WIDE_RESOLUTION,
 } from '@hcworkspace/vendorweb3d/homepage/model';
 
 @Directive({ selector: '[mepSpinner]' })
@@ -117,6 +119,7 @@ describe('HomePageComponent', () => {
     const resizeEvent = new Event('resize');
 
     component.onWindowChange();
+    component.screenWidth = ULTRA_RESOLUTION;
     window.dispatchEvent(resizeEvent);
     jest.advanceTimersByTime(400);
 
@@ -130,11 +133,12 @@ describe('HomePageComponent', () => {
     jest.spyOn(component, 'setPageSize');
     jest.spyOn(component, 'loadItems');
 
-    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 2560 });
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: ULTRA_RESOLUTION });
     jest.useFakeTimers();
     const resizeEvent = new Event('resize');
 
     component.onWindowChange();
+    component.screenWidth = WIDE_RESOLUTION;
     window.dispatchEvent(resizeEvent);
     jest.advanceTimersByTime(400);
 

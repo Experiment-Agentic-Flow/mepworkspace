@@ -17,7 +17,7 @@
     margin: 0 auto;
 
     .total-result-count {
-      margin: 16px 0;
+      margin: 0;
       font-size: $font-size-16;
       font-weight: $font-weight-semi-bold;
       line-height: 24px;
@@ -53,6 +53,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-top: 24px;
 }
 
 .view-toggle-container {
@@ -68,7 +69,8 @@
   align-items: center;
   cursor: pointer;
 
-  &:hover, &.selected {
+  &:hover,
+  &.selected {
     background-color: $neutral-prog-grey11;
     border-radius: 4px;
   }
@@ -80,4 +82,15 @@
 
 .card-view {
   margin-right: 6px;
+}
+
+.multi-download-container {
+  display: flex;
+  align-items: center;
+  margin-left: 6px;
+
+  .check-box-container {
+    margin-right: 8px;
+    padding-bottom: 5px;
+  }
 }

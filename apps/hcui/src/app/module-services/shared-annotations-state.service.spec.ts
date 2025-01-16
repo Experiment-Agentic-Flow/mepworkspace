@@ -10,7 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles/es6';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
@@ -125,7 +125,7 @@ describe('SharedAnnotationStateService', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
 
-      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const editDrawingScaleSpy = jest.spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
@@ -137,7 +137,7 @@ describe('SharedAnnotationStateService', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
 
-      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const editDrawingScaleSpy = jest.spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.setScaleOnDrawing('', { id: 'activeDrawId' });
@@ -150,7 +150,7 @@ describe('SharedAnnotationStateService', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.selectDrawing = () => {};
 
-    const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
+    const facadeSpy = jest.spyOn(drawingFacadeStub, 'selectDrawing');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.selectDrawing('test');
@@ -173,7 +173,7 @@ describe('SharedAnnotationStateService', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.saveCalibratedDrawingScale = () => {};
 
-    const facadeSpy = spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
+    const facadeSpy = jest.spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.saveCalibratedDrawingScale(<any>{});
@@ -278,7 +278,7 @@ describe('SharedAnnotationStateService', () => {
   describe('loadViewsForEstimate', () => {
     it('Should call viewsFacade.loadViewsForEstimate', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
-      spyOn(viewsFacade, 'loadViewsForEstimate');
+      jest.spyOn(viewsFacade, 'loadViewsForEstimate');
       const subject = TestBed.inject(SharedAnnotationStateService);
 
       subject.loadViewsForEstimate('est_123');
@@ -291,7 +291,7 @@ describe('SharedAnnotationStateService', () => {
     const drawingsService = TestBed.inject(DrawingsService);
     const subject = TestBed.inject(SharedAnnotationStateService);
 
-    const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
+    const drawingsServiceSpy = jest.spyOn(drawingsService, 'getDrawingsForEstimate');
     subject.getDrawingsForEstimate('drawing1');
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
@@ -299,12 +299,12 @@ describe('SharedAnnotationStateService', () => {
 
   it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+    jest.spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.updateCurrentAdderOrElevationValue(123);
 
-    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledExactlyOnceWith(123);
   });
 
   it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {

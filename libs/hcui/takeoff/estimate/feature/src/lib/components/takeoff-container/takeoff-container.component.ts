@@ -36,6 +36,7 @@ export class TakeoffContainerComponent implements OnInit {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   showRecommendedTakeoff$: Observable<boolean>;
+  readonly recommendedTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_RecommendedProducts);
 
   constructor(
     private stateService: StateService, 
@@ -81,11 +82,10 @@ export class TakeoffContainerComponent implements OnInit {
 
     this.showRecommendedTakeoff$ = combineLatest([
       this.stateService.selectedEstimate$,
-      this.stateService.featureRecommendedTakeoff$,
     ]).pipe(
-      filter(([selectedEstimate, _]) => Boolean(selectedEstimate)),
-      map(([selectedEstimate, featureRecommendedTakeoff]) => {
-        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && featureRecommendedTakeoff;
+      filter((selectedEstimate) => Boolean(selectedEstimate)),
+      map(([selectedEstimate]) => {
+        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && this.recommendedTakeoffEnabled();
       })
     );
   }

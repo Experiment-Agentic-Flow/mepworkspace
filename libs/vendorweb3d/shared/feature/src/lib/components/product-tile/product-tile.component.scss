@@ -13,8 +13,8 @@
     cursor: pointer;
 
     &:hover {
-      -webkit-box-shadow: 1px 1px 3px 2px #D4D4D4;
-      box-shadow: 1px 1px 3px 2px #D4D4D4;
+      -webkit-box-shadow: 1px 1px 3px 2px #d4d4d4;
+      box-shadow: 1px 1px 3px 2px #d4d4d4;
     }
 
     .product-main-data {
@@ -27,13 +27,22 @@
         padding-top: 16px;
         height: 86px;
 
+        .manufacturers-container {
+          display: flex;
+          align-items: center;
+          margin-bottom: 4px;
+
+          dx-check-box {
+            margin-right: 5px;
+          }
+        }
+
         .manufacturers {
           font-size: $font-size-12;
           font-weight: $font-weight-bold;
           line-height: 18px;
           letter-spacing: 0.15px;
           color: $primary-prog-grey6;
-          margin-bottom: 4px;
         }
 
         .description {
