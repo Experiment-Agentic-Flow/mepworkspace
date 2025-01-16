@@ -35,7 +35,6 @@ export interface QuantityMappingDetail {
 export enum ReferenceObjectPsetProperties {
   FileFormat = 'File Format',
   CommonType = 'Common Type',
-  FileName = 'File Name',
   GuidIFC = 'GUID (IFC)',
   GuidMS = 'GUID (MS)'
 }
@@ -56,7 +55,7 @@ export enum PresentationLayersPsetProperties {
   Layer = 'Layer'
 }
 
-export enum AdditionalPsetTypes {
+export enum AdditionalPsets {
   ReferenceObject = 'Reference Object',
   PresentationLayers = 'Presentation Layers',
   Product = 'Product'
