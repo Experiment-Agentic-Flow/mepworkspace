@@ -18,8 +18,9 @@ describe('ContentViewTypeService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        ContentViewTypeService,
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: EstimatesFacade, useValue: estimatesFacade },
       ],
     })
   );

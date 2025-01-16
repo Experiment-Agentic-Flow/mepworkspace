@@ -50,7 +50,7 @@ namespace liveCount_e2e.Steps.Settings
         "i", "j", "k", "l", "m", "n", "o"};
 
     private static string[] customShortCutsCanvas = {
-        "?", "o", "2", "1", "e", "4", "3", "5", "f",
+        "?", "2", "1", "e", "4", "3", "5", "f", "o",
         "b", "c", "d", "a", "7", "8", "9", "6",
         "g", "h", "i", "j", "k", "l", "m", "n"};
 
