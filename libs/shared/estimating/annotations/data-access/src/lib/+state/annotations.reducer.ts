@@ -961,6 +961,20 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
+      {
+        const annotationGroups = state.annotationGroups.filter((group) => {
+          if (action.deletedAnnotationGroupId.find(x => x == group.id)) {
+            return false;
+          }
+          return true;
+        });
+  
+        state = {
+          ...state,
+          annotationGroups,
+        };
+        break;
+      }
     case AnnotationCommands.syncDeletedAnnotationGroup.type: {
       const annotationGroups = state.annotationGroups.filter((group) => {
         if (group.id === action.deletedAnnotationGroupId) {
