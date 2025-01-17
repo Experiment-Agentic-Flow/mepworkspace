@@ -1,21 +1,35 @@
-<ng-container *transloco="let t">
-<div *ngIf="{ ways: noOfWays | async, opts: noOfWaysOption | async  } as noOfWaysSettings">
-    <div class="modus-text-input"
-        *ngIf="noOfWaysSettings.ways !== undefined && noOfWaysSettings.opts !== undefined && noOfWaysSettings.opts !== null">
+@let noOfWaysSettings = { ways: (noOfWays | async) ?? null, opts: (noOfWaysOptions | async) ?? null };
+@if (noOfWaysSettings.opts) {
+    <div class="modus-text-input" *transloco="let t">
         <div>
             <label class="label-text-normal" style="line-height: 32px;">{{t('distributionboard.noOfWays.numberOfWays')}}</label>
         </div>
         
-        <div class="input-container medium"
-             [ngClass]="{'error' : checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!) === false }">
-            <input inputmode="numeric" maxlength="10" type="number" name="ways" id="ways"
-                [(ngModel)]="noOfWaysSettings.ways!"
-                (change)="onUpdateNoOfWays(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
-                (keyup)="checkApplyBtnStatus(noOfWaysSettings.ways!, noOfWaysSettings.opts!)" 
-                onkeypress="return event.charCode >= 48 && event.charCode <= 57"/>
+        @let isValidNoOfWays = isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts);
+
+        <div class="input-container medium" [ngClass]="{'error' : !isValidNoOfWays}">
+            <input id="ways"
+                name="ways"
+                type="number"
+                #noOfWaysModel="ngModel"
+                [(ngModel)]="noOfWaysSettings.ways"
+                (input)="onNoOfWaysEditing(noOfWaysSettings.ways, noOfWaysSettings.opts)" 
+                (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts)"
+                />
         </div>
-        <label *ngIf="!checkIfNoOfWaysValid(noOfWaysSettings.ways!, noOfWaysSettings.opts!)"
-                class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts!)}}</label>
+        @if (validateNoOfWaysModel(noOfWaysModel, noOfWaysSettings.ways, isValidNoOfWays, true, true)) {
+            @if (noOfWaysModel.errors?.['errorRequired']) {
+                <div class="sub-text error">{{t('common.error.errorRequired')}}</div>
+            }
+            @if (noOfWaysModel.errors?.['errorNotInteger']) {
+                <div class="sub-text error">{{t('common.error.errorNotInteger')}}</div>
+            }
+            @if (noOfWaysModel.invalid) {
+                <div class="sub-text error">{{getNoOfWaysError(t('distributionboard.noOfWays.numberOfWays'), noOfWaysSettings.opts)}}</div>
+            }
+        }
     </div>
-</div>
-</ng-container>
+}
+@else {<!-- noOfWaysSettings.opts is null -->
+    <!-- todo: display a message and disable the Apply button. -->
+}

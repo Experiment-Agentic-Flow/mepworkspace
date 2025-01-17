@@ -219,9 +219,8 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   recalculateGridIndex(previousValue: number): void {
-    if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
-      this.endIndex = this.config.rows * this.columns;
-    }
+    this.startIndex = Math.round(this.startIndex / this.columns);
+    this.endIndex = this.config.rows * this.columns;
     if (
       this.columns === GRID_COLUMN_COUNT_THREE &&
       previousValue === GRID_COLUMN_COUNT_FOUR &&
