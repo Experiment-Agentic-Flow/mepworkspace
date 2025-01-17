@@ -77,6 +77,12 @@ export class AnnotationsService {
     return this.httpClient.delete(this.annotationsBaseUri + '/annotations/' + id);
   }
 
+  deleteAnnotationGroupsByIds(annotationGroupIds: string[]): Observable<boolean> {
+    return this.httpClient.delete<boolean>(this.annotationsBaseUri + '/annotationGroupIds', {
+      body: annotationGroupIds,
+    });
+  }
+
   updateAnnotationsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
     return this.httpClient.post(
       `${this.annotationsBaseUri}/annotations/change-scale/${drawingId}`,

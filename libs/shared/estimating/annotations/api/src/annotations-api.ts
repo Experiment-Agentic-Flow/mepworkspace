@@ -84,4 +84,7 @@ export abstract class AnnotationsApi {
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
+
+  readonly isAnnotationGroupsDeleted$: Observable<boolean>;
+  readonly isAnnotationGroupsError$: Observable<boolean>;
 }
