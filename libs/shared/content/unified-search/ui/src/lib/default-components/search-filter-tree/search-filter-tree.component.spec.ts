@@ -164,7 +164,7 @@ describe('SearchFilterTreeComponent', () => {
 
     it('should expand the current row on click if is currently collapsed', () => {
       const expandRowSpy = jest.spyOn(component.treeList.instance, 'expandRow');
-      component.onCellClick({ key: 'child-filter-id' } as Node);
+      component.onFilterCellClicked({ key: 'child-filter-id' } as Node);
       fixture.detectChanges();
 
       expect(expandRowSpy).toHaveBeenCalledExactlyOnceWith('child-filter-id');
@@ -172,7 +172,7 @@ describe('SearchFilterTreeComponent', () => {
 
     it('should collapse the current row on click if is currently expanded', () => {
       const collapseRowSpy = jest.spyOn(component.treeList.instance, 'collapseRow');
-      component.onCellClick({ key: 'parent-filter-id' } as Node);
+      component.onFilterCellClicked({ key: 'parent-filter-id' } as Node);
       fixture.detectChanges();
 
       expect(collapseRowSpy).toHaveBeenCalledExactlyOnceWith('parent-filter-id');
@@ -189,7 +189,7 @@ describe('SearchFilterTreeComponent', () => {
       ];
 
       const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
-      component.onCellClick({ key: 'child-filter-id' } as Node);
+      component.onFilterCellClicked({ key: 'child-filter-id' } as Node);
       fixture.detectChanges();
 
       expect(selectionChangedSpy).toHaveBeenCalledExactlyOnceWith(['parent-filter-id', 'child-filter-id']);
@@ -207,7 +207,7 @@ describe('SearchFilterTreeComponent', () => {
       component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id'];
 
       const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
-      component.onCellClick({ key: 'child-filter-id' } as Node);
+      component.onFilterCellClicked({ key: 'child-filter-id' } as Node);
       fixture.detectChanges();
 
       expect(selectionChangedSpy).not.toHaveBeenCalled();
@@ -246,7 +246,7 @@ describe('SearchFilterTreeComponent', () => {
       ];
 
       const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
-      component.onRowCollapsed({ key: 'child-filter-id-a' } as Node);
+      component.onFilterRowCollapsed({ key: 'child-filter-id-a' } as Node);
       fixture.detectChanges();
 
       expect(component.expandedNodeKeys).toEqual(['parent-filter-id']);
@@ -288,7 +288,7 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
 
-      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      component.onFilterRowExpanded({ key: 'child-filter-id-b' } as Node);
       fixture.detectChanges();
 
       expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b']);
@@ -345,7 +345,7 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
 
-      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      component.onFilterRowExpanded({ key: 'child-filter-id-b' } as Node);
       fixture.detectChanges();
 
       expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b', 'child-filter-id-b1']);
@@ -403,7 +403,7 @@ describe('SearchFilterTreeComponent', () => {
         },
       ];
 
-      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      component.onFilterRowExpanded({ key: 'child-filter-id-b' } as Node);
       fixture.detectChanges();
 
       expect(component.expandedNodeKeys).toEqual(['parent-filter-id', 'child-filter-id-b']);
@@ -442,7 +442,7 @@ describe('SearchFilterTreeComponent', () => {
       ];
 
       const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
-      component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+      component.onFilterRowExpanded({ key: 'child-filter-id-b' } as Node);
       fixture.detectChanges();
 
       expect(selectionChangedSpy).toHaveBeenCalledExactlyOnceWith(['parent-filter-id', 'child-filter-id-b']);
@@ -481,7 +481,7 @@ describe('SearchFilterTreeComponent', () => {
             ],
           },
         ];
-        component.onRowExpanded({ key: 'child-filter-id-b' } as Node);
+        component.onFilterRowExpanded({ key: 'child-filter-id-b' } as Node);
 
         jest.spyOn(component.treeList.instance, 'navigateToRow');
 

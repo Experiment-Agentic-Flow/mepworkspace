@@ -13,6 +13,7 @@ export interface SearchState {
   totalResultsCount: number;
   pageNumber: number;
   searchFailed: boolean;
+  searchResultsCleared: boolean;
 }
 
 export const initialSearchState: SearchState = {
@@ -23,7 +24,8 @@ export const initialSearchState: SearchState = {
   selectedSearchResultsKeys: [],
   totalResultsCount: 0,
   pageNumber: 1,
-  searchFailed: false
+  searchFailed: false,
+  searchResultsCleared: false
 };
 
 const reducer = createReducer<SearchState>(
@@ -37,6 +39,7 @@ const reducer = createReducer<SearchState>(
       searchResults: action.searchTerm ? state.searchResults : [],
       selectedSearchResultsKeys: [],
       totalResultsCount: 0,
+      searchResultsCleared: !action.searchTerm
     };
   }),
   on(SearchActions.pageSizeUpdated, (state, action) => {
@@ -50,6 +53,7 @@ const reducer = createReducer<SearchState>(
       ...state,
       searchResults: [...action.results],
       isSearching: false,
+      searchResultsCleared: false
     };
   }),
   on(SearchActions.loadSearchResultsFailed, (state, action) => {
@@ -72,7 +76,8 @@ const reducer = createReducer<SearchState>(
       pageNumber: action.pageNumber,
       searchResults: [...action.results],
       totalResultsCount: action.totalCount,
-      searchFailed: false
+      searchFailed: false,
+      searchResultsCleared: false
     };
   }),
   on(SearchActions.loadPagedSearchResultsFailed, (state, action) => {
@@ -80,7 +85,8 @@ const reducer = createReducer<SearchState>(
       ...state,
       searchResults: [],
       isSearching: false,
-      searchFailed: true
+      searchFailed: true,
+      searchResultsCleared: true
     };
   }),
   on(SearchActions.searchResultsSelected, (state, action) => {
@@ -96,7 +102,7 @@ const reducer = createReducer<SearchState>(
     };
   }),
 
-  // Combined search & Non search actions
+  // Combined search & non search actions
   on(
     SearchActions.clearState,
     SearchActions.searchCancelled,
@@ -106,13 +112,14 @@ const reducer = createReducer<SearchState>(
     (state, action) => {
       return {
         ...initialSearchState,
+        searchResultsCleared: true,
       };
     }
   ),
   on(SearchFilterActions.filterSearch, (state, action) => {
     return {
-      ...state,
       ...initialSearchState,
+      searchResultsCleared: true,
       isSearching: true,
     };
   }),
