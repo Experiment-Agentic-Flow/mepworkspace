@@ -129,7 +129,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         realignMode: false
       }),
       drawingCompareDeactivated() {},
-      setRealignDrawingOverlay() {},
+      realignDrawingDeactivated() {},
     });
 
     await TestBed.configureTestingModule({
@@ -231,12 +231,12 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.isNextBtnDisabled).toEqual(true);
       expect(component.manualAlignStep).toEqual(null);
       expect(annotationsFacade.automaticallyAlignDrawings).toHaveBeenCalledWith(
-        component.drawingCompareConfig.originalDrawing.pngPath,
-        component.drawingCompareConfig.revisedDrawing.pngPath,
+        component.drawingCompareConfig().originalDrawing.pngPath,
+        component.drawingCompareConfig().revisedDrawing.pngPath,
         annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
         annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
         null,
-        -component.drawingCompareConfig.originalDrawing.rotation
+        -component.drawingCompareConfig().originalDrawing.rotation
       );
     });
 
@@ -982,7 +982,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
   describe('onCancelDrawingCompareMode()', () => {
     it('should deactivate drawing compare by calling deactivateDrawingCompareMode()', () => {
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      jest.spyOn(drawingCompareFacade, 'setRealignDrawingOverlay');
+      jest.spyOn(drawingCompareFacade, 'realignDrawingDeactivated');
       jest.spyOn(drawingCompareFacade, 'drawingCompareDeactivated');
 
       createComponent();
@@ -991,7 +991,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       component.onCancelDrawingCompareMode();
 
       expect(deactivateSpy).toHaveBeenCalledWith(null);
-      expect(drawingCompareFacade.setRealignDrawingOverlay).toHaveBeenCalledWith(null);
+      expect(drawingCompareFacade.realignDrawingDeactivated).toHaveBeenCalled();
       expect(drawingCompareFacade.drawingCompareDeactivated).toHaveBeenCalled();
     });
   });
@@ -1687,7 +1687,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     it('should realign the existing overlay and deactivate drawing compare mode', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
       const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
-      jest.spyOn(drawingCompareFacade, 'setRealignDrawingOverlay');
+      jest.spyOn(drawingCompareFacade, 'realignDrawingDeactivated');
 
       const existingOverlay1 = {
         id: 'testId',
@@ -1762,7 +1762,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         component.currentMatrix
       );
       expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(null);
-      expect(drawingCompareFacade.setRealignDrawingOverlay).toHaveBeenCalledWith(null);
+      expect(drawingCompareFacade.realignDrawingDeactivated).toHaveBeenCalled();
     });
 
     it('should NOT realign the existing overlay nor deactivate drawing compare mode if no existing overlay is found', () => {
@@ -1811,13 +1811,13 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       const realignDrawingOverlaySpy = jest.spyOn(drawingsApi, 'realignDrawingOverlay');
       const updateDrawingMatrixSpy = jest.spyOn(drawingsApi, 'updateDrawingMatrix');
       jest.spyOn(component, 'deactivateDrawingCompareMode');
-      jest.spyOn(drawingCompareFacade, 'setRealignDrawingOverlay');
+      jest.spyOn(drawingCompareFacade, 'realignDrawingDeactivated');
       component.onRealignDrawingOverlay();
 
       expect(realignDrawingOverlaySpy).not.toHaveBeenCalled();
       expect(updateDrawingMatrixSpy).not.toHaveBeenCalled();
       expect(component.deactivateDrawingCompareMode).not.toHaveBeenCalled();
-      expect(drawingCompareFacade.setRealignDrawingOverlay).not.toHaveBeenCalledWith(null);
+      expect(drawingCompareFacade.realignDrawingDeactivated).not.toHaveBeenCalled();
     });
   });
 

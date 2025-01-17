@@ -34,6 +34,7 @@ export class DrawingCompareSetupContainerComponent {
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
 
+  readonly realignDrawingOverlay = this.drawingCompareFacade.realignDrawingOverlay;
   readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
   readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
 
@@ -111,8 +112,8 @@ export class DrawingCompareSetupContainerComponent {
   }
 
   realignDrawings() {
-    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.drawingCompareFacade.realignDrawingOverlay().initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.drawingCompareFacade.realignDrawingOverlay().revisedDrawingId);
+    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.realignDrawingOverlay().initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.realignDrawingOverlay().revisedDrawingId);
 
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {

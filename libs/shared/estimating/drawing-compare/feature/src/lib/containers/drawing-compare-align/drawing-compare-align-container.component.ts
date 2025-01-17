@@ -55,7 +55,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   isNextBtnDisabled = true;
   modalParameters: any;
   readonly keyboardShortcutsDataSource = [this.keyboardShortcutConfig.undo];
-  readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig();
+  readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
   refreshDrawingsInProgress = false;
 
@@ -99,15 +99,15 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
   ngOnInit(): void {
     this.canCopyAllAnnotations =
-      !this.drawingCompareConfig?.revisedDrawing?.hasAnnotations &&
-      !(this.drawingCompareConfig?.revisedDrawing?.versionNumber > 1);
+      !this.drawingCompareConfig()?.revisedDrawing?.hasAnnotations &&
+      !(this.drawingCompareConfig()?.revisedDrawing?.versionNumber > 1);
 
     this.snackbarService.hideAllSnackbars();
 
-    if (this.drawingCompareConfig?.realignMode) {
+    if (this.drawingCompareConfig()?.realignMode) {
       this.isInManualAlignMode = true;
       const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix).then((loaded) => {
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), realignMatrix).then((loaded) => {
         if (loaded) {
           this.toggleSpinner.emit(false);
         } else {
@@ -135,7 +135,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         }
 
         //Create a new reference for the returned matrix to avoid changing the original matrix
-        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, {...returnedMatrix}).then((loaded) => {
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig(), {...returnedMatrix}).then((loaded) => {
           if (loaded) {
             this.toggleSpinner.emit(false);
           } else {
@@ -148,7 +148,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           if (this.drawingCompareMode === DrawingCompareMode.auto) {
             this.snackbarService.toggleAutoAlignSuccess(true);
           } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-            this.drawingCompareConfig?.realignMode
+            this.drawingCompareConfig()?.realignMode
               ? this.snackbarService.toggleRealignSuccess(true)
               : this.snackbarService.toggleManualAlignSuccess(true);
           }
@@ -161,7 +161,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
           this.drawingsApi.refreshDrawings(this.estimateId);
           this.refreshDrawingsInProgress = true;
         } else {
-          this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+          this.drawingsApi.selectDrawing(this.drawingCompareConfig().originalDrawing.id);
           this.deactivateDrawingCompareMode(false);
         }
         this.versionDrawingsApi.orchestrateCopyAnnotationsToNewDrawingsCompleted();
@@ -173,7 +173,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       if (this.refreshDrawingsInProgress) {
         //wait for drawings to refresh before deactivating drawing compare mode
         this.refreshDrawingsInProgress = false;
-        this.drawingsApi.selectDrawing(this.drawingCompareConfig.originalDrawing.id);
+        this.drawingsApi.selectDrawing(this.drawingCompareConfig().originalDrawing.id);
         this.deactivateDrawingCompareMode(true);
       }
     });
@@ -189,18 +189,18 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
 
   automaticallyAlignDrawings() {
     this.annotationsFacade.automaticallyAlignDrawings(
-      this.drawingCompareConfig.originalDrawing.pngPath,
-      this.drawingCompareConfig.revisedDrawing.pngPath,
+      this.drawingCompareConfig().originalDrawing.pngPath,
+      this.drawingCompareConfig().revisedDrawing.pngPath,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
       this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
-      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
-      -this.drawingCompareConfig.originalDrawing.rotation
+      this.getBaseMatrix(this.drawingCompareConfig().originalDrawing.transformMatrix),
+      -this.drawingCompareConfig().originalDrawing.rotation
     );
   }
 
   onCancelDrawingCompareMode() {
     this.deactivateDrawingCompareMode(null);
-    this.drawingCompareFacade.setRealignDrawingOverlay(null);
+    this.drawingCompareFacade.realignDrawingDeactivated();
   }
 
   deactivateDrawingCompareMode(success?: boolean): void {
@@ -229,7 +229,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
   }
 
   onCopyAllAnnotations() {
-    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig();
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       this.toggleSpinner.emit(true);
       this.versionDrawingsApi.orchestrateCopyAnnotations([
@@ -299,11 +299,11 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input:
-        this.drawingCompareConfig.originalDrawing.name +
+        this.drawingCompareConfig().originalDrawing.name +
         ' ' +
         this.versus +
         ' ' +
-        this.drawingCompareConfig.revisedDrawing.name,
+        this.drawingCompareConfig().revisedDrawing.name,
       existingOverlays$: this.drawingsApi.drawingOverlays$,
     };
   }
@@ -312,24 +312,24 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
-          overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
-          overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
+          overlay.initialDrawingId === this.drawingCompareConfig().originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig().revisedDrawing.id
         );
       });
 
       if (existingOverlay) {
         const realignedOverlay = {
           id: existingOverlay.id,
-          initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+          initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
           revisedDrawingMatrix: this.currentMatrix,
         } as Partial<DrawingOverlay>;
 
         this.drawingsApi.realignDrawingOverlay(realignedOverlay);
-        this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig.revisedDrawing.id, this.currentMatrix);
+        this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig().revisedDrawing.id, this.currentMatrix);
         this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
           if (drawingsRealigned) {
             this.deactivateDrawingCompareMode(null);
-            this.drawingCompareFacade.setRealignDrawingOverlay(null);
+            this.drawingCompareFacade.realignDrawingDeactivated();
           }
         });
       }
@@ -350,8 +350,8 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
         return (
-          overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
-          overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
+          overlay.initialDrawingId === this.drawingCompareConfig().originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig().revisedDrawing.id
         );
       });
 
@@ -385,15 +385,15 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       id: null,
       name: name,
       estimateId: this.estimateId,
-      initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
+      initialDrawingId: this.drawingCompareConfig().originalDrawing.id,
       initialDrawingPath:
-        this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
-      initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+        this.drawingCompareConfig().originalDrawing.imagePath || this.drawingCompareConfig().originalDrawing.pngPath,
+      initialDrawingMatrix: this.drawingCompareConfig().originalDrawing.transformMatrix,
       initialDrawingColor: '#A10000',
       initialDrawingTransparency: 0, // this is 1.0 opacity
-      revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
+      revisedDrawingId: this.drawingCompareConfig().revisedDrawing.id,
       revisedDrawingPath:
-        this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
+        this.drawingCompareConfig().revisedDrawing.imagePath || this.drawingCompareConfig().revisedDrawing.pngPath,
       revisedDrawingMatrix: this.currentMatrix,
       revisedDrawingColor: '#012394',
       revisedDrawingTransparency: 0, // this is 1.0 opacity
@@ -431,7 +431,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
 
-    if (this.drawingCompareConfig?.realignMode) {
+    if (this.drawingCompareConfig()?.realignMode) {
       this.onCancelDrawingCompareMode();
       return;
     }

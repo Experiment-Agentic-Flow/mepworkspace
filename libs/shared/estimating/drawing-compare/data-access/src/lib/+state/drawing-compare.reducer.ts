@@ -35,6 +35,14 @@ const reducer = createReducer(
     ...state,
     drawingCompareConfig: null,
   })),
+  on(DrawingCompareActions.realignDrawingActivated, (state, action) => ({
+    ...state,
+    realignDrawingOverlay: action.realignDrawingOverlay,
+  })),
+  on(DrawingCompareActions.realignDrawingDeactivated, (state) => ({
+    ...state,
+    realignDrawingOverlay: null,
+  })),
   on(DrawingCompareActions.toggleNewVersionOverlay, (state, action) => ({
     ...state,
     showNewVersionOverlay: action.value,
@@ -46,10 +54,6 @@ const reducer = createReducer(
   on(DrawingCompareActions.setDrawingCompareMode, (state, action) => ({
     ...state,
     drawingCompareMode: action.isActive,
-  })),
-  on(DrawingCompareActions.setRealignDrawingOverlay, (state, action) => ({
-    ...state,
-    realignDrawingOverlay: action.realignDrawingOverlay,
   })),
 );
 

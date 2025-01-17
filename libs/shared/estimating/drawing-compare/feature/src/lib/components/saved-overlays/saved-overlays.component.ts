@@ -173,7 +173,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   }
 
   onRealignButtonClick(overlay: DrawingOverlay) {
-    this.drawingCompareFacade.setRealignDrawingOverlay(overlay);
+    this.drawingCompareFacade.realignDrawingActivated(overlay);
     this.realignDrawingsClicked.emit();
   }
 

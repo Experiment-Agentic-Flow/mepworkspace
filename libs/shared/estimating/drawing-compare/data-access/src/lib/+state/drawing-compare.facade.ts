@@ -30,6 +30,14 @@ export class DrawingCompareFacade {
     this.store.dispatch(DrawingCompareActions.drawingCompareDeactivated());
   }
 
+  realignDrawingActivated(realignDrawingOverlay: DrawingOverlay) {
+    this.store.dispatch(DrawingCompareActions.realignDrawingActivated({ realignDrawingOverlay }));
+  }
+
+  realignDrawingDeactivated() {
+    this.store.dispatch(DrawingCompareActions.realignDrawingDeactivated());
+  }
+
   toggleNewVersionOverlay(value: boolean): void {
     this.store.dispatch(DrawingCompareActions.toggleNewVersionOverlay({ value }));
   }
@@ -40,9 +48,5 @@ export class DrawingCompareFacade {
 
   setDrawingCompareMode(isActive: boolean) {
     this.store.dispatch(DrawingCompareActions.setDrawingCompareMode({ isActive }));
-  }
-
-  setRealignDrawingOverlay(realignDrawingOverlay: DrawingOverlay) {
-    this.store.dispatch(DrawingCompareActions.setRealignDrawingOverlay({ realignDrawingOverlay }));
   }
 }

@@ -52,7 +52,7 @@ describe('SavedOverlaysComponent', () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       showNewVersionOverlay$: new Subject<boolean>(),
       toggleNewVersionOverlay: () => {},
-      setRealignDrawingOverlay: () => {},
+      realignDrawingActivated: () => {},
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -404,11 +404,11 @@ describe('SavedOverlaysComponent', () => {
         name: 'Test 1'
       } as DrawingOverlay;
 
-      jest.spyOn(drawingCompareFacade, 'setRealignDrawingOverlay');
+      jest.spyOn(drawingCompareFacade, 'realignDrawingActivated');
       jest.spyOn(component.realignDrawingsClicked, 'emit');
       component.onRealignButtonClick(event);
 
-      expect(drawingCompareFacade.setRealignDrawingOverlay).toHaveBeenCalledWith({ name: 'Test 1' });
+      expect(drawingCompareFacade.realignDrawingActivated).toHaveBeenCalledWith({ name: 'Test 1' });
       expect(component.realignDrawingsClicked.emit).toHaveBeenCalled();
     });
   });
