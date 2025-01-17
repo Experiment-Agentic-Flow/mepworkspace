@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
@@ -13,37 +13,48 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   templateUrl: './wbs-select.component.html',
   styleUrl: './wbs-select.component.scss',
 })
-export class WbsSelectComponent implements OnChanges {
-  selectedTagByTreeName = input(new Map<string, string>());
+export class WbsSelectComponent {
+  selectedTagByTreeName = input<Map<string, string>>(new Map());
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private wbsFacade = inject(WbsFacade);
   private translocoService = inject(TranslocoService);
   private readonly wbsNodes = this.wbsFacade.wbsNodes();
 
-  wbsTreeList: WorkBreakdownTree[] = [];
-  wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
-  selectedWbsTagByTreeId = new Map<string, string>();
   noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
 
-  ngOnChanges(changes: SimpleChanges): void {
-    const { selectedTagByTreeName } = changes;
-    if (selectedTagByTreeName) {
-      if (this.wbsTreeList.length === 0) {
-        this.wbsTreeList = this.hcuiEstimatesApi
-          .estimateWbsTreeList()
-          .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
-      }
+  wbsTreeList = computed<WorkBreakdownTree[]>(() => {
+    return this.hcuiEstimatesApi
+      .estimateWbsTreeList()
+      .sort((a, b) => this.getTranslatedWbsTreeName(a.name).localeCompare(this.getTranslatedWbsTreeName(b.name)));
+  });
 
-      this.wbsTreeList.forEach((wbsTree) => {
-        const wbsTreeId = wbsTree.id;
-        this.wbsTagsByWbsTreeId.set(wbsTreeId, this.getWbsTagsByWbsTreeId(wbsTreeId));
-        this.selectedWbsTagByTreeId.set(
-          wbsTreeId,
-          this.selectedTagByTreeName().get(this.lowercaseFirstLetter(wbsTree.name))
-        );
-      });
-    }
+  wbsTagsByWbsTreeId = computed<Map<string, WbsNode[]>>(() => {
+    return this.setWbsTagsByWbsTreeId(this.wbsTreeList());
+  });
+
+  selectedWbsTagByTreeId = computed<Map<string, string>>(() => {
+    const selectedTagByTreeName = this.selectedTagByTreeName();
+    return this.setSelectedTag(this.wbsTreeList(), selectedTagByTreeName);
+  });
+
+  private setWbsTagsByWbsTreeId(wbsTreeList: WorkBreakdownTree[]): Map<string, WbsNode[]> {
+    const wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
+    wbsTreeList.forEach((wbsTree) => {
+      wbsTagsByWbsTreeId.set(wbsTree.id, this.getWbsTagsByWbsTreeId(wbsTree.id));
+    });
+    return wbsTagsByWbsTreeId;
+  }
+
+  private setSelectedTag(
+    wbsTreeList: WorkBreakdownTree[],
+    selectedTagByTreeName: Map<string, string>
+  ): Map<string, string> {
+    const selectedWbsTagByTreeId = new Map<string, string>();
+    wbsTreeList.forEach((wbsTree) => {
+      selectedWbsTagByTreeId.set(wbsTree.id, selectedTagByTreeName.get(this.lowercaseFirstLetter(wbsTree.name)));
+    });
+    return selectedWbsTagByTreeId;
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
@@ -51,8 +62,7 @@ export class WbsSelectComponent implements OnChanges {
   }
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
-    return wbsTags;
+    return this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
   }
 
   private lowercaseFirstLetter(name: string): string {

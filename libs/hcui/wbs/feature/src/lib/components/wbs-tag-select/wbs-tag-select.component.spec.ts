@@ -1,8 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { SimpleChange } from '@angular/core';
-import { NullLogger } from '@microsoft/signalr';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -98,31 +96,27 @@ describe('WbsTagSelectComponent', () => {
 
   describe('onTagChange', () => {
     it('should set the selectedTag with the selected value', () => {
-      const wbsNode = { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode;
-
       createComponent({ wbsTags: wbsList });
-      component.selectedTag = null;
+      const selectedTagName = 'Node 3';
+      fixture.componentRef.setInput('selectedTagName', selectedTagName);
+      fixture.detectChanges();
 
+      const wbsNode = { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode;
       component.onTagChanged(wbsNode);
 
-      expect(component.selectedTag).toEqual(wbsNode);
+      expect(component.selectedTag()).toEqual(wbsNode);
     });
 
     [null, undefined, { id: '1', treeWbsId: '1', nodeName2: 'Node 1', forestId: 'Forest 1' }].forEach((notWbsNode) => {
       it(`should not select wbsTag when event is not a wbsNode object: ${notWbsNode}`, () => {
         createComponent({ wbsTags: wbsList });
-        const firstSelectedWbs = {
-          id: '1',
-          name: 'WBS 1',
-          treeId: '1',
-          nodeName: 'Node 1',
-          forestId: 'Forest 1',
-        } as WbsNode;
-        component.selectedTag = firstSelectedWbs;
+        const selectedTagName = 'Node 1';
+        fixture.componentRef.setInput('selectedTagName', selectedTagName);
+        fixture.detectChanges();
 
         component.onTagChanged(notWbsNode as any);
 
-        expect(component.selectedTag).toEqual(firstSelectedWbs);
+        expect(component.selectedTag()).toEqual(wbsTrimmedSpacesList[0]);
       });
     });
   });
@@ -159,25 +153,13 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('ngOnChanges', () => {
-    it('should set selected tag only when input selectedTagName is defined', () => {
-      createComponent();
-      const selectedTagName = 'name';
-      fixture.componentRef.setInput('selectedTagName', selectedTagName);
-      fixture.detectChanges();
+  describe('selectedTag', () => {
+    it('should initialize selectedTag with default values', () => {
+      createComponent({ wbsTags: wbsList });
+      const expectedSelectedTag = { nodeName: '' } as WbsNode;
 
-      component.ngOnChanges({ selectedTagName: new SimpleChange(null, selectedTagName, true) });
-
-      expect(component.selectedTag).toBeDefined();
-      expect(component.selectedTag.nodeName).toEqual(selectedTagName);
-    });
-
-    it('should not set selected tag when input selectedTagName is not defined', () => {
-      createComponent();
-
-      component.ngOnChanges({});
-
-      expect(component.selectedTag).toBeUndefined();
+      expect(component.selectedTagName()).toBe('');
+      expect(component.selectedTag()).toEqual(expectedSelectedTag);
     });
 
     it('should set the selected wbs tag with one from the wbs tags list if the list contains the corresponding wbs tag name', () => {
@@ -186,20 +168,16 @@ describe('WbsTagSelectComponent', () => {
       fixture.componentRef.setInput('selectedTagName', selectedTagName);
       fixture.detectChanges();
 
-      component.ngOnChanges({ selectedTagName: new SimpleChange(null, selectedTagName, true) });
-
-      expect(component.selectedTag).toEqual(wbsTrimmedSpacesList[0]);
+      expect(component.selectedTag()).toEqual(wbsTrimmedSpacesList[0]);
     });
 
-    it('should set the selected wbs tag with the selected wbs tag name input if the tag is not found in the wbs tag list', () => {
+    it('should return a node with selectedTagName if no matching tag is found', () => {
       createComponent({ wbsTags: wbsList });
       const selectedTagName = 'Node 101';
       fixture.componentRef.setInput('selectedTagName', selectedTagName);
       fixture.detectChanges();
 
-      component.ngOnChanges({ selectedTagName: new SimpleChange(null, selectedTagName, true) });
-
-      expect(component.selectedTag.nodeName).toEqual(selectedTagName);
+      expect(component.selectedTag()).toEqual({ nodeName: selectedTagName } as WbsNode);
     });
   });
 });
