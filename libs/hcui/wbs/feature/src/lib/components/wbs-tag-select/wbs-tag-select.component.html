@@ -3,7 +3,7 @@
   [searchable]="false"
   [multiple]="false"
   bindLabel="nodeName"
-  [ngModel]="selectedTag"
+  [ngModel]="selectedTag()"
   (change)="onTagChanged($event)"
   [notFoundText]="noWbsTagsFoundText()"
   (close)="onCloseNgSelect()"
