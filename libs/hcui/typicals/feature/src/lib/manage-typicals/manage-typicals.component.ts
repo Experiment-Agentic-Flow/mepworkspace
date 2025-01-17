@@ -242,25 +242,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
     let annotationGroupIdsToDelete: string[] = [];
-
+    let filteredItems = [];
+  
     if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
       this.editTypicalRequest.tags = this.wbsTags;
     }
-
+  
     if (this.estimateLineItemIds.length !== this.typicalDefinition.items.length) {
-      this.editTypicalRequest.items = this.typicalDefinition.items.filter((item) =>
-        this.estimateLineItemIds.includes(item.id)
-      );
-      annotationGroupIdsToDelete = Array.from(new Set(
-        this.typicalDefinition.items
-          .filter((item) => !this.estimateLineItemIds.includes(item.id))
-          .filter((item) => item.annotationGroupId)
-          .map((item) => item.annotationGroupId)
-      ));
+      this.typicalDefinition.items.forEach((item) => {
+        if (this.estimateLineItemIds.includes(item.id)) {
+          filteredItems.push(item);
+        } else if (item.annotationGroupId) {
+          annotationGroupIdsToDelete.push(item.annotationGroupId);
+        }
+      });
+  
+      this.editTypicalRequest.items = filteredItems;
+      annotationGroupIdsToDelete = Array.from(new Set(annotationGroupIdsToDelete));
     }
-
+  
     this.typicalsFacade.editTypical(this.editTypicalRequest, annotationGroupIdsToDelete);
   }
+  
 
   onCategoryChanged(category: { id: string; name: string }) {
     this.selectedWbsCategory = category;

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import * as TypicalsActions from './typicals.actions';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, filter, map, skip, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AnnotationCommands, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Store } from '@ngrx/store';
 
 @Injectable()
@@ -16,8 +16,7 @@ export class TypicalsEffects {
     private typicalsService: TypicalsService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
-    private annotationsApi: AnnotationsApi,
-    private store: Store,
+    private annotationsApi: AnnotationsApi
   ) {}
 
   createTypical$ = createEffect(() =>
@@ -66,24 +65,14 @@ export class TypicalsEffects {
   editTypical$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TypicalsActions.editTypical),
-      switchMap((action) => {
+      switchMap((action: { typicalData: any; annotationGroupIdsToDelete: string[] }) => {
         return this.typicalsService.editTypical(action.typicalData).pipe(
           switchMap((result) => {
             if (result) {
               if (action.annotationGroupIdsToDelete.length > 0) {
-                this.store.dispatch(AnnotationCommands.deleteAnnotationGroupsByIds(action.annotationGroupIdsToDelete));
-                return combineLatest([
-                  this.annotationsApi.isAnnotationGroupsDeleted$,
-                  this.annotationsApi.isAnnotationGroupsError$
-                ]).pipe(
-                  filter(([isDeleted, error]) => isDeleted || error), // Proceed if either isDeleted or error is true
-                  take(1), // Take only the first emission that matches the filter
-                  switchMap(([isDeleted, error]) => {
-                    if (isDeleted) {
-                      return of(TypicalsActions.editTypicalSuccess({ response: result }));
-                    } else {
-                      return of(TypicalsActions.typicalError());
-                    }
+                return of(
+                  TypicalsActions.deleteTypicalLinkedAnnotation({
+                    annotationGroupIdList: action.annotationGroupIdsToDelete,
                   })
                 );
               } else {
@@ -100,8 +89,31 @@ export class TypicalsEffects {
       })
     )
   );
-  
-  
+
+  deleteTypicalLinkedAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TypicalsActions.deleteTypicalLinkedAnnotation),
+      switchMap(() => {
+        return combineLatest([
+          this.annotationsApi.isAnnotationGroupsDeleted$,
+          this.annotationsApi.isAnnotationGroupsError$,
+        ]).pipe(
+          filter(([isDeleted, error]) => isDeleted || error), // Proceed if either isDeleted or error is true
+          take(1), // Take only the first emission that matches the filter
+          switchMap(([isDeleted, error]) => {
+            if (isDeleted) {
+              return of(TypicalsActions.editTypicalSuccess({ response: true }));
+            } else {
+              return of(TypicalsActions.typicalError());
+            }
+          })
+        );
+      }),
+      catchError((error) => {
+        return of(TypicalsActions.typicalError());
+      })
+    )
+  );
 
   checkIsExistingTypical$ = createEffect(() =>
     this.actions$.pipe(
