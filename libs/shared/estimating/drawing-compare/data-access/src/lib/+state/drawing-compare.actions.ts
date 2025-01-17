@@ -11,6 +11,15 @@ export const drawingCompareDeactivated = createAction(
   '[Drawing Compare] Deactivated'
 );
 
+export const realignDrawingActivated = createAction(
+  '[Drawing Compare] Realign Drawing Activated',
+  props<{ realignDrawingOverlay: DrawingOverlay }>()
+);
+
+export const realignDrawingDeactivated = createAction(
+  '[Drawing Compare] Realign Drawing Deactivated'
+);
+
 export const toggleNewVersionOverlay = createAction(
   '[Drawing Compare] Toggle New Version Overlay',
   props<{ value: boolean }>()
@@ -24,9 +33,4 @@ export const toggleNewVersionToast = createAction(
 export const setDrawingCompareMode = createAction(
   '[Drawing Compare] Set Drawing Compare Mode',
   props<{ isActive: boolean }>()
-);
-
-export const setRealignDrawingOverlay = createAction(
-  '[Drawing Compare] Set Realign Drawing Overlay',
-  props<{ realignDrawingOverlay: DrawingOverlay }>()
 );

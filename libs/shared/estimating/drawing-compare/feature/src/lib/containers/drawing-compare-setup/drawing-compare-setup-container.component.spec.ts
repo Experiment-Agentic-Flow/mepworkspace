@@ -316,6 +316,13 @@ describe('DrawingCompareSetupContainerComponent ', () => {
 
   describe('realignDrawings', () => {
     it('should set the drawings config and realignMode', () => {
+      const overlay = {
+        initialDrawingId: 'abc',
+        revisedDrawingId: 'def',
+      } as DrawingOverlay;
+
+      drawingCompareFacade.realignDrawingOverlay = signal(overlay);
+
       createComponent();
       jest.spyOn(component.activateDrawingCompareMode, 'emit');
       jest.spyOn(drawingCompareFacade, 'drawingCompareActivated');
@@ -334,13 +341,6 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         id: 'test',
         scaleId: '789',
       } as Drawing;
-
-      const overlay = {
-        initialDrawingId: 'abc',
-        revisedDrawingId: 'def',
-      } as DrawingOverlay;
-
-      drawingCompareFacade.realignDrawingOverlay = signal(overlay);
 
       const expected = {
         originalDrawing: drawing1,

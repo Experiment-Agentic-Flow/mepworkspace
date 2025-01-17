@@ -68,16 +68,26 @@ describe('DrawingCompare Reducer', () => {
     });
   });
 
-  describe('setRealignDrawingOverlay', () => {
+  describe('realignDrawingActivated', () => {
     it('should set realignDrawingOverlay', () => {
       const realignDrawingOverlay = {id: 'overlay1'} as DrawingOverlay
-      const action = DrawingCompareActions.setRealignDrawingOverlay({
+      const action = DrawingCompareActions.realignDrawingActivated({
         realignDrawingOverlay: realignDrawingOverlay,
       });
 
       const result = drawingCompareReducer(undefined, action);
 
       expect(result.realignDrawingOverlay).toBe(realignDrawingOverlay);
+    });
+  });
+
+  describe('realignDrawingDeactivated', () => {
+    it('should set realignDrawingOverlay to be null', () => {
+      const action = DrawingCompareActions.realignDrawingDeactivated();
+
+      const result = drawingCompareReducer(undefined, action);
+
+      expect(result.realignDrawingOverlay).toBe(null);
     });
   });
 });
