@@ -17,6 +17,7 @@ export class ProductListItemComponent {
   @Output() removeSelectedProduct = new EventEmitter<number>();
 
   isProductImageLoaded = false;
+  isChecked = false;
 
   handleProductClick(product: VirtualProduct) {
     this.productClicked.emit(product);
@@ -27,8 +28,8 @@ export class ProductListItemComponent {
   }
 
   handleCheckboxClick(event: Event, data: Product): void {
-    const isChecked = (event.target as HTMLInputElement).checked;
-    if (isChecked) {
+    this.isChecked = (event.target as HTMLInputElement).checked;
+    if (this.isChecked) {
       this.selectProducts.emit(data);
     } else {
       this.removeSelectedProduct.emit(data.id);
