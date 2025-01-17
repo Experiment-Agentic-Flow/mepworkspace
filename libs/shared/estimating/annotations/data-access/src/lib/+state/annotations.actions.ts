@@ -107,6 +107,21 @@ export const deleteAnnotationGroupByIdError = createAction(
   (groupId: string) => ({ groupId })
 );
 
+export const deleteAnnotationGroupsByIds = createAction(
+  '[Annotations] Delete Annotation Groups By Ids',
+  (annotationGroupIds: string[]) => ({ annotationGroupIds })
+);
+
+export const deleteAnnotationGroupsByIdsSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Ids Success',
+  (annotationGroupIds: string[]) => ({ annotationGroupIds })
+);
+
+export const deleteAnnotationGroupsByIdsError = createAction(
+  '[Annotations] Delete Annotation Groups By Ids Error',
+  (annotationGroupIds: string[]) => ({ annotationGroupIds })
+);
+
 export const updateAnnotationGroup = createAction(
   '[Annotations] Update AnnotationGroup',
   (payload: AnnotationGroup) => ({ payload })
@@ -476,6 +491,9 @@ const allAnnotationActions = union({
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
+  deleteAnnotationGroupsByIds,
+  deleteAnnotationGroupsByIdsSuccess,
+  deleteAnnotationGroupsByIdsError,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotations,

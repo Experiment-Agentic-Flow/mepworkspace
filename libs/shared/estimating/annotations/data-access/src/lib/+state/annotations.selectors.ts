@@ -109,6 +109,16 @@ export class AnnotationsSelectors {
     (state: AnnotationsState) => state.isAnnotationGroupError
   );
 
+  readonly getIsAnnotationGroupsDeleted = createSelector(
+    this.getAnnotationsState,
+    (state: AnnotationsState) => state.isAnnotationGroupsDeleted
+  );
+
+  readonly getIsAnnotationGroupsError = createSelector(
+    this.getAnnotationsState,
+    (state: AnnotationsState) => state.isAnnotationGroupsError
+  );
+
   readonly getIsAnnotationScaleUpdated = createSelector(
     this.getAnnotationsState,
     (state: AnnotationsState) => state.isAnnotationScaleUpdated

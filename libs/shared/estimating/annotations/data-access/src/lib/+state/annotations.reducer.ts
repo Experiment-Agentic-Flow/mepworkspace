@@ -29,6 +29,9 @@ import {
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
+  deleteAnnotationGroupsByIds,
+  deleteAnnotationGroupsByIdsSuccess,
+  deleteAnnotationGroupsByIdsError,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
   deleteAnnotationGroupsByItemIdsSuccess,
@@ -93,6 +96,8 @@ export interface AnnotationsState {
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
+  isAnnotationGroupsDeleted: boolean;
+  isAnnotationGroupsError: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationIds: string[];
@@ -136,6 +141,8 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
+  isAnnotationGroupsError: false,
+  isAnnotationGroupsDeleted: false,
   activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationIds: [],
@@ -567,7 +574,54 @@ export function annotationsReducer(
         ...state,
         annotationGroups,
         annotationsDeleted,
-        isAnnotationGroupDeleted: true,
+        isAnnotationGroupsDeleted: true,
+      };
+      break;
+    }
+    case deleteAnnotationGroupsByIdsError.type: {
+      state = {
+        ...state,
+        isAnnotationGroupsError: true,
+        isAnnotationGroupsDeleted: false,
+      };
+      break;
+    }
+    case deleteAnnotationGroupsByIds.type: {
+      state = {
+        ...state,
+        isAnnotationGroupsError: false,
+        isAnnotationGroupsDeleted: false,
+      };
+      break;
+    }
+    case deleteAnnotationGroupsByIdsSuccess.type: {
+      const deletedGroupIds: string[] = action.annotationGroupIds;
+    
+      let drawingId: string;
+    
+      const annotationGroups = state.annotationGroups.filter((group) => {
+        const shouldDelete = deletedGroupIds.includes(group.id) || group.annotations.some(
+          (annotation) =>
+            'multiDrawingLink' in annotation &&
+            annotation.multiDrawingLink?.allCounts?.some((drawingCount) => deletedGroupIds.includes(drawingCount.groupId))
+        );
+    
+        if (shouldDelete) {
+          drawingId = group.multiPageId
+            ? undefined // if multi-page, it deleted groups on other drawings
+            : group.drawingId;
+          return false;
+        }
+        return true;
+      });
+    
+      const annotationsDeleted = buildAnnotationsDeleted(drawingId, annotationGroups);
+    
+      state = {
+        ...state,
+        annotationGroups,
+        annotationsDeleted,
+        isAnnotationGroupsDeleted: true,
       };
       break;
     }
