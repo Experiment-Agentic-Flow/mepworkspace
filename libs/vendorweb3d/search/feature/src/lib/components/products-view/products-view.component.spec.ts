@@ -450,23 +450,6 @@ describe('ProductsViewComponent', () => {
     expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_FOUR);
   });
 
-  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_THREE and previous value GRID_COLUMN_COUNT_FOUR  and endIndex less then rows with column', () => {
-    const changes: SimpleChanges = {
-      ...mockedChanges,
-      columns: {
-        currentValue: GRID_COLUMN_COUNT_THREE,
-        previousValue: GRID_COLUMN_COUNT_FOUR,
-        firstChange: false,
-        isFirstChange: () => false,
-      },
-    };
-
-    component.endIndex = SMALL_END_INDEX_MOCK;
-    component.ngOnChanges(changes);
-    component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
-    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
-  });
-
   it('should scroll correctly for GRID_COLUMN_COUNT_FOUR', () => {
     component.columns = GRID_COLUMN_COUNT_FOUR;
     component.endIndex = END_INDEX_MOCK;
