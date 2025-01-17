@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import {  
+import {
   AnnotationGroupSaveObject,
   CrudOperation,
   UnlinkTakeoffId,
@@ -66,9 +66,9 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
-      const deletedAnnotationGroupId = 'test-id';
+      const deletedAnnotationGroupIds = ['test-id'];
       actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupIds),
       });
 
       effects.syncDeletedAnnotationGroup$.subscribe();
