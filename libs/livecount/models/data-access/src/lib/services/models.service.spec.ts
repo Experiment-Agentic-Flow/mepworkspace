@@ -1,9 +1,9 @@
 import { Store } from '@ngrx/store';
-import { getPropertiesForPSet, ModelsService } from './models.service';
+import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { AdditionalPsetTypes, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 
@@ -204,7 +204,7 @@ describe('ModelsService', () => {
   });
 });
 
-describe(getPropertiesForPSet.name, () => {
+describe(getPropertiesForAdditionalPSet.name, () => {
   const mapFn = (name: string, setName: string): PropertyInfo => {
     return {
       id: `${name},${setName}`,
@@ -215,22 +215,21 @@ describe(getPropertiesForPSet.name, () => {
   };
 
   it('should return the expected properties when reference object is passed as setname', () => {
-    const setName = AdditionalPsetTypes.ReferenceObject;
+    const setName = AdditionalPsets.ReferenceObject;
     const expectedValue: PropertyInfo[] = [
       ReferenceObjectPsetProperties.FileFormat,
       ReferenceObjectPsetProperties.CommonType,
-      ReferenceObjectPsetProperties.FileName,
       ReferenceObjectPsetProperties.GuidIFC,
       ReferenceObjectPsetProperties.GuidMS
     ].map(name => mapFn(name, setName));
 
-    const result = getPropertiesForPSet(setName);
+    const result = getPropertiesForAdditionalPSet(setName);
 
     expect(result).toEqual(expectedValue);
   });
 
   it('should return the expected properties when Product is passed as setname', () => {
-    const setName = AdditionalPsetTypes.Product;
+    const setName = AdditionalPsets.Product;
     const expectedValue: PropertyInfo[] = [
       ProductPsetProperties.ProductName,
       ProductPsetProperties.ProductDescription,
@@ -243,18 +242,18 @@ describe(getPropertiesForPSet.name, () => {
       ProductPsetProperties.Application
     ].map(name => mapFn(name, setName));
 
-    const result = getPropertiesForPSet(setName);
+    const result = getPropertiesForAdditionalPSet(setName);
 
     expect(result).toEqual(expectedValue);
   });
 
   it('should return the expected properties when PresentationLayer is passed as setname', () => {
-    const setName = AdditionalPsetTypes.PresentationLayers;
+    const setName = AdditionalPsets.PresentationLayers;
     const expectedValue: PropertyInfo[] = [
       PresentationLayersPsetProperties.Layer
     ].map(name => mapFn(name, setName));
 
-    const result = getPropertiesForPSet(setName);
+    const result = getPropertiesForAdditionalPSet(setName);
 
     expect(result).toEqual(expectedValue);
   });
