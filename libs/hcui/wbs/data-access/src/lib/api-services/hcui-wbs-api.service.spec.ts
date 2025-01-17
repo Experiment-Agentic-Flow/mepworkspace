@@ -72,12 +72,16 @@ describe('HcuiWbsApiService', () => {
     it('should sort the tags by node name alphabetically and logically', () => {
       const wbsNodes = [
         { nodeName: 'test' } as WbsNode,
-        { nodeName: 'test 12' } as WbsNode,
         { nodeName: 'Test' } as WbsNode,
+        { nodeName: 'test 12' } as WbsNode,
+        { nodeName: 'a     b    c    f' } as WbsNode,
         { nodeName: 'test 14' } as WbsNode,
         { nodeName: 'test 1' } as WbsNode,
+        { nodeName: 'a  b    c    d  e' } as WbsNode,
       ];
       const expectedWbsNodes = [
+        { nodeName: 'a  b    c    d  e' } as WbsNode,
+        { nodeName: 'a     b    c    f' } as WbsNode,
         { nodeName: 'test' } as WbsNode,
         { nodeName: 'Test' } as WbsNode,
         { nodeName: 'test 1' } as WbsNode,
