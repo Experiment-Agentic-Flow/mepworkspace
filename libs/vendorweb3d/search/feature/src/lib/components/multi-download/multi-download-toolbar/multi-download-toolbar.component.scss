@@ -27,8 +27,8 @@
   border: 1px solid $buildable-content-primary;
   padding: 8px;
 
-  &.active {
-    background-color: $primary-prog-grey7;
+  &.active, &:hover {
+    background-color: $neutral-prog-grey11;
   }
 }
 
