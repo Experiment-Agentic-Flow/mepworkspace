@@ -3,17 +3,10 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { Router } from '@angular/router';
 import { DEFAULT_SEARCH_PLACEHOLDER, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { Vendorweb3dManufacturersFacade } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
-import { debounceTime, fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { Manufacturer } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import { Vendorweb3dHomePageFacade } from '@hcworkspace/vendorweb3d/homepage/data-access';
-import {
-  CATEGORIES_PAGE_SIZE_DEFAULT,
-  CATEGORIES_PAGE_SIZE_ULTRA,
-  Category,
-  MANUFACTURERS_PAGE_SIZE_DEFAULT,
-  MANUFACTURERS_PAGE_SIZE_ULTRA,
-  ULTRA_RESOLUTION,
-} from '@hcworkspace/vendorweb3d/homepage/model';
+import { Category } from '@hcworkspace/vendorweb3d/homepage/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
@@ -28,7 +21,7 @@ export class HomePageComponent implements OnInit {
   manufacturersLoadingError$: Observable<any>;
   manufacturersRedirectLink = '/search';
   manufacturersPageNum = 1;
-  manufacturersPageSize = MANUFACTURERS_PAGE_SIZE_DEFAULT;
+  manufacturersPageSize = 18;
   private unsubscribe$ = new Subject<void>();
 
   categoriesItems$: Observable<Category[]>;
@@ -41,8 +34,7 @@ export class HomePageComponent implements OnInit {
   isFileReplacePopupVisible$: Observable<boolean>;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
-  categoriesPageSize = CATEGORIES_PAGE_SIZE_DEFAULT;
-  screenWidth: number;
+  categoriesPageSize = 9;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -54,13 +46,6 @@ export class HomePageComponent implements OnInit {
 
   ngOnInit() {
     this.searchFacade.clearSearchResults();
-
-    if (window.innerWidth >= ULTRA_RESOLUTION) {
-      this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
-    }
-    this.screenWidth = window.innerWidth;
-
-    this.onWindowChange();
     this.loadItems();
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
@@ -80,31 +65,6 @@ export class HomePageComponent implements OnInit {
     this.categoriesItems$ = this.homePageFacade.categoriesItems$;
     this.areCategoriesLoading$ = this.homePageFacade.areCategoriesLoading$;
     this.categoriesLoadingError$ = this.homePageFacade.categoriesLoadingError$;
-  }
-
-  onWindowChange(): void {
-    fromEvent(window, 'resize')
-      .pipe(
-        debounceTime(400),
-        tap((event: UIEvent) => {
-          const width = event.target['innerWidth'];
-          if (width >= ULTRA_RESOLUTION && this.screenWidth < ULTRA_RESOLUTION) {
-            this.setPageSize(MANUFACTURERS_PAGE_SIZE_ULTRA, CATEGORIES_PAGE_SIZE_ULTRA);
-            this.loadItems();
-          }
-          if (width < ULTRA_RESOLUTION && this.screenWidth >= ULTRA_RESOLUTION) {
-            this.setPageSize(MANUFACTURERS_PAGE_SIZE_DEFAULT, CATEGORIES_PAGE_SIZE_DEFAULT);
-            this.loadItems();
-          }
-          this.screenWidth = width;
-        }, takeUntil(this.unsubscribe$))
-      )
-      .subscribe();
-  }
-
-  setPageSize(manufacturersPageSize: number, categoriesPageSize: number): void {
-    this.manufacturersPageSize = manufacturersPageSize;
-    this.categoriesPageSize = categoriesPageSize;
   }
 
   startSearchProcess(searchKey: string) {
