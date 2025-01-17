@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, map, filter, tap } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
@@ -130,6 +130,7 @@ export class SearchComponent implements OnInit {
   subscribeToFilters(): void {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
+      this.searchFacade.clearSelectedProductsWithFiles();
       this.filtersState = filtersState;
 
       if (filtersState.touched) {
@@ -167,14 +168,19 @@ export class SearchComponent implements OnInit {
   }
 
   subscribeToSchedule(): void {
-    this.searchFacade.selectSchedule$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSchedule: Schedule) => {
-      this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
-      if (this.hasSelectedSchedule) {
+    this.searchFacade.selectSchedule$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        tap((selectedSchedule: Schedule) => {
+          this.hasSelectedSchedule = !!selectedSchedule?.schedulePath;
+        }),
+        filter((selectedSchedule: Schedule) => !!selectedSchedule?.schedulePath)
+      )
+      .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
         this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
         this.runScheduleFilter(selectedSchedule.schedulePath);
-      }
-    });
+      });
   }
 
   subscribeToGridColumnCount(): void {
@@ -246,6 +252,7 @@ export class SearchComponent implements OnInit {
     const searchKey = searchQuery.trim();
     this.searchControlService.setIgnoreToggle(false);
     this.searchFacade.clearSearchResults();
+    this.searchFacade.clearSelectedSchedule();
     if (this.searchKey === searchKey && !this.isActiveSchedule) {
       this.loadProducts(searchKey);
     }
@@ -303,6 +310,7 @@ export class SearchComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
+    this.searchFacade.clearSelectedSchedule();
     this.unsubscribe.next();
   }
 
