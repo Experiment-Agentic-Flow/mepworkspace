@@ -61,13 +61,4 @@ export class ConsumeAnnotationCommandsEffects {
       })
     );
   });
-
-  deleteAnnotationGroupsByIds$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AnnotationCommands.deleteAnnotationGroupsByIds),
-      map((action) => {
-        return AnnotationActions.deleteAnnotationGroupsByIds(action.annotationGroupIds);
-      })
-    );
-  });
 }

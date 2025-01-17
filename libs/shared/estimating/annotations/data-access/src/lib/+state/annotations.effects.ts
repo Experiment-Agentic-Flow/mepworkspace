@@ -110,7 +110,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
   deleteAnnotationGroupsByIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByIds),
-      concatMap((action) => {
+      switchMap((action) => {
         return this.annotationsService.deleteAnnotationGroupsByIds(action.annotationGroupIds).pipe(
           map((result) => {
             if (result) {
@@ -119,7 +119,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             }
           }),
           catchError((_) => {
-            return of(AnnotationActions.deleteAnnotationGroupsByIdsError(action.annotationGroupIds));
+            return of(AnnotationActions.deleteAnnotationGroupsByIdsError(true));
           })
         );
       })
