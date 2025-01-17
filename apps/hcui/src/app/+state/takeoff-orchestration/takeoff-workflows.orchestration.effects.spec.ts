@@ -35,7 +35,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
         return EMPTY;
       },
       license$: EMPTY,
-      loaded$: EMPTY,    
+      loaded$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -247,10 +247,10 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   it('should return AnnotationsActions.deleteTakeoffSuccess when annotationGroupId is set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
-    const deletedAnnotationGroupId = ['testid1'];
+    const deletedAnnotationGroupIds = ['testid1'];
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
-        deleteInformation: { success: true, annotationGroupIdList: deletedAnnotationGroupId },
+        deleteInformation: { success: true, annotationGroupIdList: deletedAnnotationGroupIds },
       }),
     });
 
@@ -258,7 +258,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
     expect(effect.deleteTakeoff$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId[0]),
+        a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupIds),
       })
     );
   });
@@ -282,7 +282,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted on AnnotationsActions.deleteTakeoffSuccess', () => {
     const deletedAnnotationGroupIdList = ['testid1'];
     actions$ = hot('a', {
-      a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupIdList[0]),
+      a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupIdList),
     });
 
     const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);

@@ -36,7 +36,7 @@ export const syncSavedAnnotationGroup = createAction(
 
 export const syncDeletedAnnotationGroup = createAction(
   '[Annotations API] Sync Delete Annotation Group',
-  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const AnnotationCommands = {
