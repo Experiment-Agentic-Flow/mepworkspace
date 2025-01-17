@@ -6,7 +6,7 @@
   [style.position]="position"
   (click)="handleProductClick(item)"
 >
-  <div class="inner-container" [style.height.px]="itemHeight">
+  <div class="inner-container" [style.height.px]="itemHeight" [ngClass]="{ selected: isChecked || item.data.selected }">
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
