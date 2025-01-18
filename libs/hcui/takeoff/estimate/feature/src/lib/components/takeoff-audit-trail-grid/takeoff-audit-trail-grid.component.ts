@@ -417,8 +417,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowDuplicate = this.allowDuplicate(rows);
             switch (allowDuplicate) {
-              case 'NoRowSelected':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+              case 'DissableDuplicateButton':
+                return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
               case 'ValidSelectionForDuplicate':
@@ -469,13 +469,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private allowDuplicate(
     rows: EstimateLineItem[]
-  ): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
     if (rows.length === 0) {
-      return 'NoRowSelected';
+      return 'DissableDuplicateButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
       return 'InvalidSelectionForDuplicate';
+    }
+
+    if ((rows.length > 1) && !this.isMultipleDuplicateInAuditTrailEnabled()) {
+      return 'DissableDuplicateButton';
     }
 
     return 'ValidSelectionForDuplicate';
