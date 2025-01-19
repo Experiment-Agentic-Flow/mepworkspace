@@ -29,7 +29,7 @@ describe(SpreadsheetClipboard.name, () => {
     expect(subject.containsRowData).toBe(true);
 
     subject.clear();
-    const entryCol = SpreadsheetClipboard.createColumnDataEntry(1, {} as ColumnInfo);
+    const entryCol = SpreadsheetClipboard.createColumnDataEntry(1, {} as ColumnInfo, "");
     expect(entryCol.columnInfo ).toBeDefined();
     subject.startClipboardChange();
     subject.addColumn(entryCol);
@@ -39,7 +39,7 @@ describe(SpreadsheetClipboard.name, () => {
     expect(subject.getColumns()).toBeDefined();
 
     subject.clear();
-    const entryCell = SpreadsheetClipboard.createCellDataEntry(1, 2, "name", DataType.String, undefined);
+    const entryCell = SpreadsheetClipboard.createCellDataEntry(1, 2, "name", DataType.String, undefined, "");
     expect(entryCell.fieldName).toBeDefined();
     subject.startClipboardChange();
     subject.addCell(entryCell);

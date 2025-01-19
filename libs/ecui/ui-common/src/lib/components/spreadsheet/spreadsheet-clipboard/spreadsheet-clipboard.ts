@@ -80,11 +80,64 @@ export class SpreadsheetClipboard {
   // TODO: switch to a start/end pattern for clipboard mods
   public endClipboardChange() {
     this.changing = false;
+
+    this.clipboardAsText = "";
+    if (this.containsCellData) {
+
+      // ensure sorted
+      const cellEntries = [...this.cellEntries];
+      cellEntries.sort((c1, c2) => {
+        let cmp = c1.rowIndex - c2.rowIndex;
+        if (cmp === 0)
+          cmp = c1.columnIndex - c2.columnIndex;
+        return cmp;
+      });
+
+      const minColIndex = cellEntries.min((a,b) => a.columnIndex < b.columnIndex ? -1 : 0).columnIndex;
+      const maxColIndex = cellEntries.max((a,b) => a.columnIndex > b.columnIndex ? 1 : 0).columnIndex;
+      const minRowIndex = cellEntries.min((a,b) => a.rowIndex < b.rowIndex ? -1 : 0).rowIndex;
+      const maxRowIndex = cellEntries.max((a,b) => a.rowIndex > b.rowIndex ? 1 : 0).rowIndex;
+
+      for (let rowIndex = minRowIndex; rowIndex <= maxRowIndex; ++rowIndex) {
+        const cellText: string[] = [];
+        let cellCount = 0;
+
+        for (let colIndex = minColIndex; colIndex <= maxColIndex; ++colIndex) {
+          let cell = cellEntries.firstOrDefault(c => c.columnIndex == colIndex && c.rowIndex == rowIndex);
+          if ( ! cell)
+            cellText.push("");
+          else {
+            cellText.push(cell.textValue);
+            cellCount++;
+          }
+        }
+
+        if (cellCount)
+          this.clipboardAsText += cellText.join("\t") + "\n";
+      } 
+    } else if (this.containsRowData) {
+
+      // ensure sorted
+      const rowEntries = [...this.rowEntries];
+      rowEntries.sort((r1, r2) => {
+        return r1.rowIndex - r2.rowIndex;
+      });
+
+      const minRowIndex = this.rowEntries.min((a,b) => a.rowIndex < b.rowIndex ? -1 : 0).rowIndex;
+      const maxRowIndex = this.rowEntries.max((a,b) => a.rowIndex > b.rowIndex ? 1 : 0).rowIndex;
+
+      for (let rowIndex = minRowIndex; rowIndex <= maxRowIndex; ++rowIndex) {
+        let row = this.rowEntries.firstOrDefault(c => c.rowIndex == rowIndex);
+        if (row)
+          this.clipboardAsText += row.textValue + "\n";
+      }
+    }
+
     this.writeToBrowserClipboard();
   }
 
 
-  public addRow(row: SpreadsheetClipboardRow, asText?: string) {
+  public addRow(row: SpreadsheetClipboardRow) {
     if (this.containsCellData || this.containsColumnData || this.containsRawText)
       this.clear();
 
@@ -93,13 +146,9 @@ export class SpreadsheetClipboard {
     }
 
     this.rowEntries.push(row);
-    if (asText == undefined)
-      this.clipboardAsText += this.convertEntityToString(row.entity) + "\n";
-    else
-      this.clipboardAsText += asText + "\n";
   }
 
-  public addCell(cell: SpreadsheetClipboardCell, asText?: string) {
+  public addCell(cell: SpreadsheetClipboardCell) {
     if (this.containsRowData || this.containsColumnData || this.containsRawText)
       this.clear();
 
@@ -108,13 +157,6 @@ export class SpreadsheetClipboard {
     }
 
     this.cellEntries.push(cell);
-    if (this.clipboardAsText !== "")
-      this.clipboardAsText += "\t";
-
-    if (asText == undefined)
-      this.clipboardAsText += cell.value;
-    else
-      this.clipboardAsText += asText;    
   }
  
   public addColumn(column: SpreadsheetClipboardColumn, asText?: string) {
@@ -155,30 +197,35 @@ export class SpreadsheetClipboard {
     return !(this.containsRowData || this.containsCellData || this.containsColumnData || this.containsRawText);
   }
 
-  static createRowDataEntry(rowIndex: number, dataItem: object): SpreadsheetClipboardRow {
+  static createRowDataEntry(rowIndex: number, dataItem: object, textValue: string): SpreadsheetClipboardRow {
     const entry = new SpreadsheetClipboardRow();
 
     entry.entity = dataItem;
     entry.rowIndex = rowIndex;
+
+    entry.textValue = textValue;
+
     return entry;
   }
 
-  static createColumnDataEntry(columnIndex: number, columnInfo: ColumnInfo): SpreadsheetClipboardColumn {
+  static createColumnDataEntry(columnIndex: number, columnInfo: ColumnInfo, textValue: string): SpreadsheetClipboardColumn {
     const entry = new SpreadsheetClipboardColumn();
 
     entry.columnInfo = columnInfo;
     entry.columnIndex = columnIndex;
 
+    entry.textValue = textValue;    
+
     return entry;
   }
 
-  static createCellDataEntry(rowIndex: number, columnIndex: number, fieldName: string, dataType: DataType, value: string | number | boolean | Date): SpreadsheetClipboardCell {
+  static createCellDataEntry(rowIndex: number, columnIndex: number, fieldName: string, dataType: DataType, value: string | number | boolean | Date, textValue: string): SpreadsheetClipboardCell {
     const entry = new SpreadsheetClipboardCell(rowIndex, columnIndex);
     entry.fieldName = fieldName;
     entry.dataType = dataType;
     entry.value =  value;
     entry.objectValue = undefined;
-
+    entry.textValue = textValue;
     if (entry.value === undefined)
       entry.value = DataTypeUtils.defaultValueFromDataType(dataType);
       
@@ -252,6 +299,9 @@ export class SpreadsheetClipboardCell {
   // string data.
   objectValue: object; 
 
+  // this is for placing data on the OS clipboard as text
+  textValue: string;
+
   constructor(rowIndex : number, columnIndex : number) {
     this.rowIndex = rowIndex;
     this.columnIndex = columnIndex;
@@ -261,12 +311,14 @@ export class SpreadsheetClipboardCell {
 export class SpreadsheetClipboardRow {
   rowIndex: number;
   entity: object;
+  textValue: string;// the row renedered as text
 }
 
 // maybe someday support copying a set of grid columns
 export class SpreadsheetClipboardColumn {
     columnIndex: number;
     columnInfo: ColumnInfo;
+    textValue: string;
 }
 
 
