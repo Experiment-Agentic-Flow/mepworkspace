@@ -29,9 +29,7 @@ import {
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
-  deleteAnnotationGroupsByIds,
   deleteAnnotationGroupsByIdsSuccess,
-  deleteAnnotationGroupsByIdsError,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
   deleteAnnotationGroupsByItemIdsSuccess,
@@ -96,8 +94,6 @@ export interface AnnotationsState {
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
-  isAnnotationGroupsDeleted: boolean;
-  isAnnotationGroupsError: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationIds: string[];
@@ -141,8 +137,6 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
-  isAnnotationGroupsError: false,
-  isAnnotationGroupsDeleted: false,
   activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationIds: [],
@@ -574,23 +568,7 @@ export function annotationsReducer(
         ...state,
         annotationGroups,
         annotationsDeleted,
-        isAnnotationGroupsDeleted: true,
-      };
-      break;
-    }
-    case deleteAnnotationGroupsByIdsError.type: {
-      state = {
-        ...state,
-        isAnnotationGroupsError: true,
-        isAnnotationGroupsDeleted: false,
-      };
-      break;
-    }
-    case deleteAnnotationGroupsByIds.type: {
-      state = {
-        ...state,
-        isAnnotationGroupsError: false,
-        isAnnotationGroupsDeleted: false,
+        isAnnotationGroupDeleted: true,
       };
       break;
     }
@@ -621,7 +599,6 @@ export function annotationsReducer(
         ...state,
         annotationGroups,
         annotationsDeleted,
-        isAnnotationGroupsDeleted: true,
       };
       break;
     }

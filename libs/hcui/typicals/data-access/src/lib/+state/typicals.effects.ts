@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import * as TypicalsActions from './typicals.actions';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
-import { combineLatest, of } from 'rxjs';
+import { catchError, filter, map, switchMap } from 'rxjs/operators';
+import { merge, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Store } from '@ngrx/store';
 
 @Injectable()
 export class TypicalsEffects {
@@ -83,6 +82,7 @@ export class TypicalsEffects {
             }
           }),
           catchError((error) => {
+            console.error(error.message);
             return of(TypicalsActions.typicalError());
           })
         );
@@ -94,22 +94,23 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(TypicalsActions.deleteTypicalLinkedAnnotation),
       switchMap(() => {
-        return combineLatest([
-          this.annotationsApi.isAnnotationGroupsDeleted$,
-          this.annotationsApi.isAnnotationGroupsError$,
-        ]).pipe(
-          filter(([isDeleted, error]) => isDeleted || error), // Proceed if either isDeleted or error is true
-          take(1), // Take only the first emission that matches the filter
-          switchMap(([isDeleted, error]) => {
-            if (isDeleted) {
-              return of(TypicalsActions.editTypicalSuccess({ response: true }));
-            } else {
-              return of(TypicalsActions.typicalError());
-            }
-          })
+        return merge(
+          this.annotationsApi.isAnnotationGroupsDeleted$.pipe(
+            filter((isDeleted) => isDeleted),
+            map(() => {
+              return TypicalsActions.editTypicalSuccess({ response: true });
+            })
+          ),
+          this.annotationsApi.isAnnotationGroupsError$.pipe(
+            filter((isError) => isError),
+            map(() => {
+              return TypicalsActions.typicalError();
+            })
+          )
         );
       }),
       catchError((error) => {
+        console.error(error.message);
         return of(TypicalsActions.typicalError());
       })
     )
