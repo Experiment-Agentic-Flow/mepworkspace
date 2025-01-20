@@ -6,15 +6,20 @@
   [style.position]="position"
   (click)="handleProductClick(item)"
 >
-  <div class="inner-container" [style.height.px]="itemHeight">
+  <div class="inner-container" [style.height.px]="itemHeight" [ngClass]="{ selected: isChecked || item.data.selected }">
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
-          <dx-check-box
-            *ngIf="hasExtendedAccess"
-            [value]="item.data.selected"
-            (onValueChanged)="handleCheckboxClick($event, item.data)"
-          ></dx-check-box>
+          <div *ngIf="hasExtendedAccess" class="chekbox-container">
+            <input
+              class="custom-checkbox"
+              type="checkbox"
+              [ngClass]="{ checked: item.data.selected }"
+              [checked]="item.data.selected"
+              (click)="stopCheckboxClick($event)"
+              (change)="handleCheckboxClick($event, item.data)"
+            />
+          </div>
           <div class="manufacturers">{{ item.data.manufacturer }}</div>
         </div>
         <div id="item-{{ item.data.id }}" class="description">{{ item.data.description }}</div>
