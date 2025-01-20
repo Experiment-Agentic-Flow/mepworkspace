@@ -789,7 +789,7 @@ describe('GraphicalTakeoffComponent', () => {
       { scaleId: 'scaleId', isDigitalDrawing: true, linkingProgress: undefined, expectedResult: true },
       { scaleId: '', isDigitalDrawing: false, linkingProgress: undefined, expectedResult: true },
     ].forEach((testCase) => {
-      it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId} 
+      it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
@@ -937,12 +937,12 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(2);
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-          estimateLineItemId: 'takeoff-to-delete-id-1',
+          estimateLineItemIdList: ['takeoff-to-delete-id-1'],
           annotationGroupIdList: ['linked-group-to-delete-id-1'],
           estimateId: 'estimate-id',
         });
         expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-          estimateLineItemId: 'takeoff-to-delete-id-2',
+          estimateLineItemIdList: ['takeoff-to-delete-id-2'],
           annotationGroupIdList: ['linked-group-to-delete-id-2'],
           estimateId: 'estimate-id',
         });
@@ -1520,7 +1520,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(stateService.startDeleteTakeoff).toHaveBeenCalledWith({
-        estimateLineItemId: annotationGroupToDelete.estimateLineItemId,
+        estimateLineItemIdList: [annotationGroupToDelete.estimateLineItemId],
         annotationGroupIdList: [annotationGroupToDelete.id],
         estimateId: annotationGroupToDelete.estimateId,
       });

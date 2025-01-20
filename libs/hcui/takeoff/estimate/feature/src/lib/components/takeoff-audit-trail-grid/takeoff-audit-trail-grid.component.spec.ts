@@ -907,8 +907,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
 
@@ -1155,6 +1155,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+
   describe('delete audit trail item button', () => {
     [
       {
@@ -1292,9 +1293,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
         multipleRowsWithTypical: true,
         singleRow: false,
         singleRowTypical: true,
+        truEst_MultipleDuplicateAuditTrail: true,
       },
+      {
+        emptySelection: true,
+        multipleRowsWithoutTypical: true,
+        multipleRowsWithTypical: true,
+        singleRow: false,
+        singleRowTypical: true,
+        truEst_MultipleDuplicateAuditTrail: false,
+      }
     ].forEach((testcase) => {
-      it('should be enable or disable according to selection', () => {
+      it('should be enable or disable according to selection and TruEst_MultipleDuplicateAuditTrail', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.truEst_MultipleDuplicateAuditTrail);
+          }
+          return signal(true);
+        });
+
         initComponent();
 
         const disabledStates = [];
@@ -1330,6 +1347,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should enable duplicate button and provide specific translated tooltip when selected rows are valid for duplicate', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(true);
+          }
+          return signal(true);
+        });
+        
         initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
@@ -1355,6 +1379,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ].forEach((testcase) => {
       it('should disable duplicate button and provide specific translated tooltip when selected rows contain typicals', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(true);
+          }
+          return signal(true);
+        });
+
         initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
@@ -1368,7 +1399,43 @@ describe('TakeoffAuditTrailGridComponent', () => {
       });
     });
 
-    it('should disable duplicate button and provide specific translated tooltip when no rows are selected', () => {
+    [
+      {
+        truEst_MultipleDuplicateAuditTrail: true,
+      },
+      {
+        truEst_MultipleDuplicateAuditTrail: false,
+      },
+    ].forEach((testcase) => {
+      it('should disable duplicate button and provide specific translated tooltip when no rows are selected', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+            return signal(testcase.truEst_MultipleDuplicateAuditTrail);
+          }
+          return signal(true);
+        });
+
+        initComponent();
+
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = jest.spyOn(translateService, 'translate');
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'duplicate');
+        item.tooltipText$.subscribe();
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
+      });
+    });
+
+    it('should disable duplicate button and provide specific translated tooltip when multiple rows are selected and TruEst_MultipleDuplicateAuditTrail is false', () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
+          return signal(false);
+        }
+        return signal(true);
+      });
+
       initComponent();
 
       const translateService = TestBed.inject(TranslocoService);
@@ -1378,7 +1445,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+      expect(translateSpy).toHaveBeenCalledWith('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
     });
 
     it('should be visible while isDuplicateRowAuditTrailEnabled is enabled', () => {
@@ -3074,7 +3141,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
@@ -3114,8 +3181,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3158,8 +3225,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
 

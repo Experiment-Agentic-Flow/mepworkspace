@@ -22,7 +22,7 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess),
       map((action) => {
-        return AnnotationCommands.syncDeletedAnnotationGroup(action.annotationGroupIdList[0]);
+        return AnnotationCommands.syncDeletedAnnotationGroup(action.annotationGroupIdList);
       })
     )
   );

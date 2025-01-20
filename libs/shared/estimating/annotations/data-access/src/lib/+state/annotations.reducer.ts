@@ -993,18 +993,15 @@ export function annotationsReducer(
     }
     case deleteTakeoffSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroup.type: {
-      const annotationGroups = state.annotationGroups.filter((group) => {
-        if (group.id === action.deletedAnnotationGroupId) {
-          return false;
-        }
-        return true;
-      });
+        const annotationGroups = state.annotationGroups.filter((group) => {
+          return action.deletedAnnotationGroupIds.includes(group.id);
+        });
 
-      state = {
-        ...state,
-        annotationGroups,
-      };
-      break;
+        state = {
+          ...state,
+          annotationGroups,
+        };
+        break;
     }
     case deleteAnnotationGroupsByItemIdsSuccess.type: {
       let drawingId: string;
