@@ -19,6 +19,9 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
+
+      <span class="explanation-text">{{t('multipleDuplicateItems.explanationText')}}</span>
+
       <div id="duplicateItemsDrawingsDropdown">
         <label class="theme-input-label">{{ t('multipleDuplicateItems.drawing') }} </label>
         <mep-drawing-selection [selectedDrawingId]="selectedDrawingId"> </mep-drawing-selection>
