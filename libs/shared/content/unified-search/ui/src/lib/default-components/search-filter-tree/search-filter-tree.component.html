@@ -13,9 +13,7 @@
     hasItemsExpr="hasChildren"
     [height]="'100%'"
     [showColumnHeaders]="false"
-    [autoNavigateToFocusedRow]="true"
     [(selectedRowKeys)]="selectedRowKeys"
-    focusedRowEnabled="true"
     [(expandedRowKeys)]="expandedNodeKeys"
     (onRowCollapsed)="onRowCollapsed($event)"
     (onRowExpanded)="onRowExpanded($event)"
@@ -44,6 +42,7 @@
           [attr.data-test-parentId]="cell.data.parentId"
           [attr.data-test-description]="cell.data.filterHeading"
         ></i>
+        <!-- Adds cell-highlighted class to all children of an expanded node  -->
         <div [ngClass]="{ 'cell-highlighted': isRowSelected(cell.data.parentId) }">
           {{ cell.data.filterHeading }}
         </div>

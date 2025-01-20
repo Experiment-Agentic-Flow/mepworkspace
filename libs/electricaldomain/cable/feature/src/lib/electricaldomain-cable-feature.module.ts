@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
 import { CableTypeComponent } from './components/cable-type/cable-type.component';
 import { CableEuroClassComponent } from './components/cable-euro-class/cable-euro-class.component';
 import { CableInstallationMethodComponent } from './components/cable-installation-method/cable-installation-method.component';
@@ -22,18 +23,6 @@ import { CableArrangementComponent } from './components/cable-arrangement/cable-
 import { CableSupportComponent } from './components/cable-support/cable-support.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    MatIconModule,
-    MatTooltipModule,
-    MatProgressSpinnerModule,
-    CableParallelCablesComponent,
-    GroupedCablesComponent,
-    CableArrangementComponent,
-    CableSupportComponent,
-  ],
   declarations: [
     CableTypeComponent,
     CableEuroClassComponent,
@@ -48,6 +37,13 @@ import { CableSupportComponent } from './components/cable-support/cable-support.
     CableNeutralConductorSizingComponent,
     CableComplianceRuleComponent,
   ],
-
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatIconModule,
+    MatTooltipModule,
+    MatProgressSpinnerModule,
+  ],
 })
 export class ElectricaldomainCableFeatureModule {}

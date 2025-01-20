@@ -4,5 +4,5 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/annotation-layers/model/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:model"]
+  "tags": ["scope:estimating", "type:model"]
 }

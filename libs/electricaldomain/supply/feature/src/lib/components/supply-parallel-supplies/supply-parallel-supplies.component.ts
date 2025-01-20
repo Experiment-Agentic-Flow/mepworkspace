@@ -1,12 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
+
+import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+
+import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 defineCustomElements();
 
@@ -18,14 +22,17 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SupplyParallelSuppliesComponent implements OnInit {
+export class SupplyParallelSuppliesComponent {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.isSingleSupplyParallelMode = true;
     this.parallelMode = "";
     this.numberInParallel$ = supplyFacade.fetchedNumberInParallel$;
     this.numberInParallelOptions$ = supplyFacade.fetchedNumberInParallelOptions$;
-    this.numberInParallel = 0;
 
+    this.supplyFacade.fetchedNumberInParallel$
+      .pipe(takeUntilDestroyed()).subscribe(noInPara => this.numberInParallel = noInPara ?? null);
+
+    this.numberInParallelOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
   }
 
   //   @Input() numberInParallel: number | undefined;
@@ -34,7 +41,7 @@ export class SupplyParallelSuppliesComponent implements OnInit {
   //   @Input() numberInParallelOptions: NumberOptions | undefined;
   numberInParallelOptions$: Observable<NumberOptions | undefined>;
 
-  numberInParallel: number;
+  numberInParallel: number | null = null;
 
   @Output() isValid = new EventEmitter();
 
@@ -42,37 +49,59 @@ export class SupplyParallelSuppliesComponent implements OnInit {
 
   parallelMode: string;
 
-  ngOnInit(): void {
-    this.numberInParallel$ = this.supplyFacade.fetchedNumberInParallel$;
-    this.numberInParallelOptions$ = this.supplyFacade.fetchedNumberInParallelOptions$;
-    this.numberInParallel$.pipe().subscribe(noInPara => this.numberInParallel = noInPara!);
+  validateNoSuppliesInParallelModel = validateNumberModel;
 
+  onAddParallelSupply(noSuppliesInPara: number | null, opts: NumberOptions): void {
+    this.changeNoParallelSupplies(noSuppliesInPara, opts, 1);
   }
 
-  onAddParallelSupply(): void {
-    this.numberInParallel += 1;
-    if (!this.isNoInParallelValid()) {
-      this.numberInParallel = 20;
+  onRemoveParallelSupply(noSuppliesInPara: number | null, opts: NumberOptions): void {
+    this.changeNoParallelSupplies(noSuppliesInPara, opts, -1);
+  }
+
+  changeNoParallelSupplies(noSuppliesInPara: number | null, opts: NumberOptions, adjustment: number): void {
+    let newNoSuppliesInPara: number = 0;
+
+    if (noSuppliesInPara !== null){
+      newNoSuppliesInPara = noSuppliesInPara + adjustment;
+
+      if (!this.isNoInParallelValid(newNoSuppliesInPara, opts)) {
+        return;
+      }
     }
+
+    this.numberInParallel = newNoSuppliesInPara;
     this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
+
+    // todo: Add to facade:
+    // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
   }
 
-  onRemoveParallelSupply(): void {
-    this.numberInParallel -= 1
-    if (!this.isNoInParallelValid()) {
-      this.numberInParallel = 0;
+  onNoSuppliesInParaEditing(noSuppliesInPara: number | null, opts: NumberOptions, noSuppliesInParaModel: NgModel): void {
+ 
+    const isNoSuppliesInParaValid = this.isNoInParallelValid(noSuppliesInPara, opts);
+ 
+    // todo: Add to facade:
+    // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
+  }
+
+  onNoSuppliesInParaEditComplete(noSuppliesInPara: number | null, opts: NumberOptions, noSuppliesInParaModel: NgModel): void {
+ 
+    const isNoSuppliesInParaValid = this.isNoInParallelValid(noSuppliesInPara, opts);
+ 
+    if ((noSuppliesInPara !== null) && isNoSuppliesInParaValid) {
+      // todo: Add to facade:
+      this.store.dispatch(setNumberInParallel({ numberInParallel: noSuppliesInPara }));
     }
-
-    this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
+  
+    // todo: Add to facade:
+    // this.supplyFacade.updateApplyEnable(isNoSuppliesInParaValid);
   }
 
-  onUpdateParallelSupply(): void {
-    if (this.isNoInParallelValid()) {
-      this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
+  isNoInParallelValid(noSuppliesInPara: number | null, opts: NumberOptions): boolean {
+    if (noSuppliesInPara === 0) {
+      return true;
     }
-  }
-
-  isNoInParallelValid(): boolean {
-    return this.numberInParallel !== null && this.numberInParallel >= 0 && this.numberInParallel <= 20;
+    return isNumberValid(noSuppliesInPara, opts);
   }
 }

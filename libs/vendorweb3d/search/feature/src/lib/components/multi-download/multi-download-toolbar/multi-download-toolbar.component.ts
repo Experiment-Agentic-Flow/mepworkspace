@@ -51,7 +51,7 @@ export class MultiDownloadToolbarComponent implements OnInit {
     if (!this.hideRoutePopup) {
       this.showRouteFolderPopup();
     } else {
-      this.fileDownloadService.openHistoryTab.next(true);
+      this.fileDownloadService.downloadFilesInit.next(true);
     }
   }
 
