@@ -86,7 +86,6 @@ const reducer = createReducer<SearchState>(
       searchResults: [],
       isSearching: false,
       searchFailed: true,
-      searchResultsCleared: true
     };
   }),
   on(SearchActions.searchResultsSelected, (state, action) => {
