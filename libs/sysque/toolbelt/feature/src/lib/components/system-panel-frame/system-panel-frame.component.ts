@@ -131,6 +131,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public showHangerAlert = false;
   public popUpMsgContent: string;
   private isHangerFromCopyPaste = false;
+  private previousSystem: string = '';
   private readonly closed$ = new Subject<void>();
 
   //#endregion
@@ -148,6 +149,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.facade.getConfigurationLocation();
     this.system = '';
+    this.previousSystem = '';
     this.showApplyBtn = false;
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -566,6 +568,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       return;
     }
 
+    if (this.dockedState.selectedSystem === this.previousSystem && this.dockedState.selectedCategory === e.value) {
+      return;
+    }
+
+    this.previousSystem = this.dockedState.selectedSystem;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.selectedCategory = e.value;
     this.dockedState.selectedCategory = this.selectedCategory;
