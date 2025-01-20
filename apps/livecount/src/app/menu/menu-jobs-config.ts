@@ -6,7 +6,6 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
-import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
@@ -19,7 +18,6 @@ export class MenuJobsConfig {
     private menuDefinition: MenuDefinition,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
-    private allJobsService: AllJobsMenuService
   ) {}
 
   public getMenuItems(): Observable<MenuOptions> {
@@ -28,9 +26,8 @@ export class MenuJobsConfig {
       this.featureFlagsApi.featureFlagData$.pipe(take(1)),
       this.estimatesFacade.selectedEstimateId$.pipe(take(1)),
       this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
-      this.allJobsService.allJobsMenu$,
     ]).pipe(
-      map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled, allJobsMenu]) => {
+      map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled]) => {
         const is3DQuantityTakeoffEnabled = featureFlagData?.LC_3dQuantityTakeoff;
         const menuTopItems: Menu[] = [];
         if (isStandaloneBrowserApp) {
@@ -40,7 +37,7 @@ export class MenuJobsConfig {
 
           menuTopItems.push(this.menuDefinition.jobs());
 
-          menuTopItems.unshift(...allJobsMenu);
+          menuTopItems.unshift(this.menuDefinition.allJobs());
         }
 
         if (isProjectsFeatureEnabled) {

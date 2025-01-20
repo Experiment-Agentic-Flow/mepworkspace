@@ -32,10 +32,6 @@ describe('ProjectsComponent', () => {
       clearSelectedProjectUsers() {},
     };
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      featureFlagData$: of({ LC_AllJobsPage: false } as FeatureToggleData),
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -101,27 +97,9 @@ describe('ProjectsComponent', () => {
   });
 
   describe('setAdditionalGridToolbarItems()', () => {
-    it('should set the toolbar items when LC_AllJobsPage FF is false', () => {
-      const expectedToolbarItems: MEPToolbarItem[] = [
-        {
-          ...defaultLinkToolbarItem,
-          text: 'liveCountProjects.jobsWithoutProject',
-          id: 'jobsWithoutProjectsLink',
-          url: '/jobs',
-          location: 'after',
-        },
-      ];
-      createComponent();
 
-      const result = component.toolbarItems;
-
-      expect(result.length).toEqual(1);
-      expect(result[0]).toEqual(expect.objectContaining(expectedToolbarItems[0]));
-    });
-
-    it('should not set the toolbar items when LC_AllJobsPage FF is true', () => {
+    it('should not set the toolbar items', () => {
       const expectedToolbarItems: MEPToolbarItem[] = [];
-      featureFlagsApi.featureFlagData$ = of({ LC_AllJobsPage: true } as FeatureToggleData);
       createComponent();
 
       const result = component.toolbarItems;

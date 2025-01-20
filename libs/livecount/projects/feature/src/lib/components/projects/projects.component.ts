@@ -26,12 +26,6 @@ export class ProjectsComponent {
     private translocoService: TranslocoService,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    //TODO: Remove this when the feature flag is removed HON-28991
-    this.featureFlagsApi.featureFlagData$.pipe(takeUntilDestroyed(this.destroy)).subscribe((featureFlagData) => {
-      if (!featureFlagData.LC_AllJobsPage) {
-        this.setAdditionalGridToolbarItems();
-      }
-    });
   }
 
   onCloseManageProjectPopup() {
@@ -43,19 +37,4 @@ export class ProjectsComponent {
     this.projectsFacade.selectProject(e.data.id);
     this.router.navigateByUrl(`/jobs`);
   };
-
-  setAdditionalGridToolbarItems() {
-    this.toolbarItems = [
-      {
-        ...defaultLinkToolbarItem,
-        text: this.translocoService.translate(`${featureScopeName}.jobsWithoutProject`),
-        id: 'jobsWithoutProjectsLink',
-        url: '/jobs',
-        location: 'after',
-        itemClicked: (action: MEPToolbarItem) => {
-          this.projectsFacade.selectProject(NO_PROJECT);
-        },
-      },
-    ];
-  }
 }
