@@ -87,10 +87,7 @@ const reducer = createReducer(
   }),
   on(MepGridViewsActions.setDefaultView, (state, { defaultView } ) => ({
     ...state,
-    defaultView: {
-      ...state.defaultView,
-      ...defaultView
-    }
+    defaultView
   }))
 );
 

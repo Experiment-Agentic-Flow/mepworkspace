@@ -52,6 +52,7 @@ export class MepGridViewsEffects {
   saveMepGridView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepGridViewsActions.saveMepGridView),
+      filter(action => !action.view?.isDefaultView),
       switchMap((action) => {
         return this.applicationSettingsGroupService
           .saveApplicationSettingsGroup(action.groupKey, this.viewToSettingsGroup(action.view))

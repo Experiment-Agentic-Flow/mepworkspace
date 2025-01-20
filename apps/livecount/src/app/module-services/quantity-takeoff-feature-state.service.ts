@@ -104,8 +104,4 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   getAllDocumentNames() {
     return this.allDocumentNames;
   }
-
-  setDefaultView(defaultView: View) {
-    this.mepGridViewsFacade.setDefaultView(defaultView);
-  }
 }
