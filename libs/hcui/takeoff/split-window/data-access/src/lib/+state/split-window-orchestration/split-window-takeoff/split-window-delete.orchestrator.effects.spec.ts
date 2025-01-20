@@ -141,7 +141,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       { isWindowDrawingDetached: true, deletedAnnotationGroupIds: null },
       { isWindowDrawingDetached: true, deletedAnnotationGroupIds: undefined },
     ].forEach((testCase) => {
-      it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroup via broadcastService when
+      it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroups via broadcastService when
         and isWindowDrawingDetached is ${testCase.isWindowDrawingDetached}
         and deletedAnnotationGroupIds is ${testCase.deletedAnnotationGroupIds}`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
