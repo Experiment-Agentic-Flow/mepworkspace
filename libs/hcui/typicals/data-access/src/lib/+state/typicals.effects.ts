@@ -71,7 +71,7 @@ export class TypicalsEffects {
               if (action.annotationGroupIdsToDelete.length > 0) {
                 return of(
                   TypicalsActions.deleteTypicalLinkedAnnotation({
-                    annotationGroupIdList: action.annotationGroupIdsToDelete,
+                    annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
                   })
                 );
               } else {
