@@ -963,10 +963,7 @@ export function annotationsReducer(
     case deleteTakeoffSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroup.type: {
         const annotationGroups = state.annotationGroups.filter((group) => {
-          if (action.deletedAnnotationGroupIds.find(x => x == group.id)) {
-            return false;
-          }
-          return true;
+          return action.deletedAnnotationGroupIds.includes(group.id);
         });
 
         state = {
