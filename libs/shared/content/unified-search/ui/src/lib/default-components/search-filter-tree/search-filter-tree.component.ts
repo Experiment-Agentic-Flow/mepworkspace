@@ -24,7 +24,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
 
   @Input() set selectedFilterIds(value: string[]) {
     this.expandedNodeKeys = value;
-    this.removeLeafNode(value);
+    this.handleLeafNode(value);
   }
 
   @Input() categorySearchLevel: 'all' | 'leaf';
@@ -65,7 +65,6 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
 
   onCellClick(e: Node) {
     this.selectedRowKeys = [e.key];
-
     const currentNode = this.treeList.instance.getNodeByKey(e.key);
     this.expandedNodeKeys.includes(currentNode.key)
       ? this.treeList.instance.collapseRow(currentNode.key)
@@ -77,7 +76,6 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   }
 
   isRowSelected(currentRowKey: string) {
-
     return this.selectedRowKeys.includes(currentRowKey);
   }
 
@@ -87,8 +85,20 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     this.expandedNodeKeys.splice(currentNodeParentIndex + 1, this.expandedNodeKeys.length);
   }
 
-  private removeLeafNode(nodeKeys: string[]) {
-    if (nodeKeys.length > 0 && !this.treeList.instance.getNodeByKey(nodeKeys[nodeKeys.length - 1])?.hasChildren) {
+  /**
+   * Hanldes the scenario where a filter is auto selected (in data-access layer) as it was determined to be the leaf node
+   * In that scenario a search is automatically initiated for the leaf filter
+   * This results in the need to ensures the UI remains in sync by: 
+   * 1. Updating the selected key for the automatically selected leaf node
+   * 2. Cleaning up expanded keys as the leaf node is not to be marked expanded (as it has no children)
+   * 
+   * The auto search leaf node functionality should be reworked so that it does not require this kind of syncronisation / workarounds.
+   * Raised ticket HON-30441
+   */
+  private handleLeafNode(nodeKeys: string[]) {
+    var leafNodeKey = nodeKeys[nodeKeys.length - 1];
+    if (nodeKeys.length > 0 && !this.treeList.instance.getNodeByKey(leafNodeKey)?.hasChildren) {
+      this.selectedRowKeys = [leafNodeKey];
       this.expandedNodeKeys.pop();
     }
   }

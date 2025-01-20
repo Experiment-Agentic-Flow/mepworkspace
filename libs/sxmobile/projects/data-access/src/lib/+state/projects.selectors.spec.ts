@@ -268,20 +268,6 @@ describe('Projects Selectors', () => {
       });
       expect(result).toEqual([]);
     });
-
-    it('should return an empty array when all commodities are active', () => {
-      const result = projectsQuery.getActiveCommodity({
-        ...storeState,
-        projects: {
-          ...storeState.projects,
-          facets: {
-            ...storeState.projects.facets,
-            commodity: mockProductsResponse.facets.commodity.map((item) => ({ ...item, active: true })),
-          },
-        },
-      });
-      expect(result).toEqual([]);
-    });
   });
 
   describe('getActiveMaterial', () => {

@@ -1,3 +1,4 @@
+import { NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
 import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
@@ -44,12 +45,12 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
-  if (isNaN(value)) {
+export const isNumberValid = (value: number | null, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if(!isNumber(value)){
     return false;
   }
 
-  if(!isNumber(value)){
+  if (isNaN(value)) {
     return false;
   }
 
@@ -167,10 +168,86 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
   var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
 
-  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} 
-  ${minComparison} ${propertyName} ${maxComparison} 
-  ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} ${minComparison} ${propertyName} ${maxComparison} ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
 };
+
+/**
+  * Validates a numeric model based on specified criteria and updates the model's validation state.
+  * 
+  * This function checks if the provided value meets the validation criteria such as being a valid number,
+  * required status, and whether it must be an integer. If the value does not meet the criteria, it updates
+  * the model's error state by calling `setNumberErrors`.
+  * 
+  * Note: The function always returns `true`, enabling it to be used in an '@if' statement.
+  * 
+  * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model is
+  *                          updated if the validation fails.
+  * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
+  * @param {boolean} isValueValid - A flag indicating if the provided value is considered valid based on
+  *                                 custom validation logic outside this function.
+  * @param {boolean} isRequired - Specifies whether the value is required. If `true`, a `null` value is
+  *                               considered invalid.
+  * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. This flag can be used
+  *                                  for additional validation but is not directly checked within this function.
+  * 
+  * @returns {boolean} Always returns `true`. The actual validation effect is applied through `setNumberErrors`.
+  */
+export const validateNumberModel = (model: NgModel, value: number | null, isValueValid: boolean, isRequired: boolean, mustBeInteger: boolean): boolean => {
+
+  let isModelValid = (value !== null) ? isValueValid : !isRequired;
+
+  if (!isModelValid) {
+    setNumberErrors(model, value, isRequired, mustBeInteger);
+  }
+
+  return true;
+}
+    
+/**
+ * Updates the validation errors of a numeric input model based on specific criteria.
+ * 
+ * This function assesses the provided value against criteria such as whether it is required and whether it
+ * must be an integer. Based on these checks, it constructs an object of validation errors and applies these
+ * errors to the model's control. This effectively updates the model's state to reflect the validation status
+ * of the input.
+ * 
+ * The function handles three specific validation scenarios:
+ * 1. Marks the control as not valid by default.
+ * 2. If the value is `null` and the field is required, it adds a 'required' error.
+ * 3. If the value is not `null` and must be an integer but is not, it adds a 'notInteger' error.
+ * 
+ * @param {NgModel} model - The Angular `NgModel` instance associated with the numeric input. This model's
+ *                          control is updated with the appropriate validation errors.
+ * @param {number | null} value - The numeric value to validate. Can be `null` if no value is provided.
+ * @param {boolean} isRequired - Specifies whether the value is required. If `true` and the value is `null`,
+ *                               a 'required' error is added to the model's control.
+ * @param {boolean} mustBeInteger - Indicates whether the value must be an integer. If `true` and the value
+ *                                  is not an integer, a 'notInteger' error is added to the model's control.
+ * 
+ * @returns {void} This function does not return a value. It updates the model's control with validation errors.
+ */
+export const setNumberErrors = (model: NgModel, value: number | null, isRequired: boolean, mustBeInteger: boolean): void => {
+
+  const updatedErrors: ValidationErrors = { ...(model.control.errors || {}) };
+  
+  // Mark the input control as not valid:
+  updatedErrors['notValid'] = true;
+
+    // Check that a number has been entered:
+  if (value === null) {
+    if (isRequired) {
+      updatedErrors['errorRequired'] = true;
+    }
+  }
+  else { // (value !== null)
+    // Check that the number is an integer:
+    if (mustBeInteger && (!Number.isInteger(value))) {
+      updatedErrors['errorNotInteger'] = true;
+    }
+  }
+
+  model.control.setErrors(updatedErrors);
+}
 
 /**
  * Calculate the value for voltage drop setting limit percent
