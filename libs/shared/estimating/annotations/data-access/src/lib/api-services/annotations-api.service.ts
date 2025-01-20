@@ -40,7 +40,7 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly isAnnotationGroupsError$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteAnnotationGroupsByIdsError),
-    map((action) => action.response)
+    map(() => true)
   );
 
   constructor(
