@@ -5,7 +5,6 @@ import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
-import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 
 @Injectable({
   providedIn: 'root',
@@ -15,26 +14,24 @@ export class MenuProjectsConfig {
     private menuDefinition: MenuDefinition,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
-    private allJobsService: AllJobsMenuService
   ) {}
 
   public getMenuItems() {
     return combineLatest([
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
       this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
-      this.allJobsService.allJobsMenu$,
     ]).pipe(
-      map(([isStandaloneBrowserApp, isProjectsFeatureEnabled, allJobsMenu]) => {
+      map(([isStandaloneBrowserApp, isProjectsFeatureEnabled]) => {
         const menuTopItems: Menu[] = [];
 
-        if (isStandaloneBrowserApp) {          
-          
+        if (isStandaloneBrowserApp) {
+
           if (isProjectsFeatureEnabled) {
             menuTopItems.push(this.menuDefinition.projects(), this.menuDefinition.separator());
           }
 
           menuTopItems.push(this.menuDefinition.jobs());
-          menuTopItems.unshift(...allJobsMenu)          
+          menuTopItems.unshift(this.menuDefinition.allJobs())
         }
 
         if (isProjectsFeatureEnabled) {

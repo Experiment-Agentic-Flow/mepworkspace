@@ -121,7 +121,6 @@ const routes: Routes = [
     canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService },
     data: {
-      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: ROUTE_PATHS.DRAWINGS, useDefaultRedirect: false },
       standaloneBrowserAppGuard: { redirectTo: ROUTE_PATHS.DRAWINGS },
       connectLicenseGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.home,
