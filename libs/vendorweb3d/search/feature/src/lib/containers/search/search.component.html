@@ -22,14 +22,34 @@
 
           <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
         </div>
-        <mep-filters [width]="containerWidth" *ngIf="this.items.length || !areProductsLoading"></mep-filters>
-        <div class="no-results" *ngIf="!this.items.length && !areProductsLoading">
+        <mep-filters [width]="containerWidth" *ngIf="items.length || !areProductsLoading"></mep-filters>
+        <div class="no-results" *ngIf="!items.length && !areProductsLoading">
           <mep-no-results></mep-no-results>
         </div>
 
         <div class="result-and-view-controls" [style.width.px]="containerWidth">
-          <ng-container *ngIf="this.items.length">
-            <p class="total-result-count">{{ totalResultCount }} results</p>
+          <ng-container *ngIf="items.length && !areProductsLoading">
+            <div class="multi-download-container">
+              <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
+                <mep-multi-select-checkbox
+                  class="check-box-container"
+                  [isChecked]="isAllItemsSelected"
+                  (checkboxChanged)="handleCheckboxClick($event)"
+                ></mep-multi-select-checkbox>
+              </ng-container>
+
+              <ng-container *ngIf="!selectedProducts.length">
+                <p class="total-result-count">{{ totalResultCount }} results</p>
+              </ng-container>
+
+              <ng-container *ngIf="selectedProducts.length">
+                <mep-multi-download-toolbar
+                  [selectedProducts]="selectedProducts"
+                  [totalResultCount]="totalResultCount"
+                ></mep-multi-download-toolbar>
+              </ng-container>
+            </div>
+
             <div class="view-toggle-container">
               <div
                 class="card-view"
@@ -56,6 +76,7 @@
           [searchKey]="searchKey"
           [issetPages]="issetPages"
           [transformedFilters]="transformedFilters"
+          [selectedProducts]="selectedProducts"
           (loadProducts)="onLoadNextProducts()"
           (productClicked)="fetchAndShowProductDetails($event)"
         ></mep-products-view>

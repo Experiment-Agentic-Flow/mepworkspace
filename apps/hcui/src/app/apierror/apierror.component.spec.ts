@@ -14,12 +14,11 @@ describe('ApierrorComponent', () => {
   let subject: ApierrorComponent;
   let fixture: ComponentFixture<ApierrorComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
+  beforeEach(() => {
       const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
 
       TestBed.configureTestingModule({
-        imports: [RouterTestingModule.withRoutes(routes), 
+        imports: [RouterTestingModule.withRoutes(routes),
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {
@@ -34,8 +33,8 @@ describe('ApierrorComponent', () => {
           { provide: MepAuthenticateFacade, useFactory: () => ({ logout: () => {} }) },
           ],
       }).compileComponents();
-    })
-  );
+    });
+
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ApierrorComponent);
@@ -49,7 +48,7 @@ describe('ApierrorComponent', () => {
 
   it('should log out on logout', () => {
     const auth = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(auth, 'logout');
+    const spy = jest.spyOn(auth, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

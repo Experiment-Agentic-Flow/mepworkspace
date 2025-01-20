@@ -95,17 +95,18 @@ describe('BreadcrumbRoutingResolver', () => {
     const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, takeoffBreadcrumb]
 
     const projectBreadcrumbResolver: MainPageBreadcrumbResolver = TestBed.inject(MainPageBreadcrumbResolver);
-    spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
+    jest.spyOn(projectBreadcrumbResolver, 'resolve').mockReturnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
-    const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
-      TestBed.inject(EstimateNameBreadcrumbResolver);
-    spyOn(estimateNameBreadcrumbResolver, 'resolve').and.returnValue(of([estimateBreadcrumb]));
+    const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver = TestBed.inject(EstimateNameBreadcrumbResolver);
+    jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
 
     const transloco = TestBed.inject(TranslocoService);
-
-    spyOn(transloco, 'translate')
-      .withArgs('takeoff', Object({}), 'en')
-      .and.returnValue('Takeoff');
+    jest.spyOn(transloco, 'translate').mockImplementation((key, params, lang) => {
+      if (key === 'takeoff' && lang === 'en') {
+        return 'Takeoff';
+      }
+      return '';
+    });
 
     const route: ActivatedRouteSnapshot = <any>{
       routeConfig: {
@@ -117,9 +118,8 @@ describe('BreadcrumbRoutingResolver', () => {
       },
     };
 
-    let result;
-    subject.resolve(route).subscribe((r) => (result = r));
-
-    expect(result).toEqual(expectedBreadcrumb);
+    subject.resolve(route).subscribe((result) => {
+      expect(result).toEqual(expectedBreadcrumb);
+    });
   });
 });

@@ -76,8 +76,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  featureRecommendedTakeoff$ = this.featureFlagsApi.featureDevRecommendedTakeoff$;
-  isTypicalsEnabled$: Observable<boolean>;
   isTypicalsGraphicalTakeoffEnabled$: Observable<boolean>;
 
   constructor(
@@ -165,8 +163,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-
-    this.isTypicalsEnabled$ = this.featureFlagsApi.featureDevTypicals$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {

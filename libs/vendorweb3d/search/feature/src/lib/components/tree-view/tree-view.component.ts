@@ -151,6 +151,7 @@ export class TreeViewComponent implements OnInit {
       this.previousNodeSelected = event.itemElement;
       this.itemClicked = true;
       this.searchFacade.selectSchedule(event.itemData.parentId as string, event.itemData.schedulePath as string);
+      this.searchFacade.clearSelectedProductsWithFiles();
     }
   }
 

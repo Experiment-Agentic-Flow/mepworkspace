@@ -14,6 +14,7 @@ const MOCK_ITEM: VirtualProduct = {
     image: 'Image 1',
     path: '',
     isFergusonApproved: false,
+    fileTypes: ['itm'],
   },
 };
 
@@ -65,12 +66,35 @@ describe('ProductTileComponent', () => {
     expect(component['ProductTileType']).toBe(ProductTileType);
   });
 
-  it('should emit productClicked event with the correct product when handleProductClick is called', () => {
-    const product: VirtualProduct = { id: 1, name: 'Sample Product' } as any;
-    jest.spyOn(component.productClicked, 'emit');
+  describe('stopCheckboxClick', () => {
+    it('should call stopPropagation on the event', () => {
+      const mockEvent = { stopPropagation: jest.fn() } as unknown as Event;
 
-    component.handleProductClick(product);
+      component.stopCheckboxClick(mockEvent);
 
-    expect(component.productClicked.emit).toHaveBeenCalledWith(product);
+      expect(mockEvent.stopPropagation).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleCheckboxClick', () => {
+    it('should emit selectProducts when the checkbox is checked', () => {
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+      const mockEvent = { target: { checked: true } } as unknown as Event;
+      const mockData = MOCK_ITEM.data;
+
+      component.handleCheckboxClick(mockEvent, mockData);
+
+      expect(selectProductsSpy).toHaveBeenCalledWith(mockData);
+    });
+
+    it('should emit removeSelectedProduct when the checkbox is unchecked', () => {
+      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
+      const mockEvent = { target: { checked: false } } as unknown as Event;
+      const mockData = MOCK_ITEM.data;
+
+      component.handleCheckboxClick(mockEvent, mockData);
+
+      expect(removeSelectedProductSpy).toHaveBeenCalledWith(mockData.id);
+    });
   });
 });

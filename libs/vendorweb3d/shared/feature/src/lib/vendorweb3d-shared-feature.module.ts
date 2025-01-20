@@ -126,6 +126,7 @@ import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.compon
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
+    ToastComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
