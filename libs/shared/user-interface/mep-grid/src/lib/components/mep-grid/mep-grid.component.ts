@@ -22,7 +22,7 @@ import DataSource from 'devextreme/data/data_source';
 import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { map, takeUntil, tap } from 'rxjs/operators';
+import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
@@ -128,7 +128,18 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
+    //State store storing row selector column visibility so we need to show/hide row selector column based on showDragIcons property
+    this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', !this.gridOptions.showDragIcons());
     this.dxGrid.instance.on('cellClick', this.onCellClick);
+
+    this.dxGrid.onOptionChanged
+      .pipe(
+        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((e) => {
+        this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', !e.value);
+      });
 
     if (this.gridOptions.noDataInfoGraphic)
       this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {

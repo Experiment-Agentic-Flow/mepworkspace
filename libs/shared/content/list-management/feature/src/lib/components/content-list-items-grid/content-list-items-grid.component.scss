@@ -66,6 +66,14 @@
   }
 }
 
+:host ::ng-deep .dx-item.dx-toolbar-item {
+  #orderingListItem {
+    &.ordering-list-item-active {
+      background-color: $col_blue_pale;
+    }
+  }
+}
+
 :host ::ng-deep #itemsGrid {
   #noDataInfographic {
     left: 57%;

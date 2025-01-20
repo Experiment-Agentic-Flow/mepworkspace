@@ -433,4 +433,25 @@ describe('ItemLibraryContainerComponent', () => {
       expect(component.showBusy()).toBeFalsy();
     });
   });
+
+  describe('Content List Item Ordering', () => {
+    [true, false].forEach((isOrderingEnabled) => {
+      it(`should ${
+        isOrderingEnabled ? '' : 'not'
+      } enable ordering when the list item options has ordering enabled`, () => {
+        featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isOrderingEnabled : false);
+        };
+        initComponent();
+
+        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+        fixture.detectChanges();
+
+        const containerComponent = fixture.debugElement
+          .query(By.directive(ContentListContainerComponent))
+          .injector.get(ContentListContainerComponent);
+        expect(containerComponent.options.listItemOptions.isOrderingEnabled()).toEqual(isOrderingEnabled);
+      });
+    });
+  });
 });

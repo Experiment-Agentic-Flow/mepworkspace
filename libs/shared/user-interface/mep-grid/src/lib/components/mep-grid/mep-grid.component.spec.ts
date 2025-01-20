@@ -1,4 +1,4 @@
-import { Component, Input, signal } from '@angular/core';
+import { Component, EventEmitter, Input, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import {
@@ -81,6 +81,8 @@ describe('MEPGridComponent', () => {
       columns: [{}],
       toolbarOptions: {},
       filterRow: {},
+      allowReordering: signal(false),
+      showDragIcons: signal(false),
     };
     if (withDetectChanges) {
       fixture.detectChanges();
@@ -145,6 +147,8 @@ describe('MEPGridComponent', () => {
       toolbarOptions: { showColumnGrouping: false },
       dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
       filterRow: {},
+      allowReordering: signal(false),
+      showDragIcons: signal(false),
     };
     fixture.detectChanges();
     expect(fixture.componentInstance.dxGrid.dataSource).toEqual([
@@ -159,6 +163,8 @@ describe('MEPGridComponent', () => {
       columns: [{}],
       toolbarOptions: { showColumnGrouping: false },
       filterRow: {},
+      allowReordering: signal(false),
+      showDragIcons: signal(false),
     };
     fixture.detectChanges();
 
@@ -291,6 +297,8 @@ describe('MEPGridComponent', () => {
           columns: [{}],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -305,6 +313,8 @@ describe('MEPGridComponent', () => {
           columns: [{}],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -320,6 +330,8 @@ describe('MEPGridComponent', () => {
           columns: [{}],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -337,6 +349,8 @@ describe('MEPGridComponent', () => {
           columns: [{}],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -354,6 +368,8 @@ describe('MEPGridComponent', () => {
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -374,6 +390,8 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -394,6 +412,8 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -419,6 +439,8 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -442,6 +464,8 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -467,6 +491,8 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -484,6 +510,8 @@ describe('MEPGridComponent', () => {
           extensionMethods: createExtensionMethods(),
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -504,6 +532,8 @@ describe('MEPGridComponent', () => {
           extensionMethods: createExtensionMethods(),
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -527,6 +557,8 @@ describe('MEPGridComponent', () => {
           toolbarOptions: { showColumnGrouping: false },
           extensionMethods: createExtensionMethods(),
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -549,6 +581,8 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -582,6 +616,8 @@ describe('MEPGridComponent', () => {
         columns: [],
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -615,6 +651,8 @@ describe('MEPGridComponent', () => {
         columns: [],
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -646,6 +684,8 @@ describe('MEPGridComponent', () => {
         columns: [],
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -664,6 +704,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.componentInstance.gridOptions = options;
       fixture.detectChanges();
@@ -680,7 +722,9 @@ describe('MEPGridComponent', () => {
         columns: [{}],
         editing: {},
         toolbarOptions: { showColumnGrouping: false },
-        filterRow: {},
+        filterRow: {}, 
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
 
       jest.spyOn(component.selectedRowEvent, 'emit');
@@ -711,6 +755,8 @@ describe('MEPGridComponent', () => {
           editing: {},
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
 
         jest.spyOn(component.selectedRowEvent, 'emit');
@@ -735,6 +781,8 @@ describe('MEPGridComponent', () => {
         editing: {},
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
 
       const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
@@ -788,6 +836,8 @@ describe('MEPGridComponent', () => {
         editing: {},
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
 
       const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
@@ -903,6 +953,8 @@ describe('MEPGridComponent', () => {
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
         disableCellEditor: undefined,
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
 
       fixture.detectChanges();
@@ -959,6 +1011,8 @@ describe('MEPGridComponent', () => {
         ],
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -983,6 +1037,8 @@ describe('MEPGridComponent', () => {
         ],
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -1001,6 +1057,7 @@ describe('MEPGridComponent', () => {
           on: jest.fn().mockName('on'),
           option: jest.fn().mockName('option'),
           repaint: jest.fn().mockName('repaint'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: jest
             .fn()
             .mockName('getVisibleColumns')
@@ -1031,7 +1088,10 @@ describe('MEPGridComponent', () => {
           },
           searchPanel: { visible: true },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1056,7 +1116,10 @@ describe('MEPGridComponent', () => {
             visible: true,
           },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1078,7 +1141,10 @@ describe('MEPGridComponent', () => {
             visible: false,
           },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.repaint).not.toHaveBeenCalled();
@@ -1096,7 +1162,10 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: null,
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.repaint).not.toHaveBeenCalled();
@@ -1114,7 +1183,10 @@ describe('MEPGridComponent', () => {
           ],
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.repaint).not.toHaveBeenCalled();
@@ -1136,7 +1208,10 @@ describe('MEPGridComponent', () => {
             showColumnPicker: true,
           },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1158,7 +1233,10 @@ describe('MEPGridComponent', () => {
             visible: true,
           },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1175,9 +1253,12 @@ describe('MEPGridComponent', () => {
               id: 'custom-toolbar-id',
             },
           },
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         const toolbarElementMock: HTMLElement = document.createElement('div');
         component.dxGrid.instance.element().querySelector = jest.fn().mockReturnValue(toolbarElementMock);
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(toolbarElementMock.classList.contains('custom-toolbar-class')).toBe(true);
@@ -1194,8 +1275,11 @@ describe('MEPGridComponent', () => {
               id: 'custom-toolbar-id',
             },
           },
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         component.dxGrid.instance.element().querySelector = jest.fn().mockReturnValue(null);
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.element().querySelector).toHaveBeenCalled();
@@ -1207,8 +1291,11 @@ describe('MEPGridComponent', () => {
             items: [{ template: '123456', id: 'columnGrouping' }],
             visible: true,
           },
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         component.dxGrid.instance.element().querySelector = jest.fn().mockReturnValue('div');
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.element().querySelector).toHaveBeenCalled();
@@ -1228,6 +1315,8 @@ describe('MEPGridComponent', () => {
             toolbarItemClicked() {},
           },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
 
         jest.spyOn(component.gridOptions.toolbarOptions, 'toolbarItemClicked');
@@ -1254,6 +1343,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -1274,6 +1365,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -1295,6 +1388,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -1339,6 +1434,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         component.gridOptions = gridOptions;
         fixture.detectChanges();
@@ -1383,6 +1480,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -1426,6 +1525,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
@@ -1447,6 +1548,61 @@ describe('MEPGridComponent', () => {
       expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
       expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
     });
+
+    it('should hide row selector column when show drag icons is enabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+        allowReordering: signal(true),
+        showDragIcons: signal(true),
+      };
+      fixture.detectChanges();
+
+      jest.spyOn(component.dxGrid.instance, 'columnOption');
+      component.dxGrid.onOptionChanged = new EventEmitter();
+      component.ngAfterViewInit();
+
+      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'visible', false);
+    });
+
+    it('should show row selector column when show drag icons option is changed', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+        allowReordering: signal(true),
+        showDragIcons: signal(true),
+      };
+      fixture.detectChanges();
+
+      jest.spyOn(component.dxGrid.instance, 'columnOption');
+      component.dxGrid.onOptionChanged = new EventEmitter();
+      component.ngAfterViewInit();
+      component.dxGrid.onOptionChanged.emit({ fullName: 'rowDragging.showDragIcons', value: false } as any);
+
+      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'visible', true);
+    });
   });
 
   describe('noDataInfoGraphic', () => {
@@ -1457,6 +1613,8 @@ describe('MEPGridComponent', () => {
         dataSource: [],
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
@@ -1477,6 +1635,8 @@ describe('MEPGridComponent', () => {
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
 
       fixture.detectChanges();
@@ -1506,6 +1666,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
 
         fixture.detectChanges();
@@ -1531,6 +1693,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
 
         fixture.detectChanges();
@@ -1559,6 +1723,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1596,6 +1762,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1631,6 +1799,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -1664,6 +1834,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.detectChanges();
 
@@ -1689,6 +1861,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
 
         fixture.detectChanges();
@@ -1720,6 +1894,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
 
         fixture.detectChanges();
@@ -1755,6 +1931,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1799,6 +1977,8 @@ describe('MEPGridComponent', () => {
           },
           toolbarOptions: { showColumnGrouping: false },
           filterRow: {},
+          allowReordering: signal(false),
+          showDragIcons: signal(false),
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
@@ -1836,6 +2016,7 @@ describe('MEPGridComponent', () => {
           on: jest.fn().mockName('on'),
           option: jest.fn().mockName('option'),
           repaint: jest.fn().mockName('repaint'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: jest
             .fn()
             .mockName('getVisibleColumns')
@@ -1854,6 +2035,7 @@ describe('MEPGridComponent', () => {
     describe('Toolbar button', () => {
       it('should NOT show when the picker is disabled', () => {
         component.gridOptions.toolbarOptions.showColumnPicker = false;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1864,6 +2046,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should be positioned in the left side of the toolbar', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1873,6 +2056,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should display the column picker image', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1888,6 +2072,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should open the toolbar popup containing the column picker when clicked', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1914,6 +2099,7 @@ describe('MEPGridComponent', () => {
             }
             return '';
           });
+          component.dxGrid.onOptionChanged = new EventEmitter();
 
         component.ngAfterViewInit();
 
@@ -1945,6 +2131,7 @@ describe('MEPGridComponent', () => {
             offsetHeight: 200,
           } as HTMLElement,
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -1985,6 +2172,7 @@ describe('MEPGridComponent', () => {
           } as HTMLElement,
         };
         component.dxGrid.instance.getVisibleColumns = () => [];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2013,6 +2201,7 @@ describe('MEPGridComponent', () => {
           } as HTMLElement,
         };
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2051,6 +2240,7 @@ describe('MEPGridComponent', () => {
           } as HTMLElement,
         };
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnB' }];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2092,6 +2282,7 @@ describe('MEPGridComponent', () => {
           } as HTMLElement,
         };
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnB' }, { name: 'columnC' }];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2145,6 +2336,7 @@ describe('MEPGridComponent', () => {
           }
           return [];
         }) as any;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2215,6 +2407,7 @@ describe('MEPGridComponent', () => {
           { name: 'columnA-1' },
           { name: 'columnA-2' },
         ];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2249,6 +2442,7 @@ describe('MEPGridComponent', () => {
           } as HTMLElement,
         };
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnA-2' }];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2285,6 +2479,7 @@ describe('MEPGridComponent', () => {
           { name: 'columnA-1' },
           { name: 'columnA-2' },
         ];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2301,6 +2496,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should provide the columns alphabetically sorted', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.gridOptions.columns = [
           {
             caption: 'columnC',
@@ -2439,6 +2635,7 @@ describe('MEPGridComponent', () => {
           on: jest.fn().mockName('on'),
           option: jest.fn().mockName('option'),
           repaint: jest.fn().mockName('repaint'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: jest
             .fn()
             .mockName('getVisibleColumns')
@@ -2458,6 +2655,7 @@ describe('MEPGridComponent', () => {
     describe('Toolbar button', () => {
       it('should NOT show when the grouping selection is disabled', () => {
         component.gridOptions.toolbarOptions.showColumnGrouping = false;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2477,6 +2675,7 @@ describe('MEPGridComponent', () => {
           return '';
         });
 
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2490,6 +2689,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should be positioned in the left side of the toolbar', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2498,6 +2698,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should display the grouping selection image', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2512,6 +2713,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should open the toolbar popup containing the column picker when clicked', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
@@ -2614,6 +2816,8 @@ describe('MEPGridComponent', () => {
         grouping: { onGroupingSelectionChanged() {} },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
     });
@@ -2626,6 +2830,7 @@ describe('MEPGridComponent', () => {
       component.dxGrid = <any>{
         instance: {
           on: jest.fn().mockName('on'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: () => {
             return [
               {
@@ -2640,8 +2845,9 @@ describe('MEPGridComponent', () => {
                 name: 'itemDescription',
               },
             ];
-          },
+          }
         },
+        onOptionChanged: new EventEmitter(),
       };
       jest.spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
@@ -2659,6 +2865,7 @@ describe('MEPGridComponent', () => {
       component.dxGrid = <any>{
         instance: {
           on: jest.fn().mockName('on'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: () => {
             return [
               {
@@ -2675,6 +2882,7 @@ describe('MEPGridComponent', () => {
             ];
           },
         },
+        onOptionChanged: new EventEmitter(),
       };
       jest.spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
@@ -2710,8 +2918,10 @@ describe('MEPGridComponent', () => {
       ];
 
       component.dxGrid = <any>{
+        onOptionChanged: new EventEmitter(),
         instance: {
           on: jest.fn().mockName('on'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: () => {
             return [
               {
@@ -2762,6 +2972,8 @@ describe('MEPGridComponent', () => {
         toolbarOptions: { showColumnGrouping: false },
         trimValues: false,
         filterRow: {},
+        allowReordering: signal(false),
+        showDragIcons: signal(false),
       };
       fixture.detectChanges();
 
