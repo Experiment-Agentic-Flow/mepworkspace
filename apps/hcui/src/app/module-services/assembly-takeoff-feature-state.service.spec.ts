@@ -84,7 +84,7 @@ describe('TakeoffAssembliesFeatureStateService', () => {
   describe('searchProviderConfigs$', () => {
     it('should call assembliesTakeoffSearchConfigFactory.getSearchConfigs', () => {
       const assembliesTakeoffSearchConfigFactory = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
-      spyOn(assembliesTakeoffSearchConfigFactory, 'getSearchConfigs');
+      jest.spyOn(assembliesTakeoffSearchConfigFactory, 'getSearchConfigs');
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
 
       expect(assembliesTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
@@ -94,7 +94,7 @@ describe('TakeoffAssembliesFeatureStateService', () => {
   describe('librarySearchProviderConfigs$', () => {
     it('should call libraryTakeoffSearchConfigFactory.getSearchConfigs', () => {
       const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-      spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs');
+      jest.spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs');
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
 
       expect(libraryTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
@@ -108,16 +108,16 @@ describe('TakeoffAssembliesFeatureStateService', () => {
         region: 'NA' as Region,
       });
       const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
-      spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
-        .withArgs(
-          'NA' as Region,
-          Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
-        )
-        .and.returnValue(
-          of({
-            providerKey: 'Favorites',
-          } as ContentSearchProviderConfig)
-        );
+      jest.spyOn(favoriteListsSearchConfigFactory, 'getSearchConfig')
+        .mockImplementation((region: Region, catalogs) => {
+          if (region === 'NA' as Region && catalogs.every((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)) {
+            return of({
+              providerKey: 'Favorites',
+            } as ContentSearchProviderConfig);
+          }
+          return of(null);
+        });
+
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
       const emits = [];
       subject.favoritesSearchProviderConfigs$.subscribe((x) => emits.push(x));

@@ -31,5 +31,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:feature"]
+  "tags": ["scope:estimating", "type:feature"]
 }

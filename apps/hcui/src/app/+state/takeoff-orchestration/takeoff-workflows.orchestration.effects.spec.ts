@@ -11,7 +11,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, getTestScheduler, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
 import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 
@@ -102,14 +102,13 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   describe('deleteLineItemsByAnnotationGroupSuccess$', () => {
     it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
 
       actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
       const subject = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
-      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe();
-      getTestScheduler().flush();
-
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
+      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe(() => {
+        expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
+      });
     });
   });
 

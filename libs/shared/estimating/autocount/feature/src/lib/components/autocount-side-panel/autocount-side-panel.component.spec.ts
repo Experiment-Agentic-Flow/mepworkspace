@@ -7,6 +7,7 @@ import {
   DxPopoverTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -142,8 +143,8 @@ describe('AutocountSidePanelComponent', () => {
     stateService.allActiveDrawings$ = NEVER;
 
     autocountImageService = MockService(AutocountImageService);
-    spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['__test__']));
-    spyOn(autocountImageService, 'generatePatternDataUrl');
+    jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['__test__']));
+    jest.spyOn(autocountImageService, 'generatePatternDataUrl');
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
@@ -261,12 +262,15 @@ describe('AutocountSidePanelComponent', () => {
       const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
+      jest.spyOn(autocountFacade, 'loadSearchResults');
+
       createComponent();
       activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing);
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(2);
 
-      expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([
-        ['original-test-path'],
-        ['updated-test-path'],
+      expect((autocountFacade.loadSearchResults as jest.Mock).mock.calls.map((args) => args[0])).toEqual([
+        'original-test-path',
+        'updated-test-path',
       ]);
     }));
 
@@ -274,10 +278,12 @@ describe('AutocountSidePanelComponent', () => {
       const activeDrawingSubject = new BehaviorSubject({ pngPath: 'test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
+      jest.spyOn(autocountFacade, 'loadSearchResults');
+
       createComponent();
       activeDrawingSubject.next({ pngPath: 'test-path' } as Drawing);
 
-      expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([['test-path']]);
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
     }));
 
@@ -390,7 +396,7 @@ describe('AutocountSidePanelComponent', () => {
         ]);
 
         createComponent();
-        (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
@@ -450,7 +456,7 @@ describe('AutocountSidePanelComponent', () => {
         ]);
 
         createComponent();
-        (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
@@ -497,7 +503,8 @@ describe('AutocountSidePanelComponent', () => {
         ]);
 
         createComponent();
-        (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
+
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
 
         activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing); // changing url
 
@@ -515,8 +522,10 @@ describe('AutocountSidePanelComponent', () => {
         ]);
         autocountFacade.activeDrawingSearches$ = searchesSubject.asObservable();
 
+        jest.spyOn(autocountFacade, 'loadSearchResults').mockImplementation();
+
         createComponent();
-        (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
 
         searchesSubject.next([
           {
@@ -525,7 +534,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]); // initiating another poll
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.count()).toEqual(1);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
       }));
     });
 
@@ -586,7 +595,7 @@ describe('AutocountSidePanelComponent', () => {
   describe('onPanelClosed', () => {
     it('should emit autoCountPanelCancelled', fakeAsync(() => {
       createComponent();
-      const autoCountPanelCancelledSpy = spyOn(component.autoCountPanelCancelled, 'emit');
+      const autoCountPanelCancelledSpy = jest.spyOn(component.autoCountPanelCancelled, 'emit');
 
       component.onPanelClosed();
 
@@ -598,7 +607,7 @@ describe('AutocountSidePanelComponent', () => {
   describe('onNewSearchClicked', () => {
     it('should emit newSearchClicked', fakeAsync(() => {
       createComponent();
-      const newSearchClickedSpy = spyOn(component.newSearchClicked, 'emit');
+      const newSearchClickedSpy = jest.spyOn(component.newSearchClicked, 'emit');
 
       component.onNewSearchClicked();
 
@@ -615,7 +624,7 @@ describe('AutocountSidePanelComponent', () => {
     it('should do nothing if the subsearch is not done', () => {
       searchResult.isDone = false;
 
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
+      const showAutoCountSearchResultSpy = jest.spyOn(component.showAutoCountSearchResult, 'emit');
 
       component.onShowSearchResult(searchResult);
 
@@ -624,7 +633,7 @@ describe('AutocountSidePanelComponent', () => {
     });
 
     it('should emit onShowSearchResult', fakeAsync(() => {
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
+      const showAutoCountSearchResultSpy = jest.spyOn(component.showAutoCountSearchResult, 'emit');
 
       component.onShowSearchResult(searchResult);
       fixture.detectChanges();
@@ -652,7 +661,7 @@ describe('AutocountSidePanelComponent', () => {
   describe('onRepeatSearchClicked', () => {
     it('should emit repeatSearchClicked', fakeAsync(() => {
       createComponent();
-      const repeatSearchClickedSpy = spyOn(component.repeatSearchClicked, 'emit');
+      const repeatSearchClickedSpy = jest.spyOn(component.repeatSearchClicked, 'emit');
 
       component.onRepeatSearchClicked();
 
@@ -805,7 +814,7 @@ describe('AutocountSidePanelComponent', () => {
     it('should do nothing if the subsearch is not done', () => {
       subSearchResult.isDone = false;
 
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
+      const showAutoCountSearchResultSpy = jest.spyOn(component.showAutoCountSearchResult, 'emit');
 
       component.onShowSubSearchResult('searchId', subSearchResult);
 
@@ -814,7 +823,7 @@ describe('AutocountSidePanelComponent', () => {
     });
 
     it('should emit onShowSearchResult', fakeAsync(() => {
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
+      const showAutoCountSearchResultSpy = jest.spyOn(component.showAutoCountSearchResult, 'emit');
 
       component.onShowSubSearchResult('searchId', subSearchResult);
 

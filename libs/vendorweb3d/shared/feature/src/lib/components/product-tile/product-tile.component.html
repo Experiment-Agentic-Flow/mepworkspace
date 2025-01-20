@@ -1,14 +1,27 @@
-<div class="item"
-     [style.height.px]="itemHeight + margin"
-     [style.transform]="'translateY(' + item.offsetTop + 'px)'"
-     [style.left.px]="item.offsetLeft"
-     [style.position]="position"
-     (click)="handleProductClick(item)"
+<div
+  class="item"
+  [style.height.px]="itemHeight + margin"
+  [style.transform]="'translateY(' + item.offsetTop + 'px)'"
+  [style.left.px]="item.offsetLeft"
+  [style.position]="position"
+  (click)="handleProductClick(item)"
 >
-  <div class="inner-container" [style.height.px]="itemHeight">
+  <div class="inner-container" [style.height.px]="itemHeight" [ngClass]="{ selected: isChecked || item.data.selected }">
     <div class="product-main-data">
       <div class="product-info">
-        <div class="manufacturers">{{item.data.manufacturer}}</div>
+        <div class="manufacturers-container">
+          <div *ngIf="hasExtendedAccess" class="chekbox-container">
+            <input
+              class="custom-checkbox"
+              type="checkbox"
+              [ngClass]="{ checked: item.data.selected }"
+              [checked]="item.data.selected"
+              (click)="stopCheckboxClick($event)"
+              (change)="handleCheckboxClick($event, item.data)"
+            />
+          </div>
+          <div class="manufacturers">{{ item.data.manufacturer }}</div>
+        </div>
         <div id="item-{{ item.data.id }}" class="description">{{ item.data.description }}</div>
         <dx-tooltip
           [target]="'#item-' + item.data.id"
@@ -21,21 +34,21 @@
             {{ item.data.description }}
           </span>
         </dx-tooltip>
-
       </div>
       <div class="product-image">
         <ng-container *ngIf="item.data.image; else emptyImage">
-
           <ng-container *ngIf="!isProductImageLoaded">
             <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
           </ng-container>
 
           <ng-container>
-            <img [src]="item.data.image"
-                 appImageFallback="{{ DEFAULT_IMAGE }}"
-                 alt="Product Image"
-                 [ngClass]="{'hide-image': !isProductImageLoaded}"
-                 (load)="isProductImageLoaded = true" />
+            <img
+              [src]="item.data.image"
+              appImageFallback="{{ DEFAULT_IMAGE }}"
+              alt="Product Image"
+              [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+              (load)="isProductImageLoaded = true"
+            />
           </ng-container>
         </ng-container>
 
@@ -44,14 +57,12 @@
         </ng-template>
       </div>
     </div>
-    <div class="product-line">
-      <span>Product Line:</span> {{item.data.productLine}}
-    </div>
+    <div class="product-line"><span>Product Line:</span> {{ item.data.productLine }}</div>
 
     <div class="footer">
       <div>
         <ng-container *ngIf="item.data.isFergusonApproved">
-         <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" />
+          <img [src]="'/assets/images/logos/ferguson-logo-2.svg'" alt="Product Image" />
         </ng-container>
       </div>
       <div class="review">

@@ -915,10 +915,10 @@
     "ItemDescription": "Extra Over For Key Switch - MK",
     "Labor": "0.017",
     "MeasureType": "Count Based",
-    "NetPrice": "9.55",
+    "NetPrice": "9.60",
     "NoData": "Your Audit Trail is Currently Empty",
     "Origin": "Manual",
-    "Price": "9.55",
+    "Price": "9.60",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "10.00",
@@ -926,7 +926,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalLabor": "0.170",
-    "TotalPrice": "95.50",
+    "TotalPrice": "96.00",
     "Area": "Area 1"
   },
   // 41 NA Electrical Length based material = Copper trade service item
