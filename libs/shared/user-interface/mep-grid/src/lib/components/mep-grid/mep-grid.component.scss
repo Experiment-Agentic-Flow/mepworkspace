@@ -27,16 +27,36 @@
   padding-left: 8px;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2) {
+:host
+  ::ng-deep
+  #mepGrid
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2) {
   border-bottom-width: 1px;
 }
 
-:host ::ng-deep #mepGrid .dx-datagrid-borders>.dx-datagrid-rowsview.dx-last-row-border tbody:last-child>.dx-data-row:nth-last-child(2)>td {
+:host
+  ::ng-deep
+  #mepGrid
+  .dx-datagrid-borders
+  > .dx-datagrid-rowsview.dx-last-row-border
+  tbody:last-child
+  > .dx-data-row:nth-last-child(2)
+  > td {
   border-bottom-width: 1px;
 }
 
 :host ::ng-deep #mepGrid .dx-datagrid-total-footer .dx-datagrid-table.dx-datagrid-table-fixed {
   height: 38px;
+}
+
+:host ::ng-deep #mepGrid .dx-datagrid-drag-icon {
+  &::before {
+    content: url('/assets/shared/images/row-dragger.svg');
+    display: block;
+  }
 }
 
 :host ::ng-deep #noDataInfographic {

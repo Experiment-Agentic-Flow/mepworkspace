@@ -14,6 +14,7 @@ import { MEPSummaryOptions } from './summary-options';
 import { cloneDeep } from 'lodash';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 import { createGroupPanelOptions } from './group-panel-options';
+import { signal, Signal } from '@angular/core';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface MEPGridOptions
@@ -30,6 +31,8 @@ export interface MEPGridOptions
   grouping?: MEPGroupingOptions;
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
+  allowReordering?: Signal<boolean>;
+  showDragIcons?: Signal<boolean>;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -65,6 +68,8 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showColumnHeaderTooltips: false,
   disableCellEditor: undefined,
   filterRow: createFilterOptions(),
+  allowReordering: signal(false),
+  showDragIcons: signal(false),
 };
 
 /**

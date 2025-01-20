@@ -25,6 +25,10 @@ export class TooltipProvider {
     return this.getTooltip(key);
   }
 
+  getOrderingItemTooltip(): string {
+    return this.getTooltip('itemOrderingTooltip');
+  }
+
   private getTooltip(key: string): string {
     return this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.${key}`);
   }

@@ -988,6 +988,70 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Ordering List Item', () => {
+    const queryOrderingListItemToolbarItem = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'orderingListItem');
+
+    describe('Toolbar button', () => {
+      it('should show ordering list item button when ordering list item is enabled', () => {
+        initializeComponent(false);
+
+        component.listItemOptions.isOrderingEnabled = signal(true);
+        fixture.detectChanges();
+
+        const orderingListItemToolbarItem = queryOrderingListItemToolbarItem();
+        expect(orderingListItemToolbarItem.isVisible()).toEqual(true);
+      });
+
+      it('should not show ordering list item button when ordering list item is not enabled', () => {
+        initializeComponent(false);
+
+        component.listItemOptions.isOrderingEnabled = signal(false);
+        fixture.detectChanges();
+
+        const orderingListItemToolbarItem = queryOrderingListItemToolbarItem();
+        expect(orderingListItemToolbarItem.isVisible()).toEqual(false);
+      });
+
+      it('should allow reordering of list items when ordering list item toolbar button is clicked', () => {
+        initializeComponent();
+
+        const orderingListItemToolbarItem = queryOrderingListItemToolbarItem();
+        orderingListItemToolbarItem.itemClicked({});
+
+        expect(component.gridOptions.allowReordering()).toEqual(true);
+      });
+
+      it('should show ordering drag icons when ordering list item toolbar button is clicked', () => {
+        initializeComponent();
+
+        const orderingListItemToolbarItem = queryOrderingListItemToolbarItem();
+        orderingListItemToolbarItem.itemClicked({});
+
+        expect(component.gridOptions.showDragIcons()).toEqual(true);
+      });
+
+      it('should show active order list item button when ordering list item toolbar button is clicked', () => {
+        initializeComponent();
+
+        const orderingListItemToolbarItem = queryOrderingListItemToolbarItem();
+        orderingListItemToolbarItem.itemClicked({});
+
+        expect(orderingListItemToolbarItem.templateClass()).toEqual('ordering-list-item-active');
+      });
+
+      it('should inactive order list item button when toggling ordering list item toolbar button', () => {
+        initializeComponent();
+
+        const orderingListItemToolbarItem = queryOrderingListItemToolbarItem();
+        orderingListItemToolbarItem.itemClicked({});
+        orderingListItemToolbarItem.itemClicked({});
+
+        expect(orderingListItemToolbarItem.templateClass()).toEqual('');
+      });
+    });
+  });
+
   describe('Grid view', () => {
     const mepGridElementQuery = () => {
       return fixture.debugElement.query(By.css('#itemsGrid')).nativeElement as HTMLElement;
