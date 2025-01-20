@@ -60,18 +60,18 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncDeletedAnnotationGroup$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroup action', () => {
+  describe('syncDeletedAnnotationGroups$', () => {
+    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       const deletedAnnotationGroupIds = ['test-id'];
       actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupIds),
+        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
       });
 
-      effects.syncDeletedAnnotationGroup$.subscribe();
+      effects.syncDeletedAnnotationGroups$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
