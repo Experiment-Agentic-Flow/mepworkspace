@@ -111,15 +111,15 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByIds),
       switchMap((action) => {
-        return this.annotationsService.deleteAnnotationGroupsByIds(action.annotationGroupIds).pipe(
+        return this.annotationsService.deleteAnnotationGroupsByIds(action.deletedAnnotationGroupIds).pipe(
           map((result) => {
             if (result) {
               this.stateService.notifyActiveAnnotationsUpdated();
-              return AnnotationActions.deleteAnnotationGroupsByIdsSuccess(action.annotationGroupIds);
+              return AnnotationActions.deleteAnnotationGroupsByIdsSuccess(action.deletedAnnotationGroupIds);
             }
           }),
           catchError((_) => {
-            return of(AnnotationActions.deleteAnnotationGroupsByIdsError(action.annotationGroupIds));
+            return of(AnnotationActions.deleteAnnotationGroupsByIdsError(action.deletedAnnotationGroupIds));
           })
         );
       })

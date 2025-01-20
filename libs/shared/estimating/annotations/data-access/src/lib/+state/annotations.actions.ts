@@ -109,17 +109,17 @@ export const deleteAnnotationGroupByIdError = createAction(
 
 export const deleteAnnotationGroupsByIds = createAction(
   '[Annotations] Delete Annotation Groups By Ids',
-  (annotationGroupIds: string[]) => ({ annotationGroupIds })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const deleteAnnotationGroupsByIdsSuccess = createAction(
   '[Annotations] Delete Annotation Groups By Ids Success',
-  (annotationGroupIds: string[]) => ({ annotationGroupIds })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const deleteAnnotationGroupsByIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Ids Error',
-  (annotationGroupIds: string[]) => ({ annotationGroupIds })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const updateAnnotationGroup = createAction(

@@ -572,36 +572,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case deleteAnnotationGroupsByIdsSuccess.type: {
-      const deletedGroupIds: string[] = action.annotationGroupIds;
-    
-      let drawingId: string;
-    
-      const annotationGroups = state.annotationGroups.filter((group) => {
-        const shouldDelete = deletedGroupIds.includes(group.id) || group.annotations.some(
-          (annotation) =>
-            'multiDrawingLink' in annotation &&
-            annotation.multiDrawingLink?.allCounts?.some((drawingCount) => deletedGroupIds.includes(drawingCount.groupId))
-        );
-    
-        if (shouldDelete) {
-          drawingId = group.multiPageId
-            ? undefined // if multi-page, it deleted groups on other drawings
-            : group.drawingId;
-          return false;
-        }
-        return true;
-      });
-    
-      const annotationsDeleted = buildAnnotationsDeleted(drawingId, annotationGroups);
-    
-      state = {
-        ...state,
-        annotationGroups,
-        annotationsDeleted,
-      };
-      break;
-    }
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
       const updatedList = [...state.annotationGroups];
@@ -992,16 +962,17 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
+    case deleteAnnotationGroupsByIdsSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroup.type: {
-        const annotationGroups = state.annotationGroups.filter((group) => {
-          return action.deletedAnnotationGroupIds.includes(group.id);
-        });
+      const annotationGroups = state.annotationGroups.filter(
+        (group) => !action.deletedAnnotationGroupIds.includes(group.id)
+      );
 
-        state = {
-          ...state,
-          annotationGroups,
-        };
-        break;
+      state = {
+        ...state,
+        annotationGroups,
+      };
+      break;
     }
     case deleteAnnotationGroupsByItemIdsSuccess.type: {
       let drawingId: string;
