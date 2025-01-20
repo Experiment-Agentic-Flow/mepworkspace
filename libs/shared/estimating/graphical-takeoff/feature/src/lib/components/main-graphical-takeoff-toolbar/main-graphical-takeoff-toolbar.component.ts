@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, computed, effect, EventEmitter, input, OnDestroy, Output, Signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -8,7 +8,9 @@ import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/draw
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Subject } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
@@ -88,7 +90,8 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.sharedGraphicalTakeoffFacade.openLayerSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openLayerSelector();
@@ -100,12 +103,20 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
     const enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$)();
 
+    const enableInAppMeasurementSummaryFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      FeatureFlags.TruEst_LC_BranchLengthTakeoff
+    );
+
     if (enableAreaTool) {
       this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
     }
 
     if (enableAutoCountTool) {
       this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
+    }
+
+    if (enableInAppMeasurementSummaryFF) {
+      this.drawingUtilitySettingsDataSource.push(this.toolbarButtonsConfig.inAppMeasurementSummary);
     }
 
     effect(() => {
