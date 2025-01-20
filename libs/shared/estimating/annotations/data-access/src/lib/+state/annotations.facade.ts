@@ -82,8 +82,6 @@ export class AnnotationsFacade {
   isAnnotationGroupUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
-  isAnnotationGroupsDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsDeleted);
-  isAnnotationGroupsError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupsError);
   activeCanvasCommand$ = this.store.select(this.annotationsSelectors.getActiveCanvasCommand);
   isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
   annotationGroupType$ = this.store.select(this.annotationsSelectors.getAnnotationGroupType);

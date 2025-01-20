@@ -6,7 +6,7 @@ import {
   OrderDirection,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { map, Observable } from 'rxjs';
+import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsService } from '../services/annotations.service';
@@ -31,9 +31,17 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)
-  );  
-  readonly isAnnotationGroupsDeleted$ = this.annotationsFacade.isAnnotationGroupsDeleted$;
-  readonly isAnnotationGroupsError$ = this.annotationsFacade.isAnnotationGroupsError$;
+  );   
+  
+  readonly isAnnotationGroupsDeleted$ = this.actions$.pipe(
+    ofType(AnnotationActions.deleteAnnotationGroupsByIdsSuccess),
+    map(() => true)
+  );
+
+  readonly isAnnotationGroupsError$ = this.actions$.pipe(
+    ofType(AnnotationActions.deleteAnnotationGroupsByIdsError),
+    map((action) => action.response)
+  );
 
   constructor(
     private actions$: Actions,
