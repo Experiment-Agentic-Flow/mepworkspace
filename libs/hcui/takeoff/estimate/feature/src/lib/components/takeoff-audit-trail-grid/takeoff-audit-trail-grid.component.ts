@@ -82,16 +82,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DuplicateRowAuditTrail);
+  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DuplicateRowAuditTrail
+  );
 
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_Typicals
-  );
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
@@ -478,7 +478,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return 'InvalidSelectionForDuplicate';
     }
 
-    if ((rows.length > 1) && !this.isMultipleDuplicateInAuditTrailEnabled()) {
+    if (rows.length > 1 && !this.isMultipleDuplicateInAuditTrailEnabled()) {
       return 'DissableDuplicateButton';
     }
 
@@ -655,7 +655,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (selectedLineItem && e.selectedRowsData.length === 1 && !shift) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
-    this.selectedItemIds = e.selectedRowsData.map((row) => row.id);
+
+    const selectedItems = this.getSelectedItems();
+    this.selectedItemIds = selectedItems.map((item) => item.id);
   }
 
   deleteSelectedRows() {
@@ -719,11 +721,34 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openCreateTypicalsDialog() {
-    const selectedItems = this.cloneSelectedRows();
+    const selectedItems = this.getSelectedItems();
+
     this.selectedItemsSignalService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
+  }
+
+  getSelectedItems() {
+    const selectedRows = this.cloneSelectedRows();
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const dataSource = gridInstance.getDataSource();
+    const items = dataSource.items();
+
+    const validAnnotationGroupIds = selectedRows
+      .filter((item) => item.annotationGroupId)
+      .map((item) => item.annotationGroupId);
+
+    const selectedItems =
+      validAnnotationGroupIds.length > 0
+        ? items.filter(
+            (item) =>
+              validAnnotationGroupIds.includes(item.annotationGroupId) ||
+              selectedRows.some((selectedItem) => selectedItem.id === item.id)
+          )
+        : selectedRows;
+
+    return selectedItems;
   }
 
   //Prevent the user from editing the typicals cells
