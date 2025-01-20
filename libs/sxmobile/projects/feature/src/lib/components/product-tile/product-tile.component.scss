@@ -4,6 +4,10 @@
   @media screen and (max-width: 767px) and (orientation: portrait) {
     width: 100%;
   }
+
+  &.list-view {
+    width: 100%;
+  }
 }
 
 .item {
@@ -110,6 +114,7 @@
         height: 108px;
         padding: 8px;
         flex: 1;
+        max-width: 100%;
 
         .card-image-wrapper {
           align-items: center;
@@ -140,6 +145,8 @@
             line-height: 24px;
             letter-spacing: 0.15px;
             margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
 
           .card-manufacturer,

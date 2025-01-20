@@ -30,6 +30,8 @@
     "error": {
         "error": "{{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorWithMeasurementUnit": "{{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}.",
+        "errorRequired": "Er is een nummer vereist.",
+        "errorNotInteger": "Het getal moet een geheel getal zijn.",
         "errorInteger": "{{propertyName}} moet een geheel getal zijn, zodanig dat {{min}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}}.",
         "errorIntegerWithMeasurementUnit": "{{propertyName}} moet een geheel getal zijn, zodanig dat {{min}} {{measurementUnit}} {{minComparison}} {{propertyName}} {{maxComparison}} {{max}} {{measurementUnit}}."
     },

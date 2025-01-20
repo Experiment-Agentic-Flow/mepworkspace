@@ -134,20 +134,18 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
     if (changes.selectedProducts) {
       const selectedProducts = changes.selectedProducts;
-      if (selectedProducts.currentValue !== selectedProducts.previousValue && !selectedProducts.currentValue.length) {
-        this.resetAllSelectedItems();
+      this.enhancedItems = this.enhancedItems.map((item) => {
+        const shouldSelect = selectedProducts.currentValue.some((product: Product) => product.id === item.id);
+        return {
+          ...item,
+          selected: shouldSelect,
+        };
+      });
+      if (
+        selectedProducts.currentValue !== selectedProducts.previousValue &&
+        (selectedProducts.currentValue.length === this.items.length || !selectedProducts.currentValue.length)
+      ) {
         this.initGrid();
-      } else {
-        this.enhancedItems = this.enhancedItems.map((item) => {
-          const shouldSelect = selectedProducts.currentValue.some((product: Product) => product.id === item.id);
-          return {
-            ...item,
-            selected: shouldSelect,
-          };
-        });
-        if (selectedProducts.currentValue.length === this.enhancedItems.length) {
-          this.initGrid();
-        }
       }
     }
   }
@@ -221,16 +219,15 @@ export class ProductsViewComponent implements OnInit, OnChanges {
   }
 
   recalculateGridIndex(previousValue: number): void {
-    if (this.columns === GRID_COLUMN_COUNT_FOUR && this.endIndex < this.config.rows * this.columns) {
-      this.endIndex = this.config.rows * this.columns;
+    if (this.items.length <= this.config.rows * this.columns) {
+      this.startIndex = 0;
+    } else {
+      const rowIndex = Math.ceil((this.startIndex + 1) / this.columns);
+      if (previousValue === 1) {
+        this.startIndex = (rowIndex - 1) * this.config.rows;
+      }
     }
-    if (
-      this.columns === GRID_COLUMN_COUNT_THREE &&
-      previousValue === GRID_COLUMN_COUNT_FOUR &&
-      this.endIndex <= this.config.rows * GRID_COLUMN_COUNT_FOUR
-    ) {
-      this.endIndex = this.config.rows * this.columns;
-    }
+    this.endIndex = this.startIndex + this.config.rows * this.columns;
   }
 
   recalculateGridPositions(): void {
@@ -264,13 +261,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
   productSelectRemoved(productId: number): void {
     this.searchFacade.removeSelectedProductsWithFiles([productId]);
-  }
-
-  resetAllSelectedItems(): void {
-    this.enhancedItems = this.enhancedItems.map((item) => ({
-      ...item,
-      selected: false,
-    }));
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {
@@ -356,5 +346,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.searchFacade.clearSelectedProductsWithFiles();
   }
 }

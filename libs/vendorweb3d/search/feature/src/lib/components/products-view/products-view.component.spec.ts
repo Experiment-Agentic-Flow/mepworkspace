@@ -88,6 +88,7 @@ const mockLicenseFacade = {
 const searchFacadeStub = {
   selectProductsWithFiles: jest.fn(),
   removeSelectedProductsWithFiles: jest.fn(),
+  clearSelectedProductsWithFiles: jest.fn()
 };
 
 const mockPopupService = {
@@ -270,7 +271,6 @@ describe('ProductsViewComponent', () => {
         },
       };
 
-      jest.spyOn(component, 'resetAllSelectedItems');
       jest.spyOn(component, 'initGrid');
 
       component.ngOnChanges(changes);
@@ -278,7 +278,6 @@ describe('ProductsViewComponent', () => {
       expect(component.enhancedItems[0].selected).toBe(false);
       expect(component.enhancedItems[1].selected).toBe(true);
 
-      expect(component.resetAllSelectedItems).not.toHaveBeenCalled();
       expect(component.initGrid).toHaveBeenCalled();
     });
 
@@ -321,12 +320,10 @@ describe('ProductsViewComponent', () => {
         },
       };
 
-      jest.spyOn(component, 'resetAllSelectedItems');
       jest.spyOn(component, 'initGrid');
 
       component.ngOnChanges(changes);
 
-      expect(component.resetAllSelectedItems).toHaveBeenCalled();
       expect(component.initGrid).toHaveBeenCalled();
 
       expect(component.enhancedItems[0].selected).toBe(false);
@@ -451,23 +448,6 @@ describe('ProductsViewComponent', () => {
     component.recalculateGridIndex(LIST_COLUMN_COUNT);
 
     expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_FOUR);
-  });
-
-  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_THREE and previous value GRID_COLUMN_COUNT_FOUR  and endIndex less then rows with column', () => {
-    const changes: SimpleChanges = {
-      ...mockedChanges,
-      columns: {
-        currentValue: GRID_COLUMN_COUNT_THREE,
-        previousValue: GRID_COLUMN_COUNT_FOUR,
-        firstChange: false,
-        isFirstChange: () => false,
-      },
-    };
-
-    component.endIndex = SMALL_END_INDEX_MOCK;
-    component.ngOnChanges(changes);
-    component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
-    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
   });
 
   it('should scroll correctly for GRID_COLUMN_COUNT_FOUR', () => {

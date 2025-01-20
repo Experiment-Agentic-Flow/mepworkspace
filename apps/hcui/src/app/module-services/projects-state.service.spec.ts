@@ -57,7 +57,7 @@ describe('ProjectsFeatureStateService', () => {
     it('Should call estimatesFacade.clearSelectedEstimate', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
-      const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
+      const clearEstimateSpy = jest.spyOn(estimatesFacade, 'clearSelectedEstimate');
       const subject = TestBed.inject(ProjectsFeatureStateService);
 
       subject.clearSelectedEstimate();

@@ -29,5 +29,5 @@
       "style": "scss"
     }
   },
-  "tags": ["scope:shared", "type:ui"]
+  "tags": ["scope:estimating", "type:ui"]
 }

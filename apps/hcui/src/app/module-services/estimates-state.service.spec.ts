@@ -87,7 +87,7 @@ describe('EstimatesStateService', () => {
   it('should select project', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(projectsFacade, 'selectProject');
+    jest.spyOn(projectsFacade, 'selectProject');
 
     stateService.setProjectId('test');
 
@@ -98,7 +98,7 @@ describe('EstimatesStateService', () => {
     it('should call getRegionalWbsReferenceData', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       const region = 'UK';
-      spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of(region));
+      jest.spyOn(appSettingsFacade, 'region$', 'get').mockReturnValue(of(region));
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const treeName = 'WorkBreakdown';
       const wbsReferenceDataTree: WbsReferenceData[] = [
@@ -123,7 +123,7 @@ describe('EstimatesStateService', () => {
           treeName: treeName,
         },
       ];
-      const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(
+      const spyOnGetRegionalWbsReferenceData = jest.spyOn(wbsFacade, 'getRegionalWbsReferenceData').mockReturnValue(
         of(wbsReferenceDataTree)
       );
       const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
@@ -151,7 +151,7 @@ describe('EstimatesStateService', () => {
       name: 'project name',
     };
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacade, 'selectedProject$').and.returnValue(of(projectResponse));
+    jest.spyOn(projectsFacade, 'selectedProject$','get').mockReturnValue(of(projectResponse));
 
     const stateService = TestBed.inject(EstimatesStateService);
 
@@ -164,7 +164,7 @@ describe('EstimatesStateService', () => {
   it('should set userId', () => {
     const userId: string = 'userId';
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(userId));
+    jest.spyOn(mepAuthenticateFacade, 'userId$','get').mockReturnValue(of(userId));
 
     const stateService = TestBed.inject(EstimatesStateService);
 
@@ -177,7 +177,7 @@ describe('EstimatesStateService', () => {
   it('should set trimbleConnectLicenseId', () => {
     const trimbleConnectLicenseId: string = 'trimbleConnectLicenseId1';
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacade, 'connectLicenseId$').and.returnValue(of(trimbleConnectLicenseId));
+    jest.spyOn(projectsFacade, 'connectLicenseId$','get').mockReturnValue(of(trimbleConnectLicenseId));
 
     const stateService = TestBed.inject(EstimatesStateService);
 
@@ -190,7 +190,7 @@ describe('EstimatesStateService', () => {
   it('should load customer projects', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(projectsFacade, 'loadCustomerProjects');
+    jest.spyOn(projectsFacade, 'loadCustomerProjects');
 
     stateService.loadCustomerProjects();
 
@@ -200,7 +200,7 @@ describe('EstimatesStateService', () => {
   it('should set customerForest$ with the object returned from customerForestId$ selector', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
     const expectedCustomerForest = 'customerForest1';
-    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(expectedCustomerForest));
+    jest.spyOn(wbsFacade, 'customerForestId$','get').mockReturnValue(of(expectedCustomerForest));
 
     const subject = TestBed.inject(EstimatesStateService);
     const result = [];

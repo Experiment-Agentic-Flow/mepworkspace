@@ -89,7 +89,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   unsubscribe$ = new Subject<void>();
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
-  isTypicalsEnabled: boolean;
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_Typicals
+  );
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
@@ -137,10 +139,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi
   ) {
-    this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isTypicalsEnabled = enabled;
-    });
-
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
@@ -189,7 +187,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
     };
 
-    if (this.isTypicalsEnabled || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnabled()) {
+    if (this.isTypicalsEnabled() || this.isMultipleDeleteEnabled() || this.isMultipleDuplicateInAuditTrailEnabled()) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
@@ -266,7 +264,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
             if (
-              (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+              (this.isTypicalsEnabled() && !this.hasGraphicalTakeoff) ||
               (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled())
             ) {
               if (rows.length !== 1 || !rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
@@ -313,7 +311,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         visible:
-          (this.isTypicalsEnabled && !this.hasGraphicalTakeoff) ||
+          (this.isTypicalsEnabled() && !this.hasGraphicalTakeoff) ||
           (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled()),
       },
       {
@@ -419,12 +417,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowDuplicate = this.allowDuplicate(rows);
             switch (allowDuplicate) {
-              case 'NoRowSelected':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+              case 'DissableDuplicateButton':
+                return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
               case 'ValidSelectionForDuplicate':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');                
+                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltip');
             }
           })
         ),
@@ -471,13 +469,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private allowDuplicate(
     rows: EstimateLineItem[]
-  ): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
     if (rows.length === 0) {
-      return 'NoRowSelected';
+      return 'DissableDuplicateButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
       return 'InvalidSelectionForDuplicate';
+    }
+
+    if ((rows.length > 1) && !this.isMultipleDuplicateInAuditTrailEnabled()) {
+      return 'DissableDuplicateButton';
     }
 
     return 'ValidSelectionForDuplicate';
@@ -593,7 +595,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     runInInjectionContext(this.injector, () => {
       effect(() => {
         const selectedItems = this.selectedItemsSignalService.getSelectedItems();
-        if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled) {
+        if (this.mepGrid?.dxGrid?.instance && this.isTypicalsEnabled()) {
           const idsToSelect = selectedItems.map((item) => item.id);
           const selectedRowsData = this.mepGrid.dxGrid.instance.getSelectedRowsData();
           const typicalAlreadySelected = selectedRowsData.some((row) => row.catalog === Catalog.Typical);
