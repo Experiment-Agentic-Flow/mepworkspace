@@ -565,3 +565,11 @@ export interface DeviceCombinationEntityByLocationId {
 }
 
 export const qpRegulation = 'reg';
+
+// https://blog.logrocket.com/building-type-safe-dictionary-typescript/
+export type Dictionary<Key extends keyof any, Value> = {
+    [key in Key]: Value; // Mapped types syntax
+};
+function areAllDictionariesEmpty(dictionary: Dictionary<string, Dictionary<string, boolean>>): boolean {
+    return Object.values(dictionary).every(subDictionary => Object.keys(subDictionary).length === 0);
+}

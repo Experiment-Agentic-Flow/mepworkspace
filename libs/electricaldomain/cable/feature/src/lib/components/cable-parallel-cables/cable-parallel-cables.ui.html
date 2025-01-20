@@ -25,7 +25,7 @@
                     #noParallelCablesModel="ngModel"
                     [(ngModel)]="parallelCables.setting.noInParallel"
                     (input)="onNoParallelCableEditing(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
-                    (change)="onNoParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
+                    (change)="onNoParallelCableEditComplete(noParallelCablesModel, parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
                     />
 
                 <modus-button id="addParaCable" class="add-button" button-style="borderless"
