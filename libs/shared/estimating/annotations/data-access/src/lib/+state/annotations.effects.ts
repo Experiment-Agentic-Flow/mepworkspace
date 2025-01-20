@@ -119,7 +119,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             }
           }),
           catchError((_) => {
-            return of(AnnotationActions.deleteAnnotationGroupsByIdsError(true));
+            return of(AnnotationActions.deleteAnnotationGroupsByIdsError(action.annotationGroupIds));
           })
         );
       })
