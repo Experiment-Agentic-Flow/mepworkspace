@@ -40,6 +40,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -102,8 +103,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private sessionStorage: SessionStorageService,
+    private mepGridViewsApiService: MepGridViewsApi
   ) {
-    this.stateService.setDefaultView(this.defaultView)
+    this.mepGridViewsApiService.setDefaultView(this.defaultView)
   }
 
   ngOnInit(): void {
@@ -467,7 +469,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private currentGridState(gridState: any) {
     if (this.validGridStateUpdate()) {
       if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
-        this.stateService.setDefaultView({ ...this.defaultView, gridConfig: gridState });
+        this.mepGridViewsApiService.setDefaultView({ ...this.defaultView, gridConfig: gridState });
       }
       this.currentGridStateInfo = gridState;
       this.currentGridStateInfo.columns.forEach((col) => {

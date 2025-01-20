@@ -38,6 +38,7 @@ import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -50,6 +51,7 @@ describe('TakeoffItemGridComponent', () => {
   let getDataSourceConfigurationSpy: jest.SpyInstance;
   let mepDialogService: MepDialogService;
   let sessionStorageService: SessionStorageService;
+  let mepGridViewsApiService: MepGridViewsApi
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     selectedRowItem$: of({
@@ -98,7 +100,7 @@ describe('TakeoffItemGridComponent', () => {
     setIsGridUpdated: () => {},
     setDefaultView: jest.fn(),
     setSelectedView: jest.fn()
-  });
+  } as any);
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
     quantityTakeoffCommitted$: EMPTY,
@@ -138,6 +140,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: SessionStorageService, useValue: sessionStorageSpy },
+        { provide: MepGridViewsApi, useValue: { setDefaultView: jest.fn() } },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -1088,7 +1091,7 @@ describe('TakeoffItemGridComponent', () => {
     } as any;
 
     mepGrid.gridOptions.stateStoring.customSave(gridState);
-    expect(stateServiceStub.setDefaultView).toHaveBeenCalledWith({
+    expect(TestBed.inject(MepGridViewsApi).setDefaultView).toHaveBeenCalledWith({
       ...component.defaultView,
       gridConfig: expectedGridState
     });
