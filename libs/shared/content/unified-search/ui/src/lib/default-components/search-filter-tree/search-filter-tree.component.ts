@@ -54,7 +54,7 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
     // This functionality should be reworked and potentially moved to the panel component 
     // as a responsibility of the feature.
     // HON-30441
-    var currentNode = this.treeList.instance.getNodeByKey(expandedFilterKey);;
+    var currentNode = this.treeList.instance.getNodeByKey(expandedFilterKey);
     while (this.categorySearchLevel === 'leaf' && currentNode.hasChildren && currentNode.children?.length === 1) {
       currentNode = currentNode.children[0];
       this.expandedNodeKeys.push(currentNode.key);
@@ -67,20 +67,22 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   }
 
   onFilterCellClicked(e: Node) {
-    this.selectedRowKeys = [e.key];
-    const currentNode = this.treeList.instance.getNodeByKey(e.key);
-
-    // When clicking on a filter heading that has children we want to expand/collapse it. 
-    // This will emit a selection changed event as part of the filter row exapnded/collapsed event handlers
-    // When there are no children it is a leaf node and we just want to emit a selection change
-    if (currentNode.hasChildren) {
-      if (this.expandedNodeKeys.includes(currentNode.key)) {
-        this.treeList.instance.collapseRow(currentNode.key);
+    const selectedNode = this.treeList.instance.getNodeByKey(e.key);
+    // When clicking on a filter that has children we just want to expand/collapse it. Emitting the change in selection will be part of that corresponding event.
+    if (selectedNode.hasChildren) {
+      this.selectedRowKeys = [e.key];
+      if (this.expandedNodeKeys.includes(selectedNode.key)) {
+        this.treeList.instance.collapseRow(selectedNode.key);
       } else {
-        this.treeList.instance.expandRow(currentNode.key);
+        this.treeList.instance.expandRow(selectedNode.key);
       }
-    } else {
+    // When clicking a leaf node for the first time we want to emit a change in selected keys
+    } else if(!this.selectedRowKeys.some(selectedFilterKey => selectedFilterKey === e.key)) {
+      this.selectedRowKeys = [e.key];
       this.selectionChanged.emit([...this.expandedNodeKeys, e.key]);
+    }
+    else {
+      // When clicking a leaf node that is already selected, do nothing.
     }
   }
 

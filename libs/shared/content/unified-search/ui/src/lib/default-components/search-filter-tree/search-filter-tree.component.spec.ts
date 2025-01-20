@@ -163,14 +163,20 @@ describe('SearchFilterTreeComponent', () => {
     });
 
     it('should expand the current row on click if is currently collapsed', () => {
+      jest.spyOn(component.treeList.instance, 'getNodeByKey')
+      .mockReturnValue({ key: 'some-filter-id', hasChildren: true } as any);
+
       const expandRowSpy = jest.spyOn(component.treeList.instance, 'expandRow');
-      component.onFilterCellClicked({ key: 'child-filter-id' } as Node);
+      component.onFilterCellClicked({ key: 'some-filter-id' } as Node);
       fixture.detectChanges();
 
-      expect(expandRowSpy).toHaveBeenCalledExactlyOnceWith('child-filter-id');
+      expect(expandRowSpy).toHaveBeenCalledExactlyOnceWith('some-filter-id');
     });
 
     it('should collapse the current row on click if is currently expanded', () => {
+      jest.spyOn(component.treeList.instance, 'getNodeByKey')
+      .mockReturnValue({ key: 'parent-filter-id', hasChildren: true } as any);
+
       const collapseRowSpy = jest.spyOn(component.treeList.instance, 'collapseRow');
       component.onFilterCellClicked({ key: 'parent-filter-id' } as Node);
       fixture.detectChanges();
@@ -195,7 +201,7 @@ describe('SearchFilterTreeComponent', () => {
       expect(selectionChangedSpy).toHaveBeenCalledExactlyOnceWith(['parent-filter-id', 'child-filter-id']);
     });
 
-    it('should not add again a leaf node if we click on it more than once consecutively', () => {
+    it('should not notify a selection change when a leaf node is clicked more than once consecutively', () => {
       component.filters = [
         {
           filterKey: 'parent-filter-id',
@@ -204,10 +210,11 @@ describe('SearchFilterTreeComponent', () => {
           children: [{ filterKey: 'child-filter-id', filterHeading: 'child-heading', hasChildren: false }],
         },
       ];
-      component.expandedNodeKeys = ['parent-filter-id', 'child-filter-id'];
+      component.expandedNodeKeys = ['parent-filter-id'];
+      component.selectedRowKeys = ['child-filter-id'] // leaf node already selected
 
       const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
-      component.onFilterCellClicked({ key: 'child-filter-id' } as Node);
+      component.onFilterCellClicked({ key: 'child-filter-id' } as Node); // select leaf node again
       fixture.detectChanges();
 
       expect(selectionChangedSpy).not.toHaveBeenCalled();
@@ -297,6 +304,7 @@ describe('SearchFilterTreeComponent', () => {
     it('should auto expand single children rows', () => {
       fixture = TestBed.createComponent(SearchFilterTreeComponent);
       component = fixture.componentInstance;
+      component.categorySearchLevel = 'leaf'
       component.treeList = <any>{
         instance: <any>{
           getNodeByKey(key: any) {

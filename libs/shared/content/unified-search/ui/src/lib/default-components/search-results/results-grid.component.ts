@@ -131,7 +131,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
                 })
               )
               .subscribe({
-                next: (result) => resolve(result),
+                next: (result) => { resolve(result) },
                 error: () => reject(),
               });
           })
@@ -206,7 +206,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.setPagedSearchResults(results, 1, results.length);
   }
 
-  setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
+  async setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
     if (results.length > 0) {
       this.emitComponentBusy(true);
     }
@@ -215,7 +215,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
 
     // Need to clear the current page index when receiving data for first page and we are not currently on the first page
-    // e.g. a new search was performed or search was cleared
+    // e.g. a new search was performed
     if (pageNumber === 1 && this.gridDataSource.pageIndex() >= 1) {
       this.gridDataSource.pageIndex(0);
     }
@@ -226,7 +226,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
-      this.gridDataSource.reload();
+      await this.gridDataSource.reload();
     }
   }
 
