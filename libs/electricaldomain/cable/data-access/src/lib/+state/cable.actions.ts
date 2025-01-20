@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { createAction, createActionGroup, props } from '@ngrx/store';
 import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
 import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
@@ -91,3 +91,14 @@ export const setSheathedCpc = createAction('[Set Sheathed Cpc]', props<{sheathed
 export const setEarthCpc = createAction('[Set Earth Cpc]', props<{earthCpc: GenericCpcConductor}>());
 export const setMetallicTrunkingCpc = createAction('[Set Metallic Trunking Cpc]', props<{metallicTrunkingCpc: GenericCpcConductor}>());
 export const setMetallicConduitCpc = createAction('[Set Metallic Conduit Cpc]', props<{metallicConduitCpc: GenericCpcConductor}>());
+
+// =======================================================================================================================================
+
+export const ParallelCablesActions = createActionGroup({
+    source: 'CableParallelCablesUi',
+    events: {
+        'noParallelCables Valid': props<{ controlName: string }>(),
+        'noParallelCables Invalid': props<{ controlName: string }>(),
+    }
+
+});

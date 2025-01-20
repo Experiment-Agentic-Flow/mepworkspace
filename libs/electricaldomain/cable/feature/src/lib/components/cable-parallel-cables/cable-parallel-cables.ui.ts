@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
+import { FormsModule, NgForm, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -64,12 +64,21 @@ export class CableParallelCablesUi {
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
   }
 
-  onNoParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions): void {
+  onNoParallelCableEditComplete(noParallelCablesModel: NgModel, noParaCables: number | null, opts: NumberOptions): void {
  
     const isNoParaCablesValid = this.checkParallelCableValid(noParaCables, opts);
  
     if((noParaCables !== null) && isNoParaCablesValid){
       this.cableFacade.updateParallelCable(noParaCables);
+    }
+
+    console.log("noParallelCablesModel:", noParallelCablesModel);
+
+    if (isNoParaCablesValid) {
+      this.cableFacade.removeValidationError(noParallelCablesModel.name);
+    }
+    else {
+      this.cableFacade.addValidationError(noParallelCablesModel.name);
     }
   
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
