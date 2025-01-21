@@ -11,9 +11,10 @@
   </div>
 
   <ng-container *ngIf="displaySearchInput">
-    <div class="search" [@fadeInOut]>
+    <div class="search" @showSearchAnimation >
       <img src="/assets/images/search.svg" alt="search" />
       <input placeholder="Quick search products & materials" />
     </div>
   </ng-container>
 </div>
+
