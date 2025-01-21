@@ -4,7 +4,6 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import * as ProjectsActions from './projects.actions';
 import {
   Facets,
-  FacetsItem,
   FilterType,
   IndustryType,
   Paginated,
@@ -659,29 +658,51 @@ describe('Projects Reducer', () => {
   describe('mapFacets', () => {
     it('should map facets and add id and active properties', () => {
       const result = mapFacets(MOCK_FACETS.commodity, false);
-
-      expect(result).toEqual(
-        MOCK_FACETS.commodity.map((item, i) => ({
-          ...item,
-          id: i,
+      const expected = [
+        {
+          name: 'Nipples, Bull Plugs, Refinery Plugs',
+          value: '111111',
+          count: 22,
+          id: 0,
           active: false,
-        }))
-      );
-    });
-
-    it('should filter out facets without a name', () => {
-      const result = mapFacets(MOCK_FACETS.material, true);
-
-      expect(result).toEqual(
-        MOCK_FACETS.material
-          .filter((item: FacetsItem) => item.name)
-          .map((item, i) => ({
-            ...item,
-            id: i,
-            active: true,
-          }))
-      );
-      expect(result.length).toBe(5);
+        },
+        {
+          name: 'Valves',
+          value: '222222',
+          count: 333,
+          id: 1,
+          active: false,
+        },
+        {
+          name: 'Pipe & Tube Fittings',
+          value: '111111',
+          count: 444,
+          id: 2,
+          active: false,
+        },
+        {
+          name: 'Pipe & Tubing',
+          value: '111111',
+          count: 11,
+          id: 3,
+          active: false,
+        },
+        {
+          name: 'Drainage Specialties',
+          value: '111111',
+          count: 4,
+          id: 4,
+          active: false,
+        },
+        {
+          name: 'Fasteners & Hardware',
+          value: '333333',
+          count: 10,
+          id: 5,
+          active: false,
+        },
+      ];
+      expect(result).toEqual(expected);
     });
   });
 

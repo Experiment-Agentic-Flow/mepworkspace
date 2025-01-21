@@ -1,10 +1,10 @@
-<div
-  class="item"
-  [style.height.px]="itemHeight + margin"
-  [style.transform]="'translateY(' + item.offsetTop + 'px)'"
-  [style.left.px]="item.offsetLeft"
-  [style.position]="position"
-  (click)="handleProductClick(item)"
+<div class="item"
+     [style.width.px]="itemWidth"
+     [style.height.px]="itemHeight + margin"
+     [style.transform]="'translateY(' + item.offsetTop + 'px)'"
+     [style.left.px]="item.offsetLeft"
+     [style.position]="position"
+     (click)="handleProductClick(item)"
 >
   <div class="inner-container" [style.height.px]="itemHeight" [ngClass]="{ selected: isChecked || item.data.selected }">
     <div class="product-main-data">
