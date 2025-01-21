@@ -253,12 +253,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         if (this.estimateLineItemIds.includes(item.id)) {
           filteredItems.push(item);
         } else if (item.annotationGroupId) {
-          annotationGroupIdsToDelete.push(item.annotationGroupId);
+          annotationGroupIdsToDelete.push(item.id);
         }
       });
   
       this.editTypicalRequest.items = filteredItems;
-      annotationGroupIdsToDelete = Array.from(new Set(annotationGroupIdsToDelete));
     }
   
     this.typicalsFacade.editTypical(this.editTypicalRequest, annotationGroupIdsToDelete);

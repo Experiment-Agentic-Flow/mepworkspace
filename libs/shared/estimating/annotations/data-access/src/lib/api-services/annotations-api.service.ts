@@ -34,12 +34,12 @@ export class AnnotationsApiService implements AnnotationsApi {
   );   
   
   readonly isAnnotationGroupsDeleted$ = this.actions$.pipe(
-    ofType(AnnotationActions.deleteAnnotationGroupsByIdsSuccess),
+    ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsSuccess),
     map(() => true)
   );
 
   readonly isAnnotationGroupsError$ = this.actions$.pipe(
-    ofType(AnnotationActions.deleteAnnotationGroupsByIdsError),
+    ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsError),
     map(() => true)
   );
 
