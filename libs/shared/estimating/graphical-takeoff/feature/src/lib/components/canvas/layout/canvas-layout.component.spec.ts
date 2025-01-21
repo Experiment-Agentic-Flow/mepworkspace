@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -6,6 +8,7 @@ import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.compon
 
 describe('CanvasLayoutComponent', () => {
   let localStorageService: LocalStorageService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     const localStoreMock: Record<string, any> = {};
@@ -14,13 +17,15 @@ describe('CanvasLayoutComponent', () => {
       set: jest.fn().mockImplementation((key: string, value: any) => (localStoreMock[key] = value)),
     });
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isInAppMeasurementSummaryEnabled: signal(true),
+    });
+
     TestBed.configureTestingModule({
       declarations: [CanvasLayoutComponent, MockComponent(SplitComponent), MockDirective(SplitAreaDirective)],
       providers: [
-        {
-          provide: LocalStorageService,
-          useValue: localStorageService,
-        },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     });
   });
@@ -79,35 +84,17 @@ describe('CanvasLayoutComponent', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    beforeEach(() => {
-      jest.useFakeTimers();
-    });
+  describe('displayMeasurementSummaryPanel', () => {
+    [true, false].forEach((isInAppMeasurementSummaryFF) => {
+      it(`should be set to ${isInAppMeasurementSummaryFF} if feature flag is ${isInAppMeasurementSummaryFF ? 'enable' : 'disabled'}`, () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'isInAppMeasurementSummaryEnabled')
+          .mockReturnValue(isInAppMeasurementSummaryFF);
 
-    afterEach(() => {
-      jest.useRealTimers();
-    });
+        createComponent();
 
-    it('should set hasContentBottomCanvasPanelContainer to true if there are children', async () => {
-      createComponent();
-      component.bottomCanvasPanelContainer = { nativeElement: { children: [{}] } } as any;
-
-      component.ngAfterViewInit();
-
-      await jest.runAllTimersAsync();
-
-      expect(component.hasContentBottomCanvasPanelContainer).toBe(true);
-    });
-
-    it('should set hasContentBottomCanvasPanelContainer to false if there are no children', async () => {
-      createComponent();
-      component.bottomCanvasPanelContainer = { nativeElement: { children: [] } } as any;
-
-      component.ngAfterViewInit();
-
-      await jest.runAllTimersAsync();
-
-      expect(component.hasContentBottomCanvasPanelContainer).toBe(false);
+        expect(component.displayMeasurementSummaryPanel).toBe(isInAppMeasurementSummaryFF);
+      });
     });
   });
 });

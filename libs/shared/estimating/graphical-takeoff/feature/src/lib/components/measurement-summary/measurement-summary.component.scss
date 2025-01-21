@@ -3,6 +3,7 @@
 #measurement-summary-container {
   background-color: white;
   height: 100%;
+  overflow: hidden;
 
   #header-container {
     display: flex;
