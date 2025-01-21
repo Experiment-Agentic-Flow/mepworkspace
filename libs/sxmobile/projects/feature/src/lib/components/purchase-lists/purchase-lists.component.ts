@@ -1,9 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '../../assets/constants/project.constants';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, Observable, skip, Subject, takeUntil } from 'rxjs';
-import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { combineLatest, debounceTime, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
+import { PresetList, PurchaseList, PurchaseListItemType } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 
@@ -14,35 +13,23 @@ import { Router } from '@angular/router';
 })
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  breadCrumbs$: Observable<Breadcrumb[]>;
   showSpinner: boolean = true;
   presetLists: PresetList[] = [];
   purchaseLists: PurchaseList[] = [];
   selectedProject: ProcurementProject;
-
+  displaySearchInput: boolean = true;
+  @ViewChild('purchaseListContainer', { static: true }) purchaseListContainer: ElementRef;
+  protected readonly PurchaseListItemType = PurchaseListItemType;
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private router: Router
   ) {}
 
   ngOnInit() {
-    this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
-    this.projectsFacade.setProjectBreadcrumbs([
-      {
-        id: 'projects',
-        name: 'Projects',
-        path: Urls.projects,
-      },
-      {
-        id: 'projectName',
-        name: this.selectedProject?.projectName,
-        path: `${Urls.projects}/${this.selectedProject?.id}`,
-      },
-    ]);
-
     this.handleProjectChange();
     this.getListsInfo();
     this.listsErrorsHandler();
+    this.onContainerScroll();
   }
 
   handleProjectChange() {
@@ -107,6 +94,19 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.projectsFacade.clearAllFilters();
     this.projectsFacade.setSelectedList(list);
     this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${list.id}`]);
+  }
+
+  onContainerScroll(): void {
+    fromEvent(this.purchaseListContainer.nativeElement, 'scroll')
+      .pipe(
+        debounceTime(10),
+        tap((event: Event) => {
+          const scrollTop = (event.target as HTMLElement).scrollTop;
+          this.displaySearchInput = scrollTop === 0;
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe();
   }
 
   ngOnDestroy(): void {

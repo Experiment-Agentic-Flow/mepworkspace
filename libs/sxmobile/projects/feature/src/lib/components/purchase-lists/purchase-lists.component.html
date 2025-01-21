@@ -1,22 +1,27 @@
 <div class="project-details-container" [mepSpinner]="showSpinner"
      mepSpinnerSize="large">
   <ng-container *ngIf="!showSpinner">
-    <div class="breadcrumbs-container">
-      <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
-                      maxItemsShown="2"></mep-breadcrumb>
-    </div>
-    <mep-project-details [project]="selectedProject"></mep-project-details>
+    <mep-project-details [project]="selectedProject" [displaySearchInput]="displaySearchInput"></mep-project-details>
   </ng-container>
 </div>
 
-<div class="purchase-list-container">
+<div class="purchase-list-container" #purchaseListContainer>
   <ng-container *ngIf="purchaseLists?.length && !showSpinner">
     <h4 class="list-title">Purchase lists</h4>
-    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list" (click)="handleListItemClick(list)"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of purchaseLists"
+                            [item]="list"
+                            [type]="PurchaseListItemType.Purchase"
+                            (click)="handleListItemClick(list)"
+    ></mep-purchase-list-item>
   </ng-container>
   <ng-container *ngIf="presetLists?.length && !showSpinner">
     <h4 class="list-title">Trimble Preset Lists</h4>
-    <mep-purchase-list-item *ngFor="let list of presetLists" [item]="list" [isPresetList]="true" (click)="handleListItemClick(list)"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of presetLists"
+                            [item]="list"
+                            [isPresetList]="true"
+                            [type]="PurchaseListItemType.Preset"
+                            (click)="handleListItemClick(list)"
+    ></mep-purchase-list-item>
   </ng-container>
   <ng-container *ngIf="!purchaseLists?.length && !showSpinner">
     <div class="no-data-text text-center">
