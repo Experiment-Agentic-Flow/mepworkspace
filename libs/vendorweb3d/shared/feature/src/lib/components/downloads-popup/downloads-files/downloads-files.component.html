@@ -8,7 +8,7 @@
       keyExpr="id"
       [paging]="{ pageSize: 10 }"
       [showBorders]="false"
-      (onOptionChanged)="clearProductFilesImageLoadStateMap()"
+      (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
     >
       <dxi-column
         [allowEditing]="false"
