@@ -1,74 +1,82 @@
 <div class="search-container">
   <div [mepSpinner]="areProductsLoading || (areProductDetailsLoading$ | async)" mepSpinnerSize="large"></div>
-  <mep-general-page-header>
-    <mep-search-bar
-      [searchQuery]="searchKey"
-      [placeHolder]="defaultSearchPlaceholder"
-      (startSearch)="startSearchProcess($event)"
-    >
-    </mep-search-bar>
-  </mep-general-page-header>
+  <div #pageHeader>
+    <mep-general-page-header>
+      <mep-search-bar
+        [searchQuery]="searchKey"
+        [placeHolder]="defaultSearchPlaceholder"
+        (startSearch)="startSearchProcess($event)"
+      >
+      </mep-search-bar>
+    </mep-general-page-header>
+  </div>
   <div class="search-view-container">
-    <div *ngIf="toggleTreeView" class="tree-container">
-      <mep-tree-view></mep-tree-view>
+    <div #treeContainer>
+      <div *ngIf="toggleTreeView" class="tree-container">
+        <mep-tree-view></mep-tree-view>
+      </div>
     </div>
-    <div class="categories-container">
-      <div class="toolbar-container">
+    <div class="categories-container" [ngClass]="{ 'opened-tree-view' : toggleTreeView }">
+      <div class="toolbar-container" #toolbarContainer>
         <mep-toolbar></mep-toolbar>
       </div>
       <div>
-        <div class="page-title">
-          <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
+        <div #contentHeader>
+          <div class="page-title">
+            <ng-container *ngIf="searchKey && !areProductsLoading"> Search Results for "{{ searchKey }}" </ng-container>
 
-          <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
-        </div>
-        <mep-filters [width]="containerWidth" *ngIf="items.length || !areProductsLoading"></mep-filters>
-        <div class="no-results" *ngIf="!items.length && !areProductsLoading">
-          <mep-no-results></mep-no-results>
-        </div>
+            <ng-container *ngIf="!searchKey && !areProductsLoading"> All Products </ng-container>
+          </div>
 
-        <div class="result-and-view-controls" [style.width.px]="containerWidth">
-          <ng-container *ngIf="items.length && !areProductsLoading">
-            <div class="multi-download-container">
-              <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
-                <mep-multi-select-checkbox
-                  class="check-box-container"
-                  [isChecked]="isAllItemsSelected"
-                  (checkboxChanged)="handleCheckboxClick($event)"
-                ></mep-multi-select-checkbox>
-              </ng-container>
+          <mep-filters [width]="containerWidth" *ngIf="items.length || !areProductsLoading"></mep-filters>
 
-              <ng-container *ngIf="!selectedProducts.length">
-                <p class="total-result-count">{{ totalResultCount }} results</p>
-              </ng-container>
+          <div class="no-results" *ngIf="!items.length && !areProductsLoading">
+            <mep-no-results></mep-no-results>
+          </div>
 
-              <ng-container *ngIf="selectedProducts.length">
-                <mep-multi-download-toolbar
-                  [selectedProducts]="selectedProducts"
-                  [totalResultCount]="totalResultCount"
-                ></mep-multi-download-toolbar>
-              </ng-container>
-            </div>
+          <div class="result-and-view-controls" [style.width.px]="containerWidth">
+            <ng-container *ngIf="items.length && !areProductsLoading">
+              <div class="multi-download-container">
+                <ng-container *ngIf="hasSelectedSchedule && hasExtendedAccess">
+                  <mep-multi-select-checkbox
+                    class="check-box-container"
+                    [isChecked]="isAllItemsSelected"
+                    (checkboxChanged)="handleCheckboxClick($event)"
+                  ></mep-multi-select-checkbox>
+                </ng-container>
 
-            <div class="view-toggle-container">
-              <div
-                class="card-view"
-                [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
-                (click)="toggleProductsView(productsViewTypes.GridView)"
-              >
-                <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
+                <ng-container *ngIf="!selectedProducts.length">
+                  <p class="total-result-count">{{ totalResultCount }} results</p>
+                </ng-container>
+
+                <ng-container *ngIf="selectedProducts.length">
+                  <mep-multi-download-toolbar
+                    [selectedProducts]="selectedProducts"
+                    [totalResultCount]="totalResultCount"
+                  ></mep-multi-download-toolbar>
+                </ng-container>
               </div>
-              <div
-                class="list-view"
-                [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
-                (click)="toggleProductsView(productsViewTypes.ListView)"
-              >
-                <img [src]="'/assets/images/icons/list-view-icon.svg'" />
+
+              <div class="view-toggle-container">
+                <div
+                  class="card-view"
+                  [ngClass]="{ selected: productsViewType === productsViewTypes.GridView }"
+                  (click)="toggleProductsView(productsViewTypes.GridView)"
+                >
+                  <img [src]="'/assets/images/icons/grid-view-icon.svg'" />
+                </div>
+                <div
+                  class="list-view"
+                  [ngClass]="{ selected: productsViewType === productsViewTypes.ListView }"
+                  (click)="toggleProductsView(productsViewTypes.ListView)"
+                >
+                  <img [src]="'/assets/images/icons/list-view-icon.svg'" />
+                </div>
               </div>
-            </div>
-          </ng-container>
+            </ng-container>
+          </div>
         </div>
-        <mep-products-view
+        <mep-products-view *ngIf="this.items.length"
           [items]="items"
           [productsViewType]="productsViewType"
           [columns]="columnsCount"
@@ -77,6 +85,9 @@
           [issetPages]="issetPages"
           [transformedFilters]="transformedFilters"
           [selectedProducts]="selectedProducts"
+          [columnGridRows]="columnGridRows"
+          [listGridRows]="listGridRows"
+          [cardWidth]="cardWidth"
           (loadProducts)="onLoadNextProducts()"
           (productClicked)="fetchAndShowProductDetails($event)"
         ></mep-products-view>
