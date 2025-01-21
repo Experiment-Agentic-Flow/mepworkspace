@@ -58,6 +58,7 @@ export class AssemblyDetailsGridColumnDefinition {
     allowFiltering: false,
     minWidth: 130,
     width: '40%',
+    allowHiding: false,
   });
 
   size = createColumnOptions({
@@ -94,6 +95,7 @@ export class AssemblyDetailsGridColumnDefinition {
       newData.calculationBase = value;
       this.updateSanitizedProps(newData, rowData, 'calculationBase');
     },
+    allowHiding: false,
   });
 
   get frequency(): MEPColumnOptions {
@@ -124,6 +126,7 @@ export class AssemblyDetailsGridColumnDefinition {
         newData[Constants.FREQUENCY] = value;
         this.updateSanitizedProps(newData, rowData, Constants.FREQUENCY);
       },
+      allowHiding: false,
     });
   }
 
@@ -146,6 +149,7 @@ export class AssemblyDetailsGridColumnDefinition {
         newData[Constants.QUANTITY] = value;
         this.updateSanitizedProps(newData, rowData, Constants.QUANTITY);
       },
+      allowHiding: false,
     });
   }
 
