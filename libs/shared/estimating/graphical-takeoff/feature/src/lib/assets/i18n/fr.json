@@ -41,5 +41,8 @@
   },
   "saveOverlayModal": {
     "title": "Superpositions enregistrées"
+  },
+  "measurementSummary": {
+    "title": "Aperçu des mesures"
   }
 }
