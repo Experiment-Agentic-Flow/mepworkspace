@@ -60,7 +60,7 @@ describe('AssemblyDetailsGridConfig', () => {
       providers: [
         AssemblyDetailsGridConfig,
         { provide: AssemblyDetailsGridColumnDefinition, useFactory: () => assemblyDetailsGridColumnDefinitionStub },
-        { provide: RegionService, useFactory: () => regionService },
+        { provide: RegionService, useValue: regionService },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
       ],
     });
@@ -96,6 +96,7 @@ describe('AssemblyDetailsGridConfig', () => {
 
     jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
     jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
     const gridConfig = TestBed.inject(AssemblyDetailsGridConfig);
     expect(regionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith(testCase.region);
     expect(gridConfig.getGridOptions().currencySymbol).toEqual(testCase.expected);
