@@ -1,6 +1,5 @@
 import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } from '@angular/core';
 
-
 @Directive({
   // tslint:disable-next-line: directive-selector
   selector: '[mepBusy]'
