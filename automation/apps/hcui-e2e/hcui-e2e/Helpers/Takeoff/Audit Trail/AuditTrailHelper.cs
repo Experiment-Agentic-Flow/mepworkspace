@@ -109,7 +109,8 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForDeleteIconToBeClickableAndVisible();
       _auditTrailPage.ClickOnDeleteIcon();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
@@ -205,7 +206,7 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       for (int index = 0; index < auditTrailDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index],index);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, auditTrailDataList[index], index);
       }
     }
 
