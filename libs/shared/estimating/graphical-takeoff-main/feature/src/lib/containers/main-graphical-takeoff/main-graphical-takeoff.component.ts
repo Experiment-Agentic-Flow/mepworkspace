@@ -407,7 +407,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.sharedGraphicalTakeoffFacade.displayCanvasTooltip$.pipe(takeUntilDestroyed()).subscribe((tooltipInfo) => {
+    effect(() => {
+      const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
   }

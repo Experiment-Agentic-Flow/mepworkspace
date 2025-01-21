@@ -1611,10 +1611,10 @@ describe('SharedGraphicalTakeoffFacade', () => {
   });
 
   describe('displayCanvasTooltip()', () => {
-    it('should dispatch action displayCanvasTooltip', () => {
-      const store = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(store, 'dispatch');
+    it('should set canvasTooltip', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      expect(facade.canvasTooltip()).toBe(null);
+
       const canvasTooltip: CanvasTooltipInfo = {
         display: true,
         coords: new fabric.Point(0, 0),
@@ -1622,9 +1622,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       };
       facade.displayCanvasTooltip(canvasTooltip);
 
-      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
-        SharedGraphicalTakeoffActions.displayCanvasTooltip(canvasTooltip)
-      );
+      expect(facade.canvasTooltip()).toBe(canvasTooltip);
     });
   });
 });

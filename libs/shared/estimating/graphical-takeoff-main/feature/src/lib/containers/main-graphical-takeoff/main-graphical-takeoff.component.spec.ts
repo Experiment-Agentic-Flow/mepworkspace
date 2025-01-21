@@ -330,7 +330,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
-      displayCanvasTooltip$: EMPTY,
+      canvasTooltip: signal<CanvasTooltipInfo>(null),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -2532,8 +2532,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should display hover panel and set hoverInfo when display=true and groupType is not linkedView', fakeAsync(() => {
         drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
 
-        const displayCanvasTooltipSubject = new Subject<any>();
-        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
 
         createComponent();
 
@@ -2554,7 +2554,8 @@ describe('MainGraphicalTakeoffComponent', () => {
           multiDrawingLink,
         };
 
-        displayCanvasTooltipSubject.next(canvasTooltipInfo);
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
 
         expect(component.hoverInfo).toEqual({
           multiDrawingLink: { ...multiDrawingLink, linkDrawingName: 'drawing name' },
@@ -2562,11 +2563,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.displayHoverPanel).toBeTruthy();
       }));
 
-      it('should display hover panel and set hoverInfo when received canvasTooltipInfo with display=true and groupType is linkedView', fakeAsync(() => {
+      it('should display hover panel and set hoverInfo when display=true and groupType is linkedView', fakeAsync(() => {
         drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
-        const displayCanvasTooltipSubject = new Subject<any>();
-        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
 
         createComponent();
 
@@ -2581,7 +2582,8 @@ describe('MainGraphicalTakeoffComponent', () => {
           },
         };
 
-        displayCanvasTooltipSubject.next(canvasTooltipInfo);
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
 
         expect(component.hoverInfo).toEqual(
           expect.objectContaining({
@@ -2594,8 +2596,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.displayHoverPanel).toBeTruthy();
       }));
 
-      it('should hide hover panel and clear hoverInfo when received undefined displayCanvasTooltip', fakeAsync(() => {
-        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = of();
+      it('should hide hover panel and clear hoverInfo when canvas tooltip is null', fakeAsync(() => {
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
         createComponent();
 
         expect(component.hoverInfo).toBe(null);
