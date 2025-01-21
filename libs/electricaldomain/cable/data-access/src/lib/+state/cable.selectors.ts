@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CABLE_FEATURE_KEY, CableState } from './cable.reducer';
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Cable' feature state managed by NgRx
 export const getCableState = createFeatureSelector<CableState>(CABLE_FEATURE_KEY);
@@ -42,8 +43,41 @@ export const inGroundProperties = createSelector(getCableState, (state: CableSta
 export const thermalInsulation = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.thermalInsulation);
 export const parallelCables = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.parallelCablesSettings);
 
-export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
+
+// =======================================================================================================================================
+
+export const selectError = createSelector(
+    getCableState,
+    (state: CableState) => state.error ?? null
+);
+export const selectValidationErrors = createSelector(
+    getCableState,
+    (state: CableState) => state.validationErrors
+);
+export const selectHasValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => {
+        return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
+    }
+);
+export const selectIsCpcChecked = createSelector(
+    getCableState,
+    (state: CableState) => state.isCpcChecked
+);
+export const isApplyEnabled = createSelector(
+    isApplying,
+    selectError,
+    selectHasValidationErrors,
+    selectIsCpcChecked,
+    (isApplying, error, hasValidationErrors, isCpcChecked) => !isApplying && (error === null) && !hasValidationErrors && isCpcChecked
+);
+
+// export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
+
+
+
+// =======================================================================================================================================
 
 export const groupedNoInGroup = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.noInGroup);
 export const groupedNoInGroupOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.noInGroup);

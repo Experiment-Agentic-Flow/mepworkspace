@@ -3,11 +3,11 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
 import { ButtonStatus, Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ParallelCablesActions } from './cable.actions';
+import { GroupingActions } from './cable.actions';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
-export interface CableState extends CableEntity, ButtonStatus {
+export interface CableState extends CableEntity { //, ButtonStatus {
   projectId?: string| undefined;
   cableId?: string;
   loaded: boolean; // has the Cable list been loaded
@@ -15,6 +15,8 @@ export interface CableState extends CableEntity, ButtonStatus {
   cableEntity?: CableEntity;
   calculatedValues?: CalculatedValues;
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
+  isApplying: boolean;
+  isCpcChecked: boolean;
 }
 
 export interface CablePartialState {
@@ -24,26 +26,34 @@ export interface CablePartialState {
 export const initialCableState: CableState = {
   // set initial required properties
   loaded: false,
-  isApplyEnabled: false,
-  isApplying: false,
+  // isApplyEnabled: false,
   validationErrors: {
     Details: {},
     Connection: {},
     Grouping: {},
     Protection: {}
-  }
+  },
+  isApplying: false,
+  isCpcChecked: true
 };
 
 const reducer = createReducer(
   initialCableState,
 
-  on(CableActions.getCableOptions, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false })),
+  on(CableActions.getCableOptions,
+    (state) => ({
+      ...state,
+      loaded: false,
+      error: null,
+      isApplyEnabled: false
+     })
+  ),
   on(CableActions.getCableOptionsSuccess, (state, { projectId, cableId, cable }) => ({
     ...state,
     projectId: projectId,
     cableId: cableId,
     loaded: true,
-    isApplyEnabled: true,
+    // isApplyEnabled: true,
     cableEntity: cable,
     calculatedValues: {
       ...state.calculatedValues,
@@ -57,15 +67,20 @@ const reducer = createReducer(
     ...state,
     error,
     loaded: true,
-    isApplyEnabled: false,
+    // isApplyEnabled: false,
   })),
 
-  on(CableActions.updateCableOptions, (state) => ({ ...state, loaded: false, error: null, isApplyEnabled: false })),
+  on(CableActions.updateCableOptions, (state) => ({
+    ...state, 
+    loaded: false, 
+    error: null, 
+    // isApplyEnabled: false 
+  })),
   on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
     ...state,
     loaded: true,
     cableEntity: cable,
-    isApplyEnabled: true,
+    // isApplyEnabled: true,
     calculatedValues: {
       ...state.calculatedValues,
       calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
@@ -78,20 +93,20 @@ const reducer = createReducer(
     ...state,
     error,
     loaded: true,
-    isApplyEnabled: false,
+    // isApplyEnabled: false,
   })),
 
   on(CableActions.applyCableChanges, (state) => ({
     ...state,
     loaded: false,
     error: null,
-    isApplyEnabled: false,
+    // isApplyEnabled: false,
     isApplying: true,
   })),
   on(CableActions.applyCableChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
-    isApplyEnabled: true,
+    // isApplyEnabled: true,
     isApplying: false,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors,
@@ -100,7 +115,7 @@ const reducer = createReducer(
     ...state,
     error: error,
     loaded: true,
-    isApplyEnabled: false,
+    // isApplyEnabled: false,
     isApplying: false,
   })),
 
@@ -744,27 +759,33 @@ const reducer = createReducer(
       },
     },
   })),
-  on(CableActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
+  // on(CableActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
   on(CableActions.setApplyingStatus, (state, { isApplying }) => ({ ...state, isApplying: isApplying })),
 
-  on(ParallelCablesActions.noParallelCablesInvalid, (state: CableState, { controlName }) => ({
+// =======================================================================================================================================
+
+on(GroupingActions.groupingInvalid, (state: CableState, { validationGroup, controlName }) => ({
     ...state,
     validationErrors: {
       ...state.validationErrors,
       ['Grouping']: {
         ...state.validationErrors['Grouping'],
-        [controlName]: true,
+        [`${validationGroup}.${controlName}`]: true,
       },
     },
   })),
-  on(ParallelCablesActions.noParallelCablesValid, (state: CableState, { controlName }) => ({
+  on(GroupingActions.groupingValid, (state: CableState, { validationGroup, controlName }) => ({
     ...state,
     validationErrors: {
       ...state.validationErrors,
-      ['Grouping']: (({ [controlName]: removedKey, ...remainingDictionary }) => remainingDictionary)(state.validationErrors['Grouping']),
+      ['Grouping']: (
+        ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+      )(state.validationErrors['Grouping']),
     },
   }))
 );
+
+// =======================================================================================================================================
 
 export function cableReducer(state: CableState | undefined, action: Action) {
   return reducer(state, action);
