@@ -8,6 +8,10 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridConfig', () => {
+  const regionService = MockService(RegionService);
+  const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+    region: signal('US' as Region)
+  });
   beforeEach(() => {
     const assemblyDetailsGridColumnDefinitionStub = MockService(AssemblyDetailsGridColumnDefinition, {
       itemDescription: {
@@ -49,12 +53,7 @@ describe('AssemblyDetailsGridConfig', () => {
       totalLabor: {
         dataField: 'labor',
       }
-    })
-    const regionService = MockService(RegionService);
-    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      region: signal('US' as Region)
     });
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -91,8 +90,6 @@ describe('AssemblyDetailsGridConfig', () => {
     { region: 'CA', expected: '$' },
   ].forEach((testCase) => {
   it('should set currency symbol for gridOptions', () => {
-    const regionService = TestBed.inject(RegionService);
-    const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
 
     jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
     jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);

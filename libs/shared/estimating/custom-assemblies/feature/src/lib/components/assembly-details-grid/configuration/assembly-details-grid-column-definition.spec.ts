@@ -398,19 +398,19 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect((newData.sanitizedProps || {}).hasOwnProperty(Constants.QUANTITY)).toBeFalsy();
     });
   });
-  describe('totalLaborCalculateDisplayValue', () => {
-    it('should return the correct total labor when call totalLaborCalculateDisplayValue', () => {
+  describe('total labor column', () => {
+    it('should return the correct total labor when call calculateCellValue', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { labor: 10, quantity: 5 } as AssemblyItemUi;
-      expect(assemblyGridDefinition.calculateTotalLaborDisplayValue(item)).toBe(item.labor * item.quantity);
+      expect(assemblyGridDefinition['totalLabor'].calculateCellValue(item)).toEqual(item.labor * item.quantity);
     });
   });
 
-  describe('totalPriceCalculateDisplayValue', () => {
-    it('should return the correct total price when call totalPriceCalculateDisplayValue', () => {
+  describe('total price column ', () => {
+    it('should return the correct total price when call calculateCellValue', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { price: 10, quantity: 5 } as AssemblyItemUi;
-      expect(assemblyGridDefinition.calculateTotalPriceDisplayValue(item)).toBe(item.price * item.quantity);
+      expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toEqual(item.price * item.quantity);
 
     });
   })
