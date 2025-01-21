@@ -16,3 +16,4 @@ export * from './lib/models/filter-item-state.model';
 //enums
 export * from './lib/enums/search-load-types.enum';
 export * from './lib/enums/filter-type.enum';
+export * from './lib/enums/purchase-list-item-types.enum';

@@ -15,7 +15,7 @@ import {
   DxCheckBoxModule,
   DxDateBoxModule,
   DxScrollViewModule,
-  DxSelectBoxModule,
+  DxSelectBoxModule, DxTextBoxModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
@@ -99,6 +99,7 @@ export const projectRoutes: Route[] = [
     DxDateBoxModule,
     SxmobileSharedFeatureModule,
     SxmobileSharedDataAccessModule,
+    DxTextBoxModule,
   ],
   declarations: [
     ProjectsComponent,

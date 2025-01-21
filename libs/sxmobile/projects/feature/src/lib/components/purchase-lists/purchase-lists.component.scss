@@ -11,7 +11,7 @@ $navbar-height: 56px;
 }
 
 .project-details-container {
-  margin-bottom: $project-details-margin;
+  margin-bottom: 16px;
 }
 
 .purchase-list-container {
@@ -33,7 +33,7 @@ mep-purchase-list-item {
   line-height: 30px;
 
   &:not(:first-child) {
-    margin-top: 24px;
+    margin-top: 18px;
   }
 }
 

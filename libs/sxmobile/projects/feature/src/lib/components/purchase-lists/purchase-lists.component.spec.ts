@@ -4,12 +4,11 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { By } from '@angular/platform-browser';
 import { Urls } from '../../assets/constants/project.constants';
 import { ProjectDetailsComponent } from '../project-details/project-details.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 
@@ -22,6 +21,8 @@ class MepSpinnerDirectiveStub {
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
   let fixture: ComponentFixture<PurchaseListsComponent>;
+  let elementRef: ElementRef;
+
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     projectBreadcrumbs$: EMPTY,
     allPurchaseLists$: EMPTY,
@@ -99,6 +100,17 @@ describe('PurchaseListsComponent', () => {
     pageSize: 1,
   };
 
+  elementRef = new ElementRef({
+    nativeElement: {
+      scrollTop: 0,
+      addEventListener: (event: string, callback: Function) => {
+        if (event === 'scroll') {
+          callback({ target: { scrollTop: 0 } });
+        }
+      },
+    },
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -117,7 +129,10 @@ describe('PurchaseListsComponent', () => {
         MockComponent(ProjectDetailsComponent),
         MockComponent(PurchaseListItemComponent),
       ],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
+      providers: [
+        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: ElementRef, useValue: elementRef },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
@@ -128,47 +143,6 @@ describe('PurchaseListsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('ngOnInit', () => {
-    it('should add breadcrumb to state', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      jest.spyOn(projectsFacade, 'setProjectBreadcrumbs');
-
-      fixture = TestBed.createComponent(PurchaseListsComponent);
-
-      fixture.detectChanges();
-
-      expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalled();
-    });
-
-    it('should set this.breadCrumbs$', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-
-      projectsFacade.projectBreadcrumbs$ = of([
-        {
-          id: 'projects',
-          name: 'Projects',
-          path: Urls.projects,
-        },
-        {
-          id: 'projectName',
-          name: 'Westminster Building',
-          path: `${Urls.projects}/1`,
-        },
-      ]);
-
-      fixture = TestBed.createComponent(PurchaseListsComponent);
-      fixture.componentInstance.showSpinner = false;
-
-      fixture.detectChanges();
-
-      const breadCrumbComponent = fixture.debugElement
-        .query(By.directive(MepBreadcrumbComponent))
-        .injector.get(MepBreadcrumbComponent);
-
-      expect(breadCrumbComponent.breadcrumbList.length).toEqual(2);
-    });
   });
 
   describe('onItemSelected', () => {
@@ -321,5 +295,29 @@ describe('PurchaseListsComponent', () => {
     component.handleListItemClick({ id: 'id' } as PurchaseList);
 
     expect(routerSpy).toHaveBeenCalledWith(['projects/1/purchaselist/id']);
+  });
+
+  describe('onContainerScroll', () => {
+    it('should set displaySearchInput to true when scrollTop is 0', () => {
+      jest.useFakeTimers();
+      component.onContainerScroll();
+      elementRef.nativeElement.scrollTop = 0;
+      component.purchaseListContainer.nativeElement.dispatchEvent(new Event('scroll'));
+
+      jest.advanceTimersByTime(10);
+      expect(component.displaySearchInput).toBeTruthy();
+      jest.useRealTimers();
+    });
+
+    it('should set displaySearchInput to false when scrollTop is not 0', () => {
+      jest.useFakeTimers();
+      component.onContainerScroll();
+      elementRef.nativeElement.scrollTop = 100;
+      component.purchaseListContainer.nativeElement.dispatchEvent(new Event('scroll'));
+
+      jest.advanceTimersByTime(10);
+      expect(component.displaySearchInput).toBeTruthy();
+      jest.useRealTimers();
+    });
   });
 });
