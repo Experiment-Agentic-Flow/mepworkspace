@@ -37,6 +37,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowFiltering: false,
           minWidth: 130,
           width: '40%',
+          allowHiding: false,
         },
       },
       {
@@ -62,6 +63,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowFiltering: false,
           allowEditing: true,
           width: 100,
+          allowHiding: false,
         },
       },
       {
@@ -75,6 +77,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0.01 },
           width: 90,
+          allowHiding: false,
         },
       },
       {
@@ -88,6 +91,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0.01 },
           width: 90,
+          allowHiding: false,
         },
       },
       {

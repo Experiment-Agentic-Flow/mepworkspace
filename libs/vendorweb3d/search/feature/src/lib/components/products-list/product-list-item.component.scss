@@ -18,8 +18,19 @@
     box-shadow: 1px 1px 3px 2px #d4d4d4;
   }
 
+  &.selected {
+    border: 1px solid $secondary-prog-grey4;
+  }
+
   .chekbox-container {
-    margin-right: 24px;
+    margin-right: 20px;
+    display: flex;
+    padding: 4px;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #D6DBDE;
+    }
   }
 
   .product-image {

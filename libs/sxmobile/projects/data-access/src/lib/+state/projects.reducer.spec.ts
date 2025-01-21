@@ -1,10 +1,9 @@
-import { initialState, mapFacets, projectsReducer, SxmobileProjectsState } from './projects.reducer';
+import { initialState, mapFacets, notSpecified, projectsReducer, SxmobileProjectsState } from './projects.reducer';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
   Facets,
-  FacetsItem,
   FilterType,
   IndustryType,
   Paginated,
@@ -659,29 +658,77 @@ describe('Projects Reducer', () => {
   describe('mapFacets', () => {
     it('should map facets and add id and active properties', () => {
       const result = mapFacets(MOCK_FACETS.commodity, false);
-
-      expect(result).toEqual(
-        MOCK_FACETS.commodity.map((item, i) => ({
-          ...item,
-          id: i,
+      const expected = [
+        { name: 'Not specified', value: null, active: false, id: 0 },
+        {
+          name: 'Nipples, Bull Plugs, Refinery Plugs',
+          value: '111111',
+          count: 22,
+          id: 1,
           active: false,
-        }))
-      );
+        },
+        { name: 'Valves', value: '222222', count: 333, id: 2, active: false },
+        {
+          name: 'Pipe & Tube Fittings',
+          value: '111111',
+          count: 444,
+          id: 3,
+          active: false,
+        },
+        {
+          name: 'Pipe & Tubing',
+          value: '111111',
+          count: 11,
+          id: 4,
+          active: false,
+        },
+        {
+          name: 'Drainage Specialties',
+          value: '111111',
+          count: 4,
+          id: 5,
+          active: false,
+        },
+        {
+          name: 'Fasteners & Hardware',
+          value: '333333',
+          count: 10,
+          id: 6,
+          active: false,
+        },
+      ];
+
+      expect(result).toEqual(expected);
     });
 
     it('should filter out facets without a name', () => {
-      const result = mapFacets(MOCK_FACETS.material, true);
+      const emptyNameFacet = {
+        name: null,
+        value: 'Zinc Electroplated Steel 1',
+        count: 1,
+      };
+      const facets = [
+        {
+          ...notSpecified,
+          id: 0,
+        },
+        MOCK_FACETS.material[0],
+        emptyNameFacet,
+      ];
+      const expected = [
+        { name: 'Not specified', value: null, active: false, id: 0 },
+        {
+          name: 'Zinc Electroplated Steel',
+          value: 'Zinc Electroplated Steel',
+          count: 1,
+          id: 1,
+          active: false,
+        },
+      ];
+      const result = mapFacets(facets, false);
 
-      expect(result).toEqual(
-        MOCK_FACETS.material
-          .filter((item: FacetsItem) => item.name)
-          .map((item, i) => ({
-            ...item,
-            id: i,
-            active: true,
-          }))
-      );
-      expect(result.length).toBe(5);
+      expect(result).toEqual(expected);
+      expect(result.length).toBe(2);
     });
   });
 
