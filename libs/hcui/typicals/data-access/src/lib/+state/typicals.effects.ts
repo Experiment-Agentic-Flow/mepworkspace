@@ -64,7 +64,7 @@ export class TypicalsEffects {
   editTypical$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TypicalsActions.editTypical),
-      switchMap((action: { typicalData: any; annotationGroupIdsToDelete: string[] }) => {
+      switchMap((action) => {
         return this.typicalsService.editTypical(action.typicalData).pipe(
           switchMap((result) => {
             if (result) {
