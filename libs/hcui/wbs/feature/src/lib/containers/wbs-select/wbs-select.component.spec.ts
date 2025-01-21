@@ -8,14 +8,12 @@ import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-s
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { signal } from '@angular/core';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 describe('WbsSelectComponent', () => {
   let component: WbsSelectComponent;
   let fixture: ComponentFixture<WbsSelectComponent>;
   let hcuiEstimatesApi: HcuiEstimatesApi;
   let wbsFacade: WbsFacade;
-  let hcuiWbsApi: HcuiWbsApi;
 
   beforeEach(() => {
     hcuiEstimatesApi = MockService(HcuiEstimatesApi);
@@ -23,10 +21,6 @@ describe('WbsSelectComponent', () => {
 
     wbsFacade = MockService(WbsFacade);
     wbsFacade.wbsNodes = signal([]);
-
-    hcuiWbsApi = MockService(HcuiWbsApi, {
-      sortTagsByNodeName: jest.fn(),
-    });
 
     TestBed.configureTestingModule({
       declarations: [MockComponent(WbsTagSelectComponent)],
@@ -43,12 +37,10 @@ describe('WbsSelectComponent', () => {
       providers: [
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         { provide: WbsFacade, useValue: wbsFacade },
-        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
       ],
     }).compileComponents();
 
     hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
-    hcuiWbsApi = TestBed.inject(HcuiWbsApi);
   });
 
   function initComponent() {
@@ -85,19 +77,6 @@ describe('WbsSelectComponent', () => {
       initComponent();
 
       expect(component.wbsTreeList).toEqual(expectedWbsTreeList);
-    });
-
-    it('should get the wbs tags for each wbs tree and sort them', () => {
-      const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'sortTagsByNodeName');
-
-      const wbsTreeList = [{ id: '1' } as WorkBreakdownTree, { id: '2' } as WorkBreakdownTree] as WorkBreakdownTree[];
-      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
-      const wbsNodes = [{ treeId: '2', nodeName: 'test' } as WbsNode, { treeId: '1', nodeName: 'test 14' } as WbsNode];
-      wbsFacade.wbsNodes = signal(wbsNodes);
-
-      initComponent();
-
-      expect(hcuiWbsApiSpy).toHaveBeenCalledTimes(2);
     });
 
     it('should render wbs trees with translations', () => {
