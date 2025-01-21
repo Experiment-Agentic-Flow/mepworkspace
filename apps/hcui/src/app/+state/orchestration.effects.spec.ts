@@ -21,6 +21,7 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
+import * as TypicalsActions from '@hcworkspace/hcui/typicals/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -316,5 +317,17 @@ describe('Orchestration effects', () => {
     subject.openEstimateOnCreateSuccess$.subscribe(() => {
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
     });
+  });
+
+  it('should dispatch [Annotations] Delete Annotation Groups By Ids on [Typicals] Delete Typical Linked Annotations', () => {
+    const annotationGroupIdsToDelete = ['id1', 'id2'];
+    actions$ = hot('-a-', { a: TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete }) });
+
+    const expected = cold('-b-', {
+      b: AnnotationsActions.deleteAnnotationGroupsByItemIds(annotationGroupIdsToDelete),
+    });
+
+    const effects = TestBed.inject(OrchestrationEffects);
+    expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected);
   });
 });

@@ -205,6 +205,33 @@ describe('AnnotationsApiService', () => {
       expect(emits[0]).toEqual(annotationGroup);
     });
   });
+  describe('isAnnotationGroupsDeleted$', () => {
+    it('should return the true when delete annotations groups by ids is success', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
+
+      api.isAnnotationGroupsDeleted$.subscribe((value) => emits.push(value));
+
+      const annotationGroups: string[] = ['123', '456', '789'];
+      actions$.next(AnnotationActions.deleteAnnotationGroupsByItemIdsSuccess(annotationGroups));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('isAnnotationGroupsError$', () => {
+    it('should return the true when delete annotations groups by ids throw errors', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const emits = [];
+
+      api.isAnnotationGroupsError$.subscribe((value) => emits.push(value));
+
+      const annotationGroups: string[] = ['123', '456', '789'];
+      actions$.next(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
 
   describe('promptDeleteLinkedGroup', () => {
     it('should prompt deletion of a linked group', () => {
