@@ -242,7 +242,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
     let annotationGroupIdsToDelete: string[] = [];
-    let filteredItems = [];
+    let itemsForTypical = [];
   
     if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
       this.editTypicalRequest.tags = this.wbsTags;
@@ -251,13 +251,13 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
     if (this.estimateLineItemIds.length !== this.typicalDefinition.items.length) {
       this.typicalDefinition.items.forEach((item) => {
         if (this.estimateLineItemIds.includes(item.id)) {
-          filteredItems.push(item);
+          itemsForTypical.push(item);
         } else if (item.annotationGroupId) {
           annotationGroupIdsToDelete.push(item.id);
         }
       });
   
-      this.editTypicalRequest.items = filteredItems;
+      this.editTypicalRequest.items = itemsForTypical;
     }
   
     this.typicalsFacade.editTypical(this.editTypicalRequest, annotationGroupIdsToDelete);
