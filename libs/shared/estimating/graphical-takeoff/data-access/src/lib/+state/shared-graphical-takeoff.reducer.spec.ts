@@ -370,4 +370,15 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       expect(result.elevationValue).toBe(55);
     });
   });
+
+  describe('toggleIsInAppMeasurementSummaryEnabled', () => {
+    it('should toggle isInAppMeasurementSummaryEnabled', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled: true })
+      );
+
+      expect(result.isInAppMeasurementSummaryEnabled).toBe(true);
+    });
+  });
 });

@@ -1,51 +1,80 @@
-<div
-    *ngIf="{settings: cableThermalSettings$ | async, opts: cableThermalSettingsOptions$ | async, calcValue: calculatedCa$ | async } as cableTemp">
-    <div *ngIf="cableTemp.settings !== undefined && cableTemp.opts !== undefined">
-        <div class="cable-temp-container" *transloco="let t">
-            <div class="cable-temp-sub-container">
-                <div class="modus-text-input cable-temp-label-inputtext-container">
-                    <div class="label-container">
-                        <label class="label-text-normal" style="line-height: 32px;">{{cableTemp.opts.isInGround ?
-                            t('cable.details.groundTemp') : t('cable.details.ambTemp') }} (°C)</label>
-                    </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature) === false }">
-                        <input inputmode="numeric" maxlength="10" type="number" name="ambTemp" id="ambTemp"
-                            [(ngModel)]="cableTemp.settings.temperature"
-                            (change)="onUpdateTemperature(cableTemp.settings.temperature)"
-                            (keyup)="checkApplyBtnStatus()" />
-                    </div>
-                    <label *ngIf="!checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature)"
-                        class="sub-text error">{{t('cable.details.errors.temperature',
-                        {min:cableTemp.opts.temperature.minValue, max: cableTemp.opts.temperature.maxValue})}}</label>
+
+@let cableTemp = {
+    settings: (cableThermalSettings$ | async) ?? null,
+    opts: (cableThermalSettingsOptions$ | async) ?? null,
+    calcValue: (calculatedCa$ | async) ?? null
+};
+@if (cableTemp.settings && cableTemp.opts && cableTemp.opts.temperature && cableTemp.opts.overrideCa) {
+
+    <div class="cable-temp-container" *transloco="let t">
+        <div class="cable-temp-sub-container">
+            <div class="modus-text-input cable-temp-label-inputtext-container">
+                <div class="label-container">
+                    <label class="label-text-normal" style="line-height: 32px;">
+                        {{cableTemp.opts.isInGround ? t('cable.details.groundTemp') : t('cable.details.ambTemp') }} (°C)
+                    </label>
                 </div>
 
-                <div class="modus-text-input cable-temp-label-inputtext-container">
-                    <div class="label-container" style="display: flex;">
-                        <label class="label-text-normal" style="width: 184px; line-height: 28px;">Ca</label>
-                        <div class="override-button-container">
-                            <mep-electricaldomain-override-button [shouldOverride]="cableTemp.settings.shouldOverrideCa"
-                                (updateOverride)="onUpdateShouldOverrideCa($event)">
-                            </mep-electricaldomain-override-button>
+                @let isTemperatureValid = checkIfTempValid(cableTemp.settings.temperature, cableTemp.opts.temperature);
+
+                <div class="input-container medium" [ngClass]="{'error' : !isTemperatureValid}">
+                    <input id="ambTemp" 
+                        name="ambTemp"
+                        type="number"
+                        #tempModel="ngModel"
+                        [(ngModel)]="cableTemp.settings.temperature"
+                        (input)="onTempEditing(cableTemp.settings.temperature, cableTemp.opts.temperature)"
+                        (change)="onTempEditComplete(cableTemp.settings.temperature, cableTemp.opts.temperature)"
+                        />
+                </div>
+                @if (validateTemperatureModel(tempModel, cableTemp.settings.temperature, isTemperatureValid, true, true)) {
+                    @if (tempModel.errors?.['errorRequired']) {
+                        <div class="sub-text error">{{t('common.error.errorRequired')}}</div>
+                    }
+                    @if (tempModel.errors?.['errorNotInteger']) {
+                        <div class="sub-text error">{{t('common.error.errorNotInteger')}}</div>
+                    }
+                    @if (tempModel.invalid) {
+                        <div class="sub-text error">
+                            <!-- todo: improve the error message so that the range of valid values is
+                             more explicitly stated, e.g. 15 ≤ Temperature ≤ 60 -->
+                            {{
+                                t('cable.details.errors.temperature',
+                                  {min: cableTemp.opts.temperature.minValue,
+                                   max: cableTemp.opts.temperature.maxValue})
+                            }}
                         </div>
-                    </div>
-                    <div class="modus-text-input"
-                        [ngClass]="{'disabled' : cableTemp.settings.shouldOverrideCa === false}">
-                        <div class="input-container medium cable-temp-input-text"
-                            [ngClass]="{'error' : checkIfCaValid(ca.value, cableTemp.opts.overrideCa) === false }">
-                            <input inputmode="numeric" maxlength="10" type="number" name="ca" id="ca" #ca
-                                [ngModel]="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue" (ngModelChange)="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue = $event"
-                                (change)="onUpdateOverrideCa(ca.value)" (keyup)="checkApplyBtnStatus()" />
-                        </div>
-                        <label *ngIf="!checkIfCaValid(ca.value, cableTemp.opts.overrideCa)"
-                            class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue,
-                            max:cableTemp.opts.overrideCa.maxValue})}}
-                        </label>
+                    }
+                }
+            </div>
+
+            <div class="modus-text-input cable-temp-label-inputtext-container">
+                <div class="label-container" style="display: flex;">
+                    <label class="label-text-normal" style="width: 184px; line-height: 28px;">Ca</label>
+                    <div class="override-button-container">
+                        <mep-electricaldomain-override-button [shouldOverride]="cableTemp.settings.shouldOverrideCa"
+                            (updateOverride)="onUpdateShouldOverrideCa($event)">
+                        </mep-electricaldomain-override-button>
                     </div>
                 </div>
-
+                <div class="modus-text-input"
+                    [ngClass]="{'disabled' : cableTemp.settings.shouldOverrideCa === false}">
+                    <div class="input-container medium cable-temp-input-text"
+                        [ngClass]="{'error' : checkIfCaValid(ca.value, cableTemp.opts.overrideCa) === false }">
+                        <input inputmode="numeric" maxlength="10" type="number" name="ca" id="ca" #ca
+                            [ngModel]="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue" (ngModelChange)="cableTemp.settings.shouldOverrideCa === true ? cableTemp.settings.overrideCa : cableTemp.calcValue = $event"
+                            (change)="onUpdateOverrideCa(ca.value)" (keyup)="checkApplyBtnStatus()" />
+                    </div>
+                    <label *ngIf="!checkIfCaValid(ca.value, cableTemp.opts.overrideCa)"
+                        class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
+                        {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue,
+                        max:cableTemp.opts.overrideCa.maxValue})}}
+                    </label>
+                </div>
             </div>
         </div>
     </div>
-</div>
+}
+@else {<!-- one of the required objects is null or undefined -->
+    <!-- todo: display a message and disable the Apply button. -->
+}

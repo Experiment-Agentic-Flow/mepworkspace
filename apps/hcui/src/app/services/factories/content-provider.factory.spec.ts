@@ -122,7 +122,7 @@ describe('ContentProviderFactory ', () => {
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
       hvacRoundProvider.providerKey = 'round';
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -138,7 +138,7 @@ describe('ContentProviderFactory ', () => {
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
       hvacRoundProvider.providerKey = 'round';
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(false));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -202,7 +202,7 @@ describe('ContentProviderFactory ', () => {
   describe('favoritesContentProviders$', () => {
     it('should unsubscribe', () => {
       const subject = TestBed.inject(ContentProviderFactory);
-      const unsubscribeSpy = spyOn(subject.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(subject.unsubscribe$, 'next');
 
       subject.ngOnDestroy();
 
