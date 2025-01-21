@@ -246,7 +246,7 @@ setIndividualCpc$ = createEffect(() =>
     withLatestFrom(this.cableFacade$.cpcOpts$),
     switchMap(
       
-      ([[action, cpc], cpcOpts]) => [CableActions.setApplyEnabled({isApplyEnabled: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
+      ([[action, cpc], cpcOpts]) => [CableActions.setIsCpcChecked({isCpcChecked: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
                                                                                    !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
     )        
   )

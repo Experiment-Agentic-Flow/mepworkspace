@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
-import { ParallelCablesActions } from './cable.actions';
+import { GroupingActions } from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -151,7 +151,7 @@ export class CableFacade {
   }
 
   updateApplyEnable(isApplyEnabled: boolean): void {
-    this.store.dispatch(CableActions.setApplyEnabled({ isApplyEnabled }))
+    // this.store.dispatch(CableActions.setApplyEnabled({ isApplyEnabled }))
   }
 
   updateShouldOverrideCa(shouldOverrideCa: boolean): void {
@@ -249,11 +249,11 @@ export class CableFacade {
 
 // =======================================================================================================================================
 
-  addValidationError(controlName: string): void {
-    this.store.dispatch(ParallelCablesActions.noParallelCablesInvalid({ controlName: controlName }));
+  removeGroupingValidationError(validationGroup:string, controlName: string): void {
+    this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
   }
-  removeValidationError(controlName: string): void {
-    this.store.dispatch(ParallelCablesActions.noParallelCablesValid({ controlName: controlName }));
+  addGroupingValidationError(validationGroup:string, controlName: string): void {
+    this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
   }
   
 // =======================================================================================================================================

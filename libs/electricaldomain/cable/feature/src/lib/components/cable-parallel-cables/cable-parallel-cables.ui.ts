@@ -21,6 +21,7 @@ defineCustomElements();
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableParallelCablesUi {
+  static validationGroup = 'CableParallelCablesUi';
 
   parallelCables$: Observable<ParallelCablesSettings | undefined>;
   parallelCablesOptions$: Observable<ParallelCablesSettingsOptions | undefined>;
@@ -72,13 +73,15 @@ export class CableParallelCablesUi {
       this.cableFacade.updateParallelCable(noParaCables);
     }
 
-    console.log("noParallelCablesModel:", noParallelCablesModel);
+    // console.log("noParallelCablesModel:", noParallelCablesModel);
+
+    // console.log("%cvalidationKey: " + CableParallelCablesUi.validationGroup, "background: bisque; color: green;");
 
     if (isNoParaCablesValid) {
-      this.cableFacade.removeValidationError(noParallelCablesModel.name);
+      this.cableFacade.removeGroupingValidationError(CableParallelCablesUi.validationGroup, noParallelCablesModel.name);
     }
     else {
-      this.cableFacade.addValidationError(noParallelCablesModel.name);
+      this.cableFacade.addGroupingValidationError(CableParallelCablesUi.validationGroup, noParallelCablesModel.name);
     }
   
     this.cableFacade.updateApplyEnable(isNoParaCablesValid);
