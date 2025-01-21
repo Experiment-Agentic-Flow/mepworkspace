@@ -288,8 +288,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     overflow: 'visible',
   };
 
-  displayMeasurementSummaryPanel = true;
-
   readonly isMeasurementReportInProgress$ = this.annotationsFacade.isMeasurementReportInProgress$;
 
   isOpenAddImage = false;

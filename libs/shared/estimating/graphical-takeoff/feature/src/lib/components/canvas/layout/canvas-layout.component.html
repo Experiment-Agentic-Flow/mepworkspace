@@ -36,15 +36,13 @@
       </as-split-area>
       <as-split-area
         class="bottom-split-area"
-        *ngIf="hasContentBottomCanvasPanelContainer"
+        *ngIf="displayMeasurementSummaryPanel"
         [order]="1"
         [size]="20"
         [minSize]="5"
         [maxSize]="95"
       >
-        <div #bottomCanvasPanelContainer>
-          <ng-content select="[bottomCanvasPanel]"></ng-content>
-        </div>
+        <ng-content select="[bottomCanvasPanel]"></ng-content>
       </as-split-area>
     </as-split>
   </as-split-area>

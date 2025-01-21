@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
@@ -23,7 +24,7 @@ export const SIZES_STORAGE_KEY = 'canvasLayoutSizes';
   templateUrl: './canvas-layout.component.html',
   styleUrls: ['./canvas-layout.component.scss'],
 })
-export class CanvasLayoutComponent implements AfterViewInit {
+export class CanvasLayoutComponent {
   @ViewChild('bottomCanvasPanelContainer') bottomCanvasPanelContainer: ElementRef;
 
   @Input() leftPanelTitle: string;
@@ -31,13 +32,15 @@ export class CanvasLayoutComponent implements AfterViewInit {
 
   sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [225, '*'];
 
-  hasContentBottomCanvasPanelContainer = true;
+  displayMeasurementSummaryPanel = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
 
-  constructor(private localStorageService: LocalStorageService) {}
-
-  ngAfterViewInit(): void {
-    setTimeout(() => {
-      this.hasContentBottomCanvasPanelContainer = this.bottomCanvasPanelContainer?.nativeElement?.children.length > 0;
+  constructor(
+    private localStorageService: LocalStorageService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+  ) {
+    effect(() => {
+      const measurementSummaryEnable = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
+      this.displayMeasurementSummaryPanel = measurementSummaryEnable;
     });
   }
 
