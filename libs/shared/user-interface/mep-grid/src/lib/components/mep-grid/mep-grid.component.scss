@@ -64,3 +64,11 @@
   top: 53%;
   left: 45%;
 }
+
+:host ::ng-deep .dx-item.dx-toolbar-item {
+  #reorderItems {
+    &.reorder-items-active {
+      background-color: $col_blue_pale;
+    }
+  }
+}

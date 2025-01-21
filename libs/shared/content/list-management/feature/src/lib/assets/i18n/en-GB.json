@@ -10,8 +10,7 @@
       "editListTooltipDisabled": "Select a list to rename",
       "seededListTooltipDisabled": "Trimble Recommendations lists cannot be modified",
       "importItems": "Import Items",
-      "sanitizedItems": "Notification: items with out of range data",
-      "itemOrderingTooltip": "Set the order of rows in the grid"
+      "sanitizedItems": "Notification: items with out of range data"
     },
     "deleteListDialogTitle": "Delete List?",
     "deleteListDialogDescription": "This will permanently delete this list and any child lists.",
