@@ -25,7 +25,6 @@ import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
-import { MeasurementSummaryComponent } from '../measurement-summary/measurement-summary.component';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
@@ -187,7 +186,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
         MockComponent(ToolbarButtonsComponent),
-        MockComponent(MeasurementSummaryComponent),
       ],
       providers: [
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
