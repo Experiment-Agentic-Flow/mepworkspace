@@ -31,8 +31,6 @@ export interface MEPGridOptions
   grouping?: MEPGroupingOptions;
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
-  allowReordering?: Signal<boolean>;
-  showDragIcons?: Signal<boolean>;
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -68,8 +66,6 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showColumnHeaderTooltips: false,
   disableCellEditor: undefined,
   filterRow: createFilterOptions(),
-  allowReordering: signal(false),
-  showDragIcons: signal(false),
 };
 
 /**

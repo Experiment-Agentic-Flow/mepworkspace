@@ -21,8 +21,8 @@
   ></dxo-load-panel>
 
   <dxo-row-dragging
-    [allowReordering]="gridOptions?.allowReordering()"
-    [showDragIcons]="gridOptions?.showDragIcons()"
+    [allowReordering]="allowReorderItems()"
+    [showDragIcons]="allowReorderItems()"
   ></dxo-row-dragging>
 
   <mep-common-header-cell-templates

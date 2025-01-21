@@ -77,8 +77,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('clearSanitizedFilter', { static: true }) clearSanitizedFilter: TemplateRef<any>;
 
-  private isContentOrderingApplied = signal(false);
-
   constructor(
     private translocoService: TranslocoService,
     private dialogService: MepDialogService,
@@ -212,8 +210,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.extensionMethods = createExtensionMethods({
       showCellNotification: this.showSanitizedDataCellNotification,
     });
-    this.gridOptions.allowReordering = this.isContentOrderingApplied;
-    this.gridOptions.showDragIcons = this.isContentOrderingApplied;
   }
 
   // HON-25726: Create delete item dialog service to handle this responsibility / standardize and reuse mep-dialog
@@ -262,6 +258,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   // HON-25599: Improve encapsulation of toolbar configuration
   private setupToolbarOptions() {
+    this.gridOptions.toolbarOptions.reorderItems.isVisible = this.listItemOptions.isReorderEnabled;
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
         id: 'deleteContentListItem',
@@ -305,17 +302,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         location: 'before',
         isVisible: this.contextFacade.isSanitizedContentShown,
         htmlTemplateRef: this.clearSanitizedFilter,
-      }),
-      getDefaultCustomButtonToolbarItem({
-        id: 'orderingListItem',
-        location: 'before',
-        isVisible: this.listItemOptions.isOrderingEnabled,
-        tooltip: computed(() => this.tooltipProvider.getOrderingItemTooltip()),
-        imageSrc: 'assets/shared/images/content-ordering.svg',
-        templateClass: computed(() => (this.isContentOrderingApplied() ? 'ordering-list-item-active' : '')),
-        itemClicked: () => {
-          this.isContentOrderingApplied.set(!this.isContentOrderingApplied());
-        },
       }),
     ];
   }

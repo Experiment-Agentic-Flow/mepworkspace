@@ -9,7 +9,6 @@ import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
 import { defaultStateStoreOptions } from './state-store-options';
 import { defaultToolbarOptions } from './toolbar-options';
-import { signal } from '@angular/core';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -51,8 +50,6 @@ describe('createGridOptions', () => {
     expect(options.keyboardNavigation).toEqual(defaultKeyboardNavigationOptions);
     expect(options.columnMinWidth).toEqual(16);
     expect(options.noDataInfoGraphic).toEqual(undefined);
-    expect(options.allowReordering()).toBeFalsy();
-    expect(options.showDragIcons()).toBeFalsy();
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -84,8 +81,6 @@ describe('createGridOptions', () => {
       },
       columnMinWidth: 20,
       noDataInfoGraphic: { imageSrc: '', message: '' },
-      allowReordering: signal(true),
-      showDragIcons: signal(true),
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -117,7 +112,5 @@ describe('createGridOptions', () => {
     });
     expect(options.columnMinWidth).toEqual(20);
     expect(options.noDataInfoGraphic).toEqual({ imageSrc: '', message: '' });
-    expect(options.allowReordering()).toBeTruthy();
-    expect(options.showDragIcons()).toBeTruthy();
   });
 });

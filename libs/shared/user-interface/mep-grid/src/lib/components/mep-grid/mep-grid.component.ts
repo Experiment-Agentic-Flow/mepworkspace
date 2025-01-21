@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ContentChildren,
   ElementRef,
   EventEmitter,
@@ -10,11 +11,13 @@ import {
   OnInit,
   Output,
   QueryList,
+  Signal,
+  signal,
   TemplateRef,
   Type,
   ViewChild,
 } from '@angular/core';
-import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { MEPToolbarItem, defaultCustomButtonToolbarItem, getDefaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
@@ -62,6 +65,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
+  private isReorderItemsClicked = signal(false);
+  allowReorderItems: Signal<boolean>;
 
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
@@ -125,21 +130,17 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.performFilterRowTranslations();
+
+    this.allowReorderItems = computed(
+      () =>
+        this.gridOptions.toolbarOptions.reorderItems.isVisible() &&
+        !this.gridOptions.toolbarOptions.reorderItems.isDisabled() &&
+        this.isReorderItemsClicked()
+    );
   }
 
   ngAfterViewInit() {
-    //State store storing row selector column visibility so we need to show/hide row selector column based on showDragIcons property
-    this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', !this.gridOptions.showDragIcons());
     this.dxGrid.instance.on('cellClick', this.onCellClick);
-
-    this.dxGrid.onOptionChanged
-      .pipe(
-        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
-        takeUntil(this.destroyed$)
-      )
-      .subscribe((e) => {
-        this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', !e.value);
-      });
 
     if (this.gridOptions.noDataInfoGraphic)
       this.dxGrid.onOptionChanged.pipe(takeUntil(this.destroyed$)).subscribe((e) => {
@@ -269,6 +270,30 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
+      }
+
+      if (this.gridOptions.toolbarOptions.reorderItems.isVisible()) {
+        //State store storing row selector column visibility so we need to show/hide row selector column initially
+        this.dxGrid.instance.columnOption(
+          rowSelectorColumn.name,
+          'visible',
+          this.gridOptions.selection.showRowSelector
+        );
+
+        this.dxGrid.onOptionChanged
+          .pipe(
+            filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+            takeUntil(this.destroyed$)
+          )
+          .subscribe((e) => {
+            this.dxGrid.instance.columnOption(
+              rowSelectorColumn.name,
+              'visible',
+              !e.value && this.gridOptions.selection.showRowSelector
+            );
+          });
+
+        this.setupReorderItems(toolbarItems);
       }
 
       if (this.gridOptions.toolbarOptions.showColumnPicker) {
@@ -433,6 +458,23 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       showPopupOnClick: true,
       popupTemplateRef: this.columnGroupingTemplate,
     } as MEPToolbarItem);
+  }
+
+  private setupReorderItems(gridToolbarItems: any[]) {
+    const reorderItemsId = 'reorderItems';
+
+    gridToolbarItems.unshift(
+      getDefaultCustomButtonToolbarItem({
+        id: reorderItemsId,
+        location: 'before',
+        tooltip: signal(this.translocoService.translate('mepGrid.toolbar.reorderItems')),
+        imageSrc: 'assets/shared/images/content-ordering.svg',
+        templateClass: computed(() => (this.isReorderItemsClicked() ? 'reorder-items-active' : '')),
+        itemClicked: () => {
+          this.isReorderItemsClicked.set(!this.isReorderItemsClicked());
+        },
+      })
+    );
   }
 
   // HON-25925 - Move functionality into column picker setup service
