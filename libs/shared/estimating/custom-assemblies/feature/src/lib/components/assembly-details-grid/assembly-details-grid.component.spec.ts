@@ -19,10 +19,11 @@ import {
   ItemSourceType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
-import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
+import {
+  AssemblyDetailsGridColumnDefinition,
+  CalculationBaseTypeCombination,
+} from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -33,10 +34,24 @@ describe('AssemblyDetailsGridComponent', () => {
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
     toolbarOptions: {} as any,
+    selection: {},
+    editing: {},
+    scrolling: { showScrollbar: 'onHover', rowRenderingMode: 'standard' },
   } as MEPGridOptions;
   const gridConfigStub = MockService(AssemblyDetailsGridConfig, {
     getGridOptions: () => mockGridOptions,
+    columnDefinitions: { registerBaseValuesCallback: (options: { data?: any; key?: any }) => {} } as any,
   });
+
+  const assemblyDetailsGridColumnDefinitionMock = {
+    itemDescription: { dataField: 'itemDescription' },
+    sizeString: { dataField: 'size' },
+    base: { dataField: 'calculationBase' },
+    howMany: { dataField: 'quantity' },
+    howOften: { dataField: 'frequency' },
+    totalQuantity: { dataField: 'totalQuantity' },
+  };
+
   const activatedRouteMock = {
     paramMap: of({
       get: () => {},
@@ -50,10 +65,6 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade.searchForItemsFailed$ = of(false);
     mepGridHelperService = MockService(MEPGridHelperService, {
       replaceNoDataElement() {},
-    });
-
-    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      region: signal('US' as Region)
     });
 
     TestBed.configureTestingModule({
@@ -71,12 +82,16 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
-        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi},
+        { provide: AssemblyDetailsGridColumnDefinition, useValue: assemblyDetailsGridColumnDefinitionMock },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {
       set: {
         imports: [],
+        providers: [
+          { provide: AssemblyDetailsGridColumnDefinition, useValue: assemblyDetailsGridColumnDefinitionMock },
+          { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
+        ],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });

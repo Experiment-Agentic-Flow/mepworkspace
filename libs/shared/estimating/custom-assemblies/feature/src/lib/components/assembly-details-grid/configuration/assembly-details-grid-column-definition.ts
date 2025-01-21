@@ -23,9 +23,7 @@ export class AssemblyDetailsGridColumnDefinition {
   maxQuantityFrequency: number = 999.99;
   private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
 
-  constructor(
-    private translocoService: TranslocoService,
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   private countCalculationBaseEntry = {
     baseKey: CalculationBaseType.Count,
@@ -213,9 +211,8 @@ export class AssemblyDetailsGridColumnDefinition {
   totalPrice = createColumnOptions({
     alignment: 'right',
     dataField: 'price',
-    caption:
-      this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
-    calculateCellValue: this.calculateTotalPriceDisplayValue.bind(this),
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
+    calculateCellValue: (rowData) => rowData.price * rowData.quantity,
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     cssClass: Constants.READ_ONLY_CELL,
@@ -229,7 +226,7 @@ export class AssemblyDetailsGridColumnDefinition {
     alignment: 'right',
     dataField: 'labor',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalLabor'),
-    calculateCellValue: this.calculateTotalLaborDisplayValue.bind(this),
+    calculateCellValue: (rowData) => rowData.labor * rowData.quantity,
     cellTemplate: 'precisionTwoCell',
     cssClass: Constants.READ_ONLY_CELL,
     allowResizing: false,
@@ -237,14 +234,6 @@ export class AssemblyDetailsGridColumnDefinition {
     allowFiltering: false,
     width: 120,
   });
-
-  calculateTotalLaborDisplayValue(item: AssemblyItemUi) {
-    return item.labor * item.quantity;
-  }
-
-  calculateTotalPriceDisplayValue(item: AssemblyItemUi) {
-    return item.price * item.quantity;
-  }
 
   getQuantityValidations() {
     let validationRules = [];
