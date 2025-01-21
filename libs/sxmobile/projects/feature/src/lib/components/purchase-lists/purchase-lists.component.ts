@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Urls } from '../../assets/constants/project.constants';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, debounceTime, fromEvent, Observable, skip, Subject, takeUntil, tap } from 'rxjs';
+import { combineLatest, debounceTime, fromEvent, skip, Subject, takeUntil, tap } from 'rxjs';
 import { PresetList, PurchaseList, PurchaseListItemType } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
@@ -99,7 +99,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   onContainerScroll(): void {
     fromEvent(this.purchaseListContainer.nativeElement, 'scroll')
       .pipe(
-        debounceTime(10),
+        debounceTime(20),
         tap((event: Event) => {
           const scrollTop = (event.target as HTMLElement).scrollTop;
           this.displaySearchInput = scrollTop === 0;
