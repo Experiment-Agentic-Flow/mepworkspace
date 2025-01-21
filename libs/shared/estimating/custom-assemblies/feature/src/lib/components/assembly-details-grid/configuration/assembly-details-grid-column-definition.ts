@@ -10,7 +10,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
-
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -211,6 +210,33 @@ export class AssemblyDetailsGridColumnDefinition {
     allowSorting: false,
     allowFiltering: false,
     width: 90,
+  });
+
+  totalPrice = createColumnOptions({
+    alignment: 'right',
+    dataField: 'price',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
+    calculateCellValue: (rowData) => rowData.price * rowData.quantity,
+    headerCellTemplate: 'currencyHeaderCell',
+    cellTemplate: 'precisionTwoCell',
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 120,
+  });
+
+  totalLabor = createColumnOptions({
+    alignment: 'right',
+    dataField: 'labor',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalLabor'),
+    calculateCellValue: (rowData) => rowData.labor * rowData.quantity,
+    cellTemplate: 'precisionTwoCell',
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: false,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 120,
   });
 
   getQuantityValidations() {
