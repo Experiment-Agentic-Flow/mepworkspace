@@ -58,7 +58,6 @@ export class SharedGraphicalTakeoffFacade {
   openLayerSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openLayerSelector));
   openStyleSelector$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.openStyleSelector));
   calculateCanvasViewPort$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.calculateCanvasViewPort));
-  displayCanvasTooltip$ = this.actions$.pipe(ofType(SharedGraphicalTakeoffActions.displayCanvasTooltip));
 
   getPendingCalibration$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getPendingCalibration));
   pendingCalibration = toSignal(this.getPendingCalibration$);
@@ -157,6 +156,8 @@ export class SharedGraphicalTakeoffFacade {
   isDigitalDrawingLoaded$ = this.loadedDrawing$.pipe(map((drawing) => Boolean(drawing?.isDigitalDrawing)));
 
   readonly workspaceToCreate = signal<WorkspaceToCreate>(undefined);
+
+  readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -522,6 +523,6 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   displayCanvasTooltip(tooltipInfo: CanvasTooltipInfo) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.displayCanvasTooltip(tooltipInfo));
+    this.canvasTooltip.set(tooltipInfo);
   }
 }
