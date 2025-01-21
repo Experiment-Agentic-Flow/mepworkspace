@@ -104,7 +104,11 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     const enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$)();
 
     const enableInAppMeasurementSummaryFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      FeatureFlags.TruEst_LC_BranchLengthTakeoff
+      FeatureFlags.LC_InAppMeasurementSummary
+    );
+
+    const enable3dQuantityTakeoffFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      FeatureFlags.LC_3dQuantityTakeoff
     );
 
     if (enableAreaTool) {
@@ -115,7 +119,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
       this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
     }
 
-    if (enableInAppMeasurementSummaryFF) {
+    if (enableInAppMeasurementSummaryFF() && !enable3dQuantityTakeoffFF()) {
       this.drawingUtilitySettingsDataSource.push(this.toolbarButtonsConfig.inAppMeasurementSummary);
     }
 

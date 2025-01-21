@@ -451,8 +451,15 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   });
 
   describe('drawingUtilitySettingsDataSource', () => {
-    it(`should add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true`, () => {
+    it(`should add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
       featureFlagsApi.getFlagStatus = () => signal(true);
+
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === FeatureFlags.LC_3dQuantityTakeoff) {
+          return signal(false);
+        }
+        return signal(true);
+      });
 
       createComponent();
 
@@ -460,12 +467,12 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.drawingCompare,
         toolbarButtonsConfig.renameCurrentDrawing,
         toolbarButtonsConfig.measurementSummary,
-        toolbarButtonsConfig.inAppMeasurementSummary,
         toolbarButtonsConfig.downloadActiveDrawing,
+        toolbarButtonsConfig.inAppMeasurementSummary,
       ]);
     });
 
-    it(`should not add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is false`, () => {
+    it(`should not add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is false and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
       featureFlagsApi.getFlagStatus = () => signal(false);
 
       createComponent();
