@@ -16,10 +16,12 @@ import {
   CanvasTool,
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
@@ -38,6 +40,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let stateService: StateService;
   let toolsService: ToolsService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
+  let featureFlagsApi: FeatureFlagsApi;
 
   let scale: Scale;
 
@@ -71,6 +74,10 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       activeDrawingScale$: new BehaviorSubject(null),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     scalesService = MockService(ScalesService, {
@@ -188,6 +195,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -438,6 +446,35 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       expect(component.takeoffButtonsDataSource).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
+      ]);
+    });
+  });
+
+  describe('drawingUtilitySettingsDataSource', () => {
+    it(`should add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true`, () => {
+      featureFlagsApi.getFlagStatus = () => signal(true);
+
+      createComponent();
+
+      expect(component.drawingUtilitySettingsDataSource).toEqual([
+        toolbarButtonsConfig.drawingCompare,
+        toolbarButtonsConfig.renameCurrentDrawing,
+        toolbarButtonsConfig.measurementSummary,
+        toolbarButtonsConfig.inAppMeasurementSummary,
+        toolbarButtonsConfig.downloadActiveDrawing,
+      ]);
+    });
+
+    it(`should not add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is false`, () => {
+      featureFlagsApi.getFlagStatus = () => signal(false);
+
+      createComponent();
+
+      expect(component.drawingUtilitySettingsDataSource).toEqual([
+        toolbarButtonsConfig.drawingCompare,
+        toolbarButtonsConfig.renameCurrentDrawing,
+        toolbarButtonsConfig.measurementSummary,
+        toolbarButtonsConfig.downloadActiveDrawing,
       ]);
     });
   });
