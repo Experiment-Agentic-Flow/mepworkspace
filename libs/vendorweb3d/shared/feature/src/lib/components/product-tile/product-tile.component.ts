@@ -18,6 +18,7 @@ export class ProductTileComponent {
   @Output() removeSelectedProduct = new EventEmitter<number>();
 
   isProductImageLoaded = false;
+  isChecked = false;
 
   protected readonly ProductTileType = ProductTileType;
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
@@ -31,8 +32,8 @@ export class ProductTileComponent {
   }
 
   handleCheckboxClick(event: Event, data: Product): void {
-    const isChecked = (event.target as HTMLInputElement).checked;
-    if (isChecked) {
+    this.isChecked = (event.target as HTMLInputElement).checked;
+    if (this.isChecked) {
       this.selectProducts.emit(data);
     } else {
       this.removeSelectedProduct.emit(data.id);

@@ -3,6 +3,7 @@
   [style.transform]="'translateY(' + item.offsetTop + 'px)'"
   [style.height.px]="itemHeight"
   [style.position]="position"
+  [ngClass]="{ selected: isChecked || item.data.selected }"
   (click)="handleProductClick(item)"
 >
   <div class="product-main-info-container" [style.height.px]="itemHeight">
