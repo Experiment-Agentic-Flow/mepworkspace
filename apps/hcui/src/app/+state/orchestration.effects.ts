@@ -140,7 +140,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(TypicalsActions.deleteTypicalLinkedAnnotation),
       map((action) => {
-        return AnnotationsActions.deleteAnnotationGroupsByIds(action.annotationGroupIdsToDelete);
+        return AnnotationsActions.deleteAnnotationGroupsByItemIds(action.annotationGroupIdsToDelete);
       })
     )
   );

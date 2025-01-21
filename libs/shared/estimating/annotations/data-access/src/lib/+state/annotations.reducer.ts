@@ -29,7 +29,6 @@ import {
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
-  deleteAnnotationGroupsByIdsSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsError,
   deleteAnnotationGroupsByItemIdsSuccess,
@@ -962,7 +961,6 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
-    case deleteAnnotationGroupsByIdsSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroups.type: {
       const annotationGroups = state.annotationGroups.filter(
         (group) => !action.deletedAnnotationGroupIds.includes(group.id)
