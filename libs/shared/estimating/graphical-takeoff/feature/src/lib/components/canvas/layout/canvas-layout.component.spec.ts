@@ -85,15 +85,15 @@ describe('CanvasLayoutComponent', () => {
   });
 
   describe('displayMeasurementSummaryPanel', () => {
-    [true, false].forEach((isInAppMeasurementSummaryFF) => {
-      it(`should be set to ${isInAppMeasurementSummaryFF} if feature flag is ${isInAppMeasurementSummaryFF ? 'enable' : 'disabled'}`, () => {
+    [true, false].forEach((isInAppMeasurementSummaryEnable) => {
+      it(`should be set to ${isInAppMeasurementSummaryEnable} if feature flag is ${isInAppMeasurementSummaryEnable ? 'enable' : 'disabled'}`, () => {
         jest
           .spyOn(sharedGraphicalTakeoffFacade, 'isInAppMeasurementSummaryEnabled')
-          .mockReturnValue(isInAppMeasurementSummaryFF);
+          .mockReturnValue(isInAppMeasurementSummaryEnable);
 
         createComponent();
 
-        expect(component.displayMeasurementSummaryPanel).toBe(isInAppMeasurementSummaryFF);
+        expect(component.displayMeasurementSummaryPanel()).toBe(isInAppMeasurementSummaryEnable);
       });
     });
   });

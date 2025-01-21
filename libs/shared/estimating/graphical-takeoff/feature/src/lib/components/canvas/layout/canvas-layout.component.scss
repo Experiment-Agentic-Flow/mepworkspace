@@ -6,6 +6,12 @@
 }
 
 :host ::ng-deep {
+  #sidePanelToolbar {
+    .side-bar {
+      z-index: 3;
+    }
+  }
+
   --side-panel-header-color: #{$col_neutral_gray_0};
   --side-panel-header-height: #{$spacing-07};
 
@@ -26,7 +32,7 @@
       background-color: white;
     }
 
-    .as-split-gutter {
+    > .as-split-gutter {
       background: linear-gradient(
         180deg,
         var(--side-panel-header-color) 0,
@@ -54,25 +60,18 @@
       background-color: white;
     }
 
-    .as-split-gutter {
+    > .as-split-gutter {
       z-index: 1;
+      background-color: white !important;
 
       &:hover,
       &.as-dragged {
         border-top: 2px solid #019aeb !important;
-        border-right: none;
       }
     }
 
     .as-split-gutter-icon {
       background-image: url('/assets/shared/images/four-dots-horizontally-aligned.svg') !important;
-      background-color: white !important;
-    }
-  }
-
-  #sidePanelToolbar {
-    .side-bar {
-      z-index: 3;
     }
   }
 }

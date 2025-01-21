@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
@@ -25,24 +25,17 @@ export const SIZES_STORAGE_KEY = 'canvasLayoutSizes';
   styleUrls: ['./canvas-layout.component.scss'],
 })
 export class CanvasLayoutComponent {
-  @ViewChild('bottomCanvasPanelContainer') bottomCanvasPanelContainer: ElementRef;
-
   @Input() leftPanelTitle: string;
   @Output() leftPanelClose = new EventEmitter<void>();
 
   sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [225, '*'];
 
-  displayMeasurementSummaryPanel = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
+  readonly displayMeasurementSummaryPanel = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled;
 
   constructor(
     private localStorageService: LocalStorageService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
-  ) {
-    effect(() => {
-      const measurementSummaryEnable = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
-      this.displayMeasurementSummaryPanel = measurementSummaryEnable;
-    });
-  }
+  ) {}
 
   onLeftPanelCloseClick() {
     this.leftPanelClose.emit();
