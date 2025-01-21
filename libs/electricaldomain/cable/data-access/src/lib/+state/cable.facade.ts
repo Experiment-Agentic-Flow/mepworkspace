@@ -210,7 +210,9 @@ export class CableFacade {
 
   updateSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.store.dispatch(CableActions.setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo })) }
 
-  updateNoInGroup(noInGroup: number): void { this.store.dispatch(CableActions.setNoGroupedCircuits({ noGroupedCircuits: noInGroup })) };
+  updateNoInGroup(noInGroup: number): void {
+     this.store.dispatch(CableActions.setNoGroupedCircuits({ noGroupedCircuits: noInGroup })) 
+  };
 
   updateIsSimLoad(isSimLoad: boolean): void { this.store.dispatch(CableActions.setLiableToSimOverload({ isLiableToSimOverload: isSimLoad })) };
 
@@ -249,11 +251,20 @@ export class CableFacade {
 
 // =======================================================================================================================================
 
-  removeGroupingValidationError(validationGroup:string, controlName: string): void {
-    this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
-  }
-  addGroupingValidationError(validationGroup:string, controlName: string): void {
-    this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
+  // removeGroupingValidationError(validationGroup:string, controlName: string): void {
+  //   this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
+  // }
+  // addGroupingValidationError(validationGroup:string, controlName: string): void {
+  //   this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
+  // }
+
+  updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    if (isValid) {
+      this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
+    }
+    else {
+      this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
+    }
   }
   
 // =======================================================================================================================================

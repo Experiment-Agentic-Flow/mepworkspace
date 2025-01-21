@@ -11,6 +11,7 @@ import { CableService } from '../services/cable.services';
 import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
 import { convertRegulationToRegAuth } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { CableLogicActions } from './cable.actions';
 
 @Injectable()
 export class CableEffects {
@@ -246,8 +247,8 @@ setIndividualCpc$ = createEffect(() =>
     withLatestFrom(this.cableFacade$.cpcOpts$),
     switchMap(
       
-      ([[action, cpc], cpcOpts]) => [CableActions.setIsCpcChecked({isCpcChecked: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
-                                                                                   !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
+      ([[action, cpc], cpcOpts]) => [CableLogicActions.cpcChecked({isCpcChecked: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
+                                                                                 !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
     )        
   )
 );
