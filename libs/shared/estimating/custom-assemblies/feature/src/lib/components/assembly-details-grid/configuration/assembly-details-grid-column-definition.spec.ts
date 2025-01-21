@@ -4,7 +4,7 @@ import {
   AssemblyDetailsGridColumnDefinition,
   CalculationBaseTypeCombination,
 } from './assembly-details-grid-column-definition';
-import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Constants } from '../../../util/constants';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
@@ -154,6 +154,28 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: false,
           width: 90,
+        },
+      },
+      {
+        propertyName: 'totalPrice',
+        expected: {
+          dataField: 'price',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 120,
+        },
+      },
+      {
+        propertyName: 'totalLabor',
+        expected: {
+          dataField: 'labor',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 120,
         },
       },
     ];
@@ -376,4 +398,20 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       expect((newData.sanitizedProps || {}).hasOwnProperty(Constants.QUANTITY)).toBeFalsy();
     });
   });
+  describe('totalLaborCalculateDisplayValue', () => {
+    it('should return the correct total labor when call totalLaborCalculateDisplayValue', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { labor: 10, quantity: 5 } as AssemblyItemUi;
+      expect(assemblyGridDefinition.calculateTotalLaborDisplayValue(item)).toBe(item.labor * item.quantity);
+    });
+  });
+
+  describe('totalPriceCalculateDisplayValue', () => {
+    it('should return the correct total price when call totalPriceCalculateDisplayValue', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { price: 10, quantity: 5 } as AssemblyItemUi;
+      expect(assemblyGridDefinition.calculateTotalPriceDisplayValue(item)).toBe(item.price * item.quantity);
+
+    });
+  })
 });

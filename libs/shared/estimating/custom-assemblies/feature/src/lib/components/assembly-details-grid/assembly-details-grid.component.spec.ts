@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
@@ -21,6 +21,8 @@ import {
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -50,6 +52,10 @@ describe('AssemblyDetailsGridComponent', () => {
       replaceNoDataElement() {},
     });
 
+    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
+    });
+
     TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
       providers: [
@@ -65,6 +71,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: MEPGridHelperService, useValue: mepGridHelperService },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi},
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyDetailsGridComponent, {
