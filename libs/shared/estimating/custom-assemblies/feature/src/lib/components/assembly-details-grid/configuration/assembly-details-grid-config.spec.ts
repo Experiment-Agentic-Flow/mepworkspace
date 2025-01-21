@@ -8,11 +8,15 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridConfig', () => {
-  const regionService = MockService(RegionService);
-  const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-    region: signal('US' as Region)
-  });
+let regionService: RegionService;
+let applicationSettingsApi: ApplicationSettingsApi;
+
   beforeEach(() => {
+     regionService = MockService(RegionService);
+     applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
+    });
+
     const assemblyDetailsGridColumnDefinitionStub = MockService(AssemblyDetailsGridColumnDefinition, {
       itemDescription: {
         dataField: 'itemDescription',
