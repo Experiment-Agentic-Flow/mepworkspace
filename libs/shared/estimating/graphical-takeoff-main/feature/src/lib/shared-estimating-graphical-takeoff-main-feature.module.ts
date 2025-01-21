@@ -16,6 +16,7 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AngularSplitModule } from 'angular-split';
 import { DxPopupModule } from 'devextreme-angular';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 
@@ -23,6 +24,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
   imports: [
     CommonModule,
     RouterModule,
+    AngularSplitModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,

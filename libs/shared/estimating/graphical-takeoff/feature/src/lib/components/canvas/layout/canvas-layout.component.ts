@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
@@ -23,13 +23,23 @@ export const SIZES_STORAGE_KEY = 'canvasLayoutSizes';
   templateUrl: './canvas-layout.component.html',
   styleUrls: ['./canvas-layout.component.scss'],
 })
-export class CanvasLayoutComponent {
+export class CanvasLayoutComponent implements AfterViewInit {
+  @ViewChild('bottomCanvasPanelContainer') bottomCanvasPanelContainer: ElementRef;
+
   @Input() leftPanelTitle: string;
   @Output() leftPanelClose = new EventEmitter<void>();
 
   sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [225, '*'];
 
+  hasContentBottomCanvasPanelContainer = true;
+
   constructor(private localStorageService: LocalStorageService) {}
+
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.hasContentBottomCanvasPanelContainer = this.bottomCanvasPanelContainer?.nativeElement?.children.length > 0;
+    });
+  }
 
   onLeftPanelCloseClick() {
     this.leftPanelClose.emit();

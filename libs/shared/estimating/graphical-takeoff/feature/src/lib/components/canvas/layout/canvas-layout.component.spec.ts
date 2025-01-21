@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { CanvasLayoutComponent, SIZES_STORAGE_KEY } from './canvas-layout.component';
 
 describe('CanvasLayoutComponent', () => {
   let localStorageService: LocalStorageService;
@@ -76,6 +76,38 @@ describe('CanvasLayoutComponent', () => {
 
       expect(component.sizes).toEqual([500, '*']);
       expect(localStorageService.get(SIZES_STORAGE_KEY)).toEqual([500, '*']);
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should set hasContentBottomCanvasPanelContainer to true if there are children', async () => {
+      createComponent();
+      component.bottomCanvasPanelContainer = { nativeElement: { children: [{}] } } as any;
+
+      component.ngAfterViewInit();
+
+      await jest.runAllTimersAsync();
+
+      expect(component.hasContentBottomCanvasPanelContainer).toBe(true);
+    });
+
+    it('should set hasContentBottomCanvasPanelContainer to false if there are no children', async () => {
+      createComponent();
+      component.bottomCanvasPanelContainer = { nativeElement: { children: [] } } as any;
+
+      component.ngAfterViewInit();
+
+      await jest.runAllTimersAsync();
+
+      expect(component.hasContentBottomCanvasPanelContainer).toBe(false);
     });
   });
 });
