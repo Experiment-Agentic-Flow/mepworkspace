@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -25,7 +26,8 @@ export class ToolbarButtonsConfig {
     private linkedViewService: LinkedViewService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   private readonly canDrawAnnotations$ = combineLatest([
@@ -86,7 +88,12 @@ export class ToolbarButtonsConfig {
         return canvasTools?.name === AnnotationGroupType.areaTakeoff;
       })
     ),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
+      map(
+        ([canDraw, isScaleNotSetOrIso]) =>
+          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
+      )
+    ),
     tooltipText$: of(this.translocoService.translate('takeoff.footer.area')),
     icon$: of({ svgSrc: this.assetPath('area.svg') }),
     dataTestId: 'canvasToolArea',
@@ -101,7 +108,12 @@ export class ToolbarButtonsConfig {
         return canvasTools?.name === AnnotationGroupType.lengthTakeoff;
       })
     ),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
+      map(
+        ([canDraw, isScaleNotSetOrIso]) =>
+          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
+      )
+    ),
     tooltipText$: of(this.translocoService.translate('takeoff.footer.length')),
     icon$: of({ svgSrc: this.assetPath('length.svg') }),
     dataTestId: 'canvasLengthTakeoff',
@@ -120,7 +132,12 @@ export class ToolbarButtonsConfig {
         return canvasTools?.name === AnnotationGroupType.manualCountTakeoff;
       })
     ),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    isDisabled$: combineLatest([this.canDrawAnnotations$, this.isScaleNotSetOrIso$]).pipe(
+      map(
+        ([canDraw, isScaleNotSetOrIso]) =>
+          !canDraw || (isScaleNotSetOrIso && this.detachedWindowService.isThisWindowDetached())
+      )
+    ),
     tooltipText$: of(this.translocoService.translate('takeoff.footer.count')),
     icon$: of({ svgSrc: this.assetPath('pointGroup.svg') }),
     dataTestId: 'canvasToolManualCount',
@@ -428,7 +445,7 @@ export class ToolbarButtonsConfig {
       description: this.translocoService.translate('canvas.renameDrawing'),
     },
   };
-  
+
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.measurementSummary();
@@ -438,6 +455,20 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
     dataTestId: 'canvasMeasurementSummary',
+  };
+
+  readonly inAppMeasurementSummary: ToolbarButtonData = {
+    onClick: () => {
+      const isInAppMeasurementSummaryEnabled = this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled();
+      this.sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled(!isInAppMeasurementSummaryEnabled);
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled$.pipe(
+      map((isInAppMeasurementSummaryEnabled) => isInAppMeasurementSummaryEnabled)
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
+    icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
+    dataTestId: 'canvasInAppMeasurementSummary',
   };
 
   readonly downloadActiveDrawing: ToolbarButtonData = {
@@ -450,7 +481,7 @@ export class ToolbarButtonsConfig {
     icon$: of({ svgSrc: this.assetPath('download-drawing.svg') }),
     dataTestId: 'canvasDownloadActiveDrawing',
   };
-  
+
   private assetPath(fileName: string) {
     // this asset path must be set up to for the app in project.json
     return `/assets/estimation/images/${fileName}`;

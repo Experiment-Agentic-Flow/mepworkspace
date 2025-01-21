@@ -4,7 +4,7 @@
   "sourceRoot": "libs/shared/estimating/item-library/util/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": ["scope:shared", "type:util"],
+  "tags": ["scope:estimating", "type:util"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",

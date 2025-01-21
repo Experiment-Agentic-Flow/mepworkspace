@@ -213,6 +213,29 @@ describe('Import Item Reduced', () => {
     });
   });
 
+  describe('collectionExtractionInProgress', () => {
+    it('should set the status to collection extraction in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 1000 })
+      );
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.collectionExtractionInProgress);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(1000);
+    });
+  });
+
   describe('collectionExtracted', () => {
     it('should increase file progress value when collection extracted from file', () => {
       const result = importItemsReducer(
@@ -572,7 +595,6 @@ describe('Import Item Reduced', () => {
       );
 
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.importCancelling);
-    })
-
-  })
+    });
+  });
 });

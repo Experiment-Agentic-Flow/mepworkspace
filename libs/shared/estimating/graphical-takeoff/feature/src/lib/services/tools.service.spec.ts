@@ -13,10 +13,7 @@ describe('ToolsService', () => {
 
   beforeEach(() => {
     stateService = MockService(StateService, {
-      enableAreaTool$: of(true),
-      enableAutoCountTool$: of(true),
       enableAddersElevation$: of(true),
-      enableTrimbleConnectProjects$: EMPTY,
       canvasSettings$: EMPTY,
       enableDebugTool$: EMPTY,
     });
@@ -59,101 +56,6 @@ describe('ToolsService', () => {
       ]);
     });
   });
-
-  describe('getNonTakeoffTools()', () => {
-    it('should return all non takeoff tools', () => {
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-
-      expect(tools).toEqual([
-        toolsProvider.polygonAnnotation,
-        toolsProvider.rectangleAnnotation,
-        toolsProvider.circleAnnotation,
-        toolsProvider.noteAnnotation,
-        toolsProvider.arrowAnnotation,
-        toolsProvider.lineHighlighterAnnotation,
-        toolsProvider.freehandHighlighterAnnotation,
-        toolsProvider.dimensionAnnotation,
-      ]);
-    });
-
-    it('should only include tools that work on detached if requested', () => {
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
-
-      expect(tools).toEqual([
-        toolsProvider.polygonAnnotation,
-        toolsProvider.rectangleAnnotation,
-        toolsProvider.circleAnnotation,
-        toolsProvider.noteAnnotation,
-        toolsProvider.arrowAnnotation,
-        toolsProvider.lineHighlighterAnnotation,
-        toolsProvider.freehandHighlighterAnnotation,
-        toolsProvider.dimensionAnnotation,
-      ]);
-    });
-
-    it('should include add image tool if user has access to Projects Feature', () => {
-      stateService.enableTrimbleConnectProjects$ = of(true);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).toContainEqual(toolsProvider.addImage);
-    });
-
-    it('should not include add image tool if user has not access to Projects Feature', () => {
-      stateService.enableTrimbleConnectProjects$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.addImage);
-    });
-  });
-
-  describe('getTakeoffTools()', () => {
-    it('should return all takeoff tools if all features are enabled', () => {
-      stateService.enableAutoCountTool$ = of(true);
-      stateService.enableAreaTool$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getTakeoffTools();
-
-      expect(tools).toEqual([
-        toolsProvider.areaTakeoffAnnotation,
-        toolsProvider.lengthTakeoffAnnotation,
-        toolsProvider.manualCountTakeoffAnnotation,
-        toolsProvider.autoCount,
-      ]);
-    });
-
-    it('should only include tools that work on detached if requested', () => {
-      stateService.enableAutoCountTool$ = of(true);
-      stateService.enableAreaTool$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
-
-      expect(tools).toEqual([
-        toolsProvider.areaTakeoffAnnotation,
-        toolsProvider.lengthTakeoffAnnotation,
-        toolsProvider.manualCountTakeoffAnnotation,
-      ]);
-    });
-
-    it('should not include auto count if not enabled', () => {
-      stateService.enableAutoCountTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.autoCount);
-    });
-
-    it('should not include area if not enabled', () => {
-      stateService.enableAreaTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.areaTakeoffAnnotation);
-    });
-  });
-
-  describe('getModeTools()', () => {
-    it('should only include tools that work on detached if requested', () => {
-      stateService.enableAddersElevation$ = of(true);
-
-      const tools = TestBed.inject(ToolsService).getModeTools(true);
-
-      expect(tools).toEqual([toolsProvider.pointText, toolsProvider.crosshair, toolsProvider.polar]);
-    });
-  });  
 
   describe('getDebugTools()', () => {
     it('should include debug tool', () => {

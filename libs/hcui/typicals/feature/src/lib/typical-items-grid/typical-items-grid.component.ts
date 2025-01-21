@@ -241,15 +241,35 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   deleteSelectedRows() {
     const gridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowKeys = gridInstance.getSelectedRowKeys();
+    const selectedItems = gridInstance.getSelectedRowsData();
     const dataSource = gridInstance.getDataSource();
     const store = dataSource.store();
+    let selectedItemsIds = [];
 
-    const removePromises = selectedRowKeys.map((key) => store.remove(key));
+    const validAnnotationGroupIds = selectedItems
+      .filter((item) => item.annotationGroupId)
+      .map((item) => item.annotationGroupId);
 
-    Promise.all(removePromises).then(() => {
+    const loadItems =
+      validAnnotationGroupIds.length > 0
+        ? store.load().then((items) => {
+            const additionalKeys = (items as any)
+              .filter(
+                (item) =>
+                  validAnnotationGroupIds.includes(item.annotationGroupId) ||
+                  selectedItems.some((selectedItem) => selectedItem.id === item.id)
+              )
+              .map((item) => item.id);
+            selectedItemsIds.push(...additionalKeys);
+          })
+        : Promise.resolve().then(() => {
+            selectedItemsIds = selectedItems.map((item) => item.id);
+          });
+
+    loadItems.then(() => {
+      selectedItemsIds.forEach((key) => store.remove(key));
       dataSource.reload();
-      this.onItemRemoved.emit(selectedRowKeys);
+      this.onItemRemoved.emit(selectedItemsIds);
     });
   }
 

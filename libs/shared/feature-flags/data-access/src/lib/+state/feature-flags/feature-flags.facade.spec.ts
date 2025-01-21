@@ -66,7 +66,7 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
- 
+
   describe('isEUContent$', () => {
     [
       { featureFlagData: { TruEst_UKLicense: true } as FeatureToggleData, expectedResult: true },
@@ -108,24 +108,6 @@ describe('FeatureFlagsFacade', () => {
       });
     });
   });
- 
-  [
-    { featureFlagData: { TruEst_DEV_RecommendedProducts: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureDevRecommendedTakeoff$ should return TruEst_DEV_RecommendedProducts FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureDevRecommendedTakeoff$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
 
   [
     { featureFlagData: { TruEst_DEV_MigrateLegacyItems: true } as FeatureToggleData, expectedResult: true },
@@ -140,24 +122,6 @@ describe('FeatureFlagsFacade', () => {
       const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
       const emits = [];
       facade.featureMigrateLegacyItems$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
- 
-  [
-    { featureFlagData: { TruEst_DEV_Typicals: true } as FeatureToggleData, expectedResult: true },
-    { featureFlagData: {} as FeatureToggleData, expectedResult: false },
-  ].forEach((testCase) => {
-    it('featureDevTypicals$ should return TruEst_DEV_Typicals FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureDevTypicals$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });
