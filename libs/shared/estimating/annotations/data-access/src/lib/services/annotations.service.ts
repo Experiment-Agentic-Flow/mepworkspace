@@ -78,7 +78,7 @@ export class AnnotationsService {
   }
 
   deleteAnnotationGroupsByIds(annotationGroupIds: string[]): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.annotationsBaseUri + '/annotationGroupIds', {
+    return this.httpClient.delete<boolean>(this.annotationsBaseUri + '/annotations/annotationGroupsIds', {
       body: annotationGroupIds,
     });
   }
