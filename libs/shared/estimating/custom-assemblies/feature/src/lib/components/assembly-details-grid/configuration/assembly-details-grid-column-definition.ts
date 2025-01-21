@@ -239,7 +239,6 @@ export class AssemblyDetailsGridColumnDefinition {
   });
 
   calculateTotalLaborDisplayValue(item: AssemblyItemUi) {
-
     return item.labor * item.quantity;
   }
 
