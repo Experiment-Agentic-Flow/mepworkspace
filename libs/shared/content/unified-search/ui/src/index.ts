@@ -1,6 +1,5 @@
 export * from './lib/shared-content-unified-search-ui.module';
 export * from './lib/default-components/search-bar/search-bar.component';
-export * from './lib/default-components/search-filter/search-filter.component';
 export * from './lib/default-components/search-breadcrumb/search-breadcrumb.component';
 export * from './lib/default-components/search-results/results-grid.component';
 export * from './lib/default-components/search-infographic/search-infographic.component';

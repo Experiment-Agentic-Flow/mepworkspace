@@ -10,6 +10,7 @@ export class ProductTileComponent {
   @Input() item: VirtualProduct;
   @Input() type: string;
   @Input() itemHeight: number;
+  @Input() itemWidth: number;
   @Input() position: string;
   @Input() margin: number;
   @Input() hasExtendedAccess: boolean;
