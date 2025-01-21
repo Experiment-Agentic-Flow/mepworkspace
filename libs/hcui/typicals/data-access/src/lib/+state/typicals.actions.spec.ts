@@ -66,6 +66,15 @@ describe('Typicals Actions', () => {
     expect(action.annotationGroupIdsToDelete).toEqual([]);
   });
 
+  it('should create an action to delete typical linked annotations', () => {
+    const annotationGroupIdsToDelete = ['1', '2', '3'];
+    const action = TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete });
+  
+    expect(action.type).toBe('[Typicals] Delete Typical Linked Annotations');
+    expect(action.annotationGroupIdsToDelete).toBeDefined();
+    expect(action.annotationGroupIdsToDelete).toEqual(['1', '2', '3']);
+  });
+
   it('should create an action to signal successful editing of a typical', () => {
     const response = true;
     const action = TypicalsActions.editTypicalSuccess({ response });
