@@ -19,36 +19,6 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
     this.customerForestId$ = this.wbsFacade.customerForestId$;
   }
 
-  sortTagsByNodeName(tags: WbsNode[]): void {
-    const collapseWhitespace = (input: string): string => {
-      return input.replace(/\s+/g, ' ').trim(); // search for all whitespace and replace with a single space
-    };
-
-    const mappedTags = new Map<string, string>();
-
-    tags.forEach((tag) => {
-      // tags with empty string are allowed to be added in dictionary
-      if (tag.nodeName !== null && tag.nodeName !== undefined && !mappedTags.has(tag.nodeName)) {
-        mappedTags.set(tag.nodeName, collapseWhitespace(tag.nodeName));
-      }
-    });
-
-    tags.sort((a, b) => {
-      if (a.nodeName === null || a.nodeName === undefined) {
-        return 1;
-      }
-
-      if (b.nodeName === null || b.nodeName === undefined) {
-        return -1;
-      }
-
-      return mappedTags
-        .get(a.nodeName)
-        .toLowerCase()
-        .localeCompare(mappedTags.get(b.nodeName).toLowerCase(), undefined, { numeric: true, sensitivity: 'base' });
-    });
-  }
-
   ngOnDestroy() {
     this.alive = false;
   }

@@ -8,6 +8,4 @@ export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
   customerForestId$: Observable<string>;
-  
-  abstract sortTagsByNodeName(tags: WbsNode[]): void;
 }
