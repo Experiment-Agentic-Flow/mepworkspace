@@ -152,7 +152,15 @@ describe(AddModelsComponent.name, () => {
         featureFlagSignalMock.set(true);
       });
 
-      it(`should be shown when add model is clicked`,  async () => {
+      it(`should not be shown when add model is clicked and template is loaded`,  async () => {
+        component.selectedTemplate = "12345";
+        await component.addModel(['Assembly Code,Identity Data']);
+  
+        expect(dialogSpy).not.toHaveBeenCalled();
+      });
+
+      it(`should be shown when add model is clicked and no template is loaded`,  async () => {
+        component.selectedTemplate = "";
         await component.addModel(['Assembly Code,Identity Data']);
   
         expect(dialogSpy).toHaveBeenCalledWith(SaveTemplateComponent, { width: '550px' });
