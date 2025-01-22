@@ -35,8 +35,7 @@ describe('TypicalsEffects', () => {
 
   let annotationsApiStub = MockService(AnnotationsApi, {
     isAnnotationGroupsDeleted$: new BehaviorSubject<boolean>(false),
-    isAnnotationGroupsError$: new BehaviorSubject<boolean>(false),
-
+    isAnnotationGroupsError$: new BehaviorSubject<boolean>(false)
   });
 
   beforeEach(() => {

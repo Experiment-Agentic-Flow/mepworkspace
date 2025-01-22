@@ -66,19 +66,17 @@ export class TypicalsEffects {
       ofType(TypicalsActions.editTypical),
       switchMap((action) => {
         return this.typicalsService.editTypical(action.typicalData).pipe(
-          switchMap((result) => {
+          map((result) => {
             if (result) {
               if (action.annotationGroupIdsToDelete.length > 0) {
-                return of(
-                  TypicalsActions.deleteTypicalLinkedAnnotation({
-                    annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
-                  })
-                );
+                return TypicalsActions.deleteTypicalLinkedAnnotation({
+                  annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
+                });
               } else {
-                return of(TypicalsActions.editTypicalSuccess({ response: result }));
+                return TypicalsActions.editTypicalSuccess({ response: result });
               }
             } else {
-              return of(TypicalsActions.typicalError());
+              return TypicalsActions.typicalError();
             }
           }),
           catchError((error) => {
