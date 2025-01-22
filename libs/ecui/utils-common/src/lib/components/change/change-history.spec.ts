@@ -1,3 +1,5 @@
+// MEPTW-4835 - Fix and enable disabled tests caused by circular dependencies and import issues
+
 describe('ChangeHistory', () => {
   it('dummy test', () => {
     expect(true).toBe(true);
