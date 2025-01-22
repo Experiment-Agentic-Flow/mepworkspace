@@ -7,29 +7,26 @@
         <div class="grouping-content-section">
             <label class="grouping-content-section-label">{{t('cable.grouping.noOfParallelCables')}}</label>
 
-            @let isNoInParallelValid = checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel);
+            @let isNoInParallelValid = checkParallelCableValid(noParallelCablesModel.value, parallelCables.opts.noInParallel);
 
             <div class="number-stepper-section-container" [ngClass]="{'error':  !isNoInParallelValid}">
 
                 <modus-button id="remParaCable" class="remove-button" button-style="borderless" color="secondary"
-                    (buttonClick)="onRemoveParallelCable(noParallelCablesModel, parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+                    (buttonClick)="onRemoveParallelCable(noParallelCablesModel, parallelCables.opts.noInParallel)">
                 </modus-button>
 
                 <input id="noParallelCables"
                     name="noParallelCables" 
                     type="number" 
-                    style="width: -webkit-fill-available" 
                     class="grouping-cable-text" 
-                    [ngClass]="{'error' : checkParallelCableValidStr(noParallelCables.value, parallelCables.opts.noInParallel) === false }"
-                    #noParallelCables
                     #noParallelCablesModel="ngModel"
                     [(ngModel)]="parallelCables.setting.noInParallel"
-                    (input)="onNoParallelCableEditing(noParallelCablesModel, parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
-                    (change)="onNoParallelCableEditComplete(parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)"
+                    (input)="onNoParallelCableEditing(noParallelCablesModel, parallelCables.opts.noInParallel)"
+                    (change)="onNoParallelCableEditComplete(noParallelCablesModel.value, parallelCables.opts.noInParallel)"
                     />
 
                 <modus-button id="addParaCable" class="add-button" button-style="borderless"
-                    (buttonClick)="onAddParallelCable(noParallelCablesModel, parallelCables.setting.noInParallel, parallelCables.opts.noInParallel)">
+                    (buttonClick)="onAddParallelCable(noParallelCablesModel, parallelCables.opts.noInParallel)">
                 </modus-button>
             </div>
         </div>

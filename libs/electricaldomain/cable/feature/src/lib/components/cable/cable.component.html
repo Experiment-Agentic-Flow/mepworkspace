@@ -20,7 +20,7 @@
                     </mat-list-item>
                     <mat-list-item id="cableGroupingTab" routerLink="grouping" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.grouping')}}
+                        <span [ngClass]="{'error':  hasValidationErrors()}">{{ t('cable.navigation.grouping')}}</span>
                     </mat-list-item>
                     <mat-list-item id="cableProtectionTab" routerLink="protection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
