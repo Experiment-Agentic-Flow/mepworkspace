@@ -434,13 +434,13 @@ describe('ItemLibraryContainerComponent', () => {
     });
   });
 
-  describe('Content List Item Ordering', () => {
-    [true, false].forEach((isOrderingEnabled) => {
+  describe('Content List Item Reordering', () => {
+    [true, false].forEach((isReorderingEnabled) => {
       it(`should ${
-        isOrderingEnabled ? '' : 'not'
-      } enable ordering when the list item options has ordering enabled`, () => {
+        isReorderingEnabled ? '' : 'not'
+      } enable reordering when the list item options has reordering enabled`, () => {
         featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isOrderingEnabled : false);
+          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isReorderingEnabled : false);
         };
         initComponent();
 
@@ -450,7 +450,7 @@ describe('ItemLibraryContainerComponent', () => {
         const containerComponent = fixture.debugElement
           .query(By.directive(ContentListContainerComponent))
           .injector.get(ContentListContainerComponent);
-        expect(containerComponent.options.listItemOptions.isOrderingEnabled()).toEqual(isOrderingEnabled);
+        expect(containerComponent.options.listItemOptions.isReorderingEnabled()).toEqual(isReorderingEnabled);
       });
     });
   });

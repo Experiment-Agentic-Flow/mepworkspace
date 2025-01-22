@@ -21,5 +21,5 @@ export interface ListItemOptions {
 
   canComponentDeactivate?: () => boolean | Observable<boolean>;
 
-  isReorderEnabled: Signal<boolean>;
+  isReorderingEnabled: Signal<boolean>;
 }

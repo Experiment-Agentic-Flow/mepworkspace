@@ -41,7 +41,7 @@ export const defaultContentListOptions: ContentListOptions = {
     isAddItemEnabled: signal(false),
     columnOptions: [],
     searchConfigs: [],
-    isReorderEnabled: signal(false),
+    isReorderingEnabled: signal(false),
   },
 };
 
