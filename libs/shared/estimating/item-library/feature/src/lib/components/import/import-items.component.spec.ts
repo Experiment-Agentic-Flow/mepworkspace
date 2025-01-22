@@ -471,23 +471,23 @@ describe('ImportItemsComponent', () => {
       },
       {
         importStatus: ImportItemsStatus.fileUploadCompleted,
-        isEstimatedTimeRemainingVisible: false,
+        isEstimatedTimeRemainingVisible: true,
       },
       {
         importStatus: ImportItemsStatus.fileExtractionInProgress,
-        isEstimatedTimeRemainingVisible: false,
+        isEstimatedTimeRemainingVisible: true,
       },
       {
         importStatus: ImportItemsStatus.collectionExtractionInProgress,
-        isEstimatedTimeRemainingVisible: false,
+        isEstimatedTimeRemainingVisible: true,
       },
       {
         importStatus: ImportItemsStatus.collectionExtracted,
-        isEstimatedTimeRemainingVisible: false,
+        isEstimatedTimeRemainingVisible: true,
       },
       {
         importStatus: ImportItemsStatus.fileExtractionCompleted,
-        isEstimatedTimeRemainingVisible: false,
+        isEstimatedTimeRemainingVisible: true,
       },
       {
         importStatus: ImportItemsStatus.fileExtractionFailed,
@@ -495,7 +495,7 @@ describe('ImportItemsComponent', () => {
       },
       {
         importStatus: ImportItemsStatus.dataStagingInProgress,
-        isEstimatedTimeRemainingVisible: false,
+        isEstimatedTimeRemainingVisible: true,
       },
       {
         importStatus: ImportItemsStatus.dataStagingFailed,
