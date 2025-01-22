@@ -76,21 +76,6 @@ mep-found-scale-ai-notification {
   }
 }
 
-.hcui-canvas-container {
-  height: calc(100vh - 210px);
-  width: 100%;
-  background-color: white;
-  position: relative;
-}
-
-.livecount-canvas-container {
-  height: calc(100vh - 121px);
-  width: 100%;
-  background-color: white;
-  position: relative;
-  overflow-y: hidden;
-}
-
 .canvas-alert-container {
   position: absolute;
   width: 100%;

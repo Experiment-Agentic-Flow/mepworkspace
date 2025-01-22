@@ -78,7 +78,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   public isClearanceNeed$: Observable<BooleanObject>;
   public isHangerNeed$: Observable<BooleanObject>;
   public dockVars$: Observable<boolean[]>;
-  public showClearance: boolean = false;
+  public isClearanceCategory: boolean = false;
   //as sample data
   public checkBoxConfigs: CheckBoxConfig[] = [];
   public checkedCircuit: CheckBoxConfig[] = [];
@@ -477,13 +477,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           );
         }
 
-        this.showClearance = !(
+        this.isClearanceCategory = !(
           this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
         );
-        if (this.showClearance) {
+        if (this.isClearanceCategory) {
           this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'true');
         } else {
-          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, 'false');
+          this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROCESS_FITTINGS_ONLY, this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY)?.onlyFittingProcess);
         }
 
         this.toggleDirectTakeoffLocalStorage();

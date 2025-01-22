@@ -332,6 +332,7 @@
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
       >
+       <!-- Setting padding to rowHeightBase/2 as the cell.row.height keep increasing -->
       <div class="col align-items-start"
         [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
         [style.padding-top]="rowHeightBase/2 + 'px'"

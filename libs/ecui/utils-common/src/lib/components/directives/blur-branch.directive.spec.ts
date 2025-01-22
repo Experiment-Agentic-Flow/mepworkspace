@@ -9,7 +9,7 @@ describe('BlurBranchDirective', () => {
 
     eleRef = { nativeElement: { contains: () => null } };
     subject = new BlurBranchDirective(eleRef);
-    const spyEmit = spyOn(subject.blurbranchEvent, 'emit');
+    const spyEmit = jest.spyOn(subject.blurbranchEvent, 'emit');
     subject.onFocusOut({ relatedTarget: undefined } as FocusEvent);
 
     expect(spyEmit).toHaveBeenCalled();
