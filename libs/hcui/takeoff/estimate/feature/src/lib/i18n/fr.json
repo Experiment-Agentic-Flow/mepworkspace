@@ -16,7 +16,7 @@
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
   "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
   "duplicateButtonTooltip": "Dupliquer",
-  "duplicateButtonTooltipNoRowSelected": "Pour dupliquer, sélectionnez une ligne",
+  "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
