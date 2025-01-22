@@ -127,4 +127,15 @@ describe('MepGridViewsFacade', () => {
       expect(view).toEqual(mockAction.deletedView);
     });
   });
+
+  describe('setDefaultView', () => {
+    it('should dispatch setDefaultView action', () => {
+      const facade = TestBed.inject(MepGridViewsFacade);
+      const defaultView: View = { id: '1', name: 'default', gridConfig: [], isDefaultView: true };
+      facade.setDefaultView(defaultView);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        MepGridViewsActions.setDefaultView({ defaultView })
+      );
+    });
+  })
 });

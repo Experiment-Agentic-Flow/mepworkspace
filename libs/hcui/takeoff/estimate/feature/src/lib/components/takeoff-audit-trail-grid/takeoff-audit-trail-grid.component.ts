@@ -417,8 +417,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             const allowDuplicate = this.allowDuplicate(rows);
             switch (allowDuplicate) {
-              case 'NoRowSelected':
-                return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipNoRowSelected');
+              case 'DissableDuplicateButton':
+                return this.translocoService.translate('estimateTakeoffFeature.disabledDuplicateButtonTooltip');
               case 'InvalidSelectionForDuplicate':
                 return this.translocoService.translate('estimateTakeoffFeature.duplicateButtonTooltipInvalidSelection');
               case 'ValidSelectionForDuplicate':
@@ -469,13 +469,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private allowDuplicate(
     rows: EstimateLineItem[]
-  ): 'NoRowSelected' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
+  ): 'DissableDuplicateButton' | 'ValidSelectionForDuplicate' | 'InvalidSelectionForDuplicate' {
     if (rows.length === 0) {
-      return 'NoRowSelected';
+      return 'DissableDuplicateButton';
     }
 
     if (rows.some((row) => row.catalog === Catalog.Typical)) {
       return 'InvalidSelectionForDuplicate';
+    }
+
+    if ((rows.length > 1) && !this.isMultipleDuplicateInAuditTrailEnabled()) {
+      return 'DissableDuplicateButton';
     }
 
     return 'ValidSelectionForDuplicate';
@@ -657,20 +661,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   deleteSelectedRows() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-    const estimateLineItem = selectedRowsData[0] as EstimateLineItem;
 
-    if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
-      //set annotationGroupId to null to delete automatic fittings using saga.
-      //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
-      estimateLineItem.annotationGroupId = null;
-      // added deselect to resolve a possible broken state if the audit fails to delete with only one item
-      dxGridInstance.deselectAll();
+    for (const estimateLineItem of selectedRowsData) {
+      if (estimateLineItem.annotationGroupId && estimateLineItem.isAutomaticFitting) {
+        //set annotationGroupId to null to delete automatic fittings using saga.
+        //there is no implementation for updating annotation after estimateLineItem is deleted, so the annotation will keep the estimateLineItemId that was deleted
+        estimateLineItem.annotationGroupId = null;
+        // added deselect to resolve a possible broken state if the audit fails to delete with only one item
+        dxGridInstance.deselectAll();
+      }
     }
 
     this.stateService.startDeleteTakeoff({
-      estimateLineItemId: estimateLineItem.id,
-      annotationGroupIdList: estimateLineItem.annotationGroupId ? [estimateLineItem.annotationGroupId] : null,
-      estimateId: estimateLineItem.estimateId,
+      estimateLineItemIdList: selectedRowsData.map((row) => row.id),
+      annotationGroupIdList: selectedRowsData.map((row) => row.annotationGroupId).filter((id) => id != null),
+      estimateId: selectedRowsData[0].estimateId,
     });
     this.onToggleSpinner(true);
   }

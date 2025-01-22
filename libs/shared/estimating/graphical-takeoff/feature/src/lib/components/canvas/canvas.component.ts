@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
@@ -27,7 +26,6 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
   CanvasCallback,
@@ -89,7 +87,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   constructor(
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
-    private drawingCompareApi: DrawingCompareApi,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,

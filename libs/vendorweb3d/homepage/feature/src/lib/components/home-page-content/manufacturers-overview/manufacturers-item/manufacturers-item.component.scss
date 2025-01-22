@@ -1,8 +1,8 @@
 @import 'ferguson-colors.scss';
-@import 'breakpoints.scss';
 
 .manufacturers-item {
-  width: 130px;
+  min-width: 130px;
+  max-width: 164px;
   height: 104px;
   padding: 16px;
   border-radius: 8px;
@@ -12,14 +12,6 @@
   justify-content: center;
   background-color: $primaty-prog-white;
   box-shadow: 0 0 2px 0 #3635454D;
-
-  @include wide {
-    width: 164px;
-  }
-
-  @include ultra {
-    width: 148.20px;
-  }
 }
 
 .manufacturer-logo {
