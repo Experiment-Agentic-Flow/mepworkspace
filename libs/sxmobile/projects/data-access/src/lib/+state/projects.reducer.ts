@@ -114,11 +114,18 @@ export const initialState: SxmobileProjectsState = {
   activeMainRoute: null,
 };
 
+export const notSpecified = 'Not specified';
+
 export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
-  facets
-    ?.filter((item: FacetsItem) => item.name)
+  [...(facets ?? [])]
+    .sort((a, b) => {
+      if (a.name === null && a.value === null) return -1;
+      if (a.name === null && a.value === null) return 1;
+      return 0;
+    })
     .map((item: FacetsItem, index: number) => ({
       ...item,
+      name: item.name === null && item.value === null ? notSpecified : item.name,
       id: index,
       active,
     }));
@@ -335,7 +342,7 @@ export const projectsReducer = createReducer(
     const facets = { ...state.facets };
     const previouslyApplied = facets[action.filterType];
     facets[action.filterType] = mapFacets(action.products?.facets[action.filterType]).map((item) => {
-      const active = previouslyApplied.find((i) => i.value === item.value)?.active;
+      const active = previouslyApplied.find((i) => i.value === item.value && i.name === item.name)?.active;
       return active ? { ...item, active } : item;
     });
     return {
