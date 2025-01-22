@@ -1,6 +1,6 @@
 import { Directive, ElementRef, Input, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 
-import * as $ from 'jquery';
+import $ from 'jquery';
 
 /**
  * A directive that maps a JQuery event to a DOM event.
@@ -61,7 +61,9 @@ export class JQueryEventToDomEventDirective implements OnChanges, OnDestroy {
   private cleanUpEvent(eventName: string) {
     eventName.split(',').forEach(tok => {
       tok = tok.trim();
-      if (tok.length) $(this._host.nativeElement).off(tok, this.eventHandler);
+      if (tok.length) {
+        $(this._host.nativeElement).off(tok, this.eventHandler);
+      }
     });
   }
 }
