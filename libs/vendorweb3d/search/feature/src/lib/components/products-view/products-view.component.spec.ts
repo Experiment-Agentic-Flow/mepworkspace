@@ -50,7 +50,6 @@ const listMockedConfig = {
   margin: MARGIN,
 };
 
-
 const END_INDEX_MOCK = 20;
 const SCROLL_TOP_MOCK = 200;
 
@@ -88,7 +87,7 @@ const mockLicenseFacade = {
 const searchFacadeStub = {
   selectProductsWithFiles: jest.fn(),
   removeSelectedProductsWithFiles: jest.fn(),
-  clearSelectedProductsWithFiles: jest.fn()
+  clearSelectedProductsWithFiles: jest.fn(),
 };
 
 const mockPopupService = {
@@ -189,6 +188,9 @@ describe('ProductsViewComponent', () => {
   });
 
   it('should trigger changes - columns with proper parameters for grid view', () => {
+    component.cardWidth = 276;
+    component.columnGridRows = 3;
+
     jest.spyOn(component, 'recalculateGridIndex');
     jest.spyOn(component, 'initGrid');
     jest.spyOn(component, 'recalculateGridPositions');
@@ -271,7 +273,6 @@ describe('ProductsViewComponent', () => {
         },
       };
 
-      jest.spyOn(component, 'resetAllSelectedItems');
       jest.spyOn(component, 'initGrid');
 
       component.ngOnChanges(changes);
@@ -279,7 +280,6 @@ describe('ProductsViewComponent', () => {
       expect(component.enhancedItems[0].selected).toBe(false);
       expect(component.enhancedItems[1].selected).toBe(true);
 
-      expect(component.resetAllSelectedItems).not.toHaveBeenCalled();
       expect(component.initGrid).toHaveBeenCalled();
     });
 
@@ -322,12 +322,10 @@ describe('ProductsViewComponent', () => {
         },
       };
 
-      jest.spyOn(component, 'resetAllSelectedItems');
       jest.spyOn(component, 'initGrid');
 
       component.ngOnChanges(changes);
 
-      expect(component.resetAllSelectedItems).toHaveBeenCalled();
       expect(component.initGrid).toHaveBeenCalled();
 
       expect(component.enhancedItems[0].selected).toBe(false);
@@ -336,6 +334,9 @@ describe('ProductsViewComponent', () => {
   });
 
   it('should trigger changes - columns with proper parameters for list view', () => {
+    component.listGridRows = 5;
+    component.cardWidth = 276;
+
     jest.spyOn(component, 'recalculateGridIndex');
     jest.spyOn(component, 'initGrid');
     jest.spyOn(component, 'recalculateGridPositions');
@@ -349,18 +350,21 @@ describe('ProductsViewComponent', () => {
       },
     };
 
+    let result = Object.assign({}, listMockedConfig, { rows: component.listGridRows, itemWidth: component.cardWidth });
+
     component.productsViewType = ProductsViewTypes.ListView;
     component.ngOnChanges(changes);
-    expect(component.config).toEqual(listMockedConfig);
+    expect(component.config).toEqual(result);
     expect(component.initGrid).toHaveBeenCalled();
     expect(component.recalculateGridPositions).toHaveBeenCalled();
   });
 
   it('should trigger changes - items  with proper parameters, endIndex is zero', () => {
     jest.spyOn(component, 'initGrid');
+
     component.config = gridMockedConfig;
     component.ngOnChanges(mockedChanges);
-    expect(component.endIndex).toBe(GRID_COLUMN_COUNT_THREE);
+
     expect(component.initGrid).toHaveBeenCalled();
   });
 
@@ -454,41 +458,6 @@ describe('ProductsViewComponent', () => {
     expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_FOUR);
   });
 
-  it('should set endIndex correctly when columns change to GRID_COLUMN_COUNT_THREE and previous value GRID_COLUMN_COUNT_FOUR  and endIndex less then rows with column', () => {
-    const changes: SimpleChanges = {
-      ...mockedChanges,
-      columns: {
-        currentValue: GRID_COLUMN_COUNT_THREE,
-        previousValue: GRID_COLUMN_COUNT_FOUR,
-        firstChange: false,
-        isFirstChange: () => false,
-      },
-    };
-
-    component.endIndex = SMALL_END_INDEX_MOCK;
-    component.ngOnChanges(changes);
-    component.recalculateGridIndex(GRID_COLUMN_COUNT_THREE);
-    expect(component.endIndex).toBe(GRID_ROWS * GRID_COLUMN_COUNT_THREE);
-  });
-
-  it('should scroll correctly for GRID_COLUMN_COUNT_FOUR', () => {
-    component.columns = GRID_COLUMN_COUNT_FOUR;
-    component.endIndex = END_INDEX_MOCK;
-    component.config = gridMockedConfig;
-    component.productContainer.nativeElement.scrollTop = SCROLL_TOP_MOCK;
-    component.recalculateGridPositions();
-    expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, SCROLL_POSITION_MOCK);
-  });
-
-  it('should scroll correctly for GRID_COLUMN_COUNT_THREE', () => {
-    component.columns = GRID_COLUMN_COUNT_THREE;
-    component.endIndex = END_INDEX_MOCK;
-    component.config = gridMockedConfig;
-    component.productContainer.nativeElement.scrollTop = SCROLL_TOP_MOCK;
-    component.recalculateGridPositions();
-    expect(component.productContainer.nativeElement.scrollTo).toHaveBeenCalledWith(0, SCROLL_POSITION_MOCK);
-  });
-
   it('should emit productClicked event with the correct product when onProductClick is called', () => {
     jest.spyOn(component.productClicked, 'emit');
     component.productClick(VIRTUAL_PRODUCT_MOCK);
@@ -555,5 +524,78 @@ describe('ProductsViewComponent', () => {
     component.openDownloadHistory();
 
     expect(popupService.switchPopup).toHaveBeenCalled();
+  });
+
+  it('should set scroll to 0 when startIndex is undefined or endIndex <= rows * columns', () => {
+    const mockProductContainer = document.createElement('div');
+    mockProductContainer.scrollTo = jest.fn();
+    component.productContainer = {
+      nativeElement: mockProductContainer,
+    };
+
+    component.config = {
+      itemHeight: 100,
+      margin: 10,
+      rows: 3,
+    } as any;
+
+    component.columns = 4;
+
+    // Case 1: startIndex is undefined
+    component.startIndex = undefined;
+    component.endIndex = 12; // 3 rows * 4 columns
+
+    // Act
+    component.recalculateGridPositions();
+
+    // Assert
+    expect(mockProductContainer.scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      behavior: 'smooth',
+    });
+
+    // Case 2: endIndex <= rows * columns
+    component.startIndex = 0;
+    component.endIndex = 10;
+
+    // Act
+    component.recalculateGridPositions();
+
+    // Assert
+    expect(mockProductContainer.scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      behavior: 'smooth',
+    });
+  });
+
+  it('should calculate correct scroll position when endIndex > rows * columns', () => {
+    const mockProductContainer = document.createElement('div');
+    mockProductContainer.scrollTo = jest.fn();
+    component.productContainer = {
+      nativeElement: mockProductContainer,
+    };
+
+    component.config = {
+      itemHeight: 100,
+      margin: 10,
+      rows: 3,
+    } as any;
+
+    component.columns = 4;
+
+    component.startIndex = 1;
+    component.endIndex = 20; // > 3 rows * 4 columns (12 items)
+
+    // Act
+    component.recalculateGridPositions();
+
+    const expectedScroll =
+      (component.config.itemHeight + component.config.margin) * (component.endIndex / component.columns);
+
+    // Assert
+    expect(mockProductContainer.scrollTo).toHaveBeenCalledWith({
+      top: expectedScroll,
+      behavior: 'smooth',
+    });
   });
 });

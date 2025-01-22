@@ -1,6 +1,6 @@
 <div class="connect-applications" [mepSpinner]="areApplicationLoading">
   <h1>Connect Applications</h1>
-  <p>Optimise your processes with our applications</p>
+  <p>Optimize your processes with our applications</p>
 
   <div class="connect-applications-main">
     <img src="/assets/images/icons/connect.svg" />
@@ -14,9 +14,9 @@
             fieldTemplate="field"
             labelMode="floating"
             class="connect-app-drop-box"
-            [ngClass]="{'active': isExpanded}"
-            (onOpened)="onOpened()"
-            (onClosed)="onClosed()"
+            [ngClass]="{'active': item.id === ConnectAppTypesEnum.Fabrication && isFabricationExpanded || item.id === ConnectAppTypesEnum.Revit && isRevitExpanded}"
+            (onOpened)="onOpened(item.id)"
+            (onClosed)="onClosed(item.id)"
           >
             <div *dxTemplate="let data of 'field'">
               <div class="drop-down-custom-field">
@@ -39,7 +39,8 @@
               </dxi-item>
             </ng-container>
             <div *dxTemplate="let data of 'dropDownButton'">
-              <img [src]="isExpanded ? '/assets/images/icons/expand-less-white.svg' : '/assets/images/icons/expand-more-white.svg'" alt="Expand icon" />
+              <img [src]="item.id === ConnectAppTypesEnum.Fabrication && isFabricationExpanded || item.id === ConnectAppTypesEnum.Revit && isRevitExpanded ?
+               '/assets/images/icons/expand-less-white.svg' : '/assets/images/icons/expand-more-white.svg'" alt="Expand icon" />
             </div>
           </dx-drop-down-box>
         </ng-container>

@@ -1,25 +1,54 @@
-<ng-container *transloco="let t">
-<div *ngIf="{setting: diversity | async, opts: diversityOptions | async} as dbdiversity">
-    <div *ngIf="dbdiversity.setting !== undefined && dbdiversity.opts !== undefined &&
-                dbdiversity.setting !== null && dbdiversity.opts !== null">
-        <div *ngIf="isDefinedLoadDiversity(dbdiversity.setting!)">
-            <div>
-                <label class="common-content-area-section-header-text">{{t('distributionboard.demandThreshold.maximumDemandThreshold')}} (%)</label>
-            </div>
-    
-            <div class="modus-text-input" style="padding-top:8px; padding-left:25px; width: 170px;">
-                <label class="label-text-normal">{{t('distributionboard.demandThreshold.localSetting')}}</label>
-                <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!) === false }">
-                    <input #localDemandThreshold inputmode="numeric" maxlength="10" type="number" name="localDemandThreshold" id="localDemandThreshold"
-                        [value] = "dbdiversity.setting!.demandThreshold.localDemandThreshold"
-                        (change)="onUpdateLocalDemandThreshold(localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!)"/>
-                </div>
-                <label *ngIf="!checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!)" class="sub-text error">
-                    {{getLocalDemandThresholdError(t('distributionboard.demandThreshold.localDemandThreshold'),
-                    localDemandThreshold.valueAsNumber, dbdiversity.opts!.demandThreshold.localDemandThreshold!)}}</label>
-            </div>
+@let dbDiversity = {setting: (diversity | async) ?? null, opts: (diversityOptions | async) ?? null};
+
+@if (dbDiversity.setting &&
+    isDefinedLoadDiversity(dbDiversity.setting) &&
+    dbDiversity.setting.demandThreshold &&
+    dbDiversity.setting.demandThreshold.localDemandThreshold !== undefined &&
+    dbDiversity.opts &&
+    dbDiversity.opts.demandThreshold &&
+    dbDiversity.opts.demandThreshold.localDemandThreshold) {
+
+    <ng-container  *transloco="let t">
+        <div>
+            <label
+                class="common-content-area-section-header-text">{{t('distributionboard.demandThreshold.maximumDemandThreshold')}}
+                (%)</label>
         </div>
-    </div>
-</div>
-</ng-container>
+
+        <div class="modus-text-input" style="padding-top:8px; padding-left:25px; width: 200px;">
+            <label class="label-text-normal">{{t('distributionboard.demandThreshold.localSetting')}}</label>
+            
+            @let isLocalDemandThresholdValid = checkIfLocalDemandThresholdValid(localDemandThreshold.valueAsNumber, dbDiversity.opts.demandThreshold.localDemandThreshold);
+
+            <div class="input-container medium" [ngClass]="{'error': !isLocalDemandThresholdValid}">
+                <input id="localDemandThreshold"
+                    name="localDemandThreshold"
+                    type="number"
+                    #localDemandThreshold
+                    #localDemandThresholdModel="ngModel"
+                    [(ngModel)]="dbDiversity.setting.demandThreshold.localDemandThreshold"
+                    (input)="onLocalDemandThresholdEditing(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)"
+                    (change)="onLocalDemandThresholdEditComplete(dbDiversity.setting.demandThreshold.localDemandThreshold, dbDiversity.opts.demandThreshold.localDemandThreshold)" 
+                    />
+            </div>
+            @if (validateLocalDemandThresholdModel(localDemandThresholdModel, dbDiversity.setting.demandThreshold.localDemandThreshold, isLocalDemandThresholdValid, true, true)) {
+                @if (localDemandThresholdModel.errors?.['errorRequired']) {
+                    <div class="sub-text error">{{t('common.error.errorRequired')}}</div>
+                }
+                @if (localDemandThresholdModel.errors?.['errorNotInteger']) {
+                    <div class="sub-text error">{{t('common.error.errorNotInteger')}}</div>
+                }
+                @if (localDemandThresholdModel.invalid) {
+                    <div class="sub-text error">{{
+                        getLocalDemandThresholdError(
+                            t('distributionboard.demandThreshold.localDemandThreshold'),
+                            dbDiversity.opts.demandThreshold.localDemandThreshold)
+                    }}</div>
+                }
+            }
+        </div>
+    </ng-container>
+}
+@else {<!-- there's a problem with dbDiversity -->
+    <!-- todo: display a message and disable the Apply button. -->
+}
