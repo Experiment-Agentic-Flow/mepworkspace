@@ -95,8 +95,28 @@ describe('Drawings Reducer', () => {
         expect(result.selectedId).toBe(undefined);
       });
 
-      it('should set selected drawing id from first drawing', () => {
-        const state = { drawingsList: [{ id: '1' }, { id: '2' }] } as DrawingsState;
+      it('should set selected drawing id from first active digital drawing', () => {
+        const state = {
+          drawingsList: [
+            { id: '1', isDigitalDrawing: false },
+            { id: '2', isDigitalDrawing: true, activeVersionId: '3' },
+            { id: '3', isDigitalDrawing: true },
+            { id: '4', isDigitalDrawing: true },
+          ],
+        } as DrawingsState;
+        const result = drawingsReducer(state, effectsInit());
+
+        expect(result.selectedId).toBe('3');
+      });
+
+      it('should set selected drawing id from first physical drawing if there are no active digital drawings', () => {
+        const state = {
+          drawingsList: [
+            { id: '1', isDigitalDrawing: false },
+            { id: '2', isDigitalDrawing: true, activeVersionId: '3' },
+            { id: '4', isDigitalDrawing: false },
+          ],
+        } as DrawingsState;
         const result = drawingsReducer(state, effectsInit());
 
         expect(result.selectedId).toBe('1');
