@@ -47,7 +47,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 1,
+      additionalInfo: ""
     };
     expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeTrue();
   });
@@ -62,7 +64,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
     expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeFalse();
   });
@@ -77,7 +81,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 4,
+      additionalInfo: ""
     };
 
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
@@ -95,7 +101,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
 
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
@@ -113,7 +121,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
 
     var spy = spyOn(dbFacadeStub, 'updateApplyEnable');
@@ -130,7 +140,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
     expect(component.getNoOfWaysError('Number Of Ways', noOfWaysOptions)).toBeDefined();
   });
