@@ -14,7 +14,6 @@ import { MEPSummaryOptions } from './summary-options';
 import { cloneDeep } from 'lodash';
 import { createToolbarOptions, MEPToolbarOptions } from './toolbar-options';
 import { createGroupPanelOptions } from './group-panel-options';
-import { signal, Signal } from '@angular/core';
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface MEPGridOptions

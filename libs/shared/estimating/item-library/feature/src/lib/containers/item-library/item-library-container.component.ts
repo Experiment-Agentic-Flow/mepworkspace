@@ -44,7 +44,7 @@ export class ItemLibraryContainerComponent {
         columnOptions: this.isUkLicense()
           ? this.itemLibraryGridColumnDefinition.getUKColumns()
           : this.itemLibraryGridColumnDefinition.getNAColumns(),
-        isReorderEnabled: this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder),
+        isReorderingEnabled: this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder),
       },
     });
 

@@ -1,7 +1,7 @@
 import { Properties } from 'devextreme/ui/toolbar';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { cloneDeep } from 'lodash';
-import { createMEPReorderOptions, MEPReorderOptions } from './reorder-option';
+import { createMEPReorderOptions, MEPReorderOptions } from './reorder-options';
 
 export interface MEPToolbarOptions extends Omit<Properties, 'items'> {
   toolbarItemClicked?: (e: string) => any;
