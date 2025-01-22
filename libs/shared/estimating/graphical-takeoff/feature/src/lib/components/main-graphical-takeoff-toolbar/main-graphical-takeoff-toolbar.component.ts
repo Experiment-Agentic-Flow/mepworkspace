@@ -1,4 +1,4 @@
-import { Component, computed, effect, EventEmitter, input, OnDestroy, Output, Signal, ViewChild } from '@angular/core';
+import { Component, computed, effect, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -47,15 +47,26 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
+  readonly enableAreaTool = toSignal(this.stateService.enableAreaTool$);
+  readonly enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$);
+
   readonly workspacesButtonsDataSource = [
     this.toolbarButtonsConfig.rectangularWorkspace,
     this.toolbarButtonsConfig.polygonWorkspace,
   ];
 
-  readonly takeoffButtonsDataSource = [
-    this.toolbarButtonsConfig.lengthTakeoff,
-    this.toolbarButtonsConfig.manualCountTakeoff,
-  ];
+  readonly takeoffButtonsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+    if (this.enableAreaTool()) {
+      data.push(this.toolbarButtonsConfig.areaTakeoff);
+    }
+    data.push(this.toolbarButtonsConfig.lengthTakeoff);
+    data.push(this.toolbarButtonsConfig.manualCountTakeoff);
+    if (this.enableAutoCountTool()) {
+      data.push(this.toolbarButtonsConfig.autoCount);
+    }
+    return data;
+  });
 
   readonly nonTakeoffButtonsDataSource = [
     this.toolbarButtonsConfig.polygon,
@@ -78,12 +89,27 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.polar,
   ];
 
-  readonly drawingUtilitySettingsDataSource = [
-    this.toolbarButtonsConfig.drawingCompare,
-    this.toolbarButtonsConfig.renameCurrentDrawing,
-    this.toolbarButtonsConfig.measurementSummary,
-    this.toolbarButtonsConfig.downloadActiveDrawing,
-  ];
+  private readonly enableInAppMeasurementSummary = computed(
+    () =>
+      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
+      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
+  );
+
+  readonly drawingUtilitySettingsDataSource = computed(() => {
+    const data: ToolbarButtonData[] = [];
+
+    data.push(this.toolbarButtonsConfig.drawingCompare);
+    data.push(this.toolbarButtonsConfig.renameCurrentDrawing);
+    data.push(this.toolbarButtonsConfig.measurementSummary);
+
+    if (this.enableInAppMeasurementSummary()) {
+      data.push(this.toolbarButtonsConfig.inAppMeasurementSummary);
+    }
+
+    data.push(this.toolbarButtonsConfig.downloadActiveDrawing);
+
+    return data;
+  });
 
   readonly unsubscribe$ = new Subject<void>();
 
@@ -100,33 +126,6 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.sharedGraphicalTakeoffFacade.openStyleSelector$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.openStyleSelector();
     });
-
-    const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
-    const enableAutoCountTool = toSignal(this.stateService.enableAutoCountTool$)();
-
-    const enableInAppMeasurementSummaryFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      FeatureFlags.LC_InAppMeasurementSummary
-    );
-
-    const enable3dQuantityTakeoffFF: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      FeatureFlags.LC_3dQuantityTakeoff
-    );
-
-    if (enableAreaTool) {
-      this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
-    }
-
-    if (enableAutoCountTool) {
-      this.takeoffButtonsDataSource.push(this.toolbarButtonsConfig.autoCount);
-    }
-
-    if (enableInAppMeasurementSummaryFF() && !enable3dQuantityTakeoffFF()) {
-      this.insertButtonNextTo(
-        this.drawingUtilitySettingsDataSource,
-        this.toolbarButtonsConfig.measurementSummary,
-        this.toolbarButtonsConfig.inAppMeasurementSummary
-      );
-    }
     effect(() => {
       const isDebugToolsEnabled = this.isDebugToolsEnabled();
       this.debugTools.forEach((tool) => {
@@ -175,20 +174,6 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
     if (layer.metadata.styleReferenceId) {
       this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
-    }
-  }
-
-  private insertButtonNextTo(
-    dataSource: ToolbarButtonData[],
-    targetButton: ToolbarButtonData,
-    buttonToInsert: ToolbarButtonData
-  ): void {
-    const targetIndex = dataSource.findIndex((button) => button === targetButton);
-
-    if (targetIndex !== -1) {
-      dataSource.splice(targetIndex + 1, 0, buttonToInsert);
-    } else {
-      dataSource.push(buttonToInsert);
     }
   }
 }
