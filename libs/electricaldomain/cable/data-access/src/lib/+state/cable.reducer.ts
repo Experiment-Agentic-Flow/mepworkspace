@@ -73,7 +73,11 @@ const reducer = createReducer(
     ...state, 
     loaded: false, 
     error: null, 
-    // isApplyEnabled: false 
+    validationErrors: {
+      Details: {},
+      Connection: {},
+      Grouping: {}
+    },
   })),
   on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
     ...state,

@@ -19,8 +19,7 @@ import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common
 export class CableGroupedCablesComponent implements AfterViewInit {
   static validationGroup = 'CableGroupedCablesComponent';
 
-  // @ViewChild('noGrpdCablesModel') noGrpdCablesModel: NgModel | undefined;
-  @ViewChild('bibble') bibble: ElementRef | undefined;
+  @ViewChild('noGrpdCables')noGroupedCablesInput: ElementRef | undefined;
 
   groupedNoInGroup$: Observable<number | undefined>;
   groupedNoInGroupOpts$: Observable<NumberOptions | undefined>;
@@ -36,31 +35,17 @@ export class CableGroupedCablesComponent implements AfterViewInit {
     this.isGrpdCablesValid = true;
   }
   ngAfterViewInit() {
-    // Now the inputControl is fully initialized
-    console.log("%cbibble:", "background:rgb(235, 248, 248); color: green;");
-    console.log(this.bibble?.nativeElement.name ?? 'nothing');
-    console.log(this.bibble?.nativeElement.value ?? 'nothing');
-    // console.log("%cnoGrpdCablesModel:", "background:rgb(235, 248, 248); color: green;");
-    // console.log(this.noGrpdCablesModel?.value ?? 'nothing');
-    // You can access properties of the inputControl here
+    // console.log("%cnoGrpdCables:", "background:rgb(235, 248, 248); color: green;");
 
-    if (this.bibble) {
-      // let thing: number = +this.bibble.nativeElement.value;
- 
+    // We have to do this because the input control doesn't write invalid values to state, so the ValidationErrors
+    // dictionary can be out of sync with the input control when a new instance of the component is created:
+    if (this.noGroupedCablesInput) {
       this.cableFacade.updateGroupingValidationErrors(
         true,
         CableGroupedCablesComponent.validationGroup,
-        this.bibble.nativeElement.name
-      );
-        
+        this.noGroupedCablesInput.nativeElement.name);
     }
   }
-  loaded() {
-    console.log("%cploppy:", "background:rgb(235, 248, 248); color: green;");
-    console.log(this.bibble?.nativeElement ?? 'nothing');
-  }
-
-
 
   validateNoOfGroupedCablesModel = validateNumberModel;
 
