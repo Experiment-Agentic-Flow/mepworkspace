@@ -1,10 +1,11 @@
-import { Component, computed, input, signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { CommonModule } from '@angular/common';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Component({
   selector: 'mep-wbs-tag-select',
@@ -22,6 +23,9 @@ import { CommonModule } from '@angular/common';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
+  @ViewChild(NgSelectComponent) ngSelect: NgSelectComponent;
+
+  private wbsApi = inject(HcuiWbsApi);
   readonly wbsTags = input([], { transform: this.trimValues });
   readonly noWbsTagsFoundText = input<string>('');
 
@@ -55,7 +59,8 @@ export class WbsTagSelectComponent {
   }
 
   onCreateNewTagClick() {
-
+    this.wbsApi.isCreateWbsTagPopupVisible.set(true);
+    this.ngSelect.close();
   }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
