@@ -131,21 +131,24 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.visible).toBeFalsy();
     });
 
-    it('should emit start file import event when choose file from file uploader', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'startImport');
-      const fileUploader = fixture.debugElement
-        .query(By.directive(DxFileUploaderComponent))
-        .injector.get(DxFileUploaderComponent);
-
-      const file = new File([''], 'test.zip', {
-        type: 'application/x-zip-compressed',
+    ['application/x-zip-compressed', 'application/zip'].forEach(testFileType => {
+      it(`should emit start file import event when choose file of type ${testFileType} from file uploader`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        jest.spyOn(importItemsFacade, 'startImport');
+        const fileUploader = fixture.debugElement
+          .query(By.directive(DxFileUploaderComponent))
+          .injector.get(DxFileUploaderComponent);
+  
+        const file = new File([''], 'test.zip', {
+          type: testFileType,
+        });
+        fileUploader.onValueChanged.emit({ value: [file] } as any);
+  
+        expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
       });
-      fileUploader.onValueChanged.emit({ value: [file] } as any);
-
-      expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
-    });
-
+  
+    })
+    
     it('should not emit start import event when file uploader value changed without choosing file', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       jest.spyOn(importItemsFacade, 'startImport');
@@ -471,23 +474,23 @@ describe('ImportItemsComponent', () => {
       },
       {
         importStatus: ImportItemsStatus.fileUploadCompleted,
-        isEstimatedTimeRemainingVisible: true,
+        isEstimatedTimeRemainingVisible: false,
       },
       {
         importStatus: ImportItemsStatus.fileExtractionInProgress,
-        isEstimatedTimeRemainingVisible: true,
+        isEstimatedTimeRemainingVisible: false,
       },
       {
         importStatus: ImportItemsStatus.collectionExtractionInProgress,
-        isEstimatedTimeRemainingVisible: true,
+        isEstimatedTimeRemainingVisible: false,
       },
       {
         importStatus: ImportItemsStatus.collectionExtracted,
-        isEstimatedTimeRemainingVisible: true,
+        isEstimatedTimeRemainingVisible: false,
       },
       {
         importStatus: ImportItemsStatus.fileExtractionCompleted,
-        isEstimatedTimeRemainingVisible: true,
+        isEstimatedTimeRemainingVisible: false,
       },
       {
         importStatus: ImportItemsStatus.fileExtractionFailed,
@@ -495,7 +498,7 @@ describe('ImportItemsComponent', () => {
       },
       {
         importStatus: ImportItemsStatus.dataStagingInProgress,
-        isEstimatedTimeRemainingVisible: true,
+        isEstimatedTimeRemainingVisible: false,
       },
       {
         importStatus: ImportItemsStatus.dataStagingFailed,

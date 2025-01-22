@@ -1,27 +1,53 @@
-<div style="display: flex; align-items: flex-start; gap: 8px; align-self: stretch;" *transloco="let t">
-    <div class="parallel-supplies-label-container">
-        <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
+@let numberInParallelOptions = (numberInParallelOptions$ | async) ?? null;
+@if (numberInParallelOptions) {
+    <div class="parallel-supplies-block" *transloco="let t">
+        <div class="parallel-supplies-label-container">
+            <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
+        </div>
+        <div class="parallel-supplies-input-container">
+
+            @let isValidNoInParallel = isNoInParallelValid(numberInParallel, numberInParallelOptions);
+
+            <div class="parallel-supplies-input-section-container" [ngClass]="{'error': !isValidNoInParallel}">
+
+                <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
+                    (buttonClick)="onRemoveParallelSupply(numberInParallel, numberInParallelOptions)">
+                </modus-button>
+
+                <input id="numberOfSuppliesInParallel"
+                    name= "noinpara" 
+                    type="number"
+                    class="parallel-supplies-text webkit-fill-available"
+                    #noSuppliesInParallelModel="ngModel"
+                    [(ngModel)]="numberInParallel"
+                    (input)="onNoSuppliesInParaEditing(numberInParallel, numberInParallelOptions, noSuppliesInParallelModel)"
+                    (change)="onNoSuppliesInParaEditComplete(numberInParallel, numberInParallelOptions, noSuppliesInParallelModel)"
+                    />
+        
+                <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" 
+                    (buttonClick)="onAddParallelSupply(numberInParallel, numberInParallelOptions)">
+                </modus-button>
+            </div>
+            @if (validateNoSuppliesInParallelModel(noSuppliesInParallelModel, numberInParallel, isValidNoInParallel, true, true)) {
+                @if (noSuppliesInParallelModel.invalid) {
+                    <div class="parallel-supplies-input-validation-container">
+                        @if (noSuppliesInParallelModel.errors?.['errorRequired']) {
+                            <div class="parallel-supply-subtext-error">{{t('common.error.errorRequired')}}</div>
+                        }
+                        @if (noSuppliesInParallelModel.errors?.['errorNotInteger']) {
+                            <div class="parallel-supply-subtext-error">{{t('common.error.errorNotInteger')}}</div>
+                        }
+                        <div class="parallel-supply-subtext-error">
+                            <!-- todo: normalise the error message so that the range of valid values is
+                             stated something like this: 0 ≤ Parallel Supplies ≤ 20 -->
+                             {{t('supply.parallelSupplies.error')}}
+                        </div>
+                    </div>
+                }
+            }
+        </div>
     </div>
-    <div class="parallel-supplies-input-container">
-    <div class="parallel-supplies-input-section-container" [ngClass]="{'error' : isNoInParallelValid() === false }" >
-        <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
-        (buttonClick)="onRemoveParallelSupply()"
-        >
-            
-        </modus-button>
-        <input id="numberOfSuppliesInParallel" class="parallel-supplies-text" name= "noinpara" inputmode="numeric" type="number"
-                  [(ngModel)]="numberInParallel"
-                  (change)="onUpdateParallelSupply()"
-                  value="numberInParallel"
-                  min="0" max="20"
-                  onkeypress="if(this.value.length > 2) return false"/>
-
-        <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" (buttonClick)="onAddParallelSupply()">
-        </modus-button>
-    </div>
-    <label *ngIf="isNoInParallelValid() === false" class="parallel-supply-subtext-error">{{t('supply.parallelSupplies.error')}}</label>
-</div>
-</div>
-
-
-
+}
+@else {<!-- numberInParallelOptions is null -->
+    <!-- todo: display a message and disable the Apply button. -->
+}

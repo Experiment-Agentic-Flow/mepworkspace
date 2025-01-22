@@ -5,7 +5,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { DxDropDownBoxModule } from 'devextreme-angular';
 import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
 import { of } from 'rxjs';
-import { CONNECT_APPLICATION_MOCK } from '@hcworkspace/vendorweb3d/support/model';
+import { CONNECT_APPLICATION_MOCK, ConnectAppTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -38,14 +38,24 @@ describe('ConnectApplicationsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set isExpanded to true on open', () => {
-    component.onOpened();
-    expect(component.isExpanded).toBeTruthy();
+  it('should set isFabricationExpanded to true on open', () => {
+    component.onOpened(ConnectAppTypesEnum.Fabrication);
+    expect(component.isFabricationExpanded).toBeTruthy();
   });
 
-  it('should set isExpanded to false on close', () => {
-    component.onClosed();
-    expect(component.isExpanded).toBeFalsy();
+  it('should set isFabricationExpanded to false on close', () => {
+    component.onClosed(ConnectAppTypesEnum.Fabrication);
+    expect(component.isFabricationExpanded).toBeFalsy();
+  });
+
+  it('should set isRevitExpanded to true on open', () => {
+    component.onOpened(ConnectAppTypesEnum.Revit);
+    expect(component.isRevitExpanded).toBeTruthy();
+  });
+
+  it('should set isRevitExpanded to false on close', () => {
+    component.onClosed(ConnectAppTypesEnum.Revit);
+    expect(component.isRevitExpanded).toBeFalsy();
   });
 
   it('should set areApplicationLoading to true', () => {

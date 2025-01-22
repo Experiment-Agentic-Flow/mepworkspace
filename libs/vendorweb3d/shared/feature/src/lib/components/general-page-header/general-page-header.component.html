@@ -18,7 +18,7 @@
               : '/assets/images/icons/downloadable-list-no-access-icon.svg'
           "
         />
-        <span *ngIf="downloadListLength" class="badge">{{ downloadListLength }}</span>
+        <span *ngIf="downloadListLength && hasExtendedAccess" class="badge">{{ downloadListLength }}</span>
       </div>
 
       <ng-container *ngIf="isAuthenticated; else signInTemplate">

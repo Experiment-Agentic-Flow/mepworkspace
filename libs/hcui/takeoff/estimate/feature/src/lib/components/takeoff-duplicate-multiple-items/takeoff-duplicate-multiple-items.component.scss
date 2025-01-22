@@ -5,6 +5,12 @@
   padding: 0;
 }
 
+.explanation-text {
+  font-size: $font-size-14;
+  margin-bottom: $spacing-02;
+  font-family: $primary-font;
+}
+
 ::ng-deep .duplicate-items-pop-up-wrapper {
   .dx-popup-content-scrollable {
     overflow: unset;
@@ -22,7 +28,6 @@
 
   .dx-popup-normal {
     padding: 16px 0 20px 0;
-    gap: 16px;
   }
 
   .dx-popup-bottom {

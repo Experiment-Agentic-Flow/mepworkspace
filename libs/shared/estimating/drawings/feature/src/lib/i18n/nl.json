@@ -25,7 +25,9 @@
     "drawingsConverted": "tekeningen geconverteerd",
     "drawingsSuccessfullyConverted": "tekeningen succesvol geconverteerd.",
     "conversionsFailed": "conversies mislukt",
-    "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd."
+    "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd.",
+    "drawingsFailedConversionPopover": "Deze tekeningen konden niet worden geconverteerd",
+    "dismiss": "Afwijzen"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",
