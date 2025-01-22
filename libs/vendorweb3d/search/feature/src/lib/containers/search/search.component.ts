@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, map, filter, tap } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, tap } from 'rxjs';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, LIST_COLUMN_COUNT, Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import {
@@ -24,6 +24,7 @@ import {
   LIST_ITEM_HEIGHT,
   WINDOW_MARGIN_BOTTOM,
   CONTAINER_SCROLL_PADDING,
+  PopupState,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -93,6 +94,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
 
+  routePopupData: PopupState;
   treeContainerWidth: number;
   contentHeaderHeight: number;
 
@@ -134,6 +136,7 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
+    this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
 
     this.productDetails$ = this.productFacade.productDetails$;
@@ -142,7 +145,6 @@ export class SearchComponent implements OnInit, AfterViewInit {
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
-    this.isRoutePopupVisible$ = this.popupControlService.showRouteFolderPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
   }
@@ -223,6 +225,12 @@ export class SearchComponent implements OnInit, AfterViewInit {
       this.isAllItemsSelected = !!products.length && products.length === this.items.length;
       this.selectedProducts = products;
     });
+  }
+
+  subscribeToRouteFolderPopup(): void {
+    this.popupControlService.showRouteFolderPopup
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((data) => (this.routePopupData = data));
   }
 
   handleCheckboxClick(event: boolean): void {

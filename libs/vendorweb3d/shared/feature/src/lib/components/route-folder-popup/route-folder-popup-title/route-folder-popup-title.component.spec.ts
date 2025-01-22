@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouteFolderPopupTitleComponent } from './route-folder-popup-title.component';
 import { DownloadFilesService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DxButtonModule } from 'devextreme-angular';
+import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('RouteFolderPopupTitleComponent', () => {
   let component: RouteFolderPopupTitleComponent;
@@ -22,6 +23,7 @@ describe('RouteFolderPopupTitleComponent', () => {
     fixture = TestBed.createComponent(RouteFolderPopupTitleComponent);
     component = fixture.componentInstance;
     downloadFilesService = TestBed.inject(DownloadFilesService);
+    component.screenType = DownloadScreenType.ProductView;
   });
 
   it('should create the component', () => {
@@ -38,7 +40,10 @@ describe('RouteFolderPopupTitleComponent', () => {
     it('should call downloadFilesService.downloadFilesInit.next(true)', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
       component.close();
-      expect(downloadFilesInitSpy).toHaveBeenCalledWith(true);
+      expect(downloadFilesInitSpy).toHaveBeenCalledWith({
+        initDownload: true,
+        screenType: DownloadScreenType.ProductView,
+      });
     });
   });
 });

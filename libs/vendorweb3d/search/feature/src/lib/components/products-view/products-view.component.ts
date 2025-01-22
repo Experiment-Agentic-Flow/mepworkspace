@@ -296,7 +296,8 @@ export class ProductsViewComponent implements OnInit, OnChanges {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('560px');
+        this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('650px');
+        console.log(this.toastConfig)
         this.displayToastNotification();
       });
   }
