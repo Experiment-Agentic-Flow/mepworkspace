@@ -19,7 +19,9 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
     minValueInclusive: true,
     maxValueInclusive: false,
     decimalPlaces: 2,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 0,
+    additionalInfo: ""
   }
 
   beforeEach(async () => {
