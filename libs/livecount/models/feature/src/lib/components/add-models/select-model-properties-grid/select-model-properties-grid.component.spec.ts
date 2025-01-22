@@ -7,7 +7,8 @@ import dxDataGrid from 'devextreme/ui/data_grid';
 import { StateService } from '../../../application-services/state.service';
 import { SelectModelPropertiesColumnDefinition } from './configuration/select-model-properties-grid-column-definition';
 import { of, Subject } from 'rxjs';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { getPropertiesForAdditionalPSet } from '@hcworkspace/livecount/models/data-access';
 
 interface TestSubject {
   component: SelectModelPropertiesGridComponent;
@@ -91,7 +92,15 @@ describe(SelectModelPropertiesGridComponent.name, () => {
         modelsPropertiesSubject.next(propertiesToEmit)
         tick();
 
-        expect(testSubject.component.properties).toEqual(propertiesToEmit);
+        expect(testSubject.component.properties.sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+          propertiesToEmit.concat(
+            [
+              ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
+              ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
+              ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
+            ]
+          ).sort((a, b) => a.id.localeCompare(b.id))
+        );
         expect(gridConfigurationSpy).toHaveBeenCalled();
     }));
 
