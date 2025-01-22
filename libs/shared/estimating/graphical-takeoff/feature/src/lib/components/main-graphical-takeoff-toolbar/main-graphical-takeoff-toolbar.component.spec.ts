@@ -175,6 +175,186 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         icon$: of({ svgSrc: 'auto-count.svg' }),
         dataTestId: 'canvasToolAutoCount',
       } as ToolbarButtonData,
+
+      drawingCompare: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('drawingCompare'),
+        icon$: of({ svgSrc: 'drawingCompare.svg' }),
+        dataTestId: 'canvasToolDrawingCompare',
+      } as ToolbarButtonData,
+
+      renameCurrentDrawing: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('renameCurrentDrawing'),
+        icon$: of({ svgSrc: 'renameCurrentDrawing.svg' }),
+        dataTestId: 'canvasToolRenameCurrentDrawing',
+      } as ToolbarButtonData,
+
+      measurementSummary: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('measurementSummary'),
+        icon$: of({ svgSrc: 'measurementSummary.svg' }),
+        dataTestId: 'canvasToolMeasurementSummary',
+      } as ToolbarButtonData,
+
+      downloadActiveDrawing: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('downloadActiveDrawing'),
+        icon$: of({ svgSrc: 'downloadActiveDrawing.svg' }),
+        dataTestId: 'canvasToolDownloadActiveDrawing',
+      } as ToolbarButtonData,
+
+      inAppMeasurementSummary: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('inAppMeasurementSummary'),
+        icon$: of({ svgSrc: 'inAppMeasurementSummary.svg' }),
+        dataTestId: 'canvasToolInAppMeasurementSummary',
+      } as ToolbarButtonData,
+
+      polygon: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('polygon'),
+        icon$: of({ svgSrc: 'polygon.svg' }),
+        dataTestId: 'canvasToolPolygon',
+      } as ToolbarButtonData,
+
+      rectangle: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('rectangle'),
+        icon$: of({ svgSrc: 'rectangle.svg' }),
+        dataTestId: 'canvasToolRectangle',
+      } as ToolbarButtonData,
+
+      circle: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('circle'),
+        icon$: of({ svgSrc: 'circle.svg' }),
+        dataTestId: 'canvasToolCircle',
+      } as ToolbarButtonData,
+
+      note: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('note'),
+        icon$: of({ svgSrc: 'note.svg' }),
+        dataTestId: 'canvasToolNote',
+      } as ToolbarButtonData,
+
+      arrow: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('arrow'),
+        icon$: of({ svgSrc: 'arrow.svg' }),
+        dataTestId: 'canvasToolArrow',
+      } as ToolbarButtonData,
+
+      lineHighlighter: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('lineHighlighter'),
+        icon$: of({ svgSrc: 'lineHighlighter.svg' }),
+        dataTestId: 'canvasToolLineHighlighter',
+      } as ToolbarButtonData,
+
+      freehandHighlighter: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('freehandHighlighter'),
+        icon$: of({ svgSrc: 'freehandHighlighter.svg' }),
+        dataTestId: 'canvasToolFreehandHighlighter',
+      } as ToolbarButtonData,
+
+      dimension: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('dimension'),
+        icon$: of({ svgSrc: 'dimension.svg' }),
+        dataTestId: 'canvasToolDimension',
+      } as ToolbarButtonData,
+
+      linkedView: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('linkedView'),
+        icon$: of({ svgSrc: 'linkedView.svg' }),
+        dataTestId: 'canvasToolLinkedView',
+      } as ToolbarButtonData,
+
+      image: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('image'),
+        icon$: of({ svgSrc: 'image.svg' }),
+        dataTestId: 'canvasToolImage',
+      } as ToolbarButtonData,
+
+      legend: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('legend'),
+        icon$: of({ svgSrc: 'legend.svg' }),
+        dataTestId: 'canvasToolLegend',
+      } as ToolbarButtonData,
+
+      toggleAnnotations: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('toggleAnnotations'),
+        icon$: of({ svgSrc: 'toggleAnnotations.svg' }),
+        dataTestId: 'canvasToolToggleAnnotations',
+      } as ToolbarButtonData,
+
+      pointText: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('pointText'),
+        icon$: of({ svgSrc: 'pointText.svg' }),
+        dataTestId: 'canvasToolPointText',
+      } as ToolbarButtonData,
+
+      crosshair: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('crosshair'),
+        icon$: of({ svgSrc: 'crosshair.svg' }),
+        dataTestId: 'canvasToolCrosshair',
+      } as ToolbarButtonData,
+
+      polar: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('polar'),
+        icon$: of({ svgSrc: 'polar.svg' }),
+        dataTestId: 'canvasToolPolar',
+      } as ToolbarButtonData,
     });
 
     await TestBed.configureTestingModule({
@@ -354,7 +534,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should define dataSource for drawingUtilitySettings toolbar buttons', () => {
     createComponent();
-    expect(component.nonTakeoffButtonsDataSource).toEqual([
+    expect(component.drawingUtilitySettingsDataSource).toEqual([
       toolbarButtonsConfig.drawingCompare,
       toolbarButtonsConfig.renameCurrentDrawing,
       toolbarButtonsConfig.measurementSummary,
@@ -467,13 +647,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.drawingCompare,
         toolbarButtonsConfig.renameCurrentDrawing,
         toolbarButtonsConfig.measurementSummary,
-        toolbarButtonsConfig.downloadActiveDrawing,
         toolbarButtonsConfig.inAppMeasurementSummary,
+        toolbarButtonsConfig.downloadActiveDrawing,
       ]);
     });
 
     it(`should not add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is false and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
-      featureFlagsApi.getFlagStatus = () => signal(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
       createComponent();
 
@@ -483,6 +663,23 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.measurementSummary,
         toolbarButtonsConfig.downloadActiveDrawing,
       ]);
+    });
+
+    it(`should add inAppMeasurementSummary button next to measurementSummary button if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+      });
+
+      createComponent();
+
+      const measurementSummaryIndex = component.drawingUtilitySettingsDataSource.findIndex(
+        (button) => button === toolbarButtonsConfig.measurementSummary
+      );
+
+      expect(measurementSummaryIndex).not.toBe(-1);
+      expect(component.drawingUtilitySettingsDataSource[measurementSummaryIndex + 1]).toBe(
+        toolbarButtonsConfig.inAppMeasurementSummary
+      );
     });
   });
 });

@@ -13,6 +13,7 @@ import { Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolsService } from '../../services/tools.service';
+import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
 @Component({
@@ -120,9 +121,12 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     }
 
     if (enableInAppMeasurementSummaryFF() && !enable3dQuantityTakeoffFF()) {
-      this.drawingUtilitySettingsDataSource.push(this.toolbarButtonsConfig.inAppMeasurementSummary);
+      this.insertButtonNextTo(
+        this.drawingUtilitySettingsDataSource,
+        this.toolbarButtonsConfig.measurementSummary,
+        this.toolbarButtonsConfig.inAppMeasurementSummary
+      );
     }
-
     effect(() => {
       const isDebugToolsEnabled = this.isDebugToolsEnabled();
       this.debugTools.forEach((tool) => {
@@ -171,6 +175,20 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
     if (layer.metadata.styleReferenceId) {
       this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
+    }
+  }
+
+  private insertButtonNextTo(
+    dataSource: ToolbarButtonData[],
+    targetButton: ToolbarButtonData,
+    buttonToInsert: ToolbarButtonData
+  ): void {
+    const targetIndex = dataSource.findIndex((button) => button === targetButton);
+
+    if (targetIndex !== -1) {
+      dataSource.splice(targetIndex + 1, 0, buttonToInsert);
+    } else {
+      dataSource.push(buttonToInsert);
     }
   }
 }
