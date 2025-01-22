@@ -149,7 +149,6 @@
     "duplicateItems": "Dupliquer",
     "cancel": "Annuler",
     "successDuplicate": "Articles dupliqués avec succès",
-    "drawing": "Drawing",
-    "multipleValues": "<i>< Valeurs multiples ></i>"   
+    "drawing": "Drawing"    
   }
 }

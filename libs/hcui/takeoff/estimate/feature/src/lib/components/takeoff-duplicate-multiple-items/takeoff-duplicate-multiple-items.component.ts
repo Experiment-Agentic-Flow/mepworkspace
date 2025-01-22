@@ -1,5 +1,5 @@
 import { Component, computed, effect, EventEmitter, inject, input, Output } from '@angular/core';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -28,15 +28,12 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
-  private readonly translocoService = inject(TranslocoService);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private selectedEstimateLineItems = computed<EstimateLineItem[]>(() =>
     this.selectedItemsSignalService.getSelectedItems()
   );
 
-  MULTIPLE_VALUES_TEXT = this.translocoService.translate(
-    'estimateTakeoffFeature.multipleDuplicateItems.multipleValues'
-  );
+  private readonly MULTIPLE_VALUES = 'Multiple Values';
 
   isBusy = false;
 
@@ -70,7 +67,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
           if (!selectedWbsTagByTreeName.has(key)) {
             selectedWbsTagByTreeName.set(key, item[key]);
           } else if (selectedWbsTagByTreeName.get(key) !== item[key]) {
-            selectedWbsTagByTreeName.set(key, this.MULTIPLE_VALUES_TEXT);
+            selectedWbsTagByTreeName.set(key, this.MULTIPLE_VALUES);
           }
         }
       });
@@ -80,7 +77,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
 
   private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
     const uniqueDrawingIds: string[] = [...new Set(selectedItems.map((item) => item.drawingId))];
-    return uniqueDrawingIds.length > 1 ? this.MULTIPLE_VALUES_TEXT : uniqueDrawingIds[0];
+    return uniqueDrawingIds.length > 1 ? this.MULTIPLE_VALUES : uniqueDrawingIds[0];
   }
 
   closePopUp() {

@@ -30,32 +30,23 @@ export class WbsSelectComponent {
   });
 
   wbsTagsByWbsTreeId = computed<Map<string, WbsNode[]>>(() => {
-    return this.setWbsTagsByWbsTreeId(this.wbsTreeList());
-  });
-
-  selectedWbsTagByTreeId = computed<Map<string, string>>(() => {
-    const selectedTagByTreeName = this.selectedTagByTreeName();
-    return this.setSelectedTag(this.wbsTreeList(), selectedTagByTreeName);
-  });
-
-  private setWbsTagsByWbsTreeId(wbsTreeList: WorkBreakdownTree[]): Map<string, WbsNode[]> {
     const wbsTagsByWbsTreeId = new Map<string, WbsNode[]>();
-    wbsTreeList.forEach((wbsTree) => {
+    this.wbsTreeList().forEach((wbsTree) => {
       wbsTagsByWbsTreeId.set(wbsTree.id, this.getWbsTagsByWbsTreeId(wbsTree.id));
     });
     return wbsTagsByWbsTreeId;
-  }
+  });
 
-  private setSelectedTag(
-    wbsTreeList: WorkBreakdownTree[],
-    selectedTagByTreeName: Map<string, string>
-  ): Map<string, string> {
+  selectedWbsTagByTreeId = computed<Map<string, string>>(() => {
     const selectedWbsTagByTreeId = new Map<string, string>();
-    wbsTreeList.forEach((wbsTree) => {
-      selectedWbsTagByTreeId.set(wbsTree.id, selectedTagByTreeName.get(this.lowercaseFirstLetter(wbsTree.name)));
+    this.wbsTreeList().forEach((wbsTree) => {
+      selectedWbsTagByTreeId.set(
+        wbsTree.id,
+        this.selectedTagByTreeName()?.get(this.lowercaseFirstLetter(wbsTree.name))
+      );
     });
     return selectedWbsTagByTreeId;
-  }
+  });
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);

@@ -51,7 +51,8 @@
   }
 
   background-color: #ebf5ff;
-  .drawing-option-name, .drawing-option-scale {
+  .drawing-option-name,
+  .drawing-option-scale {
     color: $col_blue !important;
   }
 
@@ -183,4 +184,8 @@ i.drawing-select-toggle {
 #btnClear {
   font-size: 16px;
   top: 8px;
+}
+
+.italic-text {
+  font-style: italic;
 }

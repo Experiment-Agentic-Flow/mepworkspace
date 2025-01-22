@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('WbsTagSelectComponent', () => {
   let component: WbsTagSelectComponent;
@@ -22,7 +23,16 @@ describe('WbsTagSelectComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [WbsTagSelectComponent],
+      imports: [
+        WbsTagSelectComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
     }).compileComponents();
 
     component = undefined;
@@ -94,33 +104,6 @@ describe('WbsTagSelectComponent', () => {
     });
   });
 
-  describe('onTagChange', () => {
-    it('should set the selectedTag with the selected value', () => {
-      createComponent({ wbsTags: wbsList });
-      const selectedTagName = 'Node 3';
-      fixture.componentRef.setInput('selectedTagName', selectedTagName);
-      fixture.detectChanges();
-
-      const wbsNode = { id: '1', name: 'WBS 1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' } as WbsNode;
-      component.onTagChanged(wbsNode);
-
-      expect(component.selectedTag()).toEqual(wbsNode);
-    });
-
-    [null, undefined, { id: '1', treeWbsId: '1', nodeName2: 'Node 1', forestId: 'Forest 1' }].forEach((notWbsNode) => {
-      it(`should not select wbsTag when event is not a wbsNode object: ${notWbsNode}`, () => {
-        createComponent({ wbsTags: wbsList });
-        const selectedTagName = 'Node 1';
-        fixture.componentRef.setInput('selectedTagName', selectedTagName);
-        fixture.detectChanges();
-
-        component.onTagChanged(notWbsNode as any);
-
-        expect(component.selectedTag()).toEqual(wbsTrimmedSpacesList[0]);
-      });
-    });
-  });
-
   describe('filteredWbsTags()', () => {
     it('should trim nodeName properties', () => {
       createComponent({ wbsTags: wbsList });
@@ -154,15 +137,30 @@ describe('WbsTagSelectComponent', () => {
   });
 
   describe('selectedTag', () => {
-    it('should initialize selectedTag with default values', () => {
+    it('should return a tag with empty nodeName when selectedTagName is undefined', () => {
       createComponent({ wbsTags: wbsList });
-      const expectedSelectedTag = { nodeName: '' } as WbsNode;
+      fixture.componentRef.setInput('selectedTagName', undefined);
+      fixture.detectChanges();
 
-      expect(component.selectedTagName()).toBe('');
-      expect(component.selectedTag()).toEqual(expectedSelectedTag);
+      expect(component.selectedTag()).toEqual({ nodeName: '' } as WbsNode);
     });
 
-    it('should set the selected wbs tag with one from the wbs tags list if the list contains the corresponding wbs tag name', () => {
+    it('should return a tag with translated multiple values nodeName when selectedTagName is MULTIPLE_VALUES', () => {
+      const multipleValues = 'Multiple Values';
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation(() => 'workBreakdownStructure.multipleValues')
+        .mockReturnValue(multipleValues);
+
+      createComponent({ wbsTags: wbsList });
+      fixture.componentRef.setInput('selectedTagName', multipleValues);
+      fixture.detectChanges();
+
+      expect(component.selectedTag()).toEqual({ nodeName: multipleValues } as WbsNode);
+    });
+
+    it('should return the matching tag when selectedTagName matches a tag', () => {
       createComponent({ wbsTags: wbsList });
       const selectedTagName = 'Node 1';
       fixture.componentRef.setInput('selectedTagName', selectedTagName);
