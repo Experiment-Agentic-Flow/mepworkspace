@@ -1,53 +1,63 @@
-<ng-select
-  [items]="filteredWbsTags()"
-  [searchable]="false"
-  [multiple]="false"
-  bindLabel="nodeName"
-  [ngModel]="selectedTag"
-  (change)="onTagChanged($event)"
-  [notFoundText]="noWbsTagsFoundText()"
-  (close)="onCloseNgSelect()"
-  [closeOnSelect]="true"
->
-  <ng-template ng-header-tmp>
-    <div class="drawing-select-filter" *transloco="let tc">
-      <div class="theme-input-icon ticons ticons-search"></div>
-      <input
-        #txtSearch
-        type="text"
-        class="theme-input input-with-icon"
-        [ngModel]="searchText()"
-        (ngModelChange)="onSearchTextChanged($event)"
-        autocomplete="off"
-      />
-      <button
-        id="btnClear"
-        #btnClear
-        *ngIf="searchText() !== ''"
-        class="theme-input-icon clear ticons ticons-clear"
-        (click)="onClearSearch()"
-      >
-        <dx-tooltip
-          id="btnClearTooltip"
-          [target]="btnClear"
-          position="top"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
+<div *transloco="let tc">
+  <ng-select
+    #ngSelect
+    [items]="filteredWbsTags()"
+    [searchable]="false"
+    [multiple]="false"
+    bindLabel="nodeName"
+    [ngModel]="selectedTag"
+    (change)="onTagChanged($event)"
+    [notFoundText]="noWbsTagsFoundText()"
+    (close)="onCloseNgSelect()"
+    [closeOnSelect]="true"
+  >
+    <ng-template ng-header-tmp>
+      <div class="drawing-select-filter">
+        <div class="theme-input-icon ticons ticons-search"></div>
+        <input
+          #txtSearch
+          type="text"
+          class="theme-input input-with-icon"
+          [ngModel]="searchText()"
+          (ngModelChange)="onSearchTextChanged($event)"
+          autocomplete="off"
+        />
+        <button
+          id="btnClear"
+          #btnClear
+          *ngIf="searchText() !== ''"
+          class="theme-input-icon clear ticons ticons-clear"
+          (click)="onClearSearch()"
         >
-          <div *dxTemplate="let data of 'content'">
-            {{ tc('clear') }}
-          </div>
-        </dx-tooltip>
-      </button>
-    </div>
-  </ng-template>
-  <ng-template ng-label-tmp let-item="item">
-    <span #tooltipWbsTag class="preserve-whitespace tag-name" [innerHTML]="item.nodeName"></span>
-    <dx-tooltip [target]="tooltipWbsTag" position="bottom" [showEvent]="'mouseenter'" [hideEvent]="'mouseleave'">
+          <dx-tooltip
+            id="btnClearTooltip"
+            [target]="btnClear"
+            position="top"
+            showEvent="dxhoverstart"
+            hideEvent="dxhoverend"
+          >
+            <div *dxTemplate="let data of 'content'">
+              {{ tc('clear') }}
+            </div>
+          </dx-tooltip>
+        </button>
+      </div>
+    </ng-template>
+    <ng-template ng-label-tmp let-item="item">
+      <span #tooltipWbsTag class="preserve-whitespace tag-name" [innerHTML]="item.nodeName"></span>
+      <dx-tooltip [target]="tooltipWbsTag" position="bottom" [showEvent]="'mouseenter'" [hideEvent]="'mouseleave'">
+        <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
+      </dx-tooltip>
+    </ng-template>
+    <ng-template ng-option-tmp let-item="item" let-index="index">
       <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
-    </dx-tooltip>
-  </ng-template>
-  <ng-template ng-option-tmp let-item="item" let-index="index">
-    <span class="preserve-whitespace" [innerHTML]="item.nodeName"></span>
-  </ng-template>
-</ng-select>
+    </ng-template>
+    <ng-template ng-footer-tmp>
+      <div class="btn create-tag" (click)="onCreateNewTagClick()">
+        <i class="ticons ticons-add"></i>
+        <span>
+          {{ tc('workBreakdownStructure.createTag') }}</span>
+      </div>
+    </ng-template>
+  </ng-select>
+</div>
