@@ -492,6 +492,7 @@ describe('SearchFilterTreeComponent', () => {
       }));
     });
   });
+
   describe('isRowSelected', () => {
     it('should return true if the row is selected', () => {
       component.selectedRowKeys = ['row1', 'row2', 'row3'];
@@ -507,4 +508,33 @@ describe('SearchFilterTreeComponent', () => {
 
     });
   });
+
+  describe('Auto selected leaf filter', () => {
+    it('should show the leaf filter as selected', () =>{
+      fixture = TestBed.createComponent(SearchFilterTreeComponent);
+      component = fixture.componentInstance;
+      component.treeList = <any>{
+        instance: <any>{
+          getNodeByKey(key: any) {
+            return { key, hasChildren: false };
+          },
+          navigateToRow() {},
+        },
+      };
+      component.filters = [
+        {
+          filterKey: 'parent-filter-id',
+          filterHeading: 'parent-category-heading',
+          hasChildren: true,
+          children: [
+            { filterKey: 'child-filter-id-a', filterHeading: 'child-heading-a', hasChildren: false },
+          ],
+        },
+      ];
+      component.selectedFilterIds = ['parent-filter-id', 'child-filter-id-a'];
+      fixture.detectChanges();
+
+      expect(component.selectedRowKeys[0]).toEqual('child-filter-id-a');
+    })
+  })
 });
