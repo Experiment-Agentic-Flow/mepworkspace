@@ -161,12 +161,15 @@ const reducer = createReducer(
       hasError: true,
     },
   })),
-  on(ImportItemsActions.dataStagingInProgress, (state) => ({
+  on(ImportItemsActions.dataStagingInProgress, (state, action) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 2,
+      progressValue: action.estimatedTimeRemaining
+        ? state.selectedFile.progressValue
+        : state.selectedFile.progressValue + 2,
       importStatus: ImportItemsStatus.dataStagingInProgress,
+      estimatedTimeRemaining: action.estimatedTimeRemaining,
     },
   })),
   on(ImportItemsActions.dataStagingFailed, (state) => ({
