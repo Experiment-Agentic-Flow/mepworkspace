@@ -35,7 +35,6 @@ describe('MultiDownloadToolbarComponent', () => {
     const mockFileDownloadService = {
       stopDownloading: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
-      openHistoryTab: new Subject<boolean>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
     };
@@ -135,16 +134,16 @@ describe('MultiDownloadToolbarComponent', () => {
       expect(showRouteFolderPopupSpy).toHaveBeenCalled();
     });
 
-    it('should open history tab if hideRoutePopup is true', () => {
+    it('should start download if hideRoutePopup is true', () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(true);
 
-      const openHistoryTabSpy = jest.spyOn(downloadFilesService.openHistoryTab, 'next');
+      const downloadFilesInit = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       component.download(MultiDownloadOptions.ALL);
 
-      downloadFilesService.openHistoryTab.next(true);
+      downloadFilesService.downloadFilesInit.next(true);
 
-      expect(openHistoryTabSpy).toHaveBeenCalledWith(true);
+      expect(downloadFilesInit).toHaveBeenCalledWith(true);
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
     });

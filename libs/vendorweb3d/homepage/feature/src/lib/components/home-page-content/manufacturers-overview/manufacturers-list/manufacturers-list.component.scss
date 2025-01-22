@@ -1,9 +1,22 @@
+@import 'breakpoints.scss';
+
 .manufacturers-list-container {
   .manufacturers-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
     gap: 16px;
+
+    @include ultra {
+      grid-template-columns: repeat(9, 1fr);
+    }
+
+    mep-manufacturers-item:nth-child(n+17) {
+      display: none;
+
+      @include ultra {
+        display: block;
+      }
+    }
   }
 }
 

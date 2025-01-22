@@ -34,6 +34,7 @@ export class ImportItemsComponent implements OnChanges {
   errorMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
   ImportStatus = ImportItemsStatus;
+  private allowedFileTypes = ['application/x-zip-compressed', 'application/zip']
 
   constructor(
     private importItemFacade: ImportItemsFacade,
@@ -46,7 +47,7 @@ export class ImportItemsComponent implements OnChanges {
     this.isEstimatedTimeRemainingVisible = computed(
       () =>
         this.importItemFacade.selectedFile().estimatedTimeRemaining >= 0 &&
-        this.importItemFacade.importStatus() < ImportItemsStatus.dataStaged &&
+        this.importItemFacade.importStatus() < ImportItemsStatus.fileUploadCompleted &&
         this.importItemFacade.importStatus() != ImportItemsStatus.dataStagingFailed &&
         this.importItemFacade.importStatus() != ImportItemsStatus.fileExtractionFailed &&
         this.importItemFacade.importStatus() != ImportItemsStatus.dataAlreadyExtracted
@@ -78,7 +79,7 @@ export class ImportItemsComponent implements OnChanges {
   onFileUploadValueChanged(event) {
     if (event.value.length === 0) return;
 
-    this.invalidFileFormat = event.value[0].type !== 'application/x-zip-compressed';
+    this.invalidFileFormat = !this.allowedFileTypes.some(allowedType => allowedType === event.value[0].type);
     if (this.invalidFileFormat) return;
 
     this.importItemFacade.startImport(event.value[0]);

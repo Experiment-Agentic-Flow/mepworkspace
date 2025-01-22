@@ -198,12 +198,18 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onFormSubmit(): void {
     this.showSpinner = true;
+    const needByDateValue = this.form.get('needByDate')?.value;
+
+    const selectedDate = new Date(needByDateValue);
+    const utcMidnight = new Date(
+      Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())
+    ).toISOString();
 
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
       requisitionName: this.quickListName,
       items: this.prepareRequisitionItems(),
-      needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
+      needByDate: utcMidnight,
     };
 
     if (this.form.get('comment')?.value?.trim() !== '') {

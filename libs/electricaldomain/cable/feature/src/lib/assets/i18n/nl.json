@@ -64,7 +64,7 @@
         "fixed": "Vast"
     },
     "grouping": {
-        "parallelCables": "Parallelle kabels",
+        "parallelCables": "Parallelle Kabels",
         "noOfParallelCables": "Aantal kabels in parallel (geleiders per fase)",
         "spacedMoreThan": "Met tussenruimtes van meer dan twee kabeldiameters (groepering niet toegepast)",
         "noInGroup": "Groepering",
