@@ -8,6 +8,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
+import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuJobsConfig } from './menu-jobs-config';
 
@@ -16,6 +17,7 @@ describe('MenuJobsConfig', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
   let estimatesFacade: EstimatesFacade;
+  let allJobsService: AllJobsMenuService;
 
   const menuDefinitionStub = {
     projects() {
@@ -72,6 +74,10 @@ describe('MenuJobsConfig', () => {
       enableTrimbleConnectProjects$: of(false),
     });
 
+    allJobsService = MockService(AllJobsMenuService);
+    spyOnAllFunctions(allJobsService);
+    allJobsService.allJobsMenu$ = of([menuDefinitionStub.allJobs()]);
+
     estimatesFacade = MockService(EstimatesFacade, {
       selectedEstimateId$: of('selectedEstimateId'),
       selectedEstimate$: EMPTY,
@@ -86,6 +92,7 @@ describe('MenuJobsConfig', () => {
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
+        { provide: AllJobsMenuService, useValue: allJobsService },
       ],
     });
   });
