@@ -380,4 +380,15 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       expect(result.isAdderElevationPaneVisible).toBe(true);
     });
   });
+
+  describe('toggleIsInAppMeasurementSummaryEnabled', () => {
+    it('should toggle isInAppMeasurementSummaryEnabled', () => {
+      const result = sharedGraphicalTakeoffReducer(
+        initialSharedGraphicalTakeoffState,
+        SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled: true })
+      );
+
+      expect(result.isInAppMeasurementSummaryEnabled).toBe(true);
+    });
+  });
 });

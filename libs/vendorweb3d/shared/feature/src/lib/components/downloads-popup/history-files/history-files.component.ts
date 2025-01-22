@@ -3,6 +3,7 @@ import { DEFAULT_IMAGE, DownloadHistory, ProductFileTypeEnum } from '@hcworkspac
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject, takeUntil } from 'rxjs';
+import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-history-files',
@@ -69,7 +70,9 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
     this.productFilesImageLoadStateMap[id] = true;
   }
 
-  clearProductFilesImageLoadStateMap(): void {
-    this.productFilesImageLoadStateMap = {};
+  clearProductFilesImageLoadStateMap(event: OptionChangedEvent): void {
+    if (event.fullName === 'paging.pageIndex') {
+      this.productFilesImageLoadStateMap = {};
+    }
   }
 }

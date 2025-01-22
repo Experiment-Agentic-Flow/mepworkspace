@@ -63,11 +63,13 @@ describe('ToolbarButtonsConfig', () => {
       areAnnotationsHidden$: EMPTY,
       pointText$: EMPTY,
       isCrossHairEnabled$: EMPTY,
+      isInAppMeasurementSummaryEnabled$: EMPTY,
       polarMode$: EMPTY,
       pointText: signal(false),
       isCrossHairEnabled: signal(false),
       polarMode: signal(false),
       takeoffEditingDisabled: signal(false),
+      isInAppMeasurementSummaryEnabled: signal(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -2891,6 +2893,62 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(config.measurementSummary.dataTestId).toBe('canvasMeasurementSummary');
+    });
+  });
+
+  describe('inAppMeasurementSummary', () => {
+    it('should call toggleIsInAppMeasurementSummaryEnabled when clicked', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInAppMeasurementSummaryEnabled').mockReturnValue(false);
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      config.inAppMeasurementSummary.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.toggleIsInAppMeasurementSummaryEnabled).toHaveBeenCalledWith(true);
+    });
+
+    it('should have the correct tooltip', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.inAppMeasurementSummary.tooltipText$)).toBe('canvas.measurementSummary');
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.inAppMeasurementSummary.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and loadedDrawingScale is set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.inAppMeasurementSummary.isDisabled$)).toBeFalse();
+    });
+
+    it('should have correct icon', async () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.inAppMeasurementSummary.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/measurement-summary.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(config.inAppMeasurementSummary.dataTestId).toBe('canvasInAppMeasurementSummary');
+    });
+
+    it('should be active when isInAppMeasurementSummaryEnabled is true', async () => {
+      sharedGraphicalTakeoffFacade.isInAppMeasurementSummaryEnabled$ = of(true);
+
+      const config = TestBed.inject(ToolbarButtonsConfig);
+
+      expect(await firstValueFrom(config.inAppMeasurementSummary.isActive$)).toBeTrue();
     });
   });
 });

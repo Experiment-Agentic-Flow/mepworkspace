@@ -70,6 +70,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
     'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
     'Measurement Summary': emptyProps(),
+    'Toggle Is In App Measurement Summary Enabled': props<{ isEnabled: boolean }>(),
     'Rename Current Drawing': emptyProps(),
     'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
   },

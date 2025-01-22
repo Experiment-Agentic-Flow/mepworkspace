@@ -87,6 +87,9 @@
       (dataChangedEvent)="onDataChanged($event)"
     >
     </mep-canvas>
+
+    <mep-measurement-summary bottomCanvasPanel *ngIf="!isPhysicalDrawing"></mep-measurement-summary>
+
     <mep-infographic
       *ngIf="isPhysicalDrawing"
       id="physicalDrawingInfographic"
