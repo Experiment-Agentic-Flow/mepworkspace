@@ -1,6 +1,6 @@
 
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -49,6 +49,9 @@ export class CableComponent implements OnInit {
   cable: ViewCable;
   isLoaded$: Observable<boolean>;
   isApplying$: Observable<boolean>;
+
+  hasValidationErrors: Signal<boolean>;
+
   isApplyEnabled$: Observable<boolean>;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, translocoService: TranslocoService,
@@ -58,6 +61,9 @@ export class CableComponent implements OnInit {
     this.cable = {} as ViewCable;
     this.isLoaded$ = cableFacade.isLoaded$;
     this.isApplying$ = cableFacade.applying$;
+
+    this.hasValidationErrors = cableFacade.hasValidationErrors;
+
     this.isApplyEnabled$ = cableFacade.applyEnabled$;
 
     translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
