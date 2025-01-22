@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, map, filter, tap } from 'rxjs';
 import { SearchService } from '../../services/search.service';
@@ -12,7 +12,18 @@ import {
   VirtualProduct,
   DEFAULT_RECORD_COUNT,
   MARGIN,
-  PRODUCT_GRID_ITEM_WIDTH,
+  BREAKPOINTS,
+  SCREEN_WIDTH_1920,
+  SCREEN_WIDTH_2560,
+  STYLES,
+  MIN_COLUMNS_COUNT,
+  MAX_COLUMNS_COUNT,
+  MIN_CARD_WIDTH,
+  MAX_CARD_WIDTH,
+  CARD_HEIGHT,
+  LIST_ITEM_HEIGHT,
+  WINDOW_MARGIN_BOTTOM,
+  CONTAINER_SCROLL_PADDING,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -21,8 +32,6 @@ import {
   FILTERS_API_MAPPER_OBJ,
   FILTERS_TYPES,
   FiltersState,
-  GRID_COLUMN_COUNT_FOUR,
-  GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -31,14 +40,24 @@ import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { fromEvent, Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
 })
-export class SearchComponent implements OnInit {
-  private unsubscribe = new Subject<void>();
+export class SearchComponent implements OnInit, AfterViewInit {
+  @ViewChild('treeContainer') treeContainer!: ElementRef;
+  @ViewChild('pageHeader') pageHeader!: ElementRef;
+  @ViewChild('toolbarContainer') toolbarContainer!: ElementRef;
+  @ViewChild('contentHeader') contentHeader!: ElementRef;
+
+  cardWidth: number;
+  columnGridRows = 3;
+  listGridRows = 5;
+
   toggleTreeView: boolean;
   gridColumnCount: number;
   listColumnCount: number = LIST_COLUMN_COUNT;
@@ -74,6 +93,14 @@ export class SearchComponent implements OnInit {
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
 
+  treeContainerWidth: number;
+  contentHeaderHeight: number;
+
+  resizeObserver: ResizeObserver;
+
+  private unsubscribe = new Subject<void>();
+  private resizeWindowSubscription!: Subscription;
+
   constructor(
     private productFacade: Vendorweb3dProductFacade,
     private searchFacade: Vendorweb3dSearchFacade,
@@ -86,7 +113,16 @@ export class SearchComponent implements OnInit {
     private authenticateFacade: MepAuthenticateFacade
   ) {}
 
+  ngAfterViewInit() {
+    /* istanbul ignore next */
+    this.resizeObserver.observe(this.treeContainer.nativeElement);
+    /* istanbul ignore next */
+    this.resizeObserver.observe(this.contentHeader.nativeElement);
+  }
+
   ngOnInit() {
+    this.subscribeToWindowResize();
+    this.subscribeToElementsResize();
     this.subscribeToFiltersData();
     this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
@@ -94,7 +130,6 @@ export class SearchComponent implements OnInit {
     this.subscribeToSchedule();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
-    this.subscribeToGridColumnCount();
     this.subscribeToQueryParams();
     this.subscribeToProducts();
     this.subscribeToFilters();
@@ -183,14 +218,6 @@ export class SearchComponent implements OnInit {
       });
   }
 
-  subscribeToGridColumnCount(): void {
-    this.searchFacade.gridColumnCount$.pipe(takeUntil(this.unsubscribe)).subscribe((count) => {
-      this.gridColumnCount = count;
-      this.calculateContainerWidth();
-      this.getColumnCount();
-    });
-  }
-
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.isAllItemsSelected = !!products.length && products.length === this.items.length;
@@ -219,8 +246,6 @@ export class SearchComponent implements OnInit {
   subscribeToToggleTreeView(): void {
     this.searchFacade.toggleTreeView$.pipe(takeUntil(this.unsubscribe)).subscribe((browseCategory) => {
       this.toggleTreeView = browseCategory;
-      const count = this.getColumnsCount(browseCategory);
-      this.searchFacade.setGridColumnCount(count);
     });
   }
 
@@ -258,10 +283,6 @@ export class SearchComponent implements OnInit {
     }
     this.searchKey = searchKey;
     this.queryParamsService.setFilterQuery('searchKey', searchKey || null);
-  }
-
-  getColumnsCount(browseCategory: boolean): number {
-    return browseCategory ? GRID_COLUMN_COUNT_THREE : GRID_COLUMN_COUNT_FOUR;
   }
 
   setDefaultFilters(): void {
@@ -312,6 +333,7 @@ export class SearchComponent implements OnInit {
   ngOnDestroy(): void {
     this.searchFacade.clearSelectedSchedule();
     this.unsubscribe.next();
+    this.resizeObserver?.disconnect();
   }
 
   fetchAndShowProductDetails(product: VirtualProduct): void {
@@ -333,8 +355,95 @@ export class SearchComponent implements OnInit {
     this.getColumnCount();
   }
 
-  private calculateContainerWidth(): void {
-    this.containerWidth = this.gridColumnCount * PRODUCT_GRID_ITEM_WIDTH + MARGIN * (this.gridColumnCount - 1);
+  subscribeToWindowResize(): void {
+    /* istanbul ignore next */
+    this.resizeWindowSubscription = fromEvent(window, 'resize')
+      .pipe(takeUntil(this.unsubscribe), debounceTime(250))
+      .subscribe(() => {
+        this.calculateContainerSizes();
+      });
+  }
+
+  subscribeToElementsResize(): void {
+    /* istanbul ignore next */
+    this.resizeObserver = new ResizeObserver((entries) => {
+      let shouldCalculateContainerSize = false;
+
+      entries.forEach((entry) => {
+        if (entry.target === this.treeContainer.nativeElement) {
+          const isSizeEqual = this.treeContainerWidth === entry.borderBoxSize[0].inlineSize;
+
+          shouldCalculateContainerSize = shouldCalculateContainerSize ? shouldCalculateContainerSize : !isSizeEqual;
+
+          this.treeContainerWidth = isSizeEqual ? this.treeContainerWidth : entry.borderBoxSize[0].inlineSize;
+        }
+
+        if (entry.target === this.contentHeader.nativeElement) {
+          const isSizeEqual = this.contentHeaderHeight === entry.borderBoxSize[0].blockSize;
+
+          shouldCalculateContainerSize = shouldCalculateContainerSize ? shouldCalculateContainerSize : !isSizeEqual;
+
+          this.contentHeaderHeight = isSizeEqual ? this.contentHeaderHeight : entry.borderBoxSize[0].blockSize;
+        }
+      });
+
+      shouldCalculateContainerSize && this.calculateContainerSizes();
+    });
+  }
+
+  getBreakpoint(width: number) {
+    if (width < SCREEN_WIDTH_1920) {
+      return BREAKPOINTS.BELOW_1920;
+    } else if (width >= SCREEN_WIDTH_1920 && width < SCREEN_WIDTH_2560) {
+      return BREAKPOINTS.FROM_1920_TO_2560;
+    } else {
+      return BREAKPOINTS.ABOVE_2560;
+    }
+  }
+
+  calculateContainerSizes() {
+    const windowWidth = window.innerWidth;
+    const windowHeight = window.innerHeight;
+    const breakpoint = this.getBreakpoint(windowWidth);
+    const currentBreakpointStyles = STYLES[breakpoint];
+    const windowPaddingLeft =
+      this.toggleTreeView && this.treeContainerWidth > currentBreakpointStyles.windowPaddingLeft
+        ? this.treeContainerWidth
+        : currentBreakpointStyles.windowPaddingLeft;
+    const windowPaddingRight = currentBreakpointStyles.windowPaddingRight;
+    const availableWidthForContainer = windowWidth - windowPaddingLeft - windowPaddingRight - 20; // 20 - padding 10 (left and right)
+    const availableHeightForContainer =
+      windowHeight -
+      this.pageHeader.nativeElement.offsetHeight -
+      this.toolbarContainer.nativeElement.offsetHeight -
+      this.contentHeaderHeight -
+      WINDOW_MARGIN_BOTTOM;
+
+    const possibleColumnsCount = this.calculateColumnsCount(availableWidthForContainer);
+    this.gridColumnCount = possibleColumnsCount;
+    this.columnsCount = possibleColumnsCount;
+    this.cardWidth = this.calculateCardWidth(availableWidthForContainer, possibleColumnsCount);
+    this.containerWidth = possibleColumnsCount * this.cardWidth + MARGIN * (possibleColumnsCount - 1);
+    this.columnGridRows = this.calculateGridRows(availableHeightForContainer, CARD_HEIGHT);
+    this.listGridRows = this.calculateGridRows(availableHeightForContainer, LIST_ITEM_HEIGHT);
+  }
+
+  calculateColumnsCount(availableSpace: number): number {
+    const possibleMinColumns = Math.floor((availableSpace + MARGIN) / (MIN_CARD_WIDTH + MARGIN));
+    const possibleMaxColumns = Math.floor((availableSpace + MARGIN) / (MAX_CARD_WIDTH + MARGIN));
+
+    return Math.max(MIN_COLUMNS_COUNT, Math.min(Math.max(possibleMinColumns, possibleMaxColumns), MAX_COLUMNS_COUNT));
+  }
+
+  calculateCardWidth(availableSpace: number, columnsCount: number): number {
+    const totalMargins = (columnsCount - 1) * MARGIN;
+    const cardWidth = (availableSpace - CONTAINER_SCROLL_PADDING - totalMargins) / columnsCount;
+
+    return Math.max(MIN_CARD_WIDTH, Math.min(cardWidth, MAX_CARD_WIDTH));
+  }
+
+  calculateGridRows(availableHeight: number, itemHeight: number): number {
+    return Math.floor((availableHeight + MARGIN) / (itemHeight + MARGIN));
   }
 
   private getColumnCount(): void {

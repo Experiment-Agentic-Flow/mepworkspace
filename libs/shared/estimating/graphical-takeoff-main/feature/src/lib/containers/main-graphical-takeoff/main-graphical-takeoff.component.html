@@ -97,6 +97,9 @@
       [adderElevationPaneOpen]="showAdderElevationPane"
     >
     </mep-canvas>
+
+    <mep-measurement-summary bottomCanvasPanel *ngIf="!isPhysicalDrawing"></mep-measurement-summary>
+
     <mep-infographic
       *ngIf="isPhysicalDrawing"
       id="physicalDrawingInfographic"
@@ -145,7 +148,9 @@
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
 
-  <mep-rename-drawing-popup containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"></mep-rename-drawing-popup>
+  <mep-rename-drawing-popup
+    containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
+  ></mep-rename-drawing-popup>
 
   <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
 

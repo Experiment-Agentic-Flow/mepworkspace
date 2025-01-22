@@ -62,12 +62,6 @@ const defaultFilterStateItem = {
 
 const initialFilterState = Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem }));
 
-export const notSpecified = {
-  name: 'Not specified',
-  value: null,
-  active: false,
-};
-
 export const initialState: SxmobileProjectsState = {
   projectBreadcrumbs: [],
   projects: {
@@ -120,19 +114,21 @@ export const initialState: SxmobileProjectsState = {
   activeMainRoute: null,
 };
 
-export const mapFacets = (facets: FacetsItem[], active: boolean = false) => {
-  const items = [...(facets ?? [])];
-  if (items?.length && items.findIndex(item => item.name === notSpecified.name) === -1) {
-    items.unshift(notSpecified);
-  }
-  return items
-    ?.filter((item: FacetsItem) => item.name)
+export const notSpecified = 'Not specified';
+
+export const mapFacets = (facets: FacetsItem[], active: boolean = false) =>
+  [...(facets ?? [])]
+    .sort((a, b) => {
+      if (a.name === null && a.value === null) return -1;
+      if (a.name === null && a.value === null) return 1;
+      return 0;
+    })
     .map((item: FacetsItem, index: number) => ({
       ...item,
+      name: item.name === null && item.value === null ? notSpecified : item.name,
       id: index,
       active,
     }));
-};
 
 export const projectsReducer = createReducer(
   initialState,

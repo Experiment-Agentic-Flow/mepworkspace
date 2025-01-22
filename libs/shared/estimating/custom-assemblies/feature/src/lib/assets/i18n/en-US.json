@@ -59,7 +59,9 @@
     "installationType":"Installation Type",
     "color":"Color",
     "material":"Material",
-    "finish" :"Finish"
+    "finish" :"Finish",
+    "totalPrice": "Total Price",
+    "totalLabor": "Total Labor (Hrs)"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Leave?",
