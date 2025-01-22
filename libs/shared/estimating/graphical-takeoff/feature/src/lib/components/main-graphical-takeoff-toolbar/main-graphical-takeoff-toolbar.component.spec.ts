@@ -534,7 +534,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should define dataSource for drawingUtilitySettings toolbar buttons', () => {
     createComponent();
-    expect(component.drawingUtilitySettingsDataSource).toEqual([
+    expect(component.drawingUtilitySettingsDataSource()).toEqual([
       toolbarButtonsConfig.drawingCompare,
       toolbarButtonsConfig.renameCurrentDrawing,
       toolbarButtonsConfig.measurementSummary,
@@ -588,7 +588,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.areaTakeoff,
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
@@ -600,7 +600,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
         toolbarButtonsConfig.autoCount,
@@ -612,7 +612,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
       ]);
@@ -623,7 +623,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
       ]);
@@ -632,18 +632,15 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   describe('drawingUtilitySettingsDataSource', () => {
     it(`should add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
-      featureFlagsApi.getFlagStatus = () => signal(true);
-
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.LC_3dQuantityTakeoff) {
-          return signal(false);
-        }
-        return signal(true);
+        return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
       });
 
       createComponent();
 
-      expect(component.drawingUtilitySettingsDataSource).toEqual([
+      const drawingUtilitySettingsDataSource = component.drawingUtilitySettingsDataSource();
+
+      expect(drawingUtilitySettingsDataSource).toEqual([
         toolbarButtonsConfig.drawingCompare,
         toolbarButtonsConfig.renameCurrentDrawing,
         toolbarButtonsConfig.measurementSummary,
@@ -657,7 +654,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      expect(component.drawingUtilitySettingsDataSource).toEqual([
+      expect(component.drawingUtilitySettingsDataSource()).toEqual([
         toolbarButtonsConfig.drawingCompare,
         toolbarButtonsConfig.renameCurrentDrawing,
         toolbarButtonsConfig.measurementSummary,
@@ -672,12 +669,14 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      const measurementSummaryIndex = component.drawingUtilitySettingsDataSource.findIndex(
+      const drawingUtilitySettingsDataSource = component.drawingUtilitySettingsDataSource();
+
+      const measurementSummaryIndex = drawingUtilitySettingsDataSource.findIndex(
         (button) => button === toolbarButtonsConfig.measurementSummary
       );
 
       expect(measurementSummaryIndex).not.toBe(-1);
-      expect(component.drawingUtilitySettingsDataSource[measurementSummaryIndex + 1]).toBe(
+      expect(drawingUtilitySettingsDataSource[measurementSummaryIndex + 1]).toBe(
         toolbarButtonsConfig.inAppMeasurementSummary
       );
     });
