@@ -25,6 +25,7 @@ import {
   WorkspaceToCreate,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   MODES,
@@ -36,6 +37,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MemoizedSelector, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, Subject } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
@@ -1560,7 +1562,9 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.downloadActiveDrawing();
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: [{ id: '1' }] as UngroupedAnnotation[]}));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: [{ id: '1' }] as UngroupedAnnotation[] })
+      );
     });
 
     it('should dispatch action to download active drawing with ungrouped annotations', () => {
@@ -1588,6 +1592,39 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.measurementSummary());
+    });
+  });
+
+  describe('toggleIsInAppMeasurementSummaryEnabled()', () => {
+    it('should dispatch action toggleIsInAppMeasurementSummaryEnabled', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.toggleIsInAppMeasurementSummaryEnabled(true);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SharedGraphicalTakeoffActions.toggleIsInAppMeasurementSummaryEnabled({ isEnabled: true })
+      );
+    });
+  });
+
+  describe('displayCanvasTooltip()', () => {
+    it('should dispatch action displayCanvasTooltip', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const canvasTooltip: CanvasTooltipInfo = {
+        display: true,
+        coords: new fabric.Point(0, 0),
+        groupType: AnnotationGroupType.linkedView,
+      };
+      facade.displayCanvasTooltip(canvasTooltip);
+
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+        SharedGraphicalTakeoffActions.displayCanvasTooltip(canvasTooltip)
+      );
     });
   });
 });

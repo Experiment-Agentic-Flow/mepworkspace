@@ -25,7 +25,9 @@
     "drawingsConverted": "drawings converted",
     "drawingsSuccessfullyConverted": "drawings successfully converted.",
     "conversionsFailed": "conversions failed",
-    "drawingsFailedConversion": "drawings failed conversion."
+    "drawingsFailedConversion": "drawings failed conversion.",
+    "drawingsFailedConversionPopover": "These drawings failed converting",
+    "dismiss": "Dismiss"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",

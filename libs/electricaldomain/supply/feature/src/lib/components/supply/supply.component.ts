@@ -39,6 +39,10 @@ defineCustomElements();
       scope: 'supply',
       loader: loader,
     }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
   ]
 })
 export class SupplyComponent implements OnInit {

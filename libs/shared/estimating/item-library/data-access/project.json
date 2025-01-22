@@ -4,7 +4,7 @@
   "sourceRoot": "libs/shared/estimating/item-library/data-access/src",
   "prefix": "mep",
   "projectType": "library",
-  "tags": ["scope:shared", "type:data-access"],
+  "tags": ["scope:estimating", "type:data-access"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",

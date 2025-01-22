@@ -3,22 +3,34 @@
   [style.transform]="'translateY(' + item.offsetTop + 'px)'"
   [style.height.px]="itemHeight"
   [style.position]="position"
+  [ngClass]="{ selected: isChecked || item.data.selected }"
   (click)="handleProductClick(item)"
 >
   <div class="product-main-info-container" [style.height.px]="itemHeight">
+    <div *ngIf="hasExtendedAccess" class="chekbox-container">
+      <input
+        class="custom-checkbox"
+        type="checkbox"
+        [ngClass]="{ checked: item.data.selected }"
+        [checked]="item.data.selected"
+        (click)="stopCheckboxClick($event)"
+        (change)="handleCheckboxClick($event, item.data)"
+      />
+    </div>
     <div class="product-image">
       <ng-container *ngIf="item.data.image; else emptyImage">
-
         <ng-container *ngIf="!isProductImageLoaded">
           <mep-skeleton-image-loader width="72px" height="70px"></mep-skeleton-image-loader>
         </ng-container>
 
         <ng-container>
-          <img [src]="item.data.image"
-               appImageFallback="{{ DEFAULT_IMAGE }}"
-               alt="Product Image"
-               [ngClass]="{'hide-image': !isProductImageLoaded}"
-               (load)="isProductImageLoaded = true" />
+          <img
+            [src]="item.data.image"
+            appImageFallback="{{ DEFAULT_IMAGE }}"
+            alt="Product Image"
+            [ngClass]="{ 'hide-image': !isProductImageLoaded }"
+            (load)="isProductImageLoaded = true"
+          />
         </ng-container>
       </ng-container>
 
@@ -56,7 +68,6 @@
       </ng-container>
     </div>
   </div>
-
 
   <div class="review">
     <div><img [src]="'/assets/images/icons/icon_right.svg'" alt="Product Image" /></div>

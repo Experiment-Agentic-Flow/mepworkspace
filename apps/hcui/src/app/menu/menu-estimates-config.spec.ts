@@ -91,7 +91,7 @@ describe('MenuEstimatesConfig', () => {
   };
 
   const estimateFacadeStub = {
-    selectedEstimate$: of(<any>{ physicalDrawings: [], version: undefined }),
+    selectedEstimate$: of(<Estimate>{ physicalDrawings: [], version: undefined }),
   };
 
   const featureFlagsApiStub = MockService(FeatureFlagsApi,{
@@ -507,10 +507,11 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -583,10 +584,12 @@ describe('MenuEstimatesConfig', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+
+      jest.spyOn(wbsStateService, 'companySettings$',"get").mockReturnValue(of(companySettings));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{

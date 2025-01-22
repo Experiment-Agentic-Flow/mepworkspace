@@ -29,6 +29,7 @@ export class DiscoverySearchService {
   ): Observable<SearchResponse<DiscoveryItemResponse>> {
     pageSize = pageSize > 100 ? 100 : pageSize;
     const url = `${this.topazDiscoveryURI}/v3/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    this.escapeSpecialCharacters(searchOptions);
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
   }
 
@@ -68,5 +69,11 @@ export class DiscoverySearchService {
     } else {
       return value.master || value.en || '';
     }
+  }
+
+  escapeSpecialCharacters(searchOptions: DiscoverySearchFilter) {
+    searchOptions?.filters?.forEach((filter) => {
+      filter.values = filter.values.map((value) => value.replace(/"/g, '\\\"'));
+    });
   }
 }

@@ -95,12 +95,12 @@ describe(FormulaEngineService.name, () => {
             results.push(result);
         })
 
-        const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/FormulaEvaluate/gethealth`);
+        const testRequest = httpTestingController.expectOne(`${config.formulaEngineURI}/connected/ping`);
         testRequest.flush([new CompiledFormulaResult()]);
 
         expect(results).toBeDefined();
         expect(testRequest.request.method).toEqual('POST');
-        expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/FormulaEvaluate/gethealth`);
+        expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/connected/ping`);
     })
 
     it('getUnitOfMeasures', () => {

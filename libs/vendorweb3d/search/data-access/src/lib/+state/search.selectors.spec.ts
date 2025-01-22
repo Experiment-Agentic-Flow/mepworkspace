@@ -1,6 +1,6 @@
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCK_PRODUCTS, PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
@@ -25,6 +25,7 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        selectedProductsWithFiles: MOCK_PRODUCTS
       },
     };
   });
@@ -39,6 +40,7 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_DATA_MOCK,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        selectedProductsWithFiles: MOCK_PRODUCTS
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -195,6 +197,13 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getFiltersState(storeState);
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getSelectProductsWithFiles', () => {
+    it('should return selected products', () => {
+      const result = searchQuery.getSelectProductsWithFiles(storeState);
+      expect(result).toEqual(MOCK_PRODUCTS);
     });
   });
 });

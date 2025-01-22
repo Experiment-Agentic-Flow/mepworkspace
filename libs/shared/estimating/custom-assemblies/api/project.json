@@ -4,5 +4,5 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/custom-assemblies/api/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:api"]
+  "tags": ["scope:estimating", "type:api"]
 }

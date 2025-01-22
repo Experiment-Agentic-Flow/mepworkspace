@@ -1,15 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-import { isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+
+import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+
+import { isNumberValid, numberValidationErrorShort, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-db-demandthreshold',
   standalone: true,
-  imports: [CommonModule, TranslocoDirective],
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    FormsModule,
+  ],
   templateUrl: './distributionboard-demandthreshold.component.html',
   styleUrls: ['./distributionboard-demandthreshold.component.scss'],
 })
@@ -23,14 +30,24 @@ export class DistributionboardDemandthresholdComponent {
     this.diversityOptions = distributionBoardFacade.diversityOptions$;
   }
 
-  checkIfLocalDemandThresholdValid(localDemandThreshold: number, numberOptions: NumberOptions) : boolean{
+  validateLocalDemandThresholdModel = validateNumberModel;
+
+  checkIfLocalDemandThresholdValid(localDemandThreshold: number | null, numberOptions: NumberOptions) : boolean{
     return isNumberValid(localDemandThreshold, numberOptions, false);
   }
 
-  onUpdateLocalDemandThreshold(localDemandThreshold: number, numberOptions: NumberOptions){
-    let isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+  onLocalDemandThresholdEditing(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
+ 
+    const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
 
-    if(isValid){
+    this.distributionBoardFacade.updateApplyEnable(isValid);
+  }
+
+  onLocalDemandThresholdEditComplete(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
+ 
+    const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+
+    if((localDemandThreshold !== null) && isValid) {
       this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold);
     }
 
@@ -41,7 +58,7 @@ export class DistributionboardDemandthresholdComponent {
     return diversity.diversityMode == DiversityMode.DefineLoad;
   }
 
-  getLocalDemandThresholdError(propertyName: string, value: number, numberOptions: NumberOptions): string {
-    return numberValidationError(propertyName, value, false, '', numberOptions, this.translocoService);
+  getLocalDemandThresholdError(propertyName: string, numberOptions: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOptions);
   }
 }
