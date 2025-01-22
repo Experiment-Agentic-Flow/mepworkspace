@@ -16,6 +16,7 @@ import {
   AnnotationFlyoutComponent,
   AnnotationPropertiesComponent,
   CanvasAlertComponent,
+  CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   DeleteTakeOffPopupComponent,
   QuantityPopupComponent,
@@ -28,7 +29,7 @@ import {
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
-  MeasurementReportRequest,
+  MultiDrawingLink,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -55,7 +56,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -77,17 +78,18 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
+  MeasurementSummaryComponent,
   NotifyHandlerOptions,
   QuantityEventData,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
-  COMMAND,
   CanvasCallback,
   CanvasCommand,
   CanvasTool,
   CanvasToolSource,
+  CanvasTooltipInfo,
   LinkType,
   MultiPageRunInfo,
   patternSearchToolName,
@@ -147,18 +149,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     toolsProvider = MockService(ToolsProvider, {
       actualSize: { id: 'actual-size' } as CanvasCommand,
-      autoCount: { id: 'auto-count' } as CanvasCommand,
-      autoCountSearch: {
-        id: CanvasToolSource.autoCountSearch,
-        tool: { source: CanvasToolSource.autoCountSearch },
-      } as CanvasCommand,
       fitToWindow: { id: 'fit-to-window' } as CanvasCommand,
-      polar: { id: 'polar' } as CanvasCommand,
-      lengthTakeoffAnnotation: { id: 'length-takeoff-annotation' } as CanvasCommand,
-      manualCountTakeoffAnnotation: {
-        id: 'manual-count-takeoff-annotation',
-        command: COMMAND.manualRenameCurrentDrawing,
-      } as CanvasCommand,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -339,6 +330,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasTool: signal<CanvasTool>(undefined),
+      displayCanvasTooltip$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -473,6 +465,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CalibrateScalePaneComponent),
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(MeasurementSummaryComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -1312,7 +1306,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           jest.spyOn(component, 'processCommand');
         });
 
-        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
+        const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'fitToWindow'];
         simpleCommandNames.forEach((simpleCommandName) =>
           it(`should set given ${simpleCommandName} command as active`, () => {
             component.onToolSelected(toolsProvider[simpleCommandName] as CanvasCommand);
@@ -1320,14 +1314,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             expect(component.processCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName] as CanvasCommand);
           })
         );
-
-        it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-          jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
-
-          component.onToolSelected(toolsProvider['autoCount']);
-
-          expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
-        });
 
         it(`should not call process command when the command has callback function`, () => {
           const dummyCanvasCommand = <CanvasCommand>{
@@ -1340,28 +1326,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(dummyCanvasCommand.callback).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
-        });
-
-        describe('autoCountSearch tool', () => {
-          it('should draw primary search if tool is not already active', () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue(undefined);
-
-            createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-            expect(autocountApi.drawPrimarySearch).toHaveBeenCalled();
-          });
-
-          it('should close the autocount context if tool is already active', () => {
-            jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockReturnValue({
-              name: patternSearchToolName,
-              source: CanvasToolSource.autoCountSearch,
-              secondarySearchArea: undefined,
-            });
-
-            createComponent().onToolSelected(toolsProvider.autoCountSearch);
-
-            expect(autocountFacade.closeContext).toHaveBeenCalled();
-          });
         });
       });
 
@@ -2564,58 +2528,80 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
     });
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
-      createComponent();
+    describe('toggleHoverPanel', () => {
+      it('should display hover panel and set hoverInfo when display=true and groupType is not linkedView', fakeAsync(() => {
+        drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
 
-      const multiDrawingLink = {
-        linkRevisionId: 'drawingId',
-      };
-      const data = {
-        tooltipInfo: {
+        const displayCanvasTooltipSubject = new Subject<any>();
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+
+        createComponent();
+
+        const multiDrawingLink: MultiDrawingLink = {
+          linkRevisionId: 'drawingId',
+          allCounts: [],
+          linkDrawingName: 'drawing name',
+          linkGroupId: 'groupId',
+          linkPointId: 'pointId',
+          thisDrawingName: 'this drawing name',
+          thisRevisionId: 'thisRevisionId',
+        };
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
           display: true,
-          object: { multiDrawingLink },
-          coords: { x: 1, y: 1 },
-        },
-      };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
-      component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual({
-        multiDrawingLink: { linkRevisionId: 'drawingId', linkDrawingName: 'drawing name' },
-      });
-      expect(component.displayHoverPanel).toBeTruthy();
-    }));
+          groupType: AnnotationGroupType.lengthTakeoff,
+          multiDrawingLink,
+        };
 
-    it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+        displayCanvasTooltipSubject.next(canvasTooltipInfo);
 
-      createComponent();
-      const data = {
-        tooltipInfo: {
+        expect(component.hoverInfo).toEqual({
+          multiDrawingLink: { ...multiDrawingLink, linkDrawingName: 'drawing name' },
+        });
+        expect(component.displayHoverPanel).toBeTruthy();
+      }));
+
+      it('should display hover panel and set hoverInfo when received canvasTooltipInfo with display=true and groupType is linkedView', fakeAsync(() => {
+        drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+
+        const displayCanvasTooltipSubject = new Subject<any>();
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = displayCanvasTooltipSubject.asObservable();
+
+        createComponent();
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
           display: true,
-          object: { groupType: 'linkedView', linkedView: { linkedViewPartnerDrawingId: 'drawingId' } },
-          coords: { x: 1, y: 1 },
-        },
-      };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data } as CanvasCallback;
-      component.onNotifyUser(event);
-      expect(component.hoverInfo).toEqual(
-        expect.objectContaining({
-          linkedView: { linkedViewPartnerDrawingId: 'drawingId', linkDrawingName: 'drawing name' },
-        })
-      );
-      expect(component.displayHoverPanel).toBeTruthy();
-    }));
+          groupType: AnnotationGroupType.linkedView,
+          linkedView: {
+            linkedViewPartnerDrawingId: 'drawingId',
+            linkedViewPartnerGroupId: 'groupId',
+            viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          },
+        };
 
-    it('should hide hover panel and clear hoverInfo when displayTooltipCallBack received with display=false', fakeAsync(() => {
-      const data = { tooltipInfo: { display: false } };
-      const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data: data } as CanvasCallback;
+        displayCanvasTooltipSubject.next(canvasTooltipInfo);
 
-      createComponent().onNotifyUser(event);
+        expect(component.hoverInfo).toEqual(
+          expect.objectContaining({
+            linkedView: {
+              ...canvasTooltipInfo.linkedView,
+              linkDrawingName: 'drawing name',
+            },
+          })
+        );
+        expect(component.displayHoverPanel).toBeTruthy();
+      }));
 
-      expect(component.hoverInfo).toBe(null);
-      expect(component.displayHoverPanel).toBeFalsy();
-    }));
+      it('should hide hover panel and clear hoverInfo when received undefined displayCanvasTooltip', fakeAsync(() => {
+        sharedGraphicalTakeoffFacade.displayCanvasTooltip$ = of();
+        createComponent();
+
+        expect(component.hoverInfo).toBe(null);
+        expect(component.displayHoverPanel).toBeFalsy();
+      }));
+    });
 
     it('should handle change drawing', () => {
       createComponent();

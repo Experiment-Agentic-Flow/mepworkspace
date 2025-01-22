@@ -1,34 +1,73 @@
-<ng-container *ngIf="{noInGrp: groupedNoInGroup$ | async, opts : groupedNoInGroupOpts$ | async } as grp">
-    <ng-container *ngIf="grp.noInGrp !== undefined && grp.opts !== undefined">
-        <div class="grouping-cable-container" *transloco="let t">
-            <label class="grouping-section-header">{{t('cable.grouping.noInGroup')}}</label>
-            <div class="grouping-content-section">
-                <label class="grouping-content-section-label">{{t('cable.grouping.totalNoGrpCkts')}}</label>
-                <div class="number-stepper-section-container" [ngClass]="{'error': checkNoInGroupValidStr(noGrpdCables.value, grp.opts) === false}">
-                    <modus-button id="remGrpdCable" class="remove-button" button-style="borderless" color="secondary"
-                        (buttonClick)="onRemoveGrpdCable(grp.noInGrp, grp.opts)">
-                    </modus-button>
-                    <input id="noGrpdCables" class="grouping-cable-text" name="noGrpdCables" inputmode="numeric"
-                        type="number" [(ngModel)]="grp.noInGrp" #noGrpdCables
-                        [ngClass]="{'error': checkNoInGroupValidStr(noGrpdCables.value, grp.opts) === false}"
-                        (change)="onUpdateGrpdCable(grp.noInGrp, grp.opts)" value="noGrpdCables"
-                        min="grp.opts.noInGroup.minValue" max="grp.opts.noInGroup.maxValue"
-                        style="width: -webkit-fill-available" />
+@let grp = {
+    noInGrp: (groupedNoInGroup$ | async) ?? null,
+    opts : (groupedNoInGroupOpts$ | async) ?? null
+};
+@if (grp.opts) {
+    <div class="grouping-cable-container" *transloco="let t">
+        <label class="grouping-section-header">{{t('cable.grouping.noInGroup')}}</label>
+        <div class="grouping-content-section">
+            <label class="grouping-content-section-label">{{t('cable.grouping.totalNoGrpCkts')}}</label>
 
-                    <modus-button id="addGrpdCable" class="add-button" button-style="borderless"
-                        (buttonClick)="onAddGrpdCable(grp.noInGrp, grp.opts)">
-                    </modus-button>
-                </div>
-            </div>
-            <label *ngIf="!checkNoInGroupValidStr(noGrpdCables.value, grp.opts)"
-                        class="grp-subtext-error">{{t('cable.grouping.errors.noInGroup', {min:grp.opts.minValue, max:grp.opts.maxValue})}}
-            </label>
-            <div *ngIf="{isSimLoad: groupedIsSimulataneousOverload$ | async, opts : groupedIsSimulataneousOverloadOpts$ | async } as simLoad">
-                <modus-checkbox *ngIf="simLoad.opts.available" class="grouping-checkbox"
-                    label="{{t('cable.grouping.simOverLoad')}}" #isSimultaneousOverload
-                    checked="simLoad.isSimLoad"
-                    (checkboxClick)="onUpdateIsSimultaneousOverload(isSimultaneousOverload.checked)"></modus-checkbox>
+            @let isNoInGroupValid = checkNoInGroupValidStr(noGrpdCables.value, grp.opts);
+
+            <div class="number-stepper-section-container" [ngClass]="{'error': !isNoInGroupValid}">
+
+                <modus-button id="remGrpdCable" class="remove-button" button-style="borderless" color="secondary"
+                    (buttonClick)="onRemoveGrpdCable(grp.noInGrp, grp.opts)">
+                </modus-button>
+
+                <input id="noGrpdCables" 
+                    name="noGrpdCables" 
+                    type="number"
+                    style="width: -webkit-fill-available" 
+                    class="grouping-cable-text" 
+                    [ngClass]="{'error': !checkNoInGroupValidStr(noGrpdCables.value, grp.opts)}"
+                    #noGrpdCables
+                    #noGrpdCablesModel="ngModel"
+                    [(ngModel)]="grp.noInGrp"
+                    (input)="onNoGrpdCablesEditing(grp.noInGrp, grp.opts)"
+                    (change)="onNoGrpdCablesEditComplete(grp.noInGrp, grp.opts)"
+                    />
+
+                <modus-button id="addGrpdCable" class="add-button" button-style="borderless"
+                    (buttonClick)="onAddGrpdCable(grp.noInGrp, grp.opts)">
+                </modus-button>
             </div>
         </div>
-    </ng-container>
-</ng-container>
+        @if (validateNoOfGroupedCablesModel(noGrpdCablesModel, grp.noInGrp, isNoInGroupValid, true, true)) {
+            @if (noGrpdCablesModel.errors?.['errorRequired']) {
+                <div class="grp-subtext-error">{{t('common.error.errorRequired')}}</div>
+            }
+            @if (noGrpdCablesModel.errors?.['errorNotInteger']) {
+                <div class="grp-subtext-error">{{t('common.error.errorNotInteger')}}</div>
+            }
+            @if (noGrpdCablesModel.invalid) {
+                <div class="grp-subtext-error">
+                    <!-- todo: improve the error message so that the range of valid values is
+                     more explicitly stated, e.g. 15 ≤ Grouped Cables ≤ 60 -->
+                    {{
+                        t('cable.grouping.errors.noInGroup',
+                          {min:grp.opts.minValue,
+                           max:grp.opts.maxValue})
+                    }}
+                </div>
+            }
+        }
+
+        @let simOverload = {
+            isSimOverload: (groupedIsSimulataneousOverload$ | async) ?? false,
+            opts : (groupedIsSimulataneousOverloadOpts$ | async) ?? null
+        };
+        @if (simOverload.opts?.available) {
+            <modus-checkbox #isSimultaneousOverload
+                class="grouping-checkbox"
+                label="{{t('cable.grouping.simOverLoad')}}" 
+                [checked]="simOverload.isSimOverload"
+                (checkboxClick)="onUpdateIsSimultaneousOverload(isSimultaneousOverload.checked)">
+            </modus-checkbox>
+        }
+    </div>
+}
+@else {<!-- one of the required objects is null or undefined -->
+    <!-- todo: display a message and disable the Apply button. -->
+}

@@ -9,3 +9,39 @@
     background-color: $col_blue_pale ;
   }
 }
+
+.preserve-whitespace {
+  white-space: pre;
+}
+
+.tag-name {
+  display: inline-block;
+  max-width: 340px;
+  overflow: hidden;
+  padding-top: $spacing-01;
+  text-overflow: ellipsis;
+}
+
+.drawing-select-filter {
+  position: relative;
+
+  input::placeholder {
+    visibility: hidden;
+  }
+
+  input {
+    border-radius: 4px;
+  }
+
+  & div.theme-input-icon {
+    top: 7px;
+    left: $spacing-02;
+    color: $col_gray_5;
+    font-size: $font-size-20;
+  }
+}
+
+#btnClear {
+  font-size: $font-size-16;
+  top: $spacing-02;
+}

@@ -6,12 +6,12 @@ import {
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
   PRODUCT_MOCK,
+  Product,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   MOCK_TREE_DATA_RESPONSE,
   TreeNode,
   FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
   GRID_COLUMN_COUNT_THREE,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
@@ -28,6 +28,7 @@ describe('Search Reducer', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
         gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        selectedProductsWithFiles: [],
       },
       action
     );
@@ -87,6 +88,14 @@ describe('Search Reducer', () => {
       const result = searchReducer(initialState, action);
 
       expect(result.selectedSchedule).toEqual(mockSelectedSchedule);
+    });
+
+    it('should clear the selected schedule in the state', () => {
+      const action = SearchActions.clearSelectedSchedule();
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '' });
     });
   });
 
@@ -312,6 +321,70 @@ describe('Search Reducer', () => {
       const action = SearchActions.setFiltersState({ filtersState: null });
       const result = searchReducer(initialState, action);
       expect(result.filtersState).toBeNull();
+    });
+  });
+
+  describe('Select Products With Files', () => {
+    it('should add selected products to selectedProductsWithFiles list', () => {
+      const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedProductsWithFiles).toEqual(MOCK_PRODUCTS);
+    });
+
+    it('should remove product from selectedProductsWithFiles list', () => {
+      const selectedProductsWithFiles: Product[] = [
+        {
+          id: 1,
+          manufacturer: `manufacturer1`,
+          description: '',
+          productLine: '',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 2,
+          manufacturer: `manufacturer1`,
+          description: '',
+          productLine: '',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
+      const stateWithDownloads = {
+        ...initialState,
+        selectedProductsWithFiles,
+      };
+
+      const productIds = [1];
+      const action = SearchActions.removeSelectedProductsWithFiles({ productIds });
+      const result = searchReducer(stateWithDownloads, action);
+
+      expect(result.selectedProductsWithFiles).toEqual([
+        {
+          id: 2,
+          manufacturer: `manufacturer1`,
+          description: '',
+          productLine: '',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ]);
+    });
+
+    it('should clear selected products', () => {
+      const action = SearchActions.clearSelectedProductsWithFiles();
+
+      const result = searchReducer(initialState, action);
+
+      expect(result.selectedProductsWithFiles).toEqual([]);
     });
   });
 });

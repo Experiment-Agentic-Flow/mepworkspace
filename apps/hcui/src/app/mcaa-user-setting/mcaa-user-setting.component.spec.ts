@@ -9,15 +9,15 @@ import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
 
 describe('McaaUserSettingComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [McaaUserSettingComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
           provide: NavigationFacade,
           useFactory: () =>
             MockService(NavigationFacade, {
-              setUserSettingsPopover() {},
+              setUserSettingsPopover() { },
             }),
         },
         {
@@ -42,7 +42,8 @@ describe('McaaUserSettingComponent', () => {
 
   it('should call router.navigate when "addMcaaToken()" is called', () => {
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
+
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
@@ -53,29 +54,30 @@ describe('McaaUserSettingComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/mcaaauthentication']);
   });
 
-  it('should not call router.navigate when "addMcaaToken()" is called but user is on the same page', fakeAsync(() => {
+  it('should not call router.navigate when "addMcaaToken()" is called but user is on the same page', () => {
+    jest.useFakeTimers();
     const router = TestBed.inject(Router);
-    const navigateByUrlSpy = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
 
-    spyOn<any>(component, 'getWindow').and.returnValue({ location: { href: 'mcaaauthentication' } });
+    jest.spyOn(component as any, 'getWindow').mockReturnValue({ location: { href: 'mcaaauthentication' } });
 
     fixture.detectChanges();
-    flush();
+    jest.runAllTimers();
 
     component.addMcaaToken();
 
     expect(navigateByUrlSpy).toHaveBeenCalled();
-  }));
+  });
 
   it('should trigger a setUserSettingsPopover action with false when "addMcaaToken()" is called', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
+    const setUserSettingsPopoverSpy = jest.spyOn(navigationFacade, 'setUserSettingsPopover').mockImplementation(() => { });
 
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
@@ -92,8 +94,8 @@ describe('McaaUserSettingComponent', () => {
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      spyOn(component.unsubscribe, 'next');
-      spyOn(component.unsubscribe, 'complete');
+      jest.spyOn(component.unsubscribe, 'next');
+      jest.spyOn(component.unsubscribe, 'complete');
 
       component.ngOnDestroy();
 

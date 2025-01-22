@@ -1,11 +1,17 @@
 @import '../../../../../../common/styles/common.styles.scss';
 
+.parallel-supplies-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px; 
+    align-self: stretch;
+}
+
 .parallel-supplies-label-container {
     display: flex;
     padding: 16px 0px;
     align-items: center;
     gap: 10px;
-
 }
 
 .parallel-supplies-label-text {
@@ -25,16 +31,15 @@
 .parallel-supplies-input-container {
     display: flex;
     flex-direction: column;
-    width: 89px;
+    width: auto;
     padding: 7px 8px;
     justify-content: space-between;
     align-items: center;
 }
 
-
 .parallel-supplies-input-section-container {
     display: flex;
-    width: 89px;
+    width: 180px;
     padding: 6px 8px;
     justify-content: space-between;
     align-items: center;
@@ -53,6 +58,13 @@
 .parallel-supplies-input-section-container:focus-within {
     border-bottom-color: #217cbb;
     border-bottom-width: 0.125rem
+}
+
+.parallel-supplies-input-validation-container {
+    display: flex;
+    flex-direction: column;
+    width: 180px;
+    padding: 6px 8px;
 }
 
 .remove-button {
@@ -104,11 +116,12 @@
 }
 
 .parallel-supply-subtext-error {
-    display: inline-flex;
-    flex-direction: column;
     font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     font-size: 0.625rem;
     margin-top: 0.25rem;
     color: #da212c;
-    width: 105px;
+}
+
+.webkit-fill-available {
+    width: -webkit-fill-available;
 }

@@ -4,7 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/graphical-takeoff-settings/feature/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:feature"],
+  "tags": ["scope:estimating", "type:feature"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"

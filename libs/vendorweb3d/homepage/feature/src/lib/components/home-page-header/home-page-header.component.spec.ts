@@ -25,7 +25,7 @@ describe('HomePageHeaderComponent', () => {
     };
 
     const mepAuthenticateFacadeMock = {
-      isAuthenticated$: of(false),
+      validAuthentication$: of(false),
     };
 
     const mockLicenseFacade = {
@@ -33,7 +33,7 @@ describe('HomePageHeaderComponent', () => {
     };
 
     const downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
-      downloadsList$: of([]),
+      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null  }),
     });
 
     const routerMock = {
@@ -94,7 +94,7 @@ describe('HomePageHeaderComponent', () => {
   });
 
   it('should set hasExtendedAccess to true if is authenticated and has license', () => {
-    mepAuthenticateFacade.isAuthenticated$ = of(true);
+    mepAuthenticateFacade.validAuthentication$ = of(true);
 
     component.ngOnInit();
 

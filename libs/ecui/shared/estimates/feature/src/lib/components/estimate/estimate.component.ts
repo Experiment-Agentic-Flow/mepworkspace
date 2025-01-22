@@ -647,7 +647,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       (health) => {
         // this is just here so we can look at the net traffic and verify
         // these services are the right version
-        console.log(`formulaEngineService health: v${health.version}`);
+        console.log(`formulaEngineService health: v${health.buildVersion}`);
       } /*, Ditto
       (error) => {
         console.log("formulaEngineService health ERROR: " + JSON.stringify(error));
