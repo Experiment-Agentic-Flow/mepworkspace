@@ -3,34 +3,34 @@
     opts : (groupedNoInGroupOpts$ | async) ?? null
 };
 @if (grp.opts) {
+    <!-- <ng-container>{{loaded()}}</ng-container> -->
     <div class="grouping-cable-container" *transloco="let t">
         <label class="grouping-section-header">{{t('cable.grouping.noInGroup')}}</label>
         <div class="grouping-content-section">
             <label class="grouping-content-section-label">{{t('cable.grouping.totalNoGrpCkts')}}</label>
 
-            @let isNoInGroupValid = checkNoInGroupValidStr(noGrpdCables.value, grp.opts);
+            @let isNoInGroupValid = checkNoInGroupValid(noGrpdCablesModel.value, grp.opts);
 
             <div class="number-stepper-section-container" [ngClass]="{'error': !isNoInGroupValid}">
 
                 <modus-button id="remGrpdCable" class="remove-button" button-style="borderless" color="secondary"
-                    (buttonClick)="onRemoveGrpdCable(grp.noInGrp, grp.opts)">
+                    (buttonClick)="onRemoveGrpdCable(noGrpdCablesModel, grp.opts)">
                 </modus-button>
 
                 <input id="noGrpdCables" 
                     name="noGrpdCables" 
                     type="number"
                     style="width: -webkit-fill-available" 
-                    class="grouping-cable-text" 
-                    [ngClass]="{'error': !checkNoInGroupValidStr(noGrpdCables.value, grp.opts)}"
-                    #noGrpdCables
+                    class="grouping-cable-text"
+                    #bibble
                     #noGrpdCablesModel="ngModel"
                     [(ngModel)]="grp.noInGrp"
-                    (input)="onNoGrpdCablesEditing(grp.noInGrp, grp.opts)"
-                    (change)="onNoGrpdCablesEditComplete(grp.noInGrp, grp.opts)"
+                    (input)="onNoGrpdCablesEditing(noGrpdCablesModel, grp.opts)"
+                    (change)="onNoGrpdCablesEditComplete(noGrpdCablesModel.value, grp.opts)"
                     />
 
                 <modus-button id="addGrpdCable" class="add-button" button-style="borderless"
-                    (buttonClick)="onAddGrpdCable(grp.noInGrp, grp.opts)">
+                    (buttonClick)="onAddGrpdCable(noGrpdCablesModel, grp.opts)">
                 </modus-button>
             </div>
         </div>

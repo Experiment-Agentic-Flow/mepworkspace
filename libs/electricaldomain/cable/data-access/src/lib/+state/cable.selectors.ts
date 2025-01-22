@@ -42,15 +42,14 @@ export const complianceRules = createSelector(getCableState, (state: CableState)
 export const inGroundProperties = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.inGroundProperties);
 export const thermalInsulation = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.thermalInsulation);
 export const parallelCables = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.parallelCablesSettings);
-
 export const isApplying = createSelector(getCableState, (state: CableState) => state.isApplying);
-
-// =======================================================================================================================================
-
 export const selectError = createSelector(
     getCableState,
     (state: CableState) => state.error ?? null
 );
+
+// =======================================================================================================================================
+
 export const selectValidationErrors = createSelector(
     getCableState,
     (state: CableState) => state.validationErrors
@@ -61,21 +60,48 @@ export const selectHasValidationErrors = createSelector(
         return !Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0);
     }
 );
+
+export const selectDetailsValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details']
+);
+export const selectHasDetailsValidationErrors = createSelector(
+    selectDetailsValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const selectConnectionValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection']
+);
+export const selectHasConnectionValidationErrors = createSelector(
+    selectConnectionValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
+export const selectGroupingValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Grouping']
+);
+export const selectHasGroupingValidationErrors = createSelector(
+    selectGroupingValidationErrors,
+    (validationErrors: Dictionary<string, boolean>) => Object.keys(validationErrors).length !== 0
+);
+
 export const selectIsCpcChecked = createSelector(
     getCableState,
     (state: CableState) => state.isCpcChecked
 );
+
 export const isApplyEnabled = createSelector(
+    isLoaded,
     isApplying,
     selectError,
     selectHasValidationErrors,
     selectIsCpcChecked,
-    (isApplying, error, hasValidationErrors, isCpcChecked) => !isApplying && (error === null) && !hasValidationErrors && isCpcChecked
+    (isLoaded, isApplying, error, hasValidationErrors, isCpcChecked) =>
+        isLoaded && !isApplying && (error === null) && !hasValidationErrors && isCpcChecked
 );
-
-// export const isApplyEnabled = createSelector(getCableState, (state: CableState) => state.isApplyEnabled);
-
-
 
 // =======================================================================================================================================
 

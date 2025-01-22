@@ -100,7 +100,6 @@ export const GroupingActions = createActionGroup({
         'Grouping Invalid': props<{ validationGroup:string, controlName: string }>(),
     }
 });
-// export const setIsCpcChecked = createAction('[Bibble]', props<{isCpcChecked: boolean}>());
 
 export const CableLogicActions = createActionGroup({
     source: 'Cable Logic',

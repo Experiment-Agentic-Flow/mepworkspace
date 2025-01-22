@@ -50,7 +50,9 @@ export class CableComponent implements OnInit {
   isLoaded$: Observable<boolean>;
   isApplying$: Observable<boolean>;
 
-  hasValidationErrors: Signal<boolean>;
+  hasDetailsValidationErrors: Signal<boolean>;
+  hasConnectionValidationErrors: Signal<boolean>;
+  hasGroupingValidationErrors: Signal<boolean>;
 
   isApplyEnabled$: Observable<boolean>;
 
@@ -62,7 +64,9 @@ export class CableComponent implements OnInit {
     this.isLoaded$ = cableFacade.isLoaded$;
     this.isApplying$ = cableFacade.applying$;
 
-    this.hasValidationErrors = cableFacade.hasValidationErrors;
+    this.hasDetailsValidationErrors = cableFacade.hasDetailsValidationErrors;
+    this.hasConnectionValidationErrors = cableFacade.hasConnectionValidationErrors;
+    this.hasGroupingValidationErrors = cableFacade.hasGroupingValidationErrors;
 
     this.isApplyEnabled$ = cableFacade.applyEnabled$;
 
