@@ -281,7 +281,7 @@ describe('Import Item Reduced', () => {
   });
 
   describe('dataStagingInProgress', () => {
-    it('should increase file progress value when data staging in progress', () => {
+    it('should increase file progress value when data staging in progress and the received estimated time remaining is null', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -295,11 +295,51 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.dataStagingInProgress()
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: null })
       );
 
       expect(result.selectedFile.progressValue).toEqual(2);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingInProgress);
+    });
+
+    it('should set the estimated time remaining when data staging in progress and the received estimated time remaining is not null', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 1000 })
+      );
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(1000);
+    });
+
+    it('should not change the progress value when data staging in progress and the received estimated time remaining is not null', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 1000 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(50);
     });
   });
 

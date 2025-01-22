@@ -1,20 +1,20 @@
 <div class="toolbelt-container">
   <sysque-switch-with-label-v class="mt-2"
     [label]="'Processing Enabled'"
-    [value]="this.processingEnabled"
+    [value]="processingEnabled"
     (onProcessToggleChange)="onProcessToggleChange($event)"
   ></sysque-switch-with-label-v>
   
     <sysque-switch-with-label-v [style.pointer-events]="processingEnabled ? 'auto' : 'none'"
       [label]="'Process Fittings Only'"
-      [value]="this.processFittings"
+      [value]="processFittings"
       (onProcessToggleChange)="onProcessToggleChange($event)"
     ></sysque-switch-with-label-v>
 
     <sysque-switch-with-label-v [style.pointer-events]="processingEnabled ? 'auto' : 'none'"
       [label]="'Show Non Standard'"
       (onProcessToggleChange)="onProcessToggleChange($event)"
-      [value]="this.showNonStandard"
+      [value]="showNonStandard"
     ></sysque-switch-with-label-v>
 
     <sysque-shift-segment (emitShiftValue)="emitShiftValue($event)"></sysque-shift-segment>
