@@ -1071,7 +1071,7 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
-        overlayRotation: -90
+        overlayRotation: -90,
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
@@ -1125,7 +1125,7 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
-        overlayRotation: null
+        overlayRotation: null,
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
@@ -1855,14 +1855,6 @@ describe('CanvasManager', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.setAdderModeOnCanvas(true);
       expect(ActiveCanvas.isInAdderMode).toEqual(true);
-    });
-  });
-
-  describe('toggleAddersAndElevationsMode', () => {
-    it(`should invoke addersOrElevationsModeCallback`, () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.toggleAddersAndElevationsMode();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
     });
   });
 

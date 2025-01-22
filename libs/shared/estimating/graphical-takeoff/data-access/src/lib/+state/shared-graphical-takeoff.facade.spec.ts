@@ -633,6 +633,18 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('toggleAdderElevationPane', () => {
+    it('should dispatch action to toggle adder and elevation pane', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.toggleAdderElevationPane();
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.toggleAdderElevationPane());
+    });
+  });
+
   describe('setElevationValue', () => {
     it('should dispatch action to set elevation value', () => {
       const store = TestBed.inject(Store);

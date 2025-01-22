@@ -1,4 +1,4 @@
-import { Directive, Input, WritableSignal, signal } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -57,7 +57,6 @@ import {
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
@@ -269,14 +268,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       pngPath: 'mock-png-path',
     } as Drawing;
 
-    stateService = {
+    stateService = MockService(StateService, {
       canDeleteLinkedAnnotations() {},
-      canvasSettings$: of({
-        verticalLength: 'Adder',
-        adderValue: 15,
-      } as CanvasSettings),
       enableAddersElevation$: of(true),
-    };
+    });
 
     scalesService = <any>{
       scales$: of([]),
@@ -942,61 +937,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('canvasSettings$', () => {
-    it('should set the mode for the adder-elevation pane', () => {
-      stateService.canvasSettings$ = of(<any>{
-        verticalLength: 'Elevation',
-        adderValue: null,
-      });
-
-      createComponent();
-
-      expect(component.adderElevationMode).toEqual('Elevation');
-    });
-
-    it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is null', () => {
-      stateService.canvasSettings$ = of(<any>{
-        verticalLength: 'Adder',
-        adderValue: 15,
-      });
-      annotationsApi.currentAdderOrElevationValue$ = of(null);
-
-      createComponent();
-
-      expect(component.canvasSettingsAdderValue).toBe(15);
-      expect(component.adderOrElevationValue).toBe(15);
-      expect(component.adderCanvasValue).toBe(15);
-    });
-
-    it('should set adder value using the estimates currentAdderOrElevationValue adder value if in "Adder" mode and the estimates currentAdderOrElevationValue is not null', () => {
-      stateService.canvasSettings$ = of(<any>{
-        verticalLength: 'Adder',
-        adderValue: 15,
-      });
-      annotationsApi.currentAdderOrElevationValue$ = of(47);
-
-      createComponent();
-
-      expect(component.canvasSettingsAdderValue).toBe(47);
-      expect(component.adderOrElevationValue).toBe(47);
-      expect(component.adderCanvasValue).toBe(47);
-    });
-
-    it('should set adder value to the estimates currentAdderOrElevationValue if in "Elevation" mode', () => {
-      stateService.canvasSettings$ = of(<any>{
-        verticalLength: 'Elevation',
-        adderValue: 999,
-      });
-      annotationsApi.currentAdderOrElevationValue$ = of(27.45);
-
-      createComponent();
-
-      expect(component.canvasSettingsAdderValue).toBe(27.45);
-      expect(component.adderOrElevationValue).toBe(27.45);
-      expect(component.adderCanvasValue).toBe(27.45);
-    });
-  });
-
   describe('linked view service linkingProgress$ 1', () => {
     it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.started));
@@ -1081,104 +1021,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.userName).toEqual('user-name');
       expect(component.userId).toEqual('user-id');
-    });
-
-    describe('sharedGraphicalTakeoffApi.canvasTool$', () => {
-      it('should close the adder-elevation panel and disable adder mode when activeTool is not lengthTakeoff', fakeAsync(() => {
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
-
-        createComponent();
-        jest.spyOn(component, 'toggleAdderMode').mockImplementation();
-        jest.spyOn(component, 'toggleAdderElevationPane').mockImplementation();
-
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({ name: AnnotationGroupType.arrow });
-
-        TestBed.flushEffects();
-
-        expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
-        expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
-      }));
-
-      it('should enable the commit button on the adderElevationPane if the active-tool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is not null', fakeAsync(() => {
-        createComponent();
-
-        jest.spyOn(component.adderElevationPane, 'enableCommitButton').mockImplementation();
-        component.adderElevationMode = 'Elevation';
-        component.adderOrElevationValue = 25;
-
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
-
-        TestBed.flushEffects();
-
-        expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
-      }));
-
-      it('should not enable the commit button on the adderElevationPane if the active-tool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is null', fakeAsync(() => {
-        createComponent();
-
-        jest.spyOn(component.adderElevationPane, 'enableCommitButton').mockImplementation();
-        component.adderElevationMode = 'Elevation';
-        component.adderOrElevationValue = null;
-
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
-
-        TestBed.flushEffects();
-
-        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
-      }));
-
-      it('should not enable the commit button on the adderElevationPane if the active-tool is lengthTakeoff and in elevation mode and the adderOrElevationValue value is 0', fakeAsync(() => {
-        createComponent();
-
-        jest.spyOn(component.adderElevationPane, 'enableCommitButton').mockImplementation();
-        component.adderElevationMode = 'Elevation';
-        component.adderOrElevationValue = 0;
-
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
-
-        TestBed.flushEffects();
-
-        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
-      }));
-
-      it('should not enable the commit button on the adderElevationPane if the active-tool is lengthTakeoff and in adder mode', fakeAsync(() => {
-        createComponent();
-        jest.spyOn(component.adderElevationPane, 'enableCommitButton').mockImplementation();
-        component.adderElevationMode = 'Adder';
-        component.adderOrElevationValue = 25;
-
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
-
-        TestBed.flushEffects();
-
-        expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
-      }));
-
-      it('should not close the adder-elevation panel nor disable adder mode when activeTool is lengthTakeoff', fakeAsync(() => {
-        createComponent();
-
-        jest.spyOn(component, 'toggleAdderMode').mockImplementation();
-        jest.spyOn(component, 'toggleAdderElevationPane').mockImplementation();
-
-        (sharedGraphicalTakeoffApi.canvasTool as WritableSignal<CanvasTool>).set({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
-
-        TestBed.flushEffects();
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-        expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
-      }));
     });
 
     describe('canRotate$', () => {
@@ -1385,10 +1227,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('onNotifyUser()', () => {
       describe('endRunCallBack', () => {
-        it('should emit canvas callback and call toggleAdderMode(false)', () => {
+        it('should emit canvas callback', () => {
           createComponent();
           jest.spyOn(component.canvasCallback, 'emit').mockImplementation();
-          jest.spyOn(component, 'toggleAdderMode');
           const event = {
             name: CANVAS_CALLBACK_NAME.endRunCallBack,
             data: { takeoffId: null, groupId: 'groupId_234' },
@@ -1462,45 +1303,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      describe('addersOrElevationsModeCallback', () => {
-        it(`should toggle the adder-elevation pane visibility`, () => {
-          const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
-          createComponent();
-          const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
-          component.isAddersAndElevationsEnabled = true;
-          component.showAdderElevationPane = false;
-
-          component.onNotifyUser(event);
-
-          expect(showPaneSpy).toHaveBeenCalledWith(true);
-        });
-
-        it('should toggle the adder mode if Adder Mode', () => {
-          createComponent();
-          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.isAddersAndElevationsEnabled = true;
-          component.adderElevationMode = 'Adder';
-          component.isInAdderMode = false;
-
-          const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
-          component.onNotifyUser(event);
-
-          expect(adderModeSpy).toHaveBeenCalledWith(true);
-        });
-
-        it('should set adder mode to false if in Elevation Mode', () => {
-          createComponent();
-          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
-          component.isAddersAndElevationsEnabled = true;
-          component.adderElevationMode = 'Elevation';
-
-          const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
-          component.onNotifyUser(event);
-
-          expect(adderModeSpy).toHaveBeenCalledWith(false);
-        });
-      });
-
       describe('toggleAutoCountResults', () => {
         it('should toggle toggle listing AutoCount results', () => {
           createComponent();
@@ -1542,45 +1344,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(component.isDebugToolsPanelOpen).toBe(false);
           expect(component.leftCanvasPanelTitleText).toBe(undefined);
         }));
-      });
-    });
-
-    describe('toggleAdderMode', () => {
-      it('should set isInAdderMode to the input value', () => {
-        createComponent();
-        component.isInAdderMode = false;
-
-        component.toggleAdderMode(true);
-        expect(component.isInAdderMode).toEqual(true);
-
-        component.toggleAdderMode(true);
-        expect(component.isInAdderMode).toEqual(true);
-
-        component.toggleAdderMode(false);
-        expect(component.isInAdderMode).toEqual(false);
-      });
-    });
-
-    describe('toggleAdderElevationPane', () => {
-      it('should set showAdderElevationPane to the input value', () => {
-        createComponent();
-        component.showAdderElevationPane = false;
-
-        component.toggleAdderElevationPane(true);
-        expect(component.showAdderElevationPane).toEqual(true);
-
-        component.toggleAdderElevationPane(false);
-        expect(component.showAdderElevationPane).toEqual(false);
-      });
-    });
-
-    describe('setElevation', () => {
-      it('should call canvasManager.setElevation with specified parameters', () => {
-        const elevation = 10;
-
-        createComponent().setElevation(elevation);
-
-        expect(canvasManager.setElevation).toHaveBeenCalledWith(elevation);
       });
     });
 
@@ -2266,43 +2029,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         selectedDrawing$.next({ id: 'drawing-id2', isDigitalDrawing: true, name: 'digital-drawing2' } as Drawing);
 
         expect(component.closeLeftCanvasPanel).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('onAdderOrElevationValueSubmitted', () => {
-      it('should always set the adder-elevation form value', () => {
-        createComponent();
-        component.adderOrElevationValue = 0;
-
-        component.onAdderOrElevationValueSubmitted(10.25);
-
-        expect(component.adderOrElevationValue).toEqual(10.25);
-      });
-
-      it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
-        createComponent();
-        const setElevationSpy = jest.spyOn(component, 'setElevation');
-        jest.spyOn(annotationsApi, 'updateCurrentAdderOrElevationValue');
-        component.adderElevationMode = 'Adder';
-        component.adderCanvasValue = 0;
-
-        component.onAdderOrElevationValueSubmitted(10.25);
-
-        expect(component.adderCanvasValue).toBe(10.25);
-        expect(setElevationSpy).not.toHaveBeenCalled();
-        expect(annotationsApi.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
-      });
-
-      it('should call to set elevation value if in "Elevation" mode', () => {
-        createComponent();
-        const setElevationSpy = jest.spyOn(component, 'setElevation');
-        component.adderElevationMode = 'Elevation';
-        component.adderCanvasValue = 42;
-
-        component.onAdderOrElevationValueSubmitted(10.25);
-
-        expect(setElevationSpy).toHaveBeenCalledWith(10.25);
-        expect(component.adderCanvasValue).toBe(42);
       });
     });
   });

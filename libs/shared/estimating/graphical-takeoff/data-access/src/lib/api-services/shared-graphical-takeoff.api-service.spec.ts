@@ -27,6 +27,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
       canvasTool: signal(undefined),
       loadedDrawingId$: of('drawing-id'),
       annotationsLoaded$: EMPTY,
+      isAdderElevationPaneVisible: signal(false),
       isMigratingCompanyStylesInProgress$: EMPTY,
       takeoffEditingDisabled: signal(undefined),
       isInitializedCanvasManager$: EMPTY,
@@ -152,6 +153,11 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(annotationsLoaded).toEqual(undefined);
       done();
     });
+  });
+
+  it('isAdderElevationPaneVisible should be sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isAdderElevationPaneVisible).toBe(sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible);
   });
 
   it('mergeMode should get sharedGraphicalTakeoffFacade.mergeMode', () => {

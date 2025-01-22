@@ -6,7 +6,6 @@ export type CanvasCallback = {
 };
 
 export enum CANVAS_CALLBACK_NAME {
-  addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   cancelDrawingCompareCallBack = 'cancelDrawingCompareCallBack',
   deleteAnnotationCallBack = 'deleteAnnotationCallBack',
   deletePreventedCallBack = 'deletePreventedCallBack',

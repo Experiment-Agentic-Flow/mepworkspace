@@ -59,14 +59,7 @@
       (scaleChangeCancelled)="onCalibrateScaleChangeCancelled()"
     ></mep-calibrate-scale>
 
-    <mep-adder-elevation-pane
-      #adderElevationPane
-      [paneOpen]="showAdderElevationPane"
-      [adderElevationMode]="adderElevationMode"
-      [adderOrElevationValue]="adderOrElevationValue"
-      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
-    >
-    </mep-adder-elevation-pane>
+    <mep-adder-elevation-pane> </mep-adder-elevation-pane>
 
     <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
       <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
@@ -92,9 +85,6 @@
       [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
-      [isInAdderMode]="isInAdderMode"
-      [adderValue]="adderCanvasValue"
-      [adderElevationPaneOpen]="showAdderElevationPane"
     >
     </mep-canvas>
     <mep-infographic
@@ -145,7 +135,9 @@
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
 
-  <mep-rename-drawing-popup containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"></mep-rename-drawing-popup>
+  <mep-rename-drawing-popup
+    containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"
+  ></mep-rename-drawing-popup>
 
   <mep-delete-takeoff-popup></mep-delete-takeoff-popup>
 

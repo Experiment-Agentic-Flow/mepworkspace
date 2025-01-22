@@ -18,6 +18,7 @@ export interface SharedGraphicalTakeoffState {
   canvasMode: MODES;
   canvasTool: CanvasTool;
   elevationValue: number;
+  isAdderElevationPaneVisible: boolean;
   loadedDrawing: Drawing;
   dpi: number;
   takeoffEditingEnabled: boolean;
@@ -43,6 +44,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   showAddImageNoProjectPopup: false,
   canvasMode: MODES.select,
   canvasTool: undefined,
+  isAdderElevationPaneVisible: false,
   elevationValue: 0,
   loadedDrawing: null,
   dpi: 96,
@@ -112,6 +114,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled, (state, action) => {
     return { ...state, isCrossHairEnabled: action.isEnabled };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleAdderElevationPane, (state) => {
+    return { ...state, isAdderElevationPaneVisible: !state.isAdderElevationPaneVisible };
   }),
   on(SharedGraphicalTakeoffActions.setElevationValue, (state, action) => {
     return { ...state, elevationValue: action.elevationValue };

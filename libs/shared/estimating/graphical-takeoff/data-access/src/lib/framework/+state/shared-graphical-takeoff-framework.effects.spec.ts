@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupType,
@@ -12,6 +13,8 @@ import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/m
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -25,7 +28,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { SharedGraphicalTakeoffActions } from '../../+state/shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasManager } from '../canvas-manager';
 import { AnnotationClipboard } from '../clipboard/annotation.clipboard';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
@@ -49,6 +51,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
   let toastService: MepToastService;
   let translocoService: TranslocoService;
 
@@ -111,8 +114,15 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get loadedDrawingId() {
         return signal('loaded-drawing-Id');
       },
+      get isInitializedCanvasManager$() {
+        return EMPTY;
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    stateService = MockService(StateService, {
+      canvasSettings$: EMPTY,
+    });
 
     annotationSerializer = MockService(AnnotationSerializer);
 
@@ -140,6 +150,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: toastService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
       ],
     });
@@ -475,7 +486,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   });
 
   describe('toggleAddersAndElevations$', () => {
-    it('should not call canvasManager.toggleAddersAndElevations if the active drawing scale is Isometric', () => {
+    it('should not toggle the adders and elevation pane and set the adder mode on canvas if the active drawing scale is Isometric', () => {
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
@@ -485,14 +496,16 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           scaleType: ScaleType.NoScale,
         } as Scale)
       );
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).not.toHaveBeenCalled();
+        expect(canvasManager.setAdderModeOnCanvas).not.toHaveBeenCalled();
       });
     });
 
-    it('should not call canvasManager.toggleAddersAndElevations if the active tool is not length takeoff', () => {
+    it('should not toggle the adders and elevation pane and set the adder mode on canvas if the active tool is not length takeoff', () => {
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
@@ -502,16 +515,17 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           scaleType: ScaleType.Imperial,
         } as Scale)
       );
-
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockReturnValue({ name: AnnotationGroupType.arrow });
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).not.toHaveBeenCalled();
+        expect(canvasManager.setAdderModeOnCanvas).not.toHaveBeenCalled();
       });
     });
 
-    it('should call canvasManager.toggleAddersAndElevations if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
+    it('should toggle the adders and elevation pane if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
       });
@@ -521,14 +535,88 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           scaleType: ScaleType.Imperial,
         } as Scale)
       );
-
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
         .mockReturnValue({ name: AnnotationGroupType.lengthTakeoff });
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
 
       effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
       expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
-        expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).toHaveBeenCalled();
+      });
+    });
+
+    [
+      { adderOrElevationMode: verticalLength.adder, enabled: !ActiveCanvas.isInAdderMode },
+      { adderOrElevationMode: verticalLength.elevation, enabled: false },
+    ].forEach(({ adderOrElevationMode, enabled }) => {
+      it('should set the adder mode on canvas if the active drawing scale is not Isometric and the active tool is length takeoff', () => {
+        actions$ = hot('-a', {
+          a: SharedGraphicalTakeoffActions.toggleAddersAndElevations(),
+        });
+
+        jest.spyOn(drawingsApi, 'activeDrawingScale$', 'get').mockReturnValue(
+          of({
+            scaleType: ScaleType.Imperial,
+          } as Scale)
+        );
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+          .mockReturnValue({ name: AnnotationGroupType.lengthTakeoff });
+        stateService.canvasSettings$ = of({ verticalLength: adderOrElevationMode } as CanvasSettings);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+        expect(effects.toggleAddersAndElevations$).toSatisfyOnFlush(() => {
+          expect(canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(enabled);
+        });
+      });
+    });
+  });
+
+  describe('updateCurrentAdderOrElevationValue$', () => {
+    it('should set adder value when adder or elevation mode is Adder', () => {
+      const currentAdderOrElevationValue = 5;
+      actions$ = hot('-a', {
+        a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
+      });
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.adder } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setAdderValue).toHaveBeenCalledWith(currentAdderOrElevationValue);
+      });
+    });
+
+    it('should set elevation value when adder or elevation mode is Elevation', () => {
+      const currentAdderOrElevationValue = 5;
+      actions$ = hot('-a', {
+        a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
+      });
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.elevation } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(true));
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setElevation).toHaveBeenCalledWith(currentAdderOrElevationValue);
+      });
+    });
+
+    it('should not set adder or elevation value if canvas is not initialized', () => {
+      const currentAdderOrElevationValue = 5;
+      actions$ = hot('-a', {
+        a: AnnotationsActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue),
+      });
+      stateService.canvasSettings$ = of({ verticalLength: verticalLength.elevation } as CanvasSettings);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isInitializedCanvasManager$', 'get').mockReturnValue(of(false));
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.updateCurrentAdderOrElevationValue$).toSatisfyOnFlush(() => {
+        expect(canvasManager.setAdderValue).not.toHaveBeenCalled();
+        expect(canvasManager.setElevation).not.toHaveBeenCalled();
       });
     });
   });
