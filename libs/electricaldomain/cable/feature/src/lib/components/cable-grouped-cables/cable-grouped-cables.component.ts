@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { AfterViewInit, CUSTOM_ELEMENTS_SCHEMA, Component, ElementRef, Input, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -16,7 +16,12 @@ import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common
   styleUrls: ['./cable-grouped-cables.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CableGroupedCablesComponent {
+export class CableGroupedCablesComponent implements AfterViewInit {
+  static validationGroup = 'CableGroupedCablesComponent';
+
+  // @ViewChild('noGrpdCablesModel') noGrpdCablesModel: NgModel | undefined;
+  @ViewChild('bibble') bibble: ElementRef | undefined;
+
   groupedNoInGroup$: Observable<number | undefined>;
   groupedNoInGroupOpts$: Observable<NumberOptions | undefined>;
   groupedIsSimulataneousOverload$: Observable<boolean | undefined>;
@@ -29,47 +34,78 @@ export class CableGroupedCablesComponent {
     this.groupedIsSimulataneousOverload$ = cableFacade.groupedIsLiableToSimLoad$;
     this.groupedIsSimulataneousOverloadOpts$ = cableFacade.groupedIsLiableToSimLoadOpts$;
     this.isGrpdCablesValid = true;
-
   }
+  ngAfterViewInit() {
+    // Now the inputControl is fully initialized
+    console.log("%cbibble:", "background:rgb(235, 248, 248); color: green;");
+    console.log(this.bibble?.nativeElement.name ?? 'nothing');
+    console.log(this.bibble?.nativeElement.value ?? 'nothing');
+    // console.log("%cnoGrpdCablesModel:", "background:rgb(235, 248, 248); color: green;");
+    // console.log(this.noGrpdCablesModel?.value ?? 'nothing');
+    // You can access properties of the inputControl here
+
+    if (this.bibble) {
+      // let thing: number = +this.bibble.nativeElement.value;
+ 
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableGroupedCablesComponent.validationGroup,
+        this.bibble.nativeElement.name
+      );
+        
+    }
+  }
+  loaded() {
+    console.log("%cploppy:", "background:rgb(235, 248, 248); color: green;");
+    console.log(this.bibble?.nativeElement ?? 'nothing');
+  }
+
+
 
   validateNoOfGroupedCablesModel = validateNumberModel;
 
-  onRemoveGrpdCable(noInGroup: number | null, opts: NumberOptions): void {
-    if (!noInGroup){
-      return;
-    }
-    var noInGroupInt = parseInt(noInGroup.toString());
-    if (this.checkNoInGroupValid(noInGroupInt - 1, opts)) {
-      this.cableFacade.updateNoInGroup(noInGroupInt - 1);
-    }
-    this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
-  }
-
-  onAddGrpdCable(noInGroup: number | null, opts: NumberOptions): void {
-    if (!noInGroup){
-      return;
-    }
-    var noInGroupInt = parseInt(noInGroup.toString());
-    if (this.checkNoInGroupValid(noInGroupInt + 1, opts)) {
-      this.cableFacade.updateNoInGroup(noInGroupInt + 1);
-    }
-    this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
-  }
-
-  private checkNoInGroupValid(noInGroup: number | null, opts: NumberOptions): boolean {
+  checkNoInGroupValid(noInGroup: number | null, opts: NumberOptions): boolean {
     this.isGrpdCablesValid = Number.isInteger(noInGroup) && isNumberValid(noInGroup, opts);
     return this.isGrpdCablesValid;
   }
 
-  checkNoInGroupValidStr(noInGroup: string, opts: NumberOptions): boolean {
-    return this.checkNoInGroupValid(Number(noInGroup), opts);
+  onAddGrpdCable(model: NgModel, opts: NumberOptions): void {
+    if (this.checkNoInGroupValid(model.value + 1, opts)) {
+
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableGroupedCablesComponent.validationGroup,
+        model.name
+      );
+    
+      this.cableFacade.updateNoInGroup(model.value + 1);
+    }
+    this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
   }
 
-  onNoGrpdCablesEditing(noInGroup: number | null, opts: NumberOptions): void {
+  onRemoveGrpdCable(model: NgModel, opts: NumberOptions): void {
+    if (this.checkNoInGroupValid(model.value - 1, opts)) {
+
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableGroupedCablesComponent.validationGroup,
+        model.name
+      );
+    
+      this.cableFacade.updateNoInGroup(model.value - 1);
+    }
+    this.isGrpdCablesValid = true; //Set the IsValid property to true to prevent error when the limit is exceeded.
+  }
+
+  onNoGrpdCablesEditing(model: NgModel, opts: NumberOptions): void {
  
-    const isNoGrpdCablesValid = this.checkNoInGroupValid(noInGroup, opts);
+    const isNoGrpdCablesValid = this.checkNoInGroupValid(model.value, opts);
  
-    this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
+    this.cableFacade.updateGroupingValidationErrors(
+      isNoGrpdCablesValid,
+      CableGroupedCablesComponent.validationGroup,
+      model.name
+    );
   }
 
   onNoGrpdCablesEditComplete(noInGroup: number | null, opts: NumberOptions): void {
@@ -79,8 +115,6 @@ export class CableGroupedCablesComponent {
     if ((noInGroup !== null) && isNoGrpdCablesValid) {
       this.cableFacade.updateNoInGroup(noInGroup);
     }
-  
-    this.cableFacade.updateApplyEnable(isNoGrpdCablesValid);
   }
 
   onUpdateIsSimultaneousOverload(isChecked: boolean): void {

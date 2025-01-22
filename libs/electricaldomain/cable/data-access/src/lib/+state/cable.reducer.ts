@@ -30,8 +30,7 @@ export const initialCableState: CableState = {
   validationErrors: {
     Details: {},
     Connection: {},
-    Grouping: {},
-    Protection: {}
+    Grouping: {}
   },
   isApplying: false,
   isCpcChecked: true
