@@ -500,7 +500,7 @@ describe('ProductsViewComponent', () => {
       component.ngOnChanges(changes);
       component.ngOnInit();
       downloadFilesService.browserNotSupportError.next(DownloadScreenType.ProductView);
-      expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('560px');
+      expect(toastControlService.getBrowserNotSupportToastConfig).toHaveBeenCalledWith('650px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
