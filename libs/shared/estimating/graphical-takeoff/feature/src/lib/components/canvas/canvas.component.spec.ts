@@ -1,7 +1,6 @@
 import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -39,7 +38,6 @@ describe('CanvasComponent', () => {
   let fixture: ComponentFixture<CanvasComponent>;
 
   let canvasManager: CanvasManager;
-  let drawingCompareApi: DrawingCompareApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
@@ -70,10 +68,6 @@ describe('CanvasComponent', () => {
 
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      setDrawingCompareMode: jest.fn(),
-    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       calculateCanvasViewPort$: EMPTY,
@@ -114,7 +108,6 @@ describe('CanvasComponent', () => {
       ],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
@@ -628,7 +621,7 @@ describe('CanvasComponent', () => {
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
     });
-  });  
+  });
 
   it('should log to console if command is not handled', () => {
     const mockModeCommand: CanvasCommand = {
