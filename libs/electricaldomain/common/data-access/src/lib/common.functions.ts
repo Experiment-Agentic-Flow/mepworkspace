@@ -45,8 +45,8 @@ export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
  * @param ignoreDecimalPlaces Flag to determine whether or not to check the decimal places
  * @returns true if the value of type number is valid based on the numberOptions.
  */
-export const isNumberValid = (value: number | null, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
-  if(!isNumber(value)){
+export const isNumberValid = (value: number | null | undefined, numberOptions: NumberOptions, ignoreDecimalPlaces: boolean = true): boolean => {
+  if (!isNumber(value)) {
     return false;
   }
 
@@ -101,6 +101,74 @@ export const countDecimals = (value: number): number => {
   }
 
   return value.toString().split(".")[1].length || 0;
+};
+
+/**
+ * Checks and coerces the value of type number.
+ * @param value The number that needs to be checked and coerced
+ * @param numberOptions The options for the number
+ * @param coerceToMax Flag to determine whether or not to coerce to the maximum value
+ * @returns Returns the checked and coerced value of type number.
+ */
+export const checkAndCoerceNumber = (value: number | null | undefined, numberOptions: NumberOptions, coerceToMax: boolean = false): number => {
+  if (isNumberValid(value, numberOptions)) {
+    return value!;
+  }
+
+  if (coerceToMax) {
+    return selectMaxAlternative(numberOptions);
+  }
+
+  return selectAlternative(value!, numberOptions);
+};
+
+/**
+ * Coerces the value of type number.
+ * @param value The number that needs to be coerced.
+ * @param numberOptions The options for the number.
+ * @returns Returns the coerced value of type number.
+ */
+const selectAlternative = (value: number, numberOptions: NumberOptions): number => {
+  if (numberOptions.preferredAlternativeValue &&
+    isNumberValid(numberOptions.preferredAlternativeValue, numberOptions)) {
+    return numberOptions.preferredAlternativeValue;
+  }
+
+  if (numberOptions.minValueInclusive) {
+    if (value < numberOptions.minValue) {
+      return numberOptions.minValue;
+    }
+  }
+  else {
+    if (value <= numberOptions.minValue) {
+      return numberOptions.minValue + numberOptions.selectAlternativeStep;
+    }
+  }
+
+  if (numberOptions.maxValueInclusive) {
+    if (value > numberOptions.maxValue) {
+      return numberOptions.maxValue;
+    }
+  }
+  else {
+    if (value >= numberOptions.maxValue) {
+      return numberOptions.maxValue - numberOptions.selectAlternativeStep;
+    }
+  }
+
+  return numberOptions.minValue + numberOptions.selectAlternativeStep;
+};
+
+/**
+ * Coerces to the max the value of type number.
+ * @param value The number that needs to be coerced.
+ * @param numberOptions The options for the number.
+ * @returns Returns the max coerced value of type number.
+ */
+const selectMaxAlternative = (numberOptions: NumberOptions): number => {
+  return numberOptions.maxValueInclusive
+    ? numberOptions.maxValue
+    : numberOptions.maxValue - numberOptions.selectAlternativeStep;
 };
 
 /**
