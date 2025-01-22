@@ -8,10 +8,33 @@
   .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
     background-color: $col_blue_pale ;
   }
+
+  .ng-dropdown-footer {
+    height: 34px;
+  }
 }
 
 .preserve-whitespace {
   white-space: pre;
+}
+
+.create-tag {
+  line-height: 18px;
+  font-weight: $font-weight-regular;
+  padding: 3px 0px;
+  vertical-align: middle;
+  height: auto;
+  display: flex;
+  cursor: pointer;
+
+  &>i {
+    font-size: $font-size-18;
+    padding-right: $spacing-01;
+  }
+
+  span {
+    font-size: $font-size-12;
+  }
 }
 
 .tag-name {

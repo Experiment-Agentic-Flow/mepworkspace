@@ -54,6 +54,10 @@ export class WbsTagSelectComponent {
     }
   }
 
+  onCreateNewTagClick() {
+
+  }
+
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
     return wbsNodes.map((tag) => ({
       ...tag,
