@@ -1,3 +1,5 @@
+// MEPTW-4835 - Fix and enable disabled tests caused by circular dependencies and import issues
+
 describe('Grid Row Manager Service', () => {
     it('should pass', () => {
         expect(true).toBe(true);
