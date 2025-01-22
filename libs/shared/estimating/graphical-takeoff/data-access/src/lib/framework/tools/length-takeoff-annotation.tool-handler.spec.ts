@@ -128,6 +128,9 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       get takeoffInProgress() {
         return signal(undefined);
       },
+      get isAdderElevationPaneVisible() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -1668,11 +1671,39 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
     });
 
-    it('should call cancelRun() if are annotations to save', () => {
+    it('should call cancelRun() if there are not a minimum of 2 points and a line', () => {
       jest.spyOn(tool, 'cancelRun');
       tool.endRun({});
 
       expect(tool.cancelRun).toHaveBeenCalledWith({ isExternal: false });
+    });
+
+    it('should close the adder and elevation pane if it is open', () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(true);
+
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseMove({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.endRun({});
+
+      expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).toHaveBeenCalled();
+    });
+
+    it('should not toggle the adder and elevation pane if it is closed', () => {
+      jest
+        .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
+        .mockImplementation(signal({ name: AnnotationGroupType.lengthTakeoff, addToGroupId: undefined }));
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(false);
+
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.onMouseMove({ e: new MouseEvent('upTest') });
+      tool.onMouseUp({ e: new MouseEvent('upTest') });
+      tool.endRun({});
+
+      expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).not.toHaveBeenCalled();
     });
   });
 
@@ -1740,6 +1771,22 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
       tool.cancelRun({});
 
       expect(ActiveCanvas.isInAdderMode).toBeFalsy();
+    });
+
+    it('should close the adder and elevation pane if it is open', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(true);
+
+      tool.cancelRun({});
+
+      expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).toHaveBeenCalled();
+    });
+
+    it('should not toggle the adder and elevation pane if it is closed', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'isAdderElevationPaneVisible').mockReturnValue(false);
+
+      tool.cancelRun({});
+
+      expect(sharedGraphicalTakeoffFacade.toggleAdderElevationPane).not.toHaveBeenCalled();
     });
   });
 

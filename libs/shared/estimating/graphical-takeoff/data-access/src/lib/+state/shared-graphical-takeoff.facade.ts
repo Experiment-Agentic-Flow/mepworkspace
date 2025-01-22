@@ -94,6 +94,10 @@ export class SharedGraphicalTakeoffFacade {
   takeoffInProgress$ = this.store.select(SharedGraphicalTakeoffSelectors.getTakeoffInProgress);
   takeoffInProgress = toSignal(this.takeoffInProgress$);
 
+  isAdderElevationPaneVisible = toSignal(
+    this.store.pipe(select(SharedGraphicalTakeoffSelectors.getIsAdderElevationPaneOpen))
+  );
+
   elevationValue = toSignal(this.store.pipe(select(SharedGraphicalTakeoffSelectors.getElevationValue)));
 
   multiPageRunInfo$ = this.store.select(SharedGraphicalTakeoffSelectors.getMultiPageRunInfo);
@@ -314,6 +318,10 @@ export class SharedGraphicalTakeoffFacade {
 
   changeCanvasMode(mode: MODES) {
     this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
+  }
+
+  toggleAdderElevationPane() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.toggleAdderElevationPane());
   }
 
   setElevationValue(elevationValue: number) {

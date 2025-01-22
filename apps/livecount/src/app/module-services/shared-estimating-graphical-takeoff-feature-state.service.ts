@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -30,6 +31,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
+  canvasSettings = toSignal(this.canvasSettings$);
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)

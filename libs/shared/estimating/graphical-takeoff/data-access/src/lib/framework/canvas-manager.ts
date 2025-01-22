@@ -410,10 +410,6 @@ export class CanvasManager {
     ActiveCanvas.manualAlignStep = step;
   }
 
-  toggleAddersAndElevationsMode() {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
-  }
-
   setDrawingView(drawingViewport: DrawingViewport) {
     if (this.sharedGraphicalTakeoffFacade.loadedDrawingId() !== drawingViewport.drawingId) {
       this.nextViewport = drawingViewport.viewport; // When the drawing has finished loading, this view will be applied

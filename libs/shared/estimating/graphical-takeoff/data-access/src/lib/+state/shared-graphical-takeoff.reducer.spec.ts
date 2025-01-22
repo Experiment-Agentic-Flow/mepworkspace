@@ -370,4 +370,14 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       expect(result.elevationValue).toBe(55);
     });
   });
+
+  describe('toggleAdderElevationPane', () => {
+    it('should set isAdderElevationPaneVisible', () => {
+      const action = SharedGraphicalTakeoffActions.toggleAdderElevationPane();
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.isAdderElevationPaneVisible).toBe(true);
+    });
+  });
 });

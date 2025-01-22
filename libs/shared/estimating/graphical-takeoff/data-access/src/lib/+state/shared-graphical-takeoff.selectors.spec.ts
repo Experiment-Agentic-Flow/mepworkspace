@@ -26,6 +26,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
         isMigratingCompanyStylesInProgress: true,
         showAddImageNoProjectPopup: true,
         canvasMode: MODES.select,
+        isAdderElevationPaneVisible: false,
         canvasTool: undefined,
         loadedDrawing: {
           id: 'drawingId',
@@ -75,6 +76,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getCanvasMode() should return canvasMode value', () => {
     const result = SharedGraphicalTakeoffSelectors.getCanvasMode(state);
     expect(result).toBe(MODES.select);
+  });
+
+  it('getIsAdderElevationPaneOpen() should return isAdderElevationPaneVisible value', () => {
+    const result = SharedGraphicalTakeoffSelectors.getIsAdderElevationPaneOpen(state);
+    expect(result).toBe(false);
   });
 
   describe('getPendingCalibration', () => {

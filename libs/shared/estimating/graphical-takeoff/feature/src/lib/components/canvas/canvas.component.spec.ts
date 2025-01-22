@@ -1,5 +1,6 @@
 import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -51,6 +52,7 @@ describe('CanvasComponent', () => {
   };
 
   let annotationReverter: AnnotationReverter;
+  let annotationsApi: AnnotationsApi;
 
   let intervalUtils: IntervalUtils;
 
@@ -95,11 +97,18 @@ describe('CanvasComponent', () => {
       canvasSettings$: of({
         maxZoomLevel: 5,
       } as CanvasSettings),
+      canvasSettings: signal({ adderValue: 0 } as CanvasSettings),
     });
     spyOnAllFunctions(stateService);
 
     intervalUtils = MockService(IntervalUtils);
     spyOnAllFunctions(intervalUtils);
+
+    annotationsApi = MockService(AnnotationsApi, {
+      get currentAdderOrElevationValue() {
+        return signal(null);
+      },
+    });
 
     TestBed.configureTestingModule({
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
@@ -116,6 +125,7 @@ describe('CanvasComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: IntervalUtils, useValue: intervalUtils },
@@ -285,33 +295,11 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
       expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
     }));
-
-    it('should handle adderValue changes', () => {
-      component.ngOnChanges({
-        adderValue: new SimpleChange(null, 35.25, true),
-      });
-      fixture.detectChanges();
-      expect(component.canvasManager.setAdderValue).toHaveBeenCalledWith(35.25);
-    });
-
-    it('should handle isInAdderMode changes', () => {
-      component.ngOnChanges({
-        isInAdderMode: new SimpleChange(null, true, true),
-      });
-      fixture.detectChanges();
-      expect(component.canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(true);
-    });
   });
 
   describe('ngOnInit', () => {
-    beforeEach(() => {
-      component = createComponent();
-    });
-
     it('should initialize canvas manager from set inputs', fakeAsync(() => {
-      component.adderValue = 20.25;
-
-      component.ngOnInit();
+      createComponent().ngOnInit();
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
@@ -324,7 +312,6 @@ describe('CanvasComponent', () => {
       expect(options.detached).toBe(false);
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
-      expect(options.adderValue).toBe(20.25);
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
@@ -335,9 +322,37 @@ describe('CanvasComponent', () => {
       expect(options.activeUserName).toBe('test-user-name');
     }));
 
-    it('should initialize canvas manager with defaults if inputs are not set', fakeAsync(() => {
-      component.userSettings = null;
+    it('should initialize canvas manager adderValue with current adder or elevation value when value is defined', fakeAsync(() => {
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockReturnValue(14);
 
+      createComponent().ngOnInit();
+      tick();
+
+      expect(canvasManager.init).toHaveBeenCalled();
+
+      const options = (canvasManager.init as jest.Mock).mock.calls[
+        (canvasManager.init as jest.Mock).mock.calls.length - 1
+      ][0] as Parameters<CanvasManager['init']>[0];
+      expect(options.adderValue).toBe(14);
+    }));
+
+    it('should initialize canvas manager adderValue with adder value from settings when current adder or elevation value is not defined', fakeAsync(() => {
+      jest.spyOn(annotationsApi, 'currentAdderOrElevationValue').mockReturnValue(null);
+      stateService.canvasSettings = signal({ adderValue: 5 } as CanvasSettings);
+
+      createComponent().ngOnInit();
+      tick();
+
+      expect(canvasManager.init).toHaveBeenCalled();
+
+      const options = (canvasManager.init as jest.Mock).mock.calls[
+        (canvasManager.init as jest.Mock).mock.calls.length - 1
+      ][0] as Parameters<CanvasManager['init']>[0];
+      expect(options.adderValue).toBe(5);
+    }));
+
+    it('should initialize canvas manager with defaults if inputs are not set', fakeAsync(() => {
+      createComponent().userSettings = null;
       component.ngOnInit();
       tick();
 
@@ -351,7 +366,7 @@ describe('CanvasComponent', () => {
       expect(options.detached).toBe(false);
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
-      expect(options.adderValue).toBe(undefined);
+      expect(options.adderValue).toBe(0);
       expect(options.showAdderAndElevation).toBe(undefined);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
@@ -365,10 +380,8 @@ describe('CanvasComponent', () => {
     it('should clear selection and bind objects when annotations are reverted', fakeAsync(() => {
       const annotationsRevertedSubject = new Subject<void>();
       annotationReverter.annotationsReverted$ = annotationsRevertedSubject;
-      const fixture1 = TestBed.createComponent(CanvasComponent);
-      const component1 = fixture1.componentInstance;
 
-      component1.ngOnInit();
+      createComponent().ngOnInit();
       tick();
 
       expect(canvasManager.clearSelection).not.toHaveBeenCalled();
@@ -387,7 +400,7 @@ describe('CanvasComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.showSegmentLength$ = of(testValue);
 
-        component.ngOnInit();
+        createComponent().ngOnInit();
         tick();
         fixture.detectChanges();
         expect(component.canvasManager.setShowSegmentLength).toHaveBeenCalledWith(testValue);
@@ -398,7 +411,7 @@ describe('CanvasComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.showPointText$ = of(PointTexts.showAlways);
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
       tick();
       fixture.detectChanges();
       expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
@@ -422,9 +435,8 @@ describe('CanvasComponent', () => {
         const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
         sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(takeoffInProgress);
         sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-        component.detachedMode = false;
 
-        component.ngOnInit();
+        createComponent().ngOnInit();
         tick();
         fixture.detectChanges();
         expect(component.canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalled();
@@ -628,7 +640,7 @@ describe('CanvasComponent', () => {
 
       expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(!value);
     });
-  });  
+  });
 
   it('should log to console if command is not handled', () => {
     const mockModeCommand: CanvasCommand = {

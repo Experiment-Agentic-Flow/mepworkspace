@@ -560,6 +560,10 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.sharedGraphicalTakeoffFacade.setElevationValue(0);
 
+    if (this.sharedGraphicalTakeoffFacade.isAdderElevationPaneVisible()) {
+      this.sharedGraphicalTakeoffFacade.toggleAdderElevationPane();
+    }
+
     super.resetToolState();
   }
 

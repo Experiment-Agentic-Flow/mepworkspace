@@ -52,6 +52,11 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly annotationsLoaded$: Observable<void>;
 
+  /**
+   * The value indicating if the adder or elevation pane is open or closed.
+   */
+  abstract readonly isAdderElevationPaneVisible: Signal<boolean>;
+
   abstract readonly mergeMode: Signal<boolean>;
 
   abstract readonly splitMode: Signal<boolean>;
