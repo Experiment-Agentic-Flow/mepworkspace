@@ -134,26 +134,20 @@ const selectAlternative = (value: number, numberOptions: NumberOptions): number 
     return numberOptions.preferredAlternativeValue;
   }
 
-  if (numberOptions.minValueInclusive) {
-    if (value < numberOptions.minValue) {
-      return numberOptions.minValue;
-    }
-  }
-  else {
-    if (value <= numberOptions.minValue) {
-      return numberOptions.minValue + numberOptions.selectAlternativeStep;
-    }
+  if (numberOptions.minValueInclusive && value < numberOptions.minValue) {
+    return numberOptions.minValue;
   }
 
-  if (numberOptions.maxValueInclusive) {
-    if (value > numberOptions.maxValue) {
-      return numberOptions.maxValue;
-    }
+  if (!numberOptions.minValueInclusive && value <= numberOptions.minValue) {
+    return numberOptions.minValue + numberOptions.selectAlternativeStep;
   }
-  else {
-    if (value >= numberOptions.maxValue) {
-      return numberOptions.maxValue - numberOptions.selectAlternativeStep;
-    }
+
+  if (numberOptions.maxValueInclusive && value > numberOptions.maxValue) {
+    return numberOptions.maxValue;
+  }
+
+  if (!numberOptions.maxValueInclusive && value >= numberOptions.maxValue) {
+    return numberOptions.maxValue - numberOptions.selectAlternativeStep;
   }
 
   return numberOptions.minValue + numberOptions.selectAlternativeStep;
