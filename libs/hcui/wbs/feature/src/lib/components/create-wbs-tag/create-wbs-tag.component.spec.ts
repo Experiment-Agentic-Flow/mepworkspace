@@ -1,16 +1,16 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CreateWbsTagComponent } from './create-wbs-tag.component';
 
 describe('CreateWbsTagComponent', () => {
   let component: CreateWbsTagComponent;
   let fixture: ComponentFixture<CreateWbsTagComponent>;
-  let wbsApi;
+  let wbsFacade;
 
   beforeEach(async () => {
-    wbsApi = {
+    wbsFacade = {
       isCreateWbsTagPopupVisible: signal(false)
     };
 
@@ -26,7 +26,7 @@ describe('CreateWbsTagComponent', () => {
         }),
       ],
       providers: [
-        { provide: HcuiWbsApi, useValue: wbsApi }],
+        { provide: WbsFacade, useValue: wbsFacade }],
     }).compileComponents();
   });
 
@@ -44,7 +44,7 @@ describe('CreateWbsTagComponent', () => {
   describe('closePopUp', () => {
     it('should set isCreateWbsTagPopupVisible in webApi on false when popup is closed', () => {
       initComponent();
-      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsApi.isCreateWbsTagPopupVisible, 'set');
+      const isCreateWbsTagPopupVisibleSpy = jest.spyOn(wbsFacade.isCreateWbsTagPopupVisible, 'set');
 
       component.closePopUp();
 

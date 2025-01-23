@@ -67,12 +67,4 @@ describe('HcuiWbsApiService', () => {
       expect(resultAllWbsNodesList).toEqual(allWbsNodesListExpected);
     });
   });
-
-  describe('isCreateWbsTagPopupVisible', () => {
-    it('should provide initial false value for isCreateWbsTagPopupVisible', () => {
-      const subject = TestBed.inject(HcuiWbsApiService);
-
-      expect(subject.isCreateWbsTagPopupVisible()).toBe(false);
-    });
-  });
 });
