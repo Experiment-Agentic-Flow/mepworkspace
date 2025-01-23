@@ -8,12 +8,14 @@
   <ng-template #bodyTemplate>
     <div class="custom-card-body">
       <div class="card-main">
-        <ng-container *ngIf="type === PurchaseListItemType.Purchase">
-          <i class="icon icon-list-bulleted"></i>
-        </ng-container>
-        <ng-container *ngIf="type === PurchaseListItemType.Preset">
-          <i class="icon icon-trimble-logo"></i>
-        </ng-container>
+        <div>
+          <ng-container *ngIf="type === PurchaseListItemType.Purchase">
+            <i class="icon icon-list-bulleted"></i>
+          </ng-container>
+          <ng-container *ngIf="type === PurchaseListItemType.Preset">
+            <i class="icon icon-trimble-logo"></i>
+          </ng-container>
+        </div>
         <div class="card-info">
           <div class="card-name">{{ item.name }} ({{item.itemCount}})</div>
           <div class="card-detail">
