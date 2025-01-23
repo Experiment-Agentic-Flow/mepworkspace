@@ -178,7 +178,7 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
     });
 
-    it('should call editTypical() method and dispatch deleteTypicalLinkedAnnotation action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
+    it('should call editTypical() method and dispatch deleteAnnotationGroupsByItemIdsFromTypical action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
       actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
