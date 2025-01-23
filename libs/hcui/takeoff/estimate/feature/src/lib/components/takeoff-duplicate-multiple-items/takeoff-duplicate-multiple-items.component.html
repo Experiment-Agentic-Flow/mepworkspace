@@ -28,9 +28,9 @@
         >
         </mep-drawing-selection>
       </div>
-      <mep-wbs-select
-        [selectedTagByTreeName]="selectedWbsTagByTreeName()"
-        (wbsNodeSelectionChanged)="onWbsNodeSelectionChanged($event)"
+      <mep-wbs-select        
+        [selectedWbsTags]="selectedWbsTags()"
+        (wbsTagSelectionChanged)="onWbsTagSelectionChanged($event)"
       ></mep-wbs-select>
     </div>
 

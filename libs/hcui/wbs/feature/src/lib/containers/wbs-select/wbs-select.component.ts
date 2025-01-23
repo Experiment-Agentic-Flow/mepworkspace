@@ -14,8 +14,9 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
-  @Output() wbsNodeSelectionChanged = new EventEmitter<WbsNodeExtended>();
-  selectedTagByTreeName = input<Map<string, string>>(new Map());
+  @Output() wbsTagSelectionChanged = new EventEmitter<WbsNodeExtended>();
+  //selectedTagByTreeName = input<Map<string, string>>(new Map());
+  selectedWbsTags = input<WbsNodeExtended[]>([]);
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private wbsFacade = inject(WbsFacade);
@@ -38,25 +39,29 @@ export class WbsSelectComponent {
     return wbsTagsByWbsTreeId;
   });
 
-  selectedWbsTagByTreeId = computed<Map<string, string>>(() => {
-    const selectedWbsTagByTreeId = new Map<string, string>();
-    this.wbsTreeList().forEach((wbsTree) => {
-      selectedWbsTagByTreeId.set(
-        wbsTree.id,
-        this.selectedTagByTreeName()?.get(this.lowercaseFirstLetter(wbsTree.name))
-      );
-    });
-    return selectedWbsTagByTreeId;
-  });
+  // selectedWbsTagByTreeId = computed<Map<string, string>>(() => {
+  //   const selectedWbsTagByTreeId = new Map<string, string>();
+  //   this.wbsTreeList().forEach((wbsTree) => {
+  //     selectedWbsTagByTreeId.set(
+  //       wbsTree.id,
+  //       this.selectedTagByTreeName()?.get(this.lowercaseFirstLetter(wbsTree.name))
+  //     );
+  //   });
+  //   return selectedWbsTagByTreeId;
+  // });
 
-  onWbsNodeSelectionChanged($event: WbsNode) {
+  selectedWbsTag(treeId: string): WbsNodeExtended {
+    return this.selectedWbsTags()?.find((tag) => tag.treeId === treeId);
+  }
+
+  onWbsTagSelectionChanged($event: WbsNode) {
     const selectedWbsNode: WbsNodeExtended = {
       ...$event,
-      treeName: this.wbsTreeList().find((tree) => tree.id === $event.treeId).name,
+      treeName: this.wbsTreeList()?.find((tree) => tree.id === $event.treeId).name,
       color: '',
       isSelected: false,
     };
-    this.wbsNodeSelectionChanged.emit(selectedWbsNode);
+    this.wbsTagSelectionChanged.emit(selectedWbsNode);
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {

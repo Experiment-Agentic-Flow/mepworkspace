@@ -37,7 +37,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
     this.selectedItemsSignalService.getSelectedItems()
   );
 
-  private readonly MULTIPLE_VALUES = 'Multiple Values';
+  // private readonly MULTIPLE_VALUES = 'Multiple Values';
 
   isBusy = false;
 
@@ -47,11 +47,17 @@ export class TakeoffDuplicateMultipleItemsComponent {
     }
   });
 
-  selectedWbsTagByTreeName = computed<Map<string, string>>(() => {
+  // selectedWbsTagByTreeName = computed<Map<string, string>>(() => {
+  //   if (this.visible()) {
+  //     return this.setSelectedWbsTags(this.selectedEstimateLineItems());
+  //   }
+  // });
+
+  selectedWbsTags = computed<WbsNodeExtended[]>(() => {
     if (this.visible()) {
-      return this.setSelectedWbsTags(this.selectedEstimateLineItems());
-    }
-  });
+      return this.takeoffWbsService.getWbsTagsForLineItems(this.selectedEstimateLineItems());
+    }    
+  })
 
   constructor() {
     effect(() => {
@@ -63,25 +69,25 @@ export class TakeoffDuplicateMultipleItemsComponent {
     });
   }
 
-  private setSelectedWbsTags(selectedItems: EstimateLineItem[]): Map<string, string> {
-    const selectedWbsTagByTreeName = new Map<string, string>();
-    selectedItems.forEach((item) => {
-      Object.keys(item).forEach((key) => {
-        if (key.includes('workBreakdown')) {
-          if (!selectedWbsTagByTreeName.has(key)) {
-            selectedWbsTagByTreeName.set(key, item[key]);
-          } else if (selectedWbsTagByTreeName.get(key) !== item[key]) {
-            selectedWbsTagByTreeName.set(key, this.MULTIPLE_VALUES);
-          }
-        }
-      });
-    });
-    return selectedWbsTagByTreeName;
-  }
+  // private setSelectedWbsTags(selectedItems: EstimateLineItem[]): Map<string, string> {
+  //   const selectedWbsTagByTreeName = new Map<string, string>();
+  //   selectedItems.forEach((item) => {
+  //     Object.keys(item).forEach((key) => {
+  //       if (key.includes('workBreakdown')) {
+  //         if (!selectedWbsTagByTreeName.has(key)) {
+  //           selectedWbsTagByTreeName.set(key, item[key]);
+  //         } else if (selectedWbsTagByTreeName.get(key) !== item[key]) {
+  //           selectedWbsTagByTreeName.set(key, this.MULTIPLE_VALUES);
+  //         }
+  //       }
+  //     });
+  //   });
+  //   return selectedWbsTagByTreeName;
+  // }
 
   private setSelectedDrawingId(selectedItems: EstimateLineItem[]): string {
     const uniqueDrawingIds: string[] = [...new Set(selectedItems.map((item) => item.drawingId))];
-    return uniqueDrawingIds.length > 1 ? this.MULTIPLE_VALUES : uniqueDrawingIds[0];
+    return uniqueDrawingIds.length > 1 ? this.takeoffWbsService.MULTIPLE_VALUES : uniqueDrawingIds[0];
   }
 
   closePopUp() {
@@ -103,7 +109,7 @@ export class TakeoffDuplicateMultipleItemsComponent {
     });
   }
 
-  onWbsNodeSelectionChanged($event: WbsNodeExtended) {   
+  onWbsTagSelectionChanged($event: WbsNodeExtended) {   
     this.selectedEstimateLineItems().forEach((item) => {
       this.takeoffWbsService.setWbsPropertiesForLineItem(item, [$event]);
     });
