@@ -10,6 +10,7 @@
     [ngModel]="selectedDrawing"
     [searchable]="false"
     (change)="onSelectedDrawingChanged($event)"
+    [notFoundText]="t('notFoundText')"
     [closeOnSelect]="true"
     (close)="onCloseDrawingSelect()"
   >

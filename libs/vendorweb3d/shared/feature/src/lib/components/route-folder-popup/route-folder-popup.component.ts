@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -8,6 +8,8 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   styleUrl: './route-folder-popup.component.scss',
 })
 export class RouteFolderPopupComponent {
+  @Input() screenType: string;
+  
   popupConfig = {
     class: 'route-folder-popup',
     width: '448px',
