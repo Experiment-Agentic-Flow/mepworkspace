@@ -1,4 +1,4 @@
-<div *transloco="let tc">
+<div *transloco="let t; read: 'hcuiWbsFeature'">
   <ng-select
     #ngSelect
     [items]="filteredWbsTags()"
@@ -11,7 +11,7 @@
     (close)="onCloseNgSelect()"
     [closeOnSelect]="true"
   >
-    <ng-template ng-header-tmp>
+    <ng-template ng-header-tmp *transloco="let tc">
       <div class="drawing-select-filter">
         <div class="theme-input-icon ticons ticons-search"></div>
         <input
@@ -56,7 +56,7 @@
       <div class="btn create-tag" (click)="onCreateNewTagClick()">
         <i class="ticons ticons-add"></i>
         <span>
-          {{ tc('workBreakdownStructure.createTag') }}</span>
+          {{ t('newWbsTag.createTag') }}</span>
       </div>
     </ng-template>
   </ng-select>

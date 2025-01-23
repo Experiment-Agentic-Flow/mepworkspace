@@ -990,8 +990,6 @@
     "tagName": "Nom de l'étiquette",
     "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
     "noTagsFound": "Pas d'étiquettes trouvées",
-    "createTag": "Créer une nouvelle étiquette",
-    "createTagTitle": "Nouvelle étiquette de subdivision",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
