@@ -21,7 +21,6 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
-import * as TypicalsActions from '@hcworkspace/hcui/typicals/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -145,16 +144,16 @@ describe('Orchestration effects', () => {
         emits.push(e);
         expect(emits[0]).toEqual([apiError, true]);
 
-      jest.spyOn(subject, 'navigateApiError');
-      subject.navigateApiError({ test: 'test' });
-      expect(subject.navigateApiError).toHaveBeenCalled();
+        jest.spyOn(subject, 'navigateApiError');
+        subject.navigateApiError({ test: 'test' });
+        expect(subject.navigateApiError).toHaveBeenCalled();
 
-      expect(router.navigate).toHaveBeenCalledWith(
-        ['apiError'],
-        Object({
-          queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
-        })
-      );
+        expect(router.navigate).toHaveBeenCalledWith(
+          ['apiError'],
+          Object({
+            queryParams: Object({ errorMessage: '{"error":"estimate-id","type":"[Estimates] API Error Estimates"}' }),
+          })
+        );
       });
     });
 
@@ -317,44 +316,5 @@ describe('Orchestration effects', () => {
     subject.openEstimateOnCreateSuccess$.subscribe(() => {
       expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
     });
-  });
-
-  it('should dispatch [Annotations] Delete Annotation Groups By Ids from Typical on [Typicals] Delete Typical Linked Annotations', () => {
-    const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
-    actions$ = hot('-a-', { a: TypicalsActions.deleteTypicalLinkedAnnotation({ deletedLineItemIdsWithLinkedAnnotations }) });
-
-    const expected = cold('-b-', {
-      b: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations),
-    });
-
-    const effects = TestBed.inject(OrchestrationEffects);
-    expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected);
-  });
-
-  it('should dispatch [Typicals] Edit Typical Success on [Annotations] Delete Annotation Groups By Item ids Success from Typical', () => {
-    const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
-    actions$ = hot('-a-', { 
-      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(deletedLineItemIdsWithLinkedAnnotations)
-    });
-  
-    const expected = cold('-b-', {
-      b: TypicalsActions.editTypicalSuccess({ response: true })
-    });
-  
-    const effects = TestBed.inject(OrchestrationEffects);
-    expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
-  });
-  
-  it('should dispatch [Typicals] Edit Typical Error on [Annotations] Delete Annotation Groups By Item ids Error from Typical', () => {
-    actions$ = hot('-a-', { 
-      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError()
-    });
-  
-    const expected = cold('-b-', {
-      b: TypicalsActions.typicalError()
-    });
-  
-    const effects = TestBed.inject(OrchestrationEffects);
-    expect(effects.deleteTypicalLinkedAnnotationError$).toBeObservable(expected);
   });
 });

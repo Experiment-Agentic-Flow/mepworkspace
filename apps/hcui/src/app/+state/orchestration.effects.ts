@@ -136,33 +136,6 @@ export class OrchestrationEffects {
     )
   );
 
-  deleteTypicalLinkedAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TypicalsActions.deleteTypicalLinkedAnnotation),
-      map((action) => {
-        return AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(action.deletedLineItemIdsWithLinkedAnnotations);
-      })
-    )
-  );
-
-  deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
-      map(() => {
-        return TypicalsActions.editTypicalSuccess({ response: true });
-      })
-    )
-  )
-
-  deleteTypicalLinkedAnnotationError$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError),
-      map(() => {
-        return TypicalsActions.typicalError();
-      })
-    )
-  )
-
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
