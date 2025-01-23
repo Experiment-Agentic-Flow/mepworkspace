@@ -1,4 +1,4 @@
-import { concatMap } from 'rxjs/operators';
+import { concatMap, switchMap } from 'rxjs/operators';
 import { catchError, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -218,14 +218,13 @@ export class EstimateTakeoffEffects {
   getItemsByAnnotationGroupIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.getItemsByAnnotationGroupIds),
-      concatMap((action) =>
+      switchMap((action) =>
         this.estimateItemService.getItemsByAnnotationGroupIds(action.annotationGroupIds).pipe(
           map((lineItems) => {
             this.selectedItemsSignalService.setSelectedItems(lineItems);
-            return EMPTY;
           })
         )
       )
-    )
+    ), { dispatch: false }
   );
 }
