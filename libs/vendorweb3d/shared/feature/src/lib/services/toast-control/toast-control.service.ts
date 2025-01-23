@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActionType, LinkMessage, ToastConfig, ToastMessage, TostMode } from '@hcworkspace/vendorweb3d/shared/model';
+import { ActionType, LinkMessage, ToastConfig, ToastMessage, ToastMode } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class ToastControlService {
   ): ToastConfig {
     return {
       width: width,
-      mode: TostMode.Success,
+      mode: ToastMode.Success,
       linkMessage: this.getLinkMessage(actionType, isUserAuthenticated),
       filesCount: downloadedFilesCount,
       message: this.getToastMessage(
@@ -35,7 +35,7 @@ export class ToastControlService {
   getBrowserNotSupportToastConfig(width: string): ToastConfig {
     return {
       width: width,
-      mode: TostMode.Error,
+      mode: ToastMode.Error,
       message: ToastMessage.BrowserNotSupport,
       icon: '/assets/images/icons/error-icon.svg',
     };
@@ -44,7 +44,7 @@ export class ToastControlService {
   getFailedToastConfig(downloadedFilesCount: number, width: string): ToastConfig {
     return {
       width: width,
-      mode: TostMode.Error,
+      mode: ToastMode.Error,
       linkMessage: null,
       filesCount: downloadedFilesCount,
       message: ToastMessage.DownloadFailed,
