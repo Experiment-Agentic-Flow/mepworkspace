@@ -147,4 +147,28 @@ describe('DrawingCompareFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.realignDrawingDeactivated());
     });
   });
+
+  describe('manualAlignNext', () => {
+    it('should dispatch drawing compare manual align next action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.manualAlignNext();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignNext());
+    });
+  });
+
+  describe('manualAlignNextComplete', () => {
+    it('should dispatch drawing compare manual align next complete action', () => {
+      const store = TestBed.inject(MockStore);
+      const subject = TestBed.inject(DrawingCompareFacade);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      subject.manualAlignNextComplete();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(DrawingCompareActions.manualAlignNextComplete());
+    });
+  });
 });

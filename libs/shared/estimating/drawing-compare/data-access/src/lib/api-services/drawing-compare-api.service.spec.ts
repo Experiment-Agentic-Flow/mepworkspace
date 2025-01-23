@@ -11,6 +11,7 @@ describe('DrawingCompareApiService', () => {
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
+      manualAlignNext: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -43,6 +44,15 @@ describe('DrawingCompareApiService', () => {
       subject.setDrawingCompareMode(true);
 
       expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('manualAlignNext', () => {
+    it('should call manual align next', () => {
+      const subject = TestBed.inject(DrawingCompareApiService);
+      subject.manualAlignNext();
+
+      expect(drawingCompareFacade.manualAlignNext).toHaveBeenCalled();
     });
   });
 });

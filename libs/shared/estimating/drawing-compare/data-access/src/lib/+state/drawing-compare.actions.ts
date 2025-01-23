@@ -11,6 +11,14 @@ export const drawingCompareDeactivated = createAction(
   '[Drawing Compare] Deactivated'
 );
 
+export const manualAlignNext = createAction(
+  '[Drawing Compare] Manual Align Next',
+);
+
+export const manualAlignNextComplete = createAction(
+  '[Drawing Compare] Manual Align Next Complete'
+);
+
 export const realignDrawingActivated = createAction(
   '[Drawing Compare] Realign Drawing Activated',
   props<{ realignDrawingOverlay: DrawingOverlay }>()

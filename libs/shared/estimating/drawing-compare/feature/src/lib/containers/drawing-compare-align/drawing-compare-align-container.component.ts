@@ -177,6 +177,10 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
         this.deactivateDrawingCompareMode(true);
       }
     });
+
+    this.drawingCompareFacade.drawingCompareManualAlignNext$.pipe(takeUntil(this.unsubscribe$)).subscribe((next) => {
+      if (next) this.onManualAlignNextClick();
+    });
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -290,6 +294,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     } else {
       this.onActivateStep2ManualAlignMode();
     }
+    this.drawingCompareFacade.manualAlignNextComplete();
   }
 
   onSaveOverlay() {
@@ -430,6 +435,7 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
+    this.drawingCompareFacade.manualAlignNextComplete();
 
     if (this.drawingCompareConfig()?.realignMode) {
       this.onCancelDrawingCompareMode();
@@ -452,12 +458,6 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     }
 
     this.activeCommand = command;
-  }
-
-  onNotifyUser(event): void {
-    if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
-      this.onManualAlignNextClick();
-    }
   }
 
   private handleCancelRunSuccess() {

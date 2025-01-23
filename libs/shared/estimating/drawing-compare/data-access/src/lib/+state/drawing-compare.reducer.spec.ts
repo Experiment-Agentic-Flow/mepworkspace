@@ -90,4 +90,24 @@ describe('DrawingCompare Reducer', () => {
       expect(result.realignDrawingOverlay).toBe(null);
     });
   });
+
+  describe('manualAlignNext', () => {
+    it('should set manualAlignNext to be true', () => {
+      const action = DrawingCompareActions.manualAlignNext();
+
+      const result = drawingCompareReducer(undefined, action);
+
+      expect(result.manualAlignNext).toBe(true);
+    });
+  });
+
+  describe('manualAlignNextComplete', () => {
+    it('should set manualAlignNext to be false', () => {
+      const action = DrawingCompareActions.manualAlignNextComplete();
+
+      const result = drawingCompareReducer(undefined, action);
+
+      expect(result.manualAlignNext).toBe(false);
+    });
+  });
 });

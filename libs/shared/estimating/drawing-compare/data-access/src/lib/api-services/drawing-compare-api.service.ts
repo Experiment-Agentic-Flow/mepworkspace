@@ -21,4 +21,8 @@ export class DrawingCompareApiService implements DrawingCompareApi {
   setDrawingCompareMode(value: boolean): void {
     this.drawingCompareFacade.setDrawingCompareMode(value);
   }
+
+  manualAlignNext(): void {
+    this.drawingCompareFacade.manualAlignNext();
+  }
 }

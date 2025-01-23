@@ -20,4 +20,9 @@ export abstract class DrawingCompareApi {
    * Set the drawing compare side panel.
    */
   abstract setDrawingCompareMode(value: boolean): void;
+
+  /**
+   * Set the drawing compare manual align next state.
+   */
+  abstract manualAlignNext(): void;
 }

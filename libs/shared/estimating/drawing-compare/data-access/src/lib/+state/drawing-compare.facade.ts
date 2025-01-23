@@ -16,6 +16,9 @@ export class DrawingCompareFacade {
   drawingCompareMode$ = this.store.select(DrawingCompareSelectors.getDrawingCompareMode);
   drawingCompareMode = toSignal(this.drawingCompareMode$);
 
+  drawingCompareManualAlignNext$ = this.store.select(DrawingCompareSelectors.getManualAlignNext);
+  drawingCompareManualAlignNext = toSignal(this.drawingCompareManualAlignNext$);
+
   drawingCompareConfig = this.store.selectSignal(DrawingCompareSelectors.getDrawingCompareConfig);
   realignDrawingOverlay = this.store.selectSignal(DrawingCompareSelectors.getRealignDrawingOverlay);
   showNewVersionToast = this.store.selectSignal(DrawingCompareSelectors.getShowNewVersionToast);
@@ -28,6 +31,14 @@ export class DrawingCompareFacade {
 
   drawingCompareDeactivated() {
     this.store.dispatch(DrawingCompareActions.drawingCompareDeactivated());
+  }
+
+  manualAlignNext() {
+    this.store.dispatch(DrawingCompareActions.manualAlignNext());
+  }
+
+  manualAlignNextComplete() {
+    this.store.dispatch(DrawingCompareActions.manualAlignNextComplete());
   }
 
   realignDrawingActivated(realignDrawingOverlay: DrawingOverlay) {

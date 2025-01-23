@@ -130,4 +130,21 @@ describe('DrawingCompare Selectors', () => {
       expect(result2).toEqual(realignDrawingOverlay2);
     });
   });
+
+  describe('getManualAlignNext()', () => {
+    it('should return the current getManualAlignNext state', () => {
+      const result = DrawingCompareSelectors.getManualAlignNext(state);
+      expect(result).toEqual(false);
+
+      const state2 = {
+        drawingCompare: {
+          ...initialDrawingCompareState,
+          manualAlignNext: true,
+        },
+      };
+
+      const result2 = DrawingCompareSelectors.getManualAlignNext(state2);
+      expect(result2).toEqual(true);
+    });
+  });
 });
