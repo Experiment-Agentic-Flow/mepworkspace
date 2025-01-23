@@ -232,7 +232,50 @@ describe('Import Item Reduced', () => {
       );
 
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.collectionExtractionInProgress);
-      expect(result.selectedFile.estimatedTimeRemaining).toEqual(1000);
+    });
+
+
+    it('should update the time remaining with a multiplier of 3 initially', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 10 })
+      );
+
+      expect(result.progressMultiplier).toEqual(3);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(30);
+    });
+
+    it('should update the time remaining with a reduced multiplier when time remaining is < 1', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          progressMultiplier: 3,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: 10,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 0 })
+      );
+
+      expect(result.progressMultiplier).toEqual(2);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(2);
     });
   });
 
