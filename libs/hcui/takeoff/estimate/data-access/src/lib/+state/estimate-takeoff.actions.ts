@@ -134,6 +134,17 @@ export const setIsLineItemDescriptionUniqueError = createAction(
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
+
+export const getItemsByAnnotationGroupIds = createAction(
+  '[EstimateTakeoff] Get Items By Annotation Group Ids',
+  props<{ annotationGroupIds: string[] }>()
+);
+
+export const getItemsByAnnotationGroupIdsSuccess = createAction(
+  '[EstimateTakeoff] Get Items By Annotation Group Ids Success',
+  props<{ items: EstimateLineItem[] }>()
+);
+
 export const saveLineItemsSuccess = createAction(
   '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()

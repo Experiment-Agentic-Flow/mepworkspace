@@ -115,6 +115,10 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+    this.store.dispatch(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+  }
+
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
       EstimateTakeoffActions.linkAnnotation({

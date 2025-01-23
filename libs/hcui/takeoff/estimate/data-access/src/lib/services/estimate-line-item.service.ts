@@ -210,8 +210,7 @@ export class EstimateLineItemService {
 
     });
 
-      return items;
-
+    return items;
   }
 
   duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
