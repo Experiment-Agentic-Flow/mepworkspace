@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { of, throwError } from 'rxjs';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -80,7 +79,6 @@ xdescribe('ProjectSettingsComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        WjInputModule,
         HttpClientTestingModule,
         FormsModule
       ],
@@ -490,7 +488,7 @@ xdescribe('ProjectSettingsComponent', () => {
     component.architectLogic.setValueDirect('architect');
     component.selectedArchitectId = '1';
     component.startDate = new Date();
-    component.isDateDropSelected = true;
+    //component.isDateDropSelected = true;
     component.durationLogic.setValueDirect('22');
     component.clientNameLogic.setValueDirect('client');
     component.selectedClientName = '2';
@@ -627,18 +625,6 @@ xdescribe('ProjectSettingsComponent', () => {
 
     //expect(spy).toHaveBeenCalled();
     expect(component).toBeDefined();
-  });
-
-  it('isDroppedDown', ()=> {
-    component.isDroppedDownChanging = true;
-    component.isDroppedDown();
-    expect(component.isDroppedDownChanging).toBeFalsy();
-  });
-
-  it('lostFocus', ()=> {
-    component.isDroppedDownChanging = true;
-    component.lostFocus();
-    expect(component.isDroppedDownChanging).toBeFalsy();
   });
 
   it('should focus on project name field', () => {

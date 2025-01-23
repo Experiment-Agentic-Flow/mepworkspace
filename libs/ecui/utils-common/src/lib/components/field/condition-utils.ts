@@ -1,7 +1,7 @@
 import { FieldPath } from "./fieldpath";
 import { ConditionInfo } from "./conditioninfo";
 import { ConditionCriteria } from "./conditioninfo";
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 import { FieldUtils } from "./field-utils";
 
 export class ConditionUtils {

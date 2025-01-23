@@ -1,5 +1,5 @@
 import { FieldInfo } from './fieldinfo';
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 
 describe('FieldInfo', () => {
   beforeEach(() => {});

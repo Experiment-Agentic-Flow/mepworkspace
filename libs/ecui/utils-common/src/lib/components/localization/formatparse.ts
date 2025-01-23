@@ -2,9 +2,8 @@ import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, 
 import { FieldValueGetter } from "../field/fieldinfo"
 
 // TODO: use intl
-import { Globalize } from "@mescius/wijmo";
 import { Translation, TranslocoService } from "@ngneat/transloco";
-import { DataType } from '@mescius/wijmo';
+import { DataType } from "../field/datatype";
 import { LocaleId } from "./LocalizationManager";
 import { FieldUtils } from "../field/field-utils";
 //import { LocaleId } from "@hcworkspace/ecui/utils-common";

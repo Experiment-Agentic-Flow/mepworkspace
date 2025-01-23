@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { WjInputDate } from '@mescius/wijmo.angular2.input';
+//import { WjInputDate } from '@mescius/wijmo.angular2.input';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -22,7 +22,7 @@ import { FileHelper } from '../../../../../../../../../utils-common/src/lib/comp
 })
 export class ProjectSettingsComponent {
   @ViewChild('projectNameInput') projectNameInput: TextInputComponent;
-  @ViewChild('wjStartDate') wjStartDate: WjInputDate;
+  //@ViewChild('wjStartDate') wjStartDate: WjInputDate;
   @Output() projectNameChanged = new EventEmitter<string>();
   @Output() projectSettingsSaved = new EventEmitter<boolean>();
 
@@ -49,8 +49,6 @@ export class ProjectSettingsComponent {
   clientLocationMaxLength: number = ProjectDto.constraints.clientLocation.maxLength;
   architectNameMaxLength: number = ProjectDto.constraints.architectName.maxLength;
   locationMaxLength: number = ProjectDto.constraints.location.maxLength;
-
-  isDateDropSelected: boolean;
 
   projectId: string;
   private ngUnSubscribe = new Subject<void>();
@@ -324,7 +322,7 @@ export class ProjectSettingsComponent {
       patch.replace('/projectArchitectId', this.selectedArchitectId);
     }
 
-    if (this.startDate && this.oldValue && this.startDate !== this.oldValue.startDate && this.isDateDropSelected) {
+    if (this.startDate && this.oldValue && this.startDate !== this.oldValue.startDate) {
       this.selectedDate = new Date(this.startDate);
       this.selectedDate.setDate(this.selectedDate.getDate());
       patch.replace('/startDate', this.selectedDate.toDateString());
@@ -592,35 +590,13 @@ export class ProjectSettingsComponent {
     }
   }
 
-  dateChanged() {
-    if ((this.isDateDropSelected) || (this.oldValue && (this.startDate !== this.oldValue.startDate))) {
-      this.isDateDropSelected = true;
+  startDateChanged(event: Date) {
+    this.startDate = event;
+    if (this.startDate !== this.oldValue.startDate) {
       this.saveSettings();
     }
-    this.isDateDropSelected = false;
   }
 
-  initDate() {
-    const self = this;
-    this.wjStartDate.calendar.hostElement.addEventListener(
-      'click',
-      () => {
-        self.isDateDropSelected = true;
-      },
-      true
-    );
-  }
-
-  isDroppedDown() {
-    this.isDroppedDownChanging = !this.isDroppedDownChanging;
-  }
-
-  lostFocus() {
-    if( this.isDroppedDownChanging ) {
-      this.wjStartDate.focus();
-    }
-    this.isDroppedDownChanging = false;
-  }
 
   /*validateNameKey(): boolean {
     if (this.projectName.value.length > ProjectDto.constraints.name.maxLength) {

@@ -36,7 +36,7 @@ import {
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from '@mescius/wijmo.input';
+import { ContextMenu } from "@hcworkspace/ecui/ui-common";
 import {
   WbsDto,
   WbsTypeClients,
@@ -2320,7 +2320,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.promptSaveSubject;
   }
 
-  menuItemClicked(sender: Menu) {
+  menuItemClicked(sender: ContextMenu) {
     if (sender) {
       const command = sender.selectedItem as ContextMenuCommand;
       if (command && !command.disabled) {
