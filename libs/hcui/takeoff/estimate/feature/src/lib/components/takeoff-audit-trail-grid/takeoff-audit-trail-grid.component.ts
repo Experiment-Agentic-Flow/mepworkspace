@@ -41,10 +41,14 @@ import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import {
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+  SelectedItemsSignalService,
+} from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, firstValueFrom, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
@@ -132,6 +136,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
+    private estimateLineItemService: EstimateLineItemService,
     private router: Router,
     private viewContainerRef: ViewContainerRef,
     private featureFlagsApi: FeatureFlagsApi,
@@ -169,7 +174,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
     this.gridOptions.scrolling.mode = 'virtual';
-    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.paging.pageSize = 10;
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
 
@@ -656,8 +661,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.selectedItemId.emit(selectedLineItem.id);
     }
 
-    const selectedItems = this.getSelectedItems();
-    this.selectedItemIds = selectedItems.map((item) => item.id);
+    //const selectedItems = this.getSelectedItems();
+
+    this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
+
+    // this.getSelectedItems().then((items) => {
+    //   this.selectedItemIds = items.map((item) => item.id);
+    // });
+
+    //this.selectedItemIds = selectedItems.map((item) => item.id);
   }
 
   deleteSelectedRows() {
@@ -721,34 +733,31 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openCreateTypicalsDialog() {
-    const selectedItems = this.getSelectedItems();
+    console.log('aa');
+    this.getSelectedItems().then((items) => {
+      this.selectedItemsSignalService.setSelectedItems(items);
+    });
 
-    this.selectedItemsSignalService.setSelectedItems(selectedItems);
+    //this.selectedItemsSignalService.setSelectedItems(selectedItems);
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 
-  getSelectedItems() {
+  async getSelectedItems() {
     const selectedRows = this.cloneSelectedRows();
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    const dataSource = gridInstance.getDataSource();
-    const items = dataSource.items();
 
     const validAnnotationGroupIds = selectedRows
       .filter((item) => item.annotationGroupId)
       .map((item) => item.annotationGroupId);
 
-    const selectedItems =
-      validAnnotationGroupIds.length > 0
-        ? items.filter(
-            (item) =>
-              validAnnotationGroupIds.includes(item.annotationGroupId) ||
-              selectedRows.some((selectedItem) => selectedItem.id === item.id)
-          )
-        : selectedRows;
+    const selectedItems = firstValueFrom(
+      this.estimateLineItemService.getItemsByAnnotationGroupIds(validAnnotationGroupIds)
+    );
 
-    return selectedItems;
+    let items: EstimateLineItem[] = [];
+
+    return await selectedItems;
   }
 
   //Prevent the user from editing the typicals cells
