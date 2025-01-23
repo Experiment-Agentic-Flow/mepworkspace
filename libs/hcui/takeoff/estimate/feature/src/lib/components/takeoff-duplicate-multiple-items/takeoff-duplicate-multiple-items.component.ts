@@ -7,6 +7,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-takeoff-duplicate-multiple-items',
@@ -29,6 +31,8 @@ export class TakeoffDuplicateMultipleItemsComponent {
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly estimateApi = inject(EstimatesApi);
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
+  private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
+
   private selectedEstimateLineItems = computed<EstimateLineItem[]>(() =>
     this.selectedItemsSignalService.getSelectedItems()
   );
@@ -91,5 +95,17 @@ export class TakeoffDuplicateMultipleItemsComponent {
       this.estimateApi.selectedEstimateId(),
       this.selectedEstimateLineItems()
     );
+  }
+
+  onDrawingSelectionChanged(selectedDrawing) {
+    this.selectedEstimateLineItems().forEach((item) => {
+      item.drawingId = selectedDrawing.id;
+    });
+  }
+
+  onWbsNodeSelectionChanged($event: WbsNodeExtended) {   
+    this.selectedEstimateLineItems().forEach((item) => {
+      this.takeoffWbsService.setWbsPropertiesForLineItem(item, [$event]);
+    });
   }
 }

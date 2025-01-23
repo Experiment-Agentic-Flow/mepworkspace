@@ -21,9 +21,16 @@
     <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
       <div id="duplicateItemsDrawingsDropdown">
         <label class="theme-input-label">{{ t('multipleDuplicateItems.drawing') }} </label>
-        <mep-drawing-selection [selectedDrawingId]="selectedDrawingId()"> </mep-drawing-selection>
+        <mep-drawing-selection
+          [selectedDrawingId]="selectedDrawingId()"
+          (drawingSelectionChanged)="onDrawingSelectionChanged($event)"
+        >
+        </mep-drawing-selection>
       </div>
-      <mep-wbs-select [selectedTagByTreeName]="selectedWbsTagByTreeName()"></mep-wbs-select>
+      <mep-wbs-select
+        [selectedTagByTreeName]="selectedWbsTagByTreeName()"
+        (wbsNodeSelectionChanged)="onWbsNodeSelectionChanged($event)"
+      ></mep-wbs-select>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
