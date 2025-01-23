@@ -110,6 +110,7 @@ describe('SearchComponent', () => {
     const popupControlServiceMock = {
       switchPopup: jest.fn(),
       setData: jest.fn(),
+      showRouteFolderPopup: of(null)
     };
 
     const storeStub = {

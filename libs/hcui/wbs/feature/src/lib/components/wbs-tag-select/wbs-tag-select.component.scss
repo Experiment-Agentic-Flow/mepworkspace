@@ -8,6 +8,10 @@
   .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
     background-color: $col_blue_pale ;
   }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items {
+    max-height: 175px;
+  }
 }
 
 .preserve-whitespace {
@@ -18,7 +22,7 @@
   display: inline-block;
   max-width: 340px;
   overflow: hidden;
-  padding-top: $spacing-01;
+  padding-top: 5px;
   text-overflow: ellipsis;
 }
 

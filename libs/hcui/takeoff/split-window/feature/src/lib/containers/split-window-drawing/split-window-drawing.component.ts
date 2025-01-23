@@ -12,7 +12,6 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
-  DrawingCompareConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -33,7 +32,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
-  drawingCompareConfig: DrawingCompareConfig;
   isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
@@ -181,23 +179,21 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.splitWindowDrawingFacade.startDeleteTakeoff(
-      annotationGroup.estimateLineItemId,
+      [annotationGroup.estimateLineItemId],
       [annotationGroup.id],
       annotationGroup.estimateId
     );
     this.isSpinnerVisible = true;
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(): void {
     this.isSpinnerVisible = true;
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
     this.splitWindowDrawingFacade.toggleTakeoff(true);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
-    this.drawingCompareConfig = undefined;
     this.isSpinnerVisible = false;
     this.splitWindowDrawingFacade.toggleTakeoff(false);
   }
