@@ -11,7 +11,6 @@ import { TranslocoService } from '@ngneat/transloco';
 export class DrawingSelectionComponent {
   readonly selectedDrawingId = input<string>('');
   @Input() isDisabled;
-  @Output() selectedDrawingIdChange = new EventEmitter<string>();
   @Output() drawingSelectionChanged = new EventEmitter<Drawing>();
 
   private drawingsFacade = inject(DrawingsFacade);
@@ -40,7 +39,7 @@ export class DrawingSelectionComponent {
     return filteredDrawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
   });
 
-  onSelectedDrawingChanged(newSelection) {    
+  onSelectedDrawingChanged(newSelection) {
     this.drawingSelectionChanged.emit(newSelection);
   }
 

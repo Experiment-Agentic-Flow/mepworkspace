@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   DownloadFile,
   DownloadFilesData,
+  DownloadFilesInitState,
   DownloadState,
   FileDownloadParams,
   FileDownloadResult,
@@ -18,7 +19,7 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   providedIn: 'root',
 })
 export class DownloadFilesService {
-  downloadFilesInit = new BehaviorSubject<boolean>(false);
+  downloadFilesInit = new BehaviorSubject<DownloadFilesInitState>({ screenType: '', initDownload: false });
   downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', ids: [] });
   downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', ids: [] });
   successedDownloadedFilesIds: string[] = [];
@@ -327,7 +328,7 @@ export class DownloadFilesService {
   }
 
   resetObservables(): void {
-    this.downloadFilesInit.next(false);
+    this.downloadFilesInit.next({ screenType: '', initDownload: false });
     this.downloadFilesSuccess.next({ screenType: '', ids: [] });
     this.downloadFilesFailed.next({ screenType: '', ids: [] });
   }
