@@ -17,18 +17,23 @@
 
       .card-name {
         font-size: $font-size-12;
-        font-weight: $font-weight-semi-bold;
+        font-weight: $font-weight-bold;
         line-height: 18px;
         letter-spacing: 0.15px;
       }
 
       .card-detail {
         font-size: $font-size-10;
-        font-weight: $font-weight-semi-bold;
+        font-weight: $font-weight-bold;
         line-height: 14px;
         color: $col_neutral_gray_6;
         letter-spacing: 0.5px;
       }
+    }
+
+    i {
+      width: 24px;
+      height: 22px !important;
     }
   }
 
