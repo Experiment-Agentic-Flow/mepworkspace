@@ -159,7 +159,7 @@ export class SpreadsheetClipboard {
     this.cellEntries.push(cell);
   }
  
-  public addColumn(column: SpreadsheetClipboardColumn, asText?: string) {
+  public addColumn(column: SpreadsheetClipboardColumn) {
     if (this.containsRowData || this.containsColumnData || this.containsRawText)
       this.clear();
 
@@ -168,13 +168,6 @@ export class SpreadsheetClipboard {
     }
 
     this.columnEntries.push(column);
-    if (this.clipboardAsText !== "")
-      this.clipboardAsText += "\t";
-
-    if (asText == undefined)
-      this.clipboardAsText += column.columnInfo.label;
-    else
-      this.clipboardAsText += asText;    
   }
 
   public get containsRowData(): boolean {
