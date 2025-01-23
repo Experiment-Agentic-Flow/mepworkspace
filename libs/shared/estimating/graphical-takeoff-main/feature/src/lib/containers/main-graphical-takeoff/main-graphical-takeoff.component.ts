@@ -469,10 +469,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onLinkedViewCancelled() {
-    this.linkedViewService.resetTemporaryLinkedViews();
-    this.cancelRun();
-    this.snackbarService.toggleLinkedViewFirst(false);
-    this.snackbarService.toggleLinkedViewSecond(false);
+    this.linkedViewService.cancel();
   }
 
   private startSubscriptions() {
