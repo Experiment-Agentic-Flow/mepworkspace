@@ -5,7 +5,6 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
     providedIn: "root",
 })
 export class SelectedItemsSignalService {
-
     private selectedItemsSignal = signal<EstimateLineItem[]>([]);
 
     setSelectedItems(newItems: EstimateLineItem[]) {
@@ -13,7 +12,7 @@ export class SelectedItemsSignalService {
     }
 
     getSelectedItems(): EstimateLineItem[] {
-        return this.selectedItemsSignal();        
+        return this.selectedItemsSignal();
     }
 
     deleteSelectedItems(deleteItemIds: string[]) {
