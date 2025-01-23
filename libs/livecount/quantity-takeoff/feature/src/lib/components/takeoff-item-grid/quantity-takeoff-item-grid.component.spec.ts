@@ -38,7 +38,7 @@ import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import dxDataGrid from 'devextreme/ui/data_grid';
-import { skip, take, filter, takeUntil } from 'rxjs/operators';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -51,6 +51,7 @@ describe('TakeoffItemGridComponent', () => {
   let getDataSourceConfigurationSpy: jest.SpyInstance;
   let mepDialogService: MepDialogService;
   let sessionStorageService: SessionStorageService;
+  let mepGridViewsApiService: MepGridViewsApi
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     selectedRowItem$: of({
@@ -97,7 +98,9 @@ describe('TakeoffItemGridComponent', () => {
     updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
     loadSelectedViewGridConfig: () => {},
     setIsGridUpdated: () => {},
-  });
+    setDefaultView: jest.fn(),
+    setSelectedView: jest.fn()
+  } as any);
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
     quantityTakeoffCommitted$: EMPTY,
@@ -137,6 +140,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: SessionStorageService, useValue: sessionStorageSpy },
+        { provide: MepGridViewsApi, useValue: { setDefaultView: jest.fn() } },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -148,6 +152,7 @@ describe('TakeoffItemGridComponent', () => {
   beforeEach(() => {
     component = undefined;
     fixture = undefined;
+    jest.clearAllMocks();
   });
 
   function createComponent() {
@@ -1011,14 +1016,16 @@ describe('TakeoffItemGridComponent', () => {
     expect(getAllMepGridViewsSpy).toHaveBeenCalled();
   });
 
-  it('should save mep grid views if there is no app setting views', () => {
+  it('should set default view as selected view if there are NO application settings available', () => {
     createComponent();
     stateService.isApplicationSettingsGroupExists$ = of(false);
     component.defaultView = { id: 'default', name: 'Default' } as View;
     let saveMepGridViewSpy = jest.spyOn(stateService, 'saveMepGridView');
 
     component.ngOnInit();
-    expect(saveMepGridViewSpy).toHaveBeenCalled();
+
+    expect(saveMepGridViewSpy).not.toHaveBeenCalled();
+    expect(stateService.setSelectedView).toHaveBeenCalledWith(component.defaultView);
   });
 
   it('should set isGridEdited flag accordingly on facade flag change', () => {
@@ -1084,9 +1091,9 @@ describe('TakeoffItemGridComponent', () => {
     } as any;
 
     mepGrid.gridOptions.stateStoring.customSave(gridState);
-    expect(updateMepGridViewServiceSpy).toHaveBeenCalledWith(view.id, 'Value', {
-      gridConfig: expectedGridState,
-      isDefaultView: true,
+    expect(TestBed.inject(MepGridViewsApi).setDefaultView).toHaveBeenCalledWith({
+      ...component.defaultView,
+      gridConfig: expectedGridState
     });
     expect(setCurrentGridStateSpy).toHaveBeenCalledWith(expectedGridState);
     expect(component.currentGridStateInfo).toEqual(expectedGridState);

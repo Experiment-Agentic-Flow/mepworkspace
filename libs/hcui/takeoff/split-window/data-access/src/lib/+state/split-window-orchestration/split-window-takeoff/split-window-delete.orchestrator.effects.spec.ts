@@ -53,22 +53,22 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
 
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should call TakeoffOrchestratorActions.startDeleteTakeoff when have featureSpliWindowDrawing and isWindowDrawingDetached', () => {
-      const deleteItem = {
-        estimateLineItemId: 'estimateLineItemId1',
+      const deleteItems = {
+        estimateLineItemIdList: ['estimateLineItemId1'],
         annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estimateId1',
       };
 
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastStartDeleteTakeoff({
-          estimateLineItemId: 'estimateLineItemId1',
+          estimateLineItemIdList: ['estimateLineItemId1'],
           annotationGroupIdList: ['annotationGroupId1'],
           estimateId: 'estimateId1',
         }),
       });
 
       const expected = hot('a', {
-        a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem }),
+        a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems }),
       });
 
       expect(effects.broadcastStartDeleteTakeoff$).toSatisfyOnFlush(() => {
@@ -118,10 +118,10 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-      const deletedAnnotationGroupId = ['test-id'];
+      const deletedAnnotationGroupIds = ['test-id'];
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
-          deleteInformation: { success: true, annotationGroupIdList: deletedAnnotationGroupId },
+          deleteInformation: { success: true, annotationGroupIdList: deletedAnnotationGroupIds },
         }),
       });
 
@@ -129,28 +129,28 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
-            annotationGroupIdList: deletedAnnotationGroupId,
+            annotationGroupIdList: deletedAnnotationGroupIds,
           })
         );
       });
     });
 
     [
-      { isWindowDrawingDetached: false, deletedAnnotationGroupId: ['test-id'] },
-      { isWindowDrawingDetached: true, deletedAnnotationGroupId: [] },
-      { isWindowDrawingDetached: true, deletedAnnotationGroupId: null },
-      { isWindowDrawingDetached: true, deletedAnnotationGroupId: undefined },
+      { isWindowDrawingDetached: false, deletedAnnotationGroupIds: ['test-id'] },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupIds: [] },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupIds: null },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupIds: undefined },
     ].forEach((testCase) => {
-      it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroup via broadcastService when
+      it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroups via broadcastService when
         and isWindowDrawingDetached is ${testCase.isWindowDrawingDetached}
-        and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
+        and deletedAnnotationGroupIds is ${testCase.deletedAnnotationGroupIds}`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
           testCase.isWindowDrawingDetached
         );
 
         actions$ = hot('a', {
           a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
-            deleteInformation: { success: true, annotationGroupIdList: testCase.deletedAnnotationGroupId },
+            deleteInformation: { success: true, annotationGroupIdList: testCase.deletedAnnotationGroupIds },
           }),
         });
 

@@ -32,12 +32,12 @@ describe('OrchestrationFacade', () => {
       },
     ];
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === orchestrationQuery.getActionsWithFeatureFlag) {
         return of(expectedActionsWithFeatureFlag);
       }
       return EMPTY;
-    });
+    })
 
     const subject = TestBed.inject(OrchestrationFacade);
     const emits = [];

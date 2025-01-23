@@ -29,6 +29,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
@@ -45,7 +46,8 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  resetConvertDrawings,
+  resetTotalDrawingsToConvert,
+  resetDrawingsConverted,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -158,6 +160,7 @@ export class DrawingsFacade {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     estimateId: string
   ) {
+    this.store.dispatch(resetDrawingsConverted());
     this.store.dispatch(convertDrawings({ totalDrawingsToConvert: files.length }));
 
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
@@ -349,7 +352,15 @@ export class DrawingsFacade {
     this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
   }
 
-  resetConvertDrawings() {
-    this.store.dispatch(resetConvertDrawings());
+  resetTotalDrawingsToConvert() {
+    this.store.dispatch(resetTotalDrawingsToConvert());
+  }
+
+  resetDrawingsConverted() {
+    this.store.dispatch(resetDrawingsConverted());
+  }
+
+  dismissFailedConversionSummary() {
+    this.store.dispatch(dismissFailedConversionSummary());
   }
 }

@@ -33,7 +33,7 @@ describe('GeneralPageHeaderComponent', () => {
     };
 
     const downloadFilesFacadeMock = {
-      downloadsList$: of([{ name: 'file1' }, { name: 'file2' }]),
+      downloadsList$: of({ items: [{ name: 'file1' }, { name: 'file2' }], screenType: '' }),
     };
 
     const routerMock = {

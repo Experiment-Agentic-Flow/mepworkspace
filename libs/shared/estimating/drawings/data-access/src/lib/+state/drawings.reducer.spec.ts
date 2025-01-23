@@ -19,6 +19,7 @@ import {
   deleteDrawingOverlaySuccess,
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
+  dismissFailedConversionSummary,
   drawingsLoaded,
   editDrawingMatrixSuccess,
   editDrawingName,
@@ -49,7 +50,8 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
-  resetConvertDrawings,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   saveAndSwapDrawingOverlaySuccess,
   saveDocumentToConvert,
   saveDocumentToConvertError,
@@ -95,8 +97,28 @@ describe('Drawings Reducer', () => {
         expect(result.selectedId).toBe(undefined);
       });
 
-      it('should set selected drawing id from first drawing', () => {
-        const state = { drawingsList: [{ id: '1' }, { id: '2' }] } as DrawingsState;
+      it('should set selected drawing id from first active digital drawing', () => {
+        const state = {
+          drawingsList: [
+            { id: '1', isDigitalDrawing: false },
+            { id: '2', isDigitalDrawing: true, activeVersionId: '3' },
+            { id: '3', isDigitalDrawing: true },
+            { id: '4', isDigitalDrawing: true },
+          ],
+        } as DrawingsState;
+        const result = drawingsReducer(state, effectsInit());
+
+        expect(result.selectedId).toBe('3');
+      });
+
+      it('should set selected drawing id from first physical drawing if there are no active digital drawings', () => {
+        const state = {
+          drawingsList: [
+            { id: '1', isDigitalDrawing: false },
+            { id: '2', isDigitalDrawing: true, activeVersionId: '3' },
+            { id: '4', isDigitalDrawing: false },
+          ],
+        } as DrawingsState;
         const result = drawingsReducer(state, effectsInit());
 
         expect(result.selectedId).toBe('1');
@@ -139,7 +161,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('saveDocumentToConvertError', () => {
-      it(`should remove the drawing that failed to convert from the conversion list and 
+      it(`should remove the drawing that failed to convert from the conversion list and
         add it to the drawings converted list and set completedSuccessfully to false`, () => {
         const state = {
           convertingList: [
@@ -181,7 +203,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('beginConversionError', () => {
-      it(`should remove the drawing that failed to convert from the conversion list and 
+      it(`should remove the drawing that failed to convert from the conversion list and
         add it to the drawings converted list and set completedSuccessfully to false`, () => {
         const state = {
           convertingList: [
@@ -215,7 +237,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('convertDrawingSuccess', () => {
-      it(`if convertId is null, should remove the first drawing from the conversion list and 
+      it(`if convertId is null, should remove the first drawing from the conversion list and
         add it to the drawings converted list and set completedSuccessfully to true`, () => {
         const state = {
           convertingList: [
@@ -247,7 +269,7 @@ describe('Drawings Reducer', () => {
         ]);
       });
 
-      it(`if convertId is not null, should remove that drawing from the conversion list and 
+      it(`if convertId is not null, should remove that drawing from the conversion list and
         add it to the drawings converted list and set completedSuccessfully to true`, () => {
         const state = {
           convertingList: [
@@ -281,7 +303,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('convertDrawings', () => {
-      it('should set the totalDrawingsToConvert to value passed in and drawings converted to an empty array if drawing conversion is not already in progress', () => {
+      it('should set the add to the totalDrawingsToConvert with the value passed in', () => {
         const state = {
           drawingsConverted: [
             {
@@ -291,28 +313,8 @@ describe('Drawings Reducer', () => {
             {
               name: 'drawing-id-7',
               completedSuccessfully: false,
-            },
-          ],
-          totalDrawingsToConvert: 2,
-        };
+            }
 
-        const result = drawingsReducer(<any>state, convertDrawings({ totalDrawingsToConvert: 22 }));
-
-        expect(result.drawingsConverted).toEqual([]);
-        expect(result.totalDrawingsToConvert).toEqual(22);
-      });
-
-      it('should set the add to the totalDrawingsToConvert with the value passed in and not update drawingsConverted if drawing conversion is already in progress', () => {
-        const state = {
-          drawingsConverted: [
-            {
-              name: 'drawing-1',
-              completedSuccessfully: false,
-            },
-            {
-              name: 'drawing-id-7',
-              completedSuccessfully: false,
-            },
           ],
           totalDrawingsToConvert: 22,
         };
@@ -327,14 +329,90 @@ describe('Drawings Reducer', () => {
           {
             name: 'drawing-id-7',
             completedSuccessfully: false,
-          },
+          }
+
         ]);
         expect(result.totalDrawingsToConvert).toEqual(27);
       });
     });
 
-    describe('resetConvertDrawings', () => {
-      it('should set the totalDrawingsToConvert to an empty array and drawings converted to 0 if drawing conversion is not already in progress', () => {
+    describe('resetTotalDrawingsToConvert', () => {
+      it('should set the totalDrawingsToConvert to 0 if drawing conversion is complete', () => {
+        const state = {
+          drawingsConverted: [
+            {
+              name: 'drawing-1',
+              completedSuccessfully: false,
+            },
+            {
+              name: 'drawing-id-7',
+              completedSuccessfully: false,
+            }
+
+          ],
+          totalDrawingsToConvert: 2,
+        };
+
+        const result = drawingsReducer(<any>state, resetTotalDrawingsToConvert());
+
+        expect(result.totalDrawingsToConvert).toEqual(0);
+      });
+
+      it('should not change the totalDrawingsToConvert if drawing conversion is already in progress', () => {
+        const state = {
+          drawingsConverted: [
+            {
+              name: 'drawing-1',
+              completedSuccessfully: false,
+            },
+            {
+              name: 'drawing-id-7',
+              completedSuccessfully: false,
+            }
+
+          ],
+          totalDrawingsToConvert: 22,
+        };
+
+        const result = drawingsReducer(<any>state, resetTotalDrawingsToConvert());
+
+        expect(result.drawingsConverted).toEqual([
+          {
+            name: 'drawing-1',
+            completedSuccessfully: false,
+          },
+          {
+            name: 'drawing-id-7',
+            completedSuccessfully: false,
+          },
+        ]);
+        expect(result.totalDrawingsToConvert).toEqual(22);
+      });
+    });
+
+    describe('resetDrawingsConverted', () => {
+      it('should set the drawingsConverted to an empty array if totalDrawingsToConvert is zero', () => {
+        const state = {
+          drawingsConverted: [
+            {
+              name: 'drawing-1',
+              completedSuccessfully: false,
+            },
+            {
+              name: 'drawing-id-7',
+              completedSuccessfully: false,
+            },
+          ],
+          totalDrawingsToConvert: 0,
+        };
+
+        const result = drawingsReducer(<any>state, resetDrawingsConverted());
+
+        expect(result.drawingsConverted).toEqual([]);
+        expect(result.totalDrawingsToConvert).toEqual(0);
+      });
+
+      it('should not update drawingsConverted if totalDrawingsToConvert is not zero', () => {
         const state = {
           drawingsConverted: [
             {
@@ -349,28 +427,7 @@ describe('Drawings Reducer', () => {
           totalDrawingsToConvert: 2,
         };
 
-        const result = drawingsReducer(<any>state, resetConvertDrawings());
-
-        expect(result.drawingsConverted).toEqual([]);
-        expect(result.totalDrawingsToConvert).toEqual(0);
-      });
-
-      it('should not change the totalDrawingsToConvert and not update drawingsConverted if drawing conversion is already in progress', () => {
-        const state = {
-          drawingsConverted: [
-            {
-              name: 'drawing-1',
-              completedSuccessfully: false,
-            },
-            {
-              name: 'drawing-id-7',
-              completedSuccessfully: false,
-            },
-          ],
-          totalDrawingsToConvert: 22,
-        };
-
-        const result = drawingsReducer(<any>state, resetConvertDrawings());
+        const result = drawingsReducer(<any>state, resetDrawingsConverted());
 
         expect(result.drawingsConverted).toEqual([
           {
@@ -382,7 +439,29 @@ describe('Drawings Reducer', () => {
             completedSuccessfully: false,
           },
         ]);
-        expect(result.totalDrawingsToConvert).toEqual(22);
+        expect(result.totalDrawingsToConvert).toEqual(2);
+      });
+    });
+
+    describe('dismissFailedConversionSummary', () => {
+      it('should clear converted drawings summary', () => {
+        const state = {
+          drawingsConverted: [
+            {
+              name: 'drawing-1',
+              completedSuccessfully: false,
+            },
+            {
+              name: 'drawing-id-7',
+              completedSuccessfully: false,
+            }
+
+          ],
+          totalDrawingsToConvert: 2,
+        };
+        const result = drawingsReducer(<any>state, dismissFailedConversionSummary());
+        expect(result.drawingsConverted).toEqual([]);
+        expect(result.totalDrawingsToConvert).toEqual(0);
       });
     });
 
@@ -859,7 +938,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('convertDrawingError', () => {
-      it(`should remove the drawing that failed to convert from the conversion list and 
+      it(`should remove the drawing that failed to convert from the conversion list and
         add it to the drawings converted list and set completedSuccessfully to false`, () => {
         const state = {
           convertingList: [

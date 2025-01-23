@@ -3,7 +3,6 @@
 
 .list-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   width: 99%;
   border: 1px solid $col_neutral_gray_0;
@@ -16,6 +15,21 @@
   &:hover {
     -webkit-box-shadow: 1px 1px 3px 2px #d4d4d4;
     box-shadow: 1px 1px 3px 2px #d4d4d4;
+  }
+
+  &.selected {
+    border: 1px solid $secondary-prog-grey4;
+  }
+
+  .chekbox-container {
+    margin-right: 20px;
+    display: flex;
+    padding: 4px;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: #D6DBDE;
+    }
   }
 
   .product-image {
@@ -70,6 +84,10 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     line-height: 1.7;
+  }
+
+  .review {
+    margin-left: auto;
   }
 }
 
