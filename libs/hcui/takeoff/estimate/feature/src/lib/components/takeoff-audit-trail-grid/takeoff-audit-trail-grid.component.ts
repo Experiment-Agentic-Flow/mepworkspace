@@ -661,15 +661,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.selectedItemId.emit(selectedLineItem.id);
     }
 
-    //const selectedItems = this.getSelectedItems();
-
     this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
-
-    // this.getSelectedItems().then((items) => {
-    //   this.selectedItemIds = items.map((item) => item.id);
-    // });
-
-    //this.selectedItemIds = selectedItems.map((item) => item.id);
   }
 
   deleteSelectedRows() {
@@ -733,31 +725,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   openCreateTypicalsDialog() {
-    console.log('aa');
-    this.getSelectedItems().then((items) => {
-      this.selectedItemsSignalService.setSelectedItems(items);
-    });
+    console.log('openCreateTypicalsDialog');
 
-    //this.selectedItemsSignalService.setSelectedItems(selectedItems);
+    this.getSelectedItems();
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 
-  async getSelectedItems() {
+  getSelectedItems() {
     const selectedRows = this.cloneSelectedRows();
 
     const validAnnotationGroupIds = selectedRows
       .filter((item) => item.annotationGroupId)
       .map((item) => item.annotationGroupId);
 
-    const selectedItems = firstValueFrom(
-      this.estimateLineItemService.getItemsByAnnotationGroupIds(validAnnotationGroupIds)
-    );
-
-    let items: EstimateLineItem[] = [];
-
-    return await selectedItems;
+    this.estimateTakeoffFacade.getItemsByAnnotationGroupIds(validAnnotationGroupIds);
   }
 
   //Prevent the user from editing the typicals cells
