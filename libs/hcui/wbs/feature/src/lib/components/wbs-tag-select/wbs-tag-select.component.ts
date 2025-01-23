@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, WritableSignal } from '@angular/core';
+import { Component, computed, EventEmitter, inject, input, Output, signal, WritableSignal } from '@angular/core';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
@@ -22,6 +22,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './wbs-tag-select.component.scss',
 })
 export class WbsTagSelectComponent {
+  @Output() wbsNodeSelectionChanged = new EventEmitter<WbsNode>();  
   private readonly MULTIPLE_VALUES = 'Multiple Values';
   private translocoService = inject(TranslocoService);
 
@@ -63,7 +64,9 @@ export class WbsTagSelectComponent {
     this.searchText.set('');
   }
 
-  onTagChanged(event: WbsNode) {}
+  onTagChanged(event: WbsNode) {
+    this.wbsNodeSelectionChanged.emit(event);
+  }
 
   private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
     return wbsNodes.map((tag) => ({

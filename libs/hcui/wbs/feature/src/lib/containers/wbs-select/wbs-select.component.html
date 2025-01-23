@@ -5,6 +5,7 @@
       [wbsTags]="wbsTagsByWbsTreeId().get(wbsTree.id)"
       [selectedTagName]="selectedWbsTagByTreeId().get(wbsTree.id)"
       [noWbsTagsFoundText]="noWbsTagsFoundText"
+      (wbsNodeSelectionChanged)="onWbsNodeSelectionChanged($event)"
     ></mep-wbs-tag-select>
   }
 </div>

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, EventEmitter, inject, input, Output } from '@angular/core';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -14,6 +14,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
+  @Output() wbsNodeSelectionChanged = new EventEmitter<WbsNodeExtended>();
   selectedTagByTreeName = input<Map<string, string>>(new Map());
 
   private hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -47,6 +48,16 @@ export class WbsSelectComponent {
     });
     return selectedWbsTagByTreeId;
   });
+
+  onWbsNodeSelectionChanged($event: WbsNode) {
+    const selectedWbsNode: WbsNodeExtended = {
+      ...$event,
+      treeName: this.wbsTreeList().find((tree) => tree.id === $event.treeId).name,
+      color: '',
+      isSelected: false,
+    };
+    this.wbsNodeSelectionChanged.emit(selectedWbsNode);
+  }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + wbsTreeName);
