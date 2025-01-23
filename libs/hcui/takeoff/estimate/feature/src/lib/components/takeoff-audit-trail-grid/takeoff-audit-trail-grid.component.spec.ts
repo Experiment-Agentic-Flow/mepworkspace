@@ -681,7 +681,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
             return signal(testCase.isMultipleDuplicateInAuditTrailEnable);
           }
-          if(arg === 'TruEst_DEV_Typicals'){
+          if (arg === 'TruEst_DEV_Typicals') {
             return signal(testCase.isTypicalsEnabled);
           }
           return signal(true);
@@ -705,10 +705,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            getSelectedRowsData: jest.fn().mockReturnValue([
+              { id: '1', quantity: 10 },
+              { id: '2', quantity: 20 },
+            ]),
+          },
+        };
+        fixture.detectChanges();
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '2', quantity: 20 }] });
+        const selectedRowsData = component.mepGrid.dxGrid.instance.getSelectedRowsData();
+
         expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
         expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
         expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
         expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('onClick');
+        expect(selectedRowsData.length).toBe(2);
+        expect(selectedRowsData[0]).toEqual({ id: '1', quantity: 10 });
+        expect(selectedRowsData[1]).toEqual({ id: '2', quantity: 20 });
       });
     });
 
@@ -720,7 +737,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         if (arg === 'TruEst_MultipleDuplicateAuditTrail') {
           return signal(false);
         }
-        if(arg === 'TruEst_DEV_Typicals'){
+        if (arg === 'TruEst_DEV_Typicals') {
           return signal(false);
         }
         return signal(true);
@@ -1301,7 +1318,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         singleRow: false,
         singleRowTypical: true,
         truEst_MultipleDuplicateAuditTrail: false,
-      }
+      },
     ].forEach((testcase) => {
       it('should be enable or disable according to selection and TruEst_MultipleDuplicateAuditTrail', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
@@ -3400,12 +3417,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should enable editAssemblyOrTypical if grid row selected, is typical, hasGraphicalTakeoff is true and isTypicalsGraphicalTakeoff enabled', () => {
-    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-      if (arg === 'TruEst_DEV_Typicals') {
-        return signal(true);
-      }
-      return signal(false);
-    });
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === 'TruEst_DEV_Typicals') {
+          return signal(true);
+        }
+        return signal(false);
+      });
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === 'TruEst_DEV_TypicalsGraphicalTakeoff') {
           return signal(true);
