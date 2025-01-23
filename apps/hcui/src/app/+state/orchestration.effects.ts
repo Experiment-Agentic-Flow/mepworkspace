@@ -145,6 +145,24 @@ export class OrchestrationEffects {
     )
   );
 
+  deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsSuccess),
+      map(() => {
+        return TypicalsActions.editTypicalSuccess({ response: true });
+      })
+    )
+  )
+
+  deleteTypicalLinkedAnnotationError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsError),
+      map(() => {
+        return TypicalsActions.typicalError();
+      })
+    )
+  )
+
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });

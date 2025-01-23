@@ -40,10 +40,6 @@ export abstract class AnnotationsApi {
 
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
-  readonly isAnnotationGroupsDeleted$: Observable<boolean>;
-  
-  readonly isAnnotationGroupsError$: Observable<boolean>;
-
   /**
    * Emits the current adder or elevation value.
    */

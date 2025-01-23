@@ -32,16 +32,6 @@ export class AnnotationsApiService implements AnnotationsApi {
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
     map((action) => action.annotationGroup)
   );   
-  
-  readonly isAnnotationGroupsDeleted$ = this.actions$.pipe(
-    ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsSuccess),
-    map(() => true)
-  );
-
-  readonly isAnnotationGroupsError$ = this.actions$.pipe(
-    ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsError),
-    map(() => true)
-  );
 
   constructor(
     private actions$: Actions,

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import * as TypicalsActions from './typicals.actions';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, filter, map, switchMap } from 'rxjs/operators';
-import { merge, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -14,8 +14,7 @@ export class TypicalsEffects {
     private actions$: Actions<TypicalsActions.TypicalsActionsUnion>,
     private typicalsService: TypicalsService,
     private translocoService: TranslocoService,
-    private toastService: MepToastService,
-    private annotationsApi: AnnotationsApi
+    private toastService: MepToastService
   ) {}
 
   createTypical$ = createEffect(() =>
@@ -84,32 +83,6 @@ export class TypicalsEffects {
             return of(TypicalsActions.typicalError());
           })
         );
-      })
-    )
-  );
-
-  deleteTypicalLinkedAnnotation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TypicalsActions.deleteTypicalLinkedAnnotation),
-      switchMap(() => {
-        return merge(
-          this.annotationsApi.isAnnotationGroupsDeleted$.pipe(
-            filter((isDeleted) => isDeleted),
-            map(() => {
-              return TypicalsActions.editTypicalSuccess({ response: true });
-            })
-          ),
-          this.annotationsApi.isAnnotationGroupsError$.pipe(
-            filter((isError) => isError),
-            map(() => {
-              return TypicalsActions.typicalError();
-            })
-          )
-        );
-      }),
-      catchError((error) => {
-        console.error(error.message);
-        return of(TypicalsActions.typicalError());
       })
     )
   );

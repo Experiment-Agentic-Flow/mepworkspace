@@ -2,15 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsEffects } from './typicals.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { cold, hot } from 'jasmine-marbles';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { MockService } from 'ng-mocks';
 
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
@@ -33,11 +31,6 @@ describe('TypicalsEffects', () => {
     error() {},
   };
 
-  let annotationsApiStub = MockService(AnnotationsApi, {
-    isAnnotationGroupsDeleted$: new BehaviorSubject<boolean>(false),
-    isAnnotationGroupsError$: new BehaviorSubject<boolean>(false)
-  });
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -54,7 +47,6 @@ describe('TypicalsEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
         { provide: MepToastService, useValue: toastServiceStub },
-        { provide: AnnotationsApi, useFactory: () => annotationsApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -237,53 +229,6 @@ describe('TypicalsEffects', () => {
       effects = TestBed.inject(TypicalsEffects);
 
       expect(effects.editTypical$).toBeObservable(expected);
-    });
-  });
-
-  describe('deleteTypicalLinkedAnnotation$', () => {
-    it('should dispatch editTypicalSuccess when annotation groups are deleted', () => {
-      const isAnnotationGroupsDeleted$ = annotationsApiStub.isAnnotationGroupsDeleted$ as BehaviorSubject<boolean>;
-      const isAnnotationGroupsError$ = annotationsApiStub.isAnnotationGroupsError$ as BehaviorSubject<boolean>;
-      isAnnotationGroupsDeleted$.next(true);
-      isAnnotationGroupsError$.next(false);
-
-      const action = TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete: ['id1', 'id2'] });
-      const expected = TypicalsActions.editTypicalSuccess({ response: true });
-
-      actions$ = hot('-a-', { a: action });
-      const expected$ = cold('-b-', { b: expected });
-
-      expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected$);
-    });
-
-    it('should dispatch typicalError when there is an error deleting annotation groups', () => {
-      const isAnnotationGroupsDeleted$ = annotationsApiStub.isAnnotationGroupsDeleted$ as BehaviorSubject<boolean>;
-      const isAnnotationGroupsError$ = annotationsApiStub.isAnnotationGroupsError$ as BehaviorSubject<boolean>;
-      isAnnotationGroupsDeleted$.next(false);
-      isAnnotationGroupsError$.next(true);
-
-      const action = TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete: ['id1', 'id2'] });
-      const expected = TypicalsActions.typicalError();
-
-      actions$ = hot('-a-', { a: action });
-      const expected$ = cold('-b-', { b: expected });
-
-      expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected$);
-    });
-
-    it('should dispatch typicalError when there is a catchError', () => {
-      const isAnnotationGroupsDeleted$ = annotationsApiStub.isAnnotationGroupsDeleted$ as BehaviorSubject<boolean>;
-      const isAnnotationGroupsError$ = annotationsApiStub.isAnnotationGroupsError$ as BehaviorSubject<boolean>;
-      isAnnotationGroupsDeleted$.error(new Error('Test error'));
-      isAnnotationGroupsError$.next(false);
-
-      const action = TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete: ['id1', 'id2'] });
-      const expected = TypicalsActions.typicalError();
-
-      actions$ = hot('-a-', { a: action });
-      const expected$ = cold('-(b|)', { b: expected });
-
-      expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected$);
     });
   });
 
