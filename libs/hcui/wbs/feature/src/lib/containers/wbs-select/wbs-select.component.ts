@@ -37,7 +37,9 @@ export class WbsSelectComponent {
   }
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    const wbsTags = this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
+    const wbsTags = this.wbsNodes
+      .filter((node) => node.treeId === wbsTreeId);
+    
     return wbsTags;
   }
 }

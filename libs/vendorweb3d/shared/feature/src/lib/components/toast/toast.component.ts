@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { LinkMessage, ToastConfig } from '@hcworkspace/vendorweb3d/shared/model';
+import { LinkMessage, ToastConfig, ToastMode } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-toast',
@@ -12,6 +12,7 @@ export class ToastComponent implements OnInit {
   @Output() reviewHistory: EventEmitter<void> = new EventEmitter<void>();
   @Output() showToastNotificationChange: EventEmitter<boolean> = new EventEmitter<boolean>();
   toastLinkMessage = LinkMessage;
+  toastMode = ToastMode;
 
   ngOnInit(): void {
     setTimeout(() => {
