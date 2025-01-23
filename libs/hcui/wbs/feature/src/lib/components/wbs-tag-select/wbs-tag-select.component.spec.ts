@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
 
 describe('WbsTagSelectComponent', () => {
@@ -40,7 +40,9 @@ describe('WbsTagSelectComponent', () => {
           },
         }),
       ],
-      providers: [{ provide: HcuiWbsApi, useValue: wbsApi }],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
+        { provide: HcuiWbsApi, useValue: wbsApi }],
     }).compileComponents();
 
     component = undefined;
