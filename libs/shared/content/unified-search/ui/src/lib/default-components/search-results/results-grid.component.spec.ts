@@ -95,10 +95,6 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.height).toEqual('100%');
     });
 
-    it('should display a message when there are no results to be displayed', () => {
-      expect(grid.gridOptions.noDataText).toBeDefined();
-    });
-
     it('should display row highlighting when hovered over', () => {
       expect(grid.gridOptions.hoverStateEnabled).toBeTruthy();
     });
@@ -326,7 +322,7 @@ describe('ResultsGridComponent', () => {
   describe('onContentReady', () => {
     it('should emit component busy false when grid content is ready', () => {
       component.showBeginYourSearchImage = false;
-      const spy = jest.spyOn(component.componentBusy, 'emit');
+      const spy = jest.spyOn(component.componentBusyChange, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onContentReady({} as any);
@@ -409,11 +405,11 @@ describe('ResultsGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
-      jest.spyOn(component.componentBusy, 'emit');
+      jest.spyOn(component.componentBusyChange, 'emit');
 
       component.setSearchResults(['1', '2']);
 
-      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+      expect(component.componentBusyChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should emit component is busy when totalCount greater than zero', () => {
@@ -421,11 +417,11 @@ describe('ResultsGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
-      jest.spyOn(component.componentBusy, 'emit');
+      jest.spyOn(component.componentBusyChange, 'emit');
 
       component.setSearchResults(['1', '2']);
 
-      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+      expect(component.componentBusyChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should reset page index to zero when page number is 1 and grid page index is greater than one', () => {
@@ -439,26 +435,62 @@ describe('ResultsGridComponent', () => {
       expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
     });
 
-    it('should not reload grid if results empty and total count is greater than zero', () => {
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      jest.spyOn(gridDataSource, 'reload');
+    it('should display a message that no results were found when the results are empty', () =>{
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: () => {},
+          },
+        },
+      } as any;
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'option');
 
-      component.setPagedSearchResults([], 1, 20);
+      component.setSearchResults([]);
 
-      expect(gridDataSource.reload).not.toHaveBeenCalled();
-    });
-
-    it('should not reload grid if results not empty and total count is zero', () => {
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      jest.spyOn(gridDataSource, 'reload');
-
-      component.setPagedSearchResults(['1'], 1, 0);
-
-      expect(gridDataSource.reload).not.toHaveBeenCalled();
-    });
+      expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith('noDataText', 'contentSearch.defaultComponents.searchResults.noResultsText');
+    })
   });
+
+  describe('Clear Search Results', () => {
+    beforeEach(() => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            option: () => {},
+          },
+        },
+      } as any;
+    })
+    it('should not display a message that no results were found when results are cleared', () => {
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'option');
+
+      component.clearSearchResults();
+
+      expect(component.resultsGrid.dxGrid.instance.option).toHaveBeenCalledWith('noDataText', '');
+    });
+
+    it('should clear the current page index', () => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
+
+      component.clearSearchResults();
+
+      expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
+    });
+
+    it('should update the grid to show as empty', fakeAsync(() => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      component.setSearchResults([ { id: '1' }]); // load some data
+      tick(100);
+
+      component.clearSearchResults();
+
+      expect(gridDataSource.items()).toEqual([]);
+    }));
+  })
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {

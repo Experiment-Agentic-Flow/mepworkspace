@@ -27,6 +27,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
@@ -43,7 +44,8 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  resetConvertDrawings,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
@@ -357,15 +359,39 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('resetConvertDrawings', () => {
-    it('should dispatch reset convert drawings action', () => {
+  describe('resetTotalDrawingsToConvert', () => {
+    it('should dispatch reset total drawings to convert action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.resetConvertDrawings();
+      subject.resetTotalDrawingsToConvert();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(resetConvertDrawings());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetTotalDrawingsToConvert());
+    });
+  });
+
+  describe('resetDrawingsConverted', () => {
+    it('should dispatch reset drawings converted action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.resetDrawingsConverted();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
+    });
+  });
+
+  describe('dismissFailedConversionSummary', () => {
+    it('should dispatch dismiss failed conversion summary action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.dismissFailedConversionSummary();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(dismissFailedConversionSummary());
     });
   });
 
@@ -382,6 +408,7 @@ describe('DrawingsFacade', () => {
       const result = subject.uploadDrawings(files, 'estimate-id');
 
       expect(result).toBe(promise);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(resetDrawingsConverted());
       expect(mockStore.dispatch).toHaveBeenCalledWith(convertDrawings({ totalDrawingsToConvert: 1 }));
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, jasmine.anything());
     });

@@ -119,7 +119,7 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileExtractionInProgress();
               case ImportItemsStatus.collectionExtractionInProgress:
                 return ImportItemsActions.collectionExtractionInProgress({
-                  estimatedTimeRemaining: importStatus.estimatedTimeRemaining,
+                  estimatedTimeRemaining: importStatus?.estimatedTimeRemaining,
                 });
               case ImportItemsStatus.collectionExtracted:
                 return ImportItemsActions.collectionExtracted();
@@ -128,7 +128,9 @@ export class ImportItemsEffects {
               case ImportItemsStatus.fileExtractionFailed:
                 return ImportItemsActions.fileExtractionFailed();
               case ImportItemsStatus.dataStagingInProgress:
-                return ImportItemsActions.dataStagingInProgress();
+                return ImportItemsActions.dataStagingInProgress({
+                  estimatedTimeRemaining: importStatus?.estimatedTimeRemaining,
+                });
               case ImportItemsStatus.dataStagingFailed:
                 return ImportItemsActions.dataStagingFailed();
               case ImportItemsStatus.dataStaged:
@@ -284,8 +286,8 @@ export class ImportItemsEffects {
       const blobClient = new BlockBlobClient(uploadUrl);
       blobClient
         .uploadData(file, {
-          maxSingleShotSize: 10 * 1024 * 1024, // 10MB
-          blockSize: 4 * 1024 * 1024, // 4MB
+          maxSingleShotSize: 2 * 1024 * 1024, // 2MB
+          blockSize: 2 * 1024 * 1024, // 2MB
           onProgress: (progress) => {
             observer.next({
               loadedBytes: progress.loadedBytes,

@@ -1,9 +1,9 @@
 import { Store } from '@ngrx/store';
-import { ModelsService } from './models.service';
+import { getPropertiesForAdditionalPSet, ModelsService } from './models.service';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, AddModelDetails, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, ReferenceObjectPsetProperties, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 
@@ -201,5 +201,60 @@ describe('ModelsService', () => {
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel/3DModel`);
       expect(request.request.method).toEqual('PATCH');
     });
+  });
+});
+
+describe(getPropertiesForAdditionalPSet.name, () => {
+  const mapFn = (name: string, setName: string): PropertyInfo => {
+    return {
+      id: `${name},${setName}`,
+      name,
+      setName,
+      type: 'string'
+    }
+  };
+
+  it('should return the expected properties when reference object is passed as setname', () => {
+    const setName = AdditionalPsets.ReferenceObject;
+    const expectedValue: PropertyInfo[] = [
+      ReferenceObjectPsetProperties.FileFormat,
+      ReferenceObjectPsetProperties.CommonType,
+      ReferenceObjectPsetProperties.GuidIFC,
+      ReferenceObjectPsetProperties.GuidMS
+    ].map(name => mapFn(name, setName));
+
+    const result = getPropertiesForAdditionalPSet(setName);
+
+    expect(result).toEqual(expectedValue);
+  });
+
+  it('should return the expected properties when Product is passed as setname', () => {
+    const setName = AdditionalPsets.Product;
+    const expectedValue: PropertyInfo[] = [
+      ProductPsetProperties.ProductName,
+      ProductPsetProperties.ProductDescription,
+      ProductPsetProperties.ProductObjectType,
+      ProductPsetProperties.OwningUser,
+      ProductPsetProperties.CreationDate,
+      ProductPsetProperties.LastModifiedDate,
+      ProductPsetProperties.ChangeAction,
+      ProductPsetProperties.State,
+      ProductPsetProperties.Application
+    ].map(name => mapFn(name, setName));
+
+    const result = getPropertiesForAdditionalPSet(setName);
+
+    expect(result).toEqual(expectedValue);
+  });
+
+  it('should return the expected properties when PresentationLayer is passed as setname', () => {
+    const setName = AdditionalPsets.PresentationLayers;
+    const expectedValue: PropertyInfo[] = [
+      PresentationLayersPsetProperties.Layer
+    ].map(name => mapFn(name, setName));
+
+    const result = getPropertiesForAdditionalPSet(setName);
+
+    expect(result).toEqual(expectedValue);
   });
 });
