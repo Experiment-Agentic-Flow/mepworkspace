@@ -7,7 +7,7 @@
 
 <div class="purchase-list-container" #purchaseListContainer [ngClass]="displaySearchInput ? 'regular' : 'narrower'">
   <ng-container *ngIf="purchaseLists?.length && !showSpinner">
-    <h4 class="list-title">Purchase lists</h4>
+    <h4 class="list-title">Purchase Lists</h4>
     <mep-purchase-list-item *ngFor="let list of purchaseLists"
                             [item]="list"
                             [type]="PurchaseListItemType.Purchase"
