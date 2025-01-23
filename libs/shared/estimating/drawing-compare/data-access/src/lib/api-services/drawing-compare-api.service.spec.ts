@@ -10,12 +10,8 @@ describe('DrawingCompareApiService', () => {
 
   beforeEach(() => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      showNewVersionOverlay$: of(false),
-      toggleNewVersionOverlay: jest.fn(),
       setDrawingCompareMode: jest.fn(),
     });
-
-    jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
     TestBed.configureTestingModule({
       providers: [
@@ -30,17 +26,6 @@ describe('DrawingCompareApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('showNewVersionOverlay$', () => {
-    it('should represent toggle state for new version overlay', () => {
-      drawingCompareFacade.showNewVersionOverlay$ = of(true);
-      const subject = TestBed.inject(DrawingCompareApiService);
-      let toggle: boolean = false;
-      subject.showNewVersionOverlay$.subscribe((value) => (toggle = value));
-
-      expect(toggle).toEqual(true);
-    });
-  });
-
   describe('drawingCompareMode$', () => {
     it('should return drawing compare mode', () => {
       drawingCompareFacade.drawingCompareMode$ = of(true);
@@ -49,15 +34,6 @@ describe('DrawingCompareApiService', () => {
       subject.drawingCompareMode$.subscribe((value) => (toggle = value));
 
       expect(toggle).toEqual(true);
-    });
-  });
-
-  describe('toggleNewVersionOverlay', () => {
-    it('should call drawing compare facade to toggle the new version drawing overlay', () => {
-      const subject = TestBed.inject(DrawingCompareApiService);
-      subject.toggleNewVersionOverlay(true);
-
-      expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(true);
     });
   });
 

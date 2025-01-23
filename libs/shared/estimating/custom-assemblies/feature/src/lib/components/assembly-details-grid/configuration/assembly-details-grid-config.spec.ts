@@ -2,9 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './assembly-details-grid-config';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { signal } from '@angular/core';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridConfig', () => {
+let regionService: RegionService;
+let applicationSettingsApi: ApplicationSettingsApi;
+
   beforeEach(() => {
+     regionService = MockService(RegionService);
+     applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
+    });
+
     const assemblyDetailsGridColumnDefinitionStub = MockService(AssemblyDetailsGridColumnDefinition, {
       itemDescription: {
         dataField: 'itemDescription',
@@ -39,19 +51,26 @@ describe('AssemblyDetailsGridConfig', () => {
       finish: {
         dataField: 'finish',
       },
-    })
-
+      totalPrice: {
+        dataField: 'price',
+      },
+      totalLabor: {
+        dataField: 'labor',
+      }
+    });
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         AssemblyDetailsGridConfig,
         { provide: AssemblyDetailsGridColumnDefinition, useFactory: () => assemblyDetailsGridColumnDefinitionStub },
+        { provide: RegionService, useValue: regionService },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
       ],
     });
   });
 
   it('should provide the right columns to the grid', () => {
-    const dataFields = ['itemDescription', 'size', 'base', 'quantity', 'frequency', 'catalogNumber', 'manufacturerName', 'installationType', 'color', 'material', 'finish'];
+    const dataFields = ['itemDescription', 'size', 'base', 'quantity', 'frequency', 'catalogNumber', 'manufacturerName', 'installationType', 'color', 'material', 'finish','price', 'labor'];
     const config = TestBed.inject(AssemblyDetailsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -68,4 +87,19 @@ describe('AssemblyDetailsGridConfig', () => {
       expect(gridOptions).toEqual(gridConfig.options);
     });
   });
-});
+
+  [
+    { region: "UK", expected: '£' },
+    { region: "US", expected: '$' },
+    { region: 'CA', expected: '$' },
+  ].forEach((testCase) => {
+  it('should set currency symbol for gridOptions', () => {
+
+    jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
+    jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+    const gridConfig = TestBed.inject(AssemblyDetailsGridConfig);
+    expect(regionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+    expect(gridConfig.getGridOptions().currencySymbol).toEqual(testCase.expected);
+  });
+})});

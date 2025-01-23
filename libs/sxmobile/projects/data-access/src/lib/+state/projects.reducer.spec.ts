@@ -1,4 +1,4 @@
-import { initialState, mapFacets, notSpecified, projectsReducer, SxmobileProjectsState } from './projects.reducer';
+import { initialState, mapFacets, projectsReducer, SxmobileProjectsState } from './projects.reducer';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
@@ -33,7 +33,6 @@ describe('Projects Reducer', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -41,7 +40,6 @@ describe('Projects Reducer', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -659,76 +657,50 @@ describe('Projects Reducer', () => {
     it('should map facets and add id and active properties', () => {
       const result = mapFacets(MOCK_FACETS.commodity, false);
       const expected = [
-        { name: 'Not specified', value: null, active: false, id: 0 },
         {
           name: 'Nipples, Bull Plugs, Refinery Plugs',
           value: '111111',
           count: 22,
+          id: 0,
+          active: false,
+        },
+        {
+          name: 'Valves',
+          value: '222222',
+          count: 333,
           id: 1,
           active: false,
         },
-        { name: 'Valves', value: '222222', count: 333, id: 2, active: false },
         {
           name: 'Pipe & Tube Fittings',
           value: '111111',
           count: 444,
-          id: 3,
+          id: 2,
           active: false,
         },
         {
           name: 'Pipe & Tubing',
           value: '111111',
           count: 11,
-          id: 4,
+          id: 3,
           active: false,
         },
         {
           name: 'Drainage Specialties',
           value: '111111',
           count: 4,
-          id: 5,
+          id: 4,
           active: false,
         },
         {
           name: 'Fasteners & Hardware',
           value: '333333',
           count: 10,
-          id: 6,
+          id: 5,
           active: false,
         },
       ];
-
       expect(result).toEqual(expected);
-    });
-
-    it('should filter out facets without a name', () => {
-      const emptyNameFacet = {
-        name: null,
-        value: 'Zinc Electroplated Steel 1',
-        count: 1,
-      };
-      const facets = [
-        {
-          ...notSpecified,
-          id: 0,
-        },
-        MOCK_FACETS.material[0],
-        emptyNameFacet,
-      ];
-      const expected = [
-        { name: 'Not specified', value: null, active: false, id: 0 },
-        {
-          name: 'Zinc Electroplated Steel',
-          value: 'Zinc Electroplated Steel',
-          count: 1,
-          id: 1,
-          active: false,
-        },
-      ];
-      const result = mapFacets(facets, false);
-
-      expect(result).toEqual(expected);
-      expect(result.length).toBe(2);
     });
   });
 

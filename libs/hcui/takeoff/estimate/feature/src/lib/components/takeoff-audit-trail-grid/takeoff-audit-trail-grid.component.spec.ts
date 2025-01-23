@@ -907,8 +907,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
 
@@ -1154,6 +1154,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
     });
   });
+
 
   describe('delete audit trail item button', () => {
     [
@@ -3140,7 +3141,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
+        estimateLineItemIdList: [selectedRowData.id],
         annotationGroupIdList: [selectedRowData.annotationGroupId],
         estimateId: selectedRowData.estimateId,
       };
@@ -3180,8 +3181,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
@@ -3224,8 +3225,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.deleteSelectedRows();
 
       const expectedDeleteItem = {
-        estimateLineItemId: selectedRowData.id,
-        annotationGroupIdList: null,
+        estimateLineItemIdList: [selectedRowData.id],
+        annotationGroupIdList: [],
         estimateId: selectedRowData.estimateId,
       };
 
