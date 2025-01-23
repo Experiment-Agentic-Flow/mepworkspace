@@ -13,10 +13,11 @@ import { EMPTY } from 'rxjs';
 import { LinkedViewService } from './linked-view.service';
 
 describe('LinkedViewService', () => {
+  let toolSignal = signal<CanvasTool>(undefined);
   let canvasManager: CanvasManager;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
     setCanvasTool: jest.fn(),
-    canvasTool: signal<CanvasTool>(undefined),
+    canvasTool: toolSignal,
     canvasTool$: EMPTY,
   });
 
@@ -62,7 +63,23 @@ describe('LinkedViewService', () => {
       expect(service.setCurrentStep).toHaveBeenCalled();
     });
 
-    
+    describe('canvas tool change', () => {
+      it('should reset temporary links if the canvas tool is not linkedView', () => {
+        toolSignal.set(<any>{ name: AnnotationGroupType.polygon });
+        const service = TestBed.inject(LinkedViewService);
+        service.temporaryLinks = <any>[
+          { linkedViewAnnotationGroup: { id: '1234', drawingId: 'draw_1' }, viewPort: { a: 123 } },
+          { linkedViewAnnotationGroup: { id: '78910', drawingId: 'draw_2' }, viewPort: { a: 567 } },
+        ];
+
+        expect(service.temporaryLinks.length).toEqual(2);
+
+        toolSignal.set(<any>{ name: AnnotationGroupType.polygon });
+        TestBed.flushEffects();
+
+        expect(service.temporaryLinks.length).toEqual(0);
+      });
+    });
 
     it('should pause the linkView tool if the current step after adding is firstLinkAdded', () => {
       const tool = {
