@@ -1,4 +1,4 @@
-import { DataType } from '@mescius/wijmo';
+import { DataType } from './datatype';
 import { FieldUtils } from './field-utils';
 import { SortCompareMode } from './sortinfo';
 import { ColumnInfo } from './columninfo';

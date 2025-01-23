@@ -4,7 +4,6 @@ import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
 import { DataEntryLogic } from "./data-entry-logic";
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
 
-//import { DataType } from '@mescius/wijmo';
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 //import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
