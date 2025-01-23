@@ -319,22 +319,22 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch [Annotations] Delete Annotation Groups By Ids on [Typicals] Delete Typical Linked Annotations', () => {
-    const annotationGroupIdsToDelete = ['id1', 'id2'];
-    actions$ = hot('-a-', { a: TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete }) });
+  it('should dispatch [Annotations] Delete Annotation Groups By Ids from Typical on [Typicals] Delete Typical Linked Annotations', () => {
+    const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
+    actions$ = hot('-a-', { a: TypicalsActions.deleteTypicalLinkedAnnotation({ deletedLineItemIdsWithLinkedAnnotations }) });
 
     const expected = cold('-b-', {
-      b: AnnotationsActions.deleteAnnotationGroupsByItemIds(annotationGroupIdsToDelete),
+      b: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations),
     });
 
     const effects = TestBed.inject(OrchestrationEffects);
     expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected);
   });
 
-  it('should dispatch [Typicals] Edit Typical Success on [Annotations] Delete Annotation Groups By Item ids Success', () => {
-    const annotationGroupIdsToDelete = ['id1', 'id2'];
+  it('should dispatch [Typicals] Edit Typical Success on [Annotations] Delete Annotation Groups By Item ids Success from Typical', () => {
+    const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
     actions$ = hot('-a-', { 
-      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsSuccess(annotationGroupIdsToDelete)
+      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(deletedLineItemIdsWithLinkedAnnotations)
     });
   
     const expected = cold('-b-', {
@@ -345,9 +345,9 @@ describe('Orchestration effects', () => {
     expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
   });
   
-  it('should dispatch [Typicals] Edit Typical Error on [Annotations] Delete Annotation Groups By Item ids Error', () => {
+  it('should dispatch [Typicals] Edit Typical Error on [Annotations] Delete Annotation Groups By Item ids Error from Typical', () => {
     actions$ = hot('-a-', { 
-      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError()
+      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError()
     });
   
     const expected = cold('-b-', {

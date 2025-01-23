@@ -159,10 +159,10 @@ describe('TypicalsEffects', () => {
   });
 
   describe('editTypicals$', () => {
-    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit and annotationGroupIdsToDelete is not valid', () => {
+    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit and deletedLineItemIdsWithLinkedAnnotations is not valid', () => {
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
-      const annotationGroupIdsToDelete = [];
-      actions$ = of(TypicalsActions.editTypical({ typicalData, annotationGroupIdsToDelete }));
+      const deletedLineItemIdsWithLinkedAnnotations = [];
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -177,10 +177,10 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
     });
 
-    it('should call editTypical() method and dispatch deleteTypicalLinkedAnnotation action when service result is Ok and annotationGroupIdsToDelete is valid', () => {
+    it('should call editTypical() method and dispatch deleteTypicalLinkedAnnotation action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
-      const annotationGroupIdsToDelete = ['1', '2', '3'];
-      actions$ = of(TypicalsActions.editTypical({ typicalData, annotationGroupIdsToDelete }));
+      const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -193,7 +193,7 @@ describe('TypicalsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledTimes(2);
       expect(resultData[0]).toEqual(
-        TypicalsActions.deleteTypicalLinkedAnnotation({ annotationGroupIdsToDelete: ['1', '2', '3'] })
+        TypicalsActions.deleteTypicalLinkedAnnotation({ deletedLineItemIdsWithLinkedAnnotations: ['1', '2', '3'] })
       );
     });
 
@@ -216,7 +216,7 @@ describe('TypicalsEffects', () => {
     it('editTypical should return a failure action on error', () => {
       const action = TypicalsActions.editTypical({
         typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' },
-        annotationGroupIdsToDelete: ['1', '2', '3'],
+        deletedLineItemIdsWithLinkedAnnotations: ['1', '2', '3'],
       });
       const error = new Error('Error');
       const outcome = TypicalsActions.typicalError();

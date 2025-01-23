@@ -67,9 +67,9 @@ export class TypicalsEffects {
         return this.typicalsService.editTypical(action.typicalData).pipe(
           map((result) => {
             if (result) {
-              if (action.annotationGroupIdsToDelete.length > 0) {
+              if (action.deletedLineItemIdsWithLinkedAnnotations.length > 0) {
                 return TypicalsActions.deleteTypicalLinkedAnnotation({
-                  annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
+                  deletedLineItemIdsWithLinkedAnnotations: action.deletedLineItemIdsWithLinkedAnnotations,
                 });
               } else {
                 return TypicalsActions.editTypicalSuccess({ response: result });

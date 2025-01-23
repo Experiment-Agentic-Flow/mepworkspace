@@ -140,14 +140,14 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(TypicalsActions.deleteTypicalLinkedAnnotation),
       map((action) => {
-        return AnnotationsActions.deleteAnnotationGroupsByItemIds(action.annotationGroupIdsToDelete);
+        return AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(action.deletedLineItemIdsWithLinkedAnnotations);
       })
     )
   );
 
   deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsSuccess),
+      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
       map(() => {
         return TypicalsActions.editTypicalSuccess({ response: true });
       })
@@ -156,7 +156,7 @@ export class OrchestrationEffects {
 
   deleteTypicalLinkedAnnotationError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsError),
+      ofType(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError),
       map(() => {
         return TypicalsActions.typicalError();
       })
