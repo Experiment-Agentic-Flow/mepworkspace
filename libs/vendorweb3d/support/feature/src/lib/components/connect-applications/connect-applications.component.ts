@@ -1,5 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { ConnectApplicationItem, ConnectItemTypesEnum } from '@hcworkspace/vendorweb3d/support/model';
+import {
+  ConnectApplicationItem,
+  ConnectAppTypesEnum,
+  ConnectItemTypesEnum,
+} from '@hcworkspace/vendorweb3d/support/model';
 import { ConnectApplicationService } from '../../services/connect-applications/connect-applications.service';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -15,8 +19,10 @@ export class ConnectApplicationsComponent implements OnInit {
     revit: 'Autodesk Revit 2024 Compatible',
     fabrication: 'Autodesk Fabrication 2024 Compatible',
   };
+  protected readonly ConnectAppTypesEnum = ConnectAppTypesEnum;
   connectApplications: ConnectApplicationItem[];
-  isExpanded: boolean = false;
+  isFabricationExpanded: boolean = false;
+  isRevitExpanded: boolean = false;
   areApplicationLoading = true;
 
   constructor(private connectApplicationService: ConnectApplicationService) {}
@@ -31,12 +37,27 @@ export class ConnectApplicationsComponent implements OnInit {
       });
   }
 
-  onOpened(): void {
-    this.isExpanded = true;
+  onOpened(id: string): void {
+    switch (id) {
+      case ConnectAppTypesEnum.Fabrication:
+        this.isFabricationExpanded = true;
+        break;
+
+      case ConnectAppTypesEnum.Revit:
+        this.isRevitExpanded = true;
+        break;
+    }
   }
 
-  onClosed(): void {
-    this.isExpanded = false;
+  onClosed(id: string): void {
+    switch (id) {
+      case ConnectAppTypesEnum.Fabrication:
+        this.isFabricationExpanded = false;
+        break;
+      case ConnectAppTypesEnum.Revit:
+        this.isRevitExpanded = false;
+        break;
+    }
   }
 
   onLoadingStateChange(isLoading: boolean): void {

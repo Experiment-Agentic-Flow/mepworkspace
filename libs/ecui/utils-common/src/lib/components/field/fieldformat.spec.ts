@@ -1,4 +1,4 @@
-import { DataType } from './datatype';
+import { DataType } from '@mescius/wijmo';
 import { DisplayCategory } from './displaycategory';
 import { FieldFormat, FieldFormatBooleanMode, FieldFormatMode, FieldFormatShow } from './fieldformat';
 

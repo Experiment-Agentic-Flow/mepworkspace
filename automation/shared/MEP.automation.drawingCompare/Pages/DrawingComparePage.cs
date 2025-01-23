@@ -16,7 +16,7 @@ namespace MEP.automation.drawingCompare.Pages
 
     #region By Locators
 
-    private By _byCanvasDrawingCompareButton = By.Id("canvasDrawingCompare");
+    private By _byCanvasDrawingCompareButton = By.CssSelector("[title='Drawing Compare']"); 
     private By _byCompareDrawingsButton = By.Id("compareDrawingsButtonInfoGraphic");
     private By _byCompareToDrawingList = By.CssSelector("[class=\"dx-row dx-data-row dx-row-lines\"]");
     private By _byCopyAllAnnotationsButton = By.Id("copyAllAnnotationsButton");

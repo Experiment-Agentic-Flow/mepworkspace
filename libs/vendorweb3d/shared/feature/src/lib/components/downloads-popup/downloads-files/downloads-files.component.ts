@@ -6,6 +6,7 @@ import {
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { OptionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-downloads-files',
@@ -46,7 +47,9 @@ export class DownloadsFilesComponent {
     this.productFilesImageLoadStateMap[id] = true;
   }
 
-  clearProductFilesImageLoadStateMap(): void {
-    this.productFilesImageLoadStateMap = {};
+  clearProductFilesImageLoadStateMap(event: OptionChangedEvent): void {
+    if (event.fullName === 'paging.pageIndex') {
+      this.productFilesImageLoadStateMap = {};
+    }
   }
 }

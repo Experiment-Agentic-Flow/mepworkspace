@@ -80,7 +80,7 @@
           <mep-downloads-popup-actions
             class="actions"
             [downloadsPopupContentType]="currentContentType"
-            [downloading]="downloading$ | async"
+            [downloading]="downloading"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"

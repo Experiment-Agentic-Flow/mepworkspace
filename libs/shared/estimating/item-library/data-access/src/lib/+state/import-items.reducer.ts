@@ -131,6 +131,14 @@ const reducer = createReducer(
       },
     };
   }),
+  on(ImportItemsActions.collectionExtractionInProgress, (state, action) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.collectionExtractionInProgress,
+      estimatedTimeRemaining: action.estimatedTimeRemaining,
+    },
+  })),
   on(ImportItemsActions.collectionExtracted, (state) => ({
     ...state,
     selectedFile: {
@@ -153,12 +161,15 @@ const reducer = createReducer(
       hasError: true,
     },
   })),
-  on(ImportItemsActions.dataStagingInProgress, (state) => ({
+  on(ImportItemsActions.dataStagingInProgress, (state, action) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: state.selectedFile.progressValue + 2,
+      progressValue: action.estimatedTimeRemaining
+        ? state.selectedFile.progressValue
+        : state.selectedFile.progressValue + 2,
       importStatus: ImportItemsStatus.dataStagingInProgress,
+      estimatedTimeRemaining: action.estimatedTimeRemaining,
     },
   })),
   on(ImportItemsActions.dataStagingFailed, (state) => ({
@@ -186,14 +197,14 @@ const reducer = createReducer(
   })),
   on(ImportItemsActions.confirmingImportFailed, ImportItemsActions.confirmImportFailed, (state) => ({
     ...state,
-    selectedFile: undefined
+    selectedFile: undefined,
   })),
   on(ImportItemsActions.importCompletedSuccess, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       importStatus: ImportItemsStatus.importSuccess,
-    }
+    },
   })),
   on(ImportItemsActions.dataAlreadyExtracted, (state) => ({
     ...state,
@@ -207,8 +218,8 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      importStatus: ImportItemsStatus.importCancelling
-    }
+      importStatus: ImportItemsStatus.importCancelling,
+    },
   }))
 );
 

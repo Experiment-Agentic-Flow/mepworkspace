@@ -205,11 +205,11 @@ describe('WindowDrawingFacade', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.startDeleteTakeoff('estimateLineItemId', ['annotationGroupId'], 'estimateId');
+    facade.startDeleteTakeoff(['estimateLineItemId'], ['annotationGroupId'], 'estimateId');
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.startDeleteTakeoff({
-        estimateLineItemId: 'estimateLineItemId',
+        estimateLineItemIdList: ['estimateLineItemId'],
         annotationGroupIdList: ['annotationGroupId'],
         estimateId: 'estimateId',
       })
