@@ -199,7 +199,8 @@
     "isometricMultiPageWarningToast": "Vous ne pouvez pas continuer l'exécution sur un dessin à l'échelle isométrique. Veuillez sélectionner un autre dessin.",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet",
     "noDrawing": "Aucun dessin",
-    "multipleValues": "< Valeurs multiples >"  
+    "notFoundText": "Aucun article trouvé",
+    "multipleValues": "< Valeurs multiples >"
   },
   "linkEstimate": {
     "messageLeft": "In order to add files to the ",

@@ -53,9 +53,12 @@ export class WbsSelectComponent {
   }
 
   private getWbsTagsByWbsTreeId(wbsTreeId: string): WbsNode[] {
-    return this.wbsNodes.filter((node) => node.treeId === wbsTreeId);
+    const wbsTags = this.wbsNodes
+      .filter((node) => node.treeId === wbsTreeId);
+    
+    return wbsTags;
   }
-
+  
   private lowercaseFirstLetter(name: string): string {
     return name ? name.charAt(0).toLowerCase() + name.slice(1) : name;
   }
