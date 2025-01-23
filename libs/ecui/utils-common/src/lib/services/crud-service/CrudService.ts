@@ -4,6 +4,7 @@ import { catchError } from 'rxjs/operators';
 
 // Base class for all CRUD services (which can be used in persist layer) based on oldtwine's
 // Or you can use them w/o persist!
+
 export class CrudService {
   // serviceUri: Value like "http://localhost:49792" to be injected from config svc, for given type (and its related ones like item to library)
   // area: E.g. libraries. Must match of controller's
