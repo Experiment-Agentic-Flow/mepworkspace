@@ -708,7 +708,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
         expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
         expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
-        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
+        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('onClick');
       });
     });
 
@@ -1352,7 +1352,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           }
           return signal(true);
         });
-        
+
         initComponent();
 
         const translateService = TestBed.inject(TranslocoService);
