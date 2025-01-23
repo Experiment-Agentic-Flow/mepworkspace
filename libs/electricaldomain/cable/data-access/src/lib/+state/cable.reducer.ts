@@ -3,7 +3,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
 import { ButtonStatus, Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { GroupingActions } from './cable.actions';
+import { ConnectionActions, DetailsActions, GroupingActions } from './cable.actions';
 
 export const CABLE_FEATURE_KEY = 'cable';
 
@@ -26,7 +26,6 @@ export interface CablePartialState {
 export const initialCableState: CableState = {
   // set initial required properties
   loaded: false,
-  // isApplyEnabled: false,
   validationErrors: {
     Details: {},
     Connection: {},
@@ -44,7 +43,6 @@ const reducer = createReducer(
       ...state,
       loaded: false,
       error: null,
-      isApplyEnabled: false
      })
   ),
   on(CableActions.getCableOptionsSuccess, (state, { projectId, cableId, cable }) => ({
@@ -52,7 +50,11 @@ const reducer = createReducer(
     projectId: projectId,
     cableId: cableId,
     loaded: true,
-    // isApplyEnabled: true,
+    validationErrors: {
+      Details: {},
+      Connection: {},
+      Grouping: {}
+    },
     cableEntity: cable,
     calculatedValues: {
       ...state.calculatedValues,
@@ -66,24 +68,22 @@ const reducer = createReducer(
     ...state,
     error,
     loaded: true,
-    // isApplyEnabled: false,
   })),
 
   on(CableActions.updateCableOptions, (state) => ({
     ...state, 
     loaded: false, 
     error: null, 
-    validationErrors: {
-      Details: {},
-      Connection: {},
-      Grouping: {}
-    },
   })),
   on(CableActions.updateCableOptionsSuccess, (state, { cable }) => ({
     ...state,
     loaded: true,
     cableEntity: cable,
-    // isApplyEnabled: true,
+    validationErrors: {
+      Details: {},
+      Connection: {},
+      Grouping: {}
+    },
     calculatedValues: {
       ...state.calculatedValues,
       calculatedCd: cable.options?.inGroundProperties?.calculatedCd,
@@ -96,16 +96,15 @@ const reducer = createReducer(
     ...state,
     error,
     loaded: true,
-    // isApplyEnabled: false,
   })),
 
   on(CableActions.applyCableChanges, (state) => ({
     ...state,
     loaded: false,
     error: null,
-    // isApplyEnabled: false,
     isApplying: true,
   })),
+  // todo: no cable loaded?
   on(CableActions.applyCableChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
@@ -118,7 +117,6 @@ const reducer = createReducer(
     ...state,
     error: error,
     loaded: true,
-    // isApplyEnabled: false,
     isApplying: false,
   })),
 
@@ -762,12 +760,56 @@ const reducer = createReducer(
       },
     },
   })),
-  // on(CableActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
+
   on(CableActions.setApplyingStatus, (state, { isApplying }) => ({ ...state, isApplying: isApplying })),
 
 // =======================================================================================================================================
 
-on(GroupingActions.groupingInvalid, (state: CableState, { validationGroup, controlName }) => ({
+on(DetailsActions.detailsInvalid, (state: CableState, { validationGroup, controlName }) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['Details']: {
+      ...state.validationErrors['Details'],
+      [`${validationGroup}.${controlName}`]: true,
+    },
+  },
+})),
+on(DetailsActions.detailsValid, (state: CableState, { validationGroup, controlName }) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['Details']: (
+      ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+    )(state.validationErrors['Details']),
+  },
+})),
+
+// =======================================================================================================================================
+
+on(ConnectionActions.connectionInvalid, (state: CableState, { validationGroup, controlName }) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['Connection']: {
+      ...state.validationErrors['Connection'],
+      [`${validationGroup}.${controlName}`]: true,
+    },
+  },
+})),
+on(ConnectionActions.connectionValid, (state: CableState, { validationGroup, controlName }) => ({
+  ...state,
+  validationErrors: {
+    ...state.validationErrors,
+    ['Connection']: (
+      ({[`${validationGroup}.${controlName}`]: removedKey, ...remainingDictionary }) => remainingDictionary
+    )(state.validationErrors['Connection']),
+  },
+})),
+
+// =======================================================================================================================================
+
+  on(GroupingActions.groupingInvalid, (state: CableState, { validationGroup, controlName }) => ({
     ...state,
     validationErrors: {
       ...state.validationErrors,

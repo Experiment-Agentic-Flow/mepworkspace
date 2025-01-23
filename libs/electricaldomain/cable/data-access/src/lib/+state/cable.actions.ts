@@ -93,14 +93,27 @@ export const setMetallicConduitCpc = createAction('[Set Metallic Conduit Cpc]', 
 
 // =======================================================================================================================================
 
+export const DetailsActions = createActionGroup({
+    source: 'Details Settings',
+    events: {
+        'Details Valid': props<{ validationGroup:string, controlName: string }>(),
+        'Details Invalid': props<{ validationGroup:string, controlName: string }>(),
+    }
+});
+export const ConnectionActions = createActionGroup({
+    source: 'Connection Settings',
+    events: {
+        'Connection Valid': props<{ validationGroup:string, controlName: string }>(),
+        'Connection Invalid': props<{ validationGroup:string, controlName: string }>(),
+    }
+});
 export const GroupingActions = createActionGroup({
-    source: 'Grouping',
+    source: 'Grouping Settings',
     events: {
         'Grouping Valid': props<{ validationGroup:string, controlName: string }>(),
         'Grouping Invalid': props<{ validationGroup:string, controlName: string }>(),
     }
 });
-
 export const CableLogicActions = createActionGroup({
     source: 'Cable Logic',
     events: {
