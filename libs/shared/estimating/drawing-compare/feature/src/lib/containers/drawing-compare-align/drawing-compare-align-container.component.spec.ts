@@ -128,7 +128,10 @@ describe('DrawingCompareAlignContainerComponent ', () => {
         revisedDrawing: {id: 'id2'} as Drawing,
         realignMode: false
       }),
+      drawingCompareManualAlignNext$: of(false),
       drawingCompareDeactivated() {},
+      manualAlignNext() {},
+      manualAlignNextComplete() {},
       realignDrawingDeactivated() {},
     });
 
@@ -945,23 +948,29 @@ describe('DrawingCompareAlignContainerComponent ', () => {
 
   describe('onManualAlignNextClick()', () => {
     it('should call onActivateStep2ManualAlignMode() if on step 1 of manual align mode', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       createComponent();
       const onActivateStep2ManualAlignModeSpy = jest.spyOn(component, 'onActivateStep2ManualAlignMode');
+      const manualAlignNextCompleteSpy = jest.spyOn(drawingCompareFacade, 'manualAlignNextComplete');
 
       component.manualAlignStep = ManualAlignStep.step1;
       component.onManualAlignNextClick();
 
       expect(onActivateStep2ManualAlignModeSpy).toHaveBeenCalled();
+      expect(manualAlignNextCompleteSpy).toHaveBeenCalled();
     });
 
     it('should call onManualAlignmentComplete() if on step 2 of manual align mode', () => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
       createComponent();
       const onManualAlignmentCompleteSpy = jest.spyOn(component, 'onManualAlignmentComplete').mockReturnValue();
+      const manualAlignNextCompleteSpy = jest.spyOn(drawingCompareFacade, 'manualAlignNextComplete');
 
       component.manualAlignStep = ManualAlignStep.step2;
       component.onManualAlignNextClick();
 
       expect(onManualAlignmentCompleteSpy).toHaveBeenCalled();
+      expect(manualAlignNextCompleteSpy).toHaveBeenCalled();
     });
   });
 
@@ -1024,6 +1033,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       jest.spyOn(component.toggleSpinner, 'emit');
       jest.spyOn(component, 'automaticallyAlignDrawings');
       jest.spyOn(component, 'onCancelDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'manualAlignNextComplete');
 
       component.drawingCompareMode = DrawingCompareMode.manual;
       component.isInManualAlignMode = true;
@@ -1045,6 +1055,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).toEqual(DrawingCompareMode.auto);
       expect(component.onCancelDrawingCompareMode).not.toHaveBeenCalled();
+      expect(drawingCompareFacade.manualAlignNextComplete).toHaveBeenCalled();
     });
 
     it('should reset manual alignment values and call onCancelDrawingCompareMode if in realignMode', () => {
@@ -1064,6 +1075,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       jest.spyOn(component.toggleSpinner, 'emit');
       jest.spyOn(component, 'automaticallyAlignDrawings');
       jest.spyOn(component, 'onCancelDrawingCompareMode');
+      jest.spyOn(drawingCompareFacade, 'manualAlignNextComplete');
 
       component.drawingCompareMode = DrawingCompareMode.manual;
       component.isInManualAlignMode = true;
@@ -1085,6 +1097,7 @@ describe('DrawingCompareAlignContainerComponent ', () => {
       expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).not.toEqual(DrawingCompareMode.auto);
       expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
+      expect(drawingCompareFacade.manualAlignNextComplete).toHaveBeenCalled();
     });
   });
 
@@ -1109,44 +1122,33 @@ describe('DrawingCompareAlignContainerComponent ', () => {
     });
   });
 
-  describe('onNotifyUser', () => {
-    let mockNotifyEvent;
-    let spinnerSpy;
-    beforeEach(() => {
-      mockNotifyEvent = {
-        name: 'abc123',
-      };
+  describe('drawingCompareManualAlignNext', () => {
+    it('should call onManualAlignNextClick when next is selected using the contact menu', fakeAsync(() => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareManualAlignNext$ = of(false);
+
       createComponent();
-      component.manualAlignStep = null;
-      component.manualAlignStep1Annotations = null;
-      component.manualAlignStep2Annotations = null;
-      component.isNextBtnDisabled = true;
-      spinnerSpy = jest.spyOn(component.toggleSpinner, 'emit');
-    });
+      jest.spyOn(component, 'onManualAlignNextClick');
 
-    describe('when values are invalid', () => {
-      [null, {}].forEach((event) => {
-        it(`should do nothing when value for event is ${JSON.stringify(event)}`, () => {
-          component.onNotifyUser(event);
+      drawingCompareFacade.drawingCompareManualAlignNext$ = of(true);
+      component.ngOnInit();
+      tick();
 
-          expect(component.manualAlignStep1Annotations).toBeFalsy();
-          expect(component.manualAlignStep2Annotations).toBeFalsy();
-          expect(component.isNextBtnDisabled).toBe(true);
-          expect(spinnerSpy).not.toHaveBeenCalled();
-        });
-      });
-    });
+      expect(component.onManualAlignNextClick).toHaveBeenCalled();
+    }));
 
-    describe('when next it selected using the contact menu', () => {
-      it('should call onManualAlignNextClick ', () => {
-        mockNotifyEvent.name = CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack;
-        jest.spyOn(component, 'onManualAlignNextClick');
+    it('should NOT call onManualAlignNextClick when drawingCompareManualAlignNext is false', fakeAsync(() => {
+      const drawingCompareFacade = TestBed.inject(DrawingCompareFacade);
+      drawingCompareFacade.drawingCompareManualAlignNext$ = of(false);
 
-        component.onNotifyUser(mockNotifyEvent);
+      createComponent();
+      jest.spyOn(component, 'onManualAlignNextClick');
 
-        expect(component.onManualAlignNextClick).toHaveBeenCalledWith();
-      });
-    });
+      component.ngOnInit();
+      tick();
+
+      expect(component.onManualAlignNextClick).not.toHaveBeenCalled();
+    }));
   });
 
   describe('onManualAlignmentComplete()', () => {

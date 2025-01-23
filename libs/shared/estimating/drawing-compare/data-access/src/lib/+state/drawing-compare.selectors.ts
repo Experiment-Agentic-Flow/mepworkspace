@@ -27,3 +27,8 @@ export const getRealignDrawingOverlay = createSelector(
   getDrawingCompareState,
   (state: DrawingCompareState) => state.realignDrawingOverlay
 );
+
+export const getManualAlignNext = createSelector(
+  getDrawingCompareState,
+  (state: DrawingCompareState) => state.manualAlignNext
+);
