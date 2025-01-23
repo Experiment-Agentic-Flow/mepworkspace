@@ -114,15 +114,10 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { drawingId: 'drawing_123' } as EstimateLineItem,
         { drawingId: 'drawing_456' } as EstimateLineItem,
       ];
-      const multipleValues = 'multiple values';
-      const translocoService = TestBed.inject(TranslocoService);
+      const multipleValues = 'Multiple Values';
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(lineItems);
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation(() => 'estimateTakeoffFeature.multipleDuplicateItems.multipleValues')
-        .mockReturnValue(multipleValues);
-
       createComponent();
+      
       fixture.componentRef.setInput('visible', true);
       fixture.detectChanges();
 
@@ -160,16 +155,11 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { workBreakdown2: 'wbs 1' } as EstimateLineItem,
         { workBreakdown2: 'wbs 2' } as EstimateLineItem,
       ];
-      const multipleValues = 'multiple values';
+      const multipleValues = 'Multiple Values';
       const expectedMap = new Map<string, string>([['workBreakdown2', multipleValues]]);
-      const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(lineItems);
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation(() => 'estimateTakeoffFeature.multipleDuplicateItems.multipleValues')
-        .mockReturnValue(multipleValues);
-
       createComponent();
+      
       fixture.componentRef.setInput('visible', true);
       fixture.detectChanges();
 
@@ -181,18 +171,14 @@ describe('TakeoffDuplicateMultipleItemsComponent', () => {
         { workBreakdown2: 'wbs 1', workBreakdown3: 'wbs' } as EstimateLineItem,
         { workBreakdown2: 'wbs 2', workBreakdown3: 'wbs' } as EstimateLineItem,
       ];
-      const multipleValues = 'multiple values';
+      const multipleValues = 'Multiple Values';
       const expectedMap = new Map<string, string>([
         ['workBreakdown2', multipleValues],
         ['workBreakdown3', 'wbs'],
       ]);
-      const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(lineItems);
-      jest
-        .spyOn(translocoService, 'translate')
-        .mockImplementation(() => 'estimateTakeoffFeature.multipleDuplicateItems.multipleValues')
-        .mockReturnValue(multipleValues);
       createComponent();
+      
       fixture.componentRef.setInput('visible', true);
       fixture.detectChanges();
 

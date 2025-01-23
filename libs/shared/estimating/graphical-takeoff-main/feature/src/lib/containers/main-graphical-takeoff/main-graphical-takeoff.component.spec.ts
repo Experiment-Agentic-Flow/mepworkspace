@@ -78,6 +78,7 @@ import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
+  MeasurementSummaryComponent,
   NotifyHandlerOptions,
   QuantityEventData,
   ToolsProvider,
@@ -465,6 +466,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(KeyboardShortcutsComponent),
         MockComponent(FoundScaleAiNotificationComponent),
         MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(MeasurementSummaryComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({

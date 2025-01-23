@@ -1025,7 +1025,7 @@ describe('SplitWindowDrawingComponent', () => {
 
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(1);
       expect(splitWindowDrawingFacade.startDeleteTakeoff).toHaveBeenCalledWith(
-        annotationGroupToDelete.estimateLineItemId,
+        [annotationGroupToDelete.estimateLineItemId],
         [annotationGroupToDelete.id],
         annotationGroupToDelete.estimateId
       );

@@ -54,8 +54,8 @@ export abstract class StateService {
     annotationGroupId: string;
   });
   abstract initializeGraphicalTakeoffStateForSaga();
-  abstract startDeleteTakeoff(deleteItem: {
-    estimateLineItemId: string;
+  abstract startDeleteTakeoff(deleteItems: {
+    estimateLineItemIdList: string[];
     annotationGroupIdList: string[];
     estimateId: string;
   });

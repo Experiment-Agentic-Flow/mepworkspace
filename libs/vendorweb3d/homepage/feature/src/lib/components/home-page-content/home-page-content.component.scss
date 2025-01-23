@@ -1,14 +1,12 @@
 @import 'breakpoints.scss';
 
 .home-page-content {
-  width: 1152px;
-  margin: 30px auto 64px auto;
-
-  @include wide {
-    width: 1424px;
-  }
+  width: auto;
+  max-width: 1552px;
+  margin: 0 auto;
+  padding: 30px 64px 64px 64px;
 
   @include ultra {
-    width: 1462px;
+    max-width: 1732px;
   }
 }
