@@ -14,8 +14,6 @@ import {
   InitializeToolbeltAccordionGroupsSuccess,
   UpdateSystemInfo,
   UpdateSystemInfoSuccess,
-  getCategoryListAction,
-  getCategoryListActionSuccess,
   getFittingsListAction,
   getFittingsListActionSuccess,
   sendPopupRoutingAction,
@@ -28,8 +26,6 @@ import {
   getProcessFittingStatusSuccess,
   updateIsClearance,
   updateIsClearanceSuccess,
-  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess,
   CheckInvalidShortcuts,
   CheckInvalidShortcutsSuccess,
   GetConfigurationLocation,
@@ -137,17 +133,6 @@ export class ToolbeltEffects {
       })
     )
   );
-
-  CategoryListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(getCategoryListAction),
-      concatMap((action) =>
-        this.dataInitializerService
-          .InitializeCategoryList(action.systemName)
-          .pipe(map((data) => data && getCategoryListActionSuccess({ categoryList: data })))
-      )
-    );
-  });
 
   RootPath$ = createEffect(() => {
     return this.actions$.pipe(
