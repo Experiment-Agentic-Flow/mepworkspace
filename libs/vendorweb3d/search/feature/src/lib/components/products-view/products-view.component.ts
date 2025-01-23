@@ -297,7 +297,6 @@ export class ProductsViewComponent implements OnInit, OnChanges {
       )
       .subscribe(() => {
         this.toastConfig = this.toastControlService.getBrowserNotSupportToastConfig('650px');
-        console.log(this.toastConfig)
         this.displayToastNotification();
       });
   }
