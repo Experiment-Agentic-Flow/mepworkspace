@@ -261,9 +261,84 @@ describe('Wbs Selectors', () => {
     });
   });
 
-  it('getFilteredActiveNodes should return the active nodes from state by filtering the nodes that are default nodes copies marked as deleted', () => {
-    const result = wbsQuery.getFilteredActiveNodes(storeState);
-    expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
+  describe('getFilteredActiveNodes', () => {
+    it('should return the active nodes from state by filtering the nodes that are default nodes copies marked as deleted', () => {
+      const result = wbsQuery.getFilteredActiveNodes(storeState);
+      expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
+    });
+
+    it('should sort the tags by node name alphabetically and logically', () => {
+      storeState.workBreakdownStructures.defaultNodeCopies = [];
+      storeState.workBreakdownStructures.activeNodes = [
+        { id: '1', nodeName: 'test' } as WbsNode,
+        { id: '2', nodeName: 'Test' } as WbsNode,
+        { id: '3', nodeName: 'test 12' } as WbsNode,
+        { id: '4', nodeName: 'a     b    c    f' } as WbsNode,
+        { id: '5', nodeName: 'test 14' } as WbsNode,
+        { id: '6', nodeName: 'test 1' } as WbsNode,
+        { id: '7', nodeName: 'a  b    c    d  e' } as WbsNode,
+      ];
+
+      const expectedWbsNodes = [
+        { id: '7', nodeName: 'a  b    c    d  e' } as WbsNode,
+        { id: '4', nodeName: 'a     b    c    f' } as WbsNode,
+        { id: '1', nodeName: 'test' } as WbsNode,
+        { id: '2', nodeName: 'Test' } as WbsNode,
+        { id: '6', nodeName: 'test 1' } as WbsNode,
+        { id: '3', nodeName: 'test 12' } as WbsNode,
+        { id: '5', nodeName: 'test 14' } as WbsNode,
+      ];
+
+      const result = wbsQuery.getFilteredActiveNodes(storeState);
+
+      expect(result).toEqual(expectedWbsNodes);
+    });
+
+    it('should sort alphabetically and put null values at the end of the list', () => {
+      storeState.workBreakdownStructures.defaultNodeCopies = [];
+      storeState.workBreakdownStructures.activeNodes = [
+        { id: '1', nodeName: 'test' } as WbsNode,
+        { id: '2', nodeName: null } as WbsNode,
+        { id: '3', nodeName: 'Test' } as WbsNode,
+        { id: '4', nodeName: 'test 14' } as WbsNode,
+        { id: '5', nodeName: 'test 1' } as WbsNode,
+      ];
+      
+      const expectedWbsNodes = [
+        { id: '1', nodeName: 'test' } as WbsNode,
+        { id: '3', nodeName: 'Test' } as WbsNode,
+        { id: '5', nodeName: 'test 1' } as WbsNode,
+        { id: '4', nodeName: 'test 14' } as WbsNode,
+        { id: '2', nodeName: null } as WbsNode,
+      ];
+
+      const result = wbsQuery.getFilteredActiveNodes(storeState);
+
+      expect(result).toEqual(expectedWbsNodes);
+    });
+
+    it('should sort alphabetically and put undefined values at the end of the list', () => {
+      storeState.workBreakdownStructures.defaultNodeCopies = [];
+      storeState.workBreakdownStructures.activeNodes = [
+        { id: '1', nodeName: 'test' } as WbsNode,
+        { id: '2', nodeName: undefined } as WbsNode,
+        { id: '3', nodeName: 'Test' } as WbsNode,
+        { id: '4', nodeName: 'test 14' } as WbsNode,
+        { id: '5', nodeName: 'test 1' } as WbsNode,
+      ];
+
+      const expectedWbsNodes = [
+        { id: '1', nodeName: 'test' } as WbsNode,
+        { id: '3', nodeName: 'Test' } as WbsNode,
+        { id: '5', nodeName: 'test 1' } as WbsNode,
+        { id: '4', nodeName: 'test 14' } as WbsNode,
+        { id: '2', nodeName: undefined } as WbsNode,
+      ];
+
+      const result = wbsQuery.getFilteredActiveNodes(storeState);
+
+      expect(result).toEqual(expectedWbsNodes);
+    });
   });
 
   it('getSelectedCategory should return the selectedCategory from state', () => {
