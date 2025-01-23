@@ -17,7 +17,10 @@ export const fileExtractionCompleted = createAction('[ImportItems] File Extracti
 
 export const fileExtractionFailed = createAction('[ImportItems] File Extraction Failed');
 
-export const dataStagingInProgress = createAction('[ImportItems] Data Staging In Progress');
+export const dataStagingInProgress = createAction(
+  '[ImportItems] Data Staging In Progress',
+  props<{ estimatedTimeRemaining: number }>()
+);
 
 export const dataStagingFailed = createAction('[ImportItems] Data Staging Failed');
 
