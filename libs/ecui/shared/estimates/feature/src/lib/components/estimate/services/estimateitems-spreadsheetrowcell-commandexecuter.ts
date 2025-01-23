@@ -7,8 +7,8 @@ import {
     ModalAdapter,
     SnackbarEntryMessageType,
     SnackbarEntryActionType,
+    ViewTableRowsChangedReason
   } from '@hcworkspace/ecui/ui-common';
-  import { ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
   import {
     ChangeMethod,
     ChangeType,
