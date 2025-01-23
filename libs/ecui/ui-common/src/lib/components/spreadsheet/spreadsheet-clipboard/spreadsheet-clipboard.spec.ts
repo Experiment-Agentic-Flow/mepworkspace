@@ -13,7 +13,7 @@ describe(SpreadsheetClipboard.name, () => {
   });
 
   it('should create entries', () => {
-    const entry = SpreadsheetClipboard.createRowDataEntry(1, {});
+    const entry = SpreadsheetClipboard.createRowDataEntry(1, {}, "");
     expect(subject.isEmpty).toBe(true);
     expect(subject.getRows()).toBeDefined();
     expect(subject.getColumns()).toBeDefined();
@@ -56,10 +56,10 @@ describe(SpreadsheetClipboard.name, () => {
     subject.endClipboardChange();
 
     
-    subject.addRow(entry, 'a');
+    subject.addRow(entry);
     subject.clipboardAsText = 'hello'
-    subject.addColumn(entryCol,'a');
-    subject.addCell(entryCell,'a');
+    subject.addColumn(entryCol);
+    subject.addCell(entryCell);
   });
 
   it('should write to browser clipboard', (done) => {
