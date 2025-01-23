@@ -5,21 +5,18 @@
     [hideOnOutsideClick]="false"
     [dragEnabled]="false"
     [visible]="visible()"
-  
     title="{{ t('workBreakdownStructure.createTagTitle') }}"
     id="createWbsTagPopup"
     [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'custom-configuration' }"
-    >
+    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }"
+  >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeCreateWbsTagPopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
         <i class="ticons ticons-content_close"></i>
       </button>
     </dxi-toolbar-item>
 
-    <div *dxTemplate="let data of 'content'">
-      <!-- This should be changed with the actual content, for now it's needed because the toolbar is not displayed correctly -->
-    </div>
+    <div *dxTemplate="let data of 'content'"></div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancel" (click)="closePopUp()">
@@ -28,7 +25,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateWbsTag" (click)="onSubmit()">
+      <button class="theme-button-primary" id="btnCreateWbsTag">
         {{ t('create') }}
       </button>
     </dxi-toolbar-item>

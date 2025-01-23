@@ -25,11 +25,13 @@
   vertical-align: middle;
   height: auto;
   display: flex;
+  align-items: center;
   cursor: pointer;
 
   &>i {
-    font-size: $font-size-18;
+    font-size: $font-size-16;
     padding-right: $spacing-01;
+    line-height: 0;
   }
 
   span {

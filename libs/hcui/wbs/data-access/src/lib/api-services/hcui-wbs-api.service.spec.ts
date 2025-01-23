@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { WbsFacade } from '../+state/wbs.facade';
 import { EMPTY, of } from 'rxjs';
+import { WbsFacade } from '../+state/wbs.facade';
+import { HcuiWbsApiService } from './hcui-wbs-api.service';
 
 describe('HcuiWbsApiService', () => {
   beforeEach(() => {
@@ -65,6 +65,14 @@ describe('HcuiWbsApiService', () => {
       subject.allWbsNodesList$.subscribe((allWbsNodesList) => (resultAllWbsNodesList = allWbsNodesList));
 
       expect(resultAllWbsNodesList).toEqual(allWbsNodesListExpected);
+    });
+  });
+
+  describe('isCreateWbsTagPopupVisible', () => {
+    it('should provide initial false value for isCreateWbsTagPopupVisible', () => {
+      const subject = TestBed.inject(HcuiWbsApiService);
+
+      expect(subject.isCreateWbsTagPopupVisible()).toBe(false);
     });
   });
 });
