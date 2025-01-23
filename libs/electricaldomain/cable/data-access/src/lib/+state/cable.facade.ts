@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
-import { GroupingActions } from './cable.actions';
+import { ConnectionActions, DetailsActions, GroupingActions } from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -43,10 +43,14 @@ export class CableFacade {
   groupedCablesSettings$ = this.store.pipe(select(CableSelectors.groupedCablesSettings));
   groupedCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.groupedCablesSettingsOptions));
 
+  //=============================================================================================================================
+
   hasDetailsValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasDetailsValidationErrors);
   hasConnectionValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasConnectionValidationErrors);
   hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
 
+  //=============================================================================================================================
+  
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(CableSelectors.isApplying));
 
@@ -255,15 +259,33 @@ export class CableFacade {
 
 // =======================================================================================================================================
 
-  updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
-    if (isValid) {
-      this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
-    }
-    else {
-      this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
-    }
+updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+  if (isValid) {
+    this.store.dispatch(DetailsActions.detailsValid({ validationGroup: validationGroup, controlName: controlName }));
   }
-  
+  else {
+    this.store.dispatch(DetailsActions.detailsInvalid({ validationGroup: validationGroup, controlName: controlName }));
+  }
+}
+
+updateConnectionValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+  if (isValid) {
+    this.store.dispatch(ConnectionActions.connectionValid({ validationGroup: validationGroup, controlName: controlName }));
+  }
+  else {
+    this.store.dispatch(ConnectionActions.connectionInvalid({ validationGroup: validationGroup, controlName: controlName }));
+  }
+}
+
+updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+  if (isValid) {
+    this.store.dispatch(GroupingActions.groupingValid({ validationGroup: validationGroup, controlName: controlName }));
+  }
+  else {
+    this.store.dispatch(GroupingActions.groupingInvalid({ validationGroup: validationGroup, controlName: controlName }));
+  }
+}
+
 // =======================================================================================================================================
 
   isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
