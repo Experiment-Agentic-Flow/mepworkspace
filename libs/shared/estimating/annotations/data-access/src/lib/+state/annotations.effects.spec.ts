@@ -2563,6 +2563,35 @@ describe('AnnotationsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+  describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
+    it('should call deleteAnnotationGroupsByItemIdsFromTypical and dispatch deleteAnnotationGroupsByItemIdsFromTypicalSuccess() action when service result is valid', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(of(true));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call deleteAnnotationGroupsByItemIdsFromTypical$ method and dispatch deleteAnnotationGroupsByItemIdsFromTypicalError when the service errors', () => {
+      actions$ = hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']) });
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      const serviceSpy = spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').and.returnValue(
+        throwError('Delete annotations error')
+      );
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
+        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 
   describe('setOrderAndSaveAnnotationGroups$', () => {
     it(`should return empty observable when annotation groups is empty list`, () => {

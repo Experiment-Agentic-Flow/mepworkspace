@@ -330,4 +330,31 @@ describe('Orchestration effects', () => {
     const effects = TestBed.inject(OrchestrationEffects);
     expect(effects.deleteTypicalLinkedAnnotation$).toBeObservable(expected);
   });
+
+  it('should dispatch [Typicals] Edit Typical Success on [Annotations] Delete Annotation Groups By Item ids Success', () => {
+    const annotationGroupIdsToDelete = ['id1', 'id2'];
+    actions$ = hot('-a-', { 
+      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsSuccess(annotationGroupIdsToDelete)
+    });
+  
+    const expected = cold('-b-', {
+      b: TypicalsActions.editTypicalSuccess({ response: true })
+    });
+  
+    const effects = TestBed.inject(OrchestrationEffects);
+    expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
+  });
+  
+  it('should dispatch [Typicals] Edit Typical Error on [Annotations] Delete Annotation Groups By Item ids Error', () => {
+    actions$ = hot('-a-', { 
+      a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError()
+    });
+  
+    const expected = cold('-b-', {
+      b: TypicalsActions.typicalError()
+    });
+  
+    const effects = TestBed.inject(OrchestrationEffects);
+    expect(effects.deleteTypicalLinkedAnnotationError$).toBeObservable(expected);
+  });
 });

@@ -670,6 +670,22 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          map(() => {
+            return AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError());
+          })
+        );
+      })
+    )
+  );
+
   setOrderAndSaveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.setOrderAndSaveAnnotationGroups),
