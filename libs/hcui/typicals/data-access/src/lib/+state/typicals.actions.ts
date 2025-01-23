@@ -34,8 +34,6 @@ export const getTypicalDefinitionSuccess = createAction('[Typicals] Get Typical 
 
 export const typicalError = createAction('[Typicals] Typical Error');
 
-export const deleteTypicalLinkedAnnotation = createAction('[Typicals] Delete Typical Linked Annotations', props<{ deletedLineItemIdsWithLinkedAnnotations: string []}>());
-
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
@@ -48,8 +46,7 @@ const typicalsActions = union({
   getTypicalDefinitionSuccess,
   addItemsToTypical,
   addItemsToTypicalSuccess,
-  typicalError,
-  deleteTypicalLinkedAnnotation
+  typicalError
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;

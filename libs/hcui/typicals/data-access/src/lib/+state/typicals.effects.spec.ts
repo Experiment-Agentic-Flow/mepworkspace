@@ -9,6 +9,7 @@ import { TypicalsEffects } from './typicals.effects';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { cold, hot } from 'jasmine-marbles';
 import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
@@ -193,7 +194,7 @@ describe('TypicalsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalledTimes(2);
       expect(resultData[0]).toEqual(
-        TypicalsActions.deleteTypicalLinkedAnnotation({ deletedLineItemIdsWithLinkedAnnotations: ['1', '2', '3'] })
+        AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical( ['1', '2', '3'] )
       );
     });
 
@@ -229,6 +230,36 @@ describe('TypicalsEffects', () => {
       effects = TestBed.inject(TypicalsEffects);
 
       expect(effects.editTypical$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteTypicalLinkedAnnotationSuccess$', () => {
+    it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
+      actions$ = hot('-a-', { 
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess()
+      });
+      
+      const expected = cold('-b-', { 
+        b: TypicalsActions.editTypicalSuccess({ response: true })
+      });
+
+      effects = TestBed.inject(TypicalsEffects);
+      expect(effects.deleteTypicalLinkedAnnotationSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteTypicalLinkedAnnotationError$', () => {
+    it('should dispatch typicalError when receiving deleteAnnotationGroupsByItemIdsFromTypicalError', () => {
+      actions$ = hot('-a-', { 
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+      });
+      
+      const expected = cold('-b-', { 
+        b: TypicalsActions.typicalError()
+      });
+
+      effects = TestBed.inject(TypicalsEffects);
+      expect(effects.deleteTypicalLinkedAnnotationError$).toBeObservable(expected);
     });
   });
 

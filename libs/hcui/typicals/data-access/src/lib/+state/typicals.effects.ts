@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents, AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class TypicalsEffects {
@@ -68,9 +68,9 @@ export class TypicalsEffects {
           map((result) => {
             if (result) {
               if (action.deletedLineItemIdsWithLinkedAnnotations.length > 0) {
-                return TypicalsActions.deleteTypicalLinkedAnnotation({
-                  deletedLineItemIdsWithLinkedAnnotations: action.deletedLineItemIdsWithLinkedAnnotations,
-                });
+                return AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(
+                  action.deletedLineItemIdsWithLinkedAnnotations
+                );
               } else {
                 return TypicalsActions.editTypicalSuccess({ response: result });
               }
@@ -83,6 +83,24 @@ export class TypicalsEffects {
             return of(TypicalsActions.typicalError());
           })
         );
+      })
+    )
+  );
+
+  deleteTypicalLinkedAnnotationSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
+      map(() => {
+        return TypicalsActions.editTypicalSuccess({ response: true });
+      })
+    )
+  );
+
+  deleteTypicalLinkedAnnotationError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError),
+      map(() => {
+        return TypicalsActions.typicalError();
       })
     )
   );

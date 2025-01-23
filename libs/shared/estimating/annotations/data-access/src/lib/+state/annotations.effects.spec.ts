@@ -31,6 +31,7 @@ import { updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
@@ -2572,7 +2573,10 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
-        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']) })
+        hot('(ab)', {
+          a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
+          b: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+        })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -2587,7 +2591,10 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
-        hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError() })
+        hot('(ab)', {
+          a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+          b: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+        })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
