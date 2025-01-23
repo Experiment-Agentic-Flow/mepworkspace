@@ -1,4 +1,4 @@
-import { computed, Injectable, OnDestroy } from '@angular/core';
+import { effect, Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -13,7 +13,7 @@ import {
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { map, Subject, takeUntil } from 'rxjs';
+import { map, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -32,9 +32,9 @@ export class LinkedViewService implements OnDestroy {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private canvasManager: CanvasManager
   ) {
-    this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(takeUntil(this.unsubscribe))
-    .subscribe((tool) => {
-      if (tool?.name !== AnnotationGroupType.linkedView) {
+
+    effect(() => {
+      if (this.sharedGraphicalTakeoffFacade.canvasTool()?.name !== AnnotationGroupType.linkedView) {
         this.temporaryLinks = [];
       }
     });
