@@ -1241,14 +1241,14 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   describe('Reorder Items', () => {
-    [true, false].forEach((isReorderEnabled) => {
-      it(`should ${isReorderEnabled ? '' : 'not'} show the reorder button when the option to reorder items is ${isReorderEnabled ? '' : 'not'} enabled`, () => {
+    [true, false].forEach((isReorderingEnabled) => {
+      it(`should ${isReorderingEnabled ? '' : 'not'} show the reorder button when the option to reorder items is ${isReorderingEnabled ? '' : 'not'} enabled`, () => {
         initializeComponent(false, {
-          isReorderEnabled: signal(isReorderEnabled),
+          isReorderingEnabled: signal(isReorderingEnabled),
         });
         fixture.detectChanges();
 
-        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderEnabled);
+        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
       });
     });
   });
