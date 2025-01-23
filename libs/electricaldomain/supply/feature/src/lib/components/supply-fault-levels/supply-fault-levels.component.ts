@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { FaultLevelOptions, FaultLevels, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Subscription } from 'rxjs';
 import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
@@ -17,8 +17,8 @@ import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/d
   imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SupplyFaultLevelsComponent implements OnInit, OnDestroy {
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
+export class SupplyFaultLevelsComponent implements OnInit {
+  constructor(supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
     this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
 
     this.isValidPhaseFaultLevelFaultCurrent = true;
@@ -32,7 +32,34 @@ export class SupplyFaultLevelsComponent implements OnInit, OnDestroy {
     this.isValidEarthFaultLevelRe = true;
     this.isValidEarthFaultLevelXe = true;
 
-    this.initialize()
+    supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe(supply => {
+      this.systemEarthing = supply?.systemEarthing;
+      this.ttEarthingSettings = supply?.ttEarthingSettings;
+    });
+
+    supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
+      this.phaseFaultLevels = phaseFaultLevels;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
+      this.earthFaultLevels = earthFaultLevels;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.phaseFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLvlOpts => {
+      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultLvlOpts => {
+      this.earthFaultLevelsOptions = earthFaultLvlOpts;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.fetchedSystemEarthingOptions$.pipe(takeUntilDestroyed()).subscribe(sysEarthOpts => {
+      this.systemEarthingOptions = sysEarthOpts;
+    });
   }
 
   phaseFaultLevels: FaultLevels | null | undefined
@@ -50,8 +77,6 @@ export class SupplyFaultLevelsComponent implements OnInit, OnDestroy {
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
   
-  subscriptions: Subscription[] = [];
-  
   isValidPhaseFaultLevelFaultCurrent: boolean;
   isValidPhaseFaultLevelPowerFactor: boolean;
   isValidPhaseFaultLevelZe: boolean;
@@ -67,45 +92,8 @@ export class SupplyFaultLevelsComponent implements OnInit, OnDestroy {
     this.validateFaultLevels();
   }
 
-  ngOnDestroy(): void {
-    this.subscriptions.forEach((subscription) => subscription.unsubscribe())
-  }
-
   initialize(): void {
-    const subscription1$ = this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {
-      this.systemEarthing = supply?.systemEarthing;
-      this.ttEarthingSettings = supply?.ttEarthingSettings;
-    });
-    this.subscriptions.push(subscription1$);
 
-    const subscription2$ = this.supplyFacade.phaseFaultLevels$.pipe().subscribe(phaseFaultLevels => {
-      this.phaseFaultLevels = phaseFaultLevels;
-      this.validatePhaseFaultLevels();
-    });
-    this.subscriptions.push(subscription2$);
-
-    const subscription3$ = this.supplyFacade.earthFaultLevels$.pipe().subscribe(earthFaultLevels => {
-      this.earthFaultLevels = earthFaultLevels;
-      this.validateEarthFaultLevels();
-    });
-    this.subscriptions.push(subscription3$);
-
-    const subscription4$ = this.supplyFacade.phaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {
-      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
-      this.validatePhaseFaultLevels();
-    });
-    this.subscriptions.push(subscription4$);
-
-    const subscription5$ = this.supplyFacade.earthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {
-      this.earthFaultLevelsOptions = earthFaultLvlOpts;
-      this.validateEarthFaultLevels();
-    });
-    this.subscriptions.push(subscription5$);
-
-    const subscription6$ = this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {
-      this.systemEarthingOptions = sysEarthOpts;
-    });
-    this.subscriptions.push(subscription6$);
   }
 
 

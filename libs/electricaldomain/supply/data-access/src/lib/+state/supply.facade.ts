@@ -33,10 +33,10 @@ export class SupplyFacade {
 
   nominalSinglePhaseVoltage$ = this.store.pipe(select(SupplySelectors.nominalSinglePhaseVoltage));
 
-  phaseFaultLevels$ = this.store.pipe(select(SupplySelectors.phaseFaultLevels));
-  phaseFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.phaseFaultLevelsOptions));
-  earthFaultLevels$ = this.store.pipe(select(SupplySelectors.earthFaultLevels));
-  earthFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.earthFaultLevelsOptions));
+  phaseFaultLevels$ = this.store.select(SupplySelectors.phaseFaultLevels);
+  phaseFaultLevelsOptions$ = this.store.select(SupplySelectors.phaseFaultLevelsOptions);
+  earthFaultLevels$ = this.store.select(SupplySelectors.earthFaultLevels);
+  earthFaultLevelsOptions$ = this.store.select(SupplySelectors.earthFaultLevelsOptions);
 
   // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
   // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));
